@@ -15,7 +15,7 @@ const N = await loadTs('../src/modules/sceneModule/numbers.ts');
 const rt = save => save.世界.状态.剧本模组;
 
 const EXPECTED = {
-  nanhuang: { stage: 'lcq.stage_02', focus: 'lcq.event.iron_bridge_ambush', action: 'stabilize_wuerlang_on_route', party: ['liuchao.character.ning_yu'] },
+  nanhuang: { stage: 'lcq.stage_02', focus: 'lcq.event.iron_bridge_ambush', action: 'stabilize_wuerlang_on_route', party: ['liuchao.character.ning_yu', 'liuchao.character.wu_er_lang'] },
   jin: { stage: 'lcq.stage_07_qingyuan_jiankang', focus: 'lcq.event.s07_00a_shanghou_trading_house', action: 'hear_shanghou_trading_house', party: ['liuchao.character.xiao_zi'] },
   song: { stage: 'lcq.stage_09_trade_and_escape', focus: 'lcq.event.s09_07_feiniao_infiltration', action: 'advance_declared_objective', party: ['liuchao.character.xiao_zi'] },
   qin: { stage: 'lyg.qin_xianyang', focus: 'liuchao.event.qin_enter_xianyang', action: 'settle_in_xianyang', party: ['liuchao.character.xiao_yao_yi', 'liuchao.character.xiao_zi'] },
