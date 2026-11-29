@@ -163,6 +163,11 @@ test('在队规则：合法规则通过；缺键按 [] 处理；非数组报错'
     partyLeaves: [{ eventId: EVENT, characterId: 'liuchao.character.ning_yu', whenReceiptId: RCPT }],
     partyJoins: [{ eventId: EVENT_2, characterId: 'liuchao.character.ning_yu' }, { eventId: EVENT, characterId: 'liuchao.character.ning_yu' }],
   }), { identities: [] }), [], '同事件同人物入离各一条、whenReceiptId 不同时允许');
+  assert.deepEqual(validatePlayerLedgerRules(rules({ partyJoins: [{ eventId: EVENT, characterId: 'liuchao.character.ning_yu', plotForced: true }] }), { identities: [] }), [], '入队规则可带 plotForced');
+  assert.deepEqual(validatePlayerLedgerRules(rules({
+    partyJoins: [{ eventId: EVENT, characterId: 'liuchao.character.ning_yu', plotForced: 'yes' }],
+    partyLeaves: [{ eventId: EVENT_2, characterId: 'liuchao.character.ning_yu', plotForced: true }],
+  }), { identities: [] }).filter(e => /plotForced/.test(e)).length, 2, 'plotForced 非布尔、或写在离队规则里都报错');
   for (const key of ['partyJoins', 'partyLeaves', 'partyOpenings']) {
     assert.deepEqual(validatePlayerLedgerRules(rules({ [key]: {} }), { identities: [] }), [`规则表 ${key} 须为数组`]);
   }

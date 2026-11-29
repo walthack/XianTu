@@ -86,6 +86,24 @@ test('队伍上限 story.party.maxSize＝3：队满后入队的排候补读成�
   });
 });
 
+test('剧情强制同行 plotForced：不占上限、不排候补，离队和死亡照常去掉', async () => {
+  const { party } = await loaded;
+  const [A, B, C, D, F, G] = ['a', 'b', 'c', 'd', 'f', 'g'].map(n => `test.character.${n}`);
+  const join = (n, characterId, extra = {}) => ({ eventId: `test.event.join_${n}`, characterId, ...extra });
+  const rulesTable = table({
+    partyJoins: [join('a', A), join('b', B), join('f', F, { plotForced: true }), join('c', C), join('g', G, { plotForced: true }), join('d', D), join('d_forced', D, { plotForced: true })],
+    partyLeaves: [{ eventId: 'test.event.leave_f', characterId: F }, { eventId: 'test.event.leave_a', characterId: A }],
+  });
+  const roster = (doneIds, extra = {}) => [...party.partyRoster(runtimeOf({ doneIds, ...extra }), rulesTable)];
+  const joins = ['a', 'b', 'f', 'c', 'g', 'd'].map(n => `test.event.join_${n}`);
+  assert.deepEqual(roster(joins.slice(0, 5)), [A, B, F, C, G], '3 个普通同伴 + 2 个剧情强制，都在队');
+  assert.deepEqual(roster(joins), [A, B, F, C, G], '第 4 个普通同伴照样排候补');
+  assert.deepEqual(roster([...joins, 'test.event.leave_f']), [A, B, C, G], '剧情强制的人离队，不给候补腾位置');
+  assert.deepEqual(roster([...joins, 'test.event.leave_a']), [B, F, C, G, D], '普通同伴离队，候补补上');
+  assert.deepEqual(roster(joins, { dead: [G] }), [A, B, F, C], '剧情强制的人死亡照常去掉');
+  assert.deepEqual(roster([...joins, 'test.event.join_d_forced']), [A, B, F, C, G, D], '候补被剧情强制入队：直接在队');
+});
+
 test('规则表为空时 party.* 恒为 false', async () => {
   const { party, ledger } = await loaded;
   const runtime = runtimeOf({ doneIds: ['test.event.a'] });

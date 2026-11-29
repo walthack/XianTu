@@ -10,6 +10,8 @@
  *   候补读成「不在队」。进线时由玩家换人的界面尚未做（等第 4 个同伴进在队名单时再做）。做的时候按用户已定的三条：
  *   只在进入一条线时换人，线里不能换（2026-11-28）；进太泉也算进一条线，可以换人（2026-11-30 00:45）；
  *   被换下的人回各自据点或商号待命，之后能接回来（2026-11-30 01:03）。
+ * - 剧情强制同行（用户 2026-11-30 01:20 提出）：入队规则带 plotForced: true 的人不占上限名额、不排候补，入队即在队，
+ *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的武二郎、谢艺、云苍峰）。
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
@@ -50,18 +52,23 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules): Set<string> {
   const applied: string[] = [];
   const cap = GAME_NUMBERS.story.party.maxSize;
   let waiting: string[] = [];
-  const remove = (id: string): void => { roster.delete(id); waiting = waiting.filter(w => w !== id); };
-  const fill = (): void => { while (roster.size < cap && waiting.length) roster.add(waiting.shift()!); };
+  const forced = new Set<string>();
+  const remove = (id: string): void => { roster.delete(id); forced.delete(id); waiting = waiting.filter(w => w !== id); };
+  const fill = (): void => { while (roster.size - forced.size < cap && waiting.length) roster.add(waiting.shift()!); };
   for (const eventId of orderedDoneEventIds(runtime)) {
     for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); applied.push(`leave ${rule.characterId}@${eventId}`); }
-    for (const rule of joins) if (rule.eventId === eventId && applies(rule)) { if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId); applied.push(`join ${rule.characterId}@${eventId}`); }
+    for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
+      if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); }
+      else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
+      applied.push(`join ${rule.characterId}@${eventId}`);
+    }
     fill();
   }
   const actors = rt.sceneLedger?.actors && typeof rt.sceneLedger.actors === 'object' ? rt.sceneLedger.actors : {};
   const dead = [...roster, ...waiting].filter(id => actors[id]?.status === 'dead');
   for (const id of dead) remove(id);
   fill();
-  debugLog('identity', `[在队账] 开局关=${stageId} 名单=${opened.join('、') || '无'} 应用 ${applied.join('、') || '无'} 去掉已死亡 ${dead.join('、') || '无'} 上限=${cap} 候补=${waiting.join('、') || '无'} → ${[...roster].join('、') || '无'}`);
+  debugLog('identity', `[在队账] 开局关=${stageId} 名单=${opened.join('、') || '无'} 应用 ${applied.join('、') || '无'} 去掉已死亡 ${dead.join('、') || '无'} 上限=${cap} 剧情强制=${[...forced].join('、') || '无'} 候补=${waiting.join('、') || '无'} → ${[...roster].join('、') || '无'}`);
   return roster;
 }
 
