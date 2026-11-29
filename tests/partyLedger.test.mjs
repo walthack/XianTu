@@ -17,6 +17,9 @@ const loaded = (async () => {
 const NING_YU = 'liuchao.character.ning_yu';
 const XIAO = 'liuchao.character.xiao_yao_yi';
 const XIAO_ZI = 'liuchao.character.xiao_zi';
+const WU_ER = 'liuchao.character.wu_er_lang';
+const YUN = 'liuchao.character.yun_cang_feng';
+const XIE_YI = 'liuchao.character.xie_yi';
 const ALLY = 'test.character.ally';
 const OTHER = 'test.character.other';
 const PROLOGUE = 'lcq.stage_01';
@@ -49,8 +52,16 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
     { eventId: 'lcq.event.s02_06', characterId: NING_YU },
     { eventId: 'lcq.event.xieyi_entrustment', characterId: XIAO_ZI },
     { eventId: 'lcq.event.s12_10_rescue_xiao', characterId: XIAO },
+    { eventId: 'lcq.event.wuerlang_joins', characterId: WU_ER, plotForced: true },
+    { eventId: 'lcq.event.rainforest_black_shoal', characterId: YUN, plotForced: true },
+    { eventId: 'lcq.event.rainforest_black_shoal', characterId: XIE_YI, plotForced: true },
   ]);
-  assert.deepEqual(repo.partyLeaves, [{ eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU }]);
+  assert.deepEqual(repo.partyLeaves, [
+    { eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU },
+    { eventId: 'lcq.event.xieyi_entrustment', characterId: XIE_YI },
+    { eventId: 'lcq.event.s05b_wuer_suli_depart', characterId: WU_ER },
+    { eventId: 'lcq.event.s05b_wuer_suli_depart', characterId: YUN },
+  ]);
   assert.deepEqual(repo.partyOpenings, []);
   const roster = doneIds => [...party.partyRoster(runtimeOf({ doneIds }))];
   assert.deepEqual(roster(['lcq.event.s02_05']), []);
@@ -58,6 +69,12 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
   assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment']), [NING_YU, XIAO_ZI]);
   assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu']), [XIAO_ZI], '凝羽留村疗伤后不在队，归队时点未定');
   assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu', 'lcq.event.s12_10_rescue_xiao']), [XIAO_ZI, XIAO]);
+  // 南荒剧情强制同行三人（剧情策划 2026-11-30 01:40 拍点）：武二郎伏虎入队，云苍峰、谢艺黑石滩渡河入队；谢艺托付当场离队，武二郎、云苍峰林子分手离队。
+  const nanhuang = ['lcq.event.s02_06', 'lcq.event.wuerlang_joins', 'lcq.event.rainforest_black_shoal', 'lcq.event.xieyi_entrustment', 'lcq.event.s05b_wuer_suli_depart'];
+  assert.deepEqual(roster(nanhuang.slice(0, 2)), [NING_YU, WU_ER]);
+  assert.deepEqual(roster(nanhuang.slice(0, 3)), [NING_YU, WU_ER, YUN, XIE_YI], '三人不占名额');
+  assert.deepEqual(roster(nanhuang.slice(0, 4)), [NING_YU, WU_ER, YUN, XIAO_ZI], '谢艺托付当场离队，小紫同拍入队');
+  assert.deepEqual(roster(nanhuang), [NING_YU, XIAO_ZI]);
   assert.deepEqual(roster(['lcq.event.s12_10_rescue_xiao']), [XIAO], '从中途开局、没走南荒：只有救下的萧遥逸');
 });
 

@@ -23,10 +23,16 @@
   "partyJoins": [
     { "eventId": "lcq.event.s02_06", "characterId": "liuchao.character.ning_yu" },
     { "eventId": "lcq.event.xieyi_entrustment", "characterId": "liuchao.character.xiao_zi" },
-    { "eventId": "lcq.event.s12_10_rescue_xiao", "characterId": "liuchao.character.xiao_yao_yi" }
+    { "eventId": "lcq.event.s12_10_rescue_xiao", "characterId": "liuchao.character.xiao_yao_yi" },
+    { "eventId": "lcq.event.wuerlang_joins", "characterId": "liuchao.character.wu_er_lang", "plotForced": true },
+    { "eventId": "lcq.event.rainforest_black_shoal", "characterId": "liuchao.character.yun_cang_feng", "plotForced": true },
+    { "eventId": "lcq.event.rainforest_black_shoal", "characterId": "liuchao.character.xie_yi", "plotForced": true }
   ],
   "partyLeaves": [
-    { "eventId": "lcq.event.shanghou_cures_ice_gu", "characterId": "liuchao.character.ning_yu" }
+    { "eventId": "lcq.event.shanghou_cures_ice_gu", "characterId": "liuchao.character.ning_yu" },
+    { "eventId": "lcq.event.xieyi_entrustment", "characterId": "liuchao.character.xie_yi" },
+    { "eventId": "lcq.event.s05b_wuer_suli_depart", "characterId": "liuchao.character.wu_er_lang" },
+    { "eventId": "lcq.event.s05b_wuer_suli_depart", "characterId": "liuchao.character.yun_cang_feng" }
   ],
   "partyOpenings": [],
   "progressTicks": [],
