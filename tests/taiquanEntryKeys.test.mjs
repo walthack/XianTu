@@ -1,5 +1,5 @@
-// 支线钥匙样板 H8（用户 2026-11-28 02:44 定先做太泉入阵；总策划 06:44 代定熊谷钥匙先挂救萧后宋线最近一拍）：
-// 钥匙在「入钱塘门，风波亭」停车一步发放；抵达苍澜镇按「钥匙在包里／萧遥逸在队」出三条变体，都没有走原文。
+// 支线钥匙样板 H8（用户 2026-11-28 02:44 定先做太泉入阵；熊谷钥匙挂原著得钥匙处，yly 11947–11964，总策划 11-29 20:59 更正）：
+// 钥匙在太泉关「太泉钥匙」一拍发放，风波亭不发；抵达苍澜镇按「钥匙在包里／萧遥逸在队」出三条变体，都没有走原文。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -10,11 +10,15 @@ const builtin = id => JSON.parse(fs.readFileSync(`src/modules/scenarioMods/built
 const KEY = 'lyl.item.np025';
 const S12 = 'lcq.stage_12_jiangzhou_counterwar', RESCUE = 'lcq.event.s12_10_rescue_xiao';
 
-test('熊谷钥匙：风波亭停车一步成功时发一把，物品在本关物品表里', () => {
-  const mod = builtin('lyl.lin_an_bridge');
-  const action = mod.scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo').playerCompletionContract.actions.find(a => a.id === 'stop_at_fengbo_pavilion');
-  assert.deepEqual(action.outcomeEffects, { success: { inventoryTransfers: [{ transferId: 'lyl.event.linan_arrive_fengbo.inventory.yue_key', itemId: KEY, quantity: 1 }] } });
+test('熊谷钥匙：「太泉钥匙」一拍成功时发一把，物品在本关物品表里；风波亭不发', () => {
+  const mod = builtin('lyl.taiquan_sacred_fruit');
+  const action = mod.scenario.events.find(e => e.id === 'lyl.event.taiquan_sacred_fruit_05').playerCompletionContract.actions.find(a => a.id === 'advance_declared_objective');
+  assert.deepEqual(action.outcomeEffects, { success: { inventoryTransfers: [{ transferId: 'lyl.event.taiquan_sacred_fruit_05.inventory.yue_key', itemId: KEY, quantity: 1 }] } });
   assert.ok(mod.content.items.some(item => item.id === KEY));
+  const chapters = mod.scenario.chapters.flatMap(c => c.eventIds);
+  assert.ok(chapters.indexOf('lyl.event.taiquan_sacred_fruit_05') >= 0 && chapters.indexOf('lyl.event.taiquan_sacred_fruit_05') < chapters.indexOf('lyl.event.taiquan_sacred_fruit_07'), '发钥匙那一拍挂在章里，且在抵达苍澜镇之前');
+  const fengbo = builtin('lyl.lin_an_bridge').scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo');
+  assert.ok(fengbo.playerCompletionContract.actions.every(a => !a.outcomeEffects?.success?.inventoryTransfers), '风波亭不再发钥匙');
 });
 
 test('抵达苍澜镇：四种组合各走各的由头', () => {

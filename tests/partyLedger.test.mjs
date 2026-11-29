@@ -42,22 +42,22 @@ async function withRules(rulesTable, fn) {
   try { return await fn(); } finally { rules.setPlayerLedgerRulesForTest(undefined); }
 }
 
-test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队（总策划 2026-11-28 06:44 代定），开局名单仍为空', async () => {
+test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队（总策划 2026-11-28 06:44 代定；凝羽入队按 11-29 20:59 更正从五原初见苏妲己起），开局名单仍为空', async () => {
   const { rules, party } = await loaded;
   const repo = rules.playerLedgerRules();
   assert.deepEqual(repo.partyJoins, [
-    { eventId: 'lcq.event.sudaji_south_pact', characterId: NING_YU },
+    { eventId: 'lcq.event.s02_06', characterId: NING_YU },
     { eventId: 'lcq.event.xieyi_entrustment', characterId: XIAO_ZI },
     { eventId: 'lcq.event.s12_10_rescue_xiao', characterId: XIAO },
   ]);
   assert.deepEqual(repo.partyLeaves, [{ eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU }]);
   assert.deepEqual(repo.partyOpenings, []);
   const roster = doneIds => [...party.partyRoster(runtimeOf({ doneIds }))];
-  assert.deepEqual(roster(['lcq.event.s02_06']), []);
-  assert.deepEqual(roster(['lcq.event.sudaji_south_pact']), [NING_YU]);
-  assert.deepEqual(roster(['lcq.event.sudaji_south_pact', 'lcq.event.xieyi_entrustment']), [NING_YU, XIAO_ZI]);
-  assert.deepEqual(roster(['lcq.event.sudaji_south_pact', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu']), [XIAO_ZI], '凝羽留村疗伤后不在队，归队时点未定');
-  assert.deepEqual(roster(['lcq.event.sudaji_south_pact', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu', 'lcq.event.s12_10_rescue_xiao']), [XIAO_ZI, XIAO]);
+  assert.deepEqual(roster(['lcq.event.s02_05']), []);
+  assert.deepEqual(roster(['lcq.event.s02_06']), [NING_YU]);
+  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment']), [NING_YU, XIAO_ZI]);
+  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu']), [XIAO_ZI], '凝羽留村疗伤后不在队，归队时点未定');
+  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu', 'lcq.event.s12_10_rescue_xiao']), [XIAO_ZI, XIAO]);
   assert.deepEqual(roster(['lcq.event.s12_10_rescue_xiao']), [XIAO], '从中途开局、没走南荒：只有救下的萧遥逸');
 });
 

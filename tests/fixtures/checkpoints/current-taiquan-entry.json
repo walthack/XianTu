@@ -17433,6 +17433,17 @@
                           "success": "你已亲自执行“在迷楼中寻找太泉钥匙线索”；事件完成真值将由本地引擎落账。",
                           "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                           "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+                        },
+                        "outcomeEffects": {
+                          "success": {
+                            "inventoryTransfers": [
+                              {
+                                "transferId": "lyl.event.taiquan_sacred_fruit_05.inventory.yue_key",
+                                "itemId": "lyl.item.np025",
+                                "quantity": 1
+                              }
+                            ]
+                          }
                         }
                       }
                     ]
@@ -19068,14 +19079,14 @@
                   "settledAtTurn": 25
                 },
                 {
-                  "transferId": "lyl.event.linan_arrive_fengbo.inventory.yue_key",
+                  "transferId": "lyl.event.taiquan_sacred_fruit_05.inventory.yue_key",
                   "itemId": "lyl.item.np025",
                   "itemName": "岳鹏举钥匙",
                   "quantity": 1,
-                  "sourceEventId": "lyl.event.linan_arrive_fengbo",
-                  "actionId": "stop_at_fengbo_pavilion",
+                  "sourceEventId": "lyl.event.taiquan_sacred_fruit_05",
+                  "actionId": "advance_declared_objective",
                   "outcome": "success",
-                  "settledAtTurn": 3
+                  "settledAtTurn": 9
                 }
               ],
               "reconciledRegistryVersion": "cr-2026-11-10-a94abd4b23e399dc",
@@ -23285,7 +23296,7 @@
                   "readyAtTurn": 8
                 },
                 "lyl.event.taiquan_sacred_fruit_05": {
-                  "contractHash": "cac4e054",
+                  "contractHash": "6e5abbdb",
                   "attemptCount": 1,
                   "preparations": [],
                   "attempts": [

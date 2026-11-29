@@ -5638,6 +5638,17 @@
                 "success": "你已亲自执行“在迷楼中寻找太泉钥匙线索”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "inventoryTransfers": [
+                    {
+                      "transferId": "lyl.event.taiquan_sacred_fruit_05.inventory.yue_key",
+                      "itemId": "lyl.item.np025",
+                      "quantity": 1
+                    }
+                  ]
+                }
               }
             }
           ]

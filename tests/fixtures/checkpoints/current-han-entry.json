@@ -20534,14 +20534,14 @@
                   "settledAtTurn": 25
                 },
                 {
-                  "transferId": "lyl.event.linan_arrive_fengbo.inventory.yue_key",
+                  "transferId": "lyl.event.taiquan_sacred_fruit_05.inventory.yue_key",
                   "itemId": "lyl.item.np025",
                   "itemName": "岳鹏举钥匙",
                   "quantity": 1,
-                  "sourceEventId": "lyl.event.linan_arrive_fengbo",
-                  "actionId": "stop_at_fengbo_pavilion",
+                  "sourceEventId": "lyl.event.taiquan_sacred_fruit_05",
+                  "actionId": "advance_declared_objective",
                   "outcome": "success",
-                  "settledAtTurn": 3
+                  "settledAtTurn": 9
                 }
               ],
               "reconciledRegistryVersion": "cr-2026-11-10-a94abd4b23e399dc",
