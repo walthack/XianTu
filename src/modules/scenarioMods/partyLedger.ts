@@ -7,7 +7,9 @@
  * - 不加存档字段：每次读取从编年史推导（orderedDoneEventIds），任何先后顺序都得到确定结果；规则只读 mod-kit/player-ledger-rules.json，首版为空。
  * - 启发式同行名单（travelLedger 的 currentTravelCompanions、locationLoot 的 presentCompanionIds）只用于演出，这里不读。
  * - 人数上限（用户 2026-11-28 定，story.party.maxSize，不算主角）：队满时新入队的人排进候补，有人离队或离场后按入队先后补上；
- *   候补读成「不在队」。进线时由玩家换人的界面尚未做。
+ *   候补读成「不在队」。进线时由玩家换人的界面尚未做（等第 4 个同伴进在队名单时再做）。做的时候按用户已定的三条：
+ *   只在进入一条线时换人，线里不能换（2026-11-28）；进太泉也算进一条线，可以换人（2026-11-30 00:45）；
+ *   被换下的人回各自据点或商号待命，之后能接回来（2026-11-30 01:03）。
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
