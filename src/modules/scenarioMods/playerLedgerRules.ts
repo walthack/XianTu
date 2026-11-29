@@ -43,6 +43,8 @@ export interface PartyRule {
   characterId: string;
   /** 只在玩家走了某条路径时生效（pathReceipts 键，实体索引 kind=receipt），用来表达同一事件里选离队/留队 */
   whenReceiptId?: string;
+  /** 只用于入队规则：剧情强制同行，不占队伍上限 story.party.maxSize、不排候补（用户 2026-11-30 01:20） */
+  plotForced?: boolean;
 }
 /** 从该关开局的存档，开局时在队的名单（stageId 为 entity-catalog/stage-access.json 的 stages 键，同一关只能出现一次）。 */
 export interface PartyOpening { stageId: string; characterIds: string[] }
@@ -322,6 +324,7 @@ function validateParty(rules: PlayerLedgerRules, refs: PlayerLedgerRefs, eventId
       if (!eventIds.has(rule?.eventId)) errors.push(`${where}eventId 未知：${String(rule?.eventId)}`);
       checkCharacter(where, rule?.characterId);
       if (rule?.whenReceiptId !== undefined && !receiptIds.has(rule.whenReceiptId)) errors.push(`${where}whenReceiptId 未知（实体索引 kind=receipt）：${String(rule.whenReceiptId)}`);
+      if (rule?.plotForced !== undefined && (list !== joins || typeof rule.plotForced !== 'boolean')) errors.push(`${where}plotForced 只能写在入队规则里，且须为 true / false`);
       if (list === joins) {
         if (!joinReceipts.has(ruleKey(rule))) joinReceipts.set(ruleKey(rule), new Set());
         joinReceipts.get(ruleKey(rule))!.add(rule?.whenReceiptId);
