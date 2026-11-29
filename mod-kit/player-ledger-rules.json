@@ -21,7 +21,7 @@
   ],
   "itemGroups": [],
   "partyJoins": [
-    { "eventId": "lcq.event.sudaji_south_pact", "characterId": "liuchao.character.ning_yu" },
+    { "eventId": "lcq.event.s02_06", "characterId": "liuchao.character.ning_yu" },
     { "eventId": "lcq.event.xieyi_entrustment", "characterId": "liuchao.character.xiao_zi" },
     { "eventId": "lcq.event.s12_10_rescue_xiao", "characterId": "liuchao.character.xiao_yao_yi" }
   ],

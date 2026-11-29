@@ -24,6 +24,25 @@
     },
     {
       "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_05].playerCompletionContract.actions[id=advance_declared_objective]",
+      "afterKey": "outcomeText",
+      "beforeKey": null,
+      "entries": {
+        "outcomeEffects": {
+          "success": {
+            "inventoryTransfers": [
+              {
+                "transferId": "lyl.event.taiquan_sacred_fruit_05.inventory.yue_key",
+                "itemId": "lyl.item.np025",
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "insertKeys",
       "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07]",
       "afterKey": "objective",
       "beforeKey": "playerCompletionContract",
