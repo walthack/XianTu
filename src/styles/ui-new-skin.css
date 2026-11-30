@@ -1,0 +1,179 @@
+/*
+ * 新界面「图片件」换皮：方向 B 乌木鎏金（绘图 2026-11-30 交的 14 件）。
+ * 只在外壳带 .un-skin 时生效；.un-skin 和 --un-k* 变量由 composables/uiNewSkin.ts 在全套图片都加载成功后挂上，
+ * 图片不全就不挂，界面保持 ui-new.css 里程序画的样子。
+ * 各件的尺寸、哪几条边不拉伸，照 work/2026-11-26-新界面图片件要求-给绘图.md 的规格表：图是屏上尺寸的 3 倍，
+ * 所以九宫切片的数（图上像素）除以 3 再乘 --u 就是屏上的边宽。
+ * 写法：九宫图一律用 border-image，边框宽度写 0（不占地方、不挪动里面的东西），九宫的边宽写在 border-image-width 里。
+ */
+.ui-new.un-skin {
+  /* ---- 配色：乌木底、鎏金线、米金字 ---- */
+  --un-ink: #efe4c8;
+  --un-sub: #b5a583;
+  --un-line: #a88a4e;
+  --un-line2: #4d3f29;
+  --un-acc: #f0d48a;
+  --un-deep: #0f0b09;
+  --un-mid: #1a1411;
+  --un-hi: #2b2119;
+  --un-on-top: #4a3a22;
+  --un-on-bot: #2c2216;
+  --un-tag-top: #32271a;
+  --un-tag-bot: #1a1410;
+  --un-page-bg: #15110e;
+  --un-glow-a: #241c14;
+  --un-glow-b: #1a1410;
+  --un-input-bg: #0b0807;
+  --un-act-a: #221a13;
+  --un-act-b: #140f0c;
+
+  --color-background: #15110e;
+  --color-background-transparent: rgba(21, 17, 14, .88);
+  --color-surface: #1a1411;
+  --color-surface-transparent: rgba(26, 20, 17, .72);
+  --color-surface-light: #2b2119;
+  --color-surface-hover: #241c15;
+  /* 老面板有「主色底＋白字」，主色要压得住白字，用暗金 */
+  --color-primary: #8a6a2e;
+  --color-primary-rgb: 138, 106, 46;
+  --color-primary-hover: #9a7936;
+  --color-primary-active: #775a25;
+  --color-primary-light: rgba(138, 106, 46, .22);
+  --color-accent-light: rgba(240, 212, 138, .16);
+  --color-text: #efe4c8;
+  --color-text-secondary: #cdbf9d;
+  --color-text-muted: #b5a583;
+  --color-white-soft: #efe4c8;
+  --color-border: rgba(168, 138, 78, .28);
+  --color-border-hover: rgba(168, 138, 78, .5);
+  --color-border-rgb: 168, 138, 78;
+  --color-info: #c9b98f;
+  --color-info-hover: #b8a87e;
+  --color-code-bg: rgba(11, 8, 7, .6);
+  --scrollbar-thumb-color: rgba(168, 138, 78, .35);
+  --scrollbar-thumb-hover-color: rgba(168, 138, 78, .55);
+  --color-background-rgb: 21, 17, 14;
+  --color-surface-rgb: 26, 20, 17;
+  --color-info-rgb: 201, 185, 143;
+  --vital-lingqi: #4f86c6;
+  --vital-spirit: #8a63c2;
+
+  /* 画框框条的厚度（K1：图上 66，屏上 22）。场景图、功能页内容往里缩这么多，再少缩 1 让图压进框条底下一点，不露缝 */
+  --un-k1-bar: calc(21 * var(--u) - 3px);
+}
+
+/* ================= K6 底板 ================= */
+.ui-new.un-skin.ui-new-shell { background: var(--un-page-bg) var(--un-k6) center / cover no-repeat; }
+
+/* ================= K1 画框、K1b 上下边正中的花饰 ================= */
+/* 原来的 3px 银线留着宽度（里面的东西不挪位置），只是不画；画框图盖在上面，四角角花往框外凸 15。 */
+.ui-new.un-skin .un-framed { border-color: transparent; }
+.ui-new.un-skin .un-framed::before {
+  content: ''; position: absolute; inset: calc(-15 * var(--u) - 3px); z-index: 3; pointer-events: none;
+  border: 0 solid transparent;
+  border-image: var(--un-k1) 300 / calc(100 * var(--u)) stretch;
+}
+.ui-new.un-skin .un-framed > .un-orn-c { display: none; }
+.ui-new.un-skin .un-framed > .un-orn-m { background-image: var(--un-k1b); z-index: 4; }
+/* 花饰高 26，压在厚 22 的框条正中：比框的外线高出 2 */
+.ui-new.un-skin .un-orn-m.mt { top: calc(-2 * var(--u) - 3px); }
+.ui-new.un-skin .un-orn-m.mb { bottom: calc(-2 * var(--u) - 3px); transform: scaleY(-1); }
+.ui-new.un-skin .un-pane { inset: var(--un-k1-bar); border: 0; }
+.ui-new.un-skin .un-scene .un-pic { inset: var(--un-k1-bar); border: 0; }
+.ui-new.un-skin .un-over { inset: calc(var(--un-k1-bar) + 1px); }
+.ui-new.un-skin .un-over.scene-card { background: rgba(15, 11, 9, .88); }
+.ui-new.un-skin .un-over.un-cb-on { background: linear-gradient(rgba(15, 11, 9, .82), rgba(15, 11, 9, .94)); }
+.ui-new.un-skin:not(.un-phone) .un-lead-fig { top: calc(var(--un-k1-bar) + 1px); bottom: calc(var(--un-k1-bar) + 1px); right: calc(var(--un-k1-bar) + 1px + var(--un-lead-shift)); }
+.ui-new.un-skin .un-lead-fig > .un-sil { filter: drop-shadow(0 0 1.5px #e6d3a0) drop-shadow(0 0 18px rgba(230, 200, 130, .35)); }
+.ui-new.un-skin .un-modal { background: rgba(8, 6, 5, .74); }
+
+/* ================= K2 字框 ================= */
+.ui-new.un-skin .un-box {
+  background: none; box-shadow: none;
+  border: 0 solid transparent;
+  border-image: var(--un-k2) 150 fill / calc(50 * var(--u)) stretch;
+}
+
+/* ================= K4 名签 ================= */
+.ui-new.un-skin .un-who {
+  background: none; box-shadow: none; justify-content: center;
+  min-width: calc(100 * var(--u)); padding: 0 calc(30 * var(--u));
+  border: 0 solid transparent;
+  border-image: var(--un-k4) 0 60 fill / 0 calc(20 * var(--u)) stretch;
+}
+
+/* ================= K3 大牌（右列四个动词）、K3s 小牌（其余能点的牌） ================= */
+.ui-new.un-skin .pq {
+  background: none; box-shadow: none; clip-path: none;
+  padding: 0 calc(20 * var(--u));
+  border: 0 solid transparent;
+  border-image: var(--un-k3s) 0 45 fill / 0 calc(15 * var(--u)) stretch;
+}
+.ui-new.un-skin .pq.on { background: none; border-image-source: var(--un-k3s-on); }
+.ui-new.un-skin .pq.dim, .ui-new.un-skin .pq:disabled { border-image-source: var(--un-k3s-dim); opacity: .8; }
+.ui-new.un-skin .un-cmd .pq { border-image: var(--un-k3) 0 60 fill / 0 calc(20 * var(--u)) stretch; }
+.ui-new.un-skin .un-cmd .pq.on { border-image-source: var(--un-k3-on); }
+.ui-new.un-skin .un-cmd .pq.dim, .ui-new.un-skin .un-cmd .pq:disabled { border-image-source: var(--un-k3-dim); }
+
+/* ================= K5 选项条 ================= */
+.ui-new.un-skin .un-act, .ui-new.un-skin .un-deck .key-beat-option {
+  background: none; padding-left: calc(30 * var(--u));
+  border: 0 solid transparent;
+  border-image: var(--un-k5) 24 30 24 60 fill / calc(8 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) calc(20 * var(--u)) stretch;
+}
+.ui-new.un-skin .un-act:hover:not(:disabled), .ui-new.un-skin .un-deck .key-beat-option:hover:not(:disabled) { border-image-source: var(--un-k5-hover); }
+
+/* ================= K7 右列小菜单的记号 ================= */
+.ui-new.un-skin .mi i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); transform: none; background: var(--un-k7) center / contain no-repeat; }
+.ui-new.un-skin .mi:hover i, .ui-new.un-skin .mi.on i { background: var(--un-k7-on) center / contain no-repeat; }
+
+/* ================= K8 数值槽（色条程序画：气血红、灵气蓝、神识紫） ================= */
+.ui-new.un-skin .un-bar .st u {
+  height: calc(12 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); background: none;
+  border: 0 solid transparent;
+  border-image: var(--un-k8) 0 18 fill / 0 calc(6 * var(--u)) stretch;
+}
+.ui-new.un-skin .un-bar .st u i { background: var(--vital-health); border-radius: calc(3 * var(--u)); }
+.ui-new.un-skin .un-bar .st:nth-last-of-type(2) u i { background: var(--vital-lingqi); }
+.ui-new.un-skin .un-bar .st:nth-last-of-type(1) u i { background: var(--vital-spirit); }
+
+/* ================= K12 分隔线 ================= */
+.ui-new.un-skin .un-rule {
+  height: calc(6 * var(--u)); opacity: 1;
+  border: 0 solid transparent;
+  border-image: var(--un-k12) 0 90 fill / 0 calc(30 * var(--u)) stretch;
+}
+.ui-new.un-skin .un-bar {
+  border-top: calc(6 * var(--u)) solid transparent;
+  border-image: var(--un-k12) 18 90 0 90 / calc(6 * var(--u)) calc(30 * var(--u)) 0 stretch;
+}
+
+/* ================= K9 压在场景图上的小卡片（任务追踪、路途卡） ================= */
+.ui-new.un-skin .un-track, .ui-new.un-skin .un-over > .travel-card {
+  background: none; padding: calc(12 * var(--u)) calc(18 * var(--u));
+  border: 0 solid transparent;
+  border-image: var(--un-k9) 60 fill / calc(20 * var(--u)) stretch;
+}
+
+/* ================= K10 拍板卡片、「更多」弹层 ================= */
+.ui-new.un-skin .un-more, .ui-new.un-skin .un-deck .key-beat-card, .ui-new.un-skin .un-deck .game-over-card {
+  background: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent;
+  border-image: var(--un-k10) 150 fill / calc(50 * var(--u)) stretch;
+}
+.ui-new.un-skin .un-more { padding: calc(26 * var(--u)) calc(30 * var(--u)); }
+.ui-new.un-skin .un-deck .key-beat-card, .ui-new.un-skin .un-deck .game-over-card { padding: calc(28 * var(--u)) calc(34 * var(--u)); }
+
+/* ================= K11 背包格子、存档条 ================= */
+.ui-new.un-skin .un-inv-cell, .ui-new.un-skin .un-sav-row {
+  background: none; box-shadow: none;
+  border: 0 solid transparent;
+  border-image: var(--un-k11) 90 fill / calc(30 * var(--u)) stretch;
+}
+.ui-new.un-skin .un-inv-cell:hover, .ui-new.un-skin .un-sav-row:hover { filter: brightness(1.2); }
+.ui-new.un-skin .un-inv-cell.on, .ui-new.un-skin .un-sav-row.on { background: none; box-shadow: none; border-image-source: var(--un-k11-on); }
+/* 格子四角有角花：数量、「已装备」往里收，不压角花 */
+.ui-new.un-skin .un-inv-cell .n { right: calc(26 * var(--u)); top: calc(22 * var(--u)); }
+.ui-new.un-skin .un-inv-cell .eq { left: calc(26 * var(--u)); top: calc(22 * var(--u)); }
+/* 没有立绘时的剪影：原来是靛蓝渐变，压成乌木色 */
+.ui-new.un-skin .un-lead-fig > .un-sil g { fill: #1d1611; }
