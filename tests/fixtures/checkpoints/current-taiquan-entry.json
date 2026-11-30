@@ -11394,7 +11394,8 @@
                   "beat.ningyu.y6_door": 10,
                   "beat.ningyu.y6.knock": 10,
                   "beat.ningyu.y6.call": 10,
-                  "beat.ningyu.y6.recall": 10
+                  "beat.ningyu.y6.recall": 10,
+                  "beat.ningyu.song_village_return": 10
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",

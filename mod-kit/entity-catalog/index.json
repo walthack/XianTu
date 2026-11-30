@@ -4995,6 +4995,12 @@
     },
     {
       "kind": "action",
+      "id": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return:act.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "lyl.event.xiaoyingzhou_paper_plan:ask_jia_current_brief",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
       "aliases": []
@@ -12447,6 +12453,12 @@
       "kind": "event",
       "id": "lyl.event.xiaoyingzhou_paper_plan",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
@@ -22235,6 +22247,12 @@
     },
     {
       "kind": "text",
+      "id": "brief.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "brief.ningyu.y3_fire",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -23999,6 +24017,12 @@
     },
     {
       "kind": "text",
+      "id": "intent.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "intent.ningyu.y3.nothing",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24858,6 +24882,12 @@
     {
       "kind": "text",
       "id": "outcome.act.ningyu.o2.refuse",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "outcome.act.ningyu.song.village_return",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -26831,6 +26861,12 @@
     },
     {
       "kind": "text",
+      "id": "text.act.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "text.act.ningyu.y3.nothing",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -27366,6 +27402,12 @@
     {
       "kind": "text",
       "id": "text.obj.ningyu.o2_regicide",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "text.obj.ningyu.song.village_return",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
