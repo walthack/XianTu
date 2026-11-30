@@ -19,11 +19,13 @@ export interface InventoryAction { key: InventoryActionKey; label: string; disab
 /**
  * 选中物品在老面板详情里有哪几个按钮（同老模板 details-actions）：
  * 装备 → 装备／卸下（equipBusy 时禁用）＋丢弃；功法 → 修炼／停止修炼（cultivateBusy 时禁用）＋丢弃；其他 → 使用＋丢弃。
+ * 剧情物品（storyItem）没有「使用」「丢弃」（用户 2026-11-30 19:17 定：不可丢弃，使用只走剧情触发）。
  */
 export function itemActions(
   type: string,
-  state: { equipped: boolean; cultivating: boolean; equipBusy: boolean; cultivateBusy: boolean },
+  state: { equipped: boolean; cultivating: boolean; equipBusy: boolean; cultivateBusy: boolean; storyItem?: boolean },
 ): InventoryAction[] {
+  if (state.storyItem) return itemActions(type, { ...state, storyItem: false }).filter(a => a.key !== 'use' && a.key !== 'discard');
   if (type === '装备') {
     return [
       { key: 'equip', label: state.equipped ? '卸下' : '装备', disabled: state.equipBusy },

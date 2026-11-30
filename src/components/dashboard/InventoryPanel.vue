@@ -136,7 +136,7 @@
                 >
                   {{ isEquipped(selectedItem) ? t('卸下') : t('装备') }}
                 </button>
-                <button class="action-btn discard-btn" @click="discardItem(selectedItem)">
+                <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem)">
                   {{ t('丢弃') }}
                 </button>
               </template>
@@ -150,14 +150,15 @@
                 >
                   {{ isCultivating(selectedItem) ? t('停止修炼') : t('修炼') }}
                 </button>
-                <button class="action-btn discard-btn" @click="discardItem(selectedItem)">
+                <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem)">
                   {{ t('丢弃') }}
                 </button>
               </template>
               <!-- 其他物品：使用和丢弃 -->
               <template v-else-if="selectedItem">
-                <button class="action-btn use-btn" @click="useItem(selectedItem)">{{ t('使用') }}</button>
-                <button class="action-btn discard-btn" @click="discardItem(selectedItem)">
+                <p v-if="isStoryItem(selectedItem)" class="story-item-note">{{ t(STORY_ITEM_NOTE) }}</p>
+                <button v-else class="action-btn use-btn" @click="useItem(selectedItem)">{{ t('使用') }}</button>
+                <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem)">
                   {{ t('丢弃') }}
                 </button>
               </template>
@@ -307,7 +308,7 @@
                 >
                   {{ isEquipped(selectedItem) ? t('卸下') : t('装备') }}
                 </button>
-                <button class="action-btn discard-btn" @click="discardItem(selectedItem)">
+                <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem)">
                   {{ t('丢弃') }}
                 </button>
               </template>
@@ -321,14 +322,15 @@
                 >
                   {{ isCultivating(selectedItem) ? t('停止修炼') : t('修炼') }}
                 </button>
-                <button class="action-btn discard-btn" @click="discardItem(selectedItem)">
+                <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem)">
                   {{ t('丢弃') }}
                 </button>
               </template>
               <!-- 其他物品：使用和丢弃 -->
               <template v-else>
-                <button class="action-btn use-btn" @click="useItem(selectedItem!)">{{ t('使用') }}</button>
-                <button class="action-btn discard-btn" @click="discardItem(selectedItem!)">
+                <p v-if="isStoryItem(selectedItem)" class="story-item-note">{{ t(STORY_ITEM_NOTE) }}</p>
+                <button v-else class="action-btn use-btn" @click="useItem(selectedItem!)">{{ t('使用') }}</button>
+                <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem!)">
                   {{ t('丢弃') }}
                 </button>
               </template>
@@ -545,7 +547,7 @@ import { useActionQueueStore } from '@/stores/actionQueueStore'
 import { EnhancedActionQueueManager } from '@/utils/enhancedActionQueue'
 import { isTavernEnv } from '@/utils/tavern'
 import type { Item, ConsumableItem } from '@/types/game'
-import { inventoryItemEntries, resolveItemPresentation } from '@/modules/scenarioMods/itemPresentation'
+import { inventoryItemEntries, isStoryItem, resolveItemPresentation, STORY_ITEM_NOTE } from '@/modules/scenarioMods/itemPresentation'
 import { itemTierOf } from '@/data/itemQuality'
 import { formatTechniqueEffects } from '@/utils/cultivationSpeedCalculator'
 import { toast } from '@/utils/toast'
@@ -1031,6 +1033,10 @@ const useItem = async (item: Item) => {
   if (!item) {
     return
   }
+  if (isStoryItem(item)) {
+    toast.info(t(STORY_ITEM_NOTE))
+    return
+  }
 
   debug.log(t('背包面板'), t('使用物品'), item.名称)
 
@@ -1099,6 +1105,10 @@ const handleQuantityClose = () => {
 // 丢弃物品功能 - 支持数量选择
 const discardItem = async (item: Item) => {
   if (!item) {
+    return
+  }
+  if (isStoryItem(item)) {
+    toast.info(t(STORY_ITEM_NOTE))
     return
   }
 
@@ -1570,7 +1580,7 @@ const refreshFromTavern = async () => {
 // 新界面背包页（?ui=new，UiNewInventory.vue）借这个面板的同一份状态和同一批函数；老界面不读这些，行为不变
 defineExpose({
   activeTab, selectedItem, searchQuery, selectedCategory, sortBy, itemList, itemCategories, filteredItems,
-  equipBusy, cultivateBusy, isEquipped, isCultivating, selectItem, useItem, discardItem, toggleEquip, toggleCultivate,
+  equipBusy, cultivateBusy, isEquipped, isCultivating, isStoryItem, selectItem, useItem, discardItem, toggleEquip, toggleCultivate,
   qualityText, formatItemAttributes, totalValueInBase, baseCurrencyLabel, isTavernEnvFlag, refreshing, refreshFromTavern,
 })
 
@@ -2360,6 +2370,12 @@ defineExpose({
   justify-content: center;
   color: var(--color-text-secondary);
   text-align: center;
+}
+
+.story-item-note {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
 }
 
 .details-actions {

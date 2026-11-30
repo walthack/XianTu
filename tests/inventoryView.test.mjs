@@ -30,9 +30,16 @@ test('能做的事：功法 → 修炼/停止修炼＋丢弃，忙时禁用', ()
   assert.deepEqual(labels(itemActions('功法', { ...idle, cultivating: true, cultivateBusy: true })), ['停止修炼(禁)', '丢弃']);
 });
 
-test('能做的事：丹药/材料/其他（含剧情物品）→ 使用＋丢弃，和老面板一样不加限制', () => {
+test('能做的事：丹药/材料/其他 → 使用＋丢弃', () => {
   for (const type of ['丹药', '材料', '其他']) assert.deepEqual(labels(itemActions(type, idle)), ['使用', '丢弃']);
   assert.deepEqual(itemActions('丹药', idle).map(a => a.key), ['use', 'discard']);
+});
+
+test('剧情物品：没有「使用」「丢弃」（用户 2026-11-30 19:17 定）；装备、功法类的剧情物品只留装备／修炼', () => {
+  const story = { ...idle, storyItem: true };
+  for (const type of ['丹药', '材料', '其他']) assert.deepEqual(itemActions(type, story), []);
+  assert.deepEqual(labels(itemActions('装备', story)), ['装备']);
+  assert.deepEqual(labels(itemActions('功法', story)), ['修炼']);
 });
 
 test('分类牌子：全部＋传进来的分类，不多不少', () => {
