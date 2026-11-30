@@ -11395,7 +11395,8 @@
                   "beat.ningyu.y6.knock": 10,
                   "beat.ningyu.y6.call": 10,
                   "beat.ningyu.y6.recall": 10,
-                  "beat.ningyu.song_village_return": 10
+                  "beat.ningyu.song_village_return": 10,
+                  "beat.ningyu.song_village_return_taiquan": 10
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",
@@ -17520,7 +17521,7 @@
                   "relatedCharacterIds": [
                     "liuchao.character.cheng_zongyang"
                   ],
-                  "objective": "在苍澜镇采购装备物资",
+                  "objective": "抵达苍澜镇，打听进入太泉古阵的路",
                   "narrativeVariants": [
                     {
                       "when": [
@@ -17538,7 +17539,7 @@
                       "name": "抵达苍澜镇",
                       "description": "程宗扬一行抵达苍澜镇。萧遥逸带伤同行，此来取赤阳圣果为他续脉；身上带着岳鹏举留下的钥匙，入阵后要去熊谷对上「太泉熊谷一四七五」。",
                       "axisBeat": "抵达苍澜镇。萧遥逸带伤随行，取圣果治伤，并携岳鹏举钥匙查熊谷。",
-                      "objective": "在苍澜镇采购装备物资"
+                      "objective": "抵达苍澜镇，打听进入太泉古阵的路"
                     },
                     {
                       "when": [
@@ -17551,7 +17552,7 @@
                       "name": "抵达苍澜镇",
                       "description": "程宗扬一行抵达苍澜镇。身上带着岳鹏举留下的钥匙，入阵后循「太泉熊谷一四七五」去探熊谷；赤阳圣果此行改为自用，师帅要他祭西部红石的遗命也一并了结。",
                       "axisBeat": "抵达苍澜镇。携岳鹏举钥匙入阵探熊谷，圣果改为自用，并了却王哲遗命。",
-                      "objective": "在苍澜镇采购装备物资"
+                      "objective": "抵达苍澜镇，打听进入太泉古阵的路"
                     },
                     {
                       "when": [
@@ -17564,14 +17565,14 @@
                       "name": "抵达苍澜镇",
                       "description": "程宗扬一行抵达苍澜镇。萧遥逸带伤同行，此来取赤阳圣果为他续脉；师帅要他到古阵西部祭红石的遗命，也一并了结。",
                       "axisBeat": "抵达苍澜镇。萧遥逸带伤随行，取圣果治伤，并了却王哲遗命。",
-                      "objective": "在苍澜镇采购装备物资"
+                      "objective": "抵达苍澜镇，打听进入太泉古阵的路"
                     },
                     {
                       "when": [],
                       "name": "抵达苍澜镇",
                       "description": "程宗扬一行抵达苍澜镇。此来是了却师帅遗命，到古阵西部祭那块红石；进阵的路，到镇上再打听。",
                       "axisBeat": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。",
-                      "objective": "在苍澜镇采购装备物资"
+                      "objective": "抵达苍澜镇，打听进入太泉古阵的路"
                     }
                   ],
                   "playerCompletionContract": {
@@ -17582,11 +17583,11 @@
                     "actions": [
                       {
                         "id": "advance_declared_objective",
-                        "label": "在苍澜镇采购装备物资",
-                        "actionText": "我按当前主线目标行动：在苍澜镇采购装备物资",
+                        "label": "抵达苍澜镇，打听进入太泉古阵的路",
+                        "actionText": "我按当前主线目标行动：抵达苍澜镇，打听进入太泉古阵的路",
                         "timeCost": 1,
                         "outcomeText": {
-                          "success": "你已亲自执行“在苍澜镇采购装备物资”；事件完成真值将由本地引擎落账。",
+                          "success": "你已亲自执行“抵达苍澜镇，打听进入太泉古阵的路”；事件完成真值将由本地引擎落账。",
                           "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                           "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
                         }
@@ -17832,6 +17833,69 @@
                         "requiresPreparation": [
                           "sequence_step_1"
                         ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+                  "name": "凝羽：她不会说",
+                  "description": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+                  "objective": "凝羽留在南荒山村调理，可以去接她了。",
+                  "axisAnchor": "第121章",
+                  "critical": false,
+                  "conditions": [],
+                  "completion": [
+                    {
+                      "path": "flags.event.lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return.done",
+                      "operator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "relatedCharacterIds": [
+                    "liuchao.character.ning_yu",
+                    "liuchao.character.shang_zhen_yu"
+                  ],
+                  "exploration": {
+                    "role": "seed"
+                  },
+                  "questLineBeatId": "beat.ningyu.song_village_return_taiquan",
+                  "sharedExperience": "suppress",
+                  "playerCompletionContract": {
+                    "kind": "objective_action",
+                    "settleOn": [
+                      "success"
+                    ],
+                    "actions": [
+                      {
+                        "id": "act.ningyu.song.village_return_taiquan",
+                        "label": "去接凝羽",
+                        "actionText": "我动身去南荒山村，把凝羽接回来同行。",
+                        "timeCost": 1,
+                        "kind": "attempt",
+                        "requiresPreparation": [],
+                        "requiresPresentCharacterIds": [],
+                        "cast": {
+                          "present": [
+                            "liuchao.character.ning_yu",
+                            "liuchao.character.shang_zhen_yu"
+                          ]
+                        },
+                        "sceneLocation": "南荒山村",
+                        "sceneObjective": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+                        "fallbackText": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                        "forceFixed": true,
+                        "outcomeText": {
+                          "success": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                          "partial": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                          "failure": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。"
+                        },
+                        "intentMatch": {
+                          "matchAny": [
+                            "我动身去南荒山村，把凝羽接回来同行。",
+                            "去接凝羽"
+                          ]
+                        }
                       }
                     ]
                   }
@@ -23361,7 +23425,7 @@
                   "readyAtTurn": 10
                 },
                 "lyl.event.taiquan_sacred_fruit_07": {
-                  "contractHash": "d5d468d2",
+                  "contractHash": "97fd2b2c",
                   "attemptCount": 0,
                   "preparations": [],
                   "attempts": []

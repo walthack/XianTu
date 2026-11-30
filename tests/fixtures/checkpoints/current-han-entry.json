@@ -11925,7 +11925,8 @@
                   "beat.ningyu.y6.knock": 6,
                   "beat.ningyu.y6.call": 6,
                   "beat.ningyu.y6.recall": 6,
-                  "beat.ningyu.song_village_return": 6
+                  "beat.ningyu.song_village_return": 6,
+                  "beat.ningyu.song_village_return_taiquan": 6
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_afterfall_taquan",
@@ -23130,7 +23131,7 @@
                   "type": "event",
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "抵达苍澜镇",
-                  "detail": "在苍澜镇采购装备物资",
+                  "detail": "抵达苍澜镇，打听进入太泉古阵的路",
                   "sequence": 252
                 },
                 {
