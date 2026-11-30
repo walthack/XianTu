@@ -1,5 +1,5 @@
 <template>
-  <div class="ui-new ui-new-shell" :class="uiNewPhone ? { 'un-phone': true, 'un-kb': uiNewKeyboard, 'un-paneled': panelOpen || questOpen || uiStore.showCharacterManagement } : undefined" data-testid="ui-new-shell">
+  <div class="ui-new ui-new-shell" :style="uiNewSkin || undefined" :class="[uiNewSkin ? 'un-skin' : '', uiNewPhone ? { 'un-phone': true, 'un-kb': uiNewKeyboard, 'un-paneled': panelOpen || questOpen || uiStore.showCharacterManagement } : undefined]" data-testid="ui-new-shell">
     <!-- 主区：游戏主面板（MainGamePanel 新摆法）或功能页 -->
     <div class="un-stage-slot">
       <template v-if="!dataReady">
@@ -123,6 +123,8 @@ import UiNewSaves from '@/components/uiNew/UiNewSaves.vue';
 import UiNewMap from '@/components/uiNew/UiNewMap.vue';
 import ErrorBoundary from '@/components/common/ErrorBoundary.vue';
 import '@/styles/ui-new.css';
+import '@/styles/ui-new-skin.css';
+import { useUiNewSkin } from '@/composables/uiNewSkin';
 
 defineProps<{
   dataReady: boolean;
@@ -132,6 +134,7 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const uiNewSkin = useUiNewSkin();
 const route = useRoute();
 const router = useRouter();
 const gameStateStore = useGameStateStore();
