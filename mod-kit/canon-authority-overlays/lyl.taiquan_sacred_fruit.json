@@ -23,6 +23,12 @@
       ]
     },
     {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_05].playerCompletionContract.actions[id=advance_declared_objective].outcomeText.success",
+      "from": "你已亲自执行“在迷楼中寻找太泉钥匙线索”；事件完成真值将由本地引擎落账。",
+      "to": "惊理把钥匙放到桌上：形如短剑，柄上有熊头，是岳鹏举留在迷楼里的那一把。「太泉熊谷一四七五」这句话也记下了。钥匙由你收起。"
+    },
+    {
       "op": "insertKeys",
       "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_05].playerCompletionContract.actions[id=advance_declared_objective]",
       "afterKey": "outcomeText",
