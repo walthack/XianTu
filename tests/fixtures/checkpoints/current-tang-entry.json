@@ -21478,7 +21478,8 @@
                     "name": "电击棒（岳帅遗物）",
                     "type": "consumable",
                     "description": "存放于胶西邸井中白石下瓷缸内，岳帅恶作剧道具，沾水导电以惩罚尝试者。",
-                    "grade": "仙品"
+                    "grade": "仙品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np009",
@@ -21499,7 +21500,8 @@
                     "name": "八块羊脂玉牌（岳帅信物）",
                     "type": "material",
                     "description": "八块玉牌来自刘奭玉牒，指向武帝秘境。线索可连成'日出东方，唯我不败'，缺'不'字。",
-                    "grade": "仙品"
+                    "grade": "仙品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np013",
@@ -21513,49 +21515,56 @@
                     "name": "电击棒",
                     "type": "other",
                     "description": "程宗扬使用电击棒作为引雷器，抵御魔尊周围的雷击，效果为一透明屏障吸收闪电。",
-                    "grade": "仙品"
+                    "grade": "仙品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np015",
                     "name": "白石/岳鹏举画押石",
                     "type": "material",
                     "description": "刻有岳鹏举画押与‘不许小便’的白色条石，用于替代陵墓石锁填充空洞开启大门，画押处为笑脸。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np017",
                     "name": "武穆秘籍",
                     "type": "other",
                     "description": "实为玄妙子所著灵魂功法，被岳鹏举撕去封面改名为武穆秘籍，内页有批注。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np018",
                     "name": "岳鹏举遗信",
                     "type": "consumable",
                     "description": "六封借钱信，分别写给李药师、王真人、萧道凌、贾师宪及两位未具名者。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np019",
                     "name": "天策令",
                     "type": "material",
                     "description": "黑铁令牌，凭此可入皇图天策府。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np020",
                     "name": "沉香",
                     "type": "other",
                     "description": "萧侯赠予岳鹏举的礼物。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np021",
                     "name": "纸符",
                     "type": "consumable",
                     "description": "王真人所赠符咒。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np022",
@@ -21604,7 +21613,8 @@
                     "name": "摄像机",
                     "type": "other",
                     "description": "斯明信返回时将此物从袖内取出交还程宗扬。",
-                    "grade": "极品"
+                    "grade": "极品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np037",
@@ -21659,7 +21669,8 @@
                     "name": "阴阳鱼",
                     "type": "consumable",
                     "description": "阴阳鱼已融入程宗扬丹田，来自泊陵鱼氏。",
-                    "grade": "仙品"
+                    "grade": "仙品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np045",
@@ -21776,7 +21787,8 @@
                     "name": "龙槎星辰",
                     "type": "material",
                     "description": "宝石被刘骜赏给赵合德，赵合德投缳自尽后宝石可能在其尸骸上。",
-                    "grade": "上品"
+                    "grade": "上品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyg.item.np071",
