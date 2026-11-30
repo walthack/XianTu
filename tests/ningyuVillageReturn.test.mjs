@@ -130,6 +130,15 @@ test('④d 按钮填进输入框的那句话不会被当成跨国出行（页面
   }
 }));
 
+test('④e 编年史里这一拍写「接回凝羽」（剧情策划 2026-12-01 00:40 核定）；接之前人物日志的目标仍是「可以去接她了」', () => withFixedHost(async () => {
+  for (const [start, eventId] of [[W.afterPlan, EVENT], [W.inTaiquan, EVENT_TAIQUAN]]) {
+    assert.equal(V.questLineView(clone(start)).character.find(c => c.eventId === eventId).objective, '凝羽留在南荒山村调理，可以去接她了。');
+    const after = R.advanceScenarioRuntime(fetchNingyu(start)).saveData;
+    const entry = rt(after).chronicle.find(item => item.id === `chronicle.${rt(after).modId}.${eventId}`);
+    assert.deepEqual([entry?.title, entry?.detail], ['接回凝羽', '到南荒山村接回凝羽。她伤势已可同行。']);
+  }
+}));
+
 test('⑥ 太泉圣果关：小瀛洲关没接的，这里还能接；接完不再出', () => withFixedHost(async () => {
   const save = clone(W.inTaiquan);
   assert.ok(!done(save).includes(SONG_CLOSED) && rt(save).modId === TAIQUAN_STAGE);

@@ -27269,6 +27269,18 @@
     },
     {
       "kind": "text",
+      "id": "text.chronicle.ningyu.song.village_return.detail",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "text.chronicle.ningyu.song.village_return.title",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "text.echo.baihu.o5_deadline.lie.previous",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
