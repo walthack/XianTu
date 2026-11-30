@@ -16791,7 +16791,8 @@
                     "name": "旧摄像机",
                     "type": "other",
                     "description": "程宗扬在山体裂缝中发现，内有一现代化都市影像，可立体显示。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np031",
@@ -16839,7 +16840,8 @@
                     "name": "阴阳鱼",
                     "type": "consumable",
                     "description": "程宗扬从鱼无夷处获得，后融入自身丹田，成为其身体一部分，可克制光明观堂净化术。",
-                    "grade": "仙品"
+                    "grade": "仙品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np037",
@@ -16860,7 +16862,8 @@
                     "name": "摄像机",
                     "type": "other",
                     "description": "小紫在太泉古阵核心区获得，可记录影像。",
-                    "grade": "极品"
+                    "grade": "极品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np041",
@@ -16972,21 +16975,24 @@
                     "name": "琉璃天樽",
                     "type": "other",
                     "description": "玻璃马桶，实为岳鸟人恶作剧",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np061",
                     "name": "玉牌",
                     "type": "material",
                     "description": "七枚玉牌，用于寻找岳鸟人遗物",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np062",
                     "name": "秘卷",
                     "type": "material",
                     "description": "皮卷，记录岳鸟人遗物线索",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np063",
@@ -17000,7 +17006,8 @@
                     "name": "最后一块玉牌（胶西城）",
                     "type": "material",
                     "description": "玉牌刻‘胶西城’，背面有划掉的痕迹，对应缺‘不’字，属于八块玉牌之一。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np065",
@@ -17034,7 +17041,8 @@
                     "name": "都卢难旦妖铃",
                     "type": "material",
                     "description": "小紫用玉瓶装阴魂。",
-                    "grade": "极品"
+                    "grade": "极品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np069",
@@ -17055,7 +17063,8 @@
                     "name": "青冥琥珀",
                     "type": "material",
                     "description": "青冥琥珀为天青色，传说是天龙的碧血所化，比龙睛玉还少见。",
-                    "grade": "下品"
+                    "grade": "下品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np073",
@@ -17089,7 +17098,8 @@
                     "name": "五灵石",
                     "type": "consumable",
                     "description": "小紫已有血如意、黄泉玉、青冥琥珀，缺玄水玉和龙槎星辰。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np080",
@@ -17402,11 +17412,11 @@
                 {
                   "id": "lyl.event.taiquan_sacred_fruit_05",
                   "name": "太泉钥匙",
-                  "description": "小紫让梦娘说出岳鹏举在迷楼中留下钥匙及太泉熊谷一四七五。",
+                  "description": "惊理把岳鹏举留下的钥匙放到桌上；刘娥转述暗号「太泉熊谷一四七五」。",
                   "axisId": "yunlong.79.1",
                   "axisAnchor": "六朝云龙吟·#79·钥匙",
                   "axisSeq": 640,
-                  "axisBeat": "小紫让梦娘说出岳鹏举在迷楼中藏有钥匙及太泉熊谷一四七五。",
+                  "axisBeat": "刘娥转述岳鹏举留下的钥匙与暗号「太泉熊谷一四七五」。",
                   "critical": true,
                   "completion": [
                     {
@@ -17493,11 +17503,11 @@
                 {
                   "id": "lyl.event.taiquan_sacred_fruit_07",
                   "name": "抵达苍澜镇",
-                  "description": "程宗扬一行抵达苍澜镇，昂贵物价与异常环境提示太泉风险。",
+                  "description": "程宗扬一行抵达苍澜镇。此来是了却师帅遗命，到古阵西部祭那块红石；进阵的路，到镇上再打听。",
                   "axisId": "yunlong.86.2",
                   "axisAnchor": "六朝云龙吟·#86·迷雾",
                   "axisSeq": 648,
-                  "axisBeat": "程宗扬一行抵达苍澜镇，物价高昂，程宗扬购买衣物兵器。",
+                  "axisBeat": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。",
                   "critical": true,
                   "completion": [
                     {
@@ -19036,6 +19046,20 @@
                     "label": "剑玉姬落棋"
                   },
                   "sourceEventId": "lyl.event.xiaoyingzhou_blacksea_trap_07_beat"
+                },
+                "knowledge.player.entity.liuchao.character.jing_li": {
+                  "factId": "knowledge.player.entity.liuchao.character.jing_li",
+                  "subjectId": "liuchao.character.jing_li",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 9,
+                  "claim": "你已知晓惊理",
+                  "source": {
+                    "kind": "observed",
+                    "label": "太泉钥匙"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_sacred_fruit_05"
                 }
               },
               "pathReceipts": {

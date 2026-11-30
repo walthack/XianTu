@@ -17343,7 +17343,8 @@
                     "name": "旧摄像机",
                     "type": "other",
                     "description": "程宗扬在山体裂缝中发现，内有一现代化都市影像，可立体显示。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np031",
@@ -17391,7 +17392,8 @@
                     "name": "阴阳鱼",
                     "type": "consumable",
                     "description": "程宗扬从鱼无夷处获得，后融入自身丹田，成为其身体一部分，可克制光明观堂净化术。",
-                    "grade": "仙品"
+                    "grade": "仙品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np037",
@@ -17412,7 +17414,8 @@
                     "name": "摄像机",
                     "type": "other",
                     "description": "小紫在太泉古阵核心区获得，可记录影像。",
-                    "grade": "极品"
+                    "grade": "极品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np041",
@@ -17524,21 +17527,24 @@
                     "name": "琉璃天樽",
                     "type": "other",
                     "description": "玻璃马桶，实为岳鸟人恶作剧",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np061",
                     "name": "玉牌",
                     "type": "material",
                     "description": "七枚玉牌，用于寻找岳鸟人遗物",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np062",
                     "name": "秘卷",
                     "type": "material",
                     "description": "皮卷，记录岳鸟人遗物线索",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np063",
@@ -17552,7 +17558,8 @@
                     "name": "最后一块玉牌（胶西城）",
                     "type": "material",
                     "description": "玉牌刻‘胶西城’，背面有划掉的痕迹，对应缺‘不’字，属于八块玉牌之一。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np065",
@@ -17586,7 +17593,8 @@
                     "name": "都卢难旦妖铃",
                     "type": "material",
                     "description": "小紫用玉瓶装阴魂。",
-                    "grade": "极品"
+                    "grade": "极品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np069",
@@ -17607,7 +17615,8 @@
                     "name": "青冥琥珀",
                     "type": "material",
                     "description": "青冥琥珀为天青色，传说是天龙的碧血所化，比龙睛玉还少见。",
-                    "grade": "下品"
+                    "grade": "下品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np073",
@@ -17641,7 +17650,8 @@
                     "name": "五灵石",
                     "type": "consumable",
                     "description": "小紫已有血如意、黄泉玉、青冥琥珀，缺玄水玉和龙槎星辰。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np080",
@@ -20419,6 +20429,20 @@
                     "label": "剑玉姬落棋"
                   },
                   "sourceEventId": "lyl.event.xiaoyingzhou_blacksea_trap_07_beat"
+                },
+                "knowledge.player.entity.liuchao.character.jing_li": {
+                  "factId": "knowledge.player.entity.liuchao.character.jing_li",
+                  "subjectId": "liuchao.character.jing_li",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 9,
+                  "claim": "你已知晓惊理",
+                  "source": {
+                    "kind": "observed",
+                    "label": "太泉钥匙"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_sacred_fruit_05"
                 },
                 "knowledge.player.entity.liuchao.character.pan_jinlian": {
                   "factId": "knowledge.player.entity.liuchao.character.pan_jinlian",

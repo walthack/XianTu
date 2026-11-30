@@ -208,7 +208,7 @@
       },
       {
         "eventId": "lyl.event.taiquan_sacred_fruit_05",
-        "mustReach": "小紫让梦娘说出岳鹏举在迷楼中藏有钥匙及太泉熊谷一四七五。",
+        "mustReach": "刘娥转述岳鹏举留下的钥匙与暗号「太泉熊谷一四七五」。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",
@@ -228,7 +228,7 @@
       },
       {
         "eventId": "lyl.event.taiquan_sacred_fruit_07",
-        "mustReach": "程宗扬一行抵达苍澜镇，物价高昂，程宗扬购买衣物兵器。",
+        "mustReach": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",

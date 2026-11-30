@@ -48,6 +48,30 @@
       }
     },
     {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_05].description",
+      "from": "小紫让梦娘说出岳鹏举在迷楼中留下钥匙及太泉熊谷一四七五。",
+      "to": "惊理把岳鹏举留下的钥匙放到桌上；刘娥转述暗号「太泉熊谷一四七五」。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_05].axisBeat",
+      "from": "小紫让梦娘说出岳鹏举在迷楼中藏有钥匙及太泉熊谷一四七五。",
+      "to": "刘娥转述岳鹏举留下的钥匙与暗号「太泉熊谷一四七五」。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07].description",
+      "from": "程宗扬一行抵达苍澜镇，昂贵物价与异常环境提示太泉风险。",
+      "to": "程宗扬一行抵达苍澜镇。此来是了却师帅遗命，到古阵西部祭那块红石；进阵的路，到镇上再打听。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07].axisBeat",
+      "from": "程宗扬一行抵达苍澜镇，物价高昂，程宗扬购买衣物兵器。",
+      "to": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。"
+    },
+    {
       "op": "insertKeys",
       "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07]",
       "afterKey": "objective",
