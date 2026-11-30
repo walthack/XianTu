@@ -72,6 +72,30 @@
       "to": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。"
     },
     {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07].objective",
+      "from": "在苍澜镇采购装备物资",
+      "to": "抵达苍澜镇，打听进入太泉古阵的路"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07].playerCompletionContract.actions[id=advance_declared_objective].label",
+      "from": "在苍澜镇采购装备物资",
+      "to": "抵达苍澜镇，打听进入太泉古阵的路"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07].playerCompletionContract.actions[id=advance_declared_objective].actionText",
+      "from": "我按当前主线目标行动：在苍澜镇采购装备物资",
+      "to": "我按当前主线目标行动：抵达苍澜镇，打听进入太泉古阵的路"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07].playerCompletionContract.actions[id=advance_declared_objective].outcomeText.success",
+      "from": "你已亲自执行“在苍澜镇采购装备物资”；事件完成真值将由本地引擎落账。",
+      "to": "你已亲自执行“抵达苍澜镇，打听进入太泉古阵的路”；事件完成真值将由本地引擎落账。"
+    },
+    {
       "op": "insertKeys",
       "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07]",
       "afterKey": "objective",
@@ -94,7 +118,7 @@
             "name": "抵达苍澜镇",
             "description": "程宗扬一行抵达苍澜镇。萧遥逸带伤同行，此来取赤阳圣果为他续脉；身上带着岳鹏举留下的钥匙，入阵后要去熊谷对上「太泉熊谷一四七五」。",
             "axisBeat": "抵达苍澜镇。萧遥逸带伤随行，取圣果治伤，并携岳鹏举钥匙查熊谷。",
-            "objective": "在苍澜镇采购装备物资"
+            "objective": "抵达苍澜镇，打听进入太泉古阵的路"
           },
           {
             "when": [
@@ -107,7 +131,7 @@
             "name": "抵达苍澜镇",
             "description": "程宗扬一行抵达苍澜镇。身上带着岳鹏举留下的钥匙，入阵后循「太泉熊谷一四七五」去探熊谷；赤阳圣果此行改为自用，师帅要他祭西部红石的遗命也一并了结。",
             "axisBeat": "抵达苍澜镇。携岳鹏举钥匙入阵探熊谷，圣果改为自用，并了却王哲遗命。",
-            "objective": "在苍澜镇采购装备物资"
+            "objective": "抵达苍澜镇，打听进入太泉古阵的路"
           },
           {
             "when": [
@@ -120,14 +144,14 @@
             "name": "抵达苍澜镇",
             "description": "程宗扬一行抵达苍澜镇。萧遥逸带伤同行，此来取赤阳圣果为他续脉；师帅要他到古阵西部祭红石的遗命，也一并了结。",
             "axisBeat": "抵达苍澜镇。萧遥逸带伤随行，取圣果治伤，并了却王哲遗命。",
-            "objective": "在苍澜镇采购装备物资"
+            "objective": "抵达苍澜镇，打听进入太泉古阵的路"
           },
           {
             "when": [],
             "name": "抵达苍澜镇",
             "description": "程宗扬一行抵达苍澜镇。此来是了却师帅遗命，到古阵西部祭那块红石；进阵的路，到镇上再打听。",
             "axisBeat": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。",
-            "objective": "在苍澜镇采购装备物资"
+            "objective": "抵达苍澜镇，打听进入太泉古阵的路"
           }
         ]
       }
