@@ -44,3 +44,9 @@ export function resolveItemPresentation(save: ItemPresentationView | null | unde
     description: state?.description || item?.描述 || definition?.description || '',
   };
 }
+
+/** 剧情物品（物品表 storyItem: true）：不能丢弃，「使用」只走剧情触发（用户 2026-11-30 19:17 定）。 */
+export const STORY_ITEM_NOTE = '剧情物品：不能丢弃，到用得着的时候会在剧情里用上。';
+export function isStoryItem(item: { 物品ID?: string } | null | undefined): boolean {
+  return !!item?.物品ID && catalogItem(item.物品ID)?.storyItem === true;
+}

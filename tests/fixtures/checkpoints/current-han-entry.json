@@ -17322,7 +17322,8 @@
                     "name": "岳鹏举钥匙",
                     "type": "other",
                     "description": "程宗扬持有岳鹏举留下的钥匙，指向太泉熊谷一四七五。",
-                    "grade": "中品"
+                    "grade": "中品",
+                    "storyItem": true
                   },
                   {
                     "id": "lyl.item.np028",
