@@ -71,6 +71,8 @@ export function toUserFacingAIError(error: unknown, info: { retries?: number; lo
   const quota = /insufficient[_ -]?quota|quota.{0,20}(?:exceed|耗尽|不足)|credit|余额|billing|payment required/i.test(message);
 
   let userMessage: string;
+  // 密钥、额度、权限这三类重试也没用，要玩家自己去“API管理”处理：和审核拦截一样回传给当前回合，免得被说成「格式不正确」（REPORT-8092-1b587f36 P2）。
+  let accountBlocked = false;
   if (isEmptyOutputError(error)) {
     userMessage = packText('report8091.moderation.emptyOutput');
   } else if (isContentModerationError(error)) {
@@ -79,10 +81,13 @@ export function toUserFacingAIError(error: unknown, info: { retries?: number; lo
       : packText('report8091.moderation.blocked');
   } else if (status === 401 || /invalid.{0,12}(?:api[_ -]?key|密钥)|unauthori[sz]ed|authentication/i.test(message)) {
     userMessage = 'API 密钥无效或已过期。请打开“API管理”重新填写密钥，并使用“测试连接”验证。';
+    accountBlocked = true;
   } else if (status === 402 || quota) {
     userMessage = 'API 额度或账户余额不足。请充值/更换提供商，或在“API管理”切换到仍有额度的配置。';
+    accountBlocked = true;
   } else if (status === 403) {
     userMessage = 'API 拒绝访问（403）。请检查密钥权限、模型访问权限和账户状态。';
+    accountBlocked = true;
   } else if (status === 429 || /\b429\b/.test(message)) {
     userMessage = `AI 请求过于频繁（429）。${retried}请稍后再试或降低并发。`;
   } else if (status === 503 || /service unavailable/i.test(message)) {
@@ -97,7 +102,7 @@ export function toUserFacingAIError(error: unknown, info: { retries?: number; lo
 
   const result = new Error(userMessage);
   (result as any).cause = error;
-  if (isContentModerationError(error) && !info.localFallback) for (const receive of responseErrorObservers) receive(result);
+  if (accountBlocked || (isContentModerationError(error) && !info.localFallback)) for (const receive of responseErrorObservers) receive(result);
   return result;
 }
 
