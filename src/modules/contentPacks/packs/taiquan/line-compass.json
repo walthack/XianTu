@@ -56,6 +56,48 @@
           "note": "宋版入口（P-15；lcq:42253–42258）；2026-11-28 起读萧遥逸在队（支线钥匙样板 H8 的「人」那一把，熊谷钥匙那一把在本关「太泉钥匙」一拍发放）"
         },
         {
+          "id": "tq_entry_key",
+          "eventId": "lyl.event.taiquan_sacred_fruit_07",
+          "when": [
+            {
+              "path": "unlock.taiquan",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "item.lyl.item.np025.held",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "keys": [
+            {
+              "id": "xiao_in_party",
+              "labelKey": "lineCompass.taiquan.key.xiao_in_party",
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_yao_yi",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "id": "xionggu_key",
+              "labelKey": "lineCompass.taiquan.key.xionggu_key",
+              "when": [
+                {
+                  "path": "item.lyl.item.np025.held",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            }
+          ],
+          "hintKey": "lineCompass.taiquan.step.tq_entry_key",
+          "note": "只有钥匙、萧遥逸不在队（剧情策划 2026-11-30 核定稿乙，总策划 19:32 代定）：提示跟着钥匙走，不再出王哲版「打听进古阵的路」"
+        },
+        {
           "id": "tq_entry_wangzhe",
           "eventId": "lyl.event.taiquan_sacred_fruit_07",
           "when": [
