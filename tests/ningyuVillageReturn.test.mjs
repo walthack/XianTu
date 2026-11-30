@@ -121,6 +121,15 @@ test('④c 这一拍进账后不另发声望和共历好感（拍的奖励只按
   }
 }));
 
+test('④d 按钮填进输入框的那句话不会被当成跨国出行（页面实点时正文后多出过「请先开地图去花苗寨」）', () => withFixedHost(async () => {
+  assert.match(T.mapPreparationNotice(clone(W.afterPlan), '我动身去南荒山村') || '', /开地图/, '对照：点名去南荒山村的话会出这条提示');
+  for (const start of [W.afterPlan, W.inTaiquan]) {
+    const [action] = offered(clone(start));
+    assert.ok(action.actionText);
+    assert.equal(T.mapPreparationNotice(clone(start), action.actionText), undefined);
+  }
+}));
+
 test('⑥ 太泉圣果关：小瀛洲关没接的，这里还能接；接完不再出', () => withFixedHost(async () => {
   const save = clone(W.inTaiquan);
   assert.ok(!done(save).includes(SONG_CLOSED) && rt(save).modId === TAIQUAN_STAGE);

@@ -17870,7 +17870,7 @@
                       {
                         "id": "act.ningyu.song.village_return_taiquan",
                         "label": "去接凝羽",
-                        "actionText": "我动身去南荒山村，把凝羽接回来同行。",
+                        "actionText": "我动身南下，把留在山村调理的凝羽接回来同行。",
                         "timeCost": 1,
                         "kind": "attempt",
                         "requiresPreparation": [],
@@ -17892,7 +17892,7 @@
                         },
                         "intentMatch": {
                           "matchAny": [
-                            "我动身去南荒山村，把凝羽接回来同行。",
+                            "我动身南下，把留在山村调理的凝羽接回来同行。",
                             "去接凝羽"
                           ]
                         }
