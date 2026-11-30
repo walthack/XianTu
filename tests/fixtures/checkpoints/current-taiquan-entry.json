@@ -17430,7 +17430,7 @@
                         "actionText": "我按当前主线目标行动：在迷楼中寻找太泉钥匙线索",
                         "timeCost": 1,
                         "outcomeText": {
-                          "success": "你已亲自执行“在迷楼中寻找太泉钥匙线索”；事件完成真值将由本地引擎落账。",
+                          "success": "惊理把钥匙放到桌上：形如短剑，柄上有熊头，是岳鹏举留在迷楼里的那一把。「太泉熊谷一四七五」这句话也记下了。钥匙由你收起。",
                           "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                           "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
                         },
@@ -23296,7 +23296,7 @@
                   "readyAtTurn": 8
                 },
                 "lyl.event.taiquan_sacred_fruit_05": {
-                  "contractHash": "6e5abbdb",
+                  "contractHash": "82e6ccbd",
                   "attemptCount": 1,
                   "preparations": [],
                   "attempts": [
@@ -23304,7 +23304,7 @@
                       "actionId": "advance_declared_objective",
                       "outcome": "success",
                       "attemptedAtTurn": 9,
-                      "detail": "你已亲自执行“在迷楼中寻找太泉钥匙线索”；事件完成真值将由本地引擎落账。"
+                      "detail": "惊理把钥匙放到桌上：形如短剑，柄上有熊头，是岳鹏举留在迷楼里的那一把。「太泉熊谷一四七五」这句话也记下了。钥匙由你收起。"
                     }
                   ],
                   "lastAttemptAtTurn": 9,

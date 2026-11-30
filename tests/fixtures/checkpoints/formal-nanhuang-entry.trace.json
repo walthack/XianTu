@@ -175,7 +175,8 @@
   "completed": 13,
   "closedLines": 0,
   "party": [
-   "liuchao.character.ning_yu"
+   "liuchao.character.ning_yu",
+   "liuchao.character.wu_er_lang"
   ],
   "eventId": "lcq.event.iron_bridge_ambush",
   "eventName": "铁索桥伏击",
