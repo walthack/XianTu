@@ -11394,7 +11394,9 @@
                   "beat.ningyu.y6_door": 10,
                   "beat.ningyu.y6.knock": 10,
                   "beat.ningyu.y6.call": 10,
-                  "beat.ningyu.y6.recall": 10
+                  "beat.ningyu.y6.recall": 10,
+                  "beat.ningyu.song_village_return": 10,
+                  "beat.ningyu.song_village_return_taiquan": 10
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",
@@ -17831,6 +17833,69 @@
                         "requiresPreparation": [
                           "sequence_step_1"
                         ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+                  "name": "凝羽：她不会说",
+                  "description": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+                  "objective": "凝羽留在南荒山村调理，可以去接她了。",
+                  "axisAnchor": "第121章",
+                  "critical": false,
+                  "conditions": [],
+                  "completion": [
+                    {
+                      "path": "flags.event.lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return.done",
+                      "operator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "relatedCharacterIds": [
+                    "liuchao.character.ning_yu",
+                    "liuchao.character.shang_zhen_yu"
+                  ],
+                  "exploration": {
+                    "role": "seed"
+                  },
+                  "questLineBeatId": "beat.ningyu.song_village_return_taiquan",
+                  "sharedExperience": "suppress",
+                  "playerCompletionContract": {
+                    "kind": "objective_action",
+                    "settleOn": [
+                      "success"
+                    ],
+                    "actions": [
+                      {
+                        "id": "act.ningyu.song.village_return_taiquan",
+                        "label": "去接凝羽",
+                        "actionText": "我动身南下，把留在山村调理的凝羽接回来同行。",
+                        "timeCost": 1,
+                        "kind": "attempt",
+                        "requiresPreparation": [],
+                        "requiresPresentCharacterIds": [],
+                        "cast": {
+                          "present": [
+                            "liuchao.character.ning_yu",
+                            "liuchao.character.shang_zhen_yu"
+                          ]
+                        },
+                        "sceneLocation": "南荒山村",
+                        "sceneObjective": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+                        "fallbackText": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                        "forceFixed": true,
+                        "outcomeText": {
+                          "success": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                          "partial": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                          "failure": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。"
+                        },
+                        "intentMatch": {
+                          "matchAny": [
+                            "我动身南下，把留在山村调理的凝羽接回来同行。",
+                            "去接凝羽"
+                          ]
+                        }
                       }
                     ]
                   }

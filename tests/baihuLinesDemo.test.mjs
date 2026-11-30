@@ -30,7 +30,7 @@ const action=(f,id)=>eventOf(f).playerCompletionContract.actions.find(a=>a.id===
 // ---------------------------------------------------------------- pack integrity
 test('every pack beat is projected as an optional event and every new id is in the id table',()=>{
  assert.deepEqual(catalog.questLines.map(l=>l.id),PACK_LINES);
- assert.equal(beats.length,16); // 2026-11-09 交接需求三：凝羽暂留后的驿馆会合拍
+ assert.equal(beats.length,18); // 2026-11-09 交接需求三：凝羽暂留后的驿馆会合拍；2026-11-30 凝羽山村接回两拍（小瀛洲关、太泉圣果关各一）
  for(const b of beats){
   const stage=stageMod(b.stageId),e=stage.scenario.events.find(e=>e.id===b.eventId);
   assert.ok(e,b.eventId);assert.equal(e.critical,false);assert.equal(e.questLineBeatId,b.id);

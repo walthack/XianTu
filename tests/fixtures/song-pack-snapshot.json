@@ -1161,6 +1161,7 @@
    "lyl.event.linjia_sees_ningyi": "<<FALLBACK>>",
    "lyl.event.xihu_villa_eavesdrop": "<<FALLBACK>>",
    "lyl.event.linchong_still_exiled": "<<FALLBACK>>",
+   "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return": "<<FALLBACK>>",
    "lyl.event.__song_s0_not_in_catalog__": "<<FALLBACK>>"
   }
  },
@@ -1911,6 +1912,12 @@
    "idOnly": "blacksea",
    "full": "blacksea",
    "anchorOnly": "theme"
+  },
+  "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return": {
+   "chapterId": null,
+   "idOnly": "theme",
+   "full": "blacksea",
+   "anchorOnly": "theme"
   }
  },
  "objectives": {
@@ -2393,6 +2400,10 @@
   "lyl.event.linchong_still_exiled": {
    "idOnly": "",
    "full": "确认林冲仍赴江州：野猪林未死、刺配未撤"
+  },
+  "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return": {
+   "idOnly": "",
+   "full": "凝羽留在南荒山村调理，可以去接她了。"
   }
  },
  "secondaryLines": [

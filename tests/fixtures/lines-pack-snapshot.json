@@ -4195,6 +4195,7 @@
    "lyl.event.taiquan_sacred_fruit_10": "<<FALLBACK>>",
    "lyl.event.sacred_against_lin": "<<FALLBACK>>",
    "lyl.event.sacred_jin_drought": "<<FALLBACK>>",
+   "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return": "<<FALLBACK>>",
    "lyl.event.__lines_s0_not_in_catalog__": "<<FALLBACK>>",
    "liuchao.event.qin_hook_fangshi_rumor": "咸阳传闻"
   },
@@ -5871,6 +5872,12 @@
    "chapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",
    "idOnly": "battle",
    "full": "battle",
+   "anchorOnly": "theme"
+  },
+  "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return": {
+   "chapterId": null,
+   "idOnly": "theme",
+   "full": "blacksea",
    "anchorOnly": "theme"
   },
   "lyl.event.find_exit": {
@@ -8119,6 +8126,10 @@
    "idOnly": "",
    "full": "趁晋国大旱收粮，把建康当成营销中心来做"
   },
+  "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return": {
+   "idOnly": "",
+   "full": "凝羽留在南荒山村调理，可以去接她了。"
+  },
   "lyl.event.find_exit": {
    "idOnly": "",
    "full": "在蚁穴中寻找出口"
@@ -9089,7 +9100,7 @@
     ]
    ]
   },
-  "storyRouteLocationProbeCount": 1154,
+  "storyRouteLocationProbeCount": 1156,
   "storyRouteLocation": {
    "lcq.event.ningyu_regicide_offer": "南荒途中·商队宿处",
    "lcq.event.iron_bridge_ambush": "南荒途中·铁索桥",
@@ -9982,7 +9993,7 @@
    }
   ],
   "beatsAtUndefined": [],
-  "beatsAtProbeCount": 592,
+  "beatsAtProbeCount": 594,
   "beatsAt": {
    "lcq.event.s01_03": [
     {

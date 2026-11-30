@@ -4845,6 +4845,12 @@
     },
     {
       "kind": "action",
+      "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return:act.ningyu.song.village_return_taiquan",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "lyl.event.taiquan_sacred_fruit_01:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
       "aliases": []
@@ -4991,6 +4997,12 @@
       "kind": "action",
       "id": "lyl.event.xiaoyingzhou_paper_mint:force_paper_tax_and_retreat",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return:act.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
@@ -12307,6 +12319,12 @@
     },
     {
       "kind": "event",
+      "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
       "id": "lyl.event.taiquan_sacred_fruit_02",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
       "aliases": []
@@ -12447,6 +12465,12 @@
       "kind": "event",
       "id": "lyl.event.xiaoyingzhou_paper_plan",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
@@ -21497,6 +21521,12 @@
     },
     {
       "kind": "state",
+      "id": "branch.ningyu.song_village_returned",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "state",
       "id": "branch.ningyu.y5_rejoined",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -22230,6 +22260,12 @@
     {
       "kind": "text",
       "id": "brief.ningyu.o2_regicide",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "brief.ningyu.song.village_return",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -23999,6 +24035,12 @@
     },
     {
       "kind": "text",
+      "id": "intent.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "intent.ningyu.y3.nothing",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24858,6 +24900,12 @@
     {
       "kind": "text",
       "id": "outcome.act.ningyu.o2.refuse",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "outcome.act.ningyu.song.village_return",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -26831,6 +26879,12 @@
     },
     {
       "kind": "text",
+      "id": "text.act.ningyu.song.village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "text.act.ningyu.y3.nothing",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -27366,6 +27420,12 @@
     {
       "kind": "text",
       "id": "text.obj.ningyu.o2_regicide",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "text.obj.ningyu.song.village_return",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

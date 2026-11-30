@@ -1,5 +1,5 @@
 {
-  "version": "fddf7c22809518b6",
+  "version": "868c875cd19586d8",
   "contracts": [
     {
       "meta": {
@@ -26302,6 +26302,142 @@
       ]
     },
     {
+      "stageId": "lyl.xiaoyingzhou_blacksea_trap",
+      "events": [
+        {
+          "id": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+          "name": "凝羽：她不会说",
+          "description": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+          "objective": "凝羽留在南荒山村调理，可以去接她了。",
+          "axisAnchor": "第120章",
+          "critical": false,
+          "conditions": [],
+          "completion": [
+            {
+              "path": "flags.event.lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.ning_yu",
+            "liuchao.character.shang_zhen_yu"
+          ],
+          "exploration": {
+            "role": "seed"
+          },
+          "questLineBeatId": "beat.ningyu.song_village_return",
+          "sharedExperience": "suppress",
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "actions": [
+              {
+                "id": "act.ningyu.song.village_return",
+                "label": "去接凝羽",
+                "actionText": "我动身南下，把留在山村调理的凝羽接回来同行。",
+                "timeCost": 1,
+                "kind": "attempt",
+                "requiresPreparation": [],
+                "requiresPresentCharacterIds": [],
+                "cast": {
+                  "present": [
+                    "liuchao.character.ning_yu",
+                    "liuchao.character.shang_zhen_yu"
+                  ]
+                },
+                "sceneLocation": "南荒山村",
+                "sceneObjective": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+                "fallbackText": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                "forceFixed": true,
+                "outcomeText": {
+                  "success": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                  "partial": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                  "failure": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。"
+                },
+                "intentMatch": {
+                  "matchAny": [
+                    "我动身南下，把留在山村调理的凝羽接回来同行。",
+                    "去接凝羽"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stageId": "lyl.taiquan_sacred_fruit",
+      "events": [
+        {
+          "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+          "name": "凝羽：她不会说",
+          "description": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+          "objective": "凝羽留在南荒山村调理，可以去接她了。",
+          "axisAnchor": "第121章",
+          "critical": false,
+          "conditions": [],
+          "completion": [
+            {
+              "path": "flags.event.lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.ning_yu",
+            "liuchao.character.shang_zhen_yu"
+          ],
+          "exploration": {
+            "role": "seed"
+          },
+          "questLineBeatId": "beat.ningyu.song_village_return_taiquan",
+          "sharedExperience": "suppress",
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "actions": [
+              {
+                "id": "act.ningyu.song.village_return_taiquan",
+                "label": "去接凝羽",
+                "actionText": "我动身南下，把留在山村调理的凝羽接回来同行。",
+                "timeCost": 1,
+                "kind": "attempt",
+                "requiresPreparation": [],
+                "requiresPresentCharacterIds": [],
+                "cast": {
+                  "present": [
+                    "liuchao.character.ning_yu",
+                    "liuchao.character.shang_zhen_yu"
+                  ]
+                },
+                "sceneLocation": "南荒山村",
+                "sceneObjective": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
+                "fallbackText": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                "forceFixed": true,
+                "outcomeText": {
+                  "success": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                  "partial": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+                  "failure": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。"
+                },
+                "intentMatch": {
+                  "matchAny": [
+                    "我动身南下，把留在山村调理的凝羽接回来同行。",
+                    "去接凝羽"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "stageId": "lcq.stage_04",
       "events": [
         {
@@ -28511,6 +28647,146 @@
           "canonChapter": 123,
           "briefId": "brief.ningyu.y6.recall",
           "objectiveId": "text.obj.ningyu.y6.recall"
+        },
+        {
+          "id": "beat.ningyu.song_village_return",
+          "mode": "standalone",
+          "hostEventId": null,
+          "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+          "requires": {
+            "all": [
+              {
+                "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+              },
+              {
+                "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+              },
+              {
+                "not": {
+                  "flag": {
+                    "id": "branch.ningyu.song_village_returned",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          },
+          "closeWhen": {
+            "any": [
+              {
+                "eventDone": "lyl.event.taiquan_sacred_fruit_06"
+              }
+            ]
+          },
+          "completedBy": {
+            "eventActionReceipt": {
+              "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+              "actionId": "act.ningyu.song.village_return"
+            }
+          },
+          "onComplete": [],
+          "byAction": {
+            "act.ningyu.song.village_return": [
+              {
+                "kind": "setState",
+                "stateId": "branch.ningyu.song_village_returned",
+                "value": true
+              }
+            ]
+          },
+          "role": [
+            "transition"
+          ],
+          "steps": [
+            {
+              "actionId": "act.ningyu.song.village_return",
+              "kind": "attempt",
+              "labelId": "text.act.ningyu.song.village_return",
+              "intentId": "intent.ningyu.song.village_return",
+              "outcomeId": "outcome.act.ningyu.song.village_return",
+              "replyMode": "fixed"
+            }
+          ],
+          "sharedExperience": "suppress",
+          "stageId": "lyl.xiaoyingzhou_blacksea_trap",
+          "sceneLocationId": "lcq.location.yeao_village",
+          "presentActorIds": [
+            "liuchao.character.ning_yu",
+            "liuchao.character.shang_zhen_yu"
+          ],
+          "canonChapter": 120,
+          "briefId": "brief.ningyu.song.village_return",
+          "objectiveId": "text.obj.ningyu.song.village_return"
+        },
+        {
+          "id": "beat.ningyu.song_village_return_taiquan",
+          "mode": "standalone",
+          "hostEventId": null,
+          "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+          "requires": {
+            "all": [
+              {
+                "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+              },
+              {
+                "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+              },
+              {
+                "not": {
+                  "flag": {
+                    "id": "branch.ningyu.song_village_returned",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          },
+          "closeWhen": {
+            "any": [
+              {
+                "eventDone": "lyl.event.taiquan_sacred_fruit_06"
+              }
+            ]
+          },
+          "completedBy": {
+            "eventActionReceipt": {
+              "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+              "actionId": "act.ningyu.song.village_return_taiquan"
+            }
+          },
+          "onComplete": [],
+          "byAction": {
+            "act.ningyu.song.village_return_taiquan": [
+              {
+                "kind": "setState",
+                "stateId": "branch.ningyu.song_village_returned",
+                "value": true
+              }
+            ]
+          },
+          "role": [
+            "transition"
+          ],
+          "steps": [
+            {
+              "actionId": "act.ningyu.song.village_return_taiquan",
+              "kind": "attempt",
+              "labelId": "text.act.ningyu.song.village_return",
+              "intentId": "intent.ningyu.song.village_return",
+              "outcomeId": "outcome.act.ningyu.song.village_return",
+              "replyMode": "fixed"
+            }
+          ],
+          "sharedExperience": "suppress",
+          "stageId": "lyl.taiquan_sacred_fruit",
+          "sceneLocationId": "lcq.location.yeao_village",
+          "presentActorIds": [
+            "liuchao.character.ning_yu",
+            "liuchao.character.shang_zhen_yu"
+          ],
+          "canonChapter": 121,
+          "briefId": "brief.ningyu.song.village_return",
+          "objectiveId": "text.obj.ningyu.song.village_return"
         }
       ],
       "nameId": "text.line.char.ning_yu.title",
@@ -30635,6 +30911,11 @@
     "text.line_log.outcome.expired": "主线继续后到期",
     "text.line_log.respond": "回应",
     "text.line_log.skip": "明确略过",
+    "text.act.ningyu.song.village_return": "去接凝羽",
+    "intent.ningyu.song.village_return": "我动身南下，把留在山村调理的凝羽接回来同行。",
+    "outcome.act.ningyu.song.village_return": "你动身南下，一路无话，再进南荒山村时，叶媪与殇侯都在院中。\n叶媪道：「半年之期刚满你就寻上门。人既已调理妥当，老身也不拦你，带走便是。」\n殇侯道：「小程子，她的伤势已无大碍，眼下随你同行无碍。」\n门开，凝羽走出。\n凝羽道：「前番闭门不见，是怕见了公子便什么都顾不得；如今伤势已妥，不再耽误公子进境，便随公子同行。」\n你道：「好。收拾妥当，咱们便动身。」\n回程同样一路无话，凝羽随你同行。",
+    "text.obj.ningyu.song.village_return": "凝羽留在南荒山村调理，可以去接她了。",
+    "brief.ningyu.song.village_return": "宋线小瀛洲问清纸钞之后、宋线收束之前，不论身在何处，都可动身去南荒山村接回留村调理的凝羽。路程一笔带过，不做地图往返；山村里叶媪、殇侯在场，门开凝羽走出，对白按剧情策划核定稿原样，不增删人物、不补称谓；只坐实伤势已可同行，不写学艺告一段落、不写修为进境；本线在队同伴不出面。结束后你仍在出发的地方。固定正文，代码按回执结算入队；正文不自行改写好感、世界事实或主线结果。",
     "qin.liuchao.event.qin_hook_fangshi_rumor.description": "商会伙计一路打听，在你落脚处传来口信：「咸阳有个方士，逢人就说是程少主请来的。小的听到这话，不敢耽搁，赶来问您一声。」",
     "qin.liuchao.event.qin_hook_fangshi_rumor.axisBeat": "南荒、晋、宋、汉、唐中三条线收束后，商会伙计传来咸阳方士的口信。",
     "qin.liuchao.event.qin_hook_fangshi_rumor.objective": "听取口信，决定何时前往咸阳",

@@ -55,6 +55,9 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
     { eventId: 'lcq.event.wuerlang_joins', characterId: WU_ER, plotForced: true },
     { eventId: 'lcq.event.rainforest_black_shoal', characterId: YUN, plotForced: true },
     { eventId: 'lcq.event.rainforest_black_shoal', characterId: XIE_YI, plotForced: true },
+    // 凝羽山村接回（剧情策划 2026-11-30 核定）：小瀛洲关、太泉圣果关各挂一拍，接过一次另一拍不再出。
+    { eventId: 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', characterId: NING_YU },
+    { eventId: 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return', characterId: NING_YU },
   ]);
   assert.deepEqual(repo.partyLeaves, [
     { eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU },
@@ -67,7 +70,8 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
   assert.deepEqual(roster(['lcq.event.s02_05']), []);
   assert.deepEqual(roster(['lcq.event.s02_06']), [NING_YU]);
   assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment']), [NING_YU, XIAO_ZI]);
-  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu']), [XIAO_ZI], '凝羽留村疗伤后不在队，归队时点未定');
+  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu']), [XIAO_ZI], '凝羽留村疗伤后不在队');
+  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu', 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return']), [XIAO_ZI, NING_YU], '去山村接回后重新在队');
   assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu', 'lcq.event.s12_10_rescue_xiao']), [XIAO_ZI, XIAO]);
   // 南荒剧情强制同行三人（剧情策划 2026-11-30 01:40 拍点）：武二郎伏虎入队，云苍峰、谢艺黑石滩渡河入队；谢艺托付当场离队，武二郎、云苍峰林子分手离队。
   const nanhuang = ['lcq.event.s02_06', 'lcq.event.wuerlang_joins', 'lcq.event.rainforest_black_shoal', 'lcq.event.xieyi_entrustment', 'lcq.event.s05b_wuer_suli_depart'];
