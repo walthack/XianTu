@@ -17402,11 +17402,11 @@
                 {
                   "id": "lyl.event.taiquan_sacred_fruit_05",
                   "name": "太泉钥匙",
-                  "description": "小紫让梦娘说出岳鹏举在迷楼中留下钥匙及太泉熊谷一四七五。",
+                  "description": "惊理把岳鹏举留下的钥匙放到桌上；刘娥转述暗号「太泉熊谷一四七五」。",
                   "axisId": "yunlong.79.1",
                   "axisAnchor": "六朝云龙吟·#79·钥匙",
                   "axisSeq": 640,
-                  "axisBeat": "小紫让梦娘说出岳鹏举在迷楼中藏有钥匙及太泉熊谷一四七五。",
+                  "axisBeat": "刘娥转述岳鹏举留下的钥匙与暗号「太泉熊谷一四七五」。",
                   "critical": true,
                   "completion": [
                     {
@@ -17493,11 +17493,11 @@
                 {
                   "id": "lyl.event.taiquan_sacred_fruit_07",
                   "name": "抵达苍澜镇",
-                  "description": "程宗扬一行抵达苍澜镇，昂贵物价与异常环境提示太泉风险。",
+                  "description": "程宗扬一行抵达苍澜镇。此来是了却师帅遗命，到古阵西部祭那块红石；进阵的路，到镇上再打听。",
                   "axisId": "yunlong.86.2",
                   "axisAnchor": "六朝云龙吟·#86·迷雾",
                   "axisSeq": 648,
-                  "axisBeat": "程宗扬一行抵达苍澜镇，物价高昂，程宗扬购买衣物兵器。",
+                  "axisBeat": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。",
                   "critical": true,
                   "completion": [
                     {
@@ -19036,6 +19036,20 @@
                     "label": "剑玉姬落棋"
                   },
                   "sourceEventId": "lyl.event.xiaoyingzhou_blacksea_trap_07_beat"
+                },
+                "knowledge.player.entity.liuchao.character.jing_li": {
+                  "factId": "knowledge.player.entity.liuchao.character.jing_li",
+                  "subjectId": "liuchao.character.jing_li",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 9,
+                  "claim": "你已知晓惊理",
+                  "source": {
+                    "kind": "observed",
+                    "label": "太泉钥匙"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_sacred_fruit_05"
                 }
               },
               "pathReceipts": {

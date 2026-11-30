@@ -2491,7 +2491,7 @@
      "eventId": "lyl.event.taiquan_sacred_fruit_06"
     },
     {
-     "reviewSummary": "在苍澜镇采购衣物兵器，记下这里贵得不正常",
+     "reviewSummary": "抵达苍澜镇，到镇上打听进阵的路",
      "status": "ready",
      "stageId": "lyl.taiquan_sacred_fruit",
      "eventId": "lyl.event.taiquan_sacred_fruit_07"
@@ -2523,7 +2523,7 @@
     "lcq.event.s02_01",
     "lyl.event.taiquan_sacred_fruit_05"
    ],
-   "entryHint": "岳鹏举把太泉的钥匙藏在云涛观迷楼里，暗号是「太泉熊谷一四七五」——那地方进得去。",
+   "entryHint": "岳鹏举把太泉的钥匙藏在云涛观迷楼里，暗号是「太泉熊谷一四七五」——入阵后去熊谷。",
    "unlock": "taiquan",
    "entryHintKeys": {
     "locked": {
@@ -2561,7 +2561,7 @@
      "beforeUnlock": true
     },
     {
-     "reviewSummary": "经小紫、梦娘问出：岳鹏举把钥匙藏在迷楼，暗号太泉熊谷一四七五",
+     "reviewSummary": "经刘娥转述：岳鹏举把钥匙交她保管，暗号太泉熊谷一四七五",
      "status": "ready",
      "stageId": "lyl.taiquan_sacred_fruit",
      "eventId": "lyl.event.taiquan_sacred_fruit_05",
