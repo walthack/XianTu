@@ -11,7 +11,8 @@
         "description": "程宗扬从现代世界带来的背包，内有情趣内衣、安全套、按摩棒。",
         "type": "other",
         "grade": "凡品",
-        "techniqueId": "lcq.technique.jiuyang"
+        "techniqueId": "lcq.technique.jiuyang",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -1594,7 +1595,8 @@
         "name": "谢艺骨灰",
         "description": "谢艺伤重辞世后留下的骨灰。只在死亡线生成一次，生还线不得出现。",
         "type": "other",
-        "grade": "凡品"
+        "grade": "凡品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2287,7 +2289,8 @@
         "name": "电击棒（岳帅遗物）",
         "type": "consumable",
         "description": "存放于胶西邸井中白石下瓷缸内，岳帅恶作剧道具，沾水导电以惩罚尝试者。",
-        "grade": "仙品"
+        "grade": "仙品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2359,7 +2362,8 @@
         "name": "八块羊脂玉牌（岳帅信物）",
         "type": "material",
         "description": "八块玉牌来自刘奭玉牒，指向武帝秘境。线索可连成'日出东方，唯我不败'，缺'不'字。",
-        "grade": "仙品"
+        "grade": "仙品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2407,7 +2411,8 @@
         "name": "电击棒",
         "type": "other",
         "description": "程宗扬使用电击棒作为引雷器，抵御魔尊周围的雷击，效果为一透明屏障吸收闪电。",
-        "grade": "仙品"
+        "grade": "仙品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2431,7 +2436,8 @@
         "name": "白石/岳鹏举画押石",
         "type": "material",
         "description": "刻有岳鹏举画押与‘不许小便’的白色条石，用于替代陵墓石锁填充空洞开启大门，画押处为笑脸。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2453,7 +2459,8 @@
         "name": "武穆秘籍",
         "type": "other",
         "description": "实为玄妙子所著灵魂功法，被岳鹏举撕去封面改名为武穆秘籍，内页有批注。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2479,7 +2486,8 @@
         "name": "岳鹏举遗信",
         "type": "consumable",
         "description": "六封借钱信，分别写给李药师、王真人、萧道凌、贾师宪及两位未具名者。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2501,7 +2509,8 @@
         "name": "天策令",
         "type": "material",
         "description": "黑铁令牌，凭此可入皇图天策府。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2523,7 +2532,8 @@
         "name": "沉香",
         "type": "other",
         "description": "萧侯赠予岳鹏举的礼物。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2545,7 +2555,8 @@
         "name": "纸符",
         "type": "consumable",
         "description": "王真人所赠符咒。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2705,7 +2716,8 @@
         "name": "摄像机",
         "type": "other",
         "description": "斯明信返回时将此物从袖内取出交还程宗扬。",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -2908,7 +2920,8 @@
         "name": "阴阳鱼",
         "type": "consumable",
         "description": "阴阳鱼已融入程宗扬丹田，来自泊陵鱼氏。",
-        "grade": "仙品"
+        "grade": "仙品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -3546,7 +3559,8 @@
         "name": "都卢难旦妖铃",
         "type": "other",
         "description": "用于操控巫毒娃娃。",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -3660,7 +3674,8 @@
         "name": "都卢难旦妖铃（实心玉瓶）",
         "type": "material",
         "description": "用于收取王守澄魂魄，开启时令墨枫林迷失",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -3903,7 +3918,8 @@
         "name": "龙槎星辰",
         "type": "material",
         "description": "宝石被刘骜赏给赵合德，赵合德投缳自尽后宝石可能在其尸骸上。",
-        "grade": "上品"
+        "grade": "上品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -4186,7 +4202,8 @@
         "name": "《武穆秘籍》",
         "type": "other",
         "description": "小玲儿在棺中抢走《武穆秘籍》（被掉包为空白本）。",
-        "grade": "上品"
+        "grade": "上品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -4722,7 +4739,8 @@
         "name": "旧摄像机",
         "type": "other",
         "description": "程宗扬在山体裂缝中发现，内有一现代化都市影像，可立体显示。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -4862,7 +4880,8 @@
         "name": "阴阳鱼",
         "type": "consumable",
         "description": "程宗扬从鱼无夷处获得，后融入自身丹田，成为其身体一部分，可克制光明观堂净化术。",
-        "grade": "仙品"
+        "grade": "仙品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -4930,7 +4949,8 @@
         "name": "摄像机",
         "type": "other",
         "description": "小紫在太泉古阵核心区获得，可记录影像。",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5255,7 +5275,8 @@
         "name": "琉璃天樽",
         "type": "other",
         "description": "玻璃马桶，实为岳鸟人恶作剧",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5276,7 +5297,8 @@
         "name": "玉牌",
         "type": "material",
         "description": "七枚玉牌，用于寻找岳鸟人遗物",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5298,7 +5320,8 @@
         "name": "秘卷",
         "type": "material",
         "description": "皮卷，记录岳鸟人遗物线索",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5341,7 +5364,8 @@
         "name": "最后一块玉牌（胶西城）",
         "type": "material",
         "description": "玉牌刻‘胶西城’，背面有划掉的痕迹，对应缺‘不’字，属于八块玉牌之一。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5435,7 +5459,8 @@
         "name": "都卢难旦妖铃",
         "type": "material",
         "description": "小紫用玉瓶装阴魂。",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5504,7 +5529,8 @@
         "name": "青冥琥珀",
         "type": "material",
         "description": "青冥琥珀为天青色，传说是天龙的碧血所化，比龙睛玉还少见。",
-        "grade": "下品"
+        "grade": "下品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5598,7 +5624,8 @@
         "name": "五灵石",
         "type": "consumable",
         "description": "小紫已有血如意、黄泉玉、青冥琥珀，缺玄水玉和龙槎星辰。",
-        "grade": "中品"
+        "grade": "中品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5940,7 +5967,8 @@
         "name": "传国玉玺",
         "type": "material",
         "description": "刘建从宫中取得传国玉玺，用于矫诏",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5956,7 +5984,8 @@
         "name": "虎符",
         "type": "consumable",
         "description": "刘建取得虎符，可调兵",
-        "grade": "极品"
+        "grade": "极品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -5972,7 +6001,8 @@
         "name": "拉链",
         "type": "other",
         "description": "程宗扬从现代世界带来的拉链，被文泽视为珍贵物品。",
-        "grade": "凡品"
+        "grade": "凡品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
@@ -6035,7 +6065,8 @@
         "name": "背包",
         "description": "程宗扬从现代世界带来的背包。",
         "type": "other",
-        "grade": "凡品"
+        "grade": "凡品",
+        "storyItem": true
       },
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",

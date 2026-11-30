@@ -9,7 +9,7 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('isStoryItem 读物品表的 storyItem：竹筒、锦囊、岳鹏举钥匙是，麻古、普通杂物不是；没有物品 id 的不是', () => {
   for (const id of ['lcq.item.crow_bamboo_tube', 'lcq.item.jin_nang', 'lyl.item.np025']) assert.equal(P.isStoryItem({ 物品ID: id }), true, id);
-  for (const id of ['lcq.item.np006', 'lcq.item.zipper', 'no.such.item']) assert.equal(P.isStoryItem({ 物品ID: id }), false, id);
+  for (const id of ['lcq.item.np006', 'no.such.item']) assert.equal(P.isStoryItem({ 物品ID: id }), false, id);
   assert.equal(P.isStoryItem({}), false);
   assert.equal(P.isStoryItem(null), false);
 });
@@ -31,4 +31,16 @@ test('新背包页：按钮清单带上是否剧情物品，说明里多一行�
   const ui = read('src/components/uiNew/UiNewInventory.vue');
   assert.match(ui, /storyItem: panel\.isStoryItem\(item\),/);
   assert.match(ui, /if \(panel\.isStoryItem\(item\)\) lines\.push\(t\(STORY_ITEM_NOTE\)\);/);
+});
+
+test('剧情物品名单（总策划 2026-11-30 21:15、21:40 代定）：名单里的都标上；武器类电击棒和点名不标的不标', () => {
+  const listed = `lcq.item.xieyi_ashes lcq.item.zipper lcq.item.backpack lcq.item.backpack_plain
+    lyl.item.np036 lyg.item.np044 lyg.item.np089 lyl.item.np068 lyg.item.np095 lyg.item.np032 lyl.item.np029 lyl.item.np039
+    lyl.item.imperial_seal lyl.item.tiger_tally lyg.item.np112 lyl.item.np071 lyl.item.np078
+    lyg.item.np017 lyg.item.wumu_manual_swapped lyg.item.np018 lyg.item.np019 lyg.item.np020 lyg.item.np021 lyg.item.np015 lyg.item.np008 lyg.item.np014
+    lyg.item.np011 lyl.item.np061 lyl.item.np064 lyl.item.np062 lyl.item.np060`.split(/\s+/);
+  assert.equal(new Set(listed).size, 31);
+  for (const id of listed) assert.equal(P.isStoryItem({ 物品ID: id }), true, id);
+  const unlisted = ['liuchao.item.electric_rod', 'lyg.item.np022', 'lyg.item.np107', 'lyg.item.np111', 'lyl.item.np014', 'lyl.item.np033', 'lyg.item.np104', 'lyl.item.np063'];
+  for (const id of unlisted) assert.equal(P.isStoryItem({ 物品ID: id }), false, id);
 });

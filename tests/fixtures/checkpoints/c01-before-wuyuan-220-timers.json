@@ -5713,7 +5713,8 @@
                     "name": "背包",
                     "description": "程宗扬从现代世界带来的背包。",
                     "type": "other",
-                    "grade": "凡品"
+                    "grade": "凡品",
+                    "storyItem": true
                   },
                   {
                     "id": "lcq.item.lingerie",
@@ -5756,7 +5757,8 @@
                     "name": "拉链",
                     "type": "other",
                     "description": "程宗扬从现代世界带来的拉链，被文泽视为珍贵物品。",
-                    "grade": "凡品"
+                    "grade": "凡品",
+                    "storyItem": true
                   },
                   {
                     "id": "lcq.item.ajiman_bond",

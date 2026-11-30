@@ -1045,6 +1045,8 @@ test('seeded loot preview narrates only local rolls and commits once; transport 
   // 开局关只有背包和拉链两件登记物品（拉链 np002 并入 zipper 后不再有闲置的登记物品），所以取拉链并先从背包里拿掉
   const item = runtime.canon.items.find(item => item.id === 'lcq.item.zipper'); assert.ok(item, 'fixture needs a registered item');
   delete save.角色.背包.物品[item.id];
+  // 2026-11-30 起拉链、背包都标成剧情物品（不进搜刮）；本测试只借它当一件可搜到的登记物品，在这份档里把标记拿掉
+  delete item.storyItem;
   const old = structuredClone(QINGYU_LOOT_TABLE.locations[id]);
   QINGYU_LOOT_TABLE.locations[id] = { name: '试玩搜刮点', status: 'ready', entries: [{id:'key',itemId:item.id,category:'key',quantity:[1,1]}] };
   let calls = 0;
