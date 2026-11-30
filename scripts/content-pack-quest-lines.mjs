@@ -56,7 +56,8 @@ export function projectQuestLineEvents({lines,stages,texts,intentMatches,guardCo
   const stage=stages.get(b.stageId);if(!stage)fail(`${b.id}: unknown stage ${b.stageId}`);
   if(stage.scenario.events.some(e=>e.id===b.eventId))fail(`${b.id}: event ${b.eventId} already exists in ${b.stageId}`);
   for(const actor of b.presentActorIds||[])if(!stage.canon.characters.some(c=>c.id===actor))fail(`${b.id}: ${actor} is not in ${b.stageId} canon`);
-  if(!stage.canon.locations.some(x=>x.id===b.locationId))fail(`${b.id}: location ${b.locationId} is not in ${b.stageId} canon`);
+  // locationId 可不写：这一拍不绑地点（哪里都能做），做完也不挪动玩家；此时必须写 sceneLocationId 给演出地点取名。
+  if(b.locationId!==undefined&&!stage.canon.locations.some(x=>x.id===b.locationId))fail(`${b.id}: location ${b.locationId} is not in ${b.stageId} canon`);
   const placeId=b.sceneLocationId||b.locationId,location=stage.canon.locations.find(x=>x.id===placeId)?.name||routeLocationNames[placeId];if(!location)fail(`${b.id}: location ${placeId} has no name`);
   for(const at of atLocations(b.requires))if(at!==placeId)fail(`${b.id}: requires atLocation ${at} but the beat plays at ${placeId}; declare sceneLocationId for the place the player is actually in`);
   const card=b.card?{previous:text(b.card.previousId),tension:text(b.card.tensionId)}:undefined;
@@ -72,7 +73,7 @@ export function projectQuestLineEvents({lines,stages,texts,intentMatches,guardCo
     outcomeText:{success:outcome,partial:outcome,failure:outcome},intentMatch:match||{matchAny:[text(a.intentId),text(a.labelId)]}};
   });
   const event={id:b.eventId,name:text(line.nameId),description:brief,objective:text(b.objectiveId),axisAnchor:`第${b.canonChapter}章`,critical:false,conditions:[],
-   completion:[{path:`flags.event.${b.eventId.replace(/^lcq\.event\./,'')}.done`,operator:'eq',value:true}],relatedCharacterIds:b.presentActorIds||[],locationId:b.locationId,exploration:{role:'seed'},questLineBeatId:b.id,sharedExperience:b.sharedExperience||'default',
+   completion:[{path:`flags.event.${b.eventId.replace(/^lcq\.event\./,'')}.done`,operator:'eq',value:true}],relatedCharacterIds:b.presentActorIds||[],...(b.locationId!==undefined?{locationId:b.locationId}:{}),exploration:{role:'seed'},questLineBeatId:b.id,sharedExperience:b.sharedExperience||'default',
    playerCompletionContract:{kind:'objective_action',settleOn:['success'],actions}};
   (out.get(b.stageId)||out.set(b.stageId,[]).get(b.stageId)).push(event);
  }

@@ -1122,7 +1122,12 @@
               "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
             },
             {
-              "atLocation": "liuchao.location.lin_an"
+              "not": {
+                "flag": {
+                  "id": "branch.ningyu.song_village_returned",
+                  "value": true
+                }
+              }
             }
           ]
         },
@@ -1140,7 +1145,15 @@
           }
         },
         "onComplete": [],
-        "byAction": {},
+        "byAction": {
+          "act.ningyu.song.village_return": [
+            {
+              "kind": "setState",
+              "stateId": "branch.ningyu.song_village_returned",
+              "value": true
+            }
+          ]
+        },
         "role": [
           "transition"
         ],
@@ -1156,13 +1169,82 @@
         ],
         "sharedExperience": "suppress",
         "stageId": "lyl.xiaoyingzhou_blacksea_trap",
-        "locationId": "liuchao.location.linan",
-        "sceneLocationId": "liuchao.location.lin_an",
+        "sceneLocationId": "lcq.location.yeao_village",
         "presentActorIds": [
           "liuchao.character.ning_yu",
           "liuchao.character.shang_zhen_yu"
         ],
         "canonChapter": 120,
+        "briefId": "brief.ningyu.song.village_return",
+        "objectiveId": "text.obj.ningyu.song.village_return"
+      },
+      {
+        "id": "beat.ningyu.song_village_return_taiquan",
+        "mode": "standalone",
+        "hostEventId": null,
+        "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+        "requires": {
+          "all": [
+            {
+              "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+            },
+            {
+              "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+            },
+            {
+              "not": {
+                "flag": {
+                  "id": "branch.ningyu.song_village_returned",
+                  "value": true
+                }
+              }
+            }
+          ]
+        },
+        "closeWhen": {
+          "any": [
+            {
+              "eventDone": "lyl.event.taiquan_sacred_fruit_06"
+            }
+          ]
+        },
+        "completedBy": {
+          "eventActionReceipt": {
+            "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+            "actionId": "act.ningyu.song.village_return_taiquan"
+          }
+        },
+        "onComplete": [],
+        "byAction": {
+          "act.ningyu.song.village_return_taiquan": [
+            {
+              "kind": "setState",
+              "stateId": "branch.ningyu.song_village_returned",
+              "value": true
+            }
+          ]
+        },
+        "role": [
+          "transition"
+        ],
+        "steps": [
+          {
+            "actionId": "act.ningyu.song.village_return_taiquan",
+            "kind": "attempt",
+            "labelId": "text.act.ningyu.song.village_return",
+            "intentId": "intent.ningyu.song.village_return",
+            "outcomeId": "outcome.act.ningyu.song.village_return",
+            "replyMode": "fixed"
+          }
+        ],
+        "sharedExperience": "suppress",
+        "stageId": "lyl.taiquan_sacred_fruit",
+        "sceneLocationId": "lcq.location.yeao_village",
+        "presentActorIds": [
+          "liuchao.character.ning_yu",
+          "liuchao.character.shang_zhen_yu"
+        ],
+        "canonChapter": 121,
         "briefId": "brief.ningyu.song.village_return",
         "objectiveId": "text.obj.ningyu.song.village_return"
       }

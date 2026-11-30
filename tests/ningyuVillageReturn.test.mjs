@@ -1,6 +1,7 @@
-// 凝羽人物线「凝羽回山村接回」（总策划 2026-11-30 21:15／21:35／21:40 代定）：
+// 凝羽人物线「凝羽回山村接回」（总策划 2026-11-30 21:15／21:35／21:40 代定；23:35、23:40 补注改地点和窗口）：
 // 从小瀛洲问清纸钞（lyl.event.xiaoyingzhou_paper_plan）完成起、到宋线收束（宋线指南针 closedWhen：done.lyl.event.taiquan_sacred_fruit_06）止，
-// 玩家人在临安、且走过凝羽留村那一拍（lcq.event.s05b_yeao_palm_ningyu_stays）时，人物线出「去接凝羽」；执行后凝羽在队，玩家仍在临安。
+// 走过凝羽留村那一拍（lcq.event.s05b_yeao_palm_ningyu_stays）、还没接回过，人物线就出「去接凝羽」，不限地点；执行后凝羽在队，玩家留在原地。
+// 一拍只能挂一关：小瀛洲关、太泉圣果关各挂一拍，前提相同，接过一次两关都不再出。
 // 全部走引擎真实入口：正式新档 + mainlineWalker 的 step 推进、地图行旅 settleMapTravel、getCurrentStoryExplorationActions + recordStoryEventStructuredAction；不手写完成标记。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,11 +22,13 @@ const PAPER_PLAN = 'lyl.event.xiaoyingzhou_paper_plan';
 const STAYS = 'lcq.event.s05b_yeao_palm_ningyu_stays';
 const SONG_CLOSED = 'lyl.event.taiquan_sacred_fruit_06';
 const EVENT = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return';
+const EVENT_TAIQUAN = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
+const TAIQUAN_STAGE = 'lyl.taiquan_sacred_fruit';
 const LABEL = '去接凝羽';
 
 const done = save => L.orderedDoneEventIds(rt(save));
 const clone = save => structuredClone(save);
-const offered = save => R.getCurrentStoryExplorationActions(save).filter(a => a.eventId === EVENT);
+const offered = save => R.getCurrentStoryExplorationActions(save).filter(a => [EVENT, EVENT_TAIQUAN].includes(a.eventId));
 function travelTo(save, locationId) {
   const sel = T.selectMapTravel(save, locationId);
   assert.ok(sel, `地图能去 ${locationId}：${T.mapTravelRestriction(save, locationId) || ''}`);
@@ -35,7 +38,7 @@ function travelTo(save, locationId) {
 }
 const here = save => C.questLineContext(save).locationIds;
 
-// 一次真实推进，取四个时点的存档：进小瀛洲关时（纸钞未问）、纸钞问完、宋线收束；另从云龙吟江州入口开一局（没走南荒）走到纸钞问完。
+// 一次真实推进，取五个时点的存档：进小瀛洲关时（纸钞未问）、纸钞问完、进太泉圣果关、宋线收束；另从云龙吟江州入口开一局（没走南荒）走到纸钞问完。
 const W = await withFixedHost(async () => {
   const mods = await loadMainlineMods();
   const walk = (save, stop, from = 0) => { let n = from; for (; !stop(save); n++) { assert.ok(n < from + 4000, '走链步数超限'); save = step(save, mods, n).save; } return { save, n }; };
@@ -43,10 +46,12 @@ const W = await withFixedHost(async () => {
   const beforePlan = clone(save);
   ({ save, n } = walk(save, s => done(s).includes(PAPER_PLAN), n));
   const afterPlan = clone(save);
+  ({ save, n } = walk(save, s => rt(s).modId === TAIQUAN_STAGE, n));
+  const inTaiquan = clone(save);
   ({ save } = walk(save, s => done(s).includes(SONG_CLOSED), n));
   const songClosed = save;
   const noNanhuang = walk(formalNewSave(mods.find(m => m.manifest.id === 'lyl.jiangzhou_retreat')), s => done(s).includes(PAPER_PLAN), 10000).save;
-  return { beforePlan, afterPlan, songClosed, noNanhuang };
+  return { beforePlan, afterPlan, inTaiquan, songClosed, noNanhuang, mods };
 });
 
 test('走链前提：默认路线走过凝羽留村、凝羽此时不在队；进小瀛洲关时纸钞未问', () => {
@@ -56,27 +61,19 @@ test('走链前提：默认路线走过凝羽留村、凝羽此时不在队；�
   assert.ok(!done(W.noNanhuang).includes(STAYS), '江州入口开局没走南荒');
 });
 
-test('① 没走凝羽留村那一拍：纸钞问完、人在临安也不出', () => withFixedHost(async () => {
-  const save = travelTo(clone(W.noNanhuang), LIN_AN);
-  assert.ok(here(save).includes(LIN_AN));
-  assert.deepEqual(offered(save), []);
+test('① 没走凝羽留村那一拍：纸钞问完也不出', () => withFixedHost(async () => {
+  assert.deepEqual(offered(clone(W.noNanhuang)), []);
+  assert.deepEqual(offered(travelTo(clone(W.noNanhuang), LIN_AN)), []);
 }));
 
-test('② 窗口没到（纸钞没问）：人在临安也不出', () => withFixedHost(async () => {
-  const save = travelTo(clone(W.beforePlan), LIN_AN);
-  assert.ok(here(save).includes(LIN_AN));
-  assert.deepEqual(offered(save), []);
+test('② 窗口没到（纸钞没问）：不出', () => withFixedHost(async () => {
+  assert.deepEqual(offered(clone(W.beforePlan)), []);
+  assert.deepEqual(offered(travelTo(clone(W.beforePlan), LIN_AN)), []);
 }));
 
-test('③ 人不在临安：不出', () => withFixedHost(async () => {
-  const save = clone(W.afterPlan);
-  assert.ok(!here(save).includes(LIN_AN), '默认路线纸钞问完时玩家不在临安');
-  assert.deepEqual(offered(save), []);
-}));
-
-/** 临安、纸钞问完、走过留村：执行「去接凝羽」，返回执行后的存档。 */
-function fetchNingyu() {
-  let save = travelTo(clone(W.afterPlan), LIN_AN);
+/** 执行当前出的那一个「去接凝羽」，返回执行后的存档。 */
+function fetchNingyu(from) {
+  const save = clone(from);
   const [action] = offered(save);
   rt(save).worldTurn++;
   const receipt = R.recordStoryEventStructuredAction(save, action);
@@ -84,8 +81,15 @@ function fetchNingyu() {
   return R.advanceScenarioRuntime(save).saveData;
 }
 
-test('④a 都满足：人物线出「去接凝羽」，执行后玩家仍在临安、这一拍收场不再出', () => withFixedHost(async () => {
-  const save = travelTo(clone(W.afterPlan), LIN_AN);
+test('③ 不限地点：默认路线纸钞问完时人不在临安，也出；人在临安同样出', () => withFixedHost(async () => {
+  const save = clone(W.afterPlan);
+  assert.ok(!here(save).includes(LIN_AN), '默认路线纸钞问完时玩家不在临安');
+  assert.deepEqual(offered(save).map(a => a.eventId), [EVENT]);
+  assert.deepEqual(offered(travelTo(save, LIN_AN)).map(a => a.eventId), [EVENT]);
+}));
+
+test('④a 小瀛洲关：人物线出「去接凝羽」，执行后玩家留在原地、这一拍收场不再出', () => withFixedHost(async () => {
+  const save = clone(W.afterPlan);
   const actions = offered(save);
   // 按钮＝引擎统一的「动词 · 对象 · 文案」（runtime.ts deriveInteraction），文案部分即「去接凝羽」。
   assert.equal(actions.length, 1);
@@ -94,24 +98,47 @@ test('④a 都满足：人物线出「去接凝羽」，执行后玩家仍在临
   const entry = V.questLineView(save).character.find(c => c.eventId === EVENT);
   assert.ok(entry, '人物日志里有这一拍');
   assert.deepEqual(entry.actions.map(a => a.actionId), [actions[0].actionId]);
-  const after = fetchNingyu();
+  const after = fetchNingyu(save);
   assert.ok(rt(after).questLineState.receipts['beat.ningyu.song_village_return'], '人物线回执已落');
-  assert.ok(here(after).includes(LIN_AN), '玩家仍在临安');
+  assert.deepEqual(here(after), here(save), '玩家留在原地');
   assert.deepEqual(offered(after), [], '做完不再出');
 }));
 
 test('④b 执行后凝羽在队（partyJoins 读编年史；人物线拍完成不进编年史，见 summary）', () => withFixedHost(async () => {
-  const after = fetchNingyu();
-  assert.equal(PL.isInParty(rt(after), NING_YU), true);
+  assert.equal(PL.isInParty(rt(fetchNingyu(W.afterPlan)), NING_YU), true);
+  assert.equal(PL.isInParty(rt(fetchNingyu(W.inTaiquan)), NING_YU), true);
 }));
 
-test('⑤ 宋线收束后：不再出', () => withFixedHost(async () => {
-  const save = travelTo(clone(W.songClosed), LIN_AN);
-  assert.ok(done(save).includes(SONG_CLOSED) && here(save).includes(LIN_AN));
-  const line = Q.QUEST_LINES.find(l => l.beats.some(b => b.eventId === EVENT)), beat = line.beats.find(b => b.eventId === EVENT);
-  const ctx = C.questLineContext(save);
-  assert.equal(Q.lineConditionMet(beat.requires, ctx), true, '前提与地点仍满足');
-  assert.equal(Q.lineConditionMet(beat.closeWhen, ctx), true, '只因宋线收束而关');
-  assert.equal(C.questLineOffer(save, EVENT), null);
+test('⑥ 太泉圣果关：小瀛洲关没接的，这里还能接；接完不再出', () => withFixedHost(async () => {
+  const save = clone(W.inTaiquan);
+  assert.ok(!done(save).includes(SONG_CLOSED) && rt(save).modId === TAIQUAN_STAGE);
+  assert.ok(!rt(save).questLineState?.receipts?.['beat.ningyu.song_village_return'], '只走主线不会自己去接');
+  const actions = offered(save);
+  assert.deepEqual(actions.map(a => a.eventId), [EVENT_TAIQUAN]);
+  assert.match(actions[0].label, new RegExp(`· ${LABEL}$`));
+  const after = fetchNingyu(save);
+  assert.ok(rt(after).questLineState.receipts['beat.ningyu.song_village_return_taiquan']);
+  assert.deepEqual(here(after), here(save), '玩家留在原地');
+  assert.deepEqual(offered(after), []);
+}));
+
+test('⑦ 小瀛洲关接过了：进太泉圣果关不再出', () => withFixedHost(async () => {
+  let save = fetchNingyu(W.afterPlan);
+  for (let n = 20000; rt(save).modId !== TAIQUAN_STAGE; n++) { assert.ok(n < 24000, '走链步数超限'); save = step(save, W.mods, n).save; }
+  assert.ok(!done(save).includes(SONG_CLOSED));
+  assert.deepEqual(offered(save), []);
+  assert.equal(C.questLineOffer(save, EVENT_TAIQUAN), null);
+}));
+
+test('⑤ 宋线收束后：两关的拍都不再出', () => withFixedHost(async () => {
+  const save = clone(W.songClosed);
+  assert.ok(done(save).includes(SONG_CLOSED));
+  for (const eventId of [EVENT, EVENT_TAIQUAN]) {
+    const line = Q.QUEST_LINES.find(l => l.beats.some(b => b.eventId === eventId)), beat = line.beats.find(b => b.eventId === eventId);
+    const ctx = C.questLineContext(save);
+    assert.equal(Q.lineConditionMet(beat.requires, ctx), true, '前提仍满足');
+    assert.equal(Q.lineConditionMet(beat.closeWhen, ctx), true, '只因宋线收束而关');
+    assert.equal(C.questLineOffer(save, eventId), null);
+  }
   assert.deepEqual(offered(save), []);
 }));

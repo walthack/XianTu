@@ -4845,6 +4845,12 @@
     },
     {
       "kind": "action",
+      "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return:act.ningyu.song.village_return_taiquan",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "lyl.event.taiquan_sacred_fruit_01:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
       "aliases": []
@@ -12309,6 +12315,12 @@
       "kind": "event",
       "id": "lyl.event.taiquan_sacred_fruit_01",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
@@ -21504,6 +21516,12 @@
     {
       "kind": "state",
       "id": "branch.ningyu.regicide_reply",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "state",
+      "id": "branch.ningyu.song_village_returned",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

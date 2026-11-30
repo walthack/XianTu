@@ -27,7 +27,8 @@
     { "eventId": "lcq.event.wuerlang_joins", "characterId": "liuchao.character.wu_er_lang", "plotForced": true },
     { "eventId": "lcq.event.rainforest_black_shoal", "characterId": "liuchao.character.yun_cang_feng", "plotForced": true },
     { "eventId": "lcq.event.rainforest_black_shoal", "characterId": "liuchao.character.xie_yi", "plotForced": true },
-    { "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" }
+    { "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" },
+    { "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" }
   ],
   "partyLeaves": [
     { "eventId": "lcq.event.shanghou_cures_ice_gu", "characterId": "liuchao.character.ning_yu" },
