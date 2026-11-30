@@ -72,7 +72,8 @@ export function projectQuestLineEvents({lines,stages,texts,intentMatches,guardCo
     ...(a.replyMode==='fixed'?{forceFixed:true}:{}),...(a.replyMode==='model'&&a.forbidden?{forbidden:a.forbidden}:{}),
     outcomeText:{success:outcome,partial:outcome,failure:outcome},intentMatch:match||{matchAny:[text(a.intentId),text(a.labelId)]}};
   });
-  const event={id:b.eventId,name:text(line.nameId),description:brief,objective:text(b.objectiveId),axisAnchor:`第${b.canonChapter}章`,critical:false,conditions:[],
+  // chronicleTitleId／chronicleDetailId 可不写：写了就作事件的名字和目标（编年史读这两处）；人物日志里的线名和拍目标仍用 nameId／objectiveId。
+  const event={id:b.eventId,name:text(b.chronicleTitleId||line.nameId),description:brief,objective:text(b.chronicleDetailId||b.objectiveId),axisAnchor:`第${b.canonChapter}章`,critical:false,conditions:[],
    completion:[{path:`flags.event.${b.eventId.replace(/^lcq\.event\./,'')}.done`,operator:'eq',value:true}],relatedCharacterIds:b.presentActorIds||[],...(b.locationId!==undefined?{locationId:b.locationId}:{}),exploration:{role:'seed'},questLineBeatId:b.id,sharedExperience:b.sharedExperience||'default',
    playerCompletionContract:{kind:'objective_action',settleOn:['success'],actions}};
   (out.get(b.stageId)||out.set(b.stageId,[]).get(b.stageId)).push(event);

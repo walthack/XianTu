@@ -1176,7 +1176,9 @@
         ],
         "canonChapter": 120,
         "briefId": "brief.ningyu.song.village_return",
-        "objectiveId": "text.obj.ningyu.song.village_return"
+        "objectiveId": "text.obj.ningyu.song.village_return",
+        "chronicleTitleId": "text.chronicle.ningyu.song.village_return.title",
+        "chronicleDetailId": "text.chronicle.ningyu.song.village_return.detail"
       },
       {
         "id": "beat.ningyu.song_village_return_taiquan",
@@ -1246,7 +1248,9 @@
         ],
         "canonChapter": 121,
         "briefId": "brief.ningyu.song.village_return",
-        "objectiveId": "text.obj.ningyu.song.village_return"
+        "objectiveId": "text.obj.ningyu.song.village_return",
+        "chronicleTitleId": "text.chronicle.ningyu.song.village_return.title",
+        "chronicleDetailId": "text.chronicle.ningyu.song.village_return.detail"
       }
     ],
     "nameId": "text.line.char.ning_yu.title",
