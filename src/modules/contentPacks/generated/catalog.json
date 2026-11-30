@@ -1,5 +1,5 @@
 {
-  "version": "6b99d929460dca21",
+  "version": "fddf7c22809518b6",
   "contracts": [
     {
       "meta": {
@@ -14827,7 +14827,7 @@
         },
         {
           "eventId": "lyl.event.taiquan_sacred_fruit_05",
-          "mustReach": "小紫让梦娘说出岳鹏举在迷楼中藏有钥匙及太泉熊谷一四七五。",
+          "mustReach": "刘娥转述岳鹏举留下的钥匙与暗号「太泉熊谷一四七五」。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -14847,7 +14847,7 @@
         },
         {
           "eventId": "lyl.event.taiquan_sacred_fruit_07",
-          "mustReach": "程宗扬一行抵达苍澜镇，物价高昂，程宗扬购买衣物兵器。",
+          "mustReach": "抵达苍澜镇。了却王哲遗命，到镇上打听进阵的路。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -17117,7 +17117,7 @@
           "eventId": "lyl.event.taiquan_sacred_fruit_06"
         },
         {
-          "reviewSummary": "在苍澜镇采购衣物兵器，记下这里贵得不正常",
+          "reviewSummary": "抵达苍澜镇，到镇上打听进阵的路",
           "status": "ready",
           "stageId": "lyl.taiquan_sacred_fruit",
           "eventId": "lyl.event.taiquan_sacred_fruit_07"
@@ -19011,7 +19011,7 @@
         "lcq.event.s02_01",
         "lyl.event.taiquan_sacred_fruit_05"
       ],
-      "entryHint": "岳鹏举把太泉的钥匙藏在云涛观迷楼里，暗号是「太泉熊谷一四七五」——那地方进得去。",
+      "entryHint": "岳鹏举把太泉的钥匙藏在云涛观迷楼里，暗号是「太泉熊谷一四七五」——入阵后去熊谷。",
       "unlock": "taiquan",
       "entryHintKeys": {
         "locked": {
@@ -19049,7 +19049,7 @@
           "beforeUnlock": true
         },
         {
-          "reviewSummary": "经小紫、梦娘问出：岳鹏举把钥匙藏在迷楼，暗号太泉熊谷一四七五",
+          "reviewSummary": "经刘娥转述：岳鹏举把钥匙交她保管，暗号太泉熊谷一四七五",
           "status": "ready",
           "stageId": "lyl.taiquan_sacred_fruit",
           "eventId": "lyl.event.taiquan_sacred_fruit_05",
@@ -30388,7 +30388,7 @@
     "line.taiquan.locked.lines": "手头的事还没了结。至少还得先了结{X}处的大事，才腾得出手。",
     "line.taiquan.locked.deadline.liuchao.deadline.ice_gu": "「现在我最想要的，就是把肚子里的冰蛊去掉。」太泉古阵，等这件事了了再说。",
     "line.taiquan.entry.song": "「我正好要去一趟太泉古阵，大伙儿说说那东西长什么样子，我顺路把它采了。」小狐狸的伤指望着那颗赤阳圣果，往苍澜去碰碰运气。",
-    "line.taiquan.entry.song.key": "岳鹏举把太泉的钥匙藏在云涛观迷楼里，暗号是「太泉熊谷一四七五」——那地方进得去。",
+    "line.taiquan.entry.song.key": "岳鹏举把太泉的钥匙藏在云涛观迷楼里，暗号是「太泉熊谷一四七五」——入阵后去熊谷。",
     "line.taiquan.entry.wangzhe": "「等你的修为突破六阳后，往苍澜的太泉古阵去一趟。」师帅交代的事，总得走这一趟。到了苍澜镇，再找个认路的向导。",
     "lineCompass.step.returnTo": "回到{地点}看看",
     "lineCompass.keys.held": "可用：",

@@ -24298,6 +24298,20 @@
                   },
                   "sourceEventId": "lyl.event.xiaoyingzhou_blacksea_trap_07_beat"
                 },
+                "knowledge.player.entity.liuchao.character.jing_li": {
+                  "factId": "knowledge.player.entity.liuchao.character.jing_li",
+                  "subjectId": "liuchao.character.jing_li",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 9,
+                  "claim": "你已知晓惊理",
+                  "source": {
+                    "kind": "observed",
+                    "label": "太泉钥匙"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_sacred_fruit_05"
+                },
                 "knowledge.player.entity.liuchao.character.pan_jinlian": {
                   "factId": "knowledge.player.entity.liuchao.character.pan_jinlian",
                   "subjectId": "liuchao.character.pan_jinlian",
@@ -24432,20 +24446,6 @@
                     "label": "赵飞燕召见"
                   },
                   "sourceEventId": "lyl.event.taiquan_afterfall_09_beat"
-                },
-                "knowledge.player.entity.liuchao.character.jing_li": {
-                  "factId": "knowledge.player.entity.liuchao.character.jing_li",
-                  "subjectId": "liuchao.character.jing_li",
-                  "predicate": "known",
-                  "status": "confirmed",
-                  "disclosureScope": "player",
-                  "learnedAtTurn": 5,
-                  "claim": "你已知晓惊理",
-                  "source": {
-                    "kind": "observed",
-                    "label": "黑鸦使者现身"
-                  },
-                  "sourceEventId": "lyl.event.s05_05"
                 },
                 "knowledge.player.event.lyl.event.s05_09": {
                   "factId": "knowledge.player.event.lyl.event.s05_09",
