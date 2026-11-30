@@ -17036,9 +17036,30 @@
     },
     {
       "kind": "identity",
+      "id": "liuchao.identity.han.tang_envoy",
+      "aliases": [
+        "汉使"
+      ]
+    },
+    {
+      "kind": "identity",
       "id": "liuchao.identity.jin.panjiang_shaozhu",
       "aliases": [
         "盘江程氏少主"
+      ]
+    },
+    {
+      "kind": "identity",
+      "id": "liuchao.identity.song.baochao_zhushi",
+      "aliases": [
+        "宝钞局主事"
+      ]
+    },
+    {
+      "kind": "identity",
+      "id": "liuchao.identity.song.yuanwailang",
+      "aliases": [
+        "屯田司员外郎"
       ]
     },
     {
@@ -22082,6 +22103,66 @@
     },
     {
       "kind": "text",
+      "id": "actionDisplay.lcq.event.huamiao_coop_boundary.*.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.huamiao_coop_boundary.*.line",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.ningyu_regicide_offer.hear_ningyu_regicide_price.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.ningyu_regicide_offer.hear_ningyu_regicide_price.line",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.burn_yinzhu_victim.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.burn_yinzhu_victim.line",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.yinzhu_strikes_ajia.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.yinzhu_strikes_ajia.line",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.weapon_deal_with_geluo.open_weapon_talk_with_geluo.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "actionDisplay.lcq.event.weapon_deal_with_geluo.open_weapon_talk_with_geluo.line",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "actionDisplay.lyl.event.han_court_grain_blame.hear_court_grain_cutoff.label",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24236,6 +24317,18 @@
     },
     {
       "kind": "text",
+      "id": "lineCompass.keys.held",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "lineCompass.keys.missing",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "lineCompass.nanhuang.name",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24440,6 +24533,18 @@
     },
     {
       "kind": "text",
+      "id": "lineCompass.taiquan.key.xiao_in_party",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "lineCompass.taiquan.key.xionggu_key",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "lineCompass.taiquan.name",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24453,6 +24558,12 @@
     {
       "kind": "text",
       "id": "lineCompass.taiquan.step.tq_entry_fruit",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "lineCompass.taiquan.step.tq_entry_key",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -24519,6 +24630,12 @@
     {
       "kind": "text",
       "id": "lineCompass.tang.step.tang_envoys_reunion",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "lineCompass.tang.step.tang_envoys_reunion_outside",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -26378,6 +26495,162 @@
     },
     {
       "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.baihu_shangguan_escape::walk_out_wuyuan_shangguan",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.charge_sudaji_fee::lock_fee_then_remove_device",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.charge_sudaji_fee::name_sixty_zhu_before_help",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.free_ajiman::take_ajiman_bond_in_hand",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.free_ajiman::tear_bond_and_face_blockade",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.gamble_bond_signed::confirm_rigged_wager_loss",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.gamble_bond_signed::sign_the_bond",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.ningyu_enters_gamble::answer_ningyu_on_debut",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.ningyu_enters_gamble::see_ningyu_sent_into_gamble",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s01_01::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s01_02::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s01_03::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s01_04::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s01_05::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s01_06::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_01::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_02::hold_left_army_line",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_02::record_battlefield_aftermath",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_02::witness_wang_zhe_nine_suns",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_03::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_04::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_05::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.s02_06::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.sudaji_south_pact::offer_nylon_clue_for_term",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.sudaji_south_pact::refuse_term_take_paolao",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lcq.event.sudaji_south_pact::seal_three_month_south_pact",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "settings.difficulty.trainingCap.label",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -27153,6 +27426,30 @@
     {
       "kind": "text",
       "id": "text.prompt.line_response.clarify",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "worldEvent.heimohaiFestival.blocked",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "worldEvent.heimohaiFestival.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "worldEvent.heimohaiFestival.transition",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "worldEvent.heimohaiFestival.warning",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     }

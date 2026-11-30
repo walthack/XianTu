@@ -1,5 +1,5 @@
 // 支线钥匙样板 H8（用户 2026-11-28 02:44 定先做太泉入阵；熊谷钥匙挂原著得钥匙处，yly 11947–11964，总策划 11-29 20:59 更正）：
-// 钥匙在太泉关「太泉钥匙」一拍发放，风波亭不发；抵达苍澜镇按「钥匙在包里／萧遥逸在队」出三条变体，都没有走原文。
+// 钥匙在太泉关「太泉钥匙」一拍发放，风波亭不发；抵达苍澜镇按「钥匙在包里／萧遥逸在队」出三条变体，都没有走兜底（文案为剧情策划 2026-11-30 核定稿）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -28,10 +28,12 @@ test('抵达苍澜镇：四种组合各走各的由头', () => {
     const save = { 角色: { 背包: { 物品: key ? { [KEY]: { 数量: 1 } } : {} } }, 世界: { 状态: { 剧本模组: runtime } } };
     return view.resolveScenarioEventNarrative(event, runtime.flags, undefined, runtime, save).description;
   };
-  assert.equal(describe({ xiao: false, key: false }), event.description);
-  assert.match(describe({ xiao: true, key: true }), /为他取赤阳圣果治伤；身上带着岳鹏举留下的钥匙/);
-  assert.match(describe({ xiao: false, key: true }), /循着它去找太泉熊谷/);
+  // 剧情策划 2026-11-30 核定稿：钥匙是入阵后去熊谷用的，不是进阵的门证；两样都没有时走王哲遗命、到镇上打听（不报向导名字）
+  assert.match(describe({ xiao: false, key: false }), /了却师帅遗命，到古阵西部祭那块红石；进阵的路，到镇上再打听/);
+  assert.doesNotMatch(describe({ xiao: false, key: false }), /萧遥逸|钥匙|徐君房/);
+  assert.match(describe({ xiao: true, key: true }), /取赤阳圣果为他续脉；身上带着岳鹏举留下的钥匙，入阵后要去熊谷/);
+  assert.match(describe({ xiao: false, key: true }), /入阵后循「太泉熊谷一四七五」去探熊谷；赤阳圣果此行改为自用/);
   assert.doesNotMatch(describe({ xiao: false, key: true }), /萧遥逸/);
-  assert.match(describe({ xiao: true, key: false }), /没有进古阵的路径/);
-  assert.doesNotMatch(describe({ xiao: true, key: false }), /钥匙/);
+  assert.match(describe({ xiao: true, key: false }), /取赤阳圣果为他续脉；师帅要他到古阵西部祭红石的遗命/);
+  assert.doesNotMatch(describe({ xiao: true, key: false }), /钥匙|进古阵的路径/);
 });
