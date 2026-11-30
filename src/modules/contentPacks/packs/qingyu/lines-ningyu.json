@@ -1107,6 +1107,64 @@
         "canonChapter": 123,
         "briefId": "brief.ningyu.y6.recall",
         "objectiveId": "text.obj.ningyu.y6.recall"
+      },
+      {
+        "id": "beat.ningyu.song_village_return",
+        "mode": "standalone",
+        "hostEventId": null,
+        "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+        "requires": {
+          "all": [
+            {
+              "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+            },
+            {
+              "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+            },
+            {
+              "atLocation": "liuchao.location.lin_an"
+            }
+          ]
+        },
+        "closeWhen": {
+          "any": [
+            {
+              "eventDone": "lyl.event.taiquan_sacred_fruit_06"
+            }
+          ]
+        },
+        "completedBy": {
+          "eventActionReceipt": {
+            "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+            "actionId": "act.ningyu.song.village_return"
+          }
+        },
+        "onComplete": [],
+        "byAction": {},
+        "role": [
+          "transition"
+        ],
+        "steps": [
+          {
+            "actionId": "act.ningyu.song.village_return",
+            "kind": "attempt",
+            "labelId": "text.act.ningyu.song.village_return",
+            "intentId": "intent.ningyu.song.village_return",
+            "outcomeId": "outcome.act.ningyu.song.village_return",
+            "replyMode": "fixed"
+          }
+        ],
+        "sharedExperience": "suppress",
+        "stageId": "lyl.xiaoyingzhou_blacksea_trap",
+        "locationId": "liuchao.location.linan",
+        "sceneLocationId": "liuchao.location.lin_an",
+        "presentActorIds": [
+          "liuchao.character.ning_yu",
+          "liuchao.character.shang_zhen_yu"
+        ],
+        "canonChapter": 120,
+        "briefId": "brief.ningyu.song.village_return",
+        "objectiveId": "text.obj.ningyu.song.village_return"
       }
     ],
     "nameId": "text.line.char.ning_yu.title",
