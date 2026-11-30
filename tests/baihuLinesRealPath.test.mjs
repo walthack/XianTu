@@ -30,7 +30,8 @@ test('the walk is the real mainline: it crosses every stage and ends at the play
 // 只在玩家先做了某个人物选择后才开场的拍（requires 读人物线写下的 flag，如 Y5 留下后的驿馆会合）：只走主线不会出现，由下方分叉测试逐个覆盖。
 const choiceGated=b=>JSON.stringify(b.requires||{}).includes('"flag":');
 test('every pack beat shows options (>0) when the player only follows the mainline, at the place the player actually is',()=>{
- assert.deepEqual(beats.filter(choiceGated).map(b=>b.id),['beat.ningyu.y5_rejoin']);
+ // 凝羽山村接回两拍在宋线两关，这条走链到不了；它们读「还没接回过」的 flag，归在这一类，由 ningyuVillageReturn.test.mjs 覆盖。
+ assert.deepEqual(beats.filter(choiceGated).map(b=>b.id),['beat.ningyu.y5_rejoin','beat.ningyu.song_village_return','beat.ningyu.song_village_return_taiquan']);
  for(const b of beats.filter(b=>!choiceGated(b))){
   const o=offered.get(b.eventId);
   assert.ok(o,`${b.id} (${b.eventId}) never offered on the mainline walk`);

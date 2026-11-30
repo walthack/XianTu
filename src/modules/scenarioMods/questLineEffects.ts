@@ -127,6 +127,8 @@ export function settleQuestLineEffects(
   save: SaveData, r: RuntimeState, event: ScenarioModEvent, actionId: string, outcome: string, hostDelta: number | undefined,
   applyCompletion: (effects: ScenarioPlayerCompletionEffects) => ScenarioInventorySettlement[],
 ): ScenarioInventorySettlement[] {
+  // 拍的好感与奖励只由本函数按回执写。拍事件点完会进「已完成事件」账（2026-11-30），这里先登记，事件侧的共历好感和声望不再另发。
+  for (const key of ['affinityGrantedEventIds', 'reputationGrantedEventIds']) { const ids = (r as any)[key]; if (Array.isArray(ids) && !ids.includes(event.id)) ids.push(event.id); }
   const offer = questLineOffer(save, event.id); if (!offer) return [];
   const anyR = r as any, state = anyR.questLineState ||= { version: 1, receipts: {} };
   const receiptId = `line.${event.id}.${actionId}`;

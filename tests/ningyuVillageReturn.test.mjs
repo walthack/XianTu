@@ -104,9 +104,21 @@ test('④a 小瀛洲关：人物线出「去接凝羽」，执行后玩家留在
   assert.deepEqual(offered(after), [], '做完不再出');
 }));
 
-test('④b 执行后凝羽在队（partyJoins 读编年史；人物线拍完成不进编年史，见 summary）', () => withFixedHost(async () => {
+test('④b 执行后凝羽在队：这一拍进「已完成事件」账，partyJoins 读得到（runtime.ts 用户 2026-11-30 23:48 批）', () => withFixedHost(async () => {
   assert.equal(PL.isInParty(rt(fetchNingyu(W.afterPlan)), NING_YU), true);
   assert.equal(PL.isInParty(rt(fetchNingyu(W.inTaiquan)), NING_YU), true);
+}));
+
+test('④c 这一拍进账后不另发声望和共历好感（拍的奖励只按回执写）', () => withFixedHost(async () => {
+  const numbers = save => JSON.stringify([save.角色?.属性?.声望, Object.entries(save.社交?.关系 || {}).map(([name, npc]) => [name, npc?.好感度 ?? npc?.profile?.好感度])]);
+  for (const [start, eventId] of [[W.afterPlan, EVENT], [W.inTaiquan, EVENT_TAIQUAN]]) {
+    // 事件侧的声望和共历好感在进账后的下一次推进才发，所以各推进两次再比；对照组不接凝羽（主线事件自己的那一笔两边都有）。
+    const advance = save => R.advanceScenarioRuntime(clone(save)).saveData;
+    const after = advance(fetchNingyu(start)), control = advance(advance(start));
+    assert.ok(rt(after).completedEventIds.includes(eventId), '进了已完成事件账');
+    assert.ok(Number.isFinite(after.角色?.属性?.声望), '读得到声望');
+    assert.equal(numbers(after), numbers(control));
+  }
 }));
 
 test('⑥ 太泉圣果关：小瀛洲关没接的，这里还能接；接完不再出', () => withFixedHost(async () => {

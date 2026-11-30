@@ -2198,7 +2198,8 @@ function settleReadyOpportunityCompletionFlags(runtime: RuntimeState): void {
 }
 
 function settleReadyEventActionCompletionFlags(runtime: RuntimeState): void {
-  for (const eventId of runtime.activeEventIds) {
+  // 人物线的拍不属于任何章、不会进 activeEventIds；点完同样要落完成标记，才进「已完成事件」账（用户 2026-11-30 23:48 批）。
+  for (const eventId of [...runtime.activeEventIds, ...runtime.events.filter(item => (item as any).questLineBeatId).map(item => item.id)]) {
     const event = runtime.events.find(item => item.id === eventId);
     const state = event && runtime.eventActionStates?.[event.id];
     if (!event?.playerCompletionContract || state?.readyAtTurn === undefined) continue;

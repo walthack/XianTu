@@ -19,7 +19,7 @@ test('快照覆盖面：基线、关数与全书事件数', () => {
   assert.equal(now.stageCount, snap.stageCount);
   assert.equal(now.eventCount, snap.eventCount);
   assert.equal(snap.stageCount, 38);
-  assert.equal(snap.eventCount, 585);
+  assert.equal(snap.eventCount, 587); // 2026-11-30 凝羽山村接回两拍 +2
 });
 
 test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 × 三档 formatStanceProfile／hasStanceProfile', () => {
