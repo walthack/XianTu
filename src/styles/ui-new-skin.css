@@ -177,3 +177,5 @@
 .ui-new.un-skin .un-inv-cell .eq { left: calc(26 * var(--u)); top: calc(22 * var(--u)); }
 /* 没有立绘时的剪影：原来是靛蓝渐变，压成乌木色 */
 .ui-new.un-skin .un-lead-fig > .un-sil g { fill: #1d1611; }
+/* 分栏摆法里的选项条另有一条更具体的内边距（14），金线记号在图上占到 20，字要让开 */
+.ui-new.un-skin .un-plan.split .un-plan-b .un-act { padding-left: calc(30 * var(--u)); }
