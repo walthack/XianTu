@@ -4,6 +4,8 @@
 // 9. 「河图带人离阵」配乐写死「秘境探幽」。
 // 14:15-1. 「下首阳山」一拍改在首阳山发生、完成后落在舞都；按钮文字和不知舞都时的说法。
 // 14:15-2. 元行健两拍、秦桧归入麾下、云如瑶私奔的按钮文字与对象。
+// 16:40 剧情核对回执：股东大会改挂「临安收束」章；下首阳山一拍相关人物义纵换冯源（名册补冯源，义纵改挂云如瑶私奔）；
+//   「出太泉、不知舞都」的说法补给模型的说明、axisBeat、目标，条件补「已传送离阵」。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -64,7 +66,8 @@ test('下首阳山：人在汉·首阳山直接出合同动作，按钮「下首
   assert.deepEqual(actions.map(a => a.actionId), ['descend_shouyang_to_wudu']);
   const shown = V.storyActionPresentation(actions[0], save);
   // 默认路线走过临安丰乐楼交易（知道舞都）：原句。
-  assert.equal(shown.label, '行动 · 下首阳山，去舞都');
+  // 名册补了冯源、填入的话里点到他，按钮的对象一栏跟着显示冯源。
+  assert.equal(shown.label, '行动 · 冯源 · 下首阳山，去舞都');
   assert.equal(shown.playerLine, '我下首阳山，与冯源他们会合后讨了马匹，赶往舞都。');
   // 没做过丰乐楼交易（不知道舞都）：换按钮文字和填入的话，合同动作不变。
   const unaware = structuredClone(save), TRUCE = 'lyl.event.xiaoyingzhou_cement_truce';
@@ -72,8 +75,16 @@ test('下首阳山：人在汉·首阳山直接出合同动作，按钮「下首
   rt(unaware).completedEventIds = rt(unaware).completedEventIds.filter(id => id !== TRUCE);
   const other = V.storyActionPresentation(R.getCurrentStoryEventActions(unaware)[0], unaware);
   assert.equal(other.actionId, 'descend_shouyang_to_wudu');
-  assert.equal(other.label, '行动 · 下首阳山，找个镇子落脚');
+  assert.equal(other.label, '行动 · 冯源 · 下首阳山，找个镇子落脚');
   assert.equal(other.playerLine, '我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。');
+  const told = V.resolveScenarioEventNarrative(rt(unaware).events.find(e => e.id === SHOUYANG_EVENT), rt(unaware).flags, undefined, rt(unaware), unaware);
+  assert.equal(told.objective, '下首阳山，与冯源他们会合，再找个镇子落脚');
+  assert.equal(told.axisBeat, '程宗扬出太泉后下首阳山，在山脚与冯源、高智商一行会合，随后往山下镇子落脚。');
+  assert.match(told.description, /随他们先找个镇子落脚。$/);
+  assert.doesNotMatch(told.description, /舞都|云如瑶/);
+  const known = V.resolveScenarioEventNarrative(rt(save).events.find(e => e.id === SHOUYANG_EVENT), rt(save).flags, undefined, rt(save), save);
+  assert.equal(known.objective, '下首阳山，与冯源他们会合，再赶往舞都');
+  assert.match(known.description, /赶往舞都。$/);
   assert.equal(M.mapPreparationNotice(unaware, other.playerLine), undefined);
   assert.equal(M.mapPreparationNotice(save, shown.playerLine), undefined, '不该多出跨国提示');
   assert.ok(R.recordStoryEventStructuredAction(save, actions[0]).attempted);
@@ -88,10 +99,31 @@ test('下首阳山的两种说法：知道舞都用原句，不知道舞都换�
   assert.equal(event.locationId, 'liuchao.location.shangyang_mountain');
   assert.equal(event.arrivalLocationId, 'liuchao.location.wudu');
   assert.equal(event.playerCompletionContract.actions[0].label, '下首阳山，去舞都');
-  assert.deepEqual(event.narrativeVariants.map(v => [v.when[0].path, v.when[0].operator, v.actionLabel, v.actionText]), [
-    ['flags.branch.lyl.han_border_entry.active', 'eq', undefined, undefined],
-    ['done.lyl.event.xiaoyingzhou_cement_truce', 'neq', '下首阳山，找个镇子落脚', '我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。'],
+  assert.deepEqual(event.narrativeVariants.map(v => [v.when.map(c => [c.path, c.operator, c.value]), v.actionLabel, v.actionText]), [
+    [[['flags.branch.lyl.han_border_entry.active', 'eq', true]], undefined, undefined],
+    [[['done.lyl.event.taiquan_portal_exit', 'eq', true], ['done.lyl.event.xiaoyingzhou_cement_truce', 'neq', true]], '下首阳山，找个镇子落脚', '我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。'],
   ]);
+});
+
+test('股东大会挂在「临安收束」章，事件先后和地点不变', () => {
+  const stage = stageOf('lyl.taiquan_sacred_fruit'), [linan, canglan] = stage.scenario.chapters, id = n => `lyl.event.${n}`;
+  assert.equal(linan.id, 'lyl.chapter.taiquan_sacred_fruit_linan_close');
+  assert.equal(linan.eventIds.at(-1), id('taiquan_sacred_fruit_06'));
+  assert.deepEqual(canglan.eventIds, ['07', '08', '09', '10'].map(n => id(`taiquan_sacred_fruit_${n}`)));
+  assert.equal(stage.scenario.events.find(e => e.id === id('taiquan_sacred_fruit_06')).locationId, undefined);
+  const focusOrder = [...new Set(W.rows.map(r => r.focus).filter(Boolean))].map(x => x.replace('lyl.event.', ''));
+  assert.deepEqual(focusOrder.filter(x => /^taiquan_sacred_fruit_\d+$/.test(x)), ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map(n => `taiquan_sacred_fruit_${n}`));
+});
+
+test('下首阳山一拍相关人物是冯源不是义纵；名册有冯源；义纵挂在云如瑶私奔', () => {
+  const stage = stageOf('lyl.taiquan_afterfall'), ev = id => stage.scenario.events.find(e => e.id === id);
+  assert.deepEqual(ev(SHOUYANG_EVENT).relatedCharacterIds, ['liuchao.character.cheng_zongyang', XIAO_ZI, 'liuchao.character.shang_zhen_yu',
+    'liuchao.character.feng_yuan', 'liuchao.character.gao_zhishang', 'liuchao.character.qing_mian_shou']);
+  const feng = stage.canon.characters.filter(c => c.id === 'liuchao.character.feng_yuan');
+  assert.equal(feng.length, 1);
+  assert.deepEqual([feng[0].name, feng[0].locationId, feng[0].level], ['冯源', 'liuchao.location.shangyang_mountain', null]);
+  assert.equal(stage.canon.characters.filter(c => c.id === 'lyl.character.np039').length, 1);
+  assert.deepEqual(ev('lyl.event.taiquan_afterfall_06_beat').relatedCharacterIds, ['liuchao.character.cheng_zongyang', 'lyl.character.np039']);
 });
 
 test('元行健两拍、秦桧归入麾下、云如瑶私奔：按钮文字、对象、填入的话', () => {

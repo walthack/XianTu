@@ -24432,6 +24432,20 @@
                   },
                   "sourceEventId": "lyl.event.han_shouyang_gaoyanei"
                 },
+                "knowledge.player.entity.liuchao.character.feng_yuan": {
+                  "factId": "knowledge.player.entity.liuchao.character.feng_yuan",
+                  "subjectId": "liuchao.character.feng_yuan",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 14,
+                  "claim": "你已知晓冯源",
+                  "source": {
+                    "kind": "observed",
+                    "label": "下首阳，赴舞都"
+                  },
+                  "sourceEventId": "lyl.event.han_shouyang_gaoyanei"
+                },
                 "knowledge.player.entity.liuchao.character.xu_huang": {
                   "factId": "knowledge.player.entity.liuchao.character.xu_huang",
                   "subjectId": "liuchao.character.xu_huang",
@@ -28991,13 +29005,23 @@
                   "identityAtMeeting": "公主",
                   "backfilled": false
                 },
+                "liuchao.character.feng_yuan": {
+                  "characterId": "liuchao.character.feng_yuan",
+                  "name": "冯源",
+                  "kind": "encountered",
+                  "atStageId": "lyl.taiquan_afterfall",
+                  "atEventId": "lyl.event.han_shouyang_gaoyanei",
+                  "atWorldTurn": 15,
+                  "identityAtMeeting": "法师/随从",
+                  "backfilled": false
+                },
                 "lyl.character.np039": {
                   "characterId": "lyl.character.np039",
                   "name": "义纵",
                   "kind": "encountered",
                   "atStageId": "lyl.taiquan_afterfall",
-                  "atEventId": "lyl.event.han_shouyang_gaoyanei",
-                  "atWorldTurn": 15,
+                  "atEventId": "lyl.event.taiquan_afterfall_06_beat",
+                  "atWorldTurn": 16,
                   "identityAtMeeting": "羽林军右营队正，后任舞都令",
                   "backfilled": false
                 },

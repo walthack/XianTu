@@ -4012,6 +4012,35 @@
           "origin": "羽林军右营队正，后任舞都令"
         },
         "level": null
+      },
+      {
+        "id": "liuchao.character.feng_yuan",
+        "name": "冯源",
+        "description": "平山宗法师，程宗扬的随从与账房。受命先来首阳山打探铜矿门路，在山脚邳家山棚与程宗扬会合。",
+        "role": "法师/随从",
+        "gender": "男",
+        "affiliations": [
+          {
+            "factionId": "liuchao.faction.x2d33e1eaf9",
+            "category": "organization",
+            "role": "法师/随从"
+          }
+        ],
+        "locationId": "liuchao.location.shangyang_mountain",
+        "profile": {
+          "origin": "平山宗火法师，程宗扬随从",
+          "personality": [
+            "活泼跳脱",
+            "情绪外显",
+            "重情义易自责",
+            "爱显摆",
+            "性子随和",
+            "为人没什么脾气",
+            "胆小（易晕厥）"
+          ]
+        },
+        "level": null,
+        "levelSource": "待剧情策划按原著逐时点核定；不从旧修仙名推导"
       }
     ],
     "playerRelationships": [
@@ -5713,9 +5742,9 @@
           "liuchao.character.cheng_zongyang",
           "liuchao.character.xiao_zi",
           "liuchao.character.shang_zhen_yu",
+          "liuchao.character.feng_yuan",
           "liuchao.character.gao_zhishang",
-          "liuchao.character.qing_mian_shou",
-          "lyl.character.np039"
+          "liuchao.character.qing_mian_shou"
         ],
         "locationId": "liuchao.location.shangyang_mountain",
         "arrivalLocationId": "liuchao.location.wudu",
@@ -5737,13 +5766,21 @@
           {
             "when": [
               {
+                "path": "done.lyl.event.taiquan_portal_exit",
+                "operator": "eq",
+                "value": true
+              },
+              {
                 "path": "done.lyl.event.xiaoyingzhou_cement_truce",
                 "operator": "neq",
                 "value": true
               }
             ],
             "actionLabel": "下首阳山，找个镇子落脚",
-            "actionText": "我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。"
+            "actionText": "我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。",
+            "description": "程宗扬与小紫、朱老头出了太泉古阵，翻山到首阳山脚，在邳家家奴的山棚撞见冯源、哈迷蚩、青面兽一行，被哈迷蚩管得服服帖帖的高智商瘦了一大圈。冯源说起此地正是汉国首阳山，铜矿的事正与平亭侯邳家扯皮。程宗扬讨了冯源的马匹，随他们先找个镇子落脚。",
+            "axisBeat": "程宗扬出太泉后下首阳山，在山脚与冯源、高智商一行会合，随后往山下镇子落脚。",
+            "objective": "下首阳山，与冯源他们会合，再找个镇子落脚"
           }
         ],
         "playerCompletionContract": {
@@ -5783,7 +5820,8 @@
           }
         ],
         "relatedCharacterIds": [
-          "liuchao.character.cheng_zongyang"
+          "liuchao.character.cheng_zongyang",
+          "lyl.character.np039"
         ],
         "objective": "登门提亲带走云如瑶",
         "playerCompletionContract": {

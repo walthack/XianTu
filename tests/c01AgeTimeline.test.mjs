@@ -320,7 +320,7 @@ test('C01 十人首登补丁：指定事件引用计入 characterDebuts，四年
     ['王彦章', 'canon.character.b42046aa22', 'lyg.changgan_interlude', 'lyg.event.changgan_interlude_09_beat', 203, 21],
     ['安乐公主', 'liuchao.character.an_le_gong_zhu', 'lyg.changgan_interlude', 'lyg.event.changgan_interlude_10_beat', 205, 19],
     ['阿兰迦', 'canon.character.886a02fef4', 'lyl.taiquan_afterfall', 'lyl.event.taiquan_afterfall_03_beat', 202, 22],
-    ['义纵', 'lyl.character.np039', 'lyl.taiquan_afterfall', 'lyl.event.han_shouyang_gaoyanei', 202, 22],
+    ['义纵', 'lyl.character.np039', 'lyl.taiquan_afterfall', 'lyl.event.taiquan_afterfall_06_beat', 202, 22],
   ];
   for (const [name, id, stageId, eventId, birthYear, age] of rows) {
     const stage = json(`src/modules/scenarioMods/builtins/data/${stageId}.json`);
