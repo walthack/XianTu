@@ -257,6 +257,403 @@
         "lyl.event.taiquan_sacred_fruit_09",
         "lyl.event.taiquan_sacred_fruit_10"
       ]
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90,
+          "memories": [
+            "共同经历太泉古阵冒险"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_cang_feng",
+          "relation": "盟友",
+          "favorability": 80,
+          "memories": [
+            "七里坊密谈云家秘密"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "情人",
+          "favorability": 30,
+          "memories": [
+            "假扮傻子进入襄城君府"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "保护者/同盟",
+          "favorability": 80,
+          "memories": [
+            "在上清观救下赵合德"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lu_jing",
+          "relation": "兄弟",
+          "favorability": 80,
+          "memories": [
+            "共同调查长兴脚店事件"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhuo_yunjun",
+          "relation": "囚徒·摇摆抗拒·屡试逃脱",
+          "favorability": -10,
+          "memories": [
+            "收服卓云君为侍奴"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_ru_yao",
+          "relation": "未婚夫",
+          "favorability": 80,
+          "memories": [
+            "云家定亲，云如瑶来洛都"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "坚定盟友",
+          "favorability": 75,
+          "memories": [
+            "进献仙符，安排见赵合德"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xu_huang",
+          "relation": "政治盟友",
+          "favorability": 40,
+          "memories": [
+            "通过徐璜买官"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_ji",
+          "relation": "敌对",
+          "favorability": -60,
+          "memories": [
+            "吕冀派人围杀"
+          ]
+        },
+        {
+          "characterId": "lyl.character.lyu_buyi",
+          "relation": "敌对",
+          "favorability": -50,
+          "memories": [
+            "灭口长兴脚店证人"
+          ]
+        },
+        {
+          "characterId": "lyl.character.wen_qingyu",
+          "relation": "敌对",
+          "favorability": -60,
+          "memories": [
+            "在北邙遭遇黑魔海围堵"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.shang_zhen_yu",
+          "relation": "长辈",
+          "favorability": 50,
+          "memories": [
+            "朱老头指点毒术"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.liu_ao",
+          "relation": "君臣",
+          "favorability": 20,
+          "memories": [
+            "朝会初见天子"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.lin_qing_pu",
+          "relation": "下属",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "短暂盟友/互相利用",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_ning",
+          "relation": "控制/利用",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_lin",
+          "relation": "夫妾",
+          "favorability": 50
+        },
+        {
+          "characterId": "liuchao.character.xiao_yao_yi",
+          "relation": "朋友/合伙人",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师父",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.si_ming_xin",
+          "relation": "同伴",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.cai_jingzhong",
+          "relation": "合作/盟友",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "敌对",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.guo_jie",
+          "relation": "相识",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.np069",
+          "relation": "主从（下属）",
+          "favorability": 70
+        },
+        {
+          "characterId": "liuchao.character.yin_fulan",
+          "relation": "被控制",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.wang_hui",
+          "relation": "盟友",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.he_yilian",
+          "relation": "被救",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.jing_li",
+          "relation": "敌对/背叛",
+          "favorability": -80
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90,
+          "memories": [
+            "共同经历太泉古阵冒险"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_cang_feng",
+          "relation": "盟友",
+          "favorability": 80,
+          "memories": [
+            "七里坊密谈云家秘密"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "情人",
+          "favorability": 30,
+          "memories": [
+            "假扮傻子进入襄城君府"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "保护者/同盟",
+          "favorability": 80,
+          "memories": [
+            "在上清观救下赵合德"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lu_jing",
+          "relation": "兄弟",
+          "favorability": 80,
+          "memories": [
+            "共同调查长兴脚店事件"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhuo_yunjun",
+          "relation": "囚徒·摇摆抗拒·屡试逃脱",
+          "favorability": -10,
+          "memories": [
+            "收服卓云君为侍奴"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_ru_yao",
+          "relation": "未婚夫",
+          "favorability": 80,
+          "memories": [
+            "云家定亲，云如瑶来洛都"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "坚定盟友",
+          "favorability": 75,
+          "memories": [
+            "进献仙符，安排见赵合德"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xu_huang",
+          "relation": "政治盟友",
+          "favorability": 40,
+          "memories": [
+            "通过徐璜买官"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_ji",
+          "relation": "敌对",
+          "favorability": -60,
+          "memories": [
+            "吕冀派人围杀"
+          ]
+        },
+        {
+          "characterId": "lyl.character.lyu_buyi",
+          "relation": "敌对",
+          "favorability": -50,
+          "memories": [
+            "灭口长兴脚店证人"
+          ]
+        },
+        {
+          "characterId": "lyl.character.wen_qingyu",
+          "relation": "敌对",
+          "favorability": -60,
+          "memories": [
+            "在北邙遭遇黑魔海围堵"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.shang_zhen_yu",
+          "relation": "长辈",
+          "favorability": 50,
+          "memories": [
+            "朱老头指点毒术"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.liu_ao",
+          "relation": "君臣",
+          "favorability": 20,
+          "memories": [
+            "朝会初见天子"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.lin_qing_pu",
+          "relation": "下属",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "短暂盟友/互相利用",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_ning",
+          "relation": "控制/利用",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_lin",
+          "relation": "夫妾",
+          "favorability": 50
+        },
+        {
+          "characterId": "liuchao.character.xiao_yao_yi",
+          "relation": "朋友/合伙人",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师父",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.si_ming_xin",
+          "relation": "同伴",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.cai_jingzhong",
+          "relation": "合作/盟友",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "敌对",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.guo_jie",
+          "relation": "相识",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.np069",
+          "relation": "主从（下属）",
+          "favorability": 70
+        },
+        {
+          "characterId": "liuchao.character.yin_fulan",
+          "relation": "被控制",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.wang_hui",
+          "relation": "盟友",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.jing_li",
+          "relation": "敌对/背叛",
+          "favorability": -80
+        }
+      ]
     }
   ]
 }

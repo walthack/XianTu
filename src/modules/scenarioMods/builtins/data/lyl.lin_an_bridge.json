@@ -4116,11 +4116,6 @@
         "favorability": 30
       },
       {
-        "characterId": "liuchao.character.he_yilian",
-        "relation": "被救",
-        "favorability": 25
-      },
-      {
         "characterId": "liuchao.character.jing_li",
         "relation": "敌对/背叛",
         "favorability": -80

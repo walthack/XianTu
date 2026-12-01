@@ -6774,7 +6774,7 @@
       {
         "id": "lyl.event.arrange_escape_route",
         "name": "出宫拥立定陶王",
-        "description": "程宗扬从密道出宫，召齐各方定下拥立定陶王并分派任务。",
+        "description": "程宗扬从密道出宫，召齐各方定下拥立定陶王并分派任务；班超联络上洛帮帮主何漪莲，洛帮停下洛水航运，选快船在津门河湾待命。",
         "axisId": "yunlong.283.1",
         "axisAnchor": "六朝云龙吟·#283·侠义",
         "axisSeq": 895,
@@ -6798,7 +6798,8 @@
         ],
         "relatedFactionIds": [
           "lyl.faction.pengyi",
-          "liuchao.faction.han_guo_chao_ting"
+          "liuchao.faction.han_guo_chao_ting",
+          "liuchao.faction.x3521715ccf"
         ],
         "objective": "从密道出宫，召齐各方定下拥立定陶王并分派任务",
         "playerCompletionContract": {

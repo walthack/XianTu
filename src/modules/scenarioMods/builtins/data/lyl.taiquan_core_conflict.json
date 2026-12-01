@@ -20,7 +20,7 @@
   "world": {
     "name": "六朝",
     "era": "太泉古阵终末时期",
-    "background": "程宗扬在古阵中获得阴阳鱼并融入丹田，与虞白樱、虞紫薇等人发生关系。此时太泉古阵核心区冲突升级，潘金莲怀疑程宗扬是黑魔海毒宗传人并追杀他。程宗扬重伤后被尹馥兰、何漪莲等人帮助，准备利用阴阳鱼反制。",
+    "background": "程宗扬在古阵中获得阴阳鱼并融入丹田，与虞白樱、虞紫薇等人发生关系。此时太泉古阵核心区冲突升级，潘金莲怀疑程宗扬是黑魔海毒宗传人并追杀他。",
     "specialRules": [
       "生死根为程宗扬唯一专属能力，他人不可获得",
       "阴阳鱼已融入程宗扬丹田，但尚未完全掌握",
@@ -3355,14 +3355,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.he_yilian",
-        "relation": "施救者",
-        "favorability": 40,
-        "memeries": [
-          "何漪莲随尹馥兰一起帮助程宗扬"
-        ]
-      },
-      {
         "characterId": "liuchao.character.yu_bai_ying",
         "relation": "敌对",
         "favorability": -50,
@@ -3415,16 +3407,6 @@
     ],
     "relationships": [
       {
-        "fromCharacterId": "liuchao.character.yin_fulan",
-        "toCharacterId": "liuchao.character.he_yilian",
-        "relation": "同伴",
-        "score": 70,
-        "direction": "bidirectional",
-        "tags": [
-          "组队"
-        ]
-      },
-      {
         "fromCharacterId": "liuchao.character.xiao_yao_yi",
         "toCharacterId": "liuchao.character.wu_er_lang",
         "relation": "伙伴",
@@ -3463,13 +3445,6 @@
         "direction": "bidirectional"
       },
       {
-        "fromCharacterId": "liuchao.character.xiao_zi",
-        "toCharacterId": "liuchao.character.he_yilian",
-        "relation": "控制",
-        "score": 5,
-        "direction": "bidirectional"
-      },
-      {
         "fromCharacterId": "liuchao.character.shang_zhen_yu",
         "toCharacterId": "liuchao.character.xiao_zi",
         "relation": "师徒",
@@ -3486,13 +3461,6 @@
       {
         "fromCharacterId": "liuchao.character.yin_fulan",
         "toCharacterId": "liuchao.character.yu_bai_ying",
-        "relation": "主仆",
-        "score": 25,
-        "direction": "bidirectional"
-      },
-      {
-        "fromCharacterId": "liuchao.character.yu_bai_ying",
-        "toCharacterId": "liuchao.character.he_yilian",
         "relation": "主仆",
         "score": 25,
         "direction": "bidirectional"
@@ -3734,7 +3702,7 @@
   },
   "scenario": {
     "opening": {
-      "text": "你程宗扬正在太泉古阵核心区的蚁丘迷窟中，刚从魔墟大楼和赤阳藤的追杀中逃脱。虞白樱崴伤脚踝，徐君房被打晕。此时潘金莲仍在核心区内追杀你，怀疑你是黑魔海毒宗传人。但尹馥兰和何漪莲在附近活动，愿意帮助你。你丹田内的阴阳鱼正在积蓄力量，你需要找到出路并应对潘金莲的威胁。",
+      "text": "你程宗扬正在太泉古阵核心区的蚁丘迷窟中，刚从魔墟大楼和赤阳藤的追杀中逃脱。虞白樱崴伤脚踝，徐君房被打晕。此时潘金莲仍在核心区内追杀你，怀疑你是黑魔海毒宗传人。你丹田内的阴阳鱼正在积蓄力量，你需要找到出路并应对潘金莲的威胁。",
       "playerCharacterId": "liuchao.character.cheng_zongyang",
       "creationPreset": {
         "characterName": "程宗扬",
@@ -3781,7 +3749,6 @@
       "locationId": "lyl.location.ant_hill",
       "featuredCharacterIds": [
         "liuchao.character.pan_jinlian",
-        "liuchao.character.yin_fulan",
         "liuchao.character.yu_bai_ying",
         "liuchao.character.xu_junfang"
       ]
