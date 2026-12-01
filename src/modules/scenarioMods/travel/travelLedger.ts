@@ -480,10 +480,12 @@ export function getTravelCard(saveData: SaveData | null | undefined): TravelCard
   // lastCard 留在存档里不清除；路程只在南荒行旅关结算，离开后（晋、汉、唐……）不再显示这张过期的卡。
   if (!isNanhuangTravelStage(runtime?.modId)) return undefined;
   const card = runtime?.travelLedger?.lastCard;
-  if (!card?.companions?.length) return card;
+  if (!card) return card;
   const absent = new Set(authoritativeAbsentCharacterIds(runtime as never).flatMap(id => entityAliases('character', id)));
-  const companions = card.companions.filter(name => !absent.has(name));
-  if (companions.length === card.companions.length) return card;
+  const kept = (card.companions || []).filter(name => !absent.has(name));
+  // 在队的人默认同行（用户 2026-12-01 09:38）：出发快照里没有的在队者补在后面。
+  const companions = [...kept, ...partyPresentNames(runtime as never).filter(name => !kept.includes(name))];
+  if (companions.length === (card.companions || []).length && companions.every((name, i) => name === card.companions![i])) return card;
   const { companions: _all, ...rest } = card;
   return companions.length ? { ...rest, companions } : rest;
 }
