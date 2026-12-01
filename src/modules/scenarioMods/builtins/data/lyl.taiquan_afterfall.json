@@ -1432,6 +1432,19 @@
         },
         "features": [],
         "country": "晋"
+      },
+      {
+        "id": "liuchao.location.shangyang_mountain",
+        "name": "首阳山",
+        "description": "舞阳侯国境内宝山，有铜矿、药材和玉料。",
+        "type": "城池",
+        "continentId": "liuchao.continent.zhongzhou",
+        "coordinates": {
+          "x": 6114,
+          "y": 3929
+        },
+        "features": [],
+        "country": "汉"
       }
     ],
     "characters": [
@@ -5385,6 +5398,7 @@
   "scenario": {
     "opening": {
       "text": "太泉地陷之后，魔墟遗物、莫氏旧怨和小紫身世线继续发酵。程宗扬从太泉余波走向洛都，逐步卷入外戚、权贵与襄城君暗局。",
+      "locationId": "liuchao.location.taiquan",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
       ]
@@ -6841,6 +6855,7 @@
           "liuchao.character.xiao_zi",
           "liuchao.character.shang_zhen_yu"
         ],
+        "arrivalLocationId": "liuchao.location.shangyang_mountain",
         "objective": "经传送阵离开太泉古阵",
         "evidence": "双源都有传送离阵。deepseek seq 717 至首阳山；MiniMax《真相》先写云水流域附近，后章《首阳》会合。deepseek seq 716「豢养之地」是程宗扬的判断，正文作判断而非世界旁白；「决定炸毁并遗忘」是他的意向，不写入 objective。充能十年／机械守卫双源皆有。",
         "playerCompletionContract": {

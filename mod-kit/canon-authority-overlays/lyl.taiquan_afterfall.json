@@ -301,6 +301,42 @@
       "path": "scenario.events[id=lyl.event.taiquan_portal_exit].description",
       "from": "程宗扬根据居住区遗迹判断太泉古阵是人类豢养之地。他与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫被算入传送，阵需约十年才能再充能。",
       "to": "程宗扬根据居住区遗迹判断太泉古阵是人类豢养之地。他与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫不可传送，阵需约十年才能再充能。"
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.locations",
+      "afterId": "liuchao.location.yongzhou_jin",
+      "value": {
+        "id": "liuchao.location.shangyang_mountain",
+        "name": "首阳山",
+        "description": "舞阳侯国境内宝山，有铜矿、药材和玉料。",
+        "type": "城池",
+        "continentId": "liuchao.continent.zhongzhou",
+        "coordinates": {
+          "x": 6114,
+          "y": 3929
+        },
+        "features": [],
+        "country": "汉"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "text",
+      "beforeKey": "relatedCharacterIds",
+      "entries": {
+        "locationId": "liuchao.location.taiquan"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.taiquan_portal_exit]",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": "objective",
+      "entries": {
+        "arrivalLocationId": "liuchao.location.shangyang_mountain"
+      }
     }
   ]
 }

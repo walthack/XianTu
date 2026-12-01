@@ -1959,6 +1959,8 @@ function recordStoryEventStructuredActionAt(
   const routeLocation = storyRouteLocation(event.id);
   if (routeLocation && (saveData as any)?.角色?.位置) { (saveData as any).角色.位置.描述 = `中州·${routeLocation}`; refreshSaveEntityReferences(saveData); }
   else if (action.locationId || event.locationId) movePlayerToEventLocation(saveData, runtime, action.locationId || event.locationId!);
+  // 完成后落点（用户 2026-12-01 13:18 批）：拍完成才挪人，不先出「前往」。
+  if (completed && event.arrivalLocationId) movePlayerToEventLocation(saveData, runtime, event.arrivalLocationId);
   if (outcome === 'success' && event.id === 'lcq.event.s03b_yinzhu_xiongerpu' && action.id === 'burn_yinzhu_victim') {
     settleNanhuangForcedTravel(saveData, runtime, { afterEventDone: `${event.id}::${action.id}` });
   }

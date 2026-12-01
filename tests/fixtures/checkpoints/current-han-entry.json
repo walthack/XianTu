@@ -783,7 +783,10 @@
               "与玩家关系": "被施救者",
               "好感度": 45,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "lcq.location.yeao_village",
+                "描述": "南荒·南荒山村",
+                "x": 1641,
+                "y": 8690
               },
               "factionId": "liuchao.faction.bai_hu_shang_guan",
               "factionIds": [
@@ -1526,7 +1529,10 @@
               "与玩家关系": "相识",
               "好感度": 40,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "lcq.location.nanhuang_departure_camp",
+                "描述": "南荒·南荒散峒营地",
+                "x": 1641,
+                "y": 8690
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -1697,7 +1703,10 @@
               "与玩家关系": "合作伙伴",
               "好感度": 96,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "lcq.location.nanhuang_departure_camp",
+                "描述": "南荒·南荒散峒营地",
+                "x": 1641,
+                "y": 8690
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -1782,7 +1791,10 @@
               "与玩家关系": "朋友",
               "好感度": 62,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "liuchao.location.gui_wang_dong",
+                "描述": "南荒·鬼王峒",
+                "x": 1641,
+                "y": 8690
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -2028,10 +2040,10 @@
               "与玩家关系": "相识",
               "好感度": 80,
               "当前位置": {
-                "locationId": "liuchao.location.biyu_village",
-                "描述": "碧鲮族",
-                "x": 1824,
-                "y": 8592
+                "locationId": "liuchao.location.wudu",
+                "描述": "汉·舞都",
+                "x": 6114,
+                "y": 3929
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -3598,7 +3610,10 @@
               "与玩家关系": "陌生人",
               "好感度": 0,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "liuchao.location.taiquan",
+                "描述": "太泉·太泉古阵",
+                "x": 7573,
+                "y": 9083
               },
               "factionId": "liuchao.faction.xing_yue_hu",
               "factionIds": [
@@ -11585,6 +11600,26 @@
                 "开放状态": "开放",
                 "相关势力": [],
                 "类型": "城池"
+              },
+              {
+                "id": "liuchao.location.shangyang_mountain",
+                "名称": "首阳山",
+                "country": "汉",
+                "位置": "中州",
+                "coordinates": {
+                  "x": 6114,
+                  "y": 3929
+                },
+                "坐标": {
+                  "x": 6114,
+                  "y": 3929
+                },
+                "描述": "舞阳侯国境内宝山，有铜矿、药材和玉料。",
+                "特色": "",
+                "安全等级": "较安全",
+                "开放状态": "开放",
+                "相关势力": [],
+                "类型": "城池"
               }
             ],
             "地图配置": {
@@ -13280,6 +13315,19 @@
                     },
                     "features": [],
                     "country": "晋"
+                  },
+                  {
+                    "id": "liuchao.location.shangyang_mountain",
+                    "name": "首阳山",
+                    "description": "舞阳侯国境内宝山，有铜矿、药材和玉料。",
+                    "type": "城池",
+                    "continentId": "liuchao.continent.zhongzhou",
+                    "coordinates": {
+                      "x": 6114,
+                      "y": 3929
+                    },
+                    "features": [],
+                    "country": "汉"
                   }
                 ],
                 "characters": [
@@ -17753,6 +17801,7 @@
               },
               "opening": {
                 "text": "太泉地陷之后，魔墟遗物、莫氏旧怨和小紫身世线继续发酵。程宗扬从太泉余波走向洛都，逐步卷入外戚、权贵与襄城君暗局。",
+                "locationId": "liuchao.location.taiquan",
                 "relatedCharacterIds": [
                   "liuchao.character.cheng_zongyang"
                 ]
@@ -19181,6 +19230,7 @@
                     "liuchao.character.xiao_zi",
                     "liuchao.character.shang_zhen_yu"
                   ],
+                  "arrivalLocationId": "liuchao.location.shangyang_mountain",
                   "objective": "经传送阵离开太泉古阵",
                   "evidence": "双源都有传送离阵。deepseek seq 717 至首阳山；MiniMax《真相》先写云水流域附近，后章《首阳》会合。deepseek seq 716「豢养之地」是程宗扬的判断，正文作判断而非世界旁白；「决定炸毁并遗忘」是他的意向，不写入 objective。充能十年／机械守卫双源皆有。",
                   "playerCompletionContract": {
@@ -24880,20 +24930,20 @@
                 "lyl.event.taiquan_portal_exit"
               ],
               "eventActivatedAtLocation": {
-                "lyl.event.taiquan_afterfall_01_beat": "lyl.location.luoyang",
-                "lyl.event.xingyin_beast_traps": "lyl.location.luoyang",
-                "lyl.event.pan_yu_tentacle_clash": "lyl.location.luoyang",
-                "lyl.event.rescue_yu_sisters": "lyl.location.luoyang",
-                "lyl.event.xiaozi_binds_yu_sisters": "lyl.location.luoyang",
-                "lyl.event.taiquan_afterfall_02_beat": "lyl.location.luoyang",
-                "lyl.event.taiquan_afterfall_03_beat": "lyl.location.luoyang",
-                "lyl.event.taiquan_afterfall_04_beat": "lyl.location.luoyang",
-                "lyl.event.taiquan_afterfall_05_beat": "lyl.location.luoyang",
-                "lyl.event.pan_settlement_clash": "lyl.location.luoyang",
-                "lyl.event.pan_hetu_exit": "lyl.location.luoyang",
-                "lyl.event.fen_wuchen_destroys_gate": "lyl.location.luoyang",
-                "lyl.event.taiquan_portal_exit": "lyl.location.luoyang",
-                "lyl.event.han_shouyang_gaoyanei": "lyl.location.luoyang"
+                "lyl.event.taiquan_afterfall_01_beat": "liuchao.location.taiquan",
+                "lyl.event.xingyin_beast_traps": "liuchao.location.taiquan",
+                "lyl.event.pan_yu_tentacle_clash": "liuchao.location.taiquan",
+                "lyl.event.rescue_yu_sisters": "liuchao.location.taiquan",
+                "lyl.event.xiaozi_binds_yu_sisters": "liuchao.location.taiquan",
+                "lyl.event.taiquan_afterfall_02_beat": "liuchao.location.taiquan",
+                "lyl.event.taiquan_afterfall_03_beat": "liuchao.location.taiquan",
+                "lyl.event.taiquan_afterfall_04_beat": "liuchao.location.taiquan",
+                "lyl.event.taiquan_afterfall_05_beat": "liuchao.location.taiquan",
+                "lyl.event.pan_settlement_clash": "liuchao.location.taiquan",
+                "lyl.event.pan_hetu_exit": "liuchao.location.taiquan",
+                "lyl.event.fen_wuchen_destroys_gate": "liuchao.location.taiquan",
+                "lyl.event.taiquan_portal_exit": "liuchao.location.taiquan",
+                "lyl.event.han_shouyang_gaoyanei": "liuchao.location.shangyang_mountain"
               },
               "offscreenResolvedEventIds": [],
               "eventTimeline": {},

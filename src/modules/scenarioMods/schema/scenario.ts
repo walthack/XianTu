@@ -152,6 +152,8 @@ export interface ScenarioModEvent {
   relatedCharacterIds?: string[];
   relatedFactionIds?: string[];
   locationId?: string;
+  /** 完成后落点：本拍完成时把主角挪到这里（如传送离阵落到首阳山）。不参与「前往」判定，人不必先到场。 */
+  arrivalLocationId?: string;
   objective?: string;
   /** 纯展示层覆写；不得放进 playerCompletionContract，以免改变合同哈希和进行中准备态。 */
   presentation?: {
