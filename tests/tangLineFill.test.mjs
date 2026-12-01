@@ -25,6 +25,8 @@ function playthrough(stageId) {
   progress.modId = stageId;
   progress.currentChapterId = rtm.getInitialScenarioChapterId(mod);
   progress.nextStageId = 'NEXT';
+  // 默认路线走到唐线时有汉使身份；没有任何使节身份的档会跳过鸿胪寺一拍（skipWhen，用户 2026-12-01 18:22 批，见 eventSkipWhen.test.mjs）。
+  progress.playerIdentities = { 'liuchao.identity.han.tang_envoy': { identityId: 'liuchao.identity.han.tang_envoy', status: 'active', acquiredAtEventId: 'test.event', history: [] } };
   const order = [];
   const activeBefore = new Map();
   let save = rtm.advanceScenarioRuntime({ 世界: { 状态: { 剧本模组: progress } } }).saveData;

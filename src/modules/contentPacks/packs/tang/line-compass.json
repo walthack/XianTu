@@ -77,6 +77,11 @@
                   "path": "done.lyg.event.honglusi_amends",
                   "operator": "eq",
                   "value": true
+                },
+                {
+                  "path": "done.lyg.event.north_bureau_buddhist_moves",
+                  "operator": "eq",
+                  "value": true
                 }
               ]
             },

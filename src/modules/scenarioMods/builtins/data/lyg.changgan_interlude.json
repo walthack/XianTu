@@ -6775,6 +6775,28 @@
             "value": true
           }
         ],
+        "skipWhen": [
+          {
+            "path": "identity.liuchao.identity.han.tang_envoy",
+            "operator": "neq",
+            "value": true
+          },
+          {
+            "path": "identity.liuchao.identity.han.marquis_wuyang",
+            "operator": "neq",
+            "value": true
+          },
+          {
+            "path": "identity.liuchao.identity.song.yuanwailang",
+            "operator": "neq",
+            "value": true
+          },
+          {
+            "path": "identity.liuchao.identity.song.baochao_zhushi",
+            "operator": "neq",
+            "value": true
+          }
+        ],
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang"
         ],

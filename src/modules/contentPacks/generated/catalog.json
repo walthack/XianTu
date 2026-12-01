@@ -1,5 +1,5 @@
 {
-  "version": "340309e19636f37e",
+  "version": "c145c6d7422129e1",
   "contracts": [
     {
       "meta": {
@@ -32702,6 +32702,11 @@
                   },
                   {
                     "path": "done.lyg.event.honglusi_amends",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "done.lyg.event.north_bureau_buddhist_moves",
                     "operator": "eq",
                     "value": true
                   }

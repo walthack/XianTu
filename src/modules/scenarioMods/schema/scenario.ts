@@ -147,6 +147,11 @@ export interface ScenarioModEvent {
   critical?: boolean;
   conditions?: ScenarioCondition[];
   completion?: ScenarioCondition[];
+  /**
+   * 满足条件就跳过：主线顺序（Canon Rail）轮到这一拍、条件全部成立时，记作废（完成标记的 .void），不激活、不进已完成事件账，直接轮到下一拍。
+   * 只对主线顺序里的拍生效；完成条件须是单条 flags.*.done = true（用户 2026-12-01 18:22 批）。
+   */
+  skipWhen?: ScenarioCondition[];
   /** 全部命中本轮正文时可确定性落账；仅用于逐拍高光合同。 */
   completionEvidence?: string[];
   relatedCharacterIds?: string[];

@@ -391,6 +391,13 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
       optionalBoolean(entity.critical, `${entity.__path}.critical`, add);
       validateConditions(entity.conditions, `${entity.__path}.conditions`, add, runtimeGate);
       validateConditions(entity.completion, `${entity.__path}.completion`, add, runtimeLedger);
+      if (entity.skipWhen !== undefined) {
+        validateConditions(entity.skipWhen, `${entity.__path}.skipWhen`, add, runtimeLedger);
+        const done = Array.isArray(entity.completion) && entity.completion.length === 1 ? entity.completion[0] : undefined;
+        if (!(typeof done?.path === 'string' && /^flags\..+\.done$/.test(done.path) && done.operator === 'eq' && done.value === true)) {
+          add(`${entity.__path}.skipWhen`, 'unsupported_completion', 'skipWhen requires exactly one flags.*.done = true event completion condition.');
+        }
+      }
       validateStringArray(entity.completionEvidence, `${entity.__path}.completionEvidence`, add);
       validateIdArray(entity.relatedCharacterIds, `${entity.__path}.relatedCharacterIds`, add);
       validateIdArray(entity.relatedFactionIds, `${entity.__path}.relatedFactionIds`, add);

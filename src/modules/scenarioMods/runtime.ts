@@ -2532,6 +2532,18 @@ function isEventSettled(runtime: RuntimeState, eventId: string): boolean {
   return false;
 }
 
+/** 主线顺序轮到的拍写了 skipWhen 且条件成立：记作废（完成标记的 .void），不激活、不落完成账，接着看下一拍（用户 2026-12-01 18:22 批）。 */
+function voidSkippedRailBeats(saveData: SaveData, runtime: RuntimeState, orderedEventIds: readonly string[]): void {
+  for (;;) {
+    const nextId = orderedEventIds.find(id => !isEventSettled(runtime, id));
+    const event = runtime.events.find(item => item.id === nextId);
+    const done = event?.completion?.[0]?.path || '';
+    if (!event?.skipWhen?.length || !/^flags\..+\.done$/.test(done) || !conditionsMatch(event.skipWhen, saveData, runtime)) return;
+    runtime.flags[done.slice('flags.'.length).replace(/\.done$/, '.void')] = true;
+    runtime.activeEventIds = runtime.activeEventIds.filter(id => id !== event.id);
+  }
+}
+
 function eventTimelineState(runtime: RuntimeState, eventId: string): ScenarioEventTimelineState | undefined {
   return runtime.eventTimeline?.[eventId];
 }
@@ -3905,6 +3917,7 @@ export function advanceScenarioRuntime(saveData: SaveData): {
     }
   }
 
+  if (railProfile) voidSkippedRailBeats(next, runtime, railProfile.orderedEventIds);
   // 事件落账后立即派生本章完成 flag，保证后续章节 activation 能在同一轮生效。
   settleCompletedChapterFlags(runtime);
   stampDepartedCast(runtime);
