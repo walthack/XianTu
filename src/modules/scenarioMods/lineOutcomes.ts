@@ -126,20 +126,6 @@ export interface SyncLineOutcomesOptions {
   rules?: PlayerLedgerRules;
 }
 
-/** 规则的 when（flags.<键> eq/neq）：扁平键优先、嵌套兜底；缺省＝成立。 */
-function ruleWhenHolds(rule: PlayerLedgerRules['lineOutcomes'][number], flags: Record<string, unknown>): boolean {
-  return (rule.when ?? []).every(c => {
-    const key = c.path.slice('flags.'.length);
-    let actual: unknown = Object.prototype.hasOwnProperty.call(flags, key) ? flags[key] : undefined;
-    if (actual === undefined) {
-      let node: unknown = flags;
-      for (const part of key.split('.')) node = node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined;
-      actual = node;
-    }
-    return c.operator === 'eq' ? actual === c.value : actual !== c.value;
-  });
-}
-
 /** 按完成顺序扫规则表写 runtime.flags['line.<lineId>.outcome']；返回改动条数。 */
 export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions = {}): number {
   const rules = opts.rules ?? playerLedgerRules();
@@ -151,7 +137,6 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
   for (const eventId of orderedDoneEventIds(runtime)) {
     for (const rule of byEvent.get(eventId) || []) {
       rt.flags ||= {};
-      if (!ruleWhenHolds(rule, rt.flags)) continue;
       if (writeLineOutcome(rt.flags, rule.lineId, rule.outcome, eventId)) changed += 1;
     }
   }

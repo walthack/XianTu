@@ -25,7 +25,6 @@ function harness(save){let current=save;return {get save(){return current;},deps
 
 const STAGE='lcq.stage_12_jiangzhou_counterwar',BOSS='lcq.event.s12_10_rescue_xiao',CONTRACT='combat.song.s12_10.qin_han';
 const FLAG='scene.song_s12_10.result';
-const CLOSURE=(await readFile(new URL('../src/modules/contentPacks/packs/song/line-compass.json',import.meta.url),'utf8').then(JSON.parse)).lines.find(l=>l.lineId==='song').closedWhen[0].path.slice('done.'.length);
 const done=(r,id)=>LC.evaluateLedgerCondition({path:`done.${id}`,operator:'eq',value:true},r);
 
 async function atBoss(){
@@ -59,7 +58,6 @@ async function fight(outcome){
  return h;
 }
 /** 收束事件完成后按规则表同步收束档（不改旗标以外的东西）。 */
-function closeSong(r){r.completedEventIds.push(CLOSURE);LO.syncLineOutcomes(r);return LO.readLineOutcome(r.flags,'song');}
 
 test('s12_10 合同：过 lint、挂在 s12_10、必打不限拍、只有赢输两档、输了继续、输档主角带伤、不碰谢艺、不写匕首',()=>{
  const c=registry.sceneContractById(CONTRACT);assert.ok(c);
@@ -81,7 +79,7 @@ test('s12_10 合同：过 lint、挂在 s12_10、必打不限拍、只有赢输�
 });
 
 for(const outcome of ['win','lose']){
- test(`s12_10 ${outcome}：事件完成、done 记上、不结束游戏、后一拍轮到；收束事件到时写 ${outcome==='win'?'resolved':'unresolved'}`,async()=>{
+ test(`s12_10 ${outcome}：事件完成、done 记上、不结束游戏、后一拍轮到；判档旗标记上、不写 line.song.outcome`,async()=>{
   const h=await fight(outcome),r=runtime(h.save);
   assert.ok(r.completedEventIds.includes(BOSS));
   assert.equal(done(r,BOSS),true,'太泉由头读的 done.s12_10 两档都记');
@@ -89,13 +87,9 @@ for(const outcome of ['win','lose']){
   assert.ok(rt.getScenarioFocusEvent(r)?.id && rt.getScenarioFocusEvent(r).id!==BOSS,'后一拍能轮到');
   assert.equal(r.flags[FLAG],outcome);
   if(outcome==='lose')assert.ok(h.save.角色.效果.some(e=>String(e.状态名称).includes('外伤')),'输档主角带伤');
-  // 判档不在 s12_10 当场写：宋线临安段的线卡还要用（收束后卡片收起）。
+  // 这一批不写 line.song.outcome（规则待用户定）；胜负只落在判档旗标上，宋线收束仍按线卡 closedWhen。
   LO.syncLineOutcomes(r);
   assert.equal(LO.readLineOutcome(r.flags,'song'),undefined);
-  assert.equal(LO.lineClosed('song',r),false);
-  assert.equal(closeSong(r),outcome==='win'?'resolved':'unresolved');
-  assert.equal(LO.lineClosed('song',r),true);
-  assert.equal(LO.lineClosed('song',r,{tiers:['resolved']}),outcome==='win');
   assert.ok(!Object.keys(r.flags).some(k=>k.includes('xieyi.state')),'不写 xieyi.state');
  });
  test(`s12_10 ${outcome} 后围城段走到 s12_18：s12_15 擒惊理照样在、照样完成`,async()=>{
@@ -113,12 +107,6 @@ for(const outcome of ['win','lose']){
   assert.equal(r.gameOver,undefined);
  });
 }
-
-test('旧档：已过 s12_10、没有判档旗标 → 收束时按赢档写 resolved（不加读档修补）',async()=>{
- const save=await atBoss(),r=runtime(save);r.completedEventIds.push(BOSS);
- assert.equal(r.flags[FLAG],undefined);
- assert.equal(closeSong(r),'resolved');
-});
 
 test('旧档：正停在 s12_10（读档 JSON 往返）仍能接上战斗，不卡死',async()=>{
  enable();const save=await atBoss();
@@ -189,14 +177,10 @@ test('所有输档变体只认 s12_10 的判档旗标，不含谢艺、匕首、
  }
 });
 
-test('规则表：宋线收束规则挂在线卡收束事件、按判档旗标分两档；when 写错会被校验拦下',()=>{
+test('规则表：这一批不加宋线收束规则（待用户定）',()=>{
  const rules=PLR.playerLedgerRules();
  assert.deepEqual(PLR.validatePlayerLedgerRules(rules),[]);
- const song=rules.lineOutcomes.filter(r=>r.lineId==='song');
- assert.deepEqual(song.map(r=>[r.eventId,r.outcome]).sort(),[[CLOSURE,'resolved'],[CLOSURE,'unresolved']]);
- assert.ok(song.every(r=>r.when?.length===1&&r.when[0].path===`flags.${FLAG}`));
- const bad=structuredClone(rules);bad.lineOutcomes.push({eventId:CLOSURE,lineId:'song',outcome:'resolved',when:[{path:'done.x',operator:'eq',value:true}]});
- assert.ok(PLR.validatePlayerLedgerRules(bad).some(e=>e.includes('when 只认 flags.')));
+ assert.deepEqual(rules.lineOutcomes.filter(r=>r.lineId==='song'),[]);
 });
 
 test('负例：第一批四场和其它合同都不写 s12_10 判档旗标，也不写 line.*；宋线失败收束事件仍为空表',()=>{
@@ -207,4 +191,26 @@ test('负例：第一批四场和其它合同都不写 s12_10 判档旗标，也
  for(const id of ['combat.song.s10_06.yu_baiying','combat.song.s10_08.blacksea_lair','combat.song.s11_06.guo_zun','combat.song.s12_06.haoshuichuan'])
   assert.ok(registry.sceneContractById(id),id);
  assert.deepEqual(packs.FAILURE_CLOSURE_EVENTS.song,[]);
+});
+
+test('读档修补：已在江州两关里、事件没有输档说法的旧档补上；已有变体的拍、已完成的拍不动；幂等；别的关不动',async()=>{
+ const LR=await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
+ for(const stage of ['lcq.stage_12_jiangzhou_counterwar','lyl.jiangzhou_retreat']){
+  const fresh=init.applyStrictScenarioInitializationToSave(repair.createMinimalSaveDataV3(),init.buildStrictScenarioInitialization(await data(stage)));
+  const r=runtime(fresh),withVariants=r.events.filter(e=>e.narrativeVariants?.length);
+  const lose=withVariants.filter(e=>JSON.stringify(e.narrativeVariants).includes(FLAG));
+  assert.ok(lose.length>0,stage);
+  assert.equal(LR.backfillSongDefeatVariants(r),0,'新档不用补');
+  const kept=structuredClone(lose[0].narrativeVariants);
+  for(const e of lose.slice(1))delete e.narrativeVariants;
+  const doneOne=lose.at(-1);
+  if(lose.length>2)r.completedEventIds.push(doneOne.id);
+  const expected=lose.length-1-(lose.length>2?1:0);
+  assert.equal(LR.backfillSongDefeatVariants(r),expected);
+  assert.equal(LR.backfillSongDefeatVariants(r),0,'幂等');
+  assert.deepEqual(lose[0].narrativeVariants,kept,'已有变体的拍不动');
+  if(lose.length>2)assert.equal(doneOne.narrativeVariants,undefined,'已完成的拍不补');
+ }
+ const other=init.applyStrictScenarioInitializationToSave(repair.createMinimalSaveDataV3(),init.buildStrictScenarioInitialization(await data('lcq.stage_11_lieshan_battle')));
+ assert.equal(LR.backfillSongDefeatVariants(runtime(other)),0);
 });

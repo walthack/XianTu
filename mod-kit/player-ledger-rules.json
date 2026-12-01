@@ -17,18 +17,6 @@
       "eventId": "liuchao.event.qin_close_default",
       "lineId": "qin",
       "outcome": "unresolved"
-    },
-    {
-      "eventId": "lyl.event.taiquan_sacred_fruit_06",
-      "lineId": "song",
-      "outcome": "resolved",
-      "when": [{ "path": "flags.scene.song_s12_10.result", "operator": "neq", "value": "lose" }]
-    },
-    {
-      "eventId": "lyl.event.taiquan_sacred_fruit_06",
-      "lineId": "song",
-      "outcome": "unresolved",
-      "when": [{ "path": "flags.scene.song_s12_10.result", "operator": "eq", "value": "lose" }]
     }
   ],
   "itemGroups": [],

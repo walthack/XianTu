@@ -66,9 +66,8 @@ test('四份宋线合同：过 lint、挂在各自事件、只有赢输两档、
  for(const c of CASES)assert.equal(registry.sceneContractById(c.contractId).clock?.beats,c.eventId.includes('s11_06')?6:undefined);
 });
 
-test('负例：s11_01 捧日军这一批不挂合同（可选场现成机制表达不了），也不碰 s12_10',()=>{
+test('负例：s11_01 捧日军这一批不挂合同（可选场现成机制表达不了）',()=>{
  assert.equal(registry.sceneContractForEvent('lcq.event.s11_01_pengri_arrives'),undefined);
- assert.equal(registry.sceneContractForEvent('lcq.event.s12_10_rescue_xiao'),undefined);
 });
 
 for(const c of CASES){

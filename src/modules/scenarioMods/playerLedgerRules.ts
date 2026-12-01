@@ -22,12 +22,7 @@ export interface IdentityGrantRule {
 }
 export interface IdentityRevokeRule { eventId: string; identityId: string }
 /** outcome ∈ story.lineOutcome.tiers；lineId ∈ 判档线（各线包 nation-lines.json judged: true；太泉不判档） */
-export interface LineOutcomeRule {
-  eventId: string; lineId: string; outcome: string;
-  /** 可选：同一事件按场面结果分档（如战斗合同 closing 写下的 flags）。只认 flags.<键> 的 eq/neq，全部成立才写；缺省＝无条件。 */
-  when?: LineOutcomeFlagCondition[];
-}
-export interface LineOutcomeFlagCondition { path: string; operator: 'eq' | 'neq'; value: string | number | boolean }
+export interface LineOutcomeRule { eventId: string; lineId: string; outcome: string }
 
 /** 唯一道具组（补充设计稿 2026-10-26 §2.2）：同一件东西在各书里的 id，组内任一件得过就不再发（口径读 story.itemProvenance.dedupeBy）。 */
 export interface ItemGroupRule {
@@ -247,14 +242,6 @@ export function validatePlayerLedgerRules(rules: PlayerLedgerRules, refs: Player
     if (!lineIds.has(rule.lineId)) errors.push(`${where}lineId 未知：${rule.lineId}`);
     else if (!judgedLines.includes(rule.lineId)) errors.push(`${where}lineId 不在 story.lineOutcome.judgedLines（非判档线不写收束档）：${rule.lineId}`);
     if (!tiers.includes(rule.outcome)) errors.push(`${where}outcome 不在 story.lineOutcome.tiers：${String(rule.outcome)}`);
-    if (rule.when !== undefined) {
-      if (!Array.isArray(rule.when) || !rule.when.length) errors.push(`${where}when 须为非空数组`);
-      else for (const c of rule.when) {
-        const ok = typeof c?.path === 'string' && c.path.startsWith('flags.') && c.path.length > 'flags.'.length
-          && (c.operator === 'eq' || c.operator === 'neq') && ['string', 'number', 'boolean'].includes(typeof c.value);
-        if (!ok) errors.push(`${where}when 只认 flags.<键> 的 eq/neq：${JSON.stringify(c)}`);
-      }
-    }
   }
   validateItemGroups(rules.itemGroups ?? [], refs, errors);
   validateParty(rules, refs, eventIds, errors);
