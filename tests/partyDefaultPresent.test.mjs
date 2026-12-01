@@ -18,7 +18,8 @@ const XIAO_ZI = 'liuchao.character.xiao_zi', NING_YU = 'liuchao.character.ning_y
 test('晋、宋、秦进线档：在队的人在场、在同行里，不在离场名单里；已离队的凝羽不沿用上一张路途卡', () => {
   for (const [line, party] of [['jin', ['小紫']], ['song', ['小紫']], ['qin', ['小紫']]]) {
     const save = saveOf(`formal-${line}-entry`), state = rt(save);
-    assert.ok(Array.isArray(state.departedCast) && state.departedCast.includes(XIAO_ZI), `${line}：档里 departedCast 仍记着小紫（现象的来源）`);
+    // 夹具 2026-12-01 重生后不再带这条旧记录；这里照旧档的样子塞回去（现象的来源），下面读的都是现算口径
+    state.departedCast = [...new Set([...(state.departedCast || []), XIAO_ZI])];
     const departed = P.departedPresentNames(state);
     const present = S.computeScenarioPresence(save).presentNames;
     const companions = T.currentTravelCompanions(save, state);
@@ -53,4 +54,37 @@ test('不在队的人照旧：南荒进线档里小紫还没入队，不因这�
   assert.ok(!PL.partyRoster(state).has(XIAO_ZI));
   assert.ok(!S.computeScenarioPresence(save).presentNames.has('小紫'));
   for (const name of ['凝羽', '武二郎']) assert.ok(S.computeScenarioPresence(save).presentNames.has(name), name);
+});
+
+test('读档修补：旧档离场名单里的在队者摘掉，上一张路途卡的同行去掉已离队的、补上在队的；卡上文字不动；再跑一次不变', async () => {
+  const LR = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
+  for (const line of ['jin', 'song', 'qin']) {
+    const save = saveOf(`formal-${line}-entry`), state = rt(save);
+    // 照 REPORT-8092-7092e0cc 里旧正式档的样子：小紫在离场名单里，同行是南荒那段路的三个人
+    state.departedCast = [...new Set([...(state.departedCast || []), XIAO_ZI])];
+    const card = state.travelLedger?.lastCard;
+    if (card) card.companions = ['凝羽', '祁远', '朱老头'];
+    const text = card?.text, others = state.departedCast.filter(id => id !== XIAO_ZI);
+    assert.equal(LR.repairPartyPresence(save), true, line);
+    assert.ok(!state.departedCast.includes(XIAO_ZI), `${line}：小紫不在离场名单`);
+    assert.deepEqual(state.departedCast, others, `${line}：其余离场的人不动`);
+    if (card) {
+      assert.deepEqual(card.companions, ['祁远', '朱老头', '小紫'], line);
+      assert.equal(card.text, text, `${line}：卡上文字不动`);
+    }
+    assert.equal(LR.repairPartyPresence(save), false, `${line}：幂等`);
+  }
+  // 不该动的：南荒进线档（凝羽、武二郎在队）、权威暂留档
+  for (const name of ['formal-nanhuang-entry', 'nanhuang-05b-inn-stay-before-rejoin', 'nanhuang-04b-before-letter-id']) {
+    const save = saveOf(name), before = JSON.stringify([rt(save).departedCast, rt(save).travelLedger?.lastCard]);
+    assert.equal(LR.repairPartyPresence(save), false, name);
+    assert.equal(JSON.stringify([rt(save).departedCast, rt(save).travelLedger?.lastCard]), before, name);
+  }
+});
+
+test('重生后的晋、宋、秦进线档：档里的离场名单不含在队的人', () => {
+  for (const line of ['jin', 'song', 'qin']) {
+    const state = rt(saveOf(`formal-${line}-entry`));
+    for (const id of PL.partyRoster(state)) assert.ok(!(state.departedCast || []).includes(id), `${line} ${id}`);
+  }
 });

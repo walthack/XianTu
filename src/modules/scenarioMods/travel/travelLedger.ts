@@ -318,10 +318,30 @@ export function currentTravelCompanions(saveData: SaveData, runtime: LedgerRunti
   if (joinedWuer && wuer && !containsEntityLabel(departedPresentNames(runtime),"character","liuchao.character.wu_er_lang")) names.add(String(wuer.名字 || entityName("character","liuchao.character.wu_er_lang")));
   // 在队的人默认同行（用户 2026-12-01 09:38）；离队规则已经生效、现在不在队的人，不沿用上一张路途卡。
   const party = partyPresentNames(runtime);
+  const left = partyLeftNames(runtime);
+  return [...new Set([...party, ...[...names].filter(name => !left.has(name))])];
+}
+
+/** 离队规则已经生效、现在不在队的人的各种叫法。 */
+function partyLeftNames(runtime: LedgerRuntime): Set<string> {
   const done = new Set(orderedDoneEventIds(runtime));
   const roster = partyRoster(runtime);
-  const left = new Set((playerLedgerRules().partyLeaves ?? []).filter(rule => !rule.whenReceiptId && done.has(rule.eventId) && !roster.has(rule.characterId)).flatMap(rule => entityAliases('character', rule.characterId)));
-  return [...new Set([...party, ...[...names].filter(name => !left.has(name))])];
+  return new Set((playerLedgerRules().partyLeaves ?? []).filter(rule => !rule.whenReceiptId && done.has(rule.eventId) && !roster.has(rule.characterId)).flatMap(rule => entityAliases('character', rule.characterId)));
+}
+
+/**
+ * 读档修补用：上一张路途卡的同行名单按现在的在队账对一次——去掉离队规则已生效的人，补上在队且在场的人；其余人照旧。
+ * 只改名单，不动卡上的文字；有改动返回 true。
+ */
+export function reconcileLastCardCompanions(runtime: LedgerRuntime): boolean {
+  const card = runtime.travelLedger?.lastCard;
+  if (!card || !Array.isArray(card.companions)) return false;
+  const left = partyLeftNames(runtime);
+  const kept = card.companions.filter(name => !left.has(name));
+  const companions = [...kept, ...partyPresentNames(runtime as never).filter(name => !kept.includes(name))];
+  if (companions.length === card.companions.length && companions.every((name, i) => name === card.companions![i])) return false;
+  card.companions = companions;
+  return true;
 }
 
 function travelCard(receiptId: string, routeId: string, companions: string[]): TravelCard | undefined {

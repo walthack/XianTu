@@ -1218,7 +1218,7 @@
         "id": "lcq.item.np006",
         "name": "麻古",
         "type": "consumable",
-        "description": "段强留下的催情药，被程宗扬用于凝羽",
+        "description": "段强留下的催情药",
         "grade": "凡品",
         "onUse": [
           {

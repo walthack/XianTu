@@ -28,6 +28,8 @@ import { countryOf } from './travel/mapTravel';
 import locations from '../../../mod-kit/entity-catalog/locations.json';
 import { calendarConfig } from '@/utils/time';
 import { stripNarrativeTimePrefix } from '@/utils/memorySanitizer';
+import { stampDepartedCast } from './presence';
+import { reconcileLastCardCompanions } from './travel/travelLedger';
 
 /** 读档一次性迁移的标记：系统.扩展.读档迁移.<迁移名> = 迁移版本号；标了就不再迁，玩家之后在设置里改回的值不会被冲掉。 */
 export const LOAD_MIGRATIONS_KEY = '读档迁移';
@@ -338,7 +340,39 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   // 道具来路：背包现存的唯一道具组成员没有回执的补回填回执（幂等，规则表为空不动）；done.* 不推断回填，编年史缺口只打调试日志。
   const itemReceiptsBackfilled = backfillItemReceipts(save, rt);
   noteChronicleGap(rt);
+  repairPartyPresence(save);
+  repairMaguDescription(save);
   return { injuriesMigrated: !!rt.sceneLedger, storyStatuses, identitiesBackfilled, itemReceiptsBackfilled };
+}
+
+/**
+ * 麻古的物品说明原先写着「被程宗扬用于凝羽」，背包「使用」时这句话会进操作队列、再进提示词（REPORT-8092-7092e0cc P2）。
+ * 物品表已改；说明在发放时抄进了存档，旧档背包里还是旧句，读档时只把一字不差的旧句换成新句。
+ */
+const MAGU_OLD_DESCRIPTION = '段强留下的催情药，被程宗扬用于凝羽';
+export function repairMaguDescription(save: any): boolean {
+  let changed = false;
+  for (const item of Object.values(save?.角色?.背包?.物品 || {}) as any[]) {
+    if (item?.描述 !== MAGU_OLD_DESCRIPTION) continue;
+    item.描述 = '段强留下的催情药';
+    changed = true;
+  }
+  return changed;
+}
+
+/**
+ * 「在队的人默认在场」（用户 2026-12-01 09:38）之前存下的档：离场名单里还记着在队的人，上一张路途卡的同行里也没有他们
+ * （REPORT-8092-7092e0cc P1：晋、宋、秦进线档读入后小紫仍在 departedCast、同行仍是凝羽、祁远、朱老头）。
+ * 读档时各对一次：离场名单同每回合推进时的 stampDepartedCast；同行名单去掉离队规则已生效的人、补上在队且在场的人，其余人照旧。
+ * 只改名单，不动路途卡的文字（那是当时那段路的记录）。没有离场名单或路途卡没有同行名单的档，对应那一项不动。
+ */
+export function repairPartyPresence(save: any): boolean {
+  const rt = save?.世界?.状态?.剧本模组;
+  if (!rt || typeof rt !== 'object') return false;
+  const before = JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions]);
+  if (Array.isArray(rt.departedCast)) stampDepartedCast(rt);
+  reconcileLastCardCompanions(rt);
+  return JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions]) !== before;
 }
 
 /**
