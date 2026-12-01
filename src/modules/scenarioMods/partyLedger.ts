@@ -12,6 +12,9 @@
  *   被换下的人回各自据点或商号待命，之后能接回来（2026-11-30 01:03）。
  * - 剧情强制同行（用户 2026-11-30 01:20 提出）：入队规则带 plotForced: true 的人不占上限名额、不排候补，入队即在队，
  *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的武二郎、谢艺、云苍峰）。
+ * - 规则可带 whenDoneEventId（此前已完成某事件才生效）、unlessDoneEventIds（此前完成过任一事件就不生效）。用户 2026-12-01 09:38 定的两处在用：
+ *   萧遥逸在宋线收束拍转成剧情强制同行进太泉（只在救下过他时），小紫星月湖兜底入队（只在没遇见过、没入过队时）。
+ *   剧情强制的入队规则可带 onlyInStageIds：只在这几关里算在队。萧遥逸限在太泉三关，收束后改去别的线时不跟着。
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
@@ -48,22 +51,30 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules): Set<string> {
   for (const id of openings.find(opening => opening.stageId === stageId)?.characterIds ?? []) roster.add(id);
   const opened = [...roster];
   const receipts = rt.pathReceipts && typeof rt.pathReceipts === 'object' ? rt.pathReceipts : {};
-  const applies = (rule: PartyRule): boolean => rule.whenReceiptId === undefined || Boolean(receipts[rule.whenReceiptId]);
+  // whenDoneEventId / unlessDoneEventIds 只看编年史里排在本事件之前（含本事件）的完成记录，先后顺序确定结果。
+  const seen = new Set<string>();
+  const applies = (rule: PartyRule): boolean => (rule.whenReceiptId === undefined || Boolean(receipts[rule.whenReceiptId]))
+    && (rule.whenDoneEventId === undefined || seen.has(rule.whenDoneEventId))
+    && !(rule.unlessDoneEventIds ?? []).some(id => seen.has(id));
   const applied: string[] = [];
   const cap = GAME_NUMBERS.story.party.maxSize;
   let waiting: string[] = [];
   const forced = new Set<string>();
-  const remove = (id: string): void => { roster.delete(id); forced.delete(id); waiting = waiting.filter(w => w !== id); };
+  const stageBound = new Map<string, string[]>();
+  const remove = (id: string): void => { roster.delete(id); forced.delete(id); stageBound.delete(id); waiting = waiting.filter(w => w !== id); };
   const fill = (): void => { while (roster.size - forced.size < cap && waiting.length) roster.add(waiting.shift()!); };
   for (const eventId of orderedDoneEventIds(runtime)) {
+    seen.add(eventId);
     for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); applied.push(`leave ${rule.characterId}@${eventId}`); }
     for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
-      if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); }
+      if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
       applied.push(`join ${rule.characterId}@${eventId}`);
     }
     fill();
   }
+  // 限定了关的剧情强制同行：不在那几关时读成不在队（不占名额，去掉不影响别人）。
+  for (const [id, stages] of stageBound) if (!stages.includes(String(rt.modId || ''))) roster.delete(id);
   const actors = rt.sceneLedger?.actors && typeof rt.sceneLedger.actors === 'object' ? rt.sceneLedger.actors : {};
   const dead = [...roster, ...waiting].filter(id => actors[id]?.status === 'dead');
   for (const id of dead) remove(id);
