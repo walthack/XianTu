@@ -5,6 +5,12 @@
     "qingyu.core",
     "qingyu.jin"
   ],
+  "contracts": [
+    "combat-s10-06.json",
+    "combat-s10-08.json",
+    "combat-s11-06.json",
+    "combat-s12-06.json"
+  ],
   "texts": [
     "texts.json"
   ],

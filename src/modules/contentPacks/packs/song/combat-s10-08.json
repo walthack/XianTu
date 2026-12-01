@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "id": "combat.song.s10_08.blacksea_lair",
+    "version": 1,
+    "scene": {
+      "kind": "combat"
+    },
+    "hook": {
+      "eventId": "lcq.event.s10_08_lair_reversal",
+      "actionId": "advance_declared_objective",
+      "required": true,
+      "ambushAfterStall": 3,
+      "completionSceneByOutcome": {
+        "win": {
+          "fixedFacts": [
+            "黑魔海晴州老巢被端掉。"
+          ],
+          "fallbackText": "黑魔海晴州老巢被端掉。",
+          "factChecks": []
+        },
+        "lose": {
+          "fixedFacts": [
+            "你带了伤，孟非卿收拾了残局；黑魔海晴州老巢照样被端掉，银库照常分。"
+          ],
+          "fallbackText": "你带了伤，孟非卿收拾了残局；黑魔海晴州老巢照样被端掉，银库照常分。",
+          "factChecks": []
+        }
+      }
+    },
+    "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #2；原著第226章「贼窠」qyj 34291–34339、第227章「内讧」34493–34498",
+    "readiness": "ready"
+  },
+  "objective": {
+    "text": "随孟非卿端掉黑魔海晴州老巢，击溃青貙等教众",
+    "win": {
+      "party": "lair",
+      "track": "vit",
+      "reach": "final"
+    }
+  },
+  "parties": [
+    {
+      "id": "pc",
+      "side": "player_side",
+      "ref": "liuchao.character.cheng_zongyang",
+      "player": true
+    },
+    {
+      "id": "lair",
+      "side": "opposed",
+      "ref": "青貙等黑魔海教众",
+      "aliases": [
+        "青貙",
+        "教众",
+        "黑魔海教众",
+        "黑魔海"
+      ],
+      "tracks": [
+        {
+          "id": "vit",
+          "kind": "harm",
+          "scale": [
+            "据守老巢",
+            "阵脚松动",
+            "老巢被端"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "老巢被端",
+            "ceiling": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "zang",
+      "side": "player_side",
+      "ref": "liuchao.character.zang_xiu",
+      "role": "assist"
+    },
+    {
+      "id": "meng",
+      "side": "player_side",
+      "ref": "liuchao.character.meng_fei_qing",
+      "role": "assist"
+    }
+  ],
+  "goals": [
+    {
+      "id": "attack",
+      "label": "击溃青貙等教众",
+      "aliases": [
+        "攻击青貙",
+        "击溃教众",
+        "端掉老巢",
+        "攻进老巢"
+      ],
+      "type": "push",
+      "track": "vit",
+      "baseDifficulty": 11,
+      "targetIds": [
+        "lair"
+      ]
+    },
+    {
+      "id": "defend",
+      "label": "防守撑住",
+      "type": "support",
+      "baseDifficulty": 12
+    }
+  ],
+  "enemyActions": [
+    {
+      "id": "swarm",
+      "party": "lair",
+      "label": "教众围攻",
+      "target": "player",
+      "attack": {
+        "dc": 11
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    }
+  ],
+  "defeat": {
+    "conditions": [
+      {
+        "kind": "partyDowned",
+        "party": "pc"
+      }
+    ],
+    "outcome": {
+      "type": "continue"
+    }
+  },
+  "closing": {
+    "win": {
+      "flags": {
+        "scene.song_s10_08.result": "win"
+      },
+      "rewards": [],
+      "text": "黑魔海晴州老巢被端掉。"
+    },
+    "lose": {
+      "flags": {
+        "scene.song_s10_08.result": "lose"
+      },
+      "rewards": [],
+      "text": "你带了伤，孟非卿收拾了残局；黑魔海晴州老巢照样被端掉。",
+      "fixedCosts": [
+        {
+          "id": "pc_wound",
+          "target": "pc",
+          "effect": "wound.external",
+          "statuses": [
+            {
+              "status": "wound.external"
+            }
+          ]
+        }
+      ],
+      "settle": [
+        {
+          "party": "lair",
+          "track": "vit",
+          "to": "老巢被端"
+        }
+      ]
+    }
+  },
+  "narration": {
+    "requiredFacts": [
+      "老巢无论输赢都被端掉；输了由孟非卿收拾残局。"
+    ]
+  },
+  "levelContext": {
+    "chapter": 227,
+    "nonLevelPartyIds": [
+      "lair"
+    ]
+  },
+  "rewardPolicy": {
+    "itemIds": []
+  }
+}

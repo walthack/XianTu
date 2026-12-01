@@ -1,5 +1,5 @@
 {
-  "version": "419dd3cfd0508929",
+  "version": "caf36a6cb708dd42",
   "contracts": [
     {
       "meta": {
@@ -7131,6 +7131,873 @@
           "le_mingzhu",
           "chain"
         ]
+      },
+      "rewardPolicy": {
+        "itemIds": []
+      }
+    },
+    {
+      "meta": {
+        "id": "combat.song.s10_06.yu_baiying",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "lcq.event.s10_06_ruined_temple",
+          "actionId": "advance_declared_objective",
+          "required": true,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "断月弦虞白樱被击退，月霜无恙。破道观的线索已经到手。"
+              ],
+              "fallbackText": "断月弦虞白樱被击退，月霜无恙。破道观的线索已经到手。",
+              "factChecks": []
+            },
+            "lose": {
+              "fixedFacts": [
+                "你带了伤；虞白樱自行退走，月霜无恙。破道观的线索照常到手。"
+              ],
+              "fallbackText": "你带了伤；虞白樱自行退走，月霜无恙。破道观的线索照常到手。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #1；原著第222章「血樱」qyj 33601–33637",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "击退杀手断月弦虞白樱，护住月霜",
+        "win": {
+          "party": "yu",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "yu",
+          "side": "opposed",
+          "ref": "liuchao.character.yu_bai_ying",
+          "aliases": [
+            "虞白樱",
+            "断月弦",
+            "杀手"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "出手袭杀",
+                "攻势受挫",
+                "被击退"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "被击退",
+                "ceiling": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "qiu",
+          "side": "player_side",
+          "ref": "liuchao.character.qiu_shao_jun",
+          "role": "assist"
+        },
+        {
+          "id": "yue",
+          "side": "player_side",
+          "ref": "lcq.character.yue_shuang",
+          "protected": true
+        }
+      ],
+      "goals": [
+        {
+          "id": "attack",
+          "label": "击退虞白樱",
+          "aliases": [
+            "攻击虞白樱",
+            "击退虞白樱",
+            "逼退杀手",
+            "击退杀手"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 11,
+          "targetIds": [
+            "yu"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "护住月霜",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "strike",
+          "party": "yu",
+          "label": "虞白樱袭杀",
+          "target": "player",
+          "attack": {
+            "dc": 11
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "continue"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.song_s10_06.result": "win"
+          },
+          "rewards": [],
+          "text": "断月弦虞白樱被击退，月霜无恙。",
+          "afterState": [
+            {
+              "id": "yueshuang_safe",
+              "ref": "lcq.character.yue_shuang",
+              "requirement": "月霜无恙",
+              "forbiddenNarration": [
+                "月霜死",
+                "月霜身亡"
+              ]
+            }
+          ]
+        },
+        "lose": {
+          "flags": {
+            "scene.song_s10_06.result": "lose"
+          },
+          "rewards": [],
+          "text": "你带了伤；虞白樱自行退走，月霜无恙。",
+          "fixedCosts": [
+            {
+              "id": "pc_wound",
+              "target": "pc",
+              "effect": "wound.external",
+              "statuses": [
+                {
+                  "status": "wound.external"
+                }
+              ]
+            }
+          ],
+          "afterState": [
+            {
+              "id": "yueshuang_safe",
+              "ref": "lcq.character.yue_shuang",
+              "requirement": "月霜无恙",
+              "forbiddenNarration": [
+                "月霜死",
+                "月霜身亡"
+              ]
+            }
+          ]
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "虞白樱无论输赢都不死，只是退走；月霜无恙；破道观线索照常到手。"
+        ]
+      },
+      "levelContext": {
+        "chapter": 222
+      },
+      "rewardPolicy": {
+        "itemIds": []
+      }
+    },
+    {
+      "meta": {
+        "id": "combat.song.s10_08.blacksea_lair",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "lcq.event.s10_08_lair_reversal",
+          "actionId": "advance_declared_objective",
+          "required": true,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "黑魔海晴州老巢被端掉。"
+              ],
+              "fallbackText": "黑魔海晴州老巢被端掉。",
+              "factChecks": []
+            },
+            "lose": {
+              "fixedFacts": [
+                "你带了伤，孟非卿收拾了残局；黑魔海晴州老巢照样被端掉，银库照常分。"
+              ],
+              "fallbackText": "你带了伤，孟非卿收拾了残局；黑魔海晴州老巢照样被端掉，银库照常分。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #2；原著第226章「贼窠」qyj 34291–34339、第227章「内讧」34493–34498",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "随孟非卿端掉黑魔海晴州老巢，击溃青貙等教众",
+        "win": {
+          "party": "lair",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "lair",
+          "side": "opposed",
+          "ref": "青貙等黑魔海教众",
+          "aliases": [
+            "青貙",
+            "教众",
+            "黑魔海教众",
+            "黑魔海"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "据守老巢",
+                "阵脚松动",
+                "老巢被端"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "老巢被端",
+                "ceiling": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "zang",
+          "side": "player_side",
+          "ref": "liuchao.character.zang_xiu",
+          "role": "assist"
+        },
+        {
+          "id": "meng",
+          "side": "player_side",
+          "ref": "liuchao.character.meng_fei_qing",
+          "role": "assist"
+        }
+      ],
+      "goals": [
+        {
+          "id": "attack",
+          "label": "击溃青貙等教众",
+          "aliases": [
+            "攻击青貙",
+            "击溃教众",
+            "端掉老巢",
+            "攻进老巢"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 11,
+          "targetIds": [
+            "lair"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "防守撑住",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "swarm",
+          "party": "lair",
+          "label": "教众围攻",
+          "target": "player",
+          "attack": {
+            "dc": 11
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "continue"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.song_s10_08.result": "win"
+          },
+          "rewards": [],
+          "text": "黑魔海晴州老巢被端掉。"
+        },
+        "lose": {
+          "flags": {
+            "scene.song_s10_08.result": "lose"
+          },
+          "rewards": [],
+          "text": "你带了伤，孟非卿收拾了残局；黑魔海晴州老巢照样被端掉。",
+          "fixedCosts": [
+            {
+              "id": "pc_wound",
+              "target": "pc",
+              "effect": "wound.external",
+              "statuses": [
+                {
+                  "status": "wound.external"
+                }
+              ]
+            }
+          ],
+          "settle": [
+            {
+              "party": "lair",
+              "track": "vit",
+              "to": "老巢被端"
+            }
+          ]
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "老巢无论输赢都被端掉；输了由孟非卿收拾残局。"
+        ]
+      },
+      "levelContext": {
+        "chapter": 227,
+        "nonLevelPartyIds": [
+          "lair"
+        ]
+      },
+      "rewardPolicy": {
+        "itemIds": []
+      }
+    },
+    {
+      "meta": {
+        "id": "combat.song.s11_06.guo_zun",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "lcq.event.s11_06_snow_battle",
+          "actionId": "advance_declared_objective",
+          "required": false,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "你从郭遵手里抢回了月霜，随军退走。"
+              ],
+              "fallbackText": "你从郭遵手里抢回了月霜，随军退走。",
+              "factChecks": []
+            },
+            "lose": {
+              "fixedFacts": [
+                "你受了重伤，没能截住郭遵；臧修等人拼死把月霜抢了回来，月霜活着。"
+              ],
+              "fallbackText": "你受了重伤，没能截住郭遵；臧修等人拼死把月霜抢了回来，月霜活着。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #5（设拍数防逃走）；原著第241章「退兵」qyj 36950–36983",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "在郭遵挟着月霜回阵之前截住他，把月霜抢回来",
+        "win": {
+          "party": "guo",
+          "track": "hold",
+          "reach": "final"
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "guo",
+          "side": "opposed",
+          "ref": "郭遵",
+          "aliases": [
+            "郭遵",
+            "宋将",
+            "骑兵",
+            "宋军骑兵"
+          ],
+          "tracks": [
+            {
+              "id": "hold",
+              "kind": "harm",
+              "scale": [
+                "挟着月霜回阵",
+                "被截住",
+                "月霜被抢回"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "月霜被抢回",
+                "ceiling": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "zang",
+          "side": "player_side",
+          "ref": "liuchao.character.zang_xiu",
+          "role": "assist"
+        },
+        {
+          "id": "yue",
+          "side": "player_side",
+          "ref": "lcq.character.yue_shuang",
+          "protected": true
+        }
+      ],
+      "goals": [
+        {
+          "id": "intercept",
+          "label": "截住郭遵，抢回月霜",
+          "aliases": [
+            "截住郭遵",
+            "抢回月霜",
+            "攻击郭遵",
+            "拦住郭遵",
+            "救月霜"
+          ],
+          "type": "push",
+          "track": "hold",
+          "baseDifficulty": 14,
+          "targetIds": [
+            "guo"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "防守撑住",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "charge",
+          "party": "guo",
+          "label": "郭遵与骑兵冲撞",
+          "target": "player",
+          "attack": {
+            "dc": 14
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "continue"
+        }
+      },
+      "clock": {
+        "beats": 6,
+        "onTimeout": {
+          "type": "close",
+          "as": "lose"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.song_s11_06.result": "win"
+          },
+          "rewards": [],
+          "text": "你从郭遵手里抢回了月霜，随军退走。",
+          "afterState": [
+            {
+              "id": "yueshuang_alive",
+              "ref": "lcq.character.yue_shuang",
+              "requirement": "月霜活着",
+              "forbiddenNarration": [
+                "月霜死",
+                "月霜身亡"
+              ]
+            }
+          ]
+        },
+        "lose": {
+          "flags": {
+            "scene.song_s11_06.result": "lose"
+          },
+          "rewards": [],
+          "text": "你受了重伤，没能截住郭遵；臧修等人拼死把月霜抢了回来，月霜活着。",
+          "fixedCosts": [
+            {
+              "id": "pc_wound",
+              "target": "pc",
+              "effect": "wound.severe",
+              "statuses": [
+                {
+                  "status": "wound.severe"
+                }
+              ]
+            }
+          ],
+          "afterState": [
+            {
+              "id": "yueshuang_alive",
+              "ref": "lcq.character.yue_shuang",
+              "requirement": "月霜活着",
+              "forbiddenNarration": [
+                "月霜死",
+                "月霜身亡"
+              ]
+            }
+          ]
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "郭遵挟着月霜要回阵；拍数用完算他带人走成，记为输。无论输赢月霜都活着。"
+        ]
+      },
+      "levelContext": {
+        "chapter": 241,
+        "nonLevelPartyIds": [
+          "guo"
+        ]
+      },
+      "rewardPolicy": {
+        "itemIds": []
+      }
+    },
+    {
+      "meta": {
+        "id": "combat.song.s12_06.haoshuichuan",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "lcq.event.s12_06_dragon_guard_routs",
+          "actionId": "advance_declared_objective",
+          "required": true,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "好水川大捷，龙卫第一军溃败。"
+              ],
+              "fallbackText": "好水川大捷，龙卫第一军溃败。",
+              "factChecks": []
+            },
+            "lose": {
+              "fixedFacts": [
+                "你和月霜都带了伤；龙卫第一军照样溃败。"
+              ],
+              "fallbackText": "你和月霜都带了伤；龙卫第一军照样溃败。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #6；原著第263章「围歼」qyj 40470–40587",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "在好水川击溃任怀亮、任福所部龙卫军",
+        "win": {
+          "all": [
+            {
+              "party": "ren_huailiang",
+              "track": "vit",
+              "reach": "final"
+            },
+            {
+              "party": "ren_fu",
+              "track": "vit",
+              "reach": "final"
+            }
+          ]
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "ren_huailiang",
+          "side": "opposed",
+          "ref": "canon.character.4b8b3f6bd2",
+          "aliases": [
+            "任怀亮"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "领兵冲阵",
+                "阵脚动摇",
+                "所部溃败"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "所部溃败",
+                "ceiling": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "ren_fu",
+          "side": "opposed",
+          "ref": "canon.character.247b1ef678",
+          "aliases": [
+            "任福",
+            "龙卫军"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "督军压阵",
+                "阵脚动摇",
+                "所部溃败"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "所部溃败",
+                "ceiling": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "xiao",
+          "side": "player_side",
+          "ref": "liuchao.character.xiao_yao_yi",
+          "role": "assist"
+        },
+        {
+          "id": "yue",
+          "side": "player_side",
+          "ref": "lcq.character.yue_shuang",
+          "protected": true
+        }
+      ],
+      "goals": [
+        {
+          "id": "attack_huailiang",
+          "label": "击溃任怀亮所部",
+          "aliases": [
+            "攻击任怀亮",
+            "击溃任怀亮"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 13,
+          "targetIds": [
+            "ren_huailiang"
+          ]
+        },
+        {
+          "id": "attack_fu",
+          "label": "击溃任福所部",
+          "aliases": [
+            "攻击任福",
+            "击溃任福",
+            "击溃龙卫军"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 13,
+          "targetIds": [
+            "ren_fu"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "防守撑住",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "huailiang_charge",
+          "party": "ren_huailiang",
+          "label": "任怀亮领兵冲阵",
+          "target": "player",
+          "attack": {
+            "dc": 14
+          },
+          "when": {
+            "kind": "not",
+            "cond": {
+              "party": "ren_huailiang",
+              "track": "vit",
+              "reach": "final"
+            }
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        },
+        {
+          "id": "fu_press",
+          "party": "ren_fu",
+          "label": "任福督军压上",
+          "target": "player",
+          "attack": {
+            "dc": 14
+          },
+          "when": {
+            "kind": "not",
+            "cond": {
+              "party": "ren_fu",
+              "track": "vit",
+              "reach": "final"
+            }
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "continue"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.song_s12_06.result": "win"
+          },
+          "rewards": [],
+          "text": "好水川大捷，龙卫第一军溃败。"
+        },
+        "lose": {
+          "flags": {
+            "scene.song_s12_06.result": "lose"
+          },
+          "rewards": [],
+          "text": "你和月霜都带了伤；龙卫第一军照样溃败。",
+          "fixedCosts": [
+            {
+              "id": "pc_wound",
+              "target": "pc",
+              "effect": "wound.external",
+              "statuses": [
+                {
+                  "status": "wound.external"
+                }
+              ]
+            },
+            {
+              "id": "yue_wound",
+              "target": "yue",
+              "effect": "wound.external",
+              "statuses": [
+                {
+                  "status": "wound.external"
+                }
+              ]
+            }
+          ],
+          "settle": [
+            {
+              "party": "ren_huailiang",
+              "track": "vit",
+              "to": "所部溃败"
+            },
+            {
+              "party": "ren_fu",
+              "track": "vit",
+              "to": "所部溃败"
+            }
+          ]
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "龙卫第一军无论输赢都溃败；不写任怀亮、任福的生死。"
+        ]
+      },
+      "levelContext": {
+        "chapter": 263
       },
       "rewardPolicy": {
         "itemIds": []
