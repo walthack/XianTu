@@ -40,6 +40,21 @@ test('时钟：本回合命中官方事件行动、模型判「一瞬」按「�
   assert.equal(moved({ eventAction, playerIntentText: '我先稳住自己。', userAction: '<行动趋向>我先稳住自己。</行动趋向>' }, '一时辰'), c.shichen, '别的档位不变');
 });
 
+test('时钟：本回合命中机缘行动、模型判「一瞬」也按「片刻」算（用户 2026-12-01 18:21 定）；别的档位不变', () => {
+  const c = GAME_NUMBERS.story.actionTime.minutes;
+  // 字段照 AIBS 转发到结算处的 opportunityAction 写（界面点机缘按钮或手打匹配上机缘都会带）。
+  const opportunityAction = { source: 'opportunity_engine', opportunityId: 'o', stepId: 's', actionId: 'a', label: '看看', actionText: '我凑近看看。', timeCost: 1, contractHash: 'h' };
+  const moved = (options, tier = '一瞬') => {
+    const s = saveOf('formal-jin-entry'), before = C.gameTimeMinutes(s.元数据.时间);
+    assert.ok(AT.settleActionTime(s, { action_time: { tier } }, { timeActionId: 't', ...options }, null, false, false));
+    return C.gameTimeMinutes(s.元数据.时间) - before;
+  };
+  assert.equal(moved({ opportunityAction, playerIntentText: '我凑近看看。' }), c.moment);
+  assert.equal(moved({ opportunityAction, playerIntentText: '我凑近看看。' }, '片刻'), c.moment);
+  assert.equal(moved({ opportunityAction, playerIntentText: '我凑近看看。' }, '一时辰'), c.shichen, '别的档位不变');
+  assert.equal(moved({ playerIntentText: '我凑近看看。' }), 0, '没带机缘行动的自由输入不变');
+});
+
 const W = await withFixedHost(async () => {
   const mods = await loadMainlineMods();
   let save = formalNewSave(mods.find(m => m.manifest.id === 'lcq.stage_01'));
