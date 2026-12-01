@@ -1,5 +1,5 @@
 {
-  "version": "c89cb13fbcb37112",
+  "version": "7196d90b1e3bbff3",
   "contracts": [
     {
       "meta": {
@@ -7998,6 +7998,192 @@
       },
       "levelContext": {
         "chapter": 263
+      },
+      "rewardPolicy": {
+        "itemIds": []
+      }
+    },
+    {
+      "meta": {
+        "id": "combat.song.s12_10.qin_han",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "lcq.event.s12_10_rescue_xiao",
+          "actionId": "advance_declared_objective",
+          "required": true,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "你以九阳神功骗过秦翰的招式，伤了他的经脉，把萧遥逸抢了回来。",
+                "萧遥逸重伤，但活着。",
+                "孟非卿赶到，接下了秦翰。"
+              ],
+              "fallbackText": "你以九阳神功骗过秦翰的招式，伤了他的经脉，把萧遥逸抢了回来。萧遥逸重伤，但活着。孟非卿赶到，接下了秦翰。",
+              "factChecks": []
+            },
+            "lose": {
+              "fixedFacts": [
+                "你先倒下了，秦翰没有受伤。",
+                "孟非卿赶到，接下了秦翰，抢出萧遥逸。",
+                "萧遥逸重伤，但活着。"
+              ],
+              "fallbackText": "你先倒下了，秦翰没有受伤。孟非卿赶到，接下了秦翰，抢出萧遥逸。萧遥逸重伤，但活着。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #9（宋线唯一胜负判档）；原著第272章「名将」qyj 41942–41977、第273章「绝境」42056–42116、42232",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "从秦翰手里救下萧遥逸，撑到孟非卿赶到",
+        "win": {
+          "party": "qin_han",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "qin_han",
+          "side": "opposed",
+          "ref": "liuchao.character.qin_han",
+          "aliases": [
+            "秦翰",
+            "大貂珰",
+            "秦大貂珰",
+            "蛇矛"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "挺矛逼杀",
+                "招式被骗",
+                "经脉受伤",
+                "萧遥逸被抢回"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "萧遥逸被抢回",
+                "ceiling": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "xiao",
+          "side": "player_side",
+          "ref": "liuchao.character.xiao_yao_yi",
+          "protected": true
+        }
+      ],
+      "goals": [
+        {
+          "id": "attack",
+          "label": "以九阳神功骗过秦翰、伤他经脉，抢回萧遥逸",
+          "aliases": [
+            "攻击秦翰",
+            "骗过秦翰",
+            "伤秦翰",
+            "救萧遥逸",
+            "抢回萧遥逸"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 15,
+          "targetIds": [
+            "qin_han"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "防守撑住",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "spear",
+          "party": "qin_han",
+          "label": "秦翰挺丈八蛇矛逼杀",
+          "target": "player",
+          "attack": {
+            "dc": 16
+          },
+          "when": {
+            "kind": "not",
+            "cond": {
+              "party": "qin_han",
+              "track": "vit",
+              "reach": "final"
+            }
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "continue"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.song_s12_10.result": "win"
+          },
+          "rewards": [],
+          "text": "你骗过秦翰的招式、伤了他的经脉，把萧遥逸抢了回来；萧遥逸重伤，但活着。孟非卿赶到，接下了秦翰。"
+        },
+        "lose": {
+          "flags": {
+            "scene.song_s12_10.result": "lose"
+          },
+          "rewards": [],
+          "text": "你先倒下了，秦翰没有受伤。孟非卿赶到，接下了秦翰，抢出萧遥逸；萧遥逸重伤，但活着。",
+          "fixedCosts": [
+            {
+              "id": "pc_wound",
+              "target": "pc",
+              "effect": "wound.external",
+              "statuses": [
+                {
+                  "status": "wound.external"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "无论输赢，萧遥逸都重伤、活着，最后都由孟非卿赶到接下秦翰。",
+          "赢了秦翰经脉受伤；输了秦翰没有受伤。"
+        ]
+      },
+      "levelContext": {
+        "chapter": 273
       },
       "rewardPolicy": {
         "itemIds": []

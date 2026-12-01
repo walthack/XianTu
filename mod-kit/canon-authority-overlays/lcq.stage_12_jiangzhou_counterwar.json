@@ -50,6 +50,101 @@
       "path": "canon.characters[id=liuchao.character.qin_han].profile.appearance",
       "from": "头戴紫貂玉珰，锦衣华服，身材精悍，长发飞舞，虎目精光内敛，偶尔目露奇光。；白发萧索，夜眼锐利如鹰隼，目光阴冷。身形稳如渊岳，流露逼人气势。半显阳刚半显阴柔。",
       "to": "头戴紫貂玉珰，锦衣华服，身材精悍，长发飞舞，虎目精光内敛，偶尔目露奇光。；夜眼锐利如鹰隼，目光阴冷。身形稳如渊岳，流露逼人气势。半显阳刚半显阴柔。"
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s12_11_siege_begins]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "flags.scene.song_s12_10.result",
+                "operator": "eq",
+                "value": "lose"
+              }
+            ],
+            "description": "秦翰没有受伤，亲自督战，宋军再攻江州城；星月湖勉强支撑。",
+            "axisBeat": "秦翰没有受伤，亲自督战，宋军再攻江州城；星月湖勉强支撑。",
+            "mustReach": "秦翰没有受伤，亲自督战，宋军再攻江州城；星月湖勉强支撑。"
+          }
+        ]
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s12_12_gate_fire]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "flags.scene.song_s12_10.result",
+                "operator": "eq",
+                "value": "lose"
+              }
+            ],
+            "description": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑。",
+            "axisBeat": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑。",
+            "mustReach": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑。",
+            "objective": "在城门顶住宋军的猛攻",
+            "actionLabel": "在城门顶住宋军的猛攻",
+            "actionText": "我按当前主线目标行动：在城门顶住宋军的猛攻"
+          }
+        ]
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s12_13_long_siege]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "flags.scene.song_s12_10.result",
+                "operator": "eq",
+                "value": "lose"
+              }
+            ],
+            "description": "秦翰亲自督战，宋军围住江州不退；星月湖勉强支撑。",
+            "axisBeat": "秦翰亲自督战，宋军围住江州不退；星月湖勉强支撑。",
+            "mustReach": "秦翰亲自督战，宋军围住江州不退；星月湖勉强支撑。"
+          }
+        ]
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s12_16_corpse_poison]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "flags.scene.song_s12_10.result",
+                "operator": "eq",
+                "value": "lose"
+              }
+            ],
+            "description": "秦翰亲自督战，宋军攻势不减；星月湖勉强支撑。",
+            "axisBeat": "秦翰亲自督战，宋军攻势不减；星月湖勉强支撑。",
+            "mustReach": "秦翰亲自督战，宋军攻势不减；星月湖勉强支撑。",
+            "name": "江州苦撑",
+            "objective": "在宋军攻势下撑住江州城防",
+            "actionLabel": "在宋军攻势下撑住江州城防",
+            "actionText": "我按当前主线目标行动：在宋军攻势下撑住江州城防"
+          }
+        ]
+      }
     }
   ]
 }
