@@ -86,7 +86,9 @@ test('travel/locationIds：别名／父子／规范名表＋全部地点 id 的�
 test('runtime.ts 三张表（未导出，钉公开入口）：migrateBatch6TextContracts、wuyuanS0204Guidance、advanceScenarioRuntime 的同伴补登记', () => {
   assert.deepStrictEqual(now.runtimeTables, snap.runtimeTables);
   const hits = snap.runtimeTables.contractRevisions.hits;
-  assert.equal(hits['lcq.event.geluo_summons_biji'].withFromHash.stateHash, 'f0f6dac7');
+  assert.equal(hits['lcq.event.s04_01'].withFromHash.stateHash, '2c96d09c');
+  // 南荒 05b 并步后召见拍只剩一个入口，合同哈希变了，表里 geluo_summons_biji 的 to 不再等于现行哈希，迁移不再命中（旧档由 repairMergedStepContracts 承接）
+  assert.ok(!hits['lcq.event.geluo_summons_biji']);
   // 现状钉点：表里 s02_04、silent_sheyi_village 两条的 to 哈希已不等于现行合同哈希，迁移对它们不生效
   assert.ok(!hits['lcq.event.s02_04'] && !hits['lcq.event.silent_sheyi_village']);
   // 地图合同：只有「点心铺 × 玩家走两条路线之一 × 做两个本地动作之一」4 种满足（另有未激活／无运行时两种无提示）
@@ -122,6 +124,6 @@ test('反例：多出／少了一个探针（结局表多一个 id、哈希迁�
   const copy = structuredClone(now);
   copy.endings.byPair['lcq.ending.__b0_extra__|x'] = { canonical: 'x', key: '', image: null, narrative: null };
   assert.throws(() => assert.deepStrictEqual(copy.endings, snap.endings));
-  delete copy.runtimeTables.contractRevisions.hits['lcq.event.geluo_summons_biji'];
+  delete copy.runtimeTables.contractRevisions.hits['lcq.event.s04_01'];
   assert.throws(() => assert.deepStrictEqual(copy.runtimeTables, snap.runtimeTables));
 });

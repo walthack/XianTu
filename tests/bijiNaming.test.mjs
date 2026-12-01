@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {execSync} from 'node:child_process';
 import {loadTs} from './loadTs.mjs';
 const {syncNanhuangIdentityDisplay,xiaoziDisclosure}=await loadTs('../src/modules/scenarioMods/characterResolver.ts');
 const {migrateBatch6TextContracts}=await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -28,13 +29,15 @@ test('old maternal receipt maps to canonical name with no new disclosure',()=>{
 test('summon objectives and buttons use Biji; exact text migration retains old action progress',async()=>{
  const mod=await stage('lcq.stage_05b'),latest=mod.scenario.events.find(e=>e.id==='lcq.event.geluo_summons_biji');
  assert.doesNotMatch([latest.name,latest.description,latest.axisBeat,latest.objective,JSON.stringify(latest.playerCompletionContract)].join(''),/碧奴/);
- const old=structuredClone(latest),a=old.playerCompletionContract.actions[0];
+ // 05b 并步后召见拍只剩一个入口，这张迁移表条目（to=f0f6dac7）对应的是并步前（1c4e0787）的两步合同，迁移按那份合同验。
+ const premerge=JSON.parse(execSync('git show 1c4e0787:src/modules/scenarioMods/builtins/data/lcq.stage_05b.json',{maxBuffer:1e8}).toString()).scenario.events.find(e=>e.id===latest.id);
+ const old=structuredClone(premerge),a=old.playerCompletionContract.actions[0];
  a.label='看阁罗召来被称作碧奴的人';a.actionText='我看着阁罗把峒里称作碧奴的人召到面前，先记下这个称呼。';
  a.outcomeText.success='阁罗已召来被称作碧奴的人；最终完成真值由本地引擎落账。';
  const state={contractHash:'e0119be2',readyAtTurn:22,preparations:['kept']};
  const r={events:[old],eventActionStates:{[old.id]:state}};
- assert.equal(migrateBatch6TextContracts(r,[latest]),1);assert.equal(state.contractHash,'f0f6dac7');
- assert.equal(state.readyAtTurn,22);assert.deepEqual(state.preparations,['kept']);assert.deepEqual(old.playerCompletionContract,latest.playerCompletionContract);
+ assert.equal(migrateBatch6TextContracts(r,[premerge]),1);assert.equal(state.contractHash,'f0f6dac7');
+ assert.equal(state.readyAtTurn,22);assert.deepEqual(state.preparations,['kept']);assert.deepEqual(old.playerCompletionContract,premerge.playerCompletionContract);
 });
 test('registry narrative uses canonical names while retaining alias and usage rule',async()=>{
  const registry=JSON.parse(await readFile(new URL('../src/modules/scenarioMods/builtins/character-registry.json',import.meta.url)));
