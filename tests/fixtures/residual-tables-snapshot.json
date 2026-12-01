@@ -4273,7 +4273,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1386,
+  "probeCount": 1373,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",
@@ -10683,16 +10683,6 @@
       "stateHash": "b0b0b0b0"
      }
     },
-    "lcq.event.rainforest_black_shoal": {
-     "withFromHash": {
-      "migrated": 1,
-      "stateHash": "5bf7c0f8"
-     },
-     "withUnrelatedHash": {
-      "migrated": 1,
-      "stateHash": "b0b0b0b0"
-     }
-    },
     "lcq.event.ningyu_regicide_offer_ins_ningyu_reply": {
      "withFromHash": {
       "migrated": 1,
@@ -10707,16 +10697,6 @@
      "withFromHash": {
       "migrated": 1,
       "stateHash": "00000000"
-     },
-     "withUnrelatedHash": {
-      "migrated": 1,
-      "stateHash": "b0b0b0b0"
-     }
-    },
-    "lcq.event.s03b_wanwu_night": {
-     "withFromHash": {
-      "migrated": 1,
-      "stateHash": "02ee3be2"
      },
      "withUnrelatedHash": {
       "migrated": 1,

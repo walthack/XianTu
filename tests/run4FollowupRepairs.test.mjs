@@ -889,7 +889,7 @@ test('Zixi and Black Shoal request model performance instead of bypassing it wit
   const { aiService } = await loadPipeline('../src/services/aiService.ts');
   const { createMinimalSaveDataV3 } = await loadPipeline('../src/utils/dataRepair.ts');
   const { buildStrictScenarioInitialization, applyStrictScenarioInitializationToSave } = await loadPipeline('../src/modules/scenarioMods/strictInitializer.ts');
-  const { getCurrentStoryEventActions, advanceScenarioRuntime, recordStoryEventStructuredAction } = await loadPipeline('../src/modules/scenarioMods/runtime.ts');
+  const { getCurrentStoryEventActions, advanceScenarioRuntime } = await loadPipeline('../src/modules/scenarioMods/runtime.ts');
   const { fixedBeatNarrative } = await loadPipeline('../src/modules/scenarioMods/fixedEndingNarratives.ts');
   for (const [stageId, id, location, secondStep] of [
     ['02', 'lcq.event.zixi_taiyi_intercept', '中州·南荒途中·紫溪', false],
@@ -906,10 +906,7 @@ test('Zixi and Black Shoal request model performance instead of bypassing it wit
       for (const c of event.completion || []) if (c.path.startsWith('flags.')) runtime.flags[c.path.slice(6)] = c.value;
     }
     runtime.activeEventIds = [id];
-    if (secondStep) {
-      runtime.worldTurn++;
-      recordStoryEventStructuredAction(opened, getCurrentStoryEventActions(opened)[0]);
-    }
+    // 并步第三批：黑石滩两步并成一个入口（保留收尾动作 id），不再先点第一步；secondStep 仍标「这是渡滩那一步」，照旧核下一站不进现场事实
     opened.角色.位置.描述 = location;
     runtime.worldTurn++;
     const action = getCurrentStoryEventActions(opened)[0];

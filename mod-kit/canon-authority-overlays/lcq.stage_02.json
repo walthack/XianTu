@@ -4397,33 +4397,18 @@
             ],
             "actions": [
               {
-                "id": "bear_rainforest_losses",
-                "label": "收拢雨林伤亡后再渡",
-                "actionText": "我让人把被青蛇缠死的那名同伴埋了，清点人手和货物，趁雨势小些赶紧上路。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "rainforest_losses_borne"
-              },
-              {
                 "id": "follow_ningyu_fire_across_shoal",
-                "label": "依凝羽火光渡过黑石滩",
-                "actionText": "河对岸忽然亮起几堆火，我认出火边站着的是凝羽，招呼两队人马朝着火光涉水过滩。",
+                "label": "冒雨渡过黑石滩",
+                "actionText": "我让人把被青蛇缠死的那名同伴埋了，清点人手和货物，趁雨势小些赶紧上路；河对岸忽然亮起几堆火，我认出火边站着的是凝羽，招呼两队人马朝着火光涉水过滩。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已承受雨林伤亡，并依凝羽火光带两支商队渡过黑石滩；事件完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "rainforest_losses_borne"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -4540,33 +4525,18 @@
             ],
             "actions": [
               {
-                "id": "face_taiyi_at_zixi",
-                "label": "现身与太乙真宗交涉",
-                "actionText": "太乙真宗在紫溪拦住船队后，我现身船头与对方当面交涉，承认他们在追问，同时拒绝让他们直接接管商队。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "zixi_taiyi_faced"
-              },
-              {
                 "id": "pull_qiyuan_back_aboard",
-                "label": "救回落水的祁远",
-                "actionText": "交涉冲突里祁远被推落水后，我立刻组织船上人手把他救回船队，不把他丢在紫溪里。",
+                "label": "现身船头，应对太乙拦船",
+                "actionText": "太乙真宗在紫溪拦住船队后，我现身船头与对方当面交涉，承认他们在追问，同时拒绝让他们直接接管商队；交涉冲突里祁远被推落水后，我立刻组织船上人手把他救回船队，不把他丢在紫溪里。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已在紫溪现身与太乙真宗交涉，并救回落水的祁远；事件完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "zixi_taiyi_faced"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {

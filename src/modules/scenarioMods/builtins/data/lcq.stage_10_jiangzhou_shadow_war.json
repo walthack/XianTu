@@ -5054,33 +5054,18 @@
           ],
           "actions": [
             {
-              "id": "overhear_lin_shang_yeying",
-              "label": "在夜影关听蔺采泉与商乐轩密议",
-              "actionText": "我在夜影关把蔺采泉与商乐轩的密议听全，先记下他们嘴上追查卓云君叛教。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "confirm_taiyi_seat_struggle",
-              "label": "坐实二人在争太乙掌教之位",
-              "actionText": "我把密议的底子核清：蔺采泉与商乐轩不是在查叛教，是在争太乙掌教之位。",
+              "label": "在夜影关听全二人密议",
+              "actionText": "我在夜影关把蔺采泉与商乐轩的密议听全，先记下他们嘴上追查卓云君叛教；再把密议的底子核清：蔺采泉与商乐轩不是在查叛教，是在争太乙掌教之位。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已在夜影关听清蔺采泉与商乐轩在争太乙掌教之位；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -5235,33 +5220,18 @@
           ],
           "actions": [
             {
-              "id": "face_captive_yuanxingjian",
-              "label": "核清审完的元行健还在自己手里",
-              "actionText": "我把审完的元行健再核一遍：他供出暗算月霜是林之澜指使，人还在我手里。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已核清审完的元行健还在自己手里；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "yuanxingjian_still_in_hand"
-            },
-            {
               "id": "kill_yuanxingjian_himself",
               "label": "亲手了结元行健",
-              "actionText": "我亲手了结元行健。这是我自己做的，不是别人代劳。",
+              "actionText": "我把审完的元行健再核一遍：他供出暗算月霜是林之澜指使，人还在我手里；然后我亲手了结元行健。这是我自己做的，不是别人代劳。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲手了结元行健；事件完成真值将由本地引擎落账。",
+                "success": "你已核清元行健供出暗算月霜是林之澜指使，并亲手了结了他；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "yuanxingjian_still_in_hand"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "evidence": "正典依据：MiniMax 第246章·粮战「程宗扬告知元行健是自己所杀，秋少君称算自己杀的」。⚠ **来源是台词而非叙述**——但说话的是主角本人在承认自己杀人（无自保动机），秋少君「算自己杀的」构成旁证；且**元行健之死本身两份抽取都有**（deepseek idx 463「因元行健之死与师兄林之澜反目」，只是没说谁杀的）。故本拍成立。正典陈述了事实但未演这场戏（关押处、看守、动手场合两份都没写），故不编那些细节。写作约束（不进提示词）：不得写成他人动手；不得在此提前演秋少君与林之澜翻脸（那是 seq 463）。"
       }

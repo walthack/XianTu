@@ -363,38 +363,12 @@
     "kind": "action",
     "stage": "lcq.stage_02",
     "event": "lcq.event.zixi_taiyi_intercept",
-    "action": "face_taiyi_at_zixi",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.zixi_taiyi_intercept",
-      "actionId": "face_taiyi_at_zixi",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_02",
-    "event": "lcq.event.zixi_taiyi_intercept",
     "action": "pull_qiyuan_back_aboard",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lcq.event.zixi_taiyi_intercept",
       "actionId": "pull_qiyuan_back_aboard",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_02",
-    "event": "lcq.event.rainforest_black_shoal",
-    "action": "bear_rainforest_losses",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.rainforest_black_shoal",
-      "actionId": "bear_rainforest_losses",
       "outcome": "success"
     }
   },
@@ -543,19 +517,6 @@
       "completed": true,
       "eventId": "lcq.event.s03b_snake_flower_bridge_07",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_03b_snake_flower_bridge",
-    "event": "lcq.event.s03b_wanwu_night",
-    "action": "follow_xieyi_hint_into_woods",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.s03b_wanwu_night",
-      "actionId": "follow_xieyi_hint_into_woods",
       "outcome": "success"
     }
   },
@@ -2044,19 +2005,6 @@
     "kind": "action",
     "stage": "lcq.stage_08_jiankang_coup",
     "event": "lcq.event.palm_oath_shanghou",
-    "action": "tell_xiao_qinhui_blacksea",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.palm_oath_shanghou",
-      "actionId": "tell_xiao_qinhui_blacksea",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_08_jiankang_coup",
-    "event": "lcq.event.palm_oath_shanghou",
     "action": "palm_oath_not_against_shanghou",
     "receipt": {
       "attempted": true,
@@ -2140,19 +2088,6 @@
     "kind": "action",
     "stage": "lcq.stage_09_trade_and_escape",
     "event": "lcq.event.spoils_split",
-    "action": "hear_spoils_xiao_yun",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.spoils_split",
-      "actionId": "hear_spoils_xiao_yun",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_09_trade_and_escape",
-    "event": "lcq.event.spoils_split",
     "action": "confirm_cheng_got_nothing",
     "receipt": {
       "attempted": true,
@@ -2172,19 +2107,6 @@
       "completed": true,
       "eventId": "lcq.event.s09_01_eight_steeds_leave",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_09_trade_and_escape",
-    "event": "lcq.event.xiangfu_stance",
-    "action": "ask_wang_xiangfu_side",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.xiangfu_stance",
-      "actionId": "ask_wang_xiangfu_side",
       "outcome": "success"
     }
   },
@@ -2346,19 +2268,6 @@
       "completed": true,
       "eventId": "lcq.event.s10_02_yeying_pass",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_10_jiangzhou_shadow_war",
-    "event": "lcq.event.yeying_seat_struggle",
-    "action": "overhear_lin_shang_yeying",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.yeying_seat_struggle",
-      "actionId": "overhear_lin_shang_yeying",
       "outcome": "success"
     }
   },
@@ -2689,19 +2598,6 @@
     "kind": "action",
     "stage": "lcq.stage_12_jiangzhou_counterwar",
     "event": "lcq.event.jin_vacate_jiangzhou",
-    "action": "hear_jin_vacate_plan",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.jin_vacate_jiangzhou",
-      "actionId": "hear_jin_vacate_plan",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_12_jiangzhou_counterwar",
-    "event": "lcq.event.jin_vacate_jiangzhou",
     "action": "confirm_song_free_to_raid",
     "receipt": {
       "attempted": true,
@@ -2721,19 +2617,6 @@
       "completed": true,
       "eventId": "lcq.event.s12_04_river_granary",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_12_jiangzhou_counterwar",
-    "event": "lcq.event.tuntian_post",
-    "action": "accept_tuntian_yuanwailang",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.tuntian_post",
-      "actionId": "accept_tuntian_yuanwailang",
       "outcome": "success"
     }
   },
@@ -2864,19 +2747,6 @@
       "completed": true,
       "eventId": "lcq.event.s12_13_long_siege",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_12_jiangzhou_counterwar",
-    "event": "lcq.event.pengyi_takeover",
-    "action": "ask_meng_pengyi_permission",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.pengyi_takeover",
-      "actionId": "ask_meng_pengyi_permission",
       "outcome": "success"
     }
   },
