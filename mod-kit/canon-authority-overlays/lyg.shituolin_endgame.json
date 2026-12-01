@@ -13,7 +13,6 @@
       ],
       "to": [
         "lyg.event.shituolin_endgame_13_beat",
-        "lyg.event.claim_slew_demon",
         "lyg.event.shituolin_endgame_title_daduhu",
         "lyg.event.shituolin_endgame_14_beat",
         "lyg.event.shituolin_endgame_15_beat"
@@ -74,6 +73,45 @@
         "程宗扬在襄城君府密室发现小紫已控制襄城君孙寿，小紫透露刺杀韩定国一事。",
         "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
       ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lyg.chapter.shituolin_endgame_kui_ji].eventIds",
+      "from": [
+        "lyg.event.shituolin_endgame_01_beat",
+        "lyg.event.shituolin_endgame_02_beat",
+        "lyg.event.shituolin_endgame_03_beat",
+        "lyg.event.shituolin_endgame_04_beat",
+        "lyg.event.shituolin_endgame_05_beat"
+      ],
+      "to": [
+        "lyg.event.shituolin_endgame_01_beat",
+        "lyg.event.shituolin_endgame_02_beat",
+        "lyg.event.shituolin_endgame_03_beat",
+        "lyg.event.shituolin_endgame_04_beat",
+        "lyg.event.shituolin_endgame_05_beat",
+        "lyg.event.claim_slew_demon"
+      ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.claim_slew_demon]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.shituolin_endgame_13.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.shituolin_endgame_title_daduhu.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
+      }
     }
   ]
 }

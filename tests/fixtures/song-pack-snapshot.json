@@ -1274,19 +1274,19 @@
    "anchorOnly": "theme"
   },
   "lcq.event.yuanxingjian_interrogated": {
-   "chapterId": "lcq.chapter.stage_10_jiangzhou_shadow_war_qingzhou",
+   "chapterId": "lcq.chapter.stage_10_jiangzhou_shadow_war_orders",
    "idOnly": "battle",
    "full": "battle",
    "anchorOnly": "theme"
   },
   "lcq.event.blacksea_vault_split": {
-   "chapterId": "lcq.chapter.stage_10_jiangzhou_shadow_war_lair",
+   "chapterId": "lcq.chapter.stage_10_jiangzhou_shadow_war_orders",
    "idOnly": "battle",
    "full": "battle",
    "anchorOnly": "theme"
   },
   "lcq.event.yuanxingjian_disposed": {
-   "chapterId": "lcq.chapter.stage_10_jiangzhou_shadow_war_qingzhou",
+   "chapterId": "lcq.chapter.stage_10_jiangzhou_shadow_war_orders",
    "idOnly": "battle",
    "full": "battle",
    "anchorOnly": "theme"
@@ -1352,13 +1352,13 @@
    "anchorOnly": "theme"
   },
   "lcq.event.qiushaojun_breaks_with_linzhilan": {
-   "chapterId": "lcq.chapter.stage_11_lieshan_battle_grain",
+   "chapterId": "lcq.chapter.stage_11_lieshan_battle_fortress",
    "idOnly": "battle",
    "full": "battle",
    "anchorOnly": "theme"
   },
   "lcq.event.sanchuankou_result_rumor": {
-   "chapterId": "lcq.chapter.stage_11_lieshan_battle_sanchuankou",
+   "chapterId": "lcq.chapter.stage_11_lieshan_battle_fortress",
    "idOnly": "battle",
    "full": "battle",
    "anchorOnly": "theme"

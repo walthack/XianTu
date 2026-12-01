@@ -5316,7 +5316,8 @@
           "lyg.event.shituolin_endgame_02_beat",
           "lyg.event.shituolin_endgame_03_beat",
           "lyg.event.shituolin_endgame_04_beat",
-          "lyg.event.shituolin_endgame_05_beat"
+          "lyg.event.shituolin_endgame_05_beat",
+          "lyg.event.claim_slew_demon"
         ]
       },
       {
@@ -5360,7 +5361,6 @@
         ],
         "eventIds": [
           "lyg.event.shituolin_endgame_13_beat",
-          "lyg.event.claim_slew_demon",
           "lyg.event.shituolin_endgame_title_daduhu",
           "lyg.event.shituolin_endgame_14_beat",
           "lyg.event.shituolin_endgame_15_beat"
@@ -6024,6 +6024,18 @@
         "axisAnchor": "六朝燕歌行·#224·玄机献处",
         "axisBeat": "李炎率群臣闯入，程宗扬为避免被指弑杀太皇太后，谎称斩杀了李辅国喂养的妖祟，并展示血藤为证。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.shituolin_endgame_13.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.shituolin_endgame_title_daduhu.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.claim_slew_demon.done",

@@ -5641,13 +5641,13 @@
    "anchorOnly": "theme"
   },
   "lcq.event.s07_debut_qinhui": {
-   "chapterId": "lcq.chapter.stage_07_qingyuan_jiankang_qingyuan",
+   "chapterId": "lcq.chapter.stage_07_qingyuan_jiankang_return",
    "idOnly": "court",
    "full": "court",
    "anchorOnly": "theme"
   },
   "lcq.event.s07_qinhui_join": {
-   "chapterId": "lcq.chapter.stage_07_qingyuan_jiankang_qingyuan",
+   "chapterId": "lcq.chapter.stage_07_qingyuan_jiankang_return",
    "idOnly": "court",
    "full": "court",
    "anchorOnly": "theme"
@@ -6355,7 +6355,7 @@
    "anchorOnly": "theme"
   },
   "lyl.event.zhao_sisters_flee_north_palace": {
-   "chapterId": "lyl.chapter.han_palace_endgame_endgame",
+   "chapterId": "lyl.chapter.han_palace_endgame_night",
    "idOnly": "climax",
    "full": "climax",
    "anchorOnly": "theme"
@@ -7297,7 +7297,7 @@
    "anchorOnly": "theme"
   },
   "lyg.event.claim_slew_demon": {
-   "chapterId": "lyg.chapter.shituolin_endgame_old_grudge",
+   "chapterId": "lyg.chapter.shituolin_endgame_kui_ji",
    "idOnly": "climax",
    "full": "climax",
    "anchorOnly": "theme"

@@ -12,7 +12,10 @@
       "to": [
         "lcq.event.s10_01_jiangzhou_order",
         "lcq.event.s10_02_yeying_pass",
-        "lcq.event.yeying_seat_struggle"
+        "lcq.event.yeying_seat_struggle",
+        "lcq.event.yuanxingjian_interrogated",
+        "lcq.event.yuanxingjian_disposed",
+        "lcq.event.blacksea_vault_split"
       ]
     },
     {
@@ -115,6 +118,96 @@
             "description": "宋军封锁云水航道，程宗扬一行被迫改走陆路前往晴州。动身前，臧修把投在星月湖的小紫引荐给程宗扬，并转达孟上校的令：月姑娘与紫姑娘在晴州的安全，由第一连负责。小紫应下，暂且随行。",
             "axisBeat": "抵达夜影关，改走陆路前往晴州。臧修引荐投在星月湖的小紫，小紫应下暂且随行。",
             "objective": "听臧修引荐小紫，改走陆路赴晴州"
+          }
+        ]
+      }
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lcq.chapter.stage_10_jiangzhou_shadow_war_qingzhou].eventIds",
+      "from": [
+        "lcq.event.s10_03_ninja_trace",
+        "lcq.event.s10_04_left_army_review",
+        "lcq.event.s10_05_war_funds",
+        "lcq.event.s10_06_ruined_temple",
+        "lcq.event.yuanxingjian_interrogated",
+        "lcq.event.yuanxingjian_disposed"
+      ],
+      "to": [
+        "lcq.event.s10_03_ninja_trace",
+        "lcq.event.s10_04_left_army_review",
+        "lcq.event.s10_05_war_funds",
+        "lcq.event.s10_06_ruined_temple"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lcq.chapter.stage_10_jiangzhou_shadow_war_lair].eventIds",
+      "from": [
+        "lcq.event.s10_07_preemptive_strike",
+        "lcq.event.s10_08_lair_reversal",
+        "lcq.event.s10_09_yin_yang_fish",
+        "lcq.event.blacksea_vault_split",
+        "lcq.event.s10_10_xiaozi_crisis"
+      ],
+      "to": [
+        "lcq.event.s10_07_preemptive_strike",
+        "lcq.event.s10_08_lair_reversal",
+        "lcq.event.s10_09_yin_yang_fish",
+        "lcq.event.s10_10_xiaozi_crisis"
+      ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_interrogated]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.s10_06.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s10_07.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.blacksea_vault_split]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.s10_09.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s10_10.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_disposed]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.yuanxingjian_interrogated.done",
+            "operator": "eq",
+            "value": true
           }
         ]
       }

@@ -3969,7 +3969,9 @@
         "eventIds": [
           "lcq.event.s11_01_pengri_arrives",
           "lcq.event.s11_02_cement_fortress",
-          "lcq.event.s11_03_protect_yueshuang"
+          "lcq.event.s11_03_protect_yueshuang",
+          "lcq.event.sanchuankou_result_rumor",
+          "lcq.event.qiushaojun_breaks_with_linzhilan"
         ]
       },
       {
@@ -3987,8 +3989,7 @@
           "lcq.event.s11_04_xingyue_appears",
           "lcq.event.s11_05_wangtao_breaks",
           "lcq.event.s11_06_snow_battle",
-          "lcq.event.s11_07_camp_falls",
-          "lcq.event.sanchuankou_result_rumor"
+          "lcq.event.s11_07_camp_falls"
         ],
         "activation": [
           {
@@ -4010,7 +4011,6 @@
           }
         ],
         "eventIds": [
-          "lcq.event.qiushaojun_breaks_with_linzhilan",
           "lcq.event.s11_08_jiangzhou_lockdown",
           "lcq.event.s11_09_grain_plan",
           "lcq.event.s11_10_sanchuankou_defeat"
@@ -5147,6 +5147,23 @@
         "axisSeq": 463,
         "axisBeat": "秋少君向程宗扬透露，因元行健之死与师兄林之澜反目分手，林之澜怀疑其与卓云君失踪有关，不再认他为师弟。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "done.lcq.event.yuanxingjian_disposed",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s11_07.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s11_08.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.qiushaojun_breaks_with_linzhilan.done",
@@ -5191,6 +5208,18 @@
         "axisSeq": 459,
         "axisBeat": "江州传言坐实：捧日军三个军在三川口被星月湖大营击溃，刘平、卢政、郭遵战死安葬于三川口；星月湖约二百伤亡，宋军折损数千。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.s11_07.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s11_08.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.sanchuankou_result_rumor.done",

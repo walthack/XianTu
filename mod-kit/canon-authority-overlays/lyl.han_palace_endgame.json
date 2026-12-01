@@ -35,7 +35,8 @@
           "lyl.event.changqiu_palace_defense",
           "lyl.event.bounty_and_hu_cavalry",
           "lyl.event.han_jianyu_refused",
-          "lyl.event.lvfengxian_breaks_line"
+          "lyl.event.lvfengxian_breaks_line",
+          "lyl.event.zhao_sisters_flee_north_palace"
         ]
       }
     },
@@ -115,6 +116,45 @@
         "危机解除后，程宗扬以岳鹏举身份线影响小紫，双方围绕鬼巫王与龙神合体形成临时协定。",
         "小紫倒戈、奴隶暴动、程宗扬反杀计划与乐明珠凤凰宝典异变共同把剧情推向最终决战。"
       ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lyl.chapter.han_palace_endgame_endgame].eventIds",
+      "from": [
+        "lyl.event.han_palace_endgame_06_beat",
+        "lyl.event.zhao_sisters_flee_north_palace",
+        "lyl.event.han_palace_endgame_07_beat",
+        "lyl.event.han_palace_endgame_08_beat",
+        "lyl.event.han_palace_endgame_09_beat",
+        "lyl.event.han_palace_endgame_10_beat"
+      ],
+      "to": [
+        "lyl.event.han_palace_endgame_06_beat",
+        "lyl.event.han_palace_endgame_07_beat",
+        "lyl.event.han_palace_endgame_08_beat",
+        "lyl.event.han_palace_endgame_09_beat",
+        "lyl.event.han_palace_endgame_10_beat"
+      ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.zhao_sisters_flee_north_palace]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.han_palace_endgame_06.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.han_palace_endgame_07.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
+      }
     }
   ]
 }
