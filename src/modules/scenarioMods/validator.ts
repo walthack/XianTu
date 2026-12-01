@@ -478,6 +478,9 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
           ) {
             add(`${contractPath}.settleOn`, 'invalid_enum', 'settleOn must contain success, partial, and/or failure.');
           }
+          if (contract.settleBy !== undefined && (contract.settleBy !== 'outcome' || !Array.isArray(contract.actions) || contract.actions.length !== 1)) {
+            add(`${contractPath}.settleBy`, 'invalid_value', 'settleBy must be "outcome" and requires exactly one action.');
+          }
           if (!Array.isArray(contract.actions) || contract.actions.length < 1 || contract.actions.length > 8) {
             add(`${contractPath}.actions`, 'invalid_range', 'playerCompletionContract.actions must contain 1 to 8 actions.');
           } else {

@@ -140,7 +140,10 @@ test('thirteen hand-authored contracts replay to the snake village and survive J
   for (const event of document.scenario.events) {
     assert.equal(event.playerCompletionContract?.kind, 'objective_action', event.id);
     assert.deepEqual(event.playerCompletionContract.settleOn, ['success'], event.id);
-    assert.equal(event.playerCompletionContract.actions.length, 2, event.id);
+    // 方案乙一期并步（用户 2026-12-01 19:19 批；剧情策划 19:23 清单）：9 拍并成一个入口，s03_05／06／07／09 保留两步。
+    const twoStep = ['lcq.event.s03_05', 'lcq.event.s03_06', 'lcq.event.s03_07', 'lcq.event.s03_09'].includes(event.id);
+    assert.equal(event.playerCompletionContract.actions.length, twoStep ? 2 : 1, event.id);
+    assert.equal(event.playerCompletionContract.settleBy, twoStep ? undefined : 'outcome', event.id);
     assert.equal(event.playerCompletionContract.actions.some(action => action.id === 'advance_declared_objective'), false, event.id);
   }
   const { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction } = await loadTs('../src/modules/scenarioMods/runtime.ts');

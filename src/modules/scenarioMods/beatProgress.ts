@@ -388,6 +388,8 @@ export interface BeatKeyPlan {
   people: string[];
   /** 本拍剧情一句话（每个计划只发一次）。 */
   ctx?: string;
+  /** 本拍合同写了 settleBy=outcome：小请求按「这一拍的结果」判，换办法也算。 */
+  outcome?: boolean;
 }
 
 const clip = (value: unknown, max: number): string => {
@@ -495,5 +497,6 @@ export function beatKeyTurn(save: SaveData | null | undefined, text: string): Be
     }
   }
   const ctx = judge.sendContext ? clip(firstText(event?.objective, event?.axisBeat, event?.description), judge.ctxMaxChars) : '';
-  return { beatId: focus.id, key, actions: candidates, place, people: people.slice(0, Math.max(0, judge.maxPeople)), ...(ctx ? { ctx } : {}) };
+  return { beatId: focus.id, key, actions: candidates, place, people: people.slice(0, Math.max(0, judge.maxPeople)), ...(ctx ? { ctx } : {}),
+    ...(event?.playerCompletionContract?.settleBy === 'outcome' && candidates.length === 1 && !candidates[0].settle ? { outcome: true } : {}) };
 }

@@ -6478,33 +6478,18 @@
           ],
           "actions": [
             {
-              "id": "open_feiniao_interrogation",
-              "label": "当面开审飞鸟萤子",
-              "actionText": "我当面开审飞鸟萤子，先说明她被俘的处境，不以假话换口供。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "feiniao_interrogation_opened"
-            },
-            {
               "id": "record_feiniao_three_refusals",
-              "label": "问完三问并记下拒答",
-              "actionText": "我依次提出三个问题，把飞鸟萤子的拒绝合作原样记下，不伪造口供。",
+              "label": "当面审讯飞鸟萤子",
+              "actionText": "我当面审讯飞鸟萤子，先说明她被俘的处境，再依次提出三个问题；她拒绝合作，我把拒答原样记下，不以假话换口供，也不伪造口供。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已当面审讯飞鸟萤子，并记下她拒绝合作；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "feiniao_interrogation_opened"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6542,33 +6527,18 @@
           ],
           "actions": [
             {
-              "id": "hear_yang_closed_gate_order",
-              "label": "听杨玉环复述闭门口令",
-              "actionText": "我当面听杨玉环复述李昂原话：天策府须闭门不涉，并核清时限。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "closed_gate_wording_heard"
-            },
-            {
               "id": "separate_yu_chaoen_hold",
-              "label": "分开记下牵制鱼朝恩",
-              "actionText": "我把牵制鱼朝恩与天策府闭门分开记下，不把杨玉环的质疑写成密令作废。",
+              "label": "从杨玉环处接下闭门密令",
+              "actionText": "我当面听杨玉环复述李昂原话：天策府须闭门不涉，并核清时限；牵制鱼朝恩一事与天策府闭门分开记下，不把杨玉环的质疑写成密令作废。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已从杨玉环处接下李昂托付的闭门密令；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "closed_gate_wording_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6606,33 +6576,18 @@
           ],
           "actions": [
             {
-              "id": "hear_li_zhou_conglin_terms",
-              "label": "听清合谋条件与名单",
-              "actionText": "我让黎锦香当面说清周飞与十方丛林交换的条件，以及针对程宅的目标名单。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "zhou_conglin_terms_heard"
-            },
-            {
               "id": "confirm_zhou_conglin_plot",
-              "label": "确认合谋并布置反监视",
-              "actionText": "我确认周飞与十方丛林合谋针对程宅，并只按已证实的名单布置反监视。",
+              "label": "听黎锦香说清合谋，布下反监视",
+              "actionText": "我让黎锦香当面说清周飞与十方丛林交换的条件，以及针对程宅的目标名单；确认合谋属实后，只按已证实的名单布置反监视。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已确认周飞与十方丛林合谋针对程宅；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "zhou_conglin_terms_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6667,33 +6622,18 @@
           ],
           "actions": [
             {
-              "id": "ask_feiniao_family_employer",
-              "label": "问清雇主与家族目标",
-              "actionText": "我当面问清谁雇她、飞鸟家族要找何人，不把推测写成家族真相。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "feiniao_family_stated"
-            },
-            {
               "id": "record_hilt_and_seal_clues",
-              "label": "记下剑柄与印信线索",
-              "actionText": "我把布都御魂剑柄、飞鸟家族与东瀛印信线索分开记下，等待后续核验。",
+              "label": "问出飞鸟家族与剑柄线索",
+              "actionText": "我当面问清谁雇她、飞鸟家族要找何人，再把布都御魂剑柄、飞鸟家族与东瀛印信线索分开记下，等待后续核验，不把推测写成家族真相。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已当面问出飞鸟家族与布都御魂剑柄线索；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "feiniao_family_stated"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6730,33 +6670,18 @@
           ],
           "actions": [
             {
-              "id": "hear_beisi_buddhist_leads",
-              "label": "分听北司与佛门线索",
-              "actionText": "我请杨玉环分别说明北司宦官与佛门掌握的线索，不把两路预先写成同一主使。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "beisi_buddhist_leads_heard"
-            },
-            {
               "id": "record_beisi_buddhist_directions",
-              "label": "记下两路查探方向",
-              "actionText": "我把北司与佛门各自的查探方向分开记下，只做防备与查证，不提前触发尚未发生的杀局。",
+              "label": "向杨玉环厘清北司与佛门的动向",
+              "actionText": "我请杨玉环分别说明北司宦官与佛门掌握的线索，把两路各自的查探方向分开记下，只做防备与查证，不把两路预先写成同一主使，也不提前触发尚未发生的杀局。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已从杨玉环处厘清北司与佛门的查探方向；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "beisi_buddhist_leads_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6884,33 +6809,18 @@
           ],
           "actions": [
             {
-              "id": "verify_honglusi_courtesy",
-              "label": "核对鸿胪寺的礼遇",
-              "actionText": "我请鸿胪寺把出入与居停的礼遇逐项说清，不让口头上的话替代实际安排。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "honglusi_courtesy_verified"
-            },
-            {
               "id": "confirm_yuanzheng_eligibility",
-              "label": "确认元正朝会安排",
-              "actionText": "我确认自己元正朝会那天的安排，并把它与鸿胪寺给出的礼遇一并记下。",
+              "label": "到鸿胪寺确认礼遇与朝会资格",
+              "actionText": "我请鸿胪寺把出入与居停的礼遇逐项说清，不让口头上的话替代实际安排；再确认自己元正朝会那天的安排，一并记下。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已确认鸿胪寺的礼遇与元正朝会的安排；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "honglusi_courtesy_verified"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6946,33 +6856,18 @@
           ],
           "actions": [
             {
-              "id": "record_cien_red_lotus_stances",
-              "label": "记下红莲演法立场",
-              "actionText": "我把窥基、观海与乐从训在慈恩寺红莲演法中的立场分别记下，确认佛门内部并非铁板一块。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "cien_red_lotus_stances_logged"
-            },
-            {
               "id": "compare_emperor_restraint_order",
-              "label": "对照唐皇敕令",
-              "actionText": "唐皇亲临并要求约束僧众后，我对照寺内实际动向，确认敕令与红莲演法之间的张力。",
+              "label": "观慈恩寺红莲演法",
+              "actionText": "我在慈恩寺看红莲演法，把窥基、观海与乐从训各自的立场分别记下，确认佛门内部并非铁板一块；唐皇亲临并要求约束僧众后，再对照寺内实际动向，确认敕令与红莲演法之间的张力。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已确认慈恩寺红莲演法与唐皇敕令之间的张力；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "cien_red_lotus_stances_logged"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7080,33 +6975,18 @@
           ],
           "actions": [
             {
-              "id": "test_xu_junfang_globe",
-              "label": "核对地球仪知识",
-              "actionText": "我用不暴露自身来历的办法，核对徐君房对地球仪与地理的理解。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xu_globe_knowledge_tested"
-            },
-            {
               "id": "record_qin_envoy_rhetoric",
-              "label": "记下秦使说辞",
-              "actionText": "我把徐君房自称秦使的说法与朝会反应分别记下，暂不替唐廷确认其身份。",
+              "label": "在元正朝会上核验徐君房",
+              "actionText": "我用不暴露自身来历的办法，核对徐君房对地球仪与地理的理解，再把他自称秦使的说法与朝会反应分别记下，暂不替唐廷确认其身份。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已核对徐君房的地球仪知识与秦使说辞；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xu_globe_knowledge_tested"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7141,33 +7021,18 @@
           ],
           "actions": [
             {
-              "id": "inspect_xuanping_eunuch_scene",
-              "label": "勘查宣平坊现场",
-              "actionText": "我核对宣平坊外尸体、出入口与针对宦官的口号留下方式，先区分事实和刻意布置。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xuanping_eunuch_scene_logged"
-            },
-            {
               "id": "keep_xuanping_motive_branches",
-              "label": "保留多种幕后可能",
-              "actionText": "我把私人复仇、朝局冲突与诱饵三种可能分别立档，不因口号直接锁定主使。",
+              "label": "勘查宣平坊宦官命案",
+              "actionText": "我核对宣平坊外尸体、出入口与针对宦官的口号留下方式，先区分事实和刻意布置；再把私人复仇、朝局冲突与诱饵三种可能分别立档，不因口号直接锁定主使。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已勘查宣平坊宦官命案并保留多种幕后可能；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xuanping_eunuch_scene_logged"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7202,33 +7067,18 @@
           ],
           "actions": [
             {
-              "id": "survey_xingqing_ruins",
-              "label": "勘查废弃宫苑",
-              "actionText": "我沿兴庆宫残垣与旧路排查异常，确认没有把后续通道位置预先写进地图。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xingqing_ruins_surveyed"
-            },
-            {
               "id": "mark_xingqing_underground",
-              "label": "标记地下入口",
-              "actionText": "发现悬空入口后，我记录方位与进入风险，暂不越过本段证据继续推演。",
+              "label": "勘查废弃兴庆宫",
+              "actionText": "我沿兴庆宫残垣与旧路排查异常，不把后续通道位置预先写进地图；发现悬空入口后，只记录方位与进入风险、不进入，暂不越过本段证据继续推演。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已勘查废弃兴庆宫并标记地下入口；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xingqing_ruins_surveyed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7264,33 +7114,18 @@
           ],
           "actions": [
             {
-              "id": "stabilize_prince_wound",
-              "label": "稳住太子伤势",
-              "actionText": "杨玉环误射太子李弘后，我先封锁现场并协助义姁取得救治空间，确保伤势不因混乱恶化。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "prince_wound_stabilized"
-            },
-            {
               "id": "contain_prince_injury_news",
-              "label": "控制误伤消息",
-              "actionText": "伤势暂稳后，我统一对外口径为追查虚构刺客，不把杨玉环误射写成公开事实。",
+              "label": "稳住太子伤势，压下误伤消息",
+              "actionText": "杨玉环误射太子李弘后，我先封锁现场并协助义姁取得救治空间，稳住伤势；随后统一对外口径为追查虚构刺客，不把杨玉环误射写成公开事实。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已稳定太子伤势并控制误伤消息；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "prince_wound_stabilized"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7326,33 +7161,18 @@
           ],
           "actions": [
             {
-              "id": "set_shuixiang_watches",
-              "label": "布置水香楼警戒",
-              "actionText": "我把家眷迁入水香楼，按出入口安排明暗哨，先确保无关人员可以撤离。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "shuixiang_watches_set"
-            },
-            {
               "id": "finish_shuixiang_lure_ring",
-              "label": "完成诱捕布置",
-              "actionText": "警戒就位后，我划定只针对潘金莲的诱捕区，避免把其他来客预判为敌人。",
+              "label": "在水香楼布下警戒与诱捕",
+              "actionText": "我把家眷迁入水香楼，按出入口安排明暗哨，先确保无关人员可以撤离；警戒就位后，划定只针对潘金莲的诱捕区，避免把其他来客预判为敌人。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成水香楼警戒与诱捕布置；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "shuixiang_watches_set"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7387,33 +7207,18 @@
           ],
           "actions": [
             {
-              "id": "contain_paralysis_poison",
-              "label": "控制麻痹毒势",
-              "actionText": "假扮王府小厮的刺客送来涂毒药方后，我阻止继续接触药方，检查自己与成光的中毒程度并发出警讯。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "paralysis_poison_contained"
-            },
-            {
               "id": "seal_assassin_hide_range",
-              "label": "封锁刺客藏身范围",
-              "actionText": "毒势受控后，我命明暗哨封住楼内通道，缩小假小厮的藏身范围。",
+              "label": "识破毒药方，封住刺客退路",
+              "actionText": "假扮王府小厮的刺客送来涂毒药方后，我阻止继续接触药方，检查自己与成光的中毒程度并发出警讯；毒势受控后，命明暗哨封住楼内通道，缩小假小厮的藏身范围。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已控制麻痹毒势并封锁刺客藏身范围；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "paralysis_poison_contained"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7449,33 +7254,18 @@
           ],
           "actions": [
             {
-              "id": "isolate_poolside_smoke",
-              "label": "隔离池畔毒烟",
-              "actionText": "潘金莲与飞鸟萤子交锋延伸至池畔后，我先让无关人员退出毒烟范围，并切断两人继续缠斗的路线。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "poolside_smoke_isolated"
-            },
-            {
               "id": "capture_feiniao_yingzi_feint",
-              "label": "识破示弱并擒获",
-              "actionText": "飞鸟萤子佯装无力时，我保持戒备、封住反击角度并将她制伏。",
+              "label": "池畔擒住飞鸟萤子",
+              "actionText": "潘金莲与飞鸟萤子交锋延伸至池畔后，我先让无关人员退出毒烟范围，切断两人继续缠斗的路线；飞鸟萤子佯装无力时，我保持戒备、封住反击角度并将她制伏。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已隔离毒烟并擒获飞鸟萤子；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "poolside_smoke_isolated"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7509,33 +7299,18 @@
           ],
           "actions": [
             {
-              "id": "blast_moni_rescue_window",
-              "label": "引爆僧舍制造窗口",
-              "actionText": "观海等密宗僧人拷问摩尼女师并强行灌顶时，我在确认俘虏位置后引爆僧舍外围，为撤离制造短暂窗口。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "moni_rescue_window_blasted"
-            },
-            {
               "id": "confirm_moni_teacher_fate",
-              "label": "确认女师是否脱险",
-              "actionText": "撤离前我确认摩尼寺女师未能脱险，并把失败结果与密宗灌顶证据如实记录。",
+              "label": "引爆僧舍，抢救摩尼女师",
+              "actionText": "观海等密宗僧人拷问摩尼女师并强行灌顶时，我在确认俘虏位置后引爆僧舍外围，为撤离制造短暂窗口；撤离前确认摩尼寺女师未能脱险，把失败结果与密宗灌顶证据如实记录。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已制造营救窗口并确认摩尼寺女师未能脱险；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "moni_rescue_window_blasted"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7569,33 +7344,18 @@
           ],
           "actions": [
             {
-              "id": "hear_xinyong_fanmi_inside",
-              "label": "听清蕃密邪径内幕",
-              "actionText": "我让信永区分亲眼所见、佛门传闻与个人判断，讲清蕃密灌顶与释特昧普败坏佛门的内幕。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xinyong_fanmi_inside_heard"
-            },
-            {
               "id": "decide_fanmi_response",
-              "label": "作出有依据的应对决定",
-              "actionText": "掌握风险后，我拒绝无准备地硬闯，但明确不会因威胁放弃查证与抵抗。",
+              "label": "听信永讲清蕃密内幕，定下应对",
+              "actionText": "我让信永区分亲眼所见、佛门传闻与个人判断，讲清蕃密灌顶与释特昧普败坏佛门的内幕；掌握风险后，我拒绝无准备地硬闯，但明确不会因威胁放弃查证与抵抗。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已听信永讲清蕃密邪径内幕并作出有依据的应对决定；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xinyong_fanmi_inside_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ]

@@ -272,6 +272,11 @@ export interface ScenarioPlayerCompletionContract {
   kind: 'local_condition' | 'objective_action';
   /** 哪些本地判定结果足以完成该事件。默认不含 failure；作者显式列入时失败也可收束。 */
   settleOn: ScenarioPlayerCompletionOutcome[];
+  /**
+   * outcome＝这一拍只有一个入口，手打按「这一拍的结果」判（用户 2026-12-01 19:19 批方案乙一期）：
+   * 拍子判定小请求不再问「是不是在做这个动作」，改问「是不是在办成这一拍的结果」，换办法也算。只许单动作合同。不写＝照旧按动作判。
+   */
+  settleBy?: 'outcome';
   actions: Array<ScenarioStepScene & {
     id: string;
     label: string;
