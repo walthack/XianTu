@@ -1,0 +1,272 @@
+{
+  "meta": {
+    "id": "combat.song.s12_06.haoshuichuan",
+    "version": 1,
+    "scene": {
+      "kind": "combat"
+    },
+    "hook": {
+      "eventId": "lcq.event.s12_06_dragon_guard_routs",
+      "actionId": "advance_declared_objective",
+      "required": true,
+      "ambushAfterStall": 3,
+      "completionSceneByOutcome": {
+        "win": {
+          "fixedFacts": [
+            "好水川大捷，龙卫第一军溃败。"
+          ],
+          "fallbackText": "好水川大捷，龙卫第一军溃败。",
+          "factChecks": []
+        },
+        "lose": {
+          "fixedFacts": [
+            "你和月霜都带了伤；龙卫第一军照样溃败。"
+          ],
+          "fallbackText": "你和月霜都带了伤；龙卫第一军照样溃败。",
+          "factChecks": []
+        }
+      }
+    },
+    "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #6；原著第263章「围歼」qyj 40470–40587",
+    "readiness": "ready"
+  },
+  "objective": {
+    "text": "在好水川击溃任怀亮、任福所部龙卫军",
+    "win": {
+      "all": [
+        {
+          "party": "ren_huailiang",
+          "track": "vit",
+          "reach": "final"
+        },
+        {
+          "party": "ren_fu",
+          "track": "vit",
+          "reach": "final"
+        }
+      ]
+    }
+  },
+  "parties": [
+    {
+      "id": "pc",
+      "side": "player_side",
+      "ref": "liuchao.character.cheng_zongyang",
+      "player": true
+    },
+    {
+      "id": "ren_huailiang",
+      "side": "opposed",
+      "ref": "canon.character.4b8b3f6bd2",
+      "aliases": [
+        "任怀亮"
+      ],
+      "tracks": [
+        {
+          "id": "vit",
+          "kind": "harm",
+          "scale": [
+            "领兵冲阵",
+            "阵脚动摇",
+            "所部溃败"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "所部溃败",
+            "ceiling": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "ren_fu",
+      "side": "opposed",
+      "ref": "canon.character.247b1ef678",
+      "aliases": [
+        "任福",
+        "龙卫军"
+      ],
+      "tracks": [
+        {
+          "id": "vit",
+          "kind": "harm",
+          "scale": [
+            "督军压阵",
+            "阵脚动摇",
+            "所部溃败"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "所部溃败",
+            "ceiling": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "xiao",
+      "side": "player_side",
+      "ref": "liuchao.character.xiao_yao_yi",
+      "role": "assist"
+    },
+    {
+      "id": "yue",
+      "side": "player_side",
+      "ref": "lcq.character.yue_shuang",
+      "protected": true
+    }
+  ],
+  "goals": [
+    {
+      "id": "attack_huailiang",
+      "label": "击溃任怀亮所部",
+      "aliases": [
+        "攻击任怀亮",
+        "击溃任怀亮"
+      ],
+      "type": "push",
+      "track": "vit",
+      "baseDifficulty": 13,
+      "targetIds": [
+        "ren_huailiang"
+      ]
+    },
+    {
+      "id": "attack_fu",
+      "label": "击溃任福所部",
+      "aliases": [
+        "攻击任福",
+        "击溃任福",
+        "击溃龙卫军"
+      ],
+      "type": "push",
+      "track": "vit",
+      "baseDifficulty": 13,
+      "targetIds": [
+        "ren_fu"
+      ]
+    },
+    {
+      "id": "defend",
+      "label": "防守撑住",
+      "type": "support",
+      "baseDifficulty": 12
+    }
+  ],
+  "enemyActions": [
+    {
+      "id": "huailiang_charge",
+      "party": "ren_huailiang",
+      "label": "任怀亮领兵冲阵",
+      "target": "player",
+      "attack": {
+        "dc": 14
+      },
+      "when": {
+        "kind": "not",
+        "cond": {
+          "party": "ren_huailiang",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    },
+    {
+      "id": "fu_press",
+      "party": "ren_fu",
+      "label": "任福督军压上",
+      "target": "player",
+      "attack": {
+        "dc": 14
+      },
+      "when": {
+        "kind": "not",
+        "cond": {
+          "party": "ren_fu",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    }
+  ],
+  "defeat": {
+    "conditions": [
+      {
+        "kind": "partyDowned",
+        "party": "pc"
+      }
+    ],
+    "outcome": {
+      "type": "continue"
+    }
+  },
+  "closing": {
+    "win": {
+      "flags": {
+        "scene.song_s12_06.result": "win"
+      },
+      "rewards": [],
+      "text": "好水川大捷，龙卫第一军溃败。"
+    },
+    "lose": {
+      "flags": {
+        "scene.song_s12_06.result": "lose"
+      },
+      "rewards": [],
+      "text": "你和月霜都带了伤；龙卫第一军照样溃败。",
+      "fixedCosts": [
+        {
+          "id": "pc_wound",
+          "target": "pc",
+          "effect": "wound.external",
+          "statuses": [
+            {
+              "status": "wound.external"
+            }
+          ]
+        },
+        {
+          "id": "yue_wound",
+          "target": "yue",
+          "effect": "wound.external",
+          "statuses": [
+            {
+              "status": "wound.external"
+            }
+          ]
+        }
+      ],
+      "settle": [
+        {
+          "party": "ren_huailiang",
+          "track": "vit",
+          "to": "所部溃败"
+        },
+        {
+          "party": "ren_fu",
+          "track": "vit",
+          "to": "所部溃败"
+        }
+      ]
+    }
+  },
+  "narration": {
+    "requiredFacts": [
+      "龙卫第一军无论输赢都溃败；不写任怀亮、任福的生死。"
+    ]
+  },
+  "levelContext": {
+    "chapter": 263
+  },
+  "rewardPolicy": {
+    "itemIds": []
+  }
+}

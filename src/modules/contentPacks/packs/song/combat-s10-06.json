@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "id": "combat.song.s10_06.yu_baiying",
+    "version": 1,
+    "scene": {
+      "kind": "combat"
+    },
+    "hook": {
+      "eventId": "lcq.event.s10_06_ruined_temple",
+      "actionId": "advance_declared_objective",
+      "required": true,
+      "ambushAfterStall": 3,
+      "completionSceneByOutcome": {
+        "win": {
+          "fixedFacts": [
+            "断月弦虞白樱被击退，月霜无恙。破道观的线索已经到手。"
+          ],
+          "fallbackText": "断月弦虞白樱被击退，月霜无恙。破道观的线索已经到手。",
+          "factChecks": []
+        },
+        "lose": {
+          "fixedFacts": [
+            "你带了伤；虞白樱自行退走，月霜无恙。破道观的线索照常到手。"
+          ],
+          "fallbackText": "你带了伤；虞白樱自行退走，月霜无恙。破道观的线索照常到手。",
+          "factChecks": []
+        }
+      }
+    },
+    "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #1；原著第222章「血樱」qyj 33601–33637",
+    "readiness": "ready"
+  },
+  "objective": {
+    "text": "击退杀手断月弦虞白樱，护住月霜",
+    "win": {
+      "party": "yu",
+      "track": "vit",
+      "reach": "final"
+    }
+  },
+  "parties": [
+    {
+      "id": "pc",
+      "side": "player_side",
+      "ref": "liuchao.character.cheng_zongyang",
+      "player": true
+    },
+    {
+      "id": "yu",
+      "side": "opposed",
+      "ref": "liuchao.character.yu_bai_ying",
+      "aliases": [
+        "虞白樱",
+        "断月弦",
+        "杀手"
+      ],
+      "tracks": [
+        {
+          "id": "vit",
+          "kind": "harm",
+          "scale": [
+            "出手袭杀",
+            "攻势受挫",
+            "被击退"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "被击退",
+            "ceiling": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "qiu",
+      "side": "player_side",
+      "ref": "liuchao.character.qiu_shao_jun",
+      "role": "assist"
+    },
+    {
+      "id": "yue",
+      "side": "player_side",
+      "ref": "lcq.character.yue_shuang",
+      "protected": true
+    }
+  ],
+  "goals": [
+    {
+      "id": "attack",
+      "label": "击退虞白樱",
+      "aliases": [
+        "攻击虞白樱",
+        "击退虞白樱",
+        "逼退杀手",
+        "击退杀手"
+      ],
+      "type": "push",
+      "track": "vit",
+      "baseDifficulty": 11,
+      "targetIds": [
+        "yu"
+      ]
+    },
+    {
+      "id": "defend",
+      "label": "护住月霜",
+      "type": "support",
+      "baseDifficulty": 12
+    }
+  ],
+  "enemyActions": [
+    {
+      "id": "strike",
+      "party": "yu",
+      "label": "虞白樱袭杀",
+      "target": "player",
+      "attack": {
+        "dc": 11
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    }
+  ],
+  "defeat": {
+    "conditions": [
+      {
+        "kind": "partyDowned",
+        "party": "pc"
+      }
+    ],
+    "outcome": {
+      "type": "continue"
+    }
+  },
+  "closing": {
+    "win": {
+      "flags": {
+        "scene.song_s10_06.result": "win"
+      },
+      "rewards": [],
+      "text": "断月弦虞白樱被击退，月霜无恙。",
+      "afterState": [
+        {
+          "id": "yueshuang_safe",
+          "ref": "lcq.character.yue_shuang",
+          "requirement": "月霜无恙",
+          "forbiddenNarration": [
+            "月霜死",
+            "月霜身亡"
+          ]
+        }
+      ]
+    },
+    "lose": {
+      "flags": {
+        "scene.song_s10_06.result": "lose"
+      },
+      "rewards": [],
+      "text": "你带了伤；虞白樱自行退走，月霜无恙。",
+      "fixedCosts": [
+        {
+          "id": "pc_wound",
+          "target": "pc",
+          "effect": "wound.external",
+          "statuses": [
+            {
+              "status": "wound.external"
+            }
+          ]
+        }
+      ],
+      "afterState": [
+        {
+          "id": "yueshuang_safe",
+          "ref": "lcq.character.yue_shuang",
+          "requirement": "月霜无恙",
+          "forbiddenNarration": [
+            "月霜死",
+            "月霜身亡"
+          ]
+        }
+      ]
+    }
+  },
+  "narration": {
+    "requiredFacts": [
+      "虞白樱无论输赢都不死，只是退走；月霜无恙；破道观线索照常到手。"
+    ]
+  },
+  "levelContext": {
+    "chapter": 222
+  },
+  "rewardPolicy": {
+    "itemIds": []
+  }
+}
