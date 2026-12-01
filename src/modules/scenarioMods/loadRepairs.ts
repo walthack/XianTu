@@ -5,6 +5,7 @@ import retreat from './builtins/data/lyl.jiangzhou_retreat.json';
 import blackSea from './builtins/data/lyl.lin_an_black_sea.json';
 import afterfall from './builtins/data/lyl.taiquan_afterfall.json';
 import taiquanCore from './builtins/data/lyl.taiquan_core_conflict.json';
+import changganInterlude from './builtins/data/lyg.changgan_interlude.json';
 /**
  * 读档时一次性修复（幂等）：旧伤势按 statuses.migrations.json 迁移（原来只在第一次访问伤势时才迁）；剧情来源状态（冰蛊）补挂；
  * 身份账与国家线收束档按已完成事件回填（身份账设计稿 2026-10-25 §5）；唯一道具窄回填回执（补充设计稿 2026-10-26 §2.3 / Q5）；
@@ -324,6 +325,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairHanLuoduRoute(rt);
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
+  backfillEventSkipWhen(rt);
   backfillMissingIntentMatch(rt);
   backfillMissingOffscreenResolution(rt);
   // 旧版直接点地图入秦留下的口信当前拍（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -428,6 +430,24 @@ export function repairTaiquanCrater(rt: any): void {
  * 存档里它却没完成、下一关也没就绪。内置关已给它单独的完成标记；旧档把事件烘焙进了存档，读档时把还没完成、完成条件仍与另一拍相同的拍换成内置关现在的完成条件，
  * 并补上缺的标记初值。不补记完成，不动尝试账。返回换了几拍。
  */
+/**
+ * 「满足条件就跳过」（skipWhen，用户 2026-12-01 18:22 批）是后加的字段：已经在长安插曲关里的旧档把事件烘焙进了存档，没有这个字段。
+ * 读档时给还没完成、存档里没写 skipWhen 的拍补上内置关现在的 skipWhen；跳不跳过仍由推进时按条件判。返回补了几拍。
+ */
+export function backfillEventSkipWhen(rt: any): number {
+  if (rt?.modId !== changganInterlude.manifest.id || !Array.isArray(rt.events)) return 0;
+  let fixed = 0;
+  for (const source of changganInterlude.scenario.events as any[]) {
+    if (!source.skipWhen) continue;
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    if (!saved || saved.skipWhen || rt.completedEventIds?.includes(source.id)) continue;
+    saved.skipWhen = structuredClone(source.skipWhen);
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档补「满足条件就跳过」：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
 export function repairTaiquanCoreSharedCompletion(rt: any): number {
   if (rt?.modId !== taiquanCore.manifest.id || !Array.isArray(rt.events)) return 0;
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

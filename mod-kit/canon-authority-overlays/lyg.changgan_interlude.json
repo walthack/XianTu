@@ -638,6 +638,36 @@
       "path": "scenario.events[id=lyg.event.yuanzheng_globe].objective",
       "from": "元正朝会核验徐君房的地球仪知识与秦使说辞",
       "to": "去大明宫赴元正朝会"
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.honglusi_amends]",
+      "afterKey": "completion",
+      "beforeKey": "relatedCharacterIds",
+      "entries": {
+        "skipWhen": [
+          {
+            "path": "identity.liuchao.identity.han.tang_envoy",
+            "operator": "neq",
+            "value": true
+          },
+          {
+            "path": "identity.liuchao.identity.han.marquis_wuyang",
+            "operator": "neq",
+            "value": true
+          },
+          {
+            "path": "identity.liuchao.identity.song.yuanwailang",
+            "operator": "neq",
+            "value": true
+          },
+          {
+            "path": "identity.liuchao.identity.song.baochao_zhushi",
+            "operator": "neq",
+            "value": true
+          }
+        ]
+      }
     }
   ]
 }
