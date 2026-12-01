@@ -331,7 +331,7 @@ function partyLeftNames(runtime: LedgerRuntime): Set<string> {
 
 /**
  * 读档修补用：上一张路途卡的同行名单按现在的在队账对一次——去掉离队规则已生效的人，补上在队且在场的人；其余人照旧。
- * 只改名单，不动卡上的文字；有改动返回 true。
+ * 卡上文字里的「同行：…」一段跟着名单改（总策划 2026-12-01 12:30：名单对了、文字里还留着凝羽）；文字别的部分不动。有改动返回 true。
  */
 export function reconcileLastCardCompanions(runtime: LedgerRuntime): boolean {
   const card = runtime.travelLedger?.lastCard;
@@ -339,9 +339,14 @@ export function reconcileLastCardCompanions(runtime: LedgerRuntime): boolean {
   const left = partyLeftNames(runtime);
   const kept = card.companions.filter(name => !left.has(name));
   const companions = [...kept, ...partyPresentNames(runtime as never).filter(name => !kept.includes(name))];
-  if (companions.length === card.companions.length && companions.every((name, i) => name === card.companions![i])) return false;
-  card.companions = companions;
-  return true;
+  const namesChanged = companions.length !== card.companions.length || companions.some((name, i) => name !== card.companions![i]);
+  if (namesChanged) card.companions = companions;
+  const parts = typeof card.text === 'string' ? card.text.split('｜') : [];
+  const at = parts.findIndex(part => part.startsWith('同行：'));
+  const line = `同行：${companions.join('、')}`;
+  const textChanged = at >= 0 && companions.length > 0 && parts[at] !== line;
+  if (textChanged) { parts[at] = line; card.text = parts.join('｜'); }
+  return namesChanged || textChanged;
 }
 
 function travelCard(receiptId: string, routeId: string, companions: string[]): TravelCard | undefined {

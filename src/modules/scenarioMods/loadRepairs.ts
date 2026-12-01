@@ -4,6 +4,7 @@ import { normalizeLocationCountry } from './locationCountry';
 import retreat from './builtins/data/lyl.jiangzhou_retreat.json';
 import blackSea from './builtins/data/lyl.lin_an_black_sea.json';
 import afterfall from './builtins/data/lyl.taiquan_afterfall.json';
+import taiquanCore from './builtins/data/lyl.taiquan_core_conflict.json';
 /**
  * 读档时一次性修复（幂等）：旧伤势按 statuses.migrations.json 迁移（原来只在第一次访问伤势时才迁）；剧情来源状态（冰蛊）补挂；
  * 身份账与国家线收束档按已完成事件回填（身份账设计稿 2026-10-25 §5）；唯一道具窄回填回执（补充设计稿 2026-10-26 §2.3 / Q5）；
@@ -322,6 +323,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairReport8091Route(rt);
   repairHanLuoduRoute(rt);
   repairTaiquanCrater(rt);
+  repairTaiquanCoreSharedCompletion(rt);
   backfillMissingIntentMatch(rt);
   backfillMissingOffscreenResolution(rt);
   // 旧版直接点地图入秦留下的口信当前拍（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -364,15 +366,15 @@ export function repairMaguDescription(save: any): boolean {
  * 「在队的人默认在场」（用户 2026-12-01 09:38）之前存下的档：离场名单里还记着在队的人，上一张路途卡的同行里也没有他们
  * （REPORT-8092-7092e0cc P1：晋、宋、秦进线档读入后小紫仍在 departedCast、同行仍是凝羽、祁远、朱老头）。
  * 读档时各对一次：离场名单同每回合推进时的 stampDepartedCast；同行名单去掉离队规则已生效的人、补上在队且在场的人，其余人照旧。
- * 只改名单，不动路途卡的文字（那是当时那段路的记录）。没有离场名单或路途卡没有同行名单的档，对应那一项不动。
+ * 路途卡文字里的「同行：…」一段跟着名单改（总策划 2026-12-01 12:30），文字别的部分不动。没有离场名单或路途卡没有同行名单的档，对应那一项不动。
  */
 export function repairPartyPresence(save: any): boolean {
   const rt = save?.世界?.状态?.剧本模组;
   if (!rt || typeof rt !== 'object') return false;
-  const before = JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions]);
+  const before = JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]);
   if (Array.isArray(rt.departedCast)) stampDepartedCast(rt);
   reconcileLastCardCompanions(rt);
-  return JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions]) !== before;
+  return JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]) !== before;
 }
 
 /**
@@ -417,4 +419,28 @@ export function repairTaiquanCrater(rt: any): void {
     rt.canon.locations ||= [];
     if (!rt.canon.locations.some((l: any) => l.id === loc.id)) rt.canon.locations.push(structuredClone(loc));
   }
+}
+
+/**
+ * 太泉核心关旧档（REPORT-8092-c6dce361 卡关）：「寻找出口」原先和上一拍共用同一个完成标记，上一拍一完成，页面推演时这一拍当场被算成已完成、没有按钮，
+ * 存档里它却没完成、下一关也没就绪。内置关已给它单独的完成标记；旧档把事件烘焙进了存档，读档时把还没完成、完成条件仍与另一拍相同的拍换成内置关现在的完成条件，
+ * 并补上缺的标记初值。不补记完成，不动尝试账。返回换了几拍。
+ */
+export function repairTaiquanCoreSharedCompletion(rt: any): number {
+  if (rt?.modId !== taiquanCore.manifest.id || !Array.isArray(rt.events)) return 0;
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  let fixed = 0;
+  for (const source of taiquanCore.scenario.events as any[]) {
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    if (!saved || rt.completedEventIds?.includes(source.id) || same(saved.completion, source.completion)) continue;
+    if (!rt.events.some((other: any) => other?.id !== saved.id && same(other?.completion, saved.completion))) continue;
+    saved.completion = structuredClone(source.completion);
+    for (const condition of saved.completion || []) {
+      const key = String(condition?.path || '').startsWith('flags.') ? String(condition.path).slice('flags.'.length) : '';
+      if (key && rt.flags && rt.flags[key] === undefined) rt.flags[key] = false;
+    }
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档修太泉核心关共用完成标记：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
 }
