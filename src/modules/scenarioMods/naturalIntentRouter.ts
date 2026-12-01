@@ -763,8 +763,13 @@ export function abortInFlightBeatJudge(): void {
 
 export function buildBeatJudgePrompt(playerText: string, plan: BeatKeyPlan, evidenceMaxChars: number, riskKinds?: readonly string[]): { systemPrompt: string; userPrompt: string } {
   const systemPrompt = [
-    '你只判断玩家这句话是不是在做当前这一拍的某个动作。只能从actions里选一个id，或填none。',
-    '判断依据是do描述的动作和ctx的处境；label只是名称。',
+    ...(plan.outcome ? [
+      '你只判断玩家这句话是不是在办成当前这一拍要的结果。actions里只有一个id：是就填它，不是填none。',
+      '这一拍要的结果看ctx和label；do只是其中一种办法。玩家换别的办法、托别人去办、一句话把几件事一起办，只要是在办这同一个结果都算；和这个结果无关的事不算。',
+    ] : [
+      '你只判断玩家这句话是不是在做当前这一拍的某个动作。只能从actions里选一个id，或填none。',
+      '判断依据是do描述的动作和ctx的处境；label只是名称。',
+    ]),
     '问句、假设、转述别人、否定、拒绝，或命中该动作rejectIf的，id填none并把neg设为true。只提到人名或地名不算做了动作。',
     `ev必须是玩家原话里逐字连续的一段（不超过${evidenceMaxChars}字）。c只填high或low：只有确定是在做这个动作才填high。`,
     ...(riskKinds?.length ? [riskPromptLine('r', 'ev', riskKinds)] : []),

@@ -75,12 +75,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.debut_ningyu:observe_ningyu_position",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.debut_ningyu:respond_to_ningyu_presence",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
       "aliases": []
@@ -609,37 +603,13 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s03_01:offer_nylon_clue",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s03_02:confirm_wager_terms",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s03_02:face_rigged_wager_result",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
       "aliases": []
     },
     {
       "kind": "action",
-      "id": "lcq.event.s03_03:negotiate_device_payment",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s03_03:remove_device_after_payment",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s03_04:buy_ajiman_contract",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
       "aliases": []
     },
@@ -687,12 +657,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s03_08:hear_wuerlang_revenge",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s03_08:keep_caravan_southbound",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
       "aliases": []
@@ -711,12 +675,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s03_10:face_taiyi_interception",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s03_10:recover_qiyuan_from_river",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
       "aliases": []
@@ -729,19 +687,7 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s03_11:respond_to_jungle_and_flood",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s03_12:secure_caravan_in_village",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s03_12:survey_silent_sheyi_village",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_03.json",
       "aliases": []
     },
@@ -2679,12 +2625,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.blast_moni_temple:blast_moni_rescue_window",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.blast_moni_temple:confirm_moni_teacher_fate",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -2847,12 +2787,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.cien_red_lotus:record_cien_red_lotus_stances",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.claim_slew_demon:claim_slew_demon",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shituolin_endgame.json",
       "aliases": []
@@ -2927,12 +2861,6 @@
       "kind": "action",
       "id": "lyg.event.escape_or_counter:secure_prince_treatment",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.feiniao_hilt_clue:ask_feiniao_family_employer",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
     },
     {
@@ -3123,19 +3051,7 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.honglusi_amends:verify_honglusi_courtesy",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.honglusi_treaty_announced:watch_treaty_announcement",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.interrogate_feiniao_yingzi:open_feiniao_interrogation",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
     },
@@ -3183,12 +3099,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.liang_secret_order:hear_yang_closed_gate_order",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.liang_secret_order:separate_yu_chaoen_hold",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -3231,12 +3141,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.north_bureau_buddhist_moves:hear_beisi_buddhist_leads",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.north_bureau_buddhist_moves:record_beisi_buddhist_directions",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -3249,19 +3153,7 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.poolside_capture:isolate_poolside_smoke",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.prince_injury_control:contain_prince_injury_news",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.prince_injury_control:stabilize_prince_wound",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
     },
@@ -3675,12 +3567,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.shuixiang_lure_setup:set_shuixiang_watches",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.song_tongwen:accept_libu_tongwen_seal",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -3695,12 +3581,6 @@
       "kind": "action",
       "id": "lyg.event.soul_summoning:set_household_counterwatch",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.spot_poison_assassin:contain_paralysis_poison",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
     },
     {
@@ -3724,12 +3604,6 @@
     {
       "kind": "action",
       "id": "lyg.event.survey_xingqing_palace:mark_xingqing_underground",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.survey_xingqing_palace:survey_xingqing_ruins",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
     },
@@ -3795,18 +3669,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.xinyong_reveals_fanmi:hear_xinyong_fanmi_inside",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.xuanping_eunuch_murder:inspect_xuanping_eunuch_scene",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.xuanping_eunuch_murder:keep_xuanping_motive_branches",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -3843,19 +3705,7 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.yuanzheng_globe:test_xu_junfang_globe",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.zhoufei_conspiracy:confirm_zhou_conglin_plot",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.zhoufei_conspiracy:hear_li_zhou_conglin_terms",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
     },

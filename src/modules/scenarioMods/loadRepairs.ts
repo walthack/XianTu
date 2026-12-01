@@ -23,7 +23,8 @@ import { updateLifespanFromGameTime, lifespanCacheEnabled, enableLifespanCache, 
 import { debugLog } from '../diagnostics/debugLog';
 import stage01 from './builtins/data/lcq.stage_01.json';
 import { CONTENT_PACKS } from '../contentPacks';
-import { advanceScenarioRuntime } from './runtime';
+import { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
+import stage03 from './builtins/data/lcq.stage_03.json';
 import { syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
 import { countryOf } from './travel/mapTravel';
@@ -326,6 +327,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
   backfillEventSkipWhen(rt);
+  // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
+  if (repairMergedStepContracts(save)) rt = save.世界.状态.剧本模组;
   backfillMissingIntentMatch(rt);
   backfillMissingOffscreenResolution(rt);
   // 旧版直接点地图入秦留下的口信当前拍（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -445,6 +448,41 @@ export function backfillEventSkipWhen(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档补「满足条件就跳过」：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 方案乙一期并步（用户 2026-12-01 19:19 批）：试点两关里「先准备、再收尾」的两步合同并成了一个入口（合同写 settleBy=outcome）。
+ * 已经在这两关里的旧档把事件烘焙进了存档，还是两步。读档时把还没完成、存档里仍是两步且收尾动作与现在同一个 id 的拍换成内置关现在的合同；
+ * 其中已点过第一步的，按用户定的「直接算过」：当场结算现在的入口并推进一轮。结算不了（不是当前拍等）就只换合同，玩家再点一次。返回换了几拍。
+ */
+const MERGED_STEP_STAGES: any[] = [changganInterlude, stage03];
+export function repairMergedStepContracts(save: any): number {
+  const rt = save?.世界?.状态?.剧本模组;
+  const stage = MERGED_STEP_STAGES.find(item => item.manifest.id === rt?.modId);
+  if (!stage || !Array.isArray(rt.events)) return 0;
+  let fixed = 0;
+  const started: string[] = [];
+  for (const source of stage.scenario.events as any[]) {
+    const contract = source.playerCompletionContract;
+    if (contract?.settleBy !== 'outcome') continue;
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    const old = saved?.playerCompletionContract?.actions;
+    if (!saved || rt.completedEventIds?.includes(source.id) || !Array.isArray(old) || old.length < 2 || old.at(-1)?.id !== contract.actions[0].id) continue;
+    if (rt.eventActionStates?.[source.id]?.preparations?.length) started.push(source.id);
+    saved.playerCompletionContract = structuredClone(contract);
+    fixed++;
+  }
+  if (!fixed) return 0;
+  let settled = 0;
+  for (const id of started) {
+    const selection = getCurrentStoryEventActions(save).find(item => item.eventId === id);
+    if (!selection || !recordStoryEventStructuredAction(save, selection).completed) continue;
+    const advanced = advanceScenarioRuntime(save).saveData as any;
+    if (advanced && advanced !== save) for (const key of Object.keys(advanced)) save[key] = advanced[key];
+    settled++;
+  }
+  debugLog('save', `读档并步：换合同 ${fixed} 拍，已点过第一步直接算过 ${settled} 拍`, { modId: rt.modId, fixed, settled });
   return fixed;
 }
 

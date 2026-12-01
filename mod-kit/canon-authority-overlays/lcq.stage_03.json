@@ -968,33 +968,18 @@
             ],
             "actions": [
               {
-                "id": "offer_nylon_clue",
-                "label": "以霓龙丝线索自保",
-                "actionText": "我不与苏妲己硬拼，明确以自己掌握的霓龙丝线索换取活命和行动期限。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "nylon_bargain_opened"
-              },
-              {
                 "id": "accept_three_month_terms",
-                "label": "听清三个月期限",
-                "actionText": "我确认三个月内赴南荒寻找霓龙丝的条件、失败代价和颈后烙印现状，把约定记清。",
+                "label": "以霓龙丝线索换命，订下南荒之约",
+                "actionText": "我不与苏妲己硬拼，明确以自己掌握的霓龙丝线索换取活命和行动期限；再确认三个月内赴南荒寻找霓龙丝的条件、失败代价和颈后烙印现状，把约定记清。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "nylon_bargain_opened"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1034,33 +1019,18 @@
             ],
             "actions": [
               {
-                "id": "observe_ningyu_position",
-                "label": "观察凝羽的处境",
-                "actionText": "我先观察凝羽是在苏妲己命令下进入演示，不把她后续身份或关系提前当成已知事实。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "ningyu_debut_seen"
-              },
-              {
                 "id": "respond_to_ningyu_presence",
-                "label": "当面回应凝羽",
-                "actionText": "我承认凝羽此刻是商馆侍卫长，并以眼前行为回应她，不借登场事件预写未来经历。",
+                "label": "当面应对奉命入局的凝羽",
+                "actionText": "我先看清凝羽是在苏妲己命令下进入演示，承认她此刻是商馆侍卫长，并以眼前行为回应她，不把她后续身份、关系或经历提前当成已知事实。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "ningyu_debut_seen"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1104,33 +1074,18 @@
             ],
             "actions": [
               {
-                "id": "confirm_wager_terms",
-                "label": "确认赌局条件",
-                "actionText": "我当面确认赌局时限、胜负条件与双方赌注，不让规则在叙述中被偷换。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "wager_terms_seen"
-              },
-              {
                 "id": "face_rigged_wager_result",
-                "label": "面对作弊后的结果",
-                "actionText": "刻香异常加速、赌局被判落败后，我认清苏妲己做局并完成卖身契这一正典结果。",
+                "label": "与苏妲己赌这一局",
+                "actionText": "我当面确认赌局时限、胜负条件与双方赌注，不让规则在叙述中被偷换；刻香异常加速、赌局被判落败后，我认清苏妲己做局并完成卖身契这一正典结果。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "wager_terms_seen"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1173,33 +1128,18 @@
             ],
             "actions": [
               {
-                "id": "negotiate_device_payment",
-                "label": "谈定预支报酬",
-                "actionText": "我利用自己懂得器物用法的优势，先与苏妲己谈定六十金铢预支。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "device_payment_agreed"
-              },
-              {
                 "id": "remove_device_after_payment",
-                "label": "收款后取出器物",
-                "actionText": "报酬到手后，我按约帮助苏妲己取出器物，不把这拍扩写成关系逆转。",
+                "label": "谈好六十金铢预支，替苏妲己解围",
+                "actionText": "我利用自己懂得器物用法的优势，先与苏妲己谈定六十金铢预支；报酬到手后，按约帮助她取出器物，不把这拍扩写成关系逆转。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "device_payment_agreed"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1243,33 +1183,18 @@
             ],
             "actions": [
               {
-                "id": "buy_ajiman_contract",
-                "label": "取得阿姬曼身契",
-                "actionText": "我用五十金铢取得阿姬曼的身契，先确认契据与她本人都已离开卖方控制。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "ajiman_contract_acquired"
-              },
-              {
                 "id": "free_ajiman_and_change_route",
-                "label": "撕毁身契并改变路线",
-                "actionText": "我当面撕毁身契还阿姬曼自由；发现商馆侍卫封锁岔路后，立即改变路线避开搜查。",
+                "label": "买下阿姬曼的身契，当面还她自由",
+                "actionText": "我用五十金铢取得阿姬曼的身契，确认契据与她本人都已离开卖方控制，当面撕毁身契还她自由；发现商馆侍卫封锁岔路后，立即改变路线避开搜查。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "ajiman_contract_acquired"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1526,33 +1451,18 @@
             ],
             "actions": [
               {
-                "id": "hear_wuerlang_revenge",
-                "label": "听清武二郎折返理由",
-                "actionText": "我先让武二郎说明醉月楼误杀与西门庆隐瞒的因果，不把他的怒意写成无端失控。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "wuerlang_revenge_understood"
-              },
-              {
                 "id": "keep_caravan_southbound",
-                "label": "劝住武二郎继续南行",
-                "actionText": "我以眼下路程、伤势和同行承诺劝住武二郎，先让整支商队继续往南荒走。",
+                "label": "劝住要折返五原的武二郎",
+                "actionText": "我先让武二郎说明醉月楼误杀与西门庆隐瞒的因果，不把他的怒意写成无端失控；再以眼下路程、伤势和同行承诺劝住他，让整支商队继续往南荒走。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "wuerlang_revenge_understood"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1714,33 +1624,18 @@
             ],
             "actions": [
               {
-                "id": "face_taiyi_interception",
-                "label": "现身回应太乙拦船",
-                "actionText": "我在对方指名后现身船头，承认太乙真宗追问掌教遗命与龙池之事，同时拒绝让他们直接接管商队。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "taiyi_interception_faced"
-              },
-              {
                 "id": "recover_qiyuan_from_river",
-                "label": "救回落水的祁远",
-                "actionText": "冲突中祁远被推落水后，我立即组织船上人手把他救回，并让船队脱离拦截。",
+                "label": "现身船头，应对太乙拦船",
+                "actionText": "我在对方指名后现身船头，承认太乙真宗追问掌教遗命与龙池之事，同时拒绝让他们直接接管商队；冲突中祁远被推落水后，我立即组织船上人手把他救回，并让船队脱离拦截。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "taiyi_interception_faced"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1787,33 +1682,18 @@
             ],
             "actions": [
               {
-                "id": "respond_to_jungle_and_flood",
-                "label": "应对雨林伤亡与山洪",
-                "actionText": "青藤蛇造成伤亡、山洪淹没路标后，我先收拢两队人员货物，与云氏商队商定共同渡河。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "blackstone_crossing_ready"
-              },
-              {
                 "id": "follow_ningyu_fire_across",
-                "label": "依凝羽火光完成渡河",
-                "actionText": "队伍在河中迷失后，我以凝羽岸边火光校正方向，带白湖与云氏两支商队完成渡河。",
+                "label": "冒雨渡过黑石滩",
+                "actionText": "青藤蛇造成伤亡、山洪淹没路标后，我先收拢两队人员货物，与云氏商队商定共同渡河；队伍在河中迷失后，以凝羽岸边火光校正方向，带白湖与云氏两支商队完成渡河。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "blackstone_crossing_ready"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -1861,33 +1741,18 @@
             ],
             "actions": [
               {
-                "id": "survey_silent_sheyi_village",
-                "label": "查明村寨异常寂静",
-                "actionText": "我带人从外围确认蛇彝村没有灯火和回应，只记录眼前异常，不提前宣告下一章才揭开的灭村真相。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "silent_village_surveyed"
-              },
-              {
                 "id": "secure_caravan_in_village",
-                "label": "安置商队并保留谢艺疑云",
-                "actionText": "我在空村中安排警戒与宿处；与祁远谈起谢艺时，只保留他可能有北方军旅经历的推测。",
+                "label": "进寂静的蛇彝村，安顿商队",
+                "actionText": "我带人从外围确认蛇彝村没有灯火和回应，只记录眼前异常，不提前宣告下一章才揭开的灭村真相；再在空村中安排警戒与宿处，与祁远谈起谢艺时，只保留他可能有北方军旅经历的推测。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "silent_village_surveyed"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         }
       ]

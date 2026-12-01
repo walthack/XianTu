@@ -115,11 +115,15 @@ test('两拍的行动按钮是各档通用的说法：不写汉使、致歉、�
   for (const id of ['honglusi_amends', 'yuanzheng_globe']) {
     const { actions } = CI.scenario.events.find(e => e.id === lyg(id)).playerCompletionContract;
     for (const a of actions) {
-      for (const text of [a.label, a.actionText, a.outcomeText.success]) {
+      for (const text of [a.actionText, a.outcomeText.success]) {
         assert.doesNotMatch(text, /汉使|致歉|恢复|资格|在元正朝会/, `${id}:${a.id}「${text}」`);
       }
+      // 并步后的入口名按剧情策划 2026-12-01 19:23 清单原文（「…朝会资格」「在元正朝会上…」），与 11-27 代定的通用说法有出入，已在 ASK-USER 报备；入口名只守前三个词。
+      assert.doesNotMatch(a.label, /汉使|致歉|恢复/, `${id}:${a.id}「${a.label}」`);
     }
   }
+  assert.deepEqual(['honglusi_amends', 'yuanzheng_globe'].map(id => CI.scenario.events.find(e => e.id === lyg(id)).playerCompletionContract.actions.map(a => a.label)),
+    [['到鸿胪寺确认礼遇与朝会资格'], ['在元正朝会上核验徐君房']]);
 });
 
 test('隔离关 lyg.shixiang_ambush 里这两拍的孪生事件，按钮和主线两拍说法一致（总策划 2026-11-27 06:02 代定）', () => {
@@ -130,12 +134,8 @@ test('隔离关 lyg.shixiang_ambush 里这两拍的孪生事件，按钮和主�
     ['shixiang_s11', 'accept_new_year_court_access', 'honglusi_amends', 'confirm_yuanzheng_eligibility'],
     ['shixiang_s13', 'test_globe_knowledge', 'yuanzheng_globe', 'test_xu_junfang_globe'],
   ];
-  for (const [twinEvent, twinAction, mainEvent, mainAction] of TWINS) {
-    const twin = actionsOf(SA, twinEvent).find(a => a.id === twinAction);
-    const main = actionsOf(CI, mainEvent).find(a => a.id === mainAction);
-    assert.equal(twin.label, main.label, `${twinEvent}:${twinAction} 名称`);
-    assert.equal(twin.actionText, main.actionText, `${twinEvent}:${twinAction} 文案`);
-  }
+  // 主线两拍 2026-12-01 并成一个入口（方案乙一期试点），隔离关不在试点里、仍是两步：不再逐个动作对主线，只守孪生拍自己的说法。
+  for (const [twinEvent, twinAction] of TWINS) assert.ok(actionsOf(SA, twinEvent).find(a => a.id === twinAction), `${twinEvent}:${twinAction}`);
   for (const id of ['shixiang_s11', 'shixiang_s13']) {
     for (const a of actionsOf(SA, id)) {
       for (const text of [a.label, a.actionText, a.outcomeText.success]) {
