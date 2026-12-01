@@ -5885,95 +5885,6 @@
               "原关系键": "liuchao.character.wang_hui",
               "首见年": 224
             },
-            "liuchao.character.he_yilian": {
-              "角色ID": "liuchao.character.he_yilian",
-              "名字": "何漪莲",
-              "性别": "女",
-              "出生日期": {
-                "年": 170,
-                "月": 1,
-                "日": 1
-              },
-              "种族": "人族",
-              "出生": "洛帮帮主",
-              "外貌描述": "肤白，玉脸艳光照人，长发盘在脑后，腰肢细细，臀部浑圆肥美且白软，双峰丰挺，双腿修长挺直，常着时尚套装或镂空吊带裙，打扮现代。",
-              "性格特征": [
-                "起初娇蛮任性刁蛮",
-                "仗大将军府权势",
-                "洛阳大火家破人亡后世界观粉碎",
-                "被调教成极度缺安全感",
-                "唯恐被抛弃的温顺内眷"
-              ],
-              "境界": {
-                "名称": "不详",
-                "阶段": "",
-                "当前进度": 0,
-                "下一级所需": 0,
-                "突破描述": ""
-              },
-              "灵根": {
-                "name": "原作未载",
-                "tier": "凡品",
-                "描述": "由剧本正典保留，原作未载。"
-              },
-              "天赋": [],
-              "先天六司": {
-                "根骨": 5,
-                "灵性": 5,
-                "悟性": 5,
-                "气运": 5,
-                "魅力": 5,
-                "心性": 5
-              },
-              "属性": {
-                "气血": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "灵气": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "神识": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "寿元上限": 100
-              },
-              "与玩家关系": "被救",
-              "好感度": 25,
-              "当前位置": {
-                "描述": "位置未定"
-              },
-              "factionId": "liuchao.faction.x3521715ccf",
-              "factionIds": [
-                "liuchao.faction.x3521715ccf",
-                "liuchao.faction.x2d33e1eaf9"
-              ],
-              "势力归属": "liuchao.faction.x3521715ccf",
-              "势力归属列表": [
-                "liuchao.faction.x3521715ccf",
-                "liuchao.faction.x2d33e1eaf9"
-              ],
-              "技能": {
-                "掌握技能": []
-              },
-              "功法": {
-                "修炼功法": null
-              },
-              "人格底线": [],
-              "记忆": [],
-              "当前外貌状态": "状态正常",
-              "当前内心想法": "依照剧本关系与当前事件行动。",
-              "头像": "",
-              "立绘": "",
-              "背包": {
-                "物品": {}
-              },
-              "实时关注": true,
-              "原关系键": "liuchao.character.he_yilian",
-              "首见年": 224
-            },
             "liuchao.character.jing_li": {
               "角色ID": "liuchao.character.jing_li",
               "名字": "惊理",
@@ -6159,6 +6070,95 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.lv_zhi",
+              "首见年": 224
+            },
+            "liuchao.character.he_yilian": {
+              "角色ID": "liuchao.character.he_yilian",
+              "名字": "何漪莲",
+              "性别": "女",
+              "出生日期": {
+                "年": 170,
+                "月": 1,
+                "日": 1
+              },
+              "种族": "人族",
+              "出生": "洛帮帮主",
+              "外貌描述": "肤白，玉脸艳光照人，长发盘在脑后，腰肢细细，臀部浑圆肥美且白软，双峰丰挺，双腿修长挺直，常着时尚套装或镂空吊带裙，打扮现代。",
+              "性格特征": [
+                "起初娇蛮任性刁蛮",
+                "仗大将军府权势",
+                "洛阳大火家破人亡后世界观粉碎",
+                "被调教成极度缺安全感",
+                "唯恐被抛弃的温顺内眷"
+              ],
+              "境界": {
+                "名称": "不详",
+                "阶段": "",
+                "当前进度": 0,
+                "下一级所需": 0,
+                "突破描述": ""
+              },
+              "灵根": {
+                "name": "原作未载",
+                "tier": "凡品",
+                "描述": "由剧本正典保留，原作未载。"
+              },
+              "天赋": [],
+              "先天六司": {
+                "根骨": 5,
+                "灵性": 5,
+                "悟性": 5,
+                "气运": 5,
+                "魅力": 5,
+                "心性": 5
+              },
+              "属性": {
+                "气血": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "灵气": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "神识": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "寿元上限": 100
+              },
+              "与玩家关系": "陌生人",
+              "好感度": 0,
+              "当前位置": {
+                "描述": "位置未定"
+              },
+              "factionId": "liuchao.faction.x3521715ccf",
+              "factionIds": [
+                "liuchao.faction.x3521715ccf",
+                "liuchao.faction.x2d33e1eaf9"
+              ],
+              "势力归属": "liuchao.faction.x3521715ccf",
+              "势力归属列表": [
+                "liuchao.faction.x3521715ccf",
+                "liuchao.faction.x2d33e1eaf9"
+              ],
+              "技能": {
+                "掌握技能": []
+              },
+              "功法": {
+                "修炼功法": null
+              },
+              "人格底线": [],
+              "记忆": [],
+              "当前外貌状态": "状态正常",
+              "当前内心想法": "依照剧本关系与当前事件行动。",
+              "头像": "",
+              "立绘": "",
+              "背包": {
+                "物品": {}
+              },
+              "实时关注": true,
+              "原关系键": "liuchao.character.he_yilian",
               "首见年": 224
             },
             "liuchao.character.cheng_zongyang": {
@@ -7792,9 +7792,9 @@
               "liuchao.character.np069",
               "liuchao.character.yin_fulan",
               "liuchao.character.wang_hui",
-              "liuchao.character.he_yilian",
               "liuchao.character.jing_li",
               "liuchao.character.lv_zhi",
+              "liuchao.character.he_yilian",
               "liuchao.character.cheng_zongyang",
               "lyl.character.liu_jian",
               "liuchao.character.wang_meng",
@@ -15497,11 +15497,6 @@
                     "favorability": 30
                   },
                   {
-                    "characterId": "liuchao.character.he_yilian",
-                    "relation": "被救",
-                    "favorability": 25
-                  },
-                  {
                     "characterId": "liuchao.character.jing_li",
                     "relation": "敌对/背叛",
                     "favorability": -80
@@ -19709,14 +19704,14 @@
                 "liuchao.character.wang_hui": {
                   "name": "王蕙"
                 },
-                "liuchao.character.he_yilian": {
-                  "name": "何漪莲"
-                },
                 "liuchao.character.jing_li": {
                   "name": "惊理"
                 },
                 "liuchao.character.lv_zhi": {
                   "name": "吕雉"
+                },
+                "liuchao.character.he_yilian": {
+                  "name": "何漪莲"
                 },
                 "lyl.character.liu_jian": {
                   "name": "刘建"
@@ -22527,13 +22522,13 @@
                 "liuchao.character.wang_hui": {
                   "stance": "mid"
                 },
-                "liuchao.character.he_yilian": {
-                  "stance": "mid"
-                },
                 "liuchao.character.jing_li": {
                   "stance": "low"
                 },
                 "liuchao.character.lv_zhi": {
+                  "stance": "mid"
+                },
+                "liuchao.character.he_yilian": {
                   "stance": "mid"
                 },
                 "liuchao.character.cheng_zongyang": {
