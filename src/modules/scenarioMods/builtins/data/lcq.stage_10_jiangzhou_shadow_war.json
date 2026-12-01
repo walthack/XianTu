@@ -4108,6 +4108,36 @@
           "liuchao.character.cheng_zongyang"
         ],
         "objective": "抵达夜影关，改走陆路前往晴州",
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "done.lcq.event.xiaozi_first_appears",
+                "operator": "neq",
+                "value": true
+              },
+              {
+                "path": "done.lcq.event.debut_xiaozi",
+                "operator": "neq",
+                "value": true
+              },
+              {
+                "path": "done.lcq.event.s07_03_xiaozi_appears",
+                "operator": "neq",
+                "value": true
+              },
+              {
+                "path": "done.lcq.event.xieyi_entrustment",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "name": "夜影关封航",
+            "description": "宋军封锁云水航道，程宗扬一行被迫改走陆路前往晴州。动身前，臧修领来一名紫衫少女：小紫，先前已投在星月湖。孟非卿命第一连护送她与月霜同去晴州，臧修把她引荐给程宗扬；小紫应下，暂且随行。",
+            "axisBeat": "程宗扬一行抵达夜影关，因宋军封锁云水航道被迫停航，改走陆路前往晴州。臧修引荐投在星月湖的小紫，小紫应下暂且随行。",
+            "objective": "抵达夜影关，改走陆路前往晴州"
+          }
+        ],
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [

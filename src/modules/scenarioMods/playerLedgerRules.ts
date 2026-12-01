@@ -43,6 +43,12 @@ export interface PartyRule {
   characterId: string;
   /** 只在玩家走了某条路径时生效（pathReceipts 键，实体索引 kind=receipt），用来表达同一事件里选离队/留队 */
   whenReceiptId?: string;
+  /** 只在编年史里此前已完成该事件时生效（实体索引 kind=event） */
+  whenDoneEventId?: string;
+  /** 编年史里此前完成过其中任一事件就不生效（实体索引 kind=event） */
+  unlessDoneEventIds?: string[];
+  /** 只用于剧情强制的入队规则：只在这些关里算在队（runtime.modId），出了这些关读成不在队，回来仍在；离队规则照常生效 */
+  onlyInStageIds?: string[];
   /** 只用于入队规则：剧情强制同行，不占队伍上限 story.party.maxSize、不排候补（用户 2026-11-30 01:20） */
   plotForced?: boolean;
 }
@@ -324,6 +330,10 @@ function validateParty(rules: PlayerLedgerRules, refs: PlayerLedgerRefs, eventId
       if (!eventIds.has(rule?.eventId)) errors.push(`${where}eventId 未知：${String(rule?.eventId)}`);
       checkCharacter(where, rule?.characterId);
       if (rule?.whenReceiptId !== undefined && !receiptIds.has(rule.whenReceiptId)) errors.push(`${where}whenReceiptId 未知（实体索引 kind=receipt）：${String(rule.whenReceiptId)}`);
+      if (rule?.whenDoneEventId !== undefined && !eventIds.has(rule.whenDoneEventId)) errors.push(`${where}whenDoneEventId 未知：${String(rule.whenDoneEventId)}`);
+      if (rule?.unlessDoneEventIds !== undefined && !Array.isArray(rule.unlessDoneEventIds)) errors.push(`${where}unlessDoneEventIds 须为数组`);
+      else for (const id of rule?.unlessDoneEventIds ?? []) if (!eventIds.has(id)) errors.push(`${where}unlessDoneEventIds 未知：${String(id)}`);
+      if (rule?.onlyInStageIds !== undefined && (list !== joins || rule.plotForced !== true || !Array.isArray(rule.onlyInStageIds) || rule.onlyInStageIds.some(id => !stageIds.has(id)))) errors.push(`${where}onlyInStageIds 只能写在 plotForced 入队规则里，且须为已登记的关 id`);
       if (rule?.plotForced !== undefined && (list !== joins || typeof rule.plotForced !== 'boolean')) errors.push(`${where}plotForced 只能写在入队规则里，且须为 true / false`);
       if (list === joins) {
         if (!joinReceipts.has(ruleKey(rule))) joinReceipts.set(ruleKey(rule), new Set());
