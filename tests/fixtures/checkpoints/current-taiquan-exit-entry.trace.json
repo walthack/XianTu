@@ -898,19 +898,6 @@
     "kind": "action",
     "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
     "event": "lcq.event.s04b_xi_furen_trade_route",
-    "action": "hold_xi_furen_to_terms",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.s04b_xi_furen_trade_route",
-      "actionId": "hold_xi_furen_to_terms",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.s04b_xi_furen_trade_route",
     "action": "seal_baiyi_trade_route",
     "receipt": {
       "attempted": true,
@@ -982,19 +969,6 @@
       "completed": true,
       "eventId": "lcq.event.s04b_lingfei_baiyi_crisis_16",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.xieyi_biling_war",
-    "action": "hear_xieyi_biling_war_and_crown",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.xieyi_biling_war",
-      "actionId": "hear_xieyi_biling_war_and_crown",
       "outcome": "success"
     }
   },
@@ -1080,38 +1054,12 @@
     "kind": "action",
     "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
     "event": "lcq.event.pull_harpoon_lemingzhu",
-    "action": "pull_harpoon_from_mingzhu",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.pull_harpoon_lemingzhu",
-      "actionId": "pull_harpoon_from_mingzhu",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.pull_harpoon_lemingzhu",
     "action": "stabilize_mingzhu_after_harpoon",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lcq.event.pull_harpoon_lemingzhu",
       "actionId": "stabilize_mingzhu_after_harpoon",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.regroup_caravan_envoy",
-    "action": "regroup_remaining_caravan",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.regroup_caravan_envoy",
-      "actionId": "regroup_remaining_caravan",
       "outcome": "success"
     }
   },
@@ -1132,38 +1080,12 @@
     "kind": "action",
     "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
     "event": "lcq.event.weapon_deal_with_geluo",
-    "action": "open_weapon_talk_with_geluo",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.weapon_deal_with_geluo",
-      "actionId": "open_weapon_talk_with_geluo",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.weapon_deal_with_geluo",
     "action": "close_weapon_deal_with_geluo",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lcq.event.weapon_deal_with_geluo",
       "actionId": "close_weapon_deal_with_geluo",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.spot_dong_informant",
-    "action": "clarify_weapon_deal_danger",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.spot_dong_informant",
-      "actionId": "clarify_weapon_deal_danger",
       "outcome": "success"
     }
   },
@@ -1190,19 +1112,6 @@
       "completed": true,
       "eventId": "lcq.event.biling_bay_stance",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-    "event": "lcq.event.ruins_ghost_warriors",
-    "action": "identify_dong_marks_in_ruins",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.ruins_ghost_warriors",
-      "actionId": "identify_dong_marks_in_ruins",
       "outcome": "success"
     }
   },

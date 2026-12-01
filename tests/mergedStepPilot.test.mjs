@@ -66,7 +66,9 @@ const W = await withFixedHost(async () => {
 const eventsOf = id => W.mods.find(m => m.manifest.id === id).scenario.events;
 
 test('数据：25 拍并成一个入口、入口名照剧情策划清单；南荒 4 拍保留两步；别的关没有 settleBy', () => {
-  const merged = W.mods.flatMap(m => m.scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => [m.manifest.id, e]));
+  // 南荒 04b 之后照同一做法并步，另见 mergedStep04b.test.mjs
+  const merged = W.mods.filter(m => m.manifest.id !== 'lcq.stage_04b_lingfei_baiyi_crisis')
+    .flatMap(m => m.scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => [m.manifest.id, e]));
   assert.deepEqual(merged.map(([, e]) => e.id).sort(), Object.keys(LABELS).sort());
   assert.deepEqual([...new Set(merged.map(([id]) => id))].sort(), ['lcq.stage_03', 'lyg.changgan_interlude']);
   for (const [, event] of merged) {

@@ -262,7 +262,7 @@ test('L3 harpoon is an optional bonus stop beside the critical event: two ways t
  assert.equal(n.r.flags['branch.lmz.harpoon'],undefined);assert.equal(aff(n,LMZ),40);assert.equal(n.r.questLineState?.receipts?.[n.b.id],undefined);
  // the authored main-line event and its contract hash are untouched by the bonus
  const main=stageMod('lcq.stage_04b_lingfei_baiyi_crisis').scenario.events.find(e=>e.id===E('pull_harpoon_lemingzhu'));
- assert.equal(main.critical,true);assert.deepEqual(main.playerCompletionContract.actions.map(a=>a.id),['pull_harpoon_from_mingzhu','stabilize_mingzhu_after_harpoon']);
+ assert.equal(main.critical,true);assert.deepEqual(main.playerCompletionContract.actions.map(a=>a.id),['stabilize_mingzhu_after_harpoon']); // 04b 并步后主线这拍是一个入口（收尾动作 id 不变）
 });
 
 // ---------------------------------------------------------------- L6 称呼（乐明珠对主角的叫法 = npcAddress 渠道）

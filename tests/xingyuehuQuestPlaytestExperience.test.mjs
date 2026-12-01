@@ -81,8 +81,7 @@ function visibleText(experience) {
 
 async function reachFateChoice(tools, stages) {
   let save = tools.createXingyuehuQuestPlaytestSave(stages);
-  takeAction(tools, save, 'hear_xieyi_biling_war_and_crown');
-  runtimeOf(save).worldTurn = (Number(runtimeOf(save).worldTurn) || 0) + 1;
+  // 04b 并步后旧战这拍是一个入口：回应谢艺一步完成（原先先听旧战、隔一回合再回应）
   takeAction(tools, save, 'answer_xieyi_yue_unfinished');
   save = depart(tools, advance(tools, save), stages);
   return save;
@@ -181,8 +180,7 @@ test('阶段边界：旧战/命运完成后只提示继续旅程，不把下一�
   const tools = await api();
   const stages = await loadStages();
   let save = tools.createXingyuehuQuestPlaytestSave(stages);
-  takeAction(tools, save, 'hear_xieyi_biling_war_and_crown');
-  runtimeOf(save).worldTurn = (Number(runtimeOf(save).worldTurn) || 0) + 1;
+  // 04b 并步后旧战这拍是一个入口：回应谢艺一步完成（原先先听旧战、隔一回合再回应）
   takeAction(tools, save, 'answer_xieyi_yue_unfinished');
   save = advance(tools, save);
 

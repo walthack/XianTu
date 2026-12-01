@@ -66,7 +66,7 @@ test('星月湖试玩建立隔离 canon_companion 存档并从正式旧战合同
   // 剧情裁定：海神殿是碧鲮的子地点，「南荒·海神殿」开局即在碧鲮，不多一步移动。
   assert.deepEqual(
     tools.getCurrentStoryEventActions(save).map(item => item.actionId),
-    ['hear_xieyi_biling_war_and_crown'],
+    ['answer_xieyi_yue_unfinished'], // 04b 并步后旧战这拍只剩一个入口
   );
   assert.deepEqual(stages.map(stage => JSON.stringify(stage)), sourceJson, '试玩 overlay 不得改 builtin 输入');
 });
@@ -76,8 +76,7 @@ test('死亡路线在正常 runtime 中跨三幕传递骨灰与资源处理权�
   const stages = await loadStages();
   let save = tools.createXingyuehuQuestPlaytestSave(stages);
 
-  assert.equal(takeAction(tools, save, 'hear_xieyi_biling_war_and_crown').completed, false);
-  runtimeOf(save).worldTurn = (Number(runtimeOf(save).worldTurn) || 0) + 1;
+  // 04b 并步后旧战这拍是一个入口：回应谢艺一步完成（原先先听旧战、隔一回合再回应）
   assert.equal(takeAction(tools, save, 'answer_xieyi_yue_unfinished').completed, true);
   save = advance(tools, save);
   save = depart(tools, save, stages);
@@ -113,8 +112,7 @@ test('生还路线经正式判定进入长养，并把调查选择传到星月�
   const stages = await loadStages();
   let save = tools.createXingyuehuQuestPlaytestSave(stages);
 
-  takeAction(tools, save, 'hear_xieyi_biling_war_and_crown');
-  runtimeOf(save).worldTurn = (Number(runtimeOf(save).worldTurn) || 0) + 1;
+  // 04b 并步后旧战这拍是一个入口：回应谢艺一步完成（原先先听旧战、隔一回合再回应）
   takeAction(tools, save, 'answer_xieyi_yue_unfinished');
   save = depart(tools, advance(tools, save), stages);
 

@@ -8976,38 +8976,15 @@
             ],
             "actions": [
               {
-                "id": "shield_mingzhu_in_haishen_hall",
-                "label": "护住受困的乐明珠",
-                "actionText": "鲛人扑进废弃海神殿时，我先把受困的乐明珠护到石像后，挡住迎面的鱼叉。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已护住受困的乐明珠；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "mingzhu_shielded_in_hall",
-                "cast": {
-                  "present": [
-                    "乐明珠"
-                  ]
-                },
-                "sceneLocation": "海神殿",
-                "dayPart": "夜"
-              },
-              {
                 "id": "repel_merfolk_in_haishen_hall",
-                "label": "在海神殿击退鲛人",
-                "actionText": "乐明珠被护住后，我在殿里迎击鲛人，把这波袭击打退。",
+                "label": "在海神殿护住乐明珠、击退鲛人",
+                "actionText": "鲛人扑进废弃海神殿时，我先把受困的乐明珠护到石像后，挡住迎面的鱼叉；她被护住后，我在殿里迎击鲛人，把这波袭击打退。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已在海神殿抵御鲛人并护住受困的乐明珠；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "mingzhu_shielded_in_hall"
-                ],
                 "cast": {
                   "present": [
                     "乐明珠"
@@ -9016,7 +8993,8 @@
                 "sceneLocation": "海神殿",
                 "dayPart": "夜"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -9054,38 +9032,15 @@
             ],
             "actions": [
               {
-                "id": "hear_xieyi_biling_war_and_crown",
-                "label": "听清碧鲮旧战与朱狐冠来历",
-                "actionText": "我让谢艺当面把碧鲮族与鲛族旧战、朱狐冠的来历分别讲完。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已听清碧鲮旧战与朱狐冠来历；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "biling_war_heard",
-                "cast": {
-                  "present": [
-                    "谢艺",
-                    "乐明珠"
-                  ]
-                },
-                "sceneLocation": "碧鲮村"
-              },
-              {
                 "id": "answer_xieyi_yue_unfinished",
-                "label": "回应承接岳帅未竟之事",
-                "actionText": "谢艺说完后，我当面回应他希望我承接岳帅未竟之事，先把这句托付接住。",
+                "label": "听谢艺讲碧鲮旧战",
+                "actionText": "我让谢艺当面把碧鲮族与鲛族旧战、朱狐冠的来历分别讲完；他说完后，我当面回应他希望我承接岳帅未竟之事，先把这句托付接住，但保留自己的判断，不写成已经继承。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已听谢艺讲清碧鲮旧战与朱狐冠来历，并回应他希望你承接岳帅未竟之事；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "biling_war_heard"
-                ],
                 "cast": {
                   "present": [
                     "谢艺",
@@ -9094,7 +9049,8 @@
                 },
                 "sceneLocation": "碧鲮村"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -9132,23 +9088,22 @@
             ],
             "actions": [
               {
-                "id": "open_weapon_talk_with_geluo",
-                "label": "向阁罗摊开兵器生意",
-                "actionText": "我当着阁罗把兵器货源和交易条件摊开，让他把我们当能供货的客商谈。",
+                "id": "close_weapon_deal_with_geluo",
+                "label": "与阁罗谈成兵器生意",
+                "actionText": "我当着阁罗把兵器货源和交易条件摊开，让他把我们当能供货的客商谈；再把回扣和交货条件跟他敲定，用这笔兵器生意把眼前危机压下去。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "你已向阁罗摊开兵器生意；最终完成真值由本地引擎落账。",
+                  "success": "你已以兵器生意与鬼王峒使者阁罗化解危机；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "kind": "prepare",
-                "grantsPreparation": "geluo_weapon_talk_opened",
                 "cast": {
                   "present": [
-                    "鬼王峒使者",
+                    "阁罗",
                     "祁远",
                     "碧鲮女子",
-                    "乐明珠"
+                    "乐明珠",
+                    "小紫"
                   ],
                   "enter": [
                     "祁远"
@@ -9159,13 +9114,23 @@
                 "ledgerEffects": {
                   "returnActors": [
                     "祁远"
+                  ],
+                  "names": {
+                    "阁罗": "阁罗"
+                  },
+                  "worldFacts": [
+                    "小紫母系已演出：碧姬的女儿"
                   ]
                 },
                 "fixedFacts": [
                   "你看见祁远被碧鲮女子带来缴贡",
                   "他自称白湖商馆的商人，说被海浪卷走后，幸而被碧鲮人救起",
                   "祁远平安归队",
-                  "你向鬼王峒使者提出兵器生意，双方开始商议货源。"
+                  "你向鬼王峒使者提出兵器生意，双方开始商议货源。",
+                  "你与使者谈兵器生意",
+                  "他这才自报姓名：我叫阁罗，是鬼巫王大人的仆从",
+                  "他要一成利润，交易的边界就此谈清",
+                  "阁罗当面称小紫为“碧奴的女儿”，小紫提起自己的阿娘。程宗扬由此听清她的母亲是碧姬。"
                 ],
                 "factChecks": [
                   [
@@ -9179,54 +9144,9 @@
                   ],
                   [
                     "兵器"
-                  ]
-                ],
-                "fallbackText": "你看见祁远被碧鲮女子带来缴贡。他自称白湖商馆的商人，说被海浪卷走后，幸而被碧鲮人救起。祁远平安归队。你随即向使者提出兵器生意，请他先听货源和交易的条件。"
-              },
-              {
-                "id": "close_weapon_deal_with_geluo",
-                "label": "敲定交易化解危机",
-                "actionText": "我把回扣和交货条件跟阁罗敲定，用这笔兵器生意把眼前危机压下去。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已以兵器生意与鬼王峒使者阁罗化解危机；事件完成真值将由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "geluo_weapon_talk_opened"
-                ],
-                "cast": {
-                  "present": [
-                    "阁罗",
-                    "祁远",
-                    "碧鲮女子",
-                    "乐明珠",
-                    "小紫"
-                  ]
-                },
-                "sceneLocation": "碧鲮海湾",
-                "dayPart": "白天",
-                "ledgerEffects": {
-                  "names": {
-                    "阁罗": "阁罗"
-                  },
-                  "worldFacts": [
-                    "小紫母系已演出：碧姬的女儿"
-                  ]
-                },
-                "fixedFacts": [
-                  "你与使者谈兵器生意",
-                  "他这才自报姓名：我叫阁罗，是鬼巫王大人的仆从",
-                  "他要一成利润，交易的边界就此谈清",
-                  "阁罗当面称小紫为“碧奴的女儿”，小紫提起自己的阿娘。程宗扬由此听清她的母亲是碧姬。"
-                ],
-                "factChecks": [
-                  [
-                    "阁罗"
                   ],
                   [
-                    "兵器"
+                    "阁罗"
                   ],
                   [
                     "一成"
@@ -9238,9 +9158,10 @@
                     "女儿"
                   ]
                 ],
-                "fallbackText": "你与使者谈兵器生意。他这才自报姓名：我叫阁罗，是鬼巫王大人的仆从。他要一成利润，交易的边界就此谈清。阁罗看向小紫，称她“碧奴的女儿”。小紫说自己许久没见阿娘了。你这才听清小紫与碧姬的母女关系。"
+                "fallbackText": "你看见祁远被碧鲮女子带来缴贡。他自称白湖商馆的商人，说被海浪卷走后，幸而被碧鲮人救起。祁远平安归队。你随即向使者提出兵器生意，请他先听货源和交易的条件。你与使者谈兵器生意。他这才自报姓名：我叫阁罗，是鬼巫王大人的仆从。他要一成利润，交易的边界就此谈清。阁罗看向小紫，称她“碧奴的女儿”。小紫说自己许久没见阿娘了。你这才听清小紫与碧姬的母女关系。"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -9422,33 +9343,18 @@
             ],
             "actions": [
               {
-                "id": "hear_wuerlang_return_wuyuan",
-                "label": "听清武二郎要折返五原",
-                "actionText": "我先让武二郎说清醉月楼误杀与西门庆隐瞒的因果，确认他要折返五原报复，不把他的怒意写成无端失控。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已听清武二郎要折返五原；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "wuerlang_return_heard"
-              },
-              {
                 "id": "keep_wuerlang_and_caravan_south",
-                "label": "劝住武二郎并让商队继续南行",
-                "actionText": "我以眼下路程、伤势和同行承诺劝住武二郎，先让整支商队继续往南荒走，不折返五原。",
+                "label": "劝住要折返五原的武二郎",
+                "actionText": "我先让武二郎说清醉月楼误杀与西门庆隐瞒的因果，确认他要折返五原报复，不把他的怒意写成无端失控；再以眼下路程、伤势和同行承诺劝住他，先让整支商队继续往南荒走，不折返五原。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已劝住要折返五原的武二郎，并让商队继续南行；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "wuerlang_return_heard"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -9485,51 +9391,15 @@
             ],
             "actions": [
               {
-                "id": "clarify_weapon_deal_danger",
-                "label": "厘清兵器交易背后的危险",
-                "actionText": "我与云苍峰把鬼王峒采购数量、用途和北上风险逐项对照，确认这不只是普通兵器生意。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已厘清兵器交易背后的危险；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "weapon_deal_danger_known",
-                "cast": {
-                  "present": [
-                    "凝羽",
-                    "武二郎",
-                    "吴战威",
-                    "小魏",
-                    "易彪",
-                    "谢艺",
-                    "云苍峰",
-                    "苏荔",
-                    "阿夕",
-                    "卡瓦",
-                    "乐明珠",
-                    "朱八八",
-                    "小紫",
-                    "祁远",
-                    "阁罗的随从"
-                  ]
-                },
-                "sceneLocation": "碧鲮村"
-              },
-              {
                 "id": "handle_dong_eavesdropper",
-                "label": "处置偷听的鬼王峒眼线",
-                "actionText": "发现偷听者后，我立即阻断其传讯并完成现场处置，避免商队判断外泄。",
+                "label": "与云苍峰复盘交易，揪出眼线",
+                "actionText": "我与云苍峰把鬼王峒采购数量、用途和北上风险逐项对照，确认这不只是普通兵器生意；发现偷听者后，我立即阻断其传讯并完成现场处置，避免商队判断外泄。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已厘清兵器交易背后的危险，并处置偷听的鬼王峒眼线；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "weapon_deal_danger_known"
-                ],
                 "cast": {
                   "present": [
                     "凝羽",
@@ -9551,7 +9421,8 @@
                 },
                 "sceneLocation": "碧鲮村"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -9588,51 +9459,15 @@
             ],
             "actions": [
               {
-                "id": "identify_dong_marks_in_ruins",
-                "label": "识别古道废墟的鬼王峒标记",
-                "actionText": "我确认古道废墟中的鬼脸标记属于鬼王峒，立即把宿营转为迎敌准备。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已在古道废墟识别鬼王峒标记；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "ruins_dong_marks_known",
-                "cast": {
-                  "present": [
-                    "凝羽",
-                    "武二郎",
-                    "吴战威",
-                    "小魏",
-                    "易彪",
-                    "谢艺",
-                    "云苍峰",
-                    "苏荔",
-                    "阿夕",
-                    "卡瓦",
-                    "乐明珠",
-                    "朱八八",
-                    "小紫",
-                    "祁远",
-                    "易雄"
-                  ]
-                },
-                "sceneLocation": "古道废墟"
-              },
-              {
                 "id": "help_yibiao_hold_ruins",
-                "label": "协助易彪守住阵地",
-                "actionText": "鬼战士来袭后，我配合易彪的阵形与弓弩火力守住废墟入口。",
+                "label": "识破鬼脸标记，守住古道废墟",
+                "actionText": "我确认古道废墟中的鬼脸标记属于鬼王峒，立即把宿营转为迎敌准备；鬼战士来袭后，我配合易彪的阵形与弓弩火力守住废墟入口。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已在古道废墟识别鬼王峒标记，并协助易彪守住阵地；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "ruins_dong_marks_known"
-                ],
                 "cast": {
                   "present": [
                     "凝羽",
@@ -9654,7 +9489,8 @@
                 },
                 "sceneLocation": "古道废墟"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -9954,38 +9790,15 @@
             ],
             "actions": [
               {
-                "id": "pull_harpoon_from_mingzhu",
-                "label": "拔除卡住乐明珠的鱼叉",
-                "actionText": "我确认倒刺和伤口方向，稳住乐明珠后拔除鲛人留下的鱼叉。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已拔除卡住乐明珠的鱼叉；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "mingzhu_harpoon_pulled",
-                "cast": {
-                  "present": [
-                    "乐明珠"
-                  ]
-                },
-                "sceneLocation": "海神殿",
-                "dayPart": "夜"
-              },
-              {
                 "id": "stabilize_mingzhu_after_harpoon",
-                "label": "稳定乐明珠伤势",
-                "actionText": "鱼叉拔出后，我立刻止血包扎，确认乐明珠伤势稳住、能够行动。",
+                "label": "拔出鱼叉，稳住乐明珠伤势",
+                "actionText": "我确认倒刺和伤口方向，稳住乐明珠后拔除鲛人留下的鱼叉；鱼叉拔出后立刻止血包扎，确认她伤势稳住、能够行动，只做眼前的救治，不扩写成后期关系。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已拔除鱼叉并稳定乐明珠伤势；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "mingzhu_harpoon_pulled"
-                ],
                 "cast": {
                   "present": [
                     "乐明珠"
@@ -9994,7 +9807,8 @@
                 "sceneLocation": "海神殿",
                 "dayPart": "夜"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -10033,77 +9847,15 @@
             ],
             "actions": [
               {
-                "id": "regroup_remaining_caravan",
-                "label": "收拢残余商队",
-                "actionText": "我清点仍失踪的祁远、石刚等人和还能行动的队员，先把残余商队收拢到可撤离的底线。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已收拢残余商队；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "remaining_caravan_regrouped",
-                "cast": {
-                  "present": [
-                    "凝羽",
-                    "武二郎",
-                    "吴战威",
-                    "小魏",
-                    "易彪",
-                    "谢艺",
-                    "云苍峰",
-                    "苏荔",
-                    "阿夕",
-                    "卡瓦",
-                    "乐明珠",
-                    "朱八八",
-                    "小紫"
-                  ]
-                },
-                "sceneLocation": "碧鲮村",
-                "dayPart": "深夜",
-                "fixedFacts": [
-                  "深夜，搜救的人回来",
-                  "你收拢剩下的商队，找到一名云氏护卫的遗体，祁远和石刚仍无音讯",
-                  "此时还没有使者到场"
-                ],
-                "factChecks": [
-                  [
-                    "搜救",
-                    "搜索"
-                  ],
-                  [
-                    "遗体",
-                    "尸体"
-                  ],
-                  [
-                    "祁远"
-                  ],
-                  [
-                    "石刚"
-                  ]
-                ],
-                "fallbackText": "深夜，搜救的人回来。你收拢剩下的商队，找到一名云氏护卫的遗体，祁远和石刚仍无音讯。此时还没有使者到场。",
-                "forbidden": [
-                  "阁罗",
-                  "使者站",
-                  "使者来到"
-                ]
-              },
-              {
                 "id": "confirm_guiwang_envoy_at_bay",
-                "label": "确认鬼王峒使者已抵达海湾",
-                "actionText": "白象与鬼王峒使者出现后，我停止贸然撤离，当面确认使者已抵达海湾。",
+                "label": "收拢残余商队",
+                "actionText": "我清点仍失踪的祁远、石刚等人和还能行动的队员，先把残余商队收拢到可撤离的底线；白象与鬼王峒使者出现后，我停止贸然撤离，当面确认使者已抵达海湾。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已收拢残余商队，并确认鬼王峒使者已抵达海湾；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "remaining_caravan_regrouped"
-                ],
                 "cast": {
                   "present": [
                     "凝羽",
@@ -10129,10 +9881,27 @@
                 "sceneLocation": "碧鲮海湾",
                 "dayPart": "深夜",
                 "fixedFacts": [
+                  "深夜，搜救的人回来",
+                  "你收拢剩下的商队，找到一名云氏护卫的遗体，祁远和石刚仍无音讯",
+                  "此时还没有使者到场",
                   "你看见巨大的白象踏出林子，象背凉亭中坐着鬼王峒使者",
                   "他挥鞭杀害碧鲮老者，收取贡物，没有报出姓名"
                 ],
                 "factChecks": [
+                  [
+                    "搜救",
+                    "搜索"
+                  ],
+                  [
+                    "遗体",
+                    "尸体"
+                  ],
+                  [
+                    "祁远"
+                  ],
+                  [
+                    "石刚"
+                  ],
                   [
                     "白象"
                   ],
@@ -10143,7 +9912,7 @@
                     "贡物"
                   ]
                 ],
-                "fallbackText": "你看见巨大的白象踏出林子，象背凉亭中坐着鬼王峒使者。他挥鞭杀害碧鲮老者，收取贡物，没有报出姓名。",
+                "fallbackText": "深夜，搜救的人回来。你收拢剩下的商队，找到一名云氏护卫的遗体，祁远和石刚仍无音讯。此时还没有使者到场。你看见巨大的白象踏出林子，象背凉亭中坐着鬼王峒使者。他挥鞭杀害碧鲮老者，收取贡物，没有报出姓名。",
                 "forbidden": [
                   "阁罗"
                 ],
@@ -10153,7 +9922,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -10190,51 +9960,15 @@
             ],
             "actions": [
               {
-                "id": "hold_dagu_siege_line",
-                "label": "撑住达古率领的围攻",
-                "actionText": "谈判被拒后，我继续组织弓弩和近战防线，撑住达古率领的围攻，给武二郎突击留出空隙。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已撑住达古率领的围攻；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "dagu_siege_held",
-                "cast": {
-                  "present": [
-                    "凝羽",
-                    "武二郎",
-                    "吴战威",
-                    "小魏",
-                    "易彪",
-                    "谢艺",
-                    "云苍峰",
-                    "苏荔",
-                    "阿夕",
-                    "卡瓦",
-                    "乐明珠",
-                    "朱八八",
-                    "小紫",
-                    "祁远",
-                    "达古"
-                  ]
-                },
-                "sceneLocation": "古道秘营"
-              },
-              {
                 "id": "witness_wuerlang_turn_tide",
-                "label": "见证武二郎斩杀巫师扭转战局",
-                "actionText": "武二郎斩杀巫师达古后，我确认鬼战士失去巫术支撑、战局已经扭转。",
+                "label": "撑住达古的围攻",
+                "actionText": "谈判被拒后，我继续组织弓弩和近战防线，撑住达古率领的围攻，给武二郎突击留出空隙；武二郎斩杀巫师达古后，我确认鬼战士失去巫术支撑、战局已经扭转。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已撑住达古率领的围攻，并见证武二郎斩杀巫师扭转战局；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "dagu_siege_held"
-                ],
                 "cast": {
                   "present": [
                     "凝羽",
@@ -10279,7 +10013,8 @@
                 ],
                 "fallbackText": "达古要把苏荔制成行尸。你见武二郎冲进阵中，一刀刺中达古，再横刀切喉。巫师倒下，余下鬼战士随之化为枯骨。"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -10314,38 +10049,15 @@
             ],
             "actions": [
               {
-                "id": "shield_suli_from_yinsha_assault",
-                "label": "护住苏荔",
-                "actionText": "阴煞逼近时，我先挡住苏荔，不让她以自己换取片刻安全，正面把她护住。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已护住苏荔；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "suli_shielded_from_yinsha",
-                "cast": {
-                  "present": [
-                    "苏荔",
-                    "云苍峰"
-                  ]
-                },
-                "sceneLocation": "南荒山谷"
-              },
-              {
                 "id": "repel_yinsha_with_yiyang_yang",
-                "label": "以一阳境阳气逼退阴煞",
-                "actionText": "丹田真气爆发、破入一阳境后，我稳住阳气，把阴煞暂时逼退。",
+                "label": "护住苏荔，逼退阴煞",
+                "actionText": "阴煞逼近时，我先挡住苏荔，不让她以自己换取片刻安全，正面把她护住；丹田真气爆发、破入一阳境后，我稳住阳气，把阴煞暂时逼退。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已护住苏荔，并以一阳境阳气逼退阴煞；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                 },
-                "requiresPreparation": [
-                  "suli_shielded_from_yinsha"
-                ],
                 "cast": {
                   "present": [
                     "苏荔",
@@ -10376,7 +10088,8 @@
                   "jiuyang": "一阳"
                 }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -10574,39 +10287,15 @@
             ],
             "actions": [
               {
-                "id": "hold_xi_furen_to_terms",
-                "label": "当面与樨夫人谈合作",
-                "actionText": "我当面与樨夫人谈合作。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "当面与樨夫人谈合作。",
-                  "partial": "本动作无部分成功。",
-                  "failure": "本动作无失败分支。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "xi_furen_terms_open",
-                "cast": {
-                  "present": [
-                    "樨夫人",
-                    "云苍峰",
-                    "祁远"
-                  ]
-                },
-                "sceneLocation": "白夷宫中"
-              },
-              {
                 "id": "seal_baiyi_trade_route",
-                "label": "扶她接任族长，换取商路经营权和珠宝半价",
-                "actionText": "我扶她接任族长，换取商路经营权和珠宝半价。",
+                "label": "与樨夫人谈定商路",
+                "actionText": "我当面与樨夫人谈合作，扶她接任族长，换取商路经营权和珠宝半价：商路只向云氏与白湖商馆开放。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "扶她接任族长，换取商路经营权和珠宝半价。",
+                  "success": "当面与樨夫人谈合作，扶她接任族长，换取商路经营权和珠宝半价。",
                   "partial": "本动作无部分成功。",
                   "failure": "本动作无失败分支。"
                 },
-                "requiresPreparation": [
-                  "xi_furen_terms_open"
-                ],
                 "cast": {
                   "present": [
                     "樨夫人",
@@ -10616,7 +10305,8 @@
                 },
                 "sceneLocation": "白夷宫中"
               }
-            ]
+            ],
+            "settleBy": "outcome"
           },
           "locationId": "liuchao.location.baiyi"
         },
