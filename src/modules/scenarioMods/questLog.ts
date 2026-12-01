@@ -19,6 +19,7 @@ import { logEvent } from '../diagnostics/log';
 import { isDefaultLineQuarantinedStageId } from './canonRail';
 import { isQingyuOpeningPlaytestSave } from './qingyuOpeningPlaytest';
 import { playerLineLeaksAuthorNotes } from './playerActionPresentation';
+import { variantQuestObjective } from './eventNarrativeView';
 import { countryOf } from './travel/mapTravel';
 import { currentLocation } from './travel/travelLedger';
 import { canonicalLocationId, LOCATION_PARENTS } from './travel/locationIds';
@@ -300,7 +301,7 @@ function beatEntry(save: SaveData, event: any, level: number, focus: boolean): Q
     line: spec?.line || 'main',
     lineId: spec?.lineId || 'lcq.main',
     title: spec?.title || styleOf(spec?.line).label,
-    objective: spec?.objective || String(event.objective || ''),
+    objective: spec?.objective || variantQuestObjective(event, save) || String(event.objective || ''),
     detail: spec?.detail,
     place: where === 'any' ? questConfig().anywhereText : locationName(placeId) || undefined,
     hints: focus ? releasedHints(spec?.hints, level) : [],
@@ -388,7 +389,7 @@ function doneEntryOf(save: SaveData, beatKey: string): QuestDoneEntry | undefine
     line: spec?.line || 'main',
     lineId: spec?.lineId || 'lcq.main',
     title: spec?.title || styleOf(spec?.line).label,
-    objective: spec?.objective || String(event?.objective || ''),
+    objective: spec?.objective || (event && variantQuestObjective(event, save)) || String(event?.objective || ''),
     ...(result ? { result } : {}),
     ...(missed ? { missed } : {}),
   };

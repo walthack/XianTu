@@ -768,6 +768,8 @@ export interface ScenarioModEventNarrativeVariant {
   /** 按钮文字与填入输入框的话（可选，成对或单给）：只换页面展示，合同 id/hash 与结算不变；只对单动作事件生效（storyActionPresentation）。 */
   actionLabel?: string;
   actionText?: string;
+  /** 这条说法命中时替换主线合同里的「本拍必须达成」（可选）；没写的说法照用合同原句，其余合同字段不变。 */
+  mustReach?: string;
 }
 
 export interface ScenarioModChapter {

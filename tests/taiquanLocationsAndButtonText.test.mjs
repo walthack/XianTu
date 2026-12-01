@@ -157,3 +157,24 @@ test('走地图到达的那一下：在队且在场的小紫当回合就在新�
   assert.equal(rel[XIAO_ZI].当前位置.locationId, save.角色.位置.locationId);
   assert.equal(rel[XIAO_ZI].当前位置.描述, save.角色.位置.描述);
 });
+
+// 总策划 2026-12-01 17:00 代定第 2、3 条：说法写了 mustReach 时主线合同的「本拍必须达成」跟着换；任务日志的目标也跟着说法换。
+test('下首阳山不知舞都的说法：发给模型的「本拍必须达成」和任务日志的目标都换成落脚那一版；知道舞都的档不变', async () => {
+  const { buildScenarioStoryPrompt } = await loadTs('../src/modules/scenarioMods/storyContext.ts');
+  const Q = await loadTs('../src/modules/scenarioMods/questLog.ts');
+  const TRUCE = 'lyl.event.xiaoyingzhou_cement_truce';
+  const known = structuredClone(W.atShouyang);
+  const unaware = structuredClone(W.atShouyang);
+  rt(unaware).completedEventIds = rt(unaware).completedEventIds.filter(id => id !== TRUCE);
+  rt(unaware).chronicle = (rt(unaware).chronicle || []).filter(c => !String(c.id).endsWith(TRUCE));
+  const must = save => buildScenarioStoryPrompt(save).match(/【Canon Rail·默认正典】本拍必须达成：([^\n]*)/)?.[1];
+  const { GAME_NUMBERS } = await loadTs('../src/modules/sceneModule/numbers.ts');
+  const QC = GAME_NUMBERS.story.quest, prev = QC.enabled;
+  const goal = save => { QC.enabled = true; try { return Q.questLogView(save, W.mods).current.find(e => e.eventId === SHOUYANG_EVENT)?.objective; } finally { QC.enabled = prev; } };
+
+  assert.match(must(known), /随即赶往舞都/);
+  assert.equal(goal(known), '下首阳山，与冯源他们会合，再赶往舞都');
+  assert.equal(must(unaware), '程宗扬下首阳山，在山脚与冯源、哈迷蚩、青面兽和高智商一行会合，得知此地是汉国首阳山，讨了马匹，随冯源往山下镇子落脚。');
+  assert.equal(goal(unaware), '下首阳山，与冯源他们会合，再找个镇子落脚');
+  assert.doesNotMatch(buildScenarioStoryPrompt(unaware).match(/【Canon Rail·默认正典】[^\n]*/)[0], /赶往舞都/);
+});

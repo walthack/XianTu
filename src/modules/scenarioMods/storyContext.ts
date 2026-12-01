@@ -931,13 +931,15 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
         const contract = narrativeVariantReplacesCanonRail(rawEvent, runtime.flags || {}, runtime.divergences, runtime, saveData)
           ? undefined
           : getCanonRailContract(canonRail, event.id);
+        // 命中的说法写了 mustReach 时，「本拍必须达成」跟着换；没写的照用合同原句
+        const mustReach = (event as { mustReach?: string }).mustReach || contract?.mustReach;
         const forbiddenLine = contract?.forbiddenInCanon?.length
           ? `  本拍特定禁止改写：${contract.forbiddenInCanon.join('；')}。\n`
           : '';
         const railLine = contract
           ? contractStep
-            ? `【Canon Rail·默认正典】以下是本拍跨多轮必须达成的完整结果（不是本轮要求）：${contract.mustReach}\n  本轮只推进到第 ${contractStep.index}/${contractStep.total} 步「${contractStep.action.label}」。允许补足：${contract.allowedElaboration}\n${forbiddenLine}  禁止：不得以 void、替代结局、提前跳拍或新增 IF 分支改写此结果；只有用户显式进入 IF 支线时才可改写正典走向。\n  `
-            : `【Canon Rail·默认正典】本拍必须达成：${contract.mustReach}\n  允许补足：${contract.allowedElaboration}\n${forbiddenLine}  禁止：不得以 void、替代结局、提前跳拍或新增 IF 分支改写此结果；只有用户显式进入 IF 支线时才可改写正典走向。\n  `
+            ? `【Canon Rail·默认正典】以下是本拍跨多轮必须达成的完整结果（不是本轮要求）：${mustReach}\n  本轮只推进到第 ${contractStep.index}/${contractStep.total} 步「${contractStep.action.label}」。允许补足：${contract.allowedElaboration}\n${forbiddenLine}  禁止：不得以 void、替代结局、提前跳拍或新增 IF 分支改写此结果；只有用户显式进入 IF 支线时才可改写正典走向。\n  `
+            : `【Canon Rail·默认正典】本拍必须达成：${mustReach}\n  允许补足：${contract.allowedElaboration}\n${forbiddenLine}  禁止：不得以 void、替代结局、提前跳拍或新增 IF 分支改写此结果；只有用户显式进入 IF 支线时才可改写正典走向。\n  `
           : '';
         // 重要桥段推进卡片：写手只拿"未决"的事实，不拿整拍结局与本步台词（复测 fx-pact2）。
         if (getKeyBeatCardDefinition(event.id)) {

@@ -100,6 +100,17 @@ function resolveScenarioEventNarrativeRaw(
   return objective && objective !== event.objective ? { ...event, objective } : event;
 }
 
+/** 任务日志用：命中的说法另写了目标时返回那一句（过称呼出口）；没命中、或说法没写目标时返回 undefined，日志照用原来的目标。 */
+export function variantQuestObjective(event: ScenarioModEvent, save: unknown): string | undefined {
+  const runtime = (save as { 世界?: { 状态?: { 剧本模组?: any } } } | null | undefined)?.世界?.状态?.剧本模组;
+  if (!runtime || !event?.id) return undefined;
+  const first = compatNarrativeVariants(event.id)?.find(item => item.priority === 'before-event-variants'
+    && item.when.every(condition => matches(condition, runtime.flags || {}, runtime, save)));
+  const variants = event.narrativeVariants?.length ? event.narrativeVariants : fillInCompatVariants(event.id);
+  const hit = first || variants?.find(item => item.when.every(condition => matches(condition, runtime.flags || {}, runtime, save)));
+  return hit?.objective ? projectNamingText(hit.objective, runtime) : undefined;
+}
+
 /** 页面与叙事共享称呼出口；投影副本，不改合同哈希或存档里的事件真值。 */
 /** save（可选末位）：手上有存档的调用方传进来，变体条件才读得到 item.*.held / attr.* / favor.*。 */
 export function resolveScenarioEventNarrative(event: ScenarioModEvent, flags: Record<string, unknown>, divergences?: ScenarioDivergence[], runtime?: Parameters<typeof projectNamingText>[1], save?: unknown): ScenarioModEvent {
