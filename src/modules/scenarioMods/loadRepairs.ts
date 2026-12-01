@@ -28,6 +28,7 @@ import { CONTENT_PACKS } from '../contentPacks';
 import { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
 import stage03 from './builtins/data/lcq.stage_03.json';
 import stage04b from './builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json';
+import stage05b from './builtins/data/lcq.stage_05b.json';
 import { syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
 import { countryOf } from './travel/mapTravel';
@@ -477,10 +478,11 @@ export function repairChangganInterludeLocations(rt: any): number {
 /**
  * 方案乙一期并步（用户 2026-12-01 19:19 批）：试点两关里「先准备、再收尾」的两步合同并成了一个入口（合同写 settleBy=outcome）。
  * 南荒 04b（白夷至鬼王峒）按同一做法接入（总策划 2026-12-01 23:02 代定）。
+ * 南荒 05b（鬼王峒与山村尾声）同样接入。
  * 已经在这两关里的旧档把事件烘焙进了存档，还是两步。读档时把还没完成、存档里仍是两步且收尾动作与现在同一个 id 的拍换成内置关现在的合同；
  * 其中已点过第一步的，按用户定的「直接算过」：当场结算现在的入口并推进一轮。结算不了（不是当前拍等）就只换合同，玩家再点一次。返回换了几拍。
  */
-const MERGED_STEP_STAGES: any[] = [changganInterlude, stage03, stage04b];
+const MERGED_STEP_STAGES: any[] = [changganInterlude, stage03, stage04b, stage05b];
 export function repairMergedStepContracts(save: any): number {
   const rt = save?.世界?.状态?.剧本模组;
   const stage = MERGED_STEP_STAGES.find(item => item.manifest.id === rt?.modId);

@@ -129,12 +129,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.escape_cave_mechanism:slip_guards_on_mechanism_alarm",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.free_ajiman:pocket_ajiman_bond",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_02.json",
       "aliases": []
@@ -166,12 +160,6 @@
     {
       "kind": "action",
       "id": "lcq.event.geluo_summons_biji:meet_biji_xieyi_seeks",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.geluo_summons_biji:watch_geluo_summon_binu",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
     },
@@ -1323,12 +1311,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05b_ice_gu_detour:count_days_with_qiyuan",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05b_ice_gu_detour:split_party_to_yeao_village",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
@@ -1414,12 +1396,6 @@
     {
       "kind": "action",
       "id": "lcq.event.s05b_yeao_palm_ningyu_stays:accept_ningyu_stays",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05b_yeao_palm_ningyu_stays:take_yeao_palm",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
     },
@@ -1959,12 +1935,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.shanghou_cures_ice_gu:accept_shanghou_ice_gu_cure",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.shanghou_cures_ice_gu:hear_shanghou_confirm_ice_gu_gone",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
@@ -2147,12 +2117,6 @@
       "kind": "action",
       "id": "lcq.event.xiaozi_first_appears:recognize_xiaozi",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.xiaozi_kills_mother:chase_xiaozi_to_biji",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
     },
     {

@@ -7835,33 +7835,18 @@
             ],
             "actions": [
               {
-                "id": "chase_xiaozi_to_biji",
-                "label": "追上小紫，听清她与碧姬的对质",
-                "actionText": "我与乐明珠追到鬼王峒废墟旁，听清小紫向母亲碧姬质问幼年被出卖与虐待的旧恨，不把这场对质错写成拦人逃亡。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已追上小紫，并听清她与碧姬的对质；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "xiaozi_biji_confrontation_seen"
-              },
-              {
                 "id": "witness_xiaozi_kills_mother",
-                "label": "见证决断并承接余波",
-                "actionText": "我留在现场见证小紫亲手弑母，事后接住情绪崩溃的她，承认这件事留下的余波。",
+                "label": "追上小紫",
+                "actionText": "我与乐明珠追到鬼王峒废墟旁，听清小紫向母亲碧姬质问幼年被出卖与虐待的旧恨，不把这场对质错写成拦人逃亡；我留在现场见证小紫亲手弑母，事后接住情绪崩溃的她，承认这件事留下的余波。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已见证小紫与碧姬对质后的决断，并承接余波；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "xiaozi_biji_confrontation_seen"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           },
           "narrativeVariants": [
             {
@@ -7991,33 +7976,18 @@
             ],
             "actions": [
               {
-                "id": "watch_geluo_summon_binu",
-                "label": "看阁罗召来碧姬",
-                "actionText": "我看着阁罗召来碧姬，当面见到谢艺要找的人。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "阁罗已召来碧姬；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "binu_summoned_by_geluo"
-              },
-              {
                 "id": "meet_biji_xieyi_seeks",
-                "label": "当面见到谢艺要找的碧姬",
-                "actionText": "人被召来后，我当面确认她就是谢艺要找的碧姬。这是我第一次见到她。",
+                "label": "见阁罗召来的碧姬",
+                "actionText": "我看着阁罗召来碧姬，当面见到谢艺要找的人；人被召来后，我当面确认她就是谢艺要找的碧姬。这是我第一次见到她。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已当面见到阁罗召来的碧姬，确认她就是谢艺要找的人；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "binu_summoned_by_geluo"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -8052,33 +8022,18 @@
             ],
             "actions": [
               {
-                "id": "slip_guards_on_mechanism_alarm",
-                "label": "利用机关异动摆脱看守",
-                "actionText": "阁罗被机关惊动离开时，我趁守卫注意转移，从看守范围里脱身到岩壁一侧。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已利用机关异动摆脱看守；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "guards_slipped_on_alarm"
-              },
-              {
                 "id": "find_passable_cave_in_cliff",
-                "label": "从岩壁找出可通行山洞",
-                "actionText": "我用匕首试探岩缝、撬开松动石块，从岩壁里找出一条可继续通行的山洞。",
+                "label": "趁机关异动脱身，撬开山洞",
+                "actionText": "阁罗被机关惊动离开时，我趁守卫注意转移，从看守范围里脱身到岩壁一侧；再用匕首试探岩缝、撬开松动石块，从岩壁里找出一条可继续通行的山洞。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已利用机关异动摆脱看守，并从岩壁找出可通行山洞；事件完成真值将由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "guards_slipped_on_alarm"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -8302,33 +8257,18 @@
             ],
             "actions": [
               {
-                "id": "accept_shanghou_ice_gu_cure",
-                "label": "回顾此前盐水与玄冰掌解蛊，接受殇侯授艺",
-                "actionText": "我回顾此前盐水与玄冰掌解蛊，接受殇侯授艺。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "回顾此前盐水与玄冰掌解蛊，接受殇侯授艺。",
-                  "partial": "本动作无部分成功。",
-                  "failure": "本动作无失败分支。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "ice_gu_handed_to_shanghou"
-              },
-              {
                 "id": "hear_shanghou_confirm_ice_gu_gone",
-                "label": "听殇侯确认冰蛊已解",
-                "actionText": "我听殇侯确认此前冰蛊已解，接受太一经指点，准备离开南荒。",
+                "label": "听殇侯授艺",
+                "actionText": "我回顾此前盐水与玄冰掌解蛊，接受殇侯授艺；再听殇侯确认此前冰蛊已解，接受正统太一经指点，凝羽留村疗伤，我准备离开南荒。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已确认殇侯解除了体内冰蛊；事件完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "ice_gu_handed_to_shanghou"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           },
           "narrativeVariants": [
             {
@@ -8397,33 +8337,18 @@
             ],
             "actions": [
               {
-                "id": "count_days_with_qiyuan",
-                "label": "和祁远算清冰蛊还剩多少天",
-                "actionText": "我和祁远算清冰蛊还剩多少天。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "和祁远算清冰蛊还剩多少天。",
-                  "partial": "本动作无部分成功。",
-                  "failure": "本动作无失败分支。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "ice_gu_deadline_known"
-              },
-              {
                 "id": "split_party_to_yeao_village",
-                "label": "货物和伤员去白龙江口，自己随朱老头去叶媪山村",
-                "actionText": "我货物和伤员去白龙江口，自己随朱老头去叶媪山村。",
+                "label": "和祁远算清冰蛊日子，分路去山村",
+                "actionText": "我和祁远算清冰蛊还剩多少天；再让货物和伤员去白龙江口，自己随朱老头去叶媪山村。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "货物和伤员去白龙江口，自己随朱老头去叶媪山村。",
+                  "success": "和祁远算清冰蛊还剩多少天；货物和伤员去白龙江口，自己随朱老头去叶媪山村。",
                   "partial": "本动作无部分成功。",
                   "failure": "本动作无失败分支。"
-                },
-                "requiresPreparation": [
-                  "ice_gu_deadline_known"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           },
           "narrativeVariants": [
             {
@@ -8666,33 +8591,18 @@
             ],
             "actions": [
               {
-                "id": "take_yeao_palm",
-                "label": "照叶媪说的运气，接受她的诊视",
-                "actionText": "我照叶媪说的运气，接受她的诊视。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "照叶媪说的运气，接受她的诊视。",
-                  "partial": "本动作无部分成功。",
-                  "failure": "本动作无失败分支。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "yin_backlash_exposed"
-              },
-              {
                 "id": "accept_ningyu_stays",
-                "label": "听清凝羽伤势，让她留在山村调养半年",
-                "actionText": "我听清凝羽伤势，让她留在山村调养半年。",
+                "label": "请叶媪诊视",
+                "actionText": "我照叶媪说的运气，接受她的诊视；再听清凝羽伤势，让她留在山村调养半年，我自己不能留下陪她，也不揭破叶媪的身份。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "听清凝羽伤势，让她留在山村调养半年。",
+                  "success": "照叶媪说的运气，接受她的诊视；听清凝羽伤势，让她留在山村调养半年。",
                   "partial": "本动作无部分成功。",
                   "failure": "本动作无失败分支。"
-                },
-                "requiresPreparation": [
-                  "yin_backlash_exposed"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           },
           "axisMethod": "reviewed-no-anchor",
           "narrativeVariants": [

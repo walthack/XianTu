@@ -4273,7 +4273,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1392,
+  "probeCount": 1386,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",
@@ -10787,16 +10787,6 @@
      "withFromHash": {
       "migrated": 1,
       "stateHash": "569a4d8b"
-     },
-     "withUnrelatedHash": {
-      "migrated": 1,
-      "stateHash": "b0b0b0b0"
-     }
-    },
-    "lcq.event.geluo_summons_biji": {
-     "withFromHash": {
-      "migrated": 1,
-      "stateHash": "f0f6dac7"
      },
      "withUnrelatedHash": {
       "migrated": 1,

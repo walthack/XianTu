@@ -130,7 +130,8 @@ const toMatchesCurrent=r=>{
 
 test('失效守卫：to 不等于当前合同哈希的条目恰好是 s02_04、ningyu_regicide_offer、silent_sheyi_village',()=>{
  const stale=P.CONTENT_PACKS.contractRevisions.filter(r=>!toMatchesCurrent(r)).map(r=>r.eventId);
- assert.deepStrictEqual(stale,STALE);
+ // 南荒 05b 并步（geluo_summons_biji 两步并成一个入口）后合同哈希变了，这条的 to 随之失效；旧档由 repairMergedStepContracts 换新合同承接。
+ assert.deepStrictEqual(stale,['lcq.event.geluo_summons_biji',...STALE]);
 });
 test('失效守卫的灵敏度：canonical 合同一变（哈希不再等于 to），一般条目不再迁移',()=>{
  const r=P.CONTENT_PACKS.contractRevisions.find(x=>x.eventId==='lcq.event.huamiao_coop_boundary');

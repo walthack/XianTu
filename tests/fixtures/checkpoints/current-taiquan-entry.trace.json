@@ -1254,38 +1254,12 @@
     "kind": "action",
     "stage": "lcq.stage_05b",
     "event": "lcq.event.geluo_summons_biji",
-    "action": "watch_geluo_summon_binu",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.geluo_summons_biji",
-      "actionId": "watch_geluo_summon_binu",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_05b",
-    "event": "lcq.event.geluo_summons_biji",
     "action": "meet_biji_xieyi_seeks",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lcq.event.geluo_summons_biji",
       "actionId": "meet_biji_xieyi_seeks",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_05b",
-    "event": "lcq.event.escape_cave_mechanism",
-    "action": "slip_guards_on_mechanism_alarm",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.escape_cave_mechanism",
-      "actionId": "slip_guards_on_mechanism_alarm",
       "outcome": "success"
     }
   },
@@ -1553,19 +1527,6 @@
     "kind": "action",
     "stage": "lcq.stage_05b",
     "event": "lcq.event.xiaozi_kills_mother",
-    "action": "chase_xiaozi_to_biji",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.xiaozi_kills_mother",
-      "actionId": "chase_xiaozi_to_biji",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_05b",
-    "event": "lcq.event.xiaozi_kills_mother",
     "action": "witness_xiaozi_kills_mother",
     "receipt": {
       "attempted": true,
@@ -1585,19 +1546,6 @@
       "completed": true,
       "eventId": "lcq.event.tribes_pledge",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_05b",
-    "event": "lcq.event.s05b_ice_gu_detour",
-    "action": "count_days_with_qiyuan",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.s05b_ice_gu_detour",
-      "actionId": "count_days_with_qiyuan",
       "outcome": "success"
     }
   },
@@ -1709,38 +1657,12 @@
     "kind": "action",
     "stage": "lcq.stage_05b",
     "event": "lcq.event.s05b_yeao_palm_ningyu_stays",
-    "action": "take_yeao_palm",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.s05b_yeao_palm_ningyu_stays",
-      "actionId": "take_yeao_palm",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_05b",
-    "event": "lcq.event.s05b_yeao_palm_ningyu_stays",
     "action": "accept_ningyu_stays",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lcq.event.s05b_yeao_palm_ningyu_stays",
       "actionId": "accept_ningyu_stays",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_05b",
-    "event": "lcq.event.shanghou_cures_ice_gu",
-    "action": "accept_shanghou_ice_gu_cure",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.shanghou_cures_ice_gu",
-      "actionId": "accept_shanghou_ice_gu_cure",
       "outcome": "success"
     }
   },
