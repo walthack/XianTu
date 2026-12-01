@@ -108,7 +108,8 @@ export function variantQuestObjective(event: ScenarioModEvent, save: unknown): s
     && item.when.every(condition => matches(condition, runtime.flags || {}, runtime, save)));
   const variants = event.narrativeVariants?.length ? event.narrativeVariants : fillInCompatVariants(event.id);
   const hit = first || variants?.find(item => item.when.every(condition => matches(condition, runtime.flags || {}, runtime, save)));
-  return hit?.objective ? projectNamingText(hit.objective, runtime) : undefined;
+  // 说法目标还是占位稿（「【占位」开头）时任务日志不换，照显示事件原目标（总策划 2026-12-01 17:30 代定；只挡任务日志这一处）。
+  return hit?.objective && !hit.objective.startsWith('【占位') ? projectNamingText(hit.objective, runtime) : undefined;
 }
 
 /** 页面与叙事共享称呼出口；投影副本，不改合同哈希或存档里的事件真值。 */
