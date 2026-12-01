@@ -1,5 +1,5 @@
 {
-  "version": "c27b24438327a1cd",
+  "version": "7196d90b1e3bbff3",
   "contracts": [
     {
       "meta": {
@@ -15478,7 +15478,9 @@
         "lyl.event.s05_09",
         "lyl.event.han_yuedan_ping",
         "lyl.event.han_huo_villa",
+        "lyl.event.han_beiyuan_council",
         "lyl.event.han_xingyue_framed",
+        "lyl.event.han_suanmin_talk",
         "lyl.event.han_limit_field"
       ],
       "contracts": [
@@ -15595,6 +15597,16 @@
           "allowedElaboration": "可补足别院的池沼台榭与斯明信的手段，不得提前写出暗室里找到的人。"
         },
         {
+          "eventId": "lyl.event.han_beiyuan_council",
+          "mustReach": "洛帮帮主何漪莲点出洛水最迟到冬至上游封冻、一个月后停航，并说起香山眺洛亭旧称出云台；北院厅议上她提出借口水浅停下千料以上货船、改用小船竹筏，洛水减两成运量、提一成运费，吴三桂领命替她镇场。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "本拍就让洛水停航",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足厅中各人的议论与何漪莲陈述的经过，不得改写停船、运量与运费的数目。"
+        },
+        {
           "eventId": "lyl.event.han_xingyue_framed",
           "mustReach": "程宗扬以手表为信物取得严君平信任，听他说出星月湖大营被诬是左武军覆没的原因，以及最后一块玉牌藏在胶西。",
           "completionEvidence": [],
@@ -15603,6 +15615,16 @@
             "提前演出后续剧情"
           ],
           "allowedElaboration": "可补足对暗号与严君平的叙述，不得改写被诬的说法与玉牌下落。"
+        },
+        {
+          "eventId": "lyl.event.han_suanmin_talk",
+          "mustReach": "程宗扬教洛帮帮主何漪莲把两船并成一船、宽不过五丈以规避算缗令，借机收拢船行遣散的散船工；立下商会不从洛帮大量调人的底线，提议她以商会管事的身份独当一面；何漪莲说这是头一次被当作能干事的人看待，约定外主帮务、公私分明。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "从洛帮大量调人进商会",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足夜谈里的问答，不得改写规避算缗的办法与用人底线。"
         },
         {
           "eventId": "lyl.event.han_limit_field",
@@ -17773,7 +17795,13 @@
           "lyl.event.han_huo_villa": {
             "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
           },
+          "lyl.event.han_beiyuan_council": {
+            "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
+          },
           "lyl.event.han_xingyue_framed": {
+            "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
+          },
+          "lyl.event.han_suanmin_talk": {
             "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
           },
           "lyl.event.han_limit_field": {
@@ -21229,9 +21257,11 @@
       {
         "name": "何漪莲",
         "eventIds": [
-          "lyl.event.taiquan_afterfall_02_beat"
+          "lyl.event.taiquan_afterfall_02_beat",
+          "lyl.event.han_beiyuan_council",
+          "lyl.event.han_suanmin_talk"
         ],
-        "reviewSummary": "taiquan_afterfall_02_beat (688) 旧部受庞白鸿指使下毒灭口，获救脱险后报上洛帮帮主身份道谢"
+        "reviewSummary": "taiquan_afterfall_02_beat (688) 旧部受庞白鸿指使下毒灭口，获救脱险后报上洛帮帮主身份道谢／han_beiyuan_council (860) 点出洛水冬至前封冻停航，北院厅议上提出停千料大船、改小船竹筏控运／han_suanmin_talk (878) 算缗夜谈立下商会用人底线，头一次被当作能干事的人看待"
       },
       {
         "name": "吕雉",

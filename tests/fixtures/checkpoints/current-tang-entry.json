@@ -17,7 +17,7 @@
             "月": 2,
             "日": 29,
             "小时": 16,
-            "分钟": 27
+            "分钟": 57
           },
           "calendarVersion": 1
         },
@@ -80,7 +80,7 @@
               "突破描述": "练功积累，后期进度满后可冲关。",
               "九阳层次": "一阳"
             },
-            "声望": 5936,
+            "声望": 5976,
             "气血": {
               "当前": 100,
               "上限": 100
@@ -5780,7 +5780,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "主从（下属）",
-              "好感度": 81,
+              "好感度": 89,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -6240,7 +6240,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "陌生人",
-              "好感度": 8,
+              "好感度": 16,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -24541,6 +24541,20 @@
                   },
                   "sourceEventId": "lyl.event.han_huo_villa"
                 },
+                "knowledge.player.entity.liuchao.character.np069": {
+                  "factId": "knowledge.player.entity.liuchao.character.np069",
+                  "subjectId": "liuchao.character.np069",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 13,
+                  "claim": "你已知晓班超",
+                  "source": {
+                    "kind": "observed",
+                    "label": "北院厅议与洛水控运"
+                  },
+                  "sourceEventId": "lyl.event.han_beiyuan_council"
+                },
                 "knowledge.player.entity.lyl.character.liu_jian": {
                   "factId": "knowledge.player.entity.lyl.character.liu_jian",
                   "subjectId": "lyl.character.liu_jian",
@@ -24567,20 +24581,6 @@
                     "label": "护送赵氏回长秋宫"
                   },
                   "sourceEventId": "lyl.event.emperor_death_spreads"
-                },
-                "knowledge.player.entity.liuchao.character.np069": {
-                  "factId": "knowledge.player.entity.liuchao.character.np069",
-                  "subjectId": "liuchao.character.np069",
-                  "predicate": "known",
-                  "status": "confirmed",
-                  "disclosureScope": "player",
-                  "learnedAtTurn": 6,
-                  "claim": "你已知晓班超",
-                  "source": {
-                    "kind": "observed",
-                    "label": "出宫拥立定陶王"
-                  },
-                  "sourceEventId": "lyl.event.arrange_escape_route"
                 },
                 "knowledge.player.entity.liuchao.character.liu_xin": {
                   "factId": "knowledge.player.entity.liuchao.character.liu_xin",
@@ -27926,12 +27926,28 @@
                   "sequence": 290
                 },
                 {
+                  "id": "chronicle.lyl.luoyang_cloud_secret.lyl.event.han_beiyuan_council",
+                  "type": "event",
+                  "stageId": "lyl.luoyang_cloud_secret",
+                  "title": "北院厅议与洛水控运",
+                  "detail": "听洛帮帮主何漪莲讲清洛水停航，在北院厅议上定下控运办法",
+                  "sequence": 291
+                },
+                {
                   "id": "chronicle.lyl.luoyang_cloud_secret.lyl.event.han_xingyue_framed",
                   "type": "event",
                   "stageId": "lyl.luoyang_cloud_secret",
                   "title": "星月湖被诬",
                   "detail": "听严君平告知：星月湖大营被诬成左武军覆灭的原因",
-                  "sequence": 291
+                  "sequence": 292
+                },
+                {
+                  "id": "chronicle.lyl.luoyang_cloud_secret.lyl.event.han_suanmin_talk",
+                  "type": "event",
+                  "stageId": "lyl.luoyang_cloud_secret",
+                  "title": "算缗夜谈与帮会底线",
+                  "detail": "与洛帮帮主何漪莲夜谈算缗令，定下商会用人的底线",
+                  "sequence": 293
                 },
                 {
                   "id": "chronicle.lyl.luoyang_cloud_secret.lyl.event.han_limit_field",
@@ -27939,7 +27955,7 @@
                   "stageId": "lyl.luoyang_cloud_secret",
                   "title": "纸钞买田",
                   "detail": "用纸钞买田，看清限田令要把云家卷进削豪强",
-                  "sequence": 292
+                  "sequence": 294
                 },
                 {
                   "id": "chronicle.stage.lyl.luoyang_cloud_secret.lyl.han_palace_endgame",
@@ -27947,7 +27963,7 @@
                   "stageId": "lyl.luoyang_cloud_secret",
                   "title": "完成「六朝云龙吟·天石」",
                   "detail": "进入「六朝云龙吟·汉宫终局与刘建伏诛」",
-                  "sequence": 293
+                  "sequence": 295
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.lvji_defiles_consort",
@@ -27955,7 +27971,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "藻井上看完淫辱",
                   "detail": "与赵合德藏在含光殿藻井上，屏息看完吕冀淫辱伪赵昭仪友通期的全过程",
-                  "sequence": 294
+                  "sequence": 296
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.emperor_death_spreads",
@@ -27963,7 +27979,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "护送赵氏回长秋宫",
                   "detail": "扮作内侍混出昭阳宫，护送赵飞燕与赵合德撤回长秋宫",
-                  "sequence": 295
+                  "sequence": 297
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.arrange_escape_route",
@@ -27971,7 +27987,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "出宫拥立定陶王",
                   "detail": "从密道出宫，召齐各方定下拥立定陶王并分派任务",
-                  "sequence": 296
+                  "sequence": 298
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.liujian_takes_nangong",
@@ -27979,7 +27995,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "刘建攻占南宫与武库",
                   "detail": "确认刘建已起兵攻占南宫与武库",
-                  "sequence": 297
+                  "sequence": 299
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.changqiu_palace_defense",
@@ -27987,7 +28003,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "守住长秋宫台阶",
                   "detail": "守住长秋宫台阶，同时看住刘建的性命此时不能丢",
-                  "sequence": 298
+                  "sequence": 300
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.bounty_and_hu_cavalry",
@@ -27995,7 +28011,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "赏格与争取桓郁",
                   "detail": "立下赏格稳住长秋宫守军，并抢在两方使节之前争取胡骑校尉桓郁",
-                  "sequence": 299
+                  "sequence": 301
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_jianyu_refused",
@@ -28003,7 +28019,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "当面回绝剑玉姬",
                   "detail": "听完剑玉姬以成光换支持刘建的条件，并当面回绝",
-                  "sequence": 300
+                  "sequence": 302
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.lvfengxian_breaks_line",
@@ -28011,7 +28027,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "看住阿阁不让移宫",
                   "detail": "看住阿阁战局，别让吕氏把赵皇后接往北宫",
-                  "sequence": 301
+                  "sequence": 303
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_01_beat",
@@ -28019,7 +28035,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "吕冀重伤",
                   "detail": "前往吕冀营帐查探情况",
-                  "sequence": 302
+                  "sequence": 304
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_02_beat",
@@ -28027,7 +28043,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "左武军入宫",
                   "detail": "随左武军进入皇宫",
-                  "sequence": 303
+                  "sequence": 305
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_03_beat",
@@ -28035,7 +28051,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "含光殿救人",
                   "detail": "前往含光殿营救昭仪",
-                  "sequence": 304
+                  "sequence": 306
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_04_beat",
@@ -28043,7 +28059,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "复道遇伏",
                   "detail": "通过复道撤离皇宫",
-                  "sequence": 305
+                  "sequence": 307
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_05_beat",
@@ -28051,7 +28067,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "吕巨君自焚",
                   "detail": "赶往平朔殿阻止吕巨君",
-                  "sequence": 306
+                  "sequence": 308
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_06_beat",
@@ -28059,7 +28075,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "定陶王得救",
                   "detail": "到定陶王府救出刘建",
-                  "sequence": 307
+                  "sequence": 309
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_07_beat",
@@ -28067,7 +28083,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "秘境入口",
                   "detail": "前往秘境入口处",
-                  "sequence": 308
+                  "sequence": 310
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_08_beat",
@@ -28075,7 +28091,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "董卓入京",
                   "detail": "前往洛都津门拦截董卓",
-                  "sequence": 309
+                  "sequence": 311
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_09_beat",
@@ -28083,7 +28099,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "永安宫攻入",
                   "detail": "带兵攻入永安宫",
-                  "sequence": 310
+                  "sequence": 312
                 },
                 {
                   "id": "chronicle.lyl.han_palace_endgame.lyl.event.han_palace_endgame_10_beat",
@@ -28091,7 +28107,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "秦桧斩逆",
                   "detail": "到阙楼斩杀刘建",
-                  "sequence": 311
+                  "sequence": 313
                 },
                 {
                   "id": "chronicle.stage.lyl.han_palace_endgame.lyg.dingtao_beijing",
@@ -28099,7 +28115,7 @@
                   "stageId": "lyl.han_palace_endgame",
                   "title": "完成「六朝云龙吟·汉宫终局与刘建伏诛」",
                   "detail": "进入「六朝燕歌行·退败」",
-                  "sequence": 312
+                  "sequence": 314
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_01",
@@ -28107,7 +28123,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "秦桧斩刘建",
                   "detail": "前往永安宫参与平叛",
-                  "sequence": 313
+                  "sequence": 315
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_02",
@@ -28115,7 +28131,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "贾文和劫持定陶王",
                   "detail": "在洛都救出定陶王",
-                  "sequence": 314
+                  "sequence": 316
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_03",
@@ -28123,7 +28139,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "董卓挟持定陶王出洛都",
                   "detail": "随定陶王队伍出洛都",
-                  "sequence": 315
+                  "sequence": 317
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_04",
@@ -28131,7 +28147,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "霍子孟见吕雉",
                   "detail": "前往长秋宫拜见吕雉",
-                  "sequence": 316
+                  "sequence": 318
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.debut_chengguang",
@@ -28139,7 +28155,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "成光·招牌登场",
                   "detail": "留在现场完成“成光·招牌登场”的首次接触",
-                  "sequence": 317
+                  "sequence": 319
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.debut_jiawenhe",
@@ -28147,7 +28163,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "贾文和·招牌登场",
                   "detail": "留在现场完成“贾文和·招牌登场”的首次接触",
-                  "sequence": 318
+                  "sequence": 320
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.debut_lvzhi",
@@ -28155,7 +28171,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "凤辇临朝",
                   "detail": "留在现场完成“凤辇临朝”的首次接触",
-                  "sequence": 319
+                  "sequence": 321
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.debut_qiyuxian",
@@ -28163,7 +28179,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "齐羽仙·招牌登场",
                   "detail": "留在现场完成“齐羽仙·招牌登场”的首次接触",
-                  "sequence": 320
+                  "sequence": 322
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.lvzhi_zhenjiu",
@@ -28171,7 +28187,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "亲裁诸吕",
                   "detail": "见证吕雉亲裁诸吕并承接政局变化",
-                  "sequence": 321
+                  "sequence": 323
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_05",
@@ -28179,7 +28195,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "董卓拥立定陶王为帝",
                   "detail": "到昭阳宫参与新帝登基",
-                  "sequence": 322
+                  "sequence": 324
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_06",
@@ -28187,7 +28203,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "郭解之死",
                   "detail": "在洛都保护郭解",
-                  "sequence": 323
+                  "sequence": 325
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_07",
@@ -28195,7 +28211,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "董卓之死",
                   "detail": "在昭阳宫保护董卓",
-                  "sequence": 324
+                  "sequence": 326
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.highlight_banchao_lamb_leg",
@@ -28203,7 +28219,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "班超羊腿镇场",
                   "detail": "完整见证班超以霹雳手段镇场并为田荣留下退路",
-                  "sequence": 325
+                  "sequence": 327
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_08",
@@ -28211,7 +28227,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "阮香凝透露定陶王与盛姬关联",
                   "detail": "在宫内与阮香凝交谈",
-                  "sequence": 326
+                  "sequence": 328
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.han_marquis_wuyang_enfeoff",
@@ -28219,7 +28235,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "受封舞阳侯",
                   "detail": "看过酬功协议，受封舞阳侯",
-                  "sequence": 327
+                  "sequence": 329
                 },
                 {
                   "id": "chronicle.lyg.dingtao_beijing.lyg.event.s01_09",
@@ -28227,7 +28243,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "吕冀赐死",
                   "detail": "前往永巷赐死吕冀",
-                  "sequence": 328
+                  "sequence": 330
                 },
                 {
                   "id": "chronicle.stage.lyg.dingtao_beijing.lyg.mijing_rumen",
@@ -28235,7 +28251,7 @@
                   "stageId": "lyg.dingtao_beijing",
                   "title": "完成「六朝燕歌行·退败」",
                   "detail": "进入「六朝燕歌行·鸩毒」",
-                  "sequence": 329
+                  "sequence": 331
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_01",
@@ -28243,7 +28259,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "郭解送葬",
                   "detail": "在舞阳侯府为郭解送葬",
-                  "sequence": 330
+                  "sequence": 332
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_02",
@@ -28251,7 +28267,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "赵飞燕中毒昏迷",
                   "detail": "在洛都救治中毒昏迷的赵飞燕",
-                  "sequence": 331
+                  "sequence": 333
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_03",
@@ -28259,7 +28275,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "程宗扬割腕输血救赵飞燕",
                   "detail": "在程府为赵飞燕输血疗伤",
-                  "sequence": 332
+                  "sequence": 334
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_04",
@@ -28267,7 +28283,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "云丹琉闯入质问婚事",
                   "detail": "在洛都应对云丹琉的婚事质问",
-                  "sequence": 333
+                  "sequence": 335
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_05",
@@ -28275,7 +28291,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "程宗扬与云苍峰商议婚事与财政",
                   "detail": "在洛都与云苍峰商议婚礼和财政",
-                  "sequence": 334
+                  "sequence": 336
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_06",
@@ -28283,7 +28299,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "程宗扬请霍子孟做媒",
                   "detail": "在洛都请霍子孟做媒证婚",
-                  "sequence": 335
+                  "sequence": 337
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_07",
@@ -28291,7 +28307,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "程宗扬探视金蜜镝并谈论帝统",
                   "detail": "在洛都探视金蜜镝谈帝统",
-                  "sequence": 336
+                  "sequence": 338
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_08",
@@ -28299,7 +28315,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "程宗扬安排武帝秘境探索",
                   "detail": "在胶西邸安排武帝秘境探索",
-                  "sequence": 337
+                  "sequence": 339
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.s02_09",
@@ -28307,7 +28323,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "程宗扬在武帝像前引发真龙异象",
                   "detail": "在武帝像前观察真龙异象",
-                  "sequence": 338
+                  "sequence": 340
                 },
                 {
                   "id": "chronicle.lyg.mijing_rumen.lyg.event.mijing_superuser_roster",
@@ -28315,7 +28331,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "冰冰验明超级用户",
                   "detail": "触龙珠触发AI冰冰，获超级管理员权限，并让冰冰验明在场众人谁在超级用户名单上",
-                  "sequence": 339
+                  "sequence": 341
                 },
                 {
                   "id": "chronicle.stage.lyg.mijing_rumen.lyg.han_succession",
@@ -28323,7 +28339,7 @@
                   "stageId": "lyg.mijing_rumen",
                   "title": "完成「六朝燕歌行·鸩毒」",
                   "detail": "进入「六朝燕歌行·汉嗣更替与通幽突破」",
-                  "sequence": 340
+                  "sequence": 342
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_01_beat",
@@ -28331,7 +28347,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "帝陵分兵",
                   "detail": "前往帝陵，追上巫宗",
-                  "sequence": 341
+                  "sequence": 343
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_02_beat",
@@ -28339,7 +28355,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "赵氏父兄失踪",
                   "detail": "在帝陵调查赵氏父兄下落",
-                  "sequence": 342
+                  "sequence": 344
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_03_beat",
@@ -28347,7 +28363,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "吕雉入府",
                   "detail": "在程府询问吕雉来意",
-                  "sequence": 343
+                  "sequence": 345
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_04_beat",
@@ -28355,7 +28371,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "拥立阴谋",
                   "detail": "转告程宗扬拥立阴谋内容",
-                  "sequence": 344
+                  "sequence": 346
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_05_beat",
@@ -28363,7 +28379,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "蛇夫人计划",
                   "detail": "向赵合德询问蛇夫人计划",
-                  "sequence": 345
+                  "sequence": 347
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_06_beat",
@@ -28371,7 +28387,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "加速登基",
                   "detail": "在长秋宫加速登基事宜",
-                  "sequence": 346
+                  "sequence": 348
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_07_beat",
@@ -28379,7 +28395,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "长秋宫夜入",
                   "detail": "从密道夜入长秋宫",
-                  "sequence": 347
+                  "sequence": 349
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_08_beat",
@@ -28387,7 +28403,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "登基骤变",
                   "detail": "在登基大典助程宗扬行功",
-                  "sequence": 348
+                  "sequence": 350
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_09_beat",
@@ -28395,7 +28411,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "通幽突破",
                   "detail": "在登基典仪中突破通幽境",
-                  "sequence": 349
+                  "sequence": 351
                 },
                 {
                   "id": "chronicle.lyg.han_succession.lyg.event.han_succession_10_beat",
@@ -28403,7 +28419,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "审问汪臻",
                   "detail": "审问汪臻关于白员外传说",
-                  "sequence": 350
+                  "sequence": 352
                 },
                 {
                   "id": "chronicle.stage.lyg.han_succession.lyg.changgan_begins",
@@ -28411,7 +28427,7 @@
                   "stageId": "lyg.han_succession",
                   "title": "完成「六朝燕歌行·汉嗣更替与通幽突破」",
                   "detail": "进入「六朝燕歌行·灞桥」",
-                  "sequence": 351
+                  "sequence": 353
                 }
               ],
               "acquaintances": {
@@ -28933,7 +28949,7 @@
                   "name": "班超",
                   "kind": "joined",
                   "atStageId": "lyl.lin_an_bridge",
-                  "atEventId": "lyl.event.arrange_escape_route",
+                  "atEventId": "lyl.event.han_beiyuan_council",
                   "identityAtMeeting": "新招揽士人",
                   "backfilled": false
                 },
@@ -37504,8 +37520,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:372": {
-                  "id": "line-checkpoint:372",
+                "line-checkpoint:371": {
+                  "id": "line-checkpoint:371",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37524,8 +37540,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:373": {
-                  "id": "line-checkpoint:373",
+                "line-checkpoint:372": {
+                  "id": "line-checkpoint:372",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38044,8 +38060,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:400": {
-                  "id": "line-checkpoint:400",
+                "line-checkpoint:399": {
+                  "id": "line-checkpoint:399",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38064,8 +38080,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:401": {
-                  "id": "line-checkpoint:401",
+                "line-checkpoint:400": {
+                  "id": "line-checkpoint:400",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38584,8 +38600,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:428": {
-                  "id": "line-checkpoint:428",
+                "line-checkpoint:427": {
+                  "id": "line-checkpoint:427",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38604,8 +38620,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:429": {
-                  "id": "line-checkpoint:429",
+                "line-checkpoint:428": {
+                  "id": "line-checkpoint:428",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38884,8 +38900,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:444": {
-                  "id": "line-checkpoint:444",
+                "line-checkpoint:443": {
+                  "id": "line-checkpoint:443",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38904,8 +38920,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:445": {
-                  "id": "line-checkpoint:445",
+                "line-checkpoint:444": {
+                  "id": "line-checkpoint:444",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -39081,6 +39097,46 @@
                     "日": 29,
                     "小时": 16,
                     "分钟": 27
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:454": {
+                  "id": "line-checkpoint:454",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 29,
+                    "小时": 16,
+                    "分钟": 27
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 29,
+                    "小时": 16,
+                    "分钟": 42
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:455": {
+                  "id": "line-checkpoint:455",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 29,
+                    "小时": 16,
+                    "分钟": 42
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 29,
+                    "小时": 16,
+                    "分钟": 57
                   },
                   "version": 1
                 }

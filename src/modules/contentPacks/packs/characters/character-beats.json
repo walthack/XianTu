@@ -438,9 +438,11 @@
     {
       "name": "何漪莲",
       "eventIds": [
-        "lyl.event.taiquan_afterfall_02_beat"
+        "lyl.event.taiquan_afterfall_02_beat",
+        "lyl.event.han_beiyuan_council",
+        "lyl.event.han_suanmin_talk"
       ],
-      "reviewSummary": "taiquan_afterfall_02_beat (688) 旧部受庞白鸿指使下毒灭口，获救脱险后报上洛帮帮主身份道谢"
+      "reviewSummary": "taiquan_afterfall_02_beat (688) 旧部受庞白鸿指使下毒灭口，获救脱险后报上洛帮帮主身份道谢／han_beiyuan_council (860) 点出洛水冬至前封冻停航，北院厅议上提出停千料大船、改小船竹筏控运／han_suanmin_talk (878) 算缗夜谈立下商会用人底线，头一次被当作能干事的人看待"
     },
     {
       "name": "吕雉",

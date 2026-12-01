@@ -97,9 +97,16 @@ export const CANON_RAIL_PROFILES: CanonRailProfile[] = withDefaultLineExtraRailB
 ]);
 
 /** Only source-anchored stages may enter the default-line registry. */
-export function getCanonRailProfile(runtime: { modId?: unknown } | null | undefined): CanonRailProfile | null {
+export function getCanonRailProfile(runtime: { modId?: unknown; events?: unknown } | null | undefined): CanonRailProfile | null {
   if (typeof runtime?.modId !== 'string') return null;
-  return CANON_RAIL_PROFILES.find(profile => profile.modId === runtime.modId) || null;
+  const profile = CANON_RAIL_PROFILES.find(profile => profile.modId === runtime.modId) || null;
+  // 旧档：事件烘焙在存档里，后来插进 rail 的新拍旧档里没有；主线顺序只认存档里有的拍，免得轮到一拍不存在的事件而卡住（不补拍）。
+  if (!profile || !Array.isArray(runtime.events) || !runtime.events.length) return profile;
+  const saved = new Set((runtime.events as Array<{ id?: unknown }>).map(event => event?.id));
+  const orderedEventIds = profile.orderedEventIds.filter(id => saved.has(id));
+  return orderedEventIds.length === profile.orderedEventIds.length || !orderedEventIds.length
+    ? profile
+    : { ...profile, orderedEventIds };
 }
 
 export function getCanonRailContract(profile: CanonRailProfile | null, eventId: string): CanonRailContract | null {
