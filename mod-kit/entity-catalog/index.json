@@ -255,12 +255,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.haishen_hall_merfolk:shield_mingzhu_in_haishen_hall",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.hongmiao_controlled:confirm_hongmiao_allies_controlled",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
@@ -399,12 +393,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.persuade_wuerlang:hear_wuerlang_return_wuyuan",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.persuade_wuerlang:keep_wuerlang_and_caravan_south",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
@@ -431,12 +419,6 @@
       "kind": "action",
       "id": "lcq.event.pull_harpoon_lemingzhu_ins_lmz_harpoon:act.lmz.l3.pull.v_shielded",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.pull_harpoon_lemingzhu:pull_harpoon_from_mingzhu",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
     },
     {
@@ -495,19 +477,7 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.regroup_caravan_envoy:regroup_remaining_caravan",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.ruins_ghost_warriors:help_yibiao_hold_ruins",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.ruins_ghost_warriors:identify_dong_marks_in_ruins",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
     },
@@ -988,12 +958,6 @@
     {
       "kind": "action",
       "id": "lcq.event.s04b_lingfei_baiyi_crisis_19:advance_declared_objective",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s04b_xi_furen_trade_route:hold_xi_furen_to_terms",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
     },
@@ -2073,12 +2037,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.spot_dong_informant:clarify_weapon_deal_danger",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.spot_dong_informant:handle_dong_eavesdropper",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
@@ -2127,12 +2085,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.weapon_deal_with_geluo:open_weapon_talk_with_geluo",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.wuerlang_joins:confirm_wuerlang_no_prior_promise",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_02.json",
       "aliases": []
@@ -2147,12 +2099,6 @@
       "kind": "action",
       "id": "lcq.event.wuerlang_slays_dagu:advance_declared_objective",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.wuerlang_slays_dagu:hold_dagu_siege_line",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
     },
     {
@@ -2223,12 +2169,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.xieyi_biling_war:hear_xieyi_biling_war_and_crown",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.xieyi_entrustment:accept_entrustment",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05b.json",
       "aliases": []
@@ -2260,12 +2200,6 @@
     {
       "kind": "action",
       "id": "lcq.event.yiyang_repels_yinsha:repel_yinsha_with_yiyang_yang",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.yiyang_repels_yinsha:shield_suli_from_yinsha_assault",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
     },
@@ -21960,18 +21894,6 @@
     {
       "kind": "text",
       "id": "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.yinzhu_strikes_ajia.line",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "actionDisplay.lcq.event.weapon_deal_with_geluo.open_weapon_talk_with_geluo.label",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "actionDisplay.lcq.event.weapon_deal_with_geluo.open_weapon_talk_with_geluo.line",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

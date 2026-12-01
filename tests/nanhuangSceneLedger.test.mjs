@@ -48,14 +48,15 @@ test('actor missing/return and masked envoy are step-based; gender and race proj
  facts.applyStepSceneLedger(s,rt(s),'lcq.event.s04b_lingfei_baiyi_crisis_19','advance_declared_objective');
  assert.equal(rt(s).sceneLedger.actors.祁远.status,'missing');assert.equal(rt(s).sceneLedger.actors.石刚.status,'missing');
  const regroup=rt(s).events.find(e=>e.id==='lcq.event.regroup_caravan_envoy');
- const [first,second]=regroup.playerCompletionContract.actions;
- const before=readLocalMemoryCapsule(s,{eventId:regroup.id,actionId:first.id});assert.ok(!before.presentNames.includes('阁罗'));assert.ok(!before.presentNames.includes('鬼王峒使者'));assert.ok(before.presentNames.includes('乐明珠'));
- const during=readLocalMemoryCapsule(s,{eventId:regroup.id,actionId:second.id});assert.ok(during.presentNames.includes('鬼王峒使者'));assert.ok(!during.presentNames.includes('阁罗'));
- const deal=rt(s).events.find(e=>e.id==='lcq.event.weapon_deal_with_geluo');facts.applyStepSceneLedger(s,rt(s),deal.id,deal.playerCompletionContract.actions[0].id);
- assert.equal(rt(s).sceneLedger.actors.祁远.status,'present');assert.ok(!departedPresentNames(rt(s)).includes('祁远'));
+ // 04b 并步后收拢商队这拍是一个入口（使者到场是这拍的结果），没有「使者到场前」的单独一步了
+ const [only]=regroup.playerCompletionContract.actions;assert.equal(regroup.playerCompletionContract.actions.length,1);
+ const during=readLocalMemoryCapsule(s,{eventId:regroup.id,actionId:only.id});assert.ok(during.presentNames.includes('鬼王峒使者'));assert.ok(!during.presentNames.includes('阁罗'));assert.ok(during.presentNames.includes('乐明珠'));
  const intro=rt(s).events.find(e=>e.id==='lcq.event.xiaozi_first_appears');const capsule=readLocalMemoryCapsule(s,{eventId:intro.id,actionId:intro.playerCompletionContract.actions[0].id});
  const x=capsule.presentActors.find(a=>a.name==='小紫');assert.equal(x.gender,'女');assert.equal(x.race,'碧鲮族');assert.doesNotMatch(JSON.stringify(x),/岳帅|碧姬|之女/);
  assert.ok(capsule.presentActors.find(a=>a.name==='云苍峰')?.称呼.对主角==='程小哥');
+ // 04b 并步后兵器生意一步就落账两步的效果（含小紫母系已演出），所以祁远归队放在小紫首见的防剧透检查之后
+ const deal=rt(s).events.find(e=>e.id==='lcq.event.weapon_deal_with_geluo');facts.applyStepSceneLedger(s,rt(s),deal.id,deal.playerCompletionContract.actions[0].id);
+ assert.equal(rt(s).sceneLedger.actors.祁远.status,'present');assert.ok(!departedPresentNames(rt(s)).includes('祁远'));
 });
 test('clock is monotonic/idempotent, K20 records one-yang without inventing a generic realm conversion',async()=>{
  const s=await open('04b_lingfei_baiyi_crisis'),old=s.角色.属性.境界.名称;
