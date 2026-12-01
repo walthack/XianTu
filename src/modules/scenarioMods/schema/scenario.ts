@@ -763,6 +763,9 @@ export interface ScenarioModEventNarrativeVariant {
   description?: string;
   axisBeat?: string;
   objective?: string;
+  /** 按钮文字与填入输入框的话（可选，成对或单给）：只换页面展示，合同 id/hash 与结算不变；只对单动作事件生效（storyActionPresentation）。 */
+  actionLabel?: string;
+  actionText?: string;
 }
 
 export interface ScenarioModChapter {
