@@ -4821,6 +4821,19 @@
   {
     "kind": "action",
     "stage": "lyl.luoyang_cloud_secret",
+    "event": "lyl.event.han_beiyuan_council",
+    "action": "settle_luoshui_shipping_control",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.han_beiyuan_council",
+      "actionId": "settle_luoshui_shipping_control",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.luoyang_cloud_secret",
     "event": "lyl.event.han_xingyue_framed",
     "action": "show_watch_gain_yan_trust",
     "receipt": {
@@ -4841,6 +4854,19 @@
       "completed": true,
       "eventId": "lyl.event.han_xingyue_framed",
       "actionId": "hear_xingyue_framed_for_zuowu",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.luoyang_cloud_secret",
+    "event": "lyl.event.han_suanmin_talk",
+    "action": "talk_suanmin_and_staffing_line",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.han_suanmin_talk",
+      "actionId": "talk_suanmin_and_staffing_line",
       "outcome": "success"
     }
   },

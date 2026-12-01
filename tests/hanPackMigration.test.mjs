@@ -37,7 +37,8 @@ test('汉 6 关的关／事件／章 id 不再写在框架 TS 文件里（允许
     for (const e of mod.scenario.events) ids.add(e.id);
     for (const c of mod.scenario.chapters) ids.add(c.id);
   }
-  assert.equal(ids.size, 6 + 83 + 10);
+  // 事件 83→85：何漪莲补出场第二步在洛都关加北院厅议、算缗夜谈两拍（用户 2026-12-02 00:45 定方案 C）
+  assert.equal(ids.size, 6 + 85 + 10);
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const token = new RegExp(`(?<![\\w.])(?:${[...ids].map(escape).join('|')})(?![\\w])`, 'g');
   for (const file of ['src/modules/scenarioMods/canonRail.ts', 'src/utils/musicLibrary.ts',

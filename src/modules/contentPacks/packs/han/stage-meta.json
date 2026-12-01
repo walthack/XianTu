@@ -25,7 +25,13 @@
         "lyl.event.han_huo_villa": {
           "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
         },
+        "lyl.event.han_beiyuan_council": {
+          "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
+        },
         "lyl.event.han_xingyue_framed": {
+          "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
+        },
+        "lyl.event.han_suanmin_talk": {
           "uiChapterId": "lyl.chapter.luoyang_cloud_secret_court"
         },
         "lyl.event.han_limit_field": {

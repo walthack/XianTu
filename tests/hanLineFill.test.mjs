@@ -70,7 +70,8 @@ test('汉线补全：rail 插入位置按原著序——718 抵舞都先于云�
     'taiquan_afterfall_05_beat', 'pan_settlement_clash', 'pan_hetu_exit', 'fen_wuchen_destroys_gate', 'taiquan_portal_exit', 'han_shouyang_gaoyanei', 'taiquan_afterfall_06_beat', 'taiquan_afterfall_07_beat',
     'han_wudu_bingsi', 'jin_guangyuan_ledger', 'taiquan_afterfall_08_beat', 'taiquan_afterfall_09_beat', 'han_court_grain_blame', 'taiquan_afterfall_10_beat',
   ]);
-  assert.deepEqual(short('lyl.luoyang_cloud_secret').slice(8), ['s05_09', 'han_yuedan_ping', 'han_huo_villa', 'han_xingyue_framed', 'han_limit_field']);
+  assert.deepEqual(short('lyl.luoyang_cloud_secret').slice(8), ['s05_09', 'han_yuedan_ping', 'han_huo_villa', 'han_beiyuan_council', 'han_xingyue_framed', 'han_suanmin_talk', 'han_limit_field']);
+  // ↑ 何漪莲补出场第二步（用户 2026-12-02 00:45 定方案 C）：北院厅议接霍府别院、算缗夜谈接星月湖被诬
   assert.deepEqual(railOf('lyl.han_palace_endgame').orderedEventIds.slice(0, 9), [...NIGHT, lyl('han_palace_endgame_01_beat')]);
   assert.deepEqual(short('lyg.dingtao_beijing').slice(7), ['s01_08', 'han_marquis_wuyang_enfeoff', 's01_09']);
   assert.deepEqual(short('lyg.mijing_rumen').slice(-2), ['s02_09', 'mijing_superuser_roster']);
