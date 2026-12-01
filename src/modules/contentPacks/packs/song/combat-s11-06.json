@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "id": "combat.song.s11_06.guo_zun",
+    "version": 1,
+    "scene": {
+      "kind": "combat"
+    },
+    "hook": {
+      "eventId": "lcq.event.s11_06_snow_battle",
+      "actionId": "advance_declared_objective",
+      "required": false,
+      "ambushAfterStall": 3,
+      "completionSceneByOutcome": {
+        "win": {
+          "fixedFacts": [
+            "你从郭遵手里抢回了月霜，随军退走。"
+          ],
+          "fallbackText": "你从郭遵手里抢回了月霜，随军退走。",
+          "factChecks": []
+        },
+        "lose": {
+          "fixedFacts": [
+            "你受了重伤，没能截住郭遵；臧修等人拼死把月霜抢了回来，月霜活着。"
+          ],
+          "fallbackText": "你受了重伤，没能截住郭遵；臧修等人拼死把月霜抢了回来，月霜活着。",
+          "factChecks": []
+        }
+      }
+    },
+    "source": "用户2026-12-01 21:49 宋线战斗拍方案甲 #5（设拍数防逃走）；原著第241章「退兵」qyj 36950–36983",
+    "readiness": "ready"
+  },
+  "objective": {
+    "text": "在郭遵挟着月霜回阵之前截住他，把月霜抢回来",
+    "win": {
+      "party": "guo",
+      "track": "hold",
+      "reach": "final"
+    }
+  },
+  "parties": [
+    {
+      "id": "pc",
+      "side": "player_side",
+      "ref": "liuchao.character.cheng_zongyang",
+      "player": true
+    },
+    {
+      "id": "guo",
+      "side": "opposed",
+      "ref": "郭遵",
+      "aliases": [
+        "郭遵",
+        "宋将",
+        "骑兵",
+        "宋军骑兵"
+      ],
+      "tracks": [
+        {
+          "id": "hold",
+          "kind": "harm",
+          "scale": [
+            "挟着月霜回阵",
+            "被截住",
+            "月霜被抢回"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "月霜被抢回",
+            "ceiling": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "zang",
+      "side": "player_side",
+      "ref": "liuchao.character.zang_xiu",
+      "role": "assist"
+    },
+    {
+      "id": "yue",
+      "side": "player_side",
+      "ref": "lcq.character.yue_shuang",
+      "protected": true
+    }
+  ],
+  "goals": [
+    {
+      "id": "intercept",
+      "label": "截住郭遵，抢回月霜",
+      "aliases": [
+        "截住郭遵",
+        "抢回月霜",
+        "攻击郭遵",
+        "拦住郭遵",
+        "救月霜"
+      ],
+      "type": "push",
+      "track": "hold",
+      "baseDifficulty": 14,
+      "targetIds": [
+        "guo"
+      ]
+    },
+    {
+      "id": "defend",
+      "label": "防守撑住",
+      "type": "support",
+      "baseDifficulty": 12
+    }
+  ],
+  "enemyActions": [
+    {
+      "id": "charge",
+      "party": "guo",
+      "label": "郭遵与骑兵冲撞",
+      "target": "player",
+      "attack": {
+        "dc": 14
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    }
+  ],
+  "defeat": {
+    "conditions": [
+      {
+        "kind": "partyDowned",
+        "party": "pc"
+      }
+    ],
+    "outcome": {
+      "type": "continue"
+    }
+  },
+  "clock": {
+    "beats": 6,
+    "onTimeout": {
+      "type": "close",
+      "as": "lose"
+    }
+  },
+  "closing": {
+    "win": {
+      "flags": {
+        "scene.song_s11_06.result": "win"
+      },
+      "rewards": [],
+      "text": "你从郭遵手里抢回了月霜，随军退走。",
+      "afterState": [
+        {
+          "id": "yueshuang_alive",
+          "ref": "lcq.character.yue_shuang",
+          "requirement": "月霜活着",
+          "forbiddenNarration": [
+            "月霜死",
+            "月霜身亡"
+          ]
+        }
+      ]
+    },
+    "lose": {
+      "flags": {
+        "scene.song_s11_06.result": "lose"
+      },
+      "rewards": [],
+      "text": "你受了重伤，没能截住郭遵；臧修等人拼死把月霜抢了回来，月霜活着。",
+      "fixedCosts": [
+        {
+          "id": "pc_wound",
+          "target": "pc",
+          "effect": "wound.severe",
+          "statuses": [
+            {
+              "status": "wound.severe"
+            }
+          ]
+        }
+      ],
+      "afterState": [
+        {
+          "id": "yueshuang_alive",
+          "ref": "lcq.character.yue_shuang",
+          "requirement": "月霜活着",
+          "forbiddenNarration": [
+            "月霜死",
+            "月霜身亡"
+          ]
+        }
+      ]
+    }
+  },
+  "narration": {
+    "requiredFacts": [
+      "郭遵挟着月霜要回阵；拍数用完算他带人走成，记为输。无论输赢月霜都活着。"
+    ]
+  },
+  "levelContext": {
+    "chapter": 241,
+    "nonLevelPartyIds": [
+      "guo"
+    ]
+  },
+  "rewardPolicy": {
+    "itemIds": []
+  }
+}
