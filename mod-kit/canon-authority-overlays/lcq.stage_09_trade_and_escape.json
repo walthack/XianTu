@@ -21,7 +21,8 @@
         "lcq.event.spoils_split",
         "lcq.event.s09_01_eight_steeds_leave",
         "lcq.event.xiangfu_stance",
-        "lcq.event.s09_02_yun_ruyao_faints"
+        "lcq.event.s09_02_yun_ruyao_faints",
+        "lcq.event.yun_ruyao_private_vow"
       ]
     },
     {
@@ -35,6 +36,65 @@
       "path": "canon.characters[id=liuchao.character.qin_han].profile.appearance",
       "from": "头戴紫貂玉珰，锦衣华服，身材精悍，长发飞舞，虎目精光内敛，偶尔目露奇光。；白发萧索，夜眼锐利如鹰隼，目光阴冷。身形稳如渊岳，流露逼人气势。半显阳刚半显阴柔。",
       "to": "头戴紫貂玉珰，锦衣华服，身材精悍，长发飞舞，虎目精光内敛，偶尔目露奇光。；夜眼锐利如鹰隼，目光阴冷。身形稳如渊岳，流露逼人气势。半显阳刚半显阴柔。"
+    },
+    {
+      "op": "insertAfter",
+      "path": "scenario.events",
+      "afterId": "lcq.event.quanyuji_soul_pill",
+      "value": {
+        "id": "lcq.event.yun_ruyao_private_vow",
+        "name": "寒夜私定",
+        "description": "动身去江州的前一夜，程宗扬独自去云府小楼看云如瑶。她说起自己的娘很早就去世了，早已记不得模样；说话间寒毒发作，身子冷得发颤，程宗扬运功替她暖身，压下了寒意。寒夜相暖，两人私下定约：她若嫁人，只嫁给他。她口中唤的仍是「萧哥哥」——程宗扬顶着小侯爷的名头，这一夜终究没把真实身份说破。",
+        "objective": "动身去江州前一夜，去云府小楼看云如瑶",
+        "axisSeq": 358,
+        "axisAnchor": "六朝清羽记·#201·第197章·献媚",
+        "axisBeat": "程宗扬去江州前夜私会云如瑶：她说起生母早逝，寒毒发作，程宗扬运功替她暖身；两人私定，她仍当他是萧家小侯爷。",
+        "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.s09_02.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s09_04.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.yun_ruyao_private_vow.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang"
+        ],
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "visit_yun_ruyao_before_jiangzhou",
+              "label": "动身去江州前一夜，去云府小楼看云如瑶",
+              "actionText": "动身去江州前一夜，我独自去云府小楼看云如瑶，陪她说说话。",
+              "timeCost": 1,
+              "outcomeText": {
+                "success": "你已在动身去江州前一夜去云府小楼看过云如瑶；事件完成真值由本地引擎落账。",
+                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+              }
+            }
+          ]
+        },
+        "exploration": {
+          "role": "seed"
+        }
+      }
     }
   ]
 }

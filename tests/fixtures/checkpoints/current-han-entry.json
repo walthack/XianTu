@@ -17,7 +17,7 @@
             "月": 3,
             "日": 27,
             "小时": 11,
-            "分钟": 42
+            "分钟": 57
           },
           "calendarVersion": 1
         },
@@ -80,7 +80,7 @@
               "突破描述": "练功积累，后期进度满后可冲关。",
               "九阳层次": "一阳"
             },
-            "声望": 4600,
+            "声望": 4620,
             "气血": {
               "当前": 100,
               "上限": 100
@@ -20424,13 +20424,13 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 15,
+                  "learnedAtTurn": 9,
                   "claim": "你已知晓剑玉姬",
                   "source": {
                     "kind": "observed",
-                    "label": "剑玉姬落棋"
+                    "label": "云家断援"
                   },
-                  "sourceEventId": "lyl.event.xiaoyingzhou_blacksea_trap_07_beat"
+                  "sourceEventId": "lyl.event.song_ruyao_frame"
                 },
                 "knowledge.player.entity.liuchao.character.jing_li": {
                   "factId": "knowledge.player.entity.liuchao.character.jing_li",
@@ -22967,12 +22967,20 @@
                   "sequence": 231
                 },
                 {
+                  "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.song_ruyao_frame",
+                  "type": "event",
+                  "stageId": "lyl.xiaoyingzhou_blacksea_trap",
+                  "title": "云家断援",
+                  "detail": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由",
+                  "sequence": 232
+                },
+                {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_lin_takes_seat",
                   "type": "event",
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "蔺采泉继位",
                   "detail": "到鹤林观看蔺采泉继位，并确认秋少君出任教御",
-                  "sequence": 232
+                  "sequence": 233
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.song_baochao_appointed",
@@ -22980,7 +22988,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "宝钞局主事",
                   "detail": "接下宝钞局主事的诏旨",
-                  "sequence": 233
+                  "sequence": 234
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_03_beat",
@@ -22988,7 +22996,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "林冲刺配",
                   "detail": "前往江州营救林冲",
-                  "sequence": 234
+                  "sequence": 235
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_04_beat",
@@ -22996,7 +23004,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "野猪林乱战",
                   "detail": "前往野猪林",
-                  "sequence": 235
+                  "sequence": 236
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_05_beat",
@@ -23004,7 +23012,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "静善夜袭",
                   "detail": "在野猪林防范静善",
-                  "sequence": 236
+                  "sequence": 237
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_06_beat",
@@ -23012,7 +23020,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "明庆寺旧识",
                   "detail": "潜入明庆寺观音殿",
-                  "sequence": 237
+                  "sequence": 238
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_07_beat",
@@ -23020,7 +23028,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "剑玉姬落棋",
                   "detail": "在太医局调查医档",
-                  "sequence": 238
+                  "sequence": 239
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_08_beat",
@@ -23028,7 +23036,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "小瀛洲杀局",
                   "detail": "前往小瀛洲",
-                  "sequence": 239
+                  "sequence": 240
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_09_beat",
@@ -23036,7 +23044,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "剑玉姬真身",
                   "detail": "前往保宁寺放生池",
-                  "sequence": 240
+                  "sequence": 241
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_blacksea_trap_10_beat",
@@ -23044,7 +23052,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "八臂收束",
                   "detail": "在保宁寺突围",
-                  "sequence": 241
+                  "sequence": 242
                 },
                 {
                   "id": "chronicle.lyl.xiaoyingzhou_blacksea_trap.lyl.event.xiaoyingzhou_cement_truce",
@@ -23052,7 +23060,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "水泥换休战",
                   "detail": "用晴州水泥代理权换黑魔海五年不踏入宋国",
-                  "sequence": 242
+                  "sequence": 243
                 },
                 {
                   "id": "chronicle.stage.lyl.xiaoyingzhou_blacksea_trap.lyl.taiquan_sacred_fruit",
@@ -23060,7 +23068,7 @@
                   "stageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "title": "完成「六朝云龙吟·临安小瀛洲与黑魔海杀局」",
                   "detail": "进入「六朝云龙吟·临安收束与赤阳圣果」",
-                  "sequence": 243
+                  "sequence": 244
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_01",
@@ -23068,7 +23076,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "小瀛洲战后",
                   "detail": "在翠微园处理伤员与善后",
-                  "sequence": 244
+                  "sequence": 245
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_02",
@@ -23076,7 +23084,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "黑魔海撤出谈判",
                   "detail": "在翠微园花厅商议撤军条件",
-                  "sequence": 245
+                  "sequence": 246
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_03",
@@ -23084,7 +23092,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "高俅秘辛",
                   "detail": "与高俅密谈，探查身世之谜",
-                  "sequence": 246
+                  "sequence": 247
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.sacred_against_lin",
@@ -23092,7 +23100,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "承诺对付蔺采泉",
                   "detail": "在翠微园向卓云君承诺对付现任掌教蔺采泉，并写下盘江程氏股份",
-                  "sequence": 247
+                  "sequence": 248
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.sacred_jin_drought",
@@ -23100,7 +23108,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "晋旱收粮",
                   "detail": "趁晋国大旱收粮，把建康当成营销中心来做",
-                  "sequence": 248
+                  "sequence": 249
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_04",
@@ -23108,7 +23116,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "云涛观迷楼",
                   "detail": "前往云涛观迷楼探索机关",
-                  "sequence": 249
+                  "sequence": 250
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_05",
@@ -23116,7 +23124,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "太泉钥匙",
                   "detail": "在迷楼中寻找太泉钥匙线索",
-                  "sequence": 250
+                  "sequence": 251
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_06",
@@ -23124,7 +23132,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "盘江股东大会",
                   "detail": "参加盘江程氏股东大会",
-                  "sequence": 251
+                  "sequence": 252
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_07",
@@ -23132,7 +23140,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "抵达苍澜镇",
                   "detail": "抵达苍澜镇，打听进入太泉古阵的路",
-                  "sequence": 252
+                  "sequence": 253
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_08",
@@ -23140,7 +23148,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "殇侯出手",
                   "detail": "在苍澜镇应对殇侯与君雄飞冲突",
-                  "sequence": 253
+                  "sequence": 254
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_09",
@@ -23148,7 +23156,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "酒店下毒乱战",
                   "detail": "在酒店解决下毒乱战",
-                  "sequence": 254
+                  "sequence": 255
                 },
                 {
                   "id": "chronicle.lyl.taiquan_sacred_fruit.lyl.event.taiquan_sacred_fruit_10",
@@ -23156,7 +23164,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "赤阳圣果争夺",
                   "detail": "前往火山口争夺赤阳圣果",
-                  "sequence": 255
+                  "sequence": 256
                 },
                 {
                   "id": "chronicle.stage.lyl.taiquan_sacred_fruit.lyl.taiquan_core_conflict",
@@ -23164,7 +23172,7 @@
                   "stageId": "lyl.taiquan_sacred_fruit",
                   "title": "完成「六朝云龙吟·临安收束与赤阳圣果」",
                   "detail": "进入「六朝云龙吟·未来」",
-                  "sequence": 256
+                  "sequence": 257
                 },
                 {
                   "id": "chronicle.lyl.taiquan_core_conflict.lyl.event.yu_baiying_truce",
@@ -23172,7 +23180,7 @@
                   "stageId": "lyl.taiquan_core_conflict",
                   "title": "虞白樱的临时合作",
                   "detail": "前往魔墟救出虞白樱",
-                  "sequence": 257
+                  "sequence": 258
                 },
                 {
                   "id": "chronicle.lyl.taiquan_core_conflict.lyl.event.find_exit",
@@ -23180,7 +23188,7 @@
                   "stageId": "lyl.taiquan_core_conflict",
                   "title": "寻找出口",
                   "detail": "在蚁穴中寻找出口",
-                  "sequence": 258
+                  "sequence": 259
                 },
                 {
                   "id": "chronicle.stage.lyl.taiquan_core_conflict.lyl.taiquan_afterfall",
@@ -23188,7 +23196,7 @@
                   "stageId": "lyl.taiquan_core_conflict",
                   "title": "完成「六朝云龙吟·未来」",
                   "detail": "进入「六朝云龙吟·太泉余波与洛都入局」",
-                  "sequence": 259
+                  "sequence": 260
                 },
                 {
                   "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_afterfall_01_beat",
@@ -23196,7 +23204,7 @@
                   "stageId": "lyl.taiquan_afterfall",
                   "title": "蚁穴脱险",
                   "detail": "在蚁穴中寻找出路",
-                  "sequence": 260
+                  "sequence": 261
                 },
                 {
                   "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_afterfall_02_beat",
@@ -23204,7 +23212,7 @@
                   "stageId": "lyl.taiquan_afterfall",
                   "title": "下水道救人",
                   "detail": "前往下水道救人",
-                  "sequence": 261
+                  "sequence": 262
                 },
                 {
                   "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_afterfall_03_beat",
@@ -23212,7 +23220,7 @@
                   "stageId": "lyl.taiquan_afterfall",
                   "title": "魔墟夺宝",
                   "detail": "前往魔墟寻找宝物",
-                  "sequence": 262
+                  "sequence": 263
                 },
                 {
                   "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_afterfall_04_beat",
@@ -23220,7 +23228,7 @@
                   "stageId": "lyl.taiquan_afterfall",
                   "title": "莫氏对质",
                   "detail": "与莫如霖对质",
-                  "sequence": 263
+                  "sequence": 264
                 },
                 {
                   "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_afterfall_05_beat",
@@ -23228,7 +23236,7 @@
                   "stageId": "lyl.taiquan_afterfall",
                   "title": "太泉古阵",
                   "detail": "探索人类居住区",
-                  "sequence": 264
+                  "sequence": 265
                 }
               ],
               "acquaintances": {
@@ -30659,8 +30667,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:309": {
-                  "id": "line-checkpoint:309",
+                "line-checkpoint:308": {
+                  "id": "line-checkpoint:308",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30859,10 +30867,10 @@
                   },
                   "version": 1
                 },
-                "map:line-checkpoint:map:canglan": {
-                  "id": "map:line-checkpoint:map:canglan",
-                  "source": "map:xc:汉:太泉:lyl.location.luoyang:liuchao.location.canglan",
-                  "minutes": 86400,
+                "line-checkpoint:319": {
+                  "id": "line-checkpoint:319",
+                  "source": "model",
+                  "minutes": 15,
                   "oldTime": {
                     "年": 224,
                     "月": 1,
@@ -30872,23 +30880,23 @@
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
+                    "月": 1,
                     "日": 27,
                     "小时": 8,
-                    "分钟": 27
+                    "分钟": 42
                   },
                   "version": 1
                 },
-                "line-checkpoint:319": {
-                  "id": "line-checkpoint:319",
-                  "source": "model",
-                  "minutes": 15,
+                "map:line-checkpoint:map:canglan": {
+                  "id": "map:line-checkpoint:map:canglan",
+                  "source": "map:xc:汉:太泉:lyl.location.luoyang:liuchao.location.canglan",
+                  "minutes": 86400,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
+                    "月": 1,
                     "日": 27,
                     "小时": 8,
-                    "分钟": 27
+                    "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
@@ -30979,8 +30987,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:325": {
-                  "id": "line-checkpoint:325",
+                "line-checkpoint:324": {
+                  "id": "line-checkpoint:324",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -31019,8 +31027,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:328": {
-                  "id": "line-checkpoint:328",
+                "line-checkpoint:327": {
+                  "id": "line-checkpoint:327",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -31136,6 +31144,26 @@
                     "日": 27,
                     "小时": 11,
                     "分钟": 42
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:334": {
+                  "id": "line-checkpoint:334",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 11,
+                    "分钟": 42
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 11,
+                    "分钟": 57
                   },
                   "version": 1
                 }

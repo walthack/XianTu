@@ -282,6 +282,12 @@
         "eventId": "lyl.event.xiaoyingzhou_paper_mint"
       },
       {
+        "reviewSummary": "梵天寺里云秀峰接到传讯，当场与江州一刀两断——你断定是剑玉姬设局，遣秦桧去问",
+        "status": "ready",
+        "stageId": "lyl.xiaoyingzhou_blacksea_trap",
+        "eventId": "lyl.event.song_ruyao_frame"
+      },
+      {
         "reviewSummary": "户部新设宝钞局，宋主亲笔点你以员外郎兼任宝钞局主事",
         "status": "ready",
         "stageId": "lyl.xiaoyingzhou_blacksea_trap",

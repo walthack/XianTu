@@ -2343,6 +2343,12 @@
     },
     {
       "kind": "action",
+      "id": "lcq.event.yun_ruyao_private_vow:visit_yun_ruyao_before_jiangzhou",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_09_trade_and_escape.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "lcq.event.zhu88_heimohai_chat:hear_heimohai_old_tale",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
@@ -4744,6 +4750,12 @@
     {
       "kind": "action",
       "id": "lyl.event.song_baochao_appointed:accept_baochao_post",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.song_ruyao_frame:send_qin_hui_after_yun",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
       "aliases": []
     },
@@ -10507,6 +10519,12 @@
     },
     {
       "kind": "event",
+      "id": "lcq.event.yun_ruyao_private_vow",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_09_trade_and_escape.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
       "id": "lcq.event.zhu88_heimohai_chat",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
@@ -12230,6 +12248,12 @@
     {
       "kind": "event",
       "id": "lyl.event.song_baochao_appointed",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "lyl.event.song_ruyao_frame",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
       "aliases": []
     },
@@ -16507,6 +16531,12 @@
     },
     {
       "kind": "flag",
+      "id": "event.song_ruyao_frame.done",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
+      "aliases": []
+    },
+    {
+      "kind": "flag",
       "id": "event.song_tongwen.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -17001,6 +17031,12 @@
       "kind": "flag",
       "id": "event.yuanzheng_globe.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
+      "aliases": []
+    },
+    {
+      "kind": "flag",
+      "id": "event.yun_ruyao_private_vow.done",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_09_trade_and_escape.json",
       "aliases": []
     },
     {
