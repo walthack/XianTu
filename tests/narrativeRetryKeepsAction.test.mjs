@@ -97,13 +97,14 @@ async function firstFailsThenRetry(beatId, actionId, firstImpl) {
   } finally { t.restore(); }
 }
 
+// 两步拍样例原用 survey_wumu_mansion；并步第四批把它并成一个入口，改用同关仍保留两步的 decode_bianmenwa_note（清单判该留①）。
 test('上游 529 → 格式重试：两步拍的第一步结算（尝试计数 1、记下这一步）', async () => {
-  const { t } = await firstFailsThenRetry('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', http529);
-  const st = t.state().eventActionStates['lyl.event.survey_wumu_mansion'];
+  const { t } = await firstFailsThenRetry('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', http529);
+  const st = t.state().eventActionStates['lyl.event.decode_bianmenwa_note'];
   assert.equal(st.attemptCount, 1);
-  assert.deepEqual(st.attempts.map(a => a.actionId), ['circle_wumu_record_layout']);
-  assert.ok(!t.state().completedEventIds.includes('lyl.event.survey_wumu_mansion'), '两步拍走完第一步还没完成');
-  assert.ok(runtime.getCurrentStoryEventActions(t.store.toSaveData()).some(a => a.actionId === 'leave_wumu_without_alerting'), '第二步露出来了');
+  assert.deepEqual(st.attempts.map(a => a.actionId), ['decode_qifu_cipher_to_bianmenwa']);
+  assert.ok(!t.state().completedEventIds.includes('lyl.event.decode_bianmenwa_note'), '两步拍走完第一步还没完成');
+  assert.ok(runtime.getCurrentStoryEventActions(t.store.toSaveData()).some(a => a.actionId === 'reply_xue_yanshan_meeting'), '第二步露出来了');
 });
 
 test('上游 529 → 格式重试：单步拍结算完成', async () => {
@@ -114,22 +115,22 @@ test('上游 529 → 格式重试：单步拍结算完成', async () => {
 
 test('第一次回坏 JSON（解析不出 text，AIBS 回占位回包、缺 mid_term_memory）→ 格式重试：本拍同样结算', async () => {
   for (const bad of ['{"text": "你照着', '你照着先前的打算去做了。', JSON.stringify({ mid_term_memory: '只有记忆', tavern_commands: [] })]) {
-    const { t } = await firstFailsThenRetry('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', () => bad);
-    assert.equal(t.state().eventActionStates['lyl.event.survey_wumu_mansion'].attemptCount, 1, bad);
+    const { t } = await firstFailsThenRetry('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', () => bad);
+    assert.equal(t.state().eventActionStates['lyl.event.decode_bianmenwa_note'].attemptCount, 1, bad);
   }
 });
 
 test('对照：合法 JSON 只缺 mid_term_memory 第一次就提交并结算，不走格式重试', async () => {
-  const t = await setup('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', () => NO_MEMORY);
+  const t = await setup('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', () => NO_MEMORY);
   try {
     const first = await t.run(TEXT, t.firstOptions);
     assert.equal(first.transactionCommitted, true);
-    assert.equal(t.state().eventActionStates['lyl.event.survey_wumu_mansion'].attemptCount, 1);
+    assert.equal(t.state().eventActionStates['lyl.event.decode_bianmenwa_note'].attemptCount, 1);
   } finally { t.restore(); }
 });
 
 test('重试也失败 → 不提交、不结算，本拍状态与发送前相同', async () => {
-  const t = await setup('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', () => http529());
+  const t = await setup('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', () => http529());
   try {
     const before = structuredClone(t.state());
     const first = await t.run(TEXT, t.firstOptions);
@@ -143,8 +144,8 @@ test('重试也失败 → 不提交、不结算，本拍状态与发送前相同
 });
 
 test('不会结算两次：重试成功后本拍尝试计数与记录只有一条', async () => {
-  const { t } = await firstFailsThenRetry('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', http529);
-  const st = t.state().eventActionStates['lyl.event.survey_wumu_mansion'];
+  const { t } = await firstFailsThenRetry('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', http529);
+  const st = t.state().eventActionStates['lyl.event.decode_bianmenwa_note'];
   assert.equal(st.attemptCount, 1);
   assert.equal(st.attempts.length, 1);
 });
@@ -163,7 +164,7 @@ test('没有本拍动作的普通回合：重试 options 只多清羽回合号�
   // 同一份存档、同一个普通回合（不带本拍动作）：第一次 529，重试分别用修之前的 options 和修之后的 options，比较落账后的存档。
   const Q = await load('../src/services/qingyuTurnLongRequests.ts');
   const outcome = async withCarry => {
-    const t = await setup('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', n => n === 1 ? http529() : GOOD);
+    const t = await setup('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', n => n === 1 ? http529() : GOOD);
     const turnId = Q.beginQingyuTurnLongRequests(t.store.toSaveData()); // MainGamePanel 在第一次请求前开回合
     try {
       const first = { ...t.firstOptions, eventAction: undefined, eventActionProvenance: undefined, qingyuTurnId: turnId };
@@ -208,7 +209,7 @@ test('重试已提交但正文为空（校验不过）→ 下一次重试不带�
   const { validateProcessedAIResponse } = await load('../src/utils/processedAIResponseValidation.ts');
   const seq = n => n === 1 ? http529() : n === 2 ? MARKER_ONLY : GOOD;
   const run3 = async carryAfterCommit => {
-    const t = await setup('lyl.event.survey_wumu_mansion', 'circle_wumu_record_layout', seq);
+    const t = await setup('lyl.event.decode_bianmenwa_note', 'decode_qifu_cipher_to_bianmenwa', seq);
     try {
       await t.run(TEXT, t.firstOptions);
       // 照 retryAIResponse：carried 起始为第一次的结算输入；第 1 次重试提交了就清空。
@@ -217,18 +218,18 @@ test('重试已提交但正文为空（校验不过）→ 下一次重试不带�
       assert.equal(r1.transactionCommitted, true, '第 1 次重试提交了');
       assert.equal(r1.text, '', '落账后正文清空');
       assert.equal(validateProcessedAIResponse(r1).isValid, false, '校验不过 → retryAIResponse 会发第 2 次');
-      assert.equal(t.state().eventActionStates['lyl.event.survey_wumu_mansion'].attemptCount, 1, '第 1 次重试已结算本拍');
-      assert.ok(!runtime.getCurrentStoryEventActions(t.store.toSaveData()).some(a => a.actionId === 'circle_wumu_record_layout'), '第一步动作已不在当前动作里');
+      assert.equal(t.state().eventActionStates['lyl.event.decode_bianmenwa_note'].attemptCount, 1, '第 1 次重试已结算本拍');
+      assert.ok(!runtime.getCurrentStoryEventActions(t.store.toSaveData()).some(a => a.actionId === 'decode_qifu_cipher_to_bianmenwa'), '第一步动作已不在当前动作里');
       if (r1.transactionCommitted && !carryAfterCommit) carried = {};
       const r2 = await t.run(TEXT, { ...carried, ...t.retryOptions({}, 2) });
       assert.equal(r2.transactionCommitted, true);
       assert.equal(validateProcessedAIResponse(r2).isValid, true);
-      return t.state().eventActionStates['lyl.event.survey_wumu_mansion'];
+      return t.state().eventActionStates['lyl.event.decode_bianmenwa_note'];
     } finally { t.restore(); }
   };
   const guarded = await run3(false);
   assert.equal(guarded.attemptCount, 1, '只结算一次');
-  assert.deepEqual(guarded.attempts.map(a => a.actionId), ['circle_wumu_record_layout']);
+  assert.deepEqual(guarded.attempts.map(a => a.actionId), ['decode_qifu_cipher_to_bianmenwa']);
   // 旁证（不是要求）：本例即使提交后照旧带着 eventAction，运行时也没有结算第二次（本拍已露出第二步，第一步动作不再是当前动作）。
   // 所以 carried = {} 在这里是第二道防线；第一道是运行时对过期动作的拒绝。
   const unguarded = await run3(true);

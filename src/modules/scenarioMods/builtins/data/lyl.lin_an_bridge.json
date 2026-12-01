@@ -5380,33 +5380,18 @@
           ],
           "actions": [
             {
-              "id": "enter_linan_qiantang_gate",
-              "label": "由钱塘门进临安",
-              "actionText": "我随车队由钱塘门进临安城，沿街往城里走。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已由钱塘门进了临安；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "qiantang_gate_entered"
-            },
-            {
               "id": "stop_at_fengbo_pavilion",
-              "label": "在风波亭停车，到亭后看看",
-              "actionText": "车到风波亭，我下车往亭后走，在那两座无碑的坟前停下，然后再去落脚处。",
+              "label": "由钱塘门进城，在风波亭停车",
+              "actionText": "我随车队由钱塘门进临安城，沿街往城里走；车到风波亭，我下车往亭后走，在那两座无碑的坟前停下，然后再去落脚处。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已在风波亭后停过，随后赶往落脚处；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "qiantang_gate_entered"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6307,33 +6292,18 @@
           ],
           "actions": [
             {
-              "id": "watch_lin_lu_exchange_names",
-              "label": "在菜园外看清林冲与鲁智深通名",
-              "actionText": "我留在明庆寺菜园外，看鲁智深倒拔垂杨柳后，林冲翻墙入内与他通名结交。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已看清林冲与鲁智深在明庆寺通名初会；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "leave_mingqingsi_unseen",
-              "label": "判断时机未到，先行离寺",
-              "actionText": "我按住准备上前的秦桧，只说一句「不到时候」，随后离寺，不让林冲、鲁智深看见我。",
+              "label": "在明庆寺菜园外旁观林鲁初会",
+              "actionText": "我留在明庆寺菜园外，看鲁智深倒拔垂杨柳后，林冲翻墙入内与他通名结交；再按住准备上前的秦桧，只说一句「不到时候」，随后离寺，不让林冲、鲁智深看见我。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已在身份暴露前离开明庆寺；事件完成真值将由本地引擎落账。",
+                "success": "你已看清林冲与鲁智深在明庆寺通名初会，并在身份暴露前离开明庆寺；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6368,33 +6338,18 @@
           ],
           "actions": [
             {
-              "id": "mirror_jiangzhou_iron_puppet",
-              "label": "用水镜看清铁傀儡重创虎翼军",
-              "actionText": "我让林清浦打开水镜，对准江州城外，看清铁傀儡重创虎翼军，紫衣少女小紫从现场取走龙睛玉。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已用水镜看清江州铁傀儡重创虎翼军、小紫取走龙睛玉；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "mirror_xiaozi_yin_soul",
-              "label": "看清水镜里小紫抽取阴魂试傀儡",
-              "actionText": "水镜里我继续看小紫抽取一名军官阴魂，试着驱动那具铁傀儡；人不离临安，只把这场外拍看完。",
+              "label": "借林清浦水镜看江州城外",
+              "actionText": "我让林清浦打开水镜，对准江州城外，看清铁傀儡重创虎翼军，紫衣少女小紫从现场取走龙睛玉；水镜里我继续看小紫抽取一名军官阴魂，试着驱动那具铁傀儡；人不离临安，只把这场外拍看完。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已看清小紫抽取阴魂试傀儡；事件完成真值将由本地引擎落账。",
+                "success": "你已用水镜看清江州铁傀儡重创虎翼军、小紫取走龙睛玉，并看清小紫抽取阴魂试傀儡；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6428,33 +6383,18 @@
           ],
           "actions": [
             {
-              "id": "watch_linchong_buy_saber",
-              "label": "在司营巷看清林冲买刀",
-              "actionText": "我留在司营巷旁，看灰衣人把刀卖给林冲，并按住秦桧：这是高衙内的局，此刻不要上前打断。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已在司营巷看清林冲买刀，且没有打断高衙内的布局；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "siying_sale_watched"
-            },
-            {
               "id": "confirm_ambush_without_breaking",
-              "label": "确认伏击结果，仍不打断布局",
-              "actionText": "藏剑竹杖发难后，我仍不抢先改写局面，只看清林冲拔刀、与鲁智深合力击退刺客。",
+              "label": "在司营巷旁观林冲买刀",
+              "actionText": "我留在司营巷旁，看灰衣人把刀卖给林冲，并按住秦桧：这是高衙内的局，此刻不要上前打断；藏剑竹杖发难后，我仍不抢先改写局面，只看清林冲拔刀、与鲁智深合力击退刺客。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已确认伏击结果，且没有贸然打断高衙内的布局；事件完成真值将由本地引擎落账。",
+                "success": "你已在司营巷看清林冲买刀并确认伏击结果，且没有贸然打断高衙内的布局；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "siying_sale_watched"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6495,33 +6435,18 @@
           ],
           "actions": [
             {
-              "id": "follow_li_shishi_carriage_to_weiyuan",
-              "label": "跟住李师师的马车到威远镖局",
-              "actionText": "我让人调整车向，保持距离跟住那辆风尘仆仆的马车，直到它停在威远镖局门前。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已跟住李师师的马车到威远镖局门前；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "carriage_followed_to_weiyuan"
-            },
-            {
               "id": "confirm_li_shishi_return_reason",
-              "label": "确认她为何突然返回临安",
-              "actionText": "我让秦桧去问总镖头家的籍册，确认车上是李师师，此番因家事突然返回临安。",
+              "label": "尾随李师师的马车",
+              "actionText": "我让人调整车向，保持距离跟住那辆风尘仆仆的马车，直到它停在威远镖局门前；再让秦桧去问总镖头家的籍册，确认车上是李师师，此番因家事突然返回临安。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已确认李师师因家事突然返回临安；事件完成真值将由本地引擎落账。",
+                "success": "你已跟住李师师的马车到威远镖局门前，并确认她因家事突然返回临安；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "carriage_followed_to_weiyuan"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6556,33 +6481,18 @@
           ],
           "actions": [
             {
-              "id": "spot_huangchengsi_tail",
-              "label": "识破皇城司尾随且不动手",
-              "actionText": "秦桧铜镜里后头多出一道影子，我确认衣色像皇城司后按住随从，不许拔刀动手。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已识破皇城司尾随，且没有动手；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "huangchengsi_spotted_no_fight"
-            },
-            {
               "id": "enter_mingqingsi_as_merchant",
-              "label": "以富商身份掩护行踪进入明庆寺",
-              "actionText": "我让青面兽背起整摊供香，摆出挥金如土的外地富商模样，从容走进明庆寺。",
+              "label": "甩开皇城司，扮富商进明庆寺",
+              "actionText": "秦桧铜镜里后头多出一道影子，我确认衣色像皇城司后按住随从，不许拔刀动手；再让青面兽背起整摊供香，摆出挥金如土的外地富商模样，从容走进明庆寺。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已以富商身份掩护行踪进入明庆寺；事件完成真值将由本地引擎落账。",
+                "success": "你已识破皇城司尾随且没有动手，并以富商身份掩护行踪进入明庆寺；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "huangchengsi_spotted_no_fight"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6676,33 +6586,18 @@
           ],
           "actions": [
             {
-              "id": "accept_leifeng_invite",
-              "label": "答应李师师同游雷峰塔",
-              "actionText": "湖堤上李师师开口相邀，我当面答应，不推辞这一趟雷峰塔。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已答应李师师同游雷峰塔；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "leifeng_invite_accepted"
-            },
-            {
               "id": "climb_leifeng_with_li_shishi",
-              "label": "与李师师一同登上雷峰塔",
-              "actionText": "我随李师师和她称作凝姨的美妇登上雷峰塔，等她把真正的来意说开。",
+              "label": "应李师师之邀登雷峰塔",
+              "actionText": "湖堤上李师师开口相邀，我当面答应，不推辞这一趟雷峰塔；再随她和她称作凝姨的美妇登上雷峰塔，等她把真正的来意说开。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已应邀与李师师登上雷峰塔；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "leifeng_invite_accepted"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6737,33 +6632,18 @@
           ],
           "actions": [
             {
-              "id": "stop_luqian_taking_li_shishi",
-              "label": "阻止陆谦强带走李师师",
-              "actionText": "陆谦抓住李师师手腕时，我示意秦桧上前，以一指震麻他的经脉，先把人解开。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已阻止陆谦强带走李师师；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "luqian_grip_broken"
-            },
-            {
               "id": "drive_gao_yanei_off_pagoda",
-              "label": "逼高衙内一行退走",
-              "actionText": "我当面喝出高俅之名，以真气震响塔檐铜铃，迫使陆谦判断不能硬来，带高衙内一行退走。",
+              "label": "在雷峰塔喝退高衙内",
+              "actionText": "陆谦抓住李师师手腕时，我示意秦桧上前，以一指震麻他的经脉，先把人解开；再当面喝出高俅之名，以真气震响塔檐铜铃，迫使陆谦判断不能硬来，带高衙内一行退走。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已在雷峰塔逼高衙内一行退走；事件完成真值将由本地引擎落账。",
+                "success": "你已阻止陆谦强带走李师师，并在雷峰塔逼高衙内一行退走；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "luqian_grip_broken"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6798,33 +6678,18 @@
           ],
           "actions": [
             {
-              "id": "hear_yu_ziyuan_weiyuan_probe",
-              "label": "听取俞子元的失镖调查",
-              "actionText": "我听俞子元把失镖货册摊开：高衙内名号、御赐玉带、价值十万贯，一项项对过。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已听完俞子元的失镖调查；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "yu_ziyuan_probe_heard"
-            },
-            {
               "id": "confirm_gao_extortion_terms",
-              "label": "确认高衙内勒索威远镖局的条件",
-              "actionText": "我向俞子元核对门外风闻：高衙内以免于问罪为条件，逼李师师进入太尉府。",
+              "label": "听俞子元讲失镖调查",
+              "actionText": "我听俞子元把失镖货册摊开：高衙内名号、御赐玉带、价值十万贯，一项项对过；再向他核对门外风闻：高衙内以免于问罪为条件，逼李师师进入太尉府。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已确认高衙内勒索威远镖局的条件；事件完成真值将由本地引擎落账。",
+                "success": "你已听完俞子元的失镖调查，并确认高衙内勒索威远镖局的条件；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "yu_ziyuan_probe_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6859,33 +6724,18 @@
           ],
           "actions": [
             {
-              "id": "offer_ivory_escort_to_weiyuan",
-              "label": "以押运象牙为名登门试探",
-              "actionText": "我让人抬出两根猛玛牙，向李寅臣提出送往晴州的押运委托，以此打开话头。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已以押运象牙为名登门试探；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "ivory_escort_offered"
-            },
-            {
               "id": "confirm_weiyuan_marriage_decision",
-              "label": "查明他们对李师师婚事的决定",
-              "actionText": "我在厅中等候时留意后堂动静，确认阮香琳主张以李师师的婚事换取太尉府放过镖局。",
+              "label": "以押运象牙为名拜访李寅臣",
+              "actionText": "我让人抬出两根猛玛牙，向李寅臣提出送往晴州的押运委托，以此打开话头；再在厅中等候时留意后堂动静，确认阮香琳主张以李师师的婚事换取太尉府放过镖局。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已查明李寅臣夫妇对李师师婚事的决定；事件完成真值将由本地引擎落账。",
+                "success": "你已以押运象牙为名登门试探，并查明李寅臣夫妇对李师师婚事的决定；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "ivory_escort_offered"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6920,33 +6770,18 @@
           ],
           "actions": [
             {
-              "id": "circle_wumu_record_layout",
-              "label": "沿外墙记下王府建筑方位",
-              "actionText": "我装作逛街的富商，带秦桧与青面兽沿武穆王府外墙走上一圈，只记下亭台楼阁的方位，不去碰门上的封条。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已沿外墙记下武穆王府的建筑方位；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "wumu_layout_recorded"
-            },
-            {
               "id": "leave_wumu_without_alerting",
-              "label": "不惊动周边暗梢便离开",
-              "actionText": "我压住脚步，看清巷口换岗与暗处目光一闪即收，不叫破、不拔刀，带人原路离开。",
+              "label": "绕武穆王府踩点",
+              "actionText": "我装作逛街的富商，带秦桧与青面兽沿武穆王府外墙走上一圈，只记下亭台楼阁的方位，不去碰门上的封条；再压住脚步，看清巷口换岗与暗处目光一闪即收，不叫破、不拔刀，带人原路离开。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已查清武穆王府建筑方位，且没有惊动周边暗梢；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "wumu_layout_recorded"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7040,33 +6875,18 @@
           ],
           "actions": [
             {
-              "id": "hear_xue_taihu_ambush",
-              "label": "听薛延山讲完太湖遇袭",
-              "actionText": "敖润把闲人挡在西湖农居门外后，我让旁人安静下来，听薛延山把三条座船被水鬼凿沉、雪隼团在湖中血战的经过讲完。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已听完薛延山讲述太湖遇袭；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xue_taihu_ambush_heard"
-            },
-            {
               "id": "accept_xuesun_remnant_charge",
-              "label": "接下照管雪隼残部的托付",
-              "actionText": "我当面答应薛延山：他的兄弟就是我的手足，雪隼团留下的人我会照管。",
+              "label": "去西湖农居见薛延山",
+              "actionText": "敖润把闲人挡在西湖农居门外后，我让旁人安静下来，听薛延山把三条座船被水鬼凿沉、雪隼团在湖中血战的经过讲完；再当面答应他：他的兄弟就是我的手足，雪隼团留下的人我会照管。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已听完太湖遇袭，并接下照管雪隼残部的托付；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xue_taihu_ambush_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7099,33 +6919,18 @@
           ],
           "actions": [
             {
-              "id": "diagnose_xue_cold_poison",
-              "label": "检查薛延山的寒毒",
-              "actionText": "我扣住薛延山的脉门仔细辨认，确认这股吞噬精血的寒毒与云如瑶、月霜体内的寒毒同源。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已检查薛延山的寒毒；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xue_cold_poison_checked"
-            },
-            {
               "id": "ask_xue_about_guiya",
-              "label": "确认他是否见过鬼牙",
-              "actionText": "我取出萧遥逸给我的鬼牙，请薛延山仔细辨认；他看过之后仍无法确认袭击者身份。",
+              "label": "替薛延山诊脉，问袭击者",
+              "actionText": "我扣住薛延山的脉门仔细辨认，确认这股吞噬精血的寒毒与云如瑶、月霜体内的寒毒同源；再取出萧遥逸给我的鬼牙，请他仔细辨认；他看过之后仍无法确认袭击者身份。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已检查寒毒，并确认薛延山是否见过鬼牙；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xue_cold_poison_checked"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7160,33 +6965,18 @@
           ],
           "actions": [
             {
-              "id": "review_leifeng_with_qin_hui",
-              "label": "与秦桧复盘雷峰塔冲突",
-              "actionText": "高衙内退走、李师师致谢离开后，我听秦桧把光明观堂不介入江湖恩怨的立场说完，把雷峰塔这一场复盘清楚。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已与秦桧复盘雷峰塔冲突；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "leifeng_conflict_reviewed"
-            },
-            {
               "id": "order_continue_weiyuan_inquiry",
-              "label": "决定继续调查失镖",
-              "actionText": "我仍让秦桧继续打听威远失镖：能帮便帮，不因光明观堂的立场把这条线索放下。",
+              "label": "与秦桧复盘，接着查威远失镖",
+              "actionText": "高衙内退走、李师师致谢离开后，我听秦桧把光明观堂不介入江湖恩怨的立场说完，把雷峰塔这一场复盘清楚；仍让秦桧继续打听威远失镖：能帮便帮，不因光明观堂的立场把这条线索放下。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已与秦桧复盘雷峰塔冲突，并决定继续调查失镖；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "leifeng_conflict_reviewed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -7220,33 +7010,18 @@
           ],
           "actions": [
             {
-              "id": "view_kotian_stone_sword",
-              "label": "看过叩天石",
-              "actionText": "我在朝天门前看过斩开叩天石的巨剑，与秦桧说清自己眼下只想一步一步经营。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已看过叩天石；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "kotian_stone_seen"
-            },
-            {
               "id": "go_bianmenwa_by_cipher",
-              "label": "按暗号约定前往便门瓦",
-              "actionText": "我敲了敲车厢，让车夫转向便门瓦，去赴祈福字条上约定的接头。",
+              "label": "经朝天门，赴便门瓦接头",
+              "actionText": "我在朝天门前看过斩开叩天石的巨剑，与秦桧说清自己眼下只想一步一步经营；再敲了敲车厢，让车夫转向便门瓦，去赴祈福字条上约定的接头。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已看过叩天石，并按暗号约定前往便门瓦；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "kotian_stone_seen"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {

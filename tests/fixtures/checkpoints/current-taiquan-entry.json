@@ -15,9 +15,9 @@
           "时间": {
             "年": 224,
             "月": 2,
-            "日": 28,
-            "小时": 2,
-            "分钟": 57
+            "日": 27,
+            "小时": 22,
+            "分钟": 27
           },
           "calendarVersion": 1
         },
@@ -11394,24 +11394,24 @@
                 "version": 1,
                 "receipts": {},
                 "expired": {
-                  "beat.baihu.o1_price": 10,
-                  "beat.ningyu.o2_regicide": 10,
-                  "beat.ningyu.y3_fire": 10,
-                  "beat.le_mingzhu.s04_03.pan_secret": 10,
-                  "beat.lmz.l2.share": 10,
-                  "beat.lmz.l1_crow": 10,
-                  "beat.baihu.o3_report": 10,
-                  "beat.lmz.l3_harpoon": 10,
-                  "beat.ningyu.y5_enter": 10,
-                  "beat.lmz.l4_reunion": 10,
-                  "beat.lmz.l5_redlight": 10,
-                  "beat.baihu.o5_deadline": 10,
-                  "beat.ningyu.y6_door": 10,
-                  "beat.ningyu.y6.knock": 10,
-                  "beat.ningyu.y6.call": 10,
-                  "beat.ningyu.y6.recall": 10,
-                  "beat.ningyu.song_village_return": 10,
-                  "beat.ningyu.song_village_return_taiquan": 10
+                  "beat.baihu.o1_price": 8,
+                  "beat.ningyu.o2_regicide": 8,
+                  "beat.ningyu.y3_fire": 8,
+                  "beat.le_mingzhu.s04_03.pan_secret": 8,
+                  "beat.lmz.l2.share": 8,
+                  "beat.lmz.l1_crow": 8,
+                  "beat.baihu.o3_report": 8,
+                  "beat.lmz.l3_harpoon": 8,
+                  "beat.ningyu.y5_enter": 8,
+                  "beat.lmz.l4_reunion": 8,
+                  "beat.lmz.l5_redlight": 8,
+                  "beat.baihu.o5_deadline": 8,
+                  "beat.ningyu.y6_door": 8,
+                  "beat.ningyu.y6.knock": 8,
+                  "beat.ningyu.y6.call": 8,
+                  "beat.ningyu.y6.recall": 8,
+                  "beat.ningyu.song_village_return": 8,
+                  "beat.ningyu.song_village_return_taiquan": 8
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",
@@ -17760,33 +17760,18 @@
                     ],
                     "actions": [
                       {
-                        "id": "promise_zhuo_against_lin",
-                        "label": "向卓云君承诺对付蔺采泉",
-                        "actionText": "我在翠微园当着卓云君的面承诺：现任掌教蔺采泉，我来对付。",
-                        "timeCost": 1,
-                        "outcomeText": {
-                          "success": "你已向卓云君承诺对付现任掌教蔺采泉；最终完成真值由本地引擎落账。",
-                          "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                          "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "kind": "prepare",
-                        "grantsPreparation": "sequence_step_1"
-                      },
-                      {
                         "id": "write_panjiang_cheng_shares",
-                        "label": "写下盘江程氏股份",
-                        "actionText": "我当场写下盘江程氏股份分配，把对卓云君的承诺落成纸面。",
+                        "label": "在翠微园向卓云君许诺对付蔺采泉",
+                        "actionText": "我在翠微园当着卓云君的面承诺：现任掌教蔺采泉，我来对付；再当场写下盘江程氏股份分配，把对卓云君的承诺落成纸面。",
                         "timeCost": 1,
                         "outcomeText": {
                           "success": "你已在翠微园承诺对付蔺采泉，并写下盘江程氏股份；事件完成真值将由本地引擎落账。",
                           "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                           "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "requiresPreparation": [
-                          "sequence_step_1"
-                        ]
+                        }
                       }
-                    ]
+                    ],
+                    "settleBy": "outcome"
                   }
                 },
                 {
@@ -17820,33 +17805,18 @@
                     ],
                     "actions": [
                       {
-                        "id": "hear_jin_drought_and_buy_grain",
-                        "label": "得知晋旱并开手收粮",
-                        "actionText": "我与张少煌对过晋国大旱和王茂弘的意图后，下令全力收购粮食。",
-                        "timeCost": 1,
-                        "outcomeText": {
-                          "success": "你已得知晋国大旱并开手收粮；最终完成真值由本地引擎落账。",
-                          "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                          "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "kind": "prepare",
-                        "grantsPreparation": "sequence_step_1"
-                      },
-                      {
                         "id": "make_jiankang_grain_hub",
-                        "label": "把建康做成营销中心",
-                        "actionText": "我把这批旱粮的盘口放到建康，按营销中心来做，不把货散在别处。",
+                        "label": "趁晋国大旱收粮，盘口放在建康",
+                        "actionText": "我与张少煌对过晋国大旱和王茂弘的意图后，下令全力收购粮食；再把这批旱粮的盘口放到建康，按营销中心来做，不把货散在别处。",
                         "timeCost": 1,
                         "outcomeText": {
                           "success": "你已趁晋国大旱收粮，并把建康当成营销中心来做；事件完成真值将由本地引擎落账。",
                           "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                           "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "requiresPreparation": [
-                          "sequence_step_1"
-                        ]
+                        }
                       }
-                    ]
+                    ],
+                    "settleBy": "outcome"
                   }
                 },
                 {
@@ -19036,7 +19006,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 5,
+                  "learnedAtTurn": 3,
                   "claim": "你已知晓威远镖局",
                   "source": {
                     "kind": "observed",
@@ -19050,7 +19020,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 21,
+                  "learnedAtTurn": 13,
                   "claim": "你已知晓林清浦",
                   "source": {
                     "kind": "observed",
@@ -19064,7 +19034,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 32,
+                  "learnedAtTurn": 20,
                   "claim": "你已知晓林娘子",
                   "source": {
                     "kind": "observed",
@@ -19079,7 +19049,7 @@
                   "claim": "在风波亭后拜祭了岳鹏举与谢艺墓。",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 41,
+                  "learnedAtTurn": 26,
                   "sourceEventId": "lyl.event.lin_an_bridge_xieyi_tomb"
                 },
                 "knowledge.player.entity.liuchao.character.qing_mian_shou": {
@@ -19088,7 +19058,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 2,
+                  "learnedAtTurn": 1,
                   "claim": "你已知晓青面兽",
                   "source": {
                     "kind": "observed",
@@ -19102,7 +19072,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 8,
+                  "learnedAtTurn": 6,
                   "claim": "你已知晓宋主",
                   "source": {
                     "kind": "observed",
@@ -19116,7 +19086,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 9,
+                  "learnedAtTurn": 7,
                   "claim": "你已知晓剑玉姬",
                   "source": {
                     "kind": "observed",
@@ -19130,7 +19100,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 9,
+                  "learnedAtTurn": 7,
                   "claim": "你已知晓惊理",
                   "source": {
                     "kind": "observed",
@@ -19195,7 +19165,7 @@
                   "sourceEventId": "lyl.event.taiquan_sacred_fruit_05",
                   "actionId": "advance_declared_objective",
                   "outcome": "success",
-                  "settledAtTurn": 9
+                  "settledAtTurn": 7
                 }
               ],
               "reconciledRegistryVersion": "cr-2026-11-10-a94abd4b23e399dc",
@@ -22268,7 +22238,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.lin_an_bridge",
                   "atEventId": "lyl.event.weiyuan_extortion",
-                  "atWorldTurn": 16,
+                  "atWorldTurn": 10,
                   "identityAtMeeting": "弟子",
                   "backfilled": false
                 },
@@ -22278,7 +22248,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.lin_an_bridge",
                   "atEventId": "lyl.event.ivory_visit_weiyuan",
-                  "atWorldTurn": 38,
+                  "atWorldTurn": 24,
                   "identityAtMeeting": "李师师母亲、前官宦妻",
                   "backfilled": false
                 },
@@ -22288,7 +22258,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "atEventId": "lyl.event.linjia_sees_ningyi",
-                  "atWorldTurn": 3,
+                  "atWorldTurn": 2,
                   "identityAtMeeting": "林冲之妻（开场真实来历尚未揭示）",
                   "backfilled": false
                 },
@@ -22298,7 +22268,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.xiaoyingzhou_blacksea_trap",
                   "atEventId": "lyl.event.xiaoyingzhou_paper_mint",
-                  "atWorldTurn": 9,
+                  "atWorldTurn": 7,
                   "identityAtMeeting": "宋国皇帝",
                   "backfilled": false
                 }
@@ -23341,52 +23311,36 @@
                   "readyAtTurn": 3
                 },
                 "lyl.event.sacred_against_lin": {
-                  "contractHash": "de4a5224",
-                  "attemptCount": 2,
-                  "preparations": [
-                    "sequence_step_1"
-                  ],
+                  "contractHash": "fbcc3aed",
+                  "attemptCount": 1,
+                  "preparations": [],
                   "attempts": [
-                    {
-                      "actionId": "promise_zhuo_against_lin",
-                      "outcome": "success",
-                      "attemptedAtTurn": 4,
-                      "detail": "你已向卓云君承诺对付现任掌教蔺采泉；最终完成真值由本地引擎落账。"
-                    },
                     {
                       "actionId": "write_panjiang_cheng_shares",
                       "outcome": "success",
-                      "attemptedAtTurn": 5,
+                      "attemptedAtTurn": 4,
                       "detail": "你已在翠微园承诺对付蔺采泉，并写下盘江程氏股份；事件完成真值将由本地引擎落账。"
+                    }
+                  ],
+                  "lastAttemptAtTurn": 4,
+                  "lastOutcome": "success",
+                  "readyAtTurn": 4
+                },
+                "lyl.event.sacred_jin_drought": {
+                  "contractHash": "ba4f13e3",
+                  "attemptCount": 1,
+                  "preparations": [],
+                  "attempts": [
+                    {
+                      "actionId": "make_jiankang_grain_hub",
+                      "outcome": "success",
+                      "attemptedAtTurn": 5,
+                      "detail": "你已趁晋国大旱收粮，并把建康当成营销中心来做；事件完成真值将由本地引擎落账。"
                     }
                   ],
                   "lastAttemptAtTurn": 5,
                   "lastOutcome": "success",
                   "readyAtTurn": 5
-                },
-                "lyl.event.sacred_jin_drought": {
-                  "contractHash": "31f7bd7f",
-                  "attemptCount": 2,
-                  "preparations": [
-                    "sequence_step_1"
-                  ],
-                  "attempts": [
-                    {
-                      "actionId": "hear_jin_drought_and_buy_grain",
-                      "outcome": "success",
-                      "attemptedAtTurn": 6,
-                      "detail": "你已得知晋国大旱并开手收粮；最终完成真值由本地引擎落账。"
-                    },
-                    {
-                      "actionId": "make_jiankang_grain_hub",
-                      "outcome": "success",
-                      "attemptedAtTurn": 7,
-                      "detail": "你已趁晋国大旱收粮，并把建康当成营销中心来做；事件完成真值将由本地引擎落账。"
-                    }
-                  ],
-                  "lastAttemptAtTurn": 7,
-                  "lastOutcome": "success",
-                  "readyAtTurn": 7
                 },
                 "lyl.event.taiquan_sacred_fruit_04": {
                   "contractHash": "a0abf9b2",
@@ -23396,13 +23350,13 @@
                     {
                       "actionId": "advance_declared_objective",
                       "outcome": "success",
-                      "attemptedAtTurn": 8,
+                      "attemptedAtTurn": 6,
                       "detail": "你已亲自执行“前往云涛观迷楼探索机关”；事件完成真值将由本地引擎落账。"
                     }
                   ],
-                  "lastAttemptAtTurn": 8,
+                  "lastAttemptAtTurn": 6,
                   "lastOutcome": "success",
-                  "readyAtTurn": 8
+                  "readyAtTurn": 6
                 },
                 "lyl.event.taiquan_sacred_fruit_05": {
                   "contractHash": "82e6ccbd",
@@ -23412,13 +23366,13 @@
                     {
                       "actionId": "advance_declared_objective",
                       "outcome": "success",
-                      "attemptedAtTurn": 9,
+                      "attemptedAtTurn": 7,
                       "detail": "惊理把钥匙放到桌上：形如短剑，柄上有熊头，是岳鹏举留在迷楼里的那一把。「太泉熊谷一四七五」这句话也记下了。钥匙由你收起。"
                     }
                   ],
-                  "lastAttemptAtTurn": 9,
+                  "lastAttemptAtTurn": 7,
                   "lastOutcome": "success",
-                  "readyAtTurn": 9
+                  "readyAtTurn": 7
                 },
                 "lyl.event.taiquan_sacred_fruit_06": {
                   "contractHash": "71ea9840",
@@ -23428,13 +23382,13 @@
                     {
                       "actionId": "advance_declared_objective",
                       "outcome": "success",
-                      "attemptedAtTurn": 10,
+                      "attemptedAtTurn": 8,
                       "detail": "你已亲自执行“参加盘江程氏股东大会”；事件完成真值将由本地引擎落账。"
                     }
                   ],
-                  "lastAttemptAtTurn": 10,
+                  "lastAttemptAtTurn": 8,
                   "lastOutcome": "success",
-                  "readyAtTurn": 10
+                  "readyAtTurn": 8
                 },
                 "lyl.event.taiquan_sacred_fruit_07": {
                   "contractHash": "97fd2b2c",
@@ -23444,7 +23398,7 @@
                 }
               },
               "stallTurns": 0,
-              "worldTurn": 11,
+              "worldTurn": 9,
               "divergenceSignal": {
                 "level": "low",
                 "score": 0,
@@ -23452,7 +23406,7 @@
                 "unfamiliarProperNounDensity": 0,
                 "stallTurns": 0,
                 "sampleTurns": 3,
-                "updatedAtTurn": 11
+                "updatedAtTurn": 9
               },
               "actorEngine": {
                 "surfacedAgendaIds": [],
@@ -23474,9 +23428,15 @@
                 "text": "小瀛洲血战暂歇，临安并未真正平静。黑魔海撤出条件、云涛观迷楼和太泉熊谷钥匙把程宗扬一路推向赤阳圣果争夺。"
               },
               "maiguClock": {},
+              "worldPush": {
+                "due": true,
+                "intensity": 1,
+                "reason": "cadence",
+                "scheduledAtTurn": 9
+              },
               "lastSettledBeat": {
                 "eventId": "lyl.event.taiquan_sacred_fruit_06",
-                "settledAtTurn": 11,
+                "settledAtTurn": 9,
                 "targetEventId": "lyl.event.taiquan_sacred_fruit_07"
               },
               "freeAction": {
@@ -28047,8 +28007,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:250": {
-                  "id": "line-checkpoint:250",
+                "line-checkpoint:251": {
+                  "id": "line-checkpoint:251",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28327,8 +28287,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:266": {
-                  "id": "line-checkpoint:266",
+                "line-checkpoint:265": {
+                  "id": "line-checkpoint:265",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28347,8 +28307,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:267": {
-                  "id": "line-checkpoint:267",
+                "line-checkpoint:266": {
+                  "id": "line-checkpoint:266",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28367,8 +28327,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:268": {
-                  "id": "line-checkpoint:268",
+                "line-checkpoint:267": {
+                  "id": "line-checkpoint:267",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28387,8 +28347,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:269": {
-                  "id": "line-checkpoint:269",
+                "line-checkpoint:268": {
+                  "id": "line-checkpoint:268",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28567,366 +28527,6 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:278": {
-                  "id": "line-checkpoint:278",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:279": {
-                  "id": "line-checkpoint:279",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:280": {
-                  "id": "line-checkpoint:280",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:281": {
-                  "id": "line-checkpoint:281",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 27
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:282": {
-                  "id": "line-checkpoint:282",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:283": {
-                  "id": "line-checkpoint:283",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:284": {
-                  "id": "line-checkpoint:284",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 23,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:285": {
-                  "id": "line-checkpoint:285",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 27
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:287": {
-                  "id": "line-checkpoint:287",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:288": {
-                  "id": "line-checkpoint:288",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:289": {
-                  "id": "line-checkpoint:289",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 0,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:290": {
-                  "id": "line-checkpoint:290",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 27
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:291": {
-                  "id": "line-checkpoint:291",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:292": {
-                  "id": "line-checkpoint:292",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:293": {
-                  "id": "line-checkpoint:293",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 1,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:294": {
-                  "id": "line-checkpoint:294",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 27
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:295": {
-                  "id": "line-checkpoint:295",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:296": {
-                  "id": "line-checkpoint:296",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
                 "map:line-checkpoint:map:canglan": {
                   "id": "map:line-checkpoint:map:canglan",
                   "source": "map:xc:宋:太泉:liuchao.location.lin_an:liuchao.location.canglan",
@@ -28934,16 +28534,16 @@
                   "oldTime": {
                     "年": 224,
                     "月": 1,
-                    "日": 27,
-                    "小时": 2,
-                    "分钟": 57
+                    "日": 26,
+                    "小时": 22,
+                    "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
                     "月": 2,
-                    "日": 28,
-                    "小时": 2,
-                    "分钟": 57
+                    "日": 27,
+                    "小时": 22,
+                    "分钟": 27
                   },
                   "version": 1
                 }

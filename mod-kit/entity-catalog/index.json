@@ -3543,12 +3543,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.blacksea_iron_puppet:mirror_jiangzhou_iron_puppet",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.blacksea_iron_puppet:mirror_xiaozi_yin_soul",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -3633,12 +3627,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.decide_chase_weiyuan:review_leifeng_with_qin_hui",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.decode_bianmenwa_note:decode_qifu_cipher_to_bianmenwa",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -3669,19 +3657,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.evade_huangchengsi:spot_huangchengsi_tail",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.fen_wuchen_destroys_gate:confirm_taiquan_gate_lost",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.fen_wuchen_destroys_gate:witness_fen_wuchen_cornered",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
@@ -3873,19 +3849,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.identify_xue_cold_poison:diagnose_xue_cold_poison",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.ivory_visit_weiyuan:confirm_weiyuan_marriage_decision",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.ivory_visit_weiyuan:offer_ivory_escort_to_weiyuan",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
     },
@@ -3897,18 +3861,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.jin_guangyuan_ledger:open_jin_guangyuan_ledgers",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.leifeng_pagoda_invite:accept_leifeng_invite",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.leifeng_pagoda_invite:climb_leifeng_with_li_shishi",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -3916,12 +3868,6 @@
     {
       "kind": "action",
       "id": "lyl.event.leifeng_repel_gao:drive_gao_yanei_off_pagoda",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.leifeng_repel_gao:stop_luqian_taking_li_shishi",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
     },
@@ -3981,12 +3927,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.linan_arrive_fengbo:enter_linan_qiantang_gate",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.linan_arrive_fengbo:stop_at_fengbo_pavilion",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -3994,12 +3934,6 @@
     {
       "kind": "action",
       "id": "lyl.event.linchong_still_exiled:confirm_linchong_exiled",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.linjia_sees_ningyi:identify_ningyi_as_ruan_xiangning",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
       "aliases": []
     },
@@ -4053,12 +3987,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.meet_xue_yanshan:hear_xue_taihu_ambush",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.mingqingsi_encounter:leave_before_contact",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
       "aliases": []
@@ -4077,25 +4005,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.mingqingsi_lin_lu_meeting:watch_lin_lu_exchange_names",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.pan_hetu_exit:confirm_pan_leaves_core",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.pan_hetu_exit:see_pan_take_mingzhu",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.pan_settlement_clash:face_pan_in_settlement",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
@@ -4125,19 +4035,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.pass_kotian_stone:view_kotian_stone_sword",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.rescue_yu_sisters:pull_yu_sisters_out",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.rescue_yu_sisters:reach_xingyin_glass",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
@@ -4365,19 +4263,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.sacred_against_lin:promise_zhuo_against_lin",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.sacred_against_lin:write_panjiang_cheng_shares",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.sacred_jin_drought:hear_jin_drought_and_buy_grain",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
       "aliases": []
     },
@@ -4395,12 +4281,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.siying_lane_saber_ambush:watch_linchong_buy_saber",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.song_baochao_appointed:accept_baochao_post",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
       "aliases": []
@@ -4413,12 +4293,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.survey_wumu_mansion:circle_wumu_record_layout",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.survey_wumu_mansion:leave_wumu_without_alerting",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -4426,12 +4300,6 @@
     {
       "kind": "action",
       "id": "lyl.event.tail_li_shishi:confirm_li_shishi_return_reason",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.tail_li_shishi:follow_li_shishi_carriage_to_weiyuan",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
     },
@@ -4492,12 +4360,6 @@
     {
       "kind": "action",
       "id": "lyl.event.taiquan_afterfall_10_beat:advance_declared_objective",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.taiquan_portal_exit:find_taiquan_portal",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
@@ -4576,12 +4438,6 @@
     {
       "kind": "action",
       "id": "lyl.event.weiyuan_extortion:confirm_gao_extortion_terms",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.weiyuan_extortion:hear_yu_ziyuan_weiyuan_probe",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
     },
@@ -4685,12 +4541,6 @@
       "kind": "action",
       "id": "lyl.event.xiaozi_binds_yu_sisters:watch_xiaozi_subdue_baiying",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.xihu_villa_eavesdrop:infiltrate_xihu_villa",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
       "aliases": []
     },
     {
