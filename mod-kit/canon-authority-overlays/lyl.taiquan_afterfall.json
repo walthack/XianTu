@@ -283,6 +283,24 @@
         },
         "level": null
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.pan_hetu_exit].description",
+      "from": "潘金莲凭借《河图》从核心区拱门带走朱殷与乐明珠，离开太泉古阵返回外界。",
+      "to": "潘金莲凭借《河图》从核心区拱门带走朱殷与乐明珠，离开人类居住区。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.pan_hetu_exit].axisBeat",
+      "from": "潘金莲利用《河图》带朱殷和乐明珠离开太泉古阵核心区返回外界。",
+      "to": "潘金莲利用《河图》带朱殷和乐明珠离开人类居住区。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_portal_exit].description",
+      "from": "程宗扬根据居住区遗迹判断太泉古阵是人类豢养之地。他与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫被算入传送，阵需约十年才能再充能。",
+      "to": "程宗扬根据居住区遗迹判断太泉古阵是人类豢养之地。他与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫不可传送，阵需约十年才能再充能。"
     }
   ]
 }

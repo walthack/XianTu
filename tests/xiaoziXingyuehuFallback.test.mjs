@@ -31,3 +31,46 @@ test('抵达苍澜镇：走完宋线默认顺序（救萧、股东大会）后�
   assert.doesNotMatch(at(['lcq.event.s12_10_rescue_xiao', 'lyl.event.taiquan_sacred_fruit_06', 'lyl.event.han_shouyang_gaoyanei']), /萧遥逸/, '下首阳后已离队');
   assert.doesNotMatch(at(['lcq.event.s12_10_rescue_xiao', 'lyl.event.taiquan_sacred_fruit_06', 'lyl.event.taiquan_portal_exit']), /萧遥逸/, '出阵后已离队');
 });
+
+// 总策划 2026-12-01 12:06 代定第 3 条：「换说法」可另给按钮文字（actionLabel）和填入的话（actionText）；只换页面展示，合同与结算不变。
+test('夜影关封航兜底：按钮文字和填入的话跟着换；遇见过小紫的档不换；合同 id 与哈希不变', async () => {
+  const { step, rt, formalNewSave, withFixedHost, loadMainlineMods } = await import('./mainlineWalker.mjs');
+  const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
+  const YEYING = 'lcq.event.s10_02_yeying_pass';
+  const MET = ['lcq.event.xiaozi_first_appears', 'lcq.event.debut_xiaozi', 'lcq.event.s07_03_xiaozi_appears', 'lcq.event.xieyi_entrustment'];
+  await withFixedHost(async () => {
+    const mods = await loadMainlineMods();
+    let save = formalNewSave(mods.find(m => m.manifest.id === 'lcq.stage_01'));
+    for (let n = 0; n < 900 && R.getScenarioFocusEvent(rt(save))?.id !== YEYING; n++) save = step(save, mods, n).save;
+    const action = R.getCurrentStoryEventActions(save).find(a => a.eventId === YEYING && !a.actionId.startsWith('travel:'));
+    assert.ok(action, '默认路线走到夜影关封航，有主线按钮');
+    assert.equal(view.storyActionPresentation(action, save), action, '遇见过小紫：原样');
+    // 没遇见过小紫的档：把四个「遇见过」事件从已完成账里拿掉（只为构造条件，不走这条路推进）
+    const never = structuredClone(save);
+    const runtime = rt(never);
+    runtime.chronicle = runtime.chronicle.filter(entry => !MET.some(id => entry.id.endsWith(`.${id}`)));
+    runtime.completedEventIds = runtime.completedEventIds.filter(id => !MET.includes(id));
+    const shown = view.storyActionPresentation(action, never);
+    assert.match(shown.label, /听臧修引荐小紫，改走陆路赴晴州$/);
+    assert.doesNotMatch(shown.label, /抵达夜影关/);
+    assert.equal(shown.label.replace('听臧修引荐小紫，改走陆路赴晴州', '抵达夜影关，改走陆路前往晴州'), action.label, '只换合同按钮那一段，前缀不动');
+    assert.equal(shown.playerLine, '臧修把投在星月湖的小紫引荐给我，小紫应下暂且随行。我随即改走陆路，出夜影关往晴州。');
+    assert.deepEqual({ ...shown, label: action.label, playerLine: action.playerLine }, action, '其余字段（动作 id、合同哈希、结算文字）不变');
+    // 换过说法的按钮照样能结算
+    const receipt = R.recordStoryEventStructuredAction(never, shown);
+    assert.ok(receipt.attempted, receipt.reason);
+  });
+});
+
+test('换说法的按钮字段：变体没给就不换；多动作事件不换；「前往」不换', () => {
+  const event = { id: 'x.event.a', name: 'a', description: '', completion: [], narrativeVariants: [{ when: [], actionLabel: '新按钮', actionText: '新的话。' }],
+    playerCompletionContract: { kind: 'objective_action', settleOn: ['success'], actions: [{ id: 'go', label: '旧按钮', actionText: '旧的话。' }] } };
+  const saveOf = e => ({ 角色: { 位置: {} }, 世界: { 状态: { 剧本模组: { modId: 'x', events: [e], completedEventIds: [], flags: {}, chronicle: [] } } } });
+  const action = { eventId: event.id, actionId: 'go', label: '主线 · 旧按钮', playerLine: '旧的话。' };
+  assert.deepEqual(view.storyActionPresentation(action, saveOf(event)), { ...action, label: '主线 · 新按钮', playerLine: '新的话。' });
+  assert.equal(view.storyActionPresentation(action, saveOf({ ...event, narrativeVariants: [{ when: [], objective: '只换目标' }] })), action);
+  const two = { ...event, playerCompletionContract: { ...event.playerCompletionContract, actions: [...event.playerCompletionContract.actions, { id: 'other', label: '另一个', actionText: '另一句。' }] } };
+  assert.equal(view.storyActionPresentation(action, saveOf(two)), action);
+  const travel = { ...action, actionId: 'travel:somewhere', label: '前往 · 某地' };
+  assert.equal(view.storyActionPresentation(travel, saveOf(event)), travel);
+});

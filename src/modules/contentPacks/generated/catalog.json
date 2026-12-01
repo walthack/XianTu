@@ -1,5 +1,5 @@
 {
-  "version": "d7c90cf5a39ba521",
+  "version": "e66ba5dd1a78163d",
   "contracts": [
     {
       "meta": {
@@ -14651,14 +14651,14 @@
         },
         {
           "eventId": "lyl.event.pan_hetu_exit",
-          "mustReach": "潘金莲凭《河图》从核心区拱门带走朱殷与乐明珠，离开太泉古阵返回外界。",
+          "mustReach": "潘金莲凭《河图》从核心区拱门带走朱殷与乐明珠，离开人类居住区。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "程宗扬夺下《河图》或把人留下",
             "程宗扬随潘金莲一同从拱门离开",
             "提前演出后续剧情"
           ],
-          "allowedElaboration": "可补足拦阻的经过与拱门前的对峙，不得改写三人离阵的结果。"
+          "allowedElaboration": "可补足拦阻的经过与拱门前的对峙，不得改写三人离开居住区的结果。"
         },
         {
           "eventId": "lyl.event.fen_wuchen_destroys_gate",
@@ -14673,7 +14673,7 @@
         },
         {
           "eventId": "lyl.event.taiquan_portal_exit",
-          "mustReach": "程宗扬与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫被算入传送，阵需约十年才能再充能。",
+          "mustReach": "程宗扬与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫不可传送，阵需约十年才能再充能。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "留在太泉不走",

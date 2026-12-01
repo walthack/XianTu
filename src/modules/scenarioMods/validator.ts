@@ -853,6 +853,8 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
         optionalString(variant.description, `${variantPath}.description`, add);
         optionalString(variant.axisBeat, `${variantPath}.axisBeat`, add);
         optionalString(variant.objective, `${variantPath}.objective`, add);
+        optionalString(variant.actionLabel, `${variantPath}.actionLabel`, add);
+        optionalString(variant.actionText, `${variantPath}.actionText`, add);
       });
       if (entity.offscreenResolution !== undefined) {
         const resolutionPath = `${entity.__path}.offscreenResolution`;

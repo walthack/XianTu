@@ -357,5 +357,20 @@ export function storyActionPresentation<T extends { eventId: string; actionId: s
   const ts = TS_STORY_ACTION_PRESENTATIONS.find(p => p.eventId === action.eventId && p.actionId === action.actionId && p.whenLocationId === at);
   if (ts) return { ...action, label: packText(ts.labelTextId), playerLine: packText(ts.playerLineTextId) };
   const pack = stageMetaEvent(CONTENT_PACKS.stageMeta || [], action.eventId)?.actionPresentation?.find(p => p.actionId === action.actionId && p.whenLocationId === at);
-  return pack ? { ...action, label: pack.label, playerLine: pack.playerLine } : action;
+  if (pack) return { ...action, label: pack.label, playerLine: pack.playerLine };
+  return variantActionPresentation(action, save);
+}
+
+/** 事件「换说法」命中时，按钮文字和填入的话跟着换（变体的 actionLabel / actionText）；只对单动作事件的合同动作生效，「前往」不换。 */
+function variantActionPresentation<T extends { eventId: string; actionId: string; label: string; playerLine: string }>(action: T, save: any): T {
+  const runtime = save?.世界?.状态?.剧本模组;
+  const event: ScenarioModEvent | undefined = runtime?.events?.find?.((item: ScenarioModEvent) => item.id === action.eventId);
+  const actions = event?.playerCompletionContract?.actions || [];
+  if (!event || actions.length !== 1 || actions[0].id !== action.actionId) return action;
+  const view = resolveScenarioEventNarrativeRaw(event, runtime.flags || {}, runtime.divergences, runtime, save) as ScenarioModEvent & { actionLabel?: string; actionText?: string };
+  if (!view.actionLabel && !view.actionText) return action;
+  const authored = String(actions[0].label || '');
+  const label = view.actionLabel && authored && action.label.endsWith(authored)
+    ? projectNamingText(action.label.slice(0, action.label.length - authored.length) + view.actionLabel, runtime) : action.label;
+  return { ...action, label, playerLine: view.actionText ? projectNamingText(view.actionText, runtime) : action.playerLine };
 }
