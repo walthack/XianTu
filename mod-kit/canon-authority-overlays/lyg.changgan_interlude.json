@@ -1564,6 +1564,12 @@
         ],
         "settleBy": "outcome"
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.interrogate_feiniao_yingzi].locationId",
+      "from": "liuchao.location.changan",
+      "to": "lyg.location.changan"
     }
   ]
 }
