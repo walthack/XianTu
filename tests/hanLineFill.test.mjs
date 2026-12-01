@@ -84,9 +84,13 @@ test('汉线补全：汉宫首章「宫变之夜」是 rail 章，开关第一�
   assert.equal(railOf(mod.manifest.id).chapterId, night.id, 'runtime 只在 rail 章里激活 rail 拍');
   assert.equal(playthrough(mod.manifest.id).order[0], lyl('lvji_defiles_consort'));
   assert.deepEqual(palace.activation, [{ path: 'flags.chapter.lyl.han_palace_endgame.night.done', operator: 'eq', value: true }]);
-  assert.deepEqual([...view.HAN_PALACE_NIGHT_EVENT_IDS].sort(), [...night.eventIds].sort(), '章名表与关卡数据同步');
-  for (const id of night.eventIds) assert.equal(view.storyChapterTitle(mod.manifest.id, id, night.title), '宫变之夜');
-  for (const id of [...palace.eventIds, ...endgame.eventIds]) assert.equal(view.storyChapterTitle(mod.manifest.id, id, night.title), '汉宫突入');
+  // 「赵氏逃宫」是可选拍，2026-12-01 起改挂首章才出得来（rail 关整关停在首章）；侧栏章名仍按拍分，它还算「汉宫突入」
+  const ZHAO_FLEE = lyl('zhao_sisters_flee_north_palace');
+  const nightBeats = night.eventIds.filter(id => id !== ZHAO_FLEE);
+  assert.ok(night.eventIds.includes(ZHAO_FLEE));
+  assert.deepEqual([...view.HAN_PALACE_NIGHT_EVENT_IDS].sort(), [...nightBeats].sort(), '章名表与关卡数据同步');
+  for (const id of nightBeats) assert.equal(view.storyChapterTitle(mod.manifest.id, id, night.title), '宫变之夜');
+  for (const id of [...palace.eventIds, ...endgame.eventIds, ZHAO_FLEE]) assert.equal(view.storyChapterTitle(mod.manifest.id, id, night.title), '汉宫突入');
 });
 
 test('汉线补全：真空传闻／拥立选择是「没亲历宫变之夜」的条件拍——挂汉宫突入章、不上 rail，默认路线不激活也不挡切关', () => {

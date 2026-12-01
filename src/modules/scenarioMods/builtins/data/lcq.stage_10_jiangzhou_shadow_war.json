@@ -3989,7 +3989,10 @@
         "eventIds": [
           "lcq.event.s10_01_jiangzhou_order",
           "lcq.event.s10_02_yeying_pass",
-          "lcq.event.yeying_seat_struggle"
+          "lcq.event.yeying_seat_struggle",
+          "lcq.event.yuanxingjian_interrogated",
+          "lcq.event.yuanxingjian_disposed",
+          "lcq.event.blacksea_vault_split"
         ]
       },
       {
@@ -4007,9 +4010,7 @@
           "lcq.event.s10_03_ninja_trace",
           "lcq.event.s10_04_left_army_review",
           "lcq.event.s10_05_war_funds",
-          "lcq.event.s10_06_ruined_temple",
-          "lcq.event.yuanxingjian_interrogated",
-          "lcq.event.yuanxingjian_disposed"
+          "lcq.event.s10_06_ruined_temple"
         ],
         "activation": [
           {
@@ -4034,7 +4035,6 @@
           "lcq.event.s10_07_preemptive_strike",
           "lcq.event.s10_08_lair_reversal",
           "lcq.event.s10_09_yin_yang_fish",
-          "lcq.event.blacksea_vault_split",
           "lcq.event.s10_10_xiaozi_crisis"
         ],
         "activation": [
@@ -5090,6 +5090,18 @@
         "axisSeq": 413,
         "axisBeat": "程宗扬指使泉玉姬抓捕太乙真宗门人元行健，审问出林之澜指使暗算月霜的阴谋，以及蔺采泉等人因拜火教事务来晴州。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.s10_06.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s10_07.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.yuanxingjian_interrogated.done",
@@ -5133,6 +5145,18 @@
         "axisAnchor": "六朝清羽记·#233·第229章·倩影",
         "axisBeat": "孟非卿意外撞见程宗扬，得知黑魔海银库获五万金铢，解了左武军军费燃眉之急，并决定四六分成。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.s10_09.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s10_10.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.blacksea_vault_split.done",
@@ -5175,6 +5199,13 @@
         "axisAnchor": "六朝清羽记·#228·第224章·驯奴",
         "axisBeat": "审问之后元行健仍在程宗扬手里；程宗扬亲手将他了结。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.yuanxingjian_interrogated.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.yuanxingjian_disposed.done",

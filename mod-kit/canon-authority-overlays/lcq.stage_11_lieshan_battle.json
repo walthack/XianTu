@@ -13,6 +13,99 @@
       "path": "canon.characters[id=liuchao.character.qin_han].profile.appearance",
       "from": "头戴紫貂玉珰，锦衣华服，身材精悍，长发飞舞，虎目精光内敛，偶尔目露奇光。；白发萧索，夜眼锐利如鹰隼，目光阴冷。身形稳如渊岳，流露逼人气势。半显阳刚半显阴柔。",
       "to": "头戴紫貂玉珰，锦衣华服，身材精悍，长发飞舞，虎目精光内敛，偶尔目露奇光。；夜眼锐利如鹰隼，目光阴冷。身形稳如渊岳，流露逼人气势。半显阳刚半显阴柔。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lcq.chapter.stage_11_lieshan_battle_fortress].eventIds",
+      "from": [
+        "lcq.event.s11_01_pengri_arrives",
+        "lcq.event.s11_02_cement_fortress",
+        "lcq.event.s11_03_protect_yueshuang"
+      ],
+      "to": [
+        "lcq.event.s11_01_pengri_arrives",
+        "lcq.event.s11_02_cement_fortress",
+        "lcq.event.s11_03_protect_yueshuang",
+        "lcq.event.sanchuankou_result_rumor",
+        "lcq.event.qiushaojun_breaks_with_linzhilan"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lcq.chapter.stage_11_lieshan_battle_sanchuankou].eventIds",
+      "from": [
+        "lcq.event.s11_04_xingyue_appears",
+        "lcq.event.s11_05_wangtao_breaks",
+        "lcq.event.s11_06_snow_battle",
+        "lcq.event.s11_07_camp_falls",
+        "lcq.event.sanchuankou_result_rumor"
+      ],
+      "to": [
+        "lcq.event.s11_04_xingyue_appears",
+        "lcq.event.s11_05_wangtao_breaks",
+        "lcq.event.s11_06_snow_battle",
+        "lcq.event.s11_07_camp_falls"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lcq.chapter.stage_11_lieshan_battle_grain].eventIds",
+      "from": [
+        "lcq.event.qiushaojun_breaks_with_linzhilan",
+        "lcq.event.s11_08_jiangzhou_lockdown",
+        "lcq.event.s11_09_grain_plan",
+        "lcq.event.s11_10_sanchuankou_defeat"
+      ],
+      "to": [
+        "lcq.event.s11_08_jiangzhou_lockdown",
+        "lcq.event.s11_09_grain_plan",
+        "lcq.event.s11_10_sanchuankou_defeat"
+      ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.qiushaojun_breaks_with_linzhilan]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "done.lcq.event.yuanxingjian_disposed",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s11_07.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s11_08.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.sanchuankou_result_rumor]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.s11_07.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s11_08.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
+      }
     }
   ]
 }

@@ -5513,7 +5513,8 @@
           "lyl.event.changqiu_palace_defense",
           "lyl.event.bounty_and_hu_cavalry",
           "lyl.event.han_jianyu_refused",
-          "lyl.event.lvfengxian_breaks_line"
+          "lyl.event.lvfengxian_breaks_line",
+          "lyl.event.zhao_sisters_flee_north_palace"
         ]
       },
       {
@@ -5557,7 +5558,6 @@
         ],
         "eventIds": [
           "lyl.event.han_palace_endgame_06_beat",
-          "lyl.event.zhao_sisters_flee_north_palace",
           "lyl.event.han_palace_endgame_07_beat",
           "lyl.event.han_palace_endgame_08_beat",
           "lyl.event.han_palace_endgame_09_beat",
@@ -7054,6 +7054,18 @@
         "axisSeq": 933,
         "axisBeat": "赵合德救出赵飞燕，一同逃出北宫，遇到程宗扬。",
         "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.han_palace_endgame_06.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.han_palace_endgame_07.done",
+            "operator": "eq",
+            "value": false
+          }
+        ],
         "completion": [
           {
             "path": "flags.event.zhao_sisters_flee_north_palace.done",

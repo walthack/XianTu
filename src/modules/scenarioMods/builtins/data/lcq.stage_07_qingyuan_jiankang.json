@@ -3983,7 +3983,9 @@
           "lcq.event.s07_00a_shanghou_trading_house",
           "lcq.event.s07_00b_return_north",
           "lcq.event.s07_00c_arrive_jiankang",
-          "lcq.event.xiaoyaoyi_arrives"
+          "lcq.event.xiaoyaoyi_arrives",
+          "lcq.event.s07_debut_qinhui",
+          "lcq.event.s07_qinhui_join"
         ]
       },
       {
@@ -4004,9 +4006,7 @@
           "lcq.event.s07_03_xiaozi_appears",
           "lcq.event.palace_haunting_rumor",
           "lcq.event.jin_panjiang_shaozhu",
-          "lcq.event.s07_04_zhuo_subdued",
-          "lcq.event.s07_debut_qinhui",
-          "lcq.event.s07_qinhui_join"
+          "lcq.event.s07_04_zhuo_subdued"
         ],
         "activation": [
           {
@@ -5542,7 +5542,12 @@
         "description": "秦桧在南荒山村已经再现并受殇侯指派，如今以北上随行者身份报到，不是初次见面，也不重演第122章。",
         "conditions": [
           {
-            "path": "flags.event.shanghou_cures_ice_gu.done",
+            "path": "done.lcq.event.shanghou_cures_ice_gu",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s07_00a_shanghou_trading_house.done",
             "operator": "eq",
             "value": true
           }
@@ -5579,6 +5584,9 @@
               }
             }
           ]
+        },
+        "exploration": {
+          "role": "seed"
         }
       },
       {
@@ -5587,7 +5595,17 @@
         "description": "殇侯把秦桧、吴三桂等手下交给程宗扬差遣。秦桧恭敬改称程宗扬\"主公\"：\"能协助主公行事，是我等的福分。\"自此成为程宗扬身边第一智囊。",
         "conditions": [
           {
-            "path": "flags.event.shanghou_cures_ice_gu.done",
+            "path": "done.lcq.event.shanghou_cures_ice_gu",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s07_00a_shanghou_trading_house.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s07_debut_qinhui.done",
             "operator": "eq",
             "value": true
           }
@@ -5625,6 +5643,9 @@
               }
             }
           ]
+        },
+        "exploration": {
+          "role": "payoff"
         }
       },
       {
