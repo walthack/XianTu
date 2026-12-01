@@ -2914,7 +2914,22 @@
               }
             }
           ]
-        }
+        },
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "flags.scene.song_s12_10.result",
+                "operator": "eq",
+                "value": "lose"
+              }
+            ],
+            "description": "秦翰没有受伤，亲自督战再攻江州；星月湖支撑不住，弃守江州、撤出。",
+            "axisBeat": "秦翰没有受伤，亲自督战再攻江州；星月湖支撑不住，弃守江州、撤出。",
+            "mustReach": "秦翰没有受伤，亲自督战再攻江州；星月湖支撑不住，弃守江州、撤出。",
+            "name": "星月湖弃守江州"
+          }
+        ]
       },
       {
         "id": "lyl.event.s01_02",
@@ -2979,7 +2994,26 @@
               }
             }
           ]
-        }
+        },
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "flags.scene.song_s12_10.result",
+                "operator": "eq",
+                "value": "lose"
+              },
+              {
+                "path": "done.lcq.event.tuntian_post",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "description": "江州已经丢了。程宗扬仍按原有的宋职乘船离江州赴临安，此行是失势而去；途中遇谢幼度与鱼长老对峙，谢幼度退敌。",
+            "axisBeat": "江州失守后，程宗扬仍按原有的宋职、失势乘船离江州赴临安，途中遇谢幼度与鱼长老对峙，谢幼度退敌。",
+            "mustReach": "江州失守后，程宗扬仍按原有的宋职、失势乘船离江州赴临安，途中遇谢幼度与鱼长老对峙，谢幼度退敌。"
+          }
+        ]
       },
       {
         "id": "lyl.event.s01_03",

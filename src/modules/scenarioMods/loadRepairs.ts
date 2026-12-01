@@ -6,6 +6,8 @@ import blackSea from './builtins/data/lyl.lin_an_black_sea.json';
 import afterfall from './builtins/data/lyl.taiquan_afterfall.json';
 import taiquanCore from './builtins/data/lyl.taiquan_core_conflict.json';
 import changganInterlude from './builtins/data/lyg.changgan_interlude.json';
+import jiangzhouCounterwar from './builtins/data/lcq.stage_12_jiangzhou_counterwar.json';
+import jiangzhouRetreat from './builtins/data/lyl.jiangzhou_retreat.json';
 /**
  * 读档时一次性修复（幂等）：旧伤势按 statuses.migrations.json 迁移（原来只在第一次访问伤势时才迁）；剧情来源状态（冰蛊）补挂；
  * 身份账与国家线收束档按已完成事件回填（身份账设计稿 2026-10-25 §5）；唯一道具窄回填回执（补充设计稿 2026-10-26 §2.3 / Q5）；
@@ -327,6 +329,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
   backfillEventSkipWhen(rt);
+  backfillSongDefeatVariants(rt);
   repairChangganInterludeLocations(rt);
   // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
   if (repairMergedStepContracts(save)) rt = save.世界.状态.剧本模组;
@@ -521,5 +524,26 @@ export function repairTaiquanCoreSharedCompletion(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档修太泉核心关共用完成标记：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 宋线战秦翰输了以后，江州围城段和退军关的拍按判档旗标换一版说法（narrativeVariants，2026-12-02）。
+ * 已经在这两关里的旧档把事件烘焙进了存档，没有这些变体，输了仍会读到赢档的原句。
+ * 读档时给还没完成、存档里没写 narrativeVariants 的拍补上内置关现值；已有变体的拍不动。返回补了几拍。
+ */
+const SONG_DEFEAT_VARIANT_STAGES: { manifest: { id: string }; scenario: { events: any[] } }[] = [jiangzhouCounterwar as any, jiangzhouRetreat as any];
+export function backfillSongDefeatVariants(rt: any): number {
+  const stage = SONG_DEFEAT_VARIANT_STAGES.find(item => item.manifest.id === rt?.modId);
+  if (!stage || !Array.isArray(rt.events)) return 0;
+  let fixed = 0;
+  for (const source of stage.scenario.events) {
+    if (!source.narrativeVariants?.length) continue;
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    if (!saved || saved.narrativeVariants?.length || rt.completedEventIds?.includes(source.id)) continue;
+    saved.narrativeVariants = structuredClone(source.narrativeVariants);
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档补宋线输档说法：${fixed} 拍`, { modId: rt.modId, fixed });
   return fixed;
 }
