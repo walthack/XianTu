@@ -118,12 +118,12 @@ test('两拍的行动按钮是各档通用的说法：不写汉使、致歉、�
       for (const text of [a.actionText, a.outcomeText.success]) {
         assert.doesNotMatch(text, /汉使|致歉|恢复|资格|在元正朝会/, `${id}:${a.id}「${text}」`);
       }
-      // 并步后的入口名按剧情策划 2026-12-01 19:23 清单原文（「…朝会资格」「在元正朝会上…」），与 11-27 代定的通用说法有出入，已在 ASK-USER 报备；入口名只守前三个词。
-      assert.doesNotMatch(a.label, /汉使|致歉|恢复/, `${id}:${a.id}「${a.label}」`);
+      // 入口名同样守这条规矩（总策划 2026-12-01 23:02 代定：并步后的入口名改回各档通用说法）。
+      assert.doesNotMatch(a.label, /汉使|致歉|恢复|资格|在元正朝会/, `${id}:${a.id}「${a.label}」`);
     }
   }
   assert.deepEqual(['honglusi_amends', 'yuanzheng_globe'].map(id => CI.scenario.events.find(e => e.id === lyg(id)).playerCompletionContract.actions.map(a => a.label)),
-    [['到鸿胪寺确认礼遇与朝会资格'], ['在元正朝会上核验徐君房']]);
+    [['到鸿胪寺确认礼遇与元正朝会安排'], ['元正朝会那天核对徐君房']]);
 });
 
 test('隔离关 lyg.shixiang_ambush 里这两拍的孪生事件，按钮和主线两拍说法一致（总策划 2026-11-27 06:02 代定）', () => {

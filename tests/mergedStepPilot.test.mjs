@@ -22,8 +22,8 @@ const KEPT = ['lcq.event.s03_05', 'lcq.event.s03_06', 'lcq.event.s03_07', 'lcq.e
 const LABELS = {
   'lyg.event.interrogate_feiniao_yingzi': '当面审讯飞鸟萤子', 'lyg.event.liang_secret_order': '从杨玉环处接下闭门密令',
   'lyg.event.zhoufei_conspiracy': '听黎锦香说清合谋，布下反监视', 'lyg.event.feiniao_hilt_clue': '问出飞鸟家族与剑柄线索',
-  'lyg.event.north_bureau_buddhist_moves': '向杨玉环厘清北司与佛门的动向', 'lyg.event.honglusi_amends': '到鸿胪寺确认礼遇与朝会资格',
-  'lyg.event.cien_red_lotus': '观慈恩寺红莲演法', 'lyg.event.yuanzheng_globe': '在元正朝会上核验徐君房',
+  'lyg.event.north_bureau_buddhist_moves': '向杨玉环厘清北司与佛门的动向', 'lyg.event.honglusi_amends': '到鸿胪寺确认礼遇与元正朝会安排',
+  'lyg.event.cien_red_lotus': '观慈恩寺红莲演法', 'lyg.event.yuanzheng_globe': '元正朝会那天核对徐君房',
   'lyg.event.xuanping_eunuch_murder': '勘查宣平坊宦官命案', 'lyg.event.survey_xingqing_palace': '勘查废弃兴庆宫',
   'lyg.event.prince_injury_control': '稳住太子伤势，压下误伤消息', 'lyg.event.shuixiang_lure_setup': '在水香楼布下警戒与诱捕',
   'lyg.event.spot_poison_assassin': '识破毒药方，封住刺客退路', 'lyg.event.poolside_capture': '池畔擒住飞鸟萤子',
@@ -109,7 +109,7 @@ test('默认路线：并步的拍一回合过；保留两步的拍仍要两回�
   assert.equal(W[S0305 + ':clicks'], 2);
   const actions = R.getCurrentStoryEventActions(W[T6]).filter(a => a.eventId === T6);
   assert.deepEqual(actions.map(a => a.actionId), ['confirm_yuanzheng_eligibility']);
-  assert.match(actions[0].label, /到鸿胪寺确认礼遇与朝会资格/);
+  assert.match(actions[0].label, /到鸿胪寺确认礼遇与元正朝会安排/);
   assert.equal(R.getCurrentContractStep(W[T6])?.sequential || false, false, '不再是分步拍，提示词不出「本拍分步」');
 });
 
@@ -135,7 +135,7 @@ test('手打换办法：小请求按「这一拍的结果」问，判成就整�
   assert.match(prompts[0].systemPrompt, /换别的办法、托别人去办/);
   assert.doesNotMatch(prompts[0].systemPrompt, /是不是在做当前这一拍的某个动作/);
   const payload = JSON.parse(prompts[0].userPrompt);
-  assert.equal(payload.actions[0].label, '到鸿胪寺确认礼遇与朝会资格');
+  assert.equal(payload.actions[0].label, '到鸿胪寺确认礼遇与元正朝会安排');
   assert.equal(payload.ctx, '确认鸿胪寺恢复的礼遇与元正朝会资格');
   assert.equal(result.kind, 'matched');
   assert.equal(result.reason, 'beat_intent');

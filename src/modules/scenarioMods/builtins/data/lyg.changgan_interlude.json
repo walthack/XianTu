@@ -6810,7 +6810,7 @@
           "actions": [
             {
               "id": "confirm_yuanzheng_eligibility",
-              "label": "到鸿胪寺确认礼遇与朝会资格",
+              "label": "到鸿胪寺确认礼遇与元正朝会安排",
               "actionText": "我请鸿胪寺把出入与居停的礼遇逐项说清，不让口头上的话替代实际安排；再确认自己元正朝会那天的安排，一并记下。",
               "timeCost": 1,
               "outcomeText": {
@@ -6976,7 +6976,7 @@
           "actions": [
             {
               "id": "record_qin_envoy_rhetoric",
-              "label": "在元正朝会上核验徐君房",
+              "label": "元正朝会那天核对徐君房",
               "actionText": "我用不暴露自身来历的办法，核对徐君房对地球仪与地理的理解，再把他自称秦使的说法与朝会反应分别记下，暂不替唐廷确认其身份。",
               "timeCost": 1,
               "outcomeText": {
