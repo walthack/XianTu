@@ -274,7 +274,7 @@ test('eventNarrativeView：章名集合（汉宫／洛都／留仙坪／长安�
 test('characterQuests：CHARACTER_QUESTS／CHARACTER_HIGHLIGHTS 深快照，characterBeatsAt（全书事件＋表内 id）与 characterQuestProgress', () => {
   assert.deepStrictEqual(computeCharacterQuests(), snap.characterQuests);
   assert.equal(snap.characterQuests.CHARACTER_QUESTS.length, 8);
-  assert.equal(snap.characterQuests.CHARACTER_HIGHLIGHTS.length, 62); // 2026-12-01 潘金莲「核心区设伏」一条只挂已删事件，摘掉 −1
+  assert.equal(snap.characterQuests.CHARACTER_HIGHLIGHTS.length, 63); // 2026-12-01 潘金莲「核心区设伏」一条只挂已删事件，摘掉 −1；2026-12-02 何漪莲登下水道救人一拍 +1
 });
 
 test('mainQuestAxis：STAGE_ORDER／MAIN_QUEST_STAGES／MAIN_QUEST_NODES 等深快照与三个查询函数', () => {

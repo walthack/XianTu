@@ -24,7 +24,7 @@ test('快照覆盖面：基线、关数与全书事件数', () => {
 
 test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 × 三档 formatStanceProfile／hasStanceProfile', () => {
   assert.deepStrictEqual(now.stanceProfiles, snap.stanceProfiles);
-  assert.equal(snap.stanceProfiles.STANCE_PROFILES.length, 49);
+  assert.equal(snap.stanceProfiles.STANCE_PROFILES.length, 50); // 2026-12-02 何漪莲补出场补姿态档案 +1
   assert.equal(snap.stanceProfiles.formatProbeCount, snap.stanceProfiles.nameProbeCount * 3);
   assert.equal(snap.stanceProfiles.hasStanceProfile['__b0_无档案者__'], false);
 });

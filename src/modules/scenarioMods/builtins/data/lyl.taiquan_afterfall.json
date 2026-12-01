@@ -4232,11 +4232,6 @@
         "favorability": 30
       },
       {
-        "characterId": "liuchao.character.he_yilian",
-        "relation": "被救",
-        "favorability": 25
-      },
-      {
         "characterId": "liuchao.character.jing_li",
         "relation": "敌对/背叛",
         "favorability": -80
@@ -5563,11 +5558,11 @@
       {
         "id": "lyl.event.taiquan_afterfall_02_beat",
         "name": "下水道救人",
-        "description": "何漪莲与尹馥兰被小紫弃于下水道，程宗扬将二人救出。",
+        "description": "何漪莲的旧部受广源行庞白鸿指使，带毒水到下水道灭口何漪莲与尹馥兰；程宗扬跃下斩杀叛徒、点破毒水，救下二人，途中遇鼠妖截路，一同脱险。何漪莲报上洛帮帮主身份，向他道谢。",
         "axisId": "yunlong.116.1",
         "axisAnchor": "六朝云龙吟·#116·弃子",
         "axisSeq": 688,
-        "axisBeat": "何漪莲与尹馥兰被小紫弃于下水道，程宗扬救下。",
+        "axisBeat": "何漪莲旧部受庞白鸿指使投毒灭口，程宗扬跃下救下何漪莲与尹馥兰，遇鼠妖脱险后，何漪莲报上洛帮帮主身份并道谢。",
         "critical": true,
         "completion": [
           {
@@ -5577,8 +5572,11 @@
           }
         ],
         "relatedCharacterIds": [
-          "liuchao.character.cheng_zongyang"
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.he_yilian",
+          "liuchao.character.yin_fulan"
         ],
+        "locationId": "liuchao.location.taiquan",
         "objective": "前往下水道救人",
         "playerCompletionContract": {
           "kind": "objective_action",

@@ -5799,7 +5799,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "被控制",
-              "好感度": 5,
+              "好感度": 13,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -5918,95 +5918,6 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.wang_hui",
-              "首见年": 224
-            },
-            "liuchao.character.he_yilian": {
-              "角色ID": "liuchao.character.he_yilian",
-              "名字": "何漪莲",
-              "性别": "女",
-              "出生日期": {
-                "年": 170,
-                "月": 1,
-                "日": 1
-              },
-              "种族": "人族",
-              "出生": "洛帮帮主",
-              "外貌描述": "肤白，玉脸艳光照人，长发盘在脑后，腰肢细细，臀部浑圆肥美且白软，双峰丰挺，双腿修长挺直，常着时尚套装或镂空吊带裙，打扮现代。",
-              "性格特征": [
-                "起初娇蛮任性刁蛮",
-                "仗大将军府权势",
-                "洛阳大火家破人亡后世界观粉碎",
-                "被调教成极度缺安全感",
-                "唯恐被抛弃的温顺内眷"
-              ],
-              "境界": {
-                "名称": "不详",
-                "阶段": "",
-                "当前进度": 0,
-                "下一级所需": 0,
-                "突破描述": ""
-              },
-              "灵根": {
-                "name": "原作未载",
-                "tier": "凡品",
-                "描述": "由剧本正典保留，原作未载。"
-              },
-              "天赋": [],
-              "先天六司": {
-                "根骨": 5,
-                "灵性": 5,
-                "悟性": 5,
-                "气运": 5,
-                "魅力": 5,
-                "心性": 5
-              },
-              "属性": {
-                "气血": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "灵气": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "神识": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "寿元上限": 100
-              },
-              "与玩家关系": "被救",
-              "好感度": 25,
-              "当前位置": {
-                "描述": "位置未定"
-              },
-              "factionId": "liuchao.faction.x3521715ccf",
-              "factionIds": [
-                "liuchao.faction.x3521715ccf",
-                "liuchao.faction.x2d33e1eaf9"
-              ],
-              "势力归属": "liuchao.faction.x3521715ccf",
-              "势力归属列表": [
-                "liuchao.faction.x3521715ccf",
-                "liuchao.faction.x2d33e1eaf9"
-              ],
-              "技能": {
-                "掌握技能": []
-              },
-              "功法": {
-                "修炼功法": null
-              },
-              "人格底线": [],
-              "记忆": [],
-              "当前外貌状态": "状态正常",
-              "当前内心想法": "依照剧本关系与当前事件行动。",
-              "头像": "",
-              "立绘": "",
-              "背包": {
-                "物品": {}
-              },
-              "实时关注": true,
-              "原关系键": "liuchao.character.he_yilian",
               "首见年": 224
             },
             "liuchao.character.jing_li": {
@@ -6194,6 +6105,95 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.lv_zhi",
+              "首见年": 224
+            },
+            "liuchao.character.he_yilian": {
+              "角色ID": "liuchao.character.he_yilian",
+              "名字": "何漪莲",
+              "性别": "女",
+              "出生日期": {
+                "年": 170,
+                "月": 1,
+                "日": 1
+              },
+              "种族": "人族",
+              "出生": "洛帮帮主",
+              "外貌描述": "肤白，玉脸艳光照人，长发盘在脑后，腰肢细细，臀部浑圆肥美且白软，双峰丰挺，双腿修长挺直，常着时尚套装或镂空吊带裙，打扮现代。",
+              "性格特征": [
+                "起初娇蛮任性刁蛮",
+                "仗大将军府权势",
+                "洛阳大火家破人亡后世界观粉碎",
+                "被调教成极度缺安全感",
+                "唯恐被抛弃的温顺内眷"
+              ],
+              "境界": {
+                "名称": "不详",
+                "阶段": "",
+                "当前进度": 0,
+                "下一级所需": 0,
+                "突破描述": ""
+              },
+              "灵根": {
+                "name": "原作未载",
+                "tier": "凡品",
+                "描述": "由剧本正典保留，原作未载。"
+              },
+              "天赋": [],
+              "先天六司": {
+                "根骨": 5,
+                "灵性": 5,
+                "悟性": 5,
+                "气运": 5,
+                "魅力": 5,
+                "心性": 5
+              },
+              "属性": {
+                "气血": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "灵气": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "神识": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "寿元上限": 100
+              },
+              "与玩家关系": "陌生人",
+              "好感度": 8,
+              "当前位置": {
+                "描述": "位置未定"
+              },
+              "factionId": "liuchao.faction.x3521715ccf",
+              "factionIds": [
+                "liuchao.faction.x3521715ccf",
+                "liuchao.faction.x2d33e1eaf9"
+              ],
+              "势力归属": "liuchao.faction.x3521715ccf",
+              "势力归属列表": [
+                "liuchao.faction.x3521715ccf",
+                "liuchao.faction.x2d33e1eaf9"
+              ],
+              "技能": {
+                "掌握技能": []
+              },
+              "功法": {
+                "修炼功法": null
+              },
+              "人格底线": [],
+              "记忆": [],
+              "当前外貌状态": "状态正常",
+              "当前内心想法": "依照剧本关系与当前事件行动。",
+              "头像": "",
+              "立绘": "",
+              "背包": {
+                "物品": {}
+              },
+              "实时关注": true,
+              "原关系键": "liuchao.character.he_yilian",
               "首见年": 224
             },
             "liuchao.character.cheng_zongyang": {
@@ -8330,9 +8330,9 @@
               "liuchao.character.np069",
               "liuchao.character.yin_fulan",
               "liuchao.character.wang_hui",
-              "liuchao.character.he_yilian",
               "liuchao.character.jing_li",
               "liuchao.character.lv_zhi",
+              "liuchao.character.he_yilian",
               "liuchao.character.cheng_zongyang",
               "lyl.character.liu_jian",
               "liuchao.character.wang_meng",
@@ -16114,11 +16114,6 @@
                     "favorability": 30
                   },
                   {
-                    "characterId": "liuchao.character.he_yilian",
-                    "relation": "被救",
-                    "favorability": 25
-                  },
-                  {
                     "characterId": "liuchao.character.jing_li",
                     "relation": "敌对/背叛",
                     "favorability": -80
@@ -17937,11 +17932,11 @@
                 {
                   "id": "lyl.event.taiquan_afterfall_02_beat",
                   "name": "下水道救人",
-                  "description": "何漪莲与尹馥兰被小紫弃于下水道，程宗扬将二人救出。",
+                  "description": "何漪莲的旧部受广源行庞白鸿指使，带毒水到下水道灭口何漪莲与尹馥兰；程宗扬跃下斩杀叛徒、点破毒水，救下二人，途中遇鼠妖截路，一同脱险。何漪莲报上洛帮帮主身份，向他道谢。",
                   "axisId": "yunlong.116.1",
                   "axisAnchor": "六朝云龙吟·#116·弃子",
                   "axisSeq": 688,
-                  "axisBeat": "何漪莲与尹馥兰被小紫弃于下水道，程宗扬救下。",
+                  "axisBeat": "何漪莲旧部受庞白鸿指使投毒灭口，程宗扬跃下救下何漪莲与尹馥兰，遇鼠妖脱险后，何漪莲报上洛帮帮主身份并道谢。",
                   "critical": true,
                   "completion": [
                     {
@@ -17951,8 +17946,11 @@
                     }
                   ],
                   "relatedCharacterIds": [
-                    "liuchao.character.cheng_zongyang"
+                    "liuchao.character.cheng_zongyang",
+                    "liuchao.character.he_yilian",
+                    "liuchao.character.yin_fulan"
                   ],
+                  "locationId": "liuchao.location.taiquan",
                   "objective": "前往下水道救人",
                   "playerCompletionContract": {
                     "kind": "objective_action",
@@ -20563,32 +20561,6 @@
                     "label": "开场已知"
                   }
                 },
-                "knowledge.player.entity.liuchao.character.yin_fulan": {
-                  "factId": "knowledge.player.entity.liuchao.character.yin_fulan",
-                  "subjectId": "liuchao.character.yin_fulan",
-                  "predicate": "known",
-                  "status": "confirmed",
-                  "disclosureScope": "player",
-                  "learnedAtTurn": 0,
-                  "claim": "你已知晓尹馥兰",
-                  "source": {
-                    "kind": "observed",
-                    "label": "开场已知"
-                  }
-                },
-                "knowledge.player.entity.liuchao.character.he_yilian": {
-                  "factId": "knowledge.player.entity.liuchao.character.he_yilian",
-                  "subjectId": "liuchao.character.he_yilian",
-                  "predicate": "known",
-                  "status": "confirmed",
-                  "disclosureScope": "player",
-                  "learnedAtTurn": 0,
-                  "claim": "你已知晓何漪莲",
-                  "source": {
-                    "kind": "observed",
-                    "label": "开场已知"
-                  }
-                },
                 "knowledge.player.entity.liuchao.character.yu_bai_ying": {
                   "factId": "knowledge.player.entity.liuchao.character.yu_bai_ying",
                   "subjectId": "liuchao.character.yu_bai_ying",
@@ -20614,6 +20586,48 @@
                     "kind": "observed",
                     "label": "开场已知"
                   }
+                },
+                "knowledge.player.entity.liuchao.character.yin_fulan": {
+                  "factId": "knowledge.player.entity.liuchao.character.yin_fulan",
+                  "subjectId": "liuchao.character.yin_fulan",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 2,
+                  "claim": "你已知晓尹馥兰",
+                  "source": {
+                    "kind": "observed",
+                    "label": "下水道救人"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_afterfall_02_beat"
+                },
+                "knowledge.player.entity.liuchao.character.he_yilian": {
+                  "factId": "knowledge.player.entity.liuchao.character.he_yilian",
+                  "subjectId": "liuchao.character.he_yilian",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 2,
+                  "claim": "你已知晓何漪莲",
+                  "source": {
+                    "kind": "observed",
+                    "label": "下水道救人"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_afterfall_02_beat"
+                },
+                "knowledge.player.entity.liuchao.faction.x3521715ccf": {
+                  "factId": "knowledge.player.entity.liuchao.faction.x3521715ccf",
+                  "subjectId": "liuchao.faction.x3521715ccf",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 2,
+                  "claim": "你已知晓洛帮",
+                  "source": {
+                    "kind": "observed",
+                    "label": "下水道救人"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_afterfall_02_beat"
                 }
               },
               "pathReceipts": {
@@ -21181,14 +21195,14 @@
                 "liuchao.character.wang_hui": {
                   "name": "王蕙"
                 },
-                "liuchao.character.he_yilian": {
-                  "name": "何漪莲"
-                },
                 "liuchao.character.jing_li": {
                   "name": "惊理"
                 },
                 "liuchao.character.lv_zhi": {
                   "name": "吕雉"
+                },
+                "liuchao.character.he_yilian": {
+                  "name": "何漪莲"
                 },
                 "lyl.character.liu_jian": {
                   "name": "刘建"
@@ -23947,14 +23961,6 @@
                   "identityAtMeeting": "光明观堂高阶医女，鹤羽剑姬，乐明珠的亲师姐",
                   "backfilled": false
                 },
-                "liuchao.character.yin_fulan": {
-                  "characterId": "liuchao.character.yin_fulan",
-                  "name": "尹馥兰",
-                  "kind": "encountered",
-                  "atStageId": "lyl.taiquan_core_conflict",
-                  "identityAtMeeting": "受制的青叶教掌教夫人",
-                  "backfilled": false
-                },
                 "liuchao.character.yu_bai_ying": {
                   "characterId": "liuchao.character.yu_bai_ying",
                   "name": "虞白樱",
@@ -23970,6 +23976,26 @@
                   "kind": "encountered",
                   "atStageId": "lyl.taiquan_core_conflict",
                   "identityAtMeeting": "向导",
+                  "backfilled": false
+                },
+                "liuchao.character.he_yilian": {
+                  "characterId": "liuchao.character.he_yilian",
+                  "name": "何漪莲",
+                  "kind": "encountered",
+                  "atStageId": "lyl.taiquan_afterfall",
+                  "atEventId": "lyl.event.taiquan_afterfall_02_beat",
+                  "atWorldTurn": 3,
+                  "identityAtMeeting": "洛帮帮主",
+                  "backfilled": false
+                },
+                "liuchao.character.yin_fulan": {
+                  "characterId": "liuchao.character.yin_fulan",
+                  "name": "尹馥兰",
+                  "kind": "encountered",
+                  "atStageId": "lyl.taiquan_afterfall",
+                  "atEventId": "lyl.event.taiquan_afterfall_02_beat",
+                  "atWorldTurn": 3,
+                  "identityAtMeeting": "受制的青叶教掌教夫人",
                   "backfilled": false
                 },
                 "canon.character.886a02fef4": {
@@ -24198,13 +24224,13 @@
                 "liuchao.character.wang_hui": {
                   "stance": "mid"
                 },
-                "liuchao.character.he_yilian": {
-                  "stance": "mid"
-                },
                 "liuchao.character.jing_li": {
                   "stance": "low"
                 },
                 "liuchao.character.lv_zhi": {
+                  "stance": "mid"
+                },
+                "liuchao.character.he_yilian": {
                   "stance": "mid"
                 },
                 "liuchao.character.cheng_zongyang": {
@@ -25221,6 +25247,8 @@
                 "settled": {},
                 "affinityTurn": {
                   "liuchao.character.cheng_zongyang": 3,
+                  "liuchao.character.he_yilian": 3,
+                  "liuchao.character.yin_fulan": 3,
                   "liuchao.character.pan_jinlian": 3,
                   "liuchao.character.le_mingzhu": 3,
                   "liuchao.character.xiao_zi": 3,

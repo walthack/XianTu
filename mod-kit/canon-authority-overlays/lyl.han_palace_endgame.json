@@ -155,6 +155,25 @@
           }
         ]
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.arrange_escape_route].description",
+      "from": "程宗扬从密道出宫，召齐各方定下拥立定陶王并分派任务。",
+      "to": "程宗扬从密道出宫，召齐各方定下拥立定陶王并分派任务；班超联络上洛帮帮主何漪莲，洛帮停下洛水航运，选快船在津门河湾待命。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.arrange_escape_route].relatedFactionIds",
+      "from": [
+        "lyl.faction.pengyi",
+        "liuchao.faction.han_guo_chao_ting"
+      ],
+      "to": [
+        "lyl.faction.pengyi",
+        "liuchao.faction.han_guo_chao_ting",
+        "liuchao.faction.x3521715ccf"
+      ]
     }
   ]
 }

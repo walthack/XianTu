@@ -76,6 +76,499 @@
           "value": true
         }
       ]
+    },
+    {
+      "op": "set",
+      "path": "world.background",
+      "from": "程宗扬在古阵中获得阴阳鱼并融入丹田，与虞白樱、虞紫薇等人发生关系。此时太泉古阵核心区冲突升级，潘金莲怀疑程宗扬是黑魔海毒宗传人并追杀他。程宗扬重伤后被尹馥兰、何漪莲等人帮助，准备利用阴阳鱼反制。",
+      "to": "程宗扬在古阵中获得阴阳鱼并融入丹田，与虞白樱、虞紫薇等人发生关系。此时太泉古阵核心区冲突升级，潘金莲怀疑程宗扬是黑魔海毒宗传人并追杀他。"
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.pan_jinlian",
+          "relation": "追杀者与被追杀者",
+          "favorability": -80,
+          "memeries": [
+            "潘金莲在核心区发现程宗扬，怀疑他是黑魔海毒宗传人，立即展开追杀"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yin_fulan",
+          "relation": "施救者",
+          "favorability": 50,
+          "memeries": [
+            "尹馥兰在程宗扬重伤时出手相助"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.he_yilian",
+          "relation": "施救者",
+          "favorability": 40,
+          "memeries": [
+            "何漪莲随尹馥兰一起帮助程宗扬"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yu_bai_ying",
+          "relation": "敌对",
+          "favorability": -50,
+          "memeries": [
+            "程宗扬从行淫兽口中救出虞白樱，但虞白樱仍对程宗扬保持警惕"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xu_junfang",
+          "relation": "向导与求助者",
+          "favorability": 60,
+          "memeries": [
+            "程宗扬救下徐君房，两人共同在魔墟探索"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_yao_yi",
+          "relation": "伙伴",
+          "favorability": 70,
+          "memeries": [
+            "萧遥逸吞下赤阳圣果后实力恢复，正在寻找程宗扬"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.wu_er_lang",
+          "relation": "伙伴",
+          "favorability": 75,
+          "memeries": [
+            "武二曾与程宗扬一起行动，被打晕后醒来"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 80,
+          "memeries": [
+            "小紫与程宗扬合作夺赤阳圣果"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.shang_zhen_yu",
+          "relation": "合作",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.wang_hui",
+          "relation": "盟友",
+          "favorability": 30
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.pan_jinlian",
+          "relation": "追杀者与被追杀者",
+          "favorability": -80,
+          "memeries": [
+            "潘金莲在核心区发现程宗扬，怀疑他是黑魔海毒宗传人，立即展开追杀"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yin_fulan",
+          "relation": "施救者",
+          "favorability": 50,
+          "memeries": [
+            "尹馥兰在程宗扬重伤时出手相助"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yu_bai_ying",
+          "relation": "敌对",
+          "favorability": -50,
+          "memeries": [
+            "程宗扬从行淫兽口中救出虞白樱，但虞白樱仍对程宗扬保持警惕"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xu_junfang",
+          "relation": "向导与求助者",
+          "favorability": 60,
+          "memeries": [
+            "程宗扬救下徐君房，两人共同在魔墟探索"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_yao_yi",
+          "relation": "伙伴",
+          "favorability": 70,
+          "memeries": [
+            "萧遥逸吞下赤阳圣果后实力恢复，正在寻找程宗扬"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.wu_er_lang",
+          "relation": "伙伴",
+          "favorability": 75,
+          "memeries": [
+            "武二曾与程宗扬一起行动，被打晕后醒来"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 80,
+          "memeries": [
+            "小紫与程宗扬合作夺赤阳圣果"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.shang_zhen_yu",
+          "relation": "合作",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.wang_hui",
+          "relation": "盟友",
+          "favorability": 30
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.relationships",
+      "from": [
+        {
+          "fromCharacterId": "liuchao.character.yin_fulan",
+          "toCharacterId": "liuchao.character.he_yilian",
+          "relation": "同伴",
+          "score": 70,
+          "direction": "bidirectional",
+          "tags": [
+            "组队"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_yao_yi",
+          "toCharacterId": "liuchao.character.wu_er_lang",
+          "relation": "伙伴",
+          "score": 60,
+          "direction": "bidirectional",
+          "tags": [
+            "组队"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同伴",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yu_bai_ying",
+          "relation": "敌对",
+          "score": -50,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_yao_yi",
+          "toCharacterId": "liuchao.character.xu_junfang",
+          "relation": "同伴",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.pan_jinlian",
+          "toCharacterId": "liuchao.character.yu_bai_ying",
+          "relation": "敌对",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.he_yilian",
+          "relation": "控制",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "师徒",
+          "score": 48,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yin_fulan",
+          "relation": "主人",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yin_fulan",
+          "toCharacterId": "liuchao.character.yu_bai_ying",
+          "relation": "主仆",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yu_bai_ying",
+          "toCharacterId": "liuchao.character.he_yilian",
+          "relation": "主仆",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_er_lang",
+          "toCharacterId": "liuchao.character.pan_jinlian",
+          "relation": "嫂子",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.wang_hui",
+          "relation": "同族",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同族",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.pan_jinlian",
+          "toCharacterId": "liuchao.character.le_mingzhu",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.bai_xian_er",
+          "toCharacterId": "liuchao.character.ding_zhi_xiong",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.mo_feng_lin",
+          "toCharacterId": "liuchao.character.jing_li",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhuo_yunjun",
+          "toCharacterId": "liuchao.character.zhao_he_de",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhuo_yunjun",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_he_de",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        }
+      ],
+      "to": [
+        {
+          "fromCharacterId": "liuchao.character.xiao_yao_yi",
+          "toCharacterId": "liuchao.character.wu_er_lang",
+          "relation": "伙伴",
+          "score": 60,
+          "direction": "bidirectional",
+          "tags": [
+            "组队"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同伴",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yu_bai_ying",
+          "relation": "敌对",
+          "score": -50,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_yao_yi",
+          "toCharacterId": "liuchao.character.xu_junfang",
+          "relation": "同伴",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.pan_jinlian",
+          "toCharacterId": "liuchao.character.yu_bai_ying",
+          "relation": "敌对",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "师徒",
+          "score": 48,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yin_fulan",
+          "relation": "主人",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yin_fulan",
+          "toCharacterId": "liuchao.character.yu_bai_ying",
+          "relation": "主仆",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_er_lang",
+          "toCharacterId": "liuchao.character.pan_jinlian",
+          "relation": "嫂子",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.wang_hui",
+          "relation": "同族",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同族",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.pan_jinlian",
+          "toCharacterId": "liuchao.character.le_mingzhu",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.bai_xian_er",
+          "toCharacterId": "liuchao.character.ding_zhi_xiong",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.mo_feng_lin",
+          "toCharacterId": "liuchao.character.jing_li",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhuo_yunjun",
+          "toCharacterId": "liuchao.character.zhao_he_de",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhuo_yunjun",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_he_de",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.opening.text",
+      "from": "你程宗扬正在太泉古阵核心区的蚁丘迷窟中，刚从魔墟大楼和赤阳藤的追杀中逃脱。虞白樱崴伤脚踝，徐君房被打晕。此时潘金莲仍在核心区内追杀你，怀疑你是黑魔海毒宗传人。但尹馥兰和何漪莲在附近活动，愿意帮助你。你丹田内的阴阳鱼正在积蓄力量，你需要找到出路并应对潘金莲的威胁。",
+      "to": "你程宗扬正在太泉古阵核心区的蚁丘迷窟中，刚从魔墟大楼和赤阳藤的追杀中逃脱。虞白樱崴伤脚踝，徐君房被打晕。此时潘金莲仍在核心区内追杀你，怀疑你是黑魔海毒宗传人。你丹田内的阴阳鱼正在积蓄力量，你需要找到出路并应对潘金莲的威胁。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.opening.featuredCharacterIds",
+      "from": [
+        "liuchao.character.pan_jinlian",
+        "liuchao.character.yin_fulan",
+        "liuchao.character.yu_bai_ying",
+        "liuchao.character.xu_junfang"
+      ],
+      "to": [
+        "liuchao.character.pan_jinlian",
+        "liuchao.character.yu_bai_ying",
+        "liuchao.character.xu_junfang"
+      ]
     }
   ]
 }
