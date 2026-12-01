@@ -20,6 +20,7 @@ const XIAO_ZI = 'liuchao.character.xiao_zi';
 const WU_ER = 'liuchao.character.wu_er_lang';
 const YUN = 'liuchao.character.yun_cang_feng';
 const XIE_YI = 'liuchao.character.xie_yi';
+const XIAO_ZI_MET = ['lcq.event.xiaozi_first_appears', 'lcq.event.debut_xiaozi', 'lcq.event.s07_03_xiaozi_appears', 'lcq.event.xieyi_entrustment'];
 const ALLY = 'test.character.ally';
 const OTHER = 'test.character.other';
 const PROLOGUE = 'lcq.stage_01';
@@ -58,12 +59,18 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
     // 凝羽山村接回（剧情策划 2026-11-30 核定）：小瀛洲关、太泉圣果关各挂一拍，接过一次另一拍不再出。
     { eventId: 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', characterId: NING_YU },
     { eventId: 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return', characterId: NING_YU },
+    // 用户 2026-12-01 09:38：小紫星月湖兜底（甲版）；宋线已救萧遥逸时进太泉强制带他。
+    { eventId: 'lcq.event.s10_02_yeying_pass', characterId: XIAO_ZI, unlessDoneEventIds: XIAO_ZI_MET },
+    { eventId: 'lyl.event.taiquan_sacred_fruit_06', characterId: XIAO, plotForced: true, whenDoneEventId: 'lcq.event.s12_10_rescue_xiao', onlyInStageIds: ['lyl.taiquan_sacred_fruit', 'lyl.taiquan_core_conflict', 'lyl.taiquan_afterfall'] },
   ]);
   assert.deepEqual(repo.partyLeaves, [
     { eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU },
     { eventId: 'lcq.event.xieyi_entrustment', characterId: XIE_YI },
     { eventId: 'lcq.event.s05b_wuer_suli_depart', characterId: WU_ER },
     { eventId: 'lcq.event.s05b_wuer_suli_depart', characterId: YUN },
+    // 出阵后离队：默认路线不经过「传送离阵」，读出阵后第一拍「下首阳，赴舞都」；两处都挂。
+    { eventId: 'lyl.event.han_shouyang_gaoyanei', characterId: XIAO },
+    { eventId: 'lyl.event.taiquan_portal_exit', characterId: XIAO },
   ]);
   assert.deepEqual(repo.partyOpenings, []);
   const roster = doneIds => [...party.partyRoster(runtimeOf({ doneIds }))];
@@ -123,6 +130,50 @@ test('剧情强制同行 plotForced：不占上限、不排候补，离队和死
   assert.deepEqual(roster([...joins, 'test.event.leave_a']), [B, F, C, G, D], '普通同伴离队，候补补上');
   assert.deepEqual(roster(joins, { dead: [G] }), [A, B, F, C], '剧情强制的人死亡照常去掉');
   assert.deepEqual(roster([...joins, 'test.event.join_d_forced']), [A, B, F, C, G, D], '候补被剧情强制入队：直接在队');
+});
+
+test('whenDoneEventId / unlessDoneEventIds：只看此前（含本事件）已完成的事件', async () => {
+  const { party, rules } = await loaded;
+  const [A, B] = ['a', 'b'].map(n => `test.character.${n}`);
+  const rulesTable = table({
+    partyJoins: [
+      { eventId: 'test.event.x', characterId: A, whenDoneEventId: 'test.event.pre' },
+      { eventId: 'test.event.x', characterId: B, unlessDoneEventIds: ['test.event.met1', 'test.event.met2'] },
+    ],
+  });
+  const roster = doneIds => [...party.partyRoster(runtimeOf({ doneIds }), rulesTable)];
+  assert.deepEqual(roster(['test.event.x']), [B]);
+  assert.deepEqual(roster(['test.event.pre', 'test.event.x']), [A, B]);
+  assert.deepEqual(roster(['test.event.x', 'test.event.pre']), [B], '之后才完成的不算');
+  assert.deepEqual(roster(['test.event.met2', 'test.event.x']), []);
+  assert.deepEqual(roster(['test.event.x', 'test.event.met1']), [B], '之后才遇见不撤回');
+  const errors = rules.validatePlayerLedgerRules(table({ partyJoins: [{ eventId: 'lcq.event.s02_06', characterId: NING_YU, whenDoneEventId: 'nope.event', unlessDoneEventIds: ['nope.event2'], onlyInStageIds: [PROLOGUE] }] }));
+  assert.ok(errors.some(e => e.includes('whenDoneEventId 未知')) && errors.some(e => e.includes('unlessDoneEventIds 未知')) && errors.some(e => e.includes('onlyInStageIds 只能写在 plotForced')), errors.join('\n'));
+});
+
+test('仓库规则表：萧遥逸股东大会后转剧情强制同行、出阵后离队；小紫星月湖兜底只在没遇见过时入队（用户 2026-12-01 09:38）', async () => {
+  const { party } = await loaded;
+  const roster = (doneIds, modId = 'lyl.taiquan_sacred_fruit') => [...party.partyRoster(runtimeOf({ doneIds, modId }))];
+  const RESCUE = 'lcq.event.s12_10_rescue_xiao', MEET = 'lyl.event.taiquan_sacred_fruit_06', EXIT = 'lyl.event.taiquan_portal_exit', YEYING = 'lcq.event.s10_02_yeying_pass';
+  const song = ['lcq.event.s02_06', 'lcq.event.xiaozi_first_appears', 'lcq.event.xieyi_entrustment', YEYING, RESCUE];
+  assert.deepEqual(roster(song), [NING_YU, XIAO_ZI, XIAO], '走过南荒：夜影关不重复入队');
+  assert.deepEqual(roster([...song, MEET]), [NING_YU, XIAO_ZI, XIAO], '收束后仍随队进太泉');
+  assert.deepEqual(roster([...song, MEET], 'lyl.taiquan_core_conflict'), [NING_YU, XIAO_ZI, XIAO], '太泉三关里都在队');
+  assert.deepEqual(roster([...song, MEET], 'lyg.qin_xianyang'), [NING_YU, XIAO_ZI], '收束后不进太泉、改去秦线：不跟着');
+  assert.deepEqual(roster([...song, MEET, EXIT]), [NING_YU, XIAO_ZI], '出阵后离队');
+  assert.deepEqual(roster([...song, MEET, 'lyl.event.han_shouyang_gaoyanei']), [NING_YU, XIAO_ZI], '默认路线：下首阳那一拍起离队');
+  assert.deepEqual(roster(['lcq.event.s02_06', YEYING, MEET]), [NING_YU, XIAO_ZI], '没救过萧遥逸：股东大会不把他加进来');
+  // 队满时：萧遥逸转成剧情强制后不占名额（夹具规则多加一名普通同伴验证候补补位）
+  const { rules } = await loaded;
+  const repo = rules.playerLedgerRules();
+  const extra = { ...repo, partyJoins: [...repo.partyJoins, { eventId: 'test.event.join_ally', characterId: ALLY }] };
+  const withAlly = doneIds => [...party.partyRoster(runtimeOf({ doneIds, modId: 'lyl.taiquan_sacred_fruit' }), extra)];
+  assert.deepEqual(withAlly([...song, 'test.event.join_ally']), [NING_YU, XIAO_ZI, XIAO], '宋线里萧遥逸占名额，第 4 人候补');
+  assert.deepEqual(withAlly([...song, 'test.event.join_ally', MEET]), [NING_YU, XIAO_ZI, XIAO, ALLY], '收束拍起萧遥逸不占名额，候补补上');
+  // 小紫兜底
+  assert.deepEqual(roster(['lcq.event.s02_06', 'lcq.event.s10_01_jiangzhou_order']), [NING_YU]);
+  assert.deepEqual(roster(['lcq.event.s02_06', YEYING]), [NING_YU, XIAO_ZI], '没遇见过小紫：夜影关由星月湖引荐入队');
+  for (const met of XIAO_ZI_MET.slice(0, 3)) assert.deepEqual(roster(['lcq.event.s02_06', met, YEYING]), [NING_YU], `遇见过（${met}）但没入过队：不走兜底`);
 });
 
 test('规则表为空时 party.* 恒为 false', async () => {

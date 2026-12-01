@@ -5,7 +5,7 @@ import { loadTs } from './loadTs.mjs';
 
 // 南荒、晋、宋、秦四条线的进线试玩档（scripts/generate-formal-line-entry-checkpoints.mjs 生成，用户 2026-11-28 07:52 交办）。
 // 只读入库夹具，不重跑生成器。在队名单不落存档，由在队账现算；期望名单按剧情稿「进线开局在队（试玩档）」，
-// 秦档多一个萧遥逸（救下后在队，现在没有离队规则）。
+// 秦档只有小紫：萧遥逸在宋线收束拍起只在太泉三关里随队（用户 2026-12-01 09:38），不进太泉改去秦线时不跟着。
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const quiet = async fn => { const k = ['log', 'info', 'warn', 'error', 'debug'], o = k.map(x => console[x]); k.forEach(x => { console[x] = () => {}; }); try { return await fn(); } finally { k.forEach((x, i) => { console[x] = o[i]; }); } };
 const json = p => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -18,7 +18,7 @@ const EXPECTED = {
   nanhuang: { stage: 'lcq.stage_02', focus: 'lcq.event.iron_bridge_ambush', action: 'stabilize_wuerlang_on_route', party: ['liuchao.character.ning_yu', 'liuchao.character.wu_er_lang'] },
   jin: { stage: 'lcq.stage_07_qingyuan_jiankang', focus: 'lcq.event.s07_00a_shanghou_trading_house', action: 'hear_shanghou_trading_house', party: ['liuchao.character.xiao_zi'] },
   song: { stage: 'lcq.stage_09_trade_and_escape', focus: 'lcq.event.s09_07_feiniao_infiltration', action: 'advance_declared_objective', party: ['liuchao.character.xiao_zi'] },
-  qin: { stage: 'lyg.qin_xianyang', focus: 'liuchao.event.qin_enter_xianyang', action: 'settle_in_xianyang', party: ['liuchao.character.xiao_yao_yi', 'liuchao.character.xiao_zi'] },
+  qin: { stage: 'lyg.qin_xianyang', focus: 'liuchao.event.qin_enter_xianyang', action: 'settle_in_xianyang', party: ['liuchao.character.xiao_zi'] },
 };
 
 test('四条线进线试玩档：过真实读档入口，停在各线入口拍，入口动作可点，开局在队名单对得上', async () => {
