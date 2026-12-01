@@ -14,10 +14,10 @@
           "游戏时长秒": 0,
           "时间": {
             "年": 224,
-            "月": 3,
-            "日": 27,
+            "月": 2,
+            "日": 28,
             "小时": 13,
-            "分钟": 57
+            "分钟": 42
           },
           "calendarVersion": 1
         },
@@ -80,7 +80,7 @@
               "突破描述": "练功积累，后期进度满后可冲关。",
               "九阳层次": "一阳"
             },
-            "声望": 4700,
+            "声望": 4680,
             "气血": {
               "当前": 100,
               "上限": 100
@@ -99,8 +99,8 @@
             }
           },
           "位置": {
-            "locationId": "liuchao.location.wudu",
-            "描述": "汉·舞都",
+            "locationId": "liuchao.location.shangyang_mountain",
+            "描述": "汉·首阳山",
             "x": 6114,
             "y": 3929
           },
@@ -2040,8 +2040,8 @@
               "与玩家关系": "相识",
               "好感度": 80,
               "当前位置": {
-                "locationId": "liuchao.location.wudu",
-                "描述": "汉·舞都",
+                "locationId": "liuchao.location.shangyang_mountain",
+                "描述": "汉·首阳山",
                 "x": 6114,
                 "y": 3929
               },
@@ -11944,24 +11944,24 @@
                 "version": 1,
                 "receipts": {},
                 "expired": {
-                  "beat.baihu.o1_price": 14,
-                  "beat.ningyu.o2_regicide": 14,
-                  "beat.ningyu.y3_fire": 14,
-                  "beat.le_mingzhu.s04_03.pan_secret": 14,
-                  "beat.lmz.l2.share": 14,
-                  "beat.lmz.l1_crow": 14,
-                  "beat.baihu.o3_report": 14,
-                  "beat.lmz.l3_harpoon": 14,
-                  "beat.ningyu.y5_enter": 14,
-                  "beat.lmz.l4_reunion": 14,
-                  "beat.lmz.l5_redlight": 14,
-                  "beat.baihu.o5_deadline": 14,
-                  "beat.ningyu.y6_door": 14,
-                  "beat.ningyu.y6.knock": 14,
-                  "beat.ningyu.y6.call": 14,
-                  "beat.ningyu.y6.recall": 14,
-                  "beat.ningyu.song_village_return": 14,
-                  "beat.ningyu.song_village_return_taiquan": 14
+                  "beat.baihu.o1_price": 13,
+                  "beat.ningyu.o2_regicide": 13,
+                  "beat.ningyu.y3_fire": 13,
+                  "beat.le_mingzhu.s04_03.pan_secret": 13,
+                  "beat.lmz.l2.share": 13,
+                  "beat.lmz.l1_crow": 13,
+                  "beat.baihu.o3_report": 13,
+                  "beat.lmz.l3_harpoon": 13,
+                  "beat.ningyu.y5_enter": 13,
+                  "beat.lmz.l4_reunion": 13,
+                  "beat.lmz.l5_redlight": 13,
+                  "beat.baihu.o5_deadline": 13,
+                  "beat.ningyu.y6_door": 13,
+                  "beat.ningyu.y6.knock": 13,
+                  "beat.ningyu.y6.call": 13,
+                  "beat.ningyu.y6.recall": 13,
+                  "beat.ningyu.song_village_return": 13,
+                  "beat.ningyu.song_village_return_taiquan": 13
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_afterfall_taquan",
@@ -12004,8 +12004,7 @@
                 "lyl.event.taiquan_afterfall_05_beat",
                 "lyl.event.pan_settlement_clash",
                 "lyl.event.pan_hetu_exit",
-                "lyl.event.fen_wuchen_destroys_gate",
-                "lyl.event.taiquan_portal_exit"
+                "lyl.event.fen_wuchen_destroys_gate"
               ],
               "canon": {
                 "factions": [
@@ -18092,7 +18091,8 @@
                     "liuchao.character.qing_mian_shou",
                     "lyl.character.np039"
                   ],
-                  "locationId": "liuchao.location.wudu",
+                  "locationId": "liuchao.location.shangyang_mountain",
+                  "arrivalLocationId": "liuchao.location.wudu",
                   "objective": "下首阳山，与冯源他们会合，再赶往舞都",
                   "narrativeVariants": [
                     {
@@ -18107,6 +18107,17 @@
                       "description": "程宗扬没走太泉古阵，由边境入汉，在首阳山脚邳家家奴的山棚与冯源、哈迷蚩、青面兽一行会合，见到瘦了一大圈的高智商。冯源说起铜矿的事正与平亭侯邳家扯皮；程宗扬听说云如瑶在首阳山下的舞都，便讨了冯源的马匹赶往舞都。不得写出太泉古阵、传送阵或同出古阵的经过。",
                       "axisBeat": "程宗扬由边境入汉，在首阳山脚与冯源、高智商一行会合，随即赶往舞都。",
                       "objective": "进汉国，在首阳山脚与冯源他们会合，再赶往舞都"
+                    },
+                    {
+                      "when": [
+                        {
+                          "path": "done.lyl.event.xiaoyingzhou_cement_truce",
+                          "operator": "neq",
+                          "value": true
+                        }
+                      ],
+                      "actionLabel": "下首阳山，找个镇子落脚",
+                      "actionText": "我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。"
                     }
                   ],
                   "playerCompletionContract": {
@@ -18117,7 +18128,7 @@
                     "actions": [
                       {
                         "id": "descend_shouyang_to_wudu",
-                        "label": "下首阳山，赶往舞都",
+                        "label": "下首阳山，去舞都",
                         "actionText": "我下首阳山，与冯源他们会合后讨了马匹，赶往舞都。",
                         "timeCost": 1,
                         "outcomeText": {
@@ -18158,7 +18169,7 @@
                       {
                         "id": "advance_declared_objective",
                         "label": "登门提亲带走云如瑶",
-                        "actionText": "我按当前主线目标行动：登门提亲带走云如瑶",
+                        "actionText": "我登门提亲，带走云如瑶。",
                         "timeCost": 1,
                         "outcomeText": {
                           "success": "你已亲自执行“登门提亲带走云如瑶”；事件完成真值将由本地引擎落账。",
@@ -24031,7 +24042,7 @@
                   "stance": "mid",
                   "pending": {
                     "stance": "high",
-                    "sinceDay": 80727
+                    "sinceDay": 80698
                   }
                 },
                 "liuchao.character.xiao_zi": {
@@ -24926,8 +24937,7 @@
                 "lyl.event.taiquan_afterfall_05_beat",
                 "lyl.event.pan_settlement_clash",
                 "lyl.event.pan_hetu_exit",
-                "lyl.event.fen_wuchen_destroys_gate",
-                "lyl.event.taiquan_portal_exit"
+                "lyl.event.fen_wuchen_destroys_gate"
               ],
               "eventActivatedAtLocation": {
                 "lyl.event.taiquan_afterfall_01_beat": "liuchao.location.taiquan",
@@ -25125,22 +25135,22 @@
                   "readyAtTurn": 13
                 },
                 "lyl.event.han_shouyang_gaoyanei": {
-                  "contractHash": "d901a586",
+                  "contractHash": "ef8538f5",
                   "attemptCount": 0,
                   "preparations": [],
                   "attempts": []
                 }
               },
-              "stallTurns": 1,
-              "worldTurn": 15,
+              "stallTurns": 0,
+              "worldTurn": 14,
               "divergenceSignal": {
                 "level": "low",
                 "score": 0,
                 "knownEntityHitRate": 0,
                 "unfamiliarProperNounDensity": 0,
-                "stallTurns": 1,
+                "stallTurns": 0,
                 "sampleTurns": 3,
-                "updatedAtTurn": 15
+                "updatedAtTurn": 14
               },
               "actorEngine": {
                 "surfacedAgendaIds": [],
@@ -25162,12 +25172,6 @@
                 "text": "太泉地陷之后，魔墟遗物、莫氏旧怨和小紫身世线继续发酵。程宗扬从太泉余波走向洛都，逐步卷入外戚、权贵与襄城君暗局。"
               },
               "maiguClock": {},
-              "worldPush": {
-                "due": true,
-                "intensity": 1,
-                "reason": "cadence",
-                "scheduledAtTurn": 15
-              },
               "lastSettledBeat": {
                 "eventId": "lyl.event.taiquan_portal_exit",
                 "settledAtTurn": 14,
@@ -25187,15 +25191,7 @@
                 "cooldowns": {},
                 "drainLedger": {},
                 "repeatLedger": {}
-              },
-              "questArrivalReceipts": [
-                {
-                  "id": "arrive:lyl.event.han_shouyang_gaoyanei:liuchao.location.wudu",
-                  "eventId": "lyl.event.han_shouyang_gaoyanei",
-                  "locationId": "liuchao.location.wudu",
-                  "atTurn": 14
-                }
-              ]
+              }
             }
           }
         },
@@ -31094,8 +31090,8 @@
                 },
                 "map:line-checkpoint:map:canglan": {
                   "id": "map:line-checkpoint:map:canglan",
-                  "source": "map:xc:汉:太泉:lyl.location.luoyang:liuchao.location.canglan",
-                  "minutes": 86400,
+                  "source": "map:xc:宋:太泉:liuchao.location.lin_an:liuchao.location.canglan",
+                  "minutes": 44640,
                   "oldTime": {
                     "年": 224,
                     "月": 1,
@@ -31105,8 +31101,8 @@
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 8,
                     "分钟": 42
                   },
@@ -31118,15 +31114,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 8,
                     "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 8,
                     "分钟": 57
                   },
@@ -31138,15 +31134,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 8,
                     "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 12
                   },
@@ -31158,15 +31154,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 12
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 27
                   },
@@ -31178,15 +31174,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 42
                   },
@@ -31198,15 +31194,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 57
                   },
@@ -31218,15 +31214,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 9,
                     "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 12
                   },
@@ -31238,15 +31234,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 12
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 27
                   },
@@ -31258,15 +31254,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 42
                   },
@@ -31278,15 +31274,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 57
                   },
@@ -31298,15 +31294,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 10,
                     "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 12
                   },
@@ -31318,15 +31314,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 12
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 27
                   },
@@ -31338,15 +31334,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 42
                   },
@@ -31358,15 +31354,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 57
                   },
@@ -31378,15 +31374,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 11,
                     "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 12
                   },
@@ -31398,15 +31394,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 12
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 27
                   },
@@ -31418,15 +31414,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 42
                   },
@@ -31438,15 +31434,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 57
                   },
@@ -31458,15 +31454,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 12,
                     "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 13,
                     "分钟": 12
                   },
@@ -31478,15 +31474,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 13,
                     "分钟": 12
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 13,
                     "分钟": 27
                   },
@@ -31498,37 +31494,17 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 13,
                     "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 13,
                     "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:342": {
-                  "id": "line-checkpoint:342",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 3,
-                    "日": 27,
-                    "小时": 13,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 3,
-                    "日": 27,
-                    "小时": 13,
-                    "分钟": 57
                   },
                   "version": 1
                 }

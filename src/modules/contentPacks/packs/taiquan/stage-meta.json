@@ -50,10 +50,10 @@
                 "$text": "report8091.han.arrived.playerLine"
               }
             }
-          ],
-          "objective": {
-            "$text": "report8091.han.arrived.objective"
-          }
+          ]
+        },
+        "lyl.event.pan_hetu_exit": {
+          "mood": "explore"
         }
       }
     }

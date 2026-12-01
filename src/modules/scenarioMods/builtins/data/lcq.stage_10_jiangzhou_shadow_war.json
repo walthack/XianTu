@@ -5114,6 +5114,9 @@
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang"
         ],
+        "presentation": {
+          "targetLabel": "元行健"
+        },
         "objective": "审出元行健背后是谁",
         "playerCompletionContract": {
           "kind": "objective_action",
@@ -5123,8 +5126,8 @@
           "actions": [
             {
               "id": "interrogate_yuanxingjian",
-              "label": "审出元行健背后是谁",
-              "actionText": "我把元行健拿下审问，要问出他听谁的、为什么冲月霜来。",
+              "label": "审问元行健",
+              "actionText": "我把元行健拿下审问，要问出他听谁的。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已亲自执行“审出元行健背后是谁”；事件完成真值将由本地引擎落账。",
@@ -5218,6 +5221,9 @@
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang"
         ],
+        "presentation": {
+          "targetLabel": "元行健"
+        },
         "objective": "亲手了结元行健",
         "exploration": {
           "role": "payoff"

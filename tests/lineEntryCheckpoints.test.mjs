@@ -24,7 +24,7 @@ for (const line of checkpointLines) {
     assert.equal(unwrapped.type, 'saves');
     const raw = unwrapped.payload.saves[0].存档数据;
     const save = isSaveDataV3(raw) ? raw : migrateSaveDataToLatest(raw).migrated;
-    assert.equal(save.元数据.存档名, `当前构建新档-${line.name}线进线前`);
+    assert.equal(save.元数据.存档名, line.saveName || `当前构建新档-${line.name}线进线前`);
     assert.equal(bundle.saves[0].存档名, save.元数据.存档名);
     const validation = validateSaveDataV3(save);
     assert.equal(validation.isValid, true, JSON.stringify(validation));

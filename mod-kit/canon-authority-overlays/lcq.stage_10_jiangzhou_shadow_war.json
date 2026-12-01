@@ -213,6 +213,40 @@
           }
         ]
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_interrogated]",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": "objective",
+      "entries": {
+        "presentation": {
+          "targetLabel": "元行健"
+        }
+      }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_interrogated].playerCompletionContract.actions[id=interrogate_yuanxingjian].label",
+      "from": "审出元行健背后是谁",
+      "to": "审问元行健"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_interrogated].playerCompletionContract.actions[id=interrogate_yuanxingjian].actionText",
+      "from": "我把元行健拿下审问，要问出他听谁的、为什么冲月霜来。",
+      "to": "我把元行健拿下审问，要问出他听谁的。"
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_disposed]",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": "objective",
+      "entries": {
+        "presentation": {
+          "targetLabel": "元行健"
+        }
+      }
     }
   ]
 }

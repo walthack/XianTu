@@ -5371,6 +5371,7 @@
   "scenario": {
     "opening": {
       "text": "小瀛洲血战暂歇，临安并未真正平静。黑魔海撤出条件、云涛观迷楼和太泉熊谷钥匙把程宗扬一路推向赤阳圣果争夺。",
+      "locationId": "liuchao.location.linan",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
       ]
@@ -5713,6 +5714,7 @@
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang"
         ],
+        "arrivalLocationId": "liuchao.location.canglan",
         "objective": "抵达苍澜镇，打听进入太泉古阵的路",
         "narrativeVariants": [
           {

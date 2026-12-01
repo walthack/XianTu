@@ -1702,7 +1702,7 @@
   "selection": {
    "source": "map",
    "actionId": "formal-line-checkpoint:map:xianyang",
-   "fromId": "lyl.location.luoyang",
+   "fromId": "liuchao.location.lin_an",
    "toId": "liuchao.location.xianyang",
    "routeId": "qin"
   },

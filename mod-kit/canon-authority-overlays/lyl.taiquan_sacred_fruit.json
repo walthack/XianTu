@@ -221,6 +221,24 @@
         "危机解除后，程宗扬以岳鹏举身份线影响小紫，双方围绕鬼巫王与龙神合体形成临时协定。",
         "小紫倒戈、奴隶暴动、程宗扬反杀计划与乐明珠凤凰宝典异变共同把剧情推向最终决战。"
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "text",
+      "beforeKey": "relatedCharacterIds",
+      "entries": {
+        "locationId": "liuchao.location.linan"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.taiquan_sacred_fruit_07]",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": "objective",
+      "entries": {
+        "arrivalLocationId": "liuchao.location.canglan"
+      }
     }
   ]
 }

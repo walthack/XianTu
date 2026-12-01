@@ -14,6 +14,9 @@ const V = await loadTs('../src/utils/saveValidationV3.ts');
 export const checkpointLines = [
   { id: 'han', name: '汉' }, { id: 'tang', name: '唐' }, { id: 'taiquan', name: '太泉' },
 ].map(line => ({ ...line, eventId: P.CONTENT_PACKS.lineCompass.lines.find(l => l.lineId === line.id).steps.find(s => s.eventId && !s.pending && !s.draft).eventId }));
+// 太泉出阵四拍（居住区对上潘金莲 → 河图带人离阵 → 焚无尘自爆 → 传送离阵）刚要开始的档：人在太泉古阵，前面的拍都已走完（总策划 2026-12-01 14:02 第 10 条）。
+// 不是国家线的进线点，事件 id 直接写；存档名另起，不套「某线进线前」。
+checkpointLines.push({ id: 'taiquan-exit', name: '太泉出阵', eventId: 'lyl.event.pan_settlement_clash', saveName: '当前构建新档-太泉出阵四拍前' });
 const rt = save => save.世界.状态.剧本模组;
 const dataDir = new URL('../src/modules/scenarioMods/builtins/data/', import.meta.url);
 export const outputDir = new URL('../tests/fixtures/checkpoints/', import.meta.url);
@@ -75,7 +78,7 @@ export async function generateLineEntryCheckpoints() {
           && (state.activeEventIds.includes(line.eventId) || focus?.id === line.eventId)
           && actionable.length && (!event.locationId || save.角色.位置.locationId === event.locationId)) {
           const snapshot = structuredClone(save);
-          snapshot.元数据.存档名 = `当前构建新档-${line.name}线进线前`;
+          snapshot.元数据.存档名 = line.saveName || `当前构建新档-${line.name}线进线前`;
           assert.equal(V.validateSaveDataV3(snapshot).isValid, true);
           checkpoints[line.id] = {
             bundle: { type: 'saves', saves: [{ 存档名: snapshot.元数据.存档名, 存档数据: snapshot }] },

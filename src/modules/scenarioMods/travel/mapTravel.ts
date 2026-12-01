@@ -8,7 +8,7 @@ import { transitionToMapEntryStage } from '../strictInitializer';
 import locations from '../../../../mod-kit/entity-catalog/locations.json';
 import { CONTENT_PACKS, packText } from '../../contentPacks';
 import type { SaveData } from '@/types/game';
-import { currentLocation, isNanhuangTravelStage, noteNanhuangArrival } from './travelLedger';
+import { currentLocation, isNanhuangTravelStage, noteNanhuangArrival, syncPartyLocations } from './travelLedger';
 import { canonicalLocationId, locationDescriptionWithCountry } from './locationIds';
 import { SEVERAL_DAYS_PLACEHOLDER } from '../openWorldSlice';
 import { settleTime, actionTimeConfig } from '../actionTime';
@@ -138,6 +138,7 @@ export function settleMapTravel(save: SaveData, selection: MapTravelSelection): 
     if (countryOf(entry.locationId) && entryLoc?.name) arrived.描述 = `${countryOf(entry.locationId)}·${entryLoc.name}`;
     Object.assign(save, result.saveData);
     clearDepartureActionOptions(save);
+    syncPartyLocations(save);
     return true;
   }
   const route = currentLocation(save).canonicalLocationId === selection.fromId ? mapRoutes(save, selection.toId).find(r => r.id === selection.routeId) : undefined;
@@ -153,6 +154,8 @@ export function settleMapTravel(save: SaveData, selection: MapTravelSelection): 
   if (runtime) noteNanhuangArrival(runtime, selection.toId, `arrive:map:${selection.actionId}`);
   clearDepartureActionOptions(save);
   syncPersistentLineEntries(save);
+  // 地图抵达不经过回合推进：在队且在场的人当场跟到新地点，不等下一回合（总策划 2026-12-01 14:02 第 7 条）。
+  syncPartyLocations(save);
   return true;
 }
 /**
