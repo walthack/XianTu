@@ -77,7 +77,11 @@ export function settleActionTime(save: SaveData, response: any, options: any, ca
   }
   const travelMinutes = card?.action_time ? undefined : questTravelMinutes(save, options);
   const ordinaryTravel = options?.eventAction?.source === 'event_engine' && String(options.eventAction.actionId).startsWith('travel:') && !actionTimeConfig().questRouteDays.eventIds.includes(options.eventAction.eventId) && isDomesticTravel(options.eventAction.travelFromLocationId, options.eventAction.actionId.slice('travel:'.length));
-  const minutes = ordinaryTravel ? actionTimeConfig().minutes.moment : card?.action_time ? parseActionTime(card.action_time, id) : travelMinutes ?? (step ? Number(GAME_NUMBERS.story.stepScene.minutesPerBeat) : parseActionTime(response.action_time, id));
+  // 点官方行动的回合，模型判「一瞬」按「片刻」算（用户 2026-12-01 13:18 定，REPORT-8092-7092e0cc 开局四回合时钟不动）；手打回合不变，数值表不动。
+  // 「点的是官方行动」：玩家原话（playerIntentText）与该行动自带的那句一字不差（界面的 selected 标记不经 AIBS 传到这里；userAction 外面包了行动趋向标签）。
+  const pickedOfficial = !!options?.eventAction?.playerLine && String(options.playerIntentText || '').trim() === String(options.eventAction.playerLine).trim();
+  const modelTime = pickedOfficial && response.action_time?.tier === '一瞬' ? { tier: '片刻' } : response.action_time;
+  const minutes = ordinaryTravel ? actionTimeConfig().minutes.moment : card?.action_time ? parseActionTime(card.action_time, id) : travelMinutes ?? (step ? Number(GAME_NUMBERS.story.stepScene.minutesPerBeat) : parseActionTime(modelTime, id));
   return settleTime(save, id, minutes, travelMinutes !== undefined ? 'travel' : step ? 'beat' : 'model');
 }
 /**

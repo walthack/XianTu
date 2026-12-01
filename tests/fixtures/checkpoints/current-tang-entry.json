@@ -825,7 +825,10 @@
               "与玩家关系": "被施救者",
               "好感度": 45,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "lcq.location.yeao_village",
+                "描述": "南荒·南荒山村",
+                "x": 1641,
+                "y": 8690
               },
               "factionId": "liuchao.faction.bai_hu_shang_guan",
               "factionIds": [
@@ -1568,7 +1571,10 @@
               "与玩家关系": "相识",
               "好感度": 40,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "lcq.location.nanhuang_departure_camp",
+                "描述": "南荒·南荒散峒营地",
+                "x": 1641,
+                "y": 8690
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -1739,7 +1745,10 @@
               "与玩家关系": "合作伙伴",
               "好感度": 100,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "lcq.location.nanhuang_departure_camp",
+                "描述": "南荒·南荒散峒营地",
+                "x": 1641,
+                "y": 8690
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -1824,7 +1833,10 @@
               "与玩家关系": "朋友",
               "好感度": 62,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "liuchao.location.gui_wang_dong",
+                "描述": "南荒·鬼王峒",
+                "x": 1641,
+                "y": 8690
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -2071,10 +2083,10 @@
               "与玩家关系": "相识",
               "好感度": 96,
               "当前位置": {
-                "locationId": "liuchao.location.biyu_village",
-                "描述": "碧鲮族",
-                "x": 1824,
-                "y": 8592
+                "locationId": "lyg.location.liuxianping",
+                "描述": "唐·留仙坪",
+                "x": 3600,
+                "y": 3400
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -3648,7 +3660,10 @@
               "与玩家关系": "陌生人",
               "好感度": 0,
               "当前位置": {
-                "描述": "位置未定"
+                "locationId": "liuchao.location.taiquan",
+                "描述": "太泉·太泉古阵",
+                "x": 7573,
+                "y": 9083
               },
               "factionId": "liuchao.faction.xing_yue_hu",
               "factionIds": [

@@ -10,7 +10,7 @@ import {containsEntityLabel} from '../namedEntities';
 import {canonicalEntityId} from '../namedEntities';
 import {entityAliases} from '../namedEntities';
 import type { GameTime, SaveData } from '@/types/game';
-import { authoritativeAbsentCharacterIds, computePresentNames, departedPresentNames, partyPresentNames } from '../presence';
+import { authoritativeAbsentCharacterIds, computePresentNames, departedPresentNames, partyPresentCharacterIds, partyPresentNames } from '../presence';
 import { orderedDoneEventIds, playerLedgerRules } from '../playerLedgerRules';
 import { partyRoster } from '../partyLedger';
 import { normalizeGameTime } from '@/utils/time';
@@ -482,6 +482,30 @@ function hasExplicitMoveSinceLastForced(ledger: NanhuangTravelLedger): boolean {
  * 须在 refreshSaveEntityReferences 之后调用（叙事写回子地点描述后会按描述改偏 locationId）。
  */
 export function reconcileNanhuangPositionFromLedger(saveData: SaveData, runtime: LedgerRuntime): void {
+  reconcileNanhuangPosition(saveData, runtime);
+  // 每回合推进的最后一步：主角位置定下来之后，在队且在场的人跟过来。
+  syncPartyLocations(saveData);
+}
+
+/**
+ * 在队且在场的人「当前位置」跟着主角（用户 2026-12-01 13:18 定）：人物关系里的位置字段原先只由正文模型维护，
+ * 进线档里小紫一直停在碧鲮族（REPORT-8092-7092e0cc）。暂离（权威暂留）、场景账记了去向的人不动；不在队的人不动。
+ */
+export function syncPartyLocations(saveData: SaveData | null | undefined): boolean {
+  const save = saveData as any, runtime = save?.世界?.状态?.剧本模组, at = save?.角色?.位置, relations = save?.社交?.关系;
+  if (!runtime || !at?.描述 || !relations || typeof relations !== 'object') return false;
+  const ids = new Set(partyPresentCharacterIds(runtime).flatMap(id => [id, ...entityAliases('character', id)]));
+  let changed = false;
+  for (const [key, npc] of Object.entries(relations) as Array<[string, any]>) {
+    if (!npc || typeof npc !== 'object' || !(ids.has(key) || ids.has(String(npc.名字 || '')))) continue;
+    const next = { ...(at.locationId ? { locationId: at.locationId } : {}), 描述: at.描述, ...(typeof at.x === 'number' && typeof at.y === 'number' ? { x: at.x, y: at.y } : {}) };
+    if (JSON.stringify(npc.当前位置) === JSON.stringify(next)) continue;
+    npc.当前位置 = next; changed = true;
+  }
+  return changed;
+}
+
+function reconcileNanhuangPosition(saveData: SaveData, runtime: LedgerRuntime): void {
   if (!isNanhuangTravelStage(runtime.modId)) return;
   const ledger = runtime.travelLedger;
   if (!ledger?.state?.currentZoneId) return;

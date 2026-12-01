@@ -30,7 +30,7 @@ import locations from '../../../mod-kit/entity-catalog/locations.json';
 import { calendarConfig } from '@/utils/time';
 import { stripNarrativeTimePrefix } from '@/utils/memorySanitizer';
 import { stampDepartedCast } from './presence';
-import { reconcileLastCardCompanions } from './travel/travelLedger';
+import { reconcileLastCardCompanions, syncPartyLocations } from './travel/travelLedger';
 
 /** 读档一次性迁移的标记：系统.扩展.读档迁移.<迁移名> = 迁移版本号；标了就不再迁，玩家之后在设置里改回的值不会被冲掉。 */
 export const LOAD_MIGRATIONS_KEY = '读档迁移';
@@ -374,7 +374,9 @@ export function repairPartyPresence(save: any): boolean {
   const before = JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]);
   if (Array.isArray(rt.departedCast)) stampDepartedCast(rt);
   reconcileLastCardCompanions(rt);
-  return JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]) !== before;
+  // 在队且在场的人位置跟主角（用户 2026-12-01 13:18）：旧档里小紫还停在碧鲮族。
+  const moved = syncPartyLocations(save);
+  return moved || JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]) !== before;
 }
 
 /**

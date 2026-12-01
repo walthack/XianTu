@@ -89,8 +89,10 @@ test('读档修补：旧档离场名单里的在队者摘掉，上一张路途�
   // 不该动的：南荒进线档（凝羽、武二郎在队）、权威暂留档
   for (const name of ['formal-nanhuang-entry', 'nanhuang-05b-inn-stay-before-rejoin', 'nanhuang-04b-before-letter-id']) {
     const save = saveOf(name), before = JSON.stringify([rt(save).departedCast, rt(save).travelLedger?.lastCard]);
-    assert.equal(LR.repairPartyPresence(save), false, name);
+    // 2026-12-01 13:18 起读档还会把在队且在场的人位置对到主角所在，返回值可能为 true；这里只看离场名单和路途卡不动，第二次不再有改动。
+    LR.repairPartyPresence(save);
     assert.equal(JSON.stringify([rt(save).departedCast, rt(save).travelLedger?.lastCard]), before, name);
+    assert.equal(LR.repairPartyPresence(save), false, `${name}：幂等`);
   }
 });
 

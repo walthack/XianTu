@@ -84,7 +84,8 @@ test('①a 冻结文件只改两处并已重新上锁：runtime.ts 不动，AIBS
   // 2026-11-12 BZ1（11-11 至 11-16 自主解冻授权）：runtime.ts 只改 import CONTENT_PACKS 与合同哈希迁移表定义（表进核心包 contract-revisions.json）。
   // 2026-11-16 用户批准（ASK-USER Q10 选 A）：runtime.ts 只改同伴入队补登记表 3 行（性别列回位：阿姬曼 女、武二郎 男、小紫 女）。
   // 2026-11-30 23:48 用户批准（「凝羽入队按甲修」）：runtime.ts 只改 1 处——人物线拍点完也落完成标记、进已完成事件账。
-  assert.equal(base.files['src/modules/scenarioMods/runtime.ts'], '9497af62bc4a207c9131b1f350de57af4715d615ad0efc595f179254273e6aa2');
+  // 2026-12-01 13:18 用户批准（「1、2、4 按推荐」第 2 项）：runtime.ts 只加 2 行——本拍完成且事件写了完成后落点（arrivalLocationId）时挪人。
+  assert.equal(base.files['src/modules/scenarioMods/runtime.ts'], 'bd923843052bb749d5d2236e31b2a7f4d2dcb790f40abbc74d602e90562e2d8f');
 });
 
 test('①a 普通叙事回合搜刮：先本地预结算出回执正文（不请求模型），落账按回执入包；清单未配置照旧交模型', () => {
