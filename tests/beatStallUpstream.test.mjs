@@ -27,8 +27,9 @@ if (!globalThis.window.location) globalThis.window.location = { hostname: 'local
 const quiet = async fn => { const keep = { log: console.log, info: console.info, warn: console.warn, error: console.error }; console.log = console.info = console.warn = console.error = () => {}; try { return await fn(); } finally { Object.assign(console, keep); } };
 
 const TEST_PROFILE = { 模式: '单机', 角色: { 名字: '程宗扬', 性别: '男' }, 存档列表: {} };
-const BEAT = 'lyl.event.survey_wumu_mansion', ACTION = 'leave_wumu_without_alerting';
-const TEXT = '这一步，我压住脚步，看清巷口换岗与暗处目光一闪即收，不叫破、不拔刀，带人原路离开。';
+// 两步拍样例原用 survey_wumu_mansion；并步第四批把它并成一个入口，改用同关仍保留两步的 decode_bianmenwa_note（清单判该留①）。
+const BEAT = 'lyl.event.decode_bianmenwa_note', ACTION = 'reply_xue_yanshan_meeting';
+const TEXT = '这一步，冯源带回雪隼分舵口信后，我让他回复：吏部报到之后，我会亲自去西湖农居见薛延山。';
 
 async function withStubbedGenerate(aiService, impl) {
   const { useAPIManagementStore } = await load('../src/stores/apiManagementStore.ts');
@@ -51,13 +52,13 @@ async function saveAtBeat(firstStepOnly = false) {
   const rt = s.世界.状态.剧本模组;
   for (const event of rt.events) if (event.id !== BEAT) { rt.completedEventIds.push(event.id); for (const c of event.completion || []) if (c.path.startsWith('flags.')) rt.flags[c.path.slice(6)] = c.value; }
   rt.activeEventIds = [BEAT]; rt.currentChapterId = rt.chapters.find(c => c.eventIds.includes(BEAT))?.id ?? rt.currentChapterId;
-  // 两步拍：先做完第一步（绕看武穆王府布局），停在真机第 52 手那一步「原路离开」。
+  // 两步拍：先做完第一步（解读祈福字条），停在第二步「回复雪隼分舵」（原样例是真机第 52 手武穆王府「原路离开」，已并步）。
   const first = runtime.getCurrentStoryEventActions(s).find(a => a.eventId === BEAT);
   if (firstStepOnly) return { s, action: first };
   rt.worldTurn++; runtime.recordStoryEventStructuredAction(s, first);
   s = runtime.advanceScenarioRuntime(s).saveData;
   const action = runtime.getCurrentStoryEventActions(s).find(a => a.eventId === BEAT && a.actionId === ACTION);
-  assert.ok(action, '本拍应有 leave_wumu_without_alerting');
+  assert.ok(action, '本拍应有 reply_xue_yanshan_meeting');
   return { s, action };
 }
 

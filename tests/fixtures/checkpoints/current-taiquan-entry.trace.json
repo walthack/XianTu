@@ -2959,38 +2959,12 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.linan_arrive_fengbo",
-    "action": "enter_linan_qiantang_gate",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.linan_arrive_fengbo",
-      "actionId": "enter_linan_qiantang_gate",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.linan_arrive_fengbo",
     "action": "stop_at_fengbo_pavilion",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.linan_arrive_fengbo",
       "actionId": "stop_at_fengbo_pavilion",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.tail_li_shishi",
-    "action": "follow_li_shishi_carriage_to_weiyuan",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.tail_li_shishi",
-      "actionId": "follow_li_shishi_carriage_to_weiyuan",
       "outcome": "success"
     }
   },
@@ -3011,19 +2985,6 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.survey_wumu_mansion",
-    "action": "circle_wumu_record_layout",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.survey_wumu_mansion",
-      "actionId": "circle_wumu_record_layout",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.survey_wumu_mansion",
     "action": "leave_wumu_without_alerting",
     "receipt": {
       "attempted": true,
@@ -3037,38 +2998,12 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.evade_huangchengsi",
-    "action": "spot_huangchengsi_tail",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.evade_huangchengsi",
-      "actionId": "spot_huangchengsi_tail",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.evade_huangchengsi",
     "action": "enter_mingqingsi_as_merchant",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.evade_huangchengsi",
       "actionId": "enter_mingqingsi_as_merchant",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.mingqingsi_lin_lu_meeting",
-    "action": "watch_lin_lu_exchange_names",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.mingqingsi_lin_lu_meeting",
-      "actionId": "watch_lin_lu_exchange_names",
       "outcome": "success"
     }
   },
@@ -3115,19 +3050,6 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.weiyuan_extortion",
-    "action": "hear_yu_ziyuan_weiyuan_probe",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.weiyuan_extortion",
-      "actionId": "hear_yu_ziyuan_weiyuan_probe",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.weiyuan_extortion",
     "action": "confirm_gao_extortion_terms",
     "receipt": {
       "attempted": true,
@@ -3167,38 +3089,12 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.meet_xue_yanshan",
-    "action": "hear_xue_taihu_ambush",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.meet_xue_yanshan",
-      "actionId": "hear_xue_taihu_ambush",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.meet_xue_yanshan",
     "action": "accept_xuesun_remnant_charge",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.meet_xue_yanshan",
       "actionId": "accept_xuesun_remnant_charge",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.blacksea_iron_puppet",
-    "action": "mirror_jiangzhou_iron_puppet",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.blacksea_iron_puppet",
-      "actionId": "mirror_jiangzhou_iron_puppet",
       "outcome": "success"
     }
   },
@@ -3219,38 +3115,12 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.identify_xue_cold_poison",
-    "action": "diagnose_xue_cold_poison",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.identify_xue_cold_poison",
-      "actionId": "diagnose_xue_cold_poison",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.identify_xue_cold_poison",
     "action": "ask_xue_about_guiya",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.identify_xue_cold_poison",
       "actionId": "ask_xue_about_guiya",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.leifeng_pagoda_invite",
-    "action": "accept_leifeng_invite",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.leifeng_pagoda_invite",
-      "actionId": "accept_leifeng_invite",
       "outcome": "success"
     }
   },
@@ -3284,19 +3154,6 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.leifeng_repel_gao",
-    "action": "stop_luqian_taking_li_shishi",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.leifeng_repel_gao",
-      "actionId": "stop_luqian_taking_li_shishi",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.leifeng_repel_gao",
     "action": "drive_gao_yanei_off_pagoda",
     "receipt": {
       "attempted": true,
@@ -3316,19 +3173,6 @@
       "completed": true,
       "eventId": "lyl.event.lin_an_bridge_02_beat",
       "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.decide_chase_weiyuan",
-    "action": "review_leifeng_with_qin_hui",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.decide_chase_weiyuan",
-      "actionId": "review_leifeng_with_qin_hui",
       "outcome": "success"
     }
   },
@@ -3362,19 +3206,6 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.pass_kotian_stone",
-    "action": "view_kotian_stone_sword",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.pass_kotian_stone",
-      "actionId": "view_kotian_stone_sword",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.pass_kotian_stone",
     "action": "go_bianmenwa_by_cipher",
     "receipt": {
       "attempted": true,
@@ -3401,38 +3232,12 @@
     "kind": "action",
     "stage": "lyl.lin_an_bridge",
     "event": "lyl.event.ivory_visit_weiyuan",
-    "action": "offer_ivory_escort_to_weiyuan",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.ivory_visit_weiyuan",
-      "actionId": "offer_ivory_escort_to_weiyuan",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.ivory_visit_weiyuan",
     "action": "confirm_weiyuan_marriage_decision",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.ivory_visit_weiyuan",
       "actionId": "confirm_weiyuan_marriage_decision",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.siying_lane_saber_ambush",
-    "action": "watch_linchong_buy_saber",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.siying_lane_saber_ambush",
-      "actionId": "watch_linchong_buy_saber",
       "outcome": "success"
     }
   },
@@ -3484,38 +3289,12 @@
     "kind": "action",
     "stage": "lyl.xiaoyingzhou_blacksea_trap",
     "event": "lyl.event.linjia_sees_ningyi",
-    "action": "identify_ningyi_as_ruan_xiangning",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.linjia_sees_ningyi",
-      "actionId": "identify_ningyi_as_ruan_xiangning",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.xiaoyingzhou_blacksea_trap",
-    "event": "lyl.event.linjia_sees_ningyi",
     "action": "note_black_sea_mismatch",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.linjia_sees_ningyi",
       "actionId": "note_black_sea_mismatch",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.xiaoyingzhou_blacksea_trap",
-    "event": "lyl.event.xihu_villa_eavesdrop",
-    "action": "infiltrate_xihu_villa",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.xihu_villa_eavesdrop",
-      "actionId": "infiltrate_xihu_villa",
       "outcome": "success"
     }
   },
@@ -3788,38 +3567,12 @@
     "kind": "action",
     "stage": "lyl.taiquan_sacred_fruit",
     "event": "lyl.event.sacred_against_lin",
-    "action": "promise_zhuo_against_lin",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.sacred_against_lin",
-      "actionId": "promise_zhuo_against_lin",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.taiquan_sacred_fruit",
-    "event": "lyl.event.sacred_against_lin",
     "action": "write_panjiang_cheng_shares",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.sacred_against_lin",
       "actionId": "write_panjiang_cheng_shares",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.taiquan_sacred_fruit",
-    "event": "lyl.event.sacred_jin_drought",
-    "action": "hear_jin_drought_and_buy_grain",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.sacred_jin_drought",
-      "actionId": "hear_jin_drought_and_buy_grain",
       "outcome": "success"
     }
   },
@@ -3870,7 +3623,7 @@
             "sourceEventId": "lyl.event.taiquan_sacred_fruit_05",
             "actionId": "advance_declared_objective",
             "outcome": "success",
-            "settledAtTurn": 9
+            "settledAtTurn": 7
           },
           "key": "角色.背包.物品.lyl.item.np025",
           "newValue": {

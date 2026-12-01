@@ -75,7 +75,8 @@ const W = await withFixedHost(async () => {
 
 test('太泉余波关：传送离阵完成前人在太泉古阵、不出「前往」；完成后落在汉·首阳山，直接出「下首阳山」合同动作，做完落在舞都（总策划 2026-12-01 14:15）', () => {
   const before = W.rows.filter(r => !r.portalDone), after = W.rows.filter(r => r.portalDone);
-  assert.ok(before.length >= 13, `太泉里的拍 ${before.length} 步`);
+  // 并步第四批：传送离阵完成前默认路线轮到的居住区潘金莲、河图离阵、焚无尘自爆、传送离阵 4 拍各少一步（原下限 13）
+  assert.ok(before.length >= 9, `太泉里的拍 ${before.length} 步`);
   for (const r of before) {
     assert.equal(r.at, TAIQUAN, `${r.focus} 人在太泉古阵`);
     assert.equal(r.where, '太泉·太泉古阵');

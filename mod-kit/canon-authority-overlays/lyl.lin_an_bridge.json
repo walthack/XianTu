@@ -292,33 +292,18 @@
           ],
           "actions": [
             {
-              "id": "enter_linan_qiantang_gate",
-              "label": "由钱塘门进临安",
-              "actionText": "我随车队由钱塘门进临安城，沿街往城里走。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已由钱塘门进了临安；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "qiantang_gate_entered"
-            },
-            {
               "id": "stop_at_fengbo_pavilion",
-              "label": "在风波亭停车，到亭后看看",
-              "actionText": "车到风波亭，我下车往亭后走，在那两座无碑的坟前停下，然后再去落脚处。",
+              "label": "由钱塘门进城，在风波亭停车",
+              "actionText": "我随车队由钱塘门进临安城，沿街往城里走；车到风波亭，我下车往亭后走，在那两座无碑的坟前停下，然后再去落脚处。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已在风波亭后停过，随后赶往落脚处；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "qiantang_gate_entered"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     },
