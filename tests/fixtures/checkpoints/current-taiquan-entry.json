@@ -22333,7 +22333,6 @@
                 "liuchao.character.yun_cang_feng",
                 "lcq.character.np004",
                 "lcq.character.np003",
-                "liuchao.character.xiao_zi",
                 "lcq.character.np006",
                 "npc.local.ab5b4689-b775-4afd-9951-c54285f08dd0",
                 "liuchao.character.ning_yu",
@@ -23229,10 +23228,11 @@
                   "duration": "一天多",
                   "companions": [
                     "凝羽",
+                    "小紫",
                     "祁远",
                     "朱老头"
                   ],
-                  "text": "【路途】南荒散峒营地 → 南荒山村｜朱老头说一天多工夫就到。｜耗时：一天多｜同行：凝羽、祁远、朱老头"
+                  "text": "【路途】南荒散峒营地 → 南荒山村｜朱老头说一天多工夫就到。｜耗时：一天多｜同行：凝羽、小紫、祁远、朱老头"
                 },
                 "timeConsumedAtTurn": 32,
                 "deferredDepartureEventIds": [
