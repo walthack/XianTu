@@ -10,27 +10,27 @@ const V = await loadTs('../src/modules/scenarioMods/eventNarrativeView.ts');
 const stage = JSON.parse(readFileSync(new URL('../src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json', import.meta.url), 'utf8'));
 const held = id => ({ [id]: { identityId: id, status: 'active', acquiredAtEventId: 'test.event', history: [] } });
 const saveWith = playerIdentities => ({ 世界: { 状态: { 剧本模组: { modId: stage.manifest?.id, flags: {}, completedEventIds: [], playerIdentities } } } });
-const SAVES = {
-  有舞阳侯无汉使: saveWith(held('liuchao.identity.han.marquis_wuyang')),
-  宋职: saveWith(held('liuchao.identity.song.yuanwailang')),
-  两样都没有: saveWith({}),
-};
-const EVENTS = ['lyg.event.honglusi_amends', 'lyg.event.yuanzheng_globe'].map(id => stage.scenario.events.find(e => e.id === id));
+const MARQUIS = saveWith(held('liuchao.identity.han.marquis_wuyang'));
+const NONE = saveWith({});
+const [T6, T8] = ['lyg.event.honglusi_amends', 'lyg.event.yuanzheng_globe'].map(id => stage.scenario.events.find(e => e.id === id));
 
-test('鸿胪寺、元正朝会两拍：说法目标是占位句的三类档，任务日志不换目标（回落到事件原目标）；给模型的那一路照旧', () => {
-  for (const event of EVENTS) {
-    assert.ok(event.objective && !event.objective.startsWith('【占位'), event.id);
-    for (const [name, save] of Object.entries(SAVES)) {
-      const rt = save.世界.状态.剧本模组;
-      // 先确认这类档确实命中占位说法（不然下面的 undefined 说明不了问题）。
-      const view = V.resolveScenarioEventNarrative(event, rt.flags, [], rt, save);
-      assert.match(view.objective, /^【占位/, `${event.id} ${name}`);
-      assert.equal(V.variantQuestObjective(event, save), undefined, `${event.id} ${name}`);
-    }
-  }
+test('鸿胪寺「两样都没有」档：说法目标还是占位句，任务日志不换目标（回落到事件原目标）', () => {
+  assert.ok(T6.objective && !T6.objective.startsWith('【占位'));
+  const rt = NONE.世界.状态.剧本模组;
+  // 先确认这类档确实命中占位说法（不然下面的 undefined 说明不了问题）。
+  assert.match(V.resolveScenarioEventNarrative(T6, rt.flags, [], rt, NONE).objective, /^【占位/);
+  assert.equal(V.variantQuestObjective(T6, NONE), undefined);
 });
 
-test('有汉使身份的档（默认路线）这两拍不命中说法，任务日志本来就是事件原目标', () => {
+test('占位挡法只认「【占位」开头：写了正式目标的说法照常换（总策划 2026-12-01 17:35 交办的核定稿）', () => {
+  assert.equal(V.variantQuestObjective(T6, MARQUIS), '见过鸿胪寺来人，问清朝会安排');
+  assert.equal(V.variantQuestObjective(T6, saveWith(held('liuchao.identity.song.yuanwailang'))), '到鸿胪寺问清宋使团的朝会安排');
+  assert.equal(V.variantQuestObjective(T8, saveWith(held('liuchao.identity.song.baochao_zhushi'))), '随宋使团赴大明宫元正朝会');
+  assert.equal(V.variantQuestObjective(T8, NONE), '元日去大明宫外看看');
+});
+
+test('有汉使身份的档（默认路线）这两拍不命中说法，任务日志是事件原目标', () => {
   const save = saveWith(held('liuchao.identity.han.tang_envoy'));
-  for (const event of EVENTS) assert.equal(V.variantQuestObjective(event, save), undefined, event.id);
+  for (const event of [T6, T8]) assert.equal(V.variantQuestObjective(event, save), undefined, event.id);
+  assert.equal(T8.objective, '去大明宫赴元正朝会');
 });
