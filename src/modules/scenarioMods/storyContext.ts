@@ -13,7 +13,7 @@ import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
 import { formatAffinityCap } from './affinityCaps';
-import { computePresentNames, departedPresentNames, formatAbsenceGuard } from './presence';
+import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
 import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
 import {
   AFFINITY_THRESHOLDS,
@@ -827,9 +827,11 @@ function computeStoryPresentNames(
     .flatMap(event => event.relatedCharacterIds || [])
     .map(id => characters.find(character => character.id === id)?.name)
     .filter((name): name is string => !!name && !departed.has(name));
-  const featuredCharacterNames = (runtime.opening?.featuredCharacterIds || [])
+  const featuredCharacterNames = [...(runtime.opening?.featuredCharacterIds || [])
     .map(id => characters.find(character => character.id === id)?.name)
-    .filter((name): name is string => !!name && !departed.has(name));
+    .filter((name): name is string => !!name && !departed.has(name)),
+    // 在队的人默认在场（用户 2026-12-01 09:38）
+    ...partyPresentNames(runtime)];
   // 近期正文：只取 assistant 侧的最近两条，**不含玩家输入**（点名≠在场）。
   const recentNarrative = (() => {
     const history = readPath(saveData, ['系统', '历史', '叙事']);

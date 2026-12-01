@@ -10,7 +10,9 @@ import {containsEntityLabel} from '../namedEntities';
 import {canonicalEntityId} from '../namedEntities';
 import {entityAliases} from '../namedEntities';
 import type { GameTime, SaveData } from '@/types/game';
-import { authoritativeAbsentCharacterIds, computePresentNames, departedPresentNames } from '../presence';
+import { authoritativeAbsentCharacterIds, computePresentNames, departedPresentNames, partyPresentNames } from '../presence';
+import { orderedDoneEventIds, playerLedgerRules } from '../playerLedgerRules';
+import { partyRoster } from '../partyLedger';
 import { normalizeGameTime } from '@/utils/time';
 import {
   SEVERAL_DAYS_PLACEHOLDER,
@@ -314,7 +316,12 @@ export function currentTravelCompanions(saveData: SaveData, runtime: LedgerRunti
   const joinedWuer = [...(runtime.completedEventIds || []), ...(runtime.travelLedger?.doneEventIds || [])].includes('lcq.event.wuerlang_joins');
   const wuer = (saveData as any).社交?.关系?.武二郎;
   if (joinedWuer && wuer && !containsEntityLabel(departedPresentNames(runtime),"character","liuchao.character.wu_er_lang")) names.add(String(wuer.名字 || entityName("character","liuchao.character.wu_er_lang")));
-  return [...names];
+  // 在队的人默认同行（用户 2026-12-01 09:38）；离队规则已经生效、现在不在队的人，不沿用上一张路途卡。
+  const party = partyPresentNames(runtime);
+  const done = new Set(orderedDoneEventIds(runtime));
+  const roster = partyRoster(runtime);
+  const left = new Set((playerLedgerRules().partyLeaves ?? []).filter(rule => !rule.whenReceiptId && done.has(rule.eventId) && !roster.has(rule.characterId)).flatMap(rule => entityAliases('character', rule.characterId)));
+  return [...new Set([...party, ...[...names].filter(name => !left.has(name))])];
 }
 
 function travelCard(receiptId: string, routeId: string, companions: string[]): TravelCard | undefined {
@@ -473,10 +480,12 @@ export function getTravelCard(saveData: SaveData | null | undefined): TravelCard
   // lastCard 留在存档里不清除；路程只在南荒行旅关结算，离开后（晋、汉、唐……）不再显示这张过期的卡。
   if (!isNanhuangTravelStage(runtime?.modId)) return undefined;
   const card = runtime?.travelLedger?.lastCard;
-  if (!card?.companions?.length) return card;
+  if (!card) return card;
   const absent = new Set(authoritativeAbsentCharacterIds(runtime as never).flatMap(id => entityAliases('character', id)));
-  const companions = card.companions.filter(name => !absent.has(name));
-  if (companions.length === card.companions.length) return card;
+  const kept = (card.companions || []).filter(name => !absent.has(name));
+  // 在队的人默认同行（用户 2026-12-01 09:38）：出发快照里没有的在队者补在后面。
+  const companions = [...kept, ...partyPresentNames(runtime as never).filter(name => !kept.includes(name))];
+  if (companions.length === (card.companions || []).length && companions.every((name, i) => name === card.companions![i])) return card;
   const { companions: _all, ...rest } = card;
   return companions.length ? { ...rest, companions } : rest;
 }

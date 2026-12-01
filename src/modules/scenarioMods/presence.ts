@@ -5,6 +5,7 @@ import {entityAliases} from './namedEntities';
 
 import {isNamedEntityLabel} from './namedEntities';
 import { runtimeEntityId, runtimeEntityName } from './ledger/affinityIdentity';
+import { partyRoster } from './partyLedger';
 /**
  * 在场判定（2026-08-15）——"此刻谁真的在你面前"的单一判据。
  *
@@ -224,6 +225,22 @@ export function nanhuangCastExclusions(runtime: DepartedRuntime | null | undefin
   return [...new Set(names)];
 }
 
+/**
+ * 在队的人默认在场（用户 2026-12-01 09:38 定，甲）：在队账里的人算在场，例外只有权威暂留（如进鬼王峒时凝羽留在峒外）
+ * 和场景账明确记了去向的（dead / missing / departed）。返回这些人的 id。
+ */
+export function partyPresentCharacterIds(runtime: DepartedRuntime | null | undefined): string[] {
+  if (!runtime) return [];
+  const held = new Set(authoritativeAbsentCharacterIds(runtime));
+  const recorded = runtime.sceneLedger?.actors || {};
+  return [...partyRoster(runtime)].filter(id => !held.has(id) && (!recorded[id] || recorded[id].status === 'present'));
+}
+
+/** 在队且默认在场的人的名字（当前关的叫法）。 */
+export function partyPresentNames(runtime: DepartedRuntime | null | undefined): string[] {
+  return partyPresentCharacterIds(runtime).map(id => runtimeEntityName(runtime, id)).filter(Boolean);
+}
+
 /** Characters who have already left the living present cast. */
 export function departedPresentNames(runtime: DepartedRuntime | null | undefined): string[] {
   const names: string[] = [];
@@ -238,7 +255,9 @@ export function departedPresentNames(runtime: DepartedRuntime | null | undefined
   const inferred = nanhuangCastExclusions(runtime).filter(name => recorded[runtimeEntityId(runtime,name)]?.status !== 'present');
   const out = Object.entries(recorded).filter(([, actor]) => actor.status !== 'present').map(([id]) => runtimeEntityName(runtime,id));
   const held = authoritativeAbsentCharacterIds(runtime).flatMap(id => entityAliases('character', id));
-  return [...new Set([...names.filter(name => recorded[runtimeEntityId(runtime,name)]?.status !== 'present'), ...inferred, ...out, ...held])];
+  // 在队的人默认在场：按登场窗口推出来的、切关时记进 departedCast 的，都不再把在队的人算成离场。
+  const inParty = new Set(partyPresentCharacterIds(runtime).flatMap(id => [id, ...entityAliases('character', id)]));
+  return [...new Set([...names.filter(name => recorded[runtimeEntityId(runtime,name)]?.status !== 'present'), ...inferred, ...out, ...held])].filter(name => !inParty.has(name));
 }
 
 /** Persist inferred deaths onto runtime so later stages and old saves share one list. */
