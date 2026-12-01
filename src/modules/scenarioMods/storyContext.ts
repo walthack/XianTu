@@ -940,7 +940,8 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
           ? contractStep
             ? `【Canon Rail·默认正典】以下是本拍跨多轮必须达成的完整结果（不是本轮要求）：${mustReach}\n  本轮只推进到第 ${contractStep.index}/${contractStep.total} 步「${contractStep.action.label}」。允许补足：${contract.allowedElaboration}\n${forbiddenLine}  禁止：不得以 void、替代结局、提前跳拍或新增 IF 分支改写此结果；只有用户显式进入 IF 支线时才可改写正典走向。\n  `
             : `【Canon Rail·默认正典】本拍必须达成：${mustReach}\n  允许补足：${contract.allowedElaboration}\n${forbiddenLine}  禁止：不得以 void、替代结局、提前跳拍或新增 IF 分支改写此结果；只有用户显式进入 IF 支线时才可改写正典走向。\n  `
-          : '';
+          // 说法已替代默认正典合同（replacesCanonRail）又另写了 mustReach：只给这一句，原合同的允许补足／禁止改写不跟
+          : mustReach ? `【本档必须达成】${contractStep ? `以下是本拍跨多轮必须达成的完整结果（不是本轮要求）：${mustReach}\n  本轮只推进到第 ${contractStep.index}/${contractStep.total} 步「${contractStep.action.label}」。` : mustReach}\n  ` : '';
         // 重要桥段推进卡片：写手只拿"未决"的事实，不拿整拍结局与本步台词（复测 fx-pact2）。
         if (getKeyBeatCardDefinition(event.id)) {
           const pendingLabel = contractStep?.action.label || '当前这一步';

@@ -1,6 +1,7 @@
 // 唐 Q1 入场四档骨架（05-唐 §1；用户 2026-11-26 19:56、11-27 03:51 定；总策划 11-27 04:58 代定先搭骨架）：
 // 汉使（identity han.tang_envoy，写在 han_succession_10_beat）→ 默认文案＋Canon Rail；
-// 有舞阳侯、无汉使（identity han.marquis_wuyang，写在受封那一拍；用户 2026-11-28 02:44 定入唐身份按新稿改，不再读 done s02_09）→ 宋职（song.yuanwailang / song.baochao_zhushi）→ 两样都没有，这三档是变体位，正文仍是占位。
+// 有舞阳侯、无汉使（identity han.marquis_wuyang，写在受封那一拍；用户 2026-11-28 02:44 定入唐身份按新稿改，不再读 done s02_09）→ 宋职（song.yuanwailang / song.baochao_zhushi）→ 两样都没有，这三档是变体位。
+// 总策划 2026-12-01 17:35 交办正式文案：三档的说明、axisBeat、目标、必达句都换成核定稿；只剩鸿胪寺「两样都没有」档的目标还是占位（跳过方式待定）。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -27,6 +28,8 @@ const rt = (done, playerIdentities = {}) => ({
   chronicle: done.map(([stageId, id], i) => ({ id: `chronicle.${stageId}.${id}`, type: 'event', stageId, sequence: i + 1 })),
 });
 const PLACEHOLDER = /^【占位·待剧情策划】/;
+// 各档说明里认得出档位的一段（核定稿原文）
+const TIER_MARK = [['有舞阳侯、无汉使', /舞阳侯/], ['宋职', /宋使团/], ['两样都没有', /没有使节身份/]];
 
 test('汉使身份写在出使诏那一拍（han_succession_10_beat），记进身份账 playerIdentities', () => {
   assert.deepEqual(rules.playerLedgerRules().identityGrants, [{ eventId: ENFEOFF, identityId: MARQUIS }, { eventId: EDICT, identityId: ENVOY }]);
@@ -60,14 +63,17 @@ for (const id of ['honglusi_amends', 'yuanzheng_globe']) {
     for (const v of event.narrativeVariants) {
       assert.deepEqual(v.when[0], { path: `identity.${ENVOY}`, operator: 'neq', value: true }, '每条变体都先排除汉使');
       assert.equal(v.replacesCanonRail, true, '非汉使档不再注入按汉使写的 Canon Rail');
-      for (const k of ['description', 'axisBeat', 'objective']) assert.match(v[k], PLACEHOLDER, `${k} 仍是占位`);
     }
+    // 核定稿已填：只剩鸿胪寺「两样都没有」档的目标是占位，别处不许再有占位句
+    const left = event.narrativeVariants.flatMap((v, i) => Object.entries(v).filter(([, text]) => typeof text === 'string' && PLACEHOLDER.test(text)).map(([k]) => `${i}.${k}`));
+    assert.deepEqual(left, id === 'honglusi_amends' ? ['3.objective'] : []);
+    for (const v of event.narrativeVariants.slice(0, id === 'honglusi_amends' ? 3 : 4)) assert.ok(v.mustReach, '填了正文的档都另写必达句');
     const tier = runtime => {
       const out = view.resolveScenarioEventNarrative(event, {}, undefined, runtime);
       const replaced = view.narrativeVariantReplacesCanonRail(event, {}, undefined, runtime);
       if (out.description === event.description) { assert.equal(replaced, false); return 'envoy'; }
       assert.equal(replaced, true);
-      return out.description.match(/^【占位·待剧情策划】(.+?)档/)[1];
+      return TIER_MARK.find(([, mark]) => mark.test(out.description))[0];
     };
     const envoy = active(ENVOY);
     // 汉使：照原著（默认文案），有没有宋职都一样
