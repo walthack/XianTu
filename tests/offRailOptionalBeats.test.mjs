@@ -139,12 +139,12 @@ test('秦桧：出现条件读的是南荒「殇侯解冰蛊」的账（跨关�
   assert.equal(offers(joined, QIN_DEBUT).length + offers(joined, QIN_JOIN).length, 0, '点完不再出');
 }));
 
-test('元行健：审问完成后才出「了结」（两步）；了结过，晋第 11 关才出「秋少君反目」', () => withFixedHost(async () => {
+test('元行健：审问完成后才出「了结」（并步第三批后一个入口）；了结过，晋第 11 关才出「秋少君反目」', () => withFixedHost(async () => {
   assert.equal(offers(clone(W.open[YUAN_ASK]), YUAN_KILL).length, 0);
   const asked = play(clone(W.open[YUAN_ASK]), YUAN_ASK).save;
   assert.ok(offers(asked, YUAN_KILL).length >= 1, '审问完成后出了结');
   const killed = play(asked, YUAN_KILL);
-  assert.deepEqual(killed.clicked, ['face_captive_yuanxingjian', 'kill_yuanxingjian_himself']);
+  assert.deepEqual(killed.clicked, ['kill_yuanxingjian_himself']);
   assert.ok(done(killed.save).includes(YUAN_KILL));
   // 接着按默认路线走到晋第 11 关的窗口
   let save = killed.save;
@@ -164,8 +164,8 @@ test('元行健：审问完成后才出「了结」（两步）；了结过，�
   assert.equal(offers(clone(W.open[RUMOR]), QIU).length, 0);
 }));
 
-test('听清三川口战果：两步点完落账', () => withFixedHost(async () => {
+test('听清三川口战果：并步后一个入口点完落账', () => withFixedHost(async () => {
   const { save, clicked } = play(clone(W.open[RUMOR]), RUMOR);
-  assert.deepEqual(clicked, ['hear_sanchuankou_casualty_rumor', 'confirm_sanchuankou_song_rout']);
+  assert.deepEqual(clicked, ['confirm_sanchuankou_song_rout']);
   assert.ok(done(save).includes(RUMOR));
 }));

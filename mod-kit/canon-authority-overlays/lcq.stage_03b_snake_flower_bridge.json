@@ -7059,33 +7059,18 @@
             ],
             "actions": [
               {
-                "id": "face_yuan_xingjian_at_zixi",
-                "label": "出面回应紫溪拦船点名",
-                "actionText": "元行健等人在紫溪拦住白湖商馆的船并点名要我去龙池后，我不再回避，到船头出面应下这句点名。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "zixi_named_to_longchi"
-              },
-              {
                 "id": "confirm_qiyuan_thrown_overboard",
-                "label": "确认祁远被推落水",
-                "actionText": "拦船冲突里祁远被推落水后，我当场确认他落水，并让船上的人把他捞回来。",
+                "label": "现身船头，应对元行健拦船",
+                "actionText": "元行健等人在紫溪拦住白湖商馆的船并点名要我去龙池后，我不再回避，到船头出面应下这句点名；拦船冲突里祁远被推落水后，我当场确认他落水，并让船上的人把他捞回来。",
                 "timeCost": 1,
                 "outcomeText": {
                   "success": "你已在紫溪出面应下点名去龙池，并确认祁远落水；事件完成真值由本地引擎落账。",
                   "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                   "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                },
-                "requiresPreparation": [
-                  "zixi_named_to_longchi"
-                ]
+                }
               }
-            ]
+            ],
+            "settleBy": "outcome"
           }
         },
         {
@@ -7120,53 +7105,15 @@
             ],
             "actions": [
               {
-                "id": "follow_xieyi_hint_into_woods",
-                "label": "循谢艺所说，子时往西南林中查看",
-                "actionText": "我循谢艺所说，子时往西南林中查看。",
-                "timeCost": 1,
-                "outcomeText": {
-                  "success": "循谢艺所说，子时往西南林中查看。",
-                  "partial": "本动作无部分成功。",
-                  "failure": "本动作无失败分支。"
-                },
-                "kind": "prepare",
-                "grantsPreparation": "wanwu_woods_entered",
-                "cast": {
-                  "present": [
-                    "凝羽",
-                    "武二郎",
-                    "祁远",
-                    "吴战威",
-                    "小魏",
-                    "石刚",
-                    "易彪",
-                    "易虎",
-                    "谢艺",
-                    "云苍峰",
-                    "苏荔",
-                    "阿夕",
-                    "卡瓦",
-                    "阿葭",
-                    "花苗新娘"
-                  ]
-                },
-                "sceneLocation": "花苗营地与西南林",
-                "dayPart": "深夜",
-                "previousBeat": "花苗的送亲与贡物安排已经讲清。"
-              },
-              {
                 "id": "find_victim_and_ajia",
-                "label": "查看林中的异状，把阿葭带回营地",
-                "actionText": "我拨开蕨叶看个究竟，再把吓坏了的阿葭带回营地。",
+                "label": "子时去西南林中查看",
+                "actionText": "我循谢艺所说，子时往西南林中查看；拨开蕨叶看个究竟，认清蛇彝遇害者和鬼王峒的笑脸血符，再把吓坏了的阿葭带回营地。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "看清血符，把受惊的阿葭带回营地。",
+                  "success": "循谢艺所说，子时往西南林中查看；看清血符，把受惊的阿葭带回营地。",
                   "partial": "本动作无部分成功。",
                   "failure": "本动作无失败分支。"
                 },
-                "requiresPreparation": [
-                  "wanwu_woods_entered"
-                ],
                 "cast": {
                   "present": [
                     "阿葭"
@@ -7203,7 +7150,8 @@
                   "阿葭已死"
                 ]
               }
-            ]
+            ],
+            "settleBy": "outcome"
           },
           "axisMethod": "reviewed-no-anchor",
           "locationId": "lcq.location.huamiao_village"

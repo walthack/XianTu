@@ -5257,33 +5257,18 @@
           ],
           "actions": [
             {
-              "id": "hear_sanchuankou_casualty_rumor",
-              "label": "听江州传言里的三川口伤亡",
-              "actionText": "我在江州城里把三川口的伤亡传言听全：谁溃了、谁没回来、折了多少人。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已听清江州传言里的三川口伤亡；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sanchuankou_rumor_heard"
-            },
-            {
               "id": "confirm_sanchuankou_song_rout",
-              "label": "向江州城里问清三川口那一仗的结局",
-              "actionText": "我向江州城里问清并坐实：三川口那一仗是捧日军三个军被星月湖击溃，不是捷报。",
+              "label": "在江州城打听三川口战果",
+              "actionText": "我在江州城里把三川口的伤亡传言听全：谁溃了、谁没回来、折了多少人；再向江州城里问清并坐实：三川口那一仗是捧日军三个军被星月湖击溃，刘平、卢政、郭遵战死，不是捷报。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已向江州城里问清三川口那一仗的结局；事件完成真值将由本地引擎落账。",
+                "success": "你已听全江州传言里的三川口伤亡，并问清那一仗的结局；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sanchuankou_rumor_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ]

@@ -4912,33 +4912,18 @@
           ],
           "actions": [
             {
-              "id": "tell_xiao_qinhui_blacksea",
-              "label": "向萧遥逸点明秦桧一系与黑魔海毒宗的关系",
-              "actionText": "我当着萧遥逸把秦桧等人与黑魔海毒宗的关系说清楚，让他听见这层利害。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "palm_oath_not_against_shanghou",
-              "label": "与萧遥逸击掌，约不与殇侯为敌",
-              "actionText": "我与萧遥逸当面击掌，收下他不与殇侯为敌的承诺，把这条约钉死。",
+              "label": "与萧遥逸击掌立约",
+              "actionText": "我当着萧遥逸把秦桧等人与黑魔海毒宗的关系说清楚，让他听见这层利害；再与他当面击掌，收下他不与殇侯为敌的承诺，把这条约钉死。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已与萧遥逸击掌立约、不与殇侯为敌；事件完成真值由本地引擎落账。",
+                "success": "你已向萧遥逸点明秦桧一系与黑魔海毒宗的关系，并与他击掌立约、不与殇侯为敌；事件完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ]

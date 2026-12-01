@@ -5318,33 +5318,18 @@
           ],
           "actions": [
             {
-              "id": "ask_meng_pengyi_permission",
-              "label": "向孟非卿请准接管鹏翼社与暗产",
-              "actionText": "我当着孟非卿把鹏翼社和星月湖大营暗中操控的产业账册摊开，请她准我全盘接手。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "take_over_pengyi_holdings",
-              "label": "收下鹏翼社印信与暗产账册",
-              "actionText": "我按孟非卿的许可收齐鹏翼社印信和星月湖暗产账册，把产业全盘接到自己名下。",
+              "label": "向孟非卿请准，接管鹏翼社",
+              "actionText": "我当着孟非卿把鹏翼社和星月湖大营暗中操控的产业账册摊开，请她准我全盘接手；再按她的许可收齐鹏翼社印信和星月湖暗产账册，把产业全盘接到自己名下。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -5379,33 +5364,18 @@
           ],
           "actions": [
             {
-              "id": "hear_jin_vacate_plan",
-              "label": "听清晋相腾出江州的定计",
-              "actionText": "我把晋相与重臣腾出江州、让宋军来剿星月湖的定计听清楚，确认他们已决定把江州让出来。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "confirm_song_free_to_raid",
-              "label": "确认宋军可借空城来剿星月湖",
-              "actionText": "我当面坐实：晋相已腾出江州，宋军可以入境来剿星月湖，江州这边再不能指望晋军挡在前面。",
+              "label": "听清晋相腾出江州的定计",
+              "actionText": "我把晋相与重臣腾出江州、让宋军来剿星月湖的定计听清楚，确认他们已决定把江州让出来；再当面坐实：晋相已腾出江州，宋军可以入境来剿星月湖，江州这边再不能指望晋军挡在前面。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -5439,33 +5409,18 @@
           ],
           "actions": [
             {
-              "id": "accept_tuntian_yuanwailang",
-              "label": "接下屯田司员外郎的职帖",
-              "actionText": "我当着滕知州接下屯田司员外郎的职帖，不再推辞这笔捐官。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "enter_native_place_on_roll",
-              "label": "把籍贯落进屯田司名册",
-              "actionText": "我按职帖把籍贯填进屯田司员外郎的名册，盖印入档。",
+              "label": "接下屯田司员外郎",
+              "actionText": "我当着滕知州接下屯田司员外郎的职帖，不再推辞这笔捐官；再按职帖把籍贯填进屯田司员外郎的名册，盖印入档。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ]
