@@ -16,7 +16,7 @@
             "年": 224,
             "月": 3,
             "日": 27,
-            "小时": 11,
+            "小时": 13,
             "分钟": 57
           },
           "calendarVersion": 1
@@ -80,7 +80,7 @@
               "突破描述": "练功积累，后期进度满后可冲关。",
               "九阳层次": "一阳"
             },
-            "声望": 4620,
+            "声望": 4700,
             "气血": {
               "当前": 100,
               "上限": 100
@@ -1860,7 +1860,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "朋友",
-              "好感度": 64,
+              "好感度": 72,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -1941,7 +1941,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "向导",
-              "好感度": 42,
+              "好感度": 50,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -2026,7 +2026,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "相识",
-              "好感度": 72,
+              "好感度": 80,
               "当前位置": {
                 "locationId": "liuchao.location.biyu_village",
                 "描述": "碧鲮族",
@@ -2117,7 +2117,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "陌生人",
-              "好感度": 0,
+              "好感度": 8,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -11909,24 +11909,24 @@
                 "version": 1,
                 "receipts": {},
                 "expired": {
-                  "beat.baihu.o1_price": 6,
-                  "beat.ningyu.o2_regicide": 6,
-                  "beat.ningyu.y3_fire": 6,
-                  "beat.le_mingzhu.s04_03.pan_secret": 6,
-                  "beat.lmz.l2.share": 6,
-                  "beat.lmz.l1_crow": 6,
-                  "beat.baihu.o3_report": 6,
-                  "beat.lmz.l3_harpoon": 6,
-                  "beat.ningyu.y5_enter": 6,
-                  "beat.lmz.l4_reunion": 6,
-                  "beat.lmz.l5_redlight": 6,
-                  "beat.baihu.o5_deadline": 6,
-                  "beat.ningyu.y6_door": 6,
-                  "beat.ningyu.y6.knock": 6,
-                  "beat.ningyu.y6.call": 6,
-                  "beat.ningyu.y6.recall": 6,
-                  "beat.ningyu.song_village_return": 6,
-                  "beat.ningyu.song_village_return_taiquan": 6
+                  "beat.baihu.o1_price": 14,
+                  "beat.ningyu.o2_regicide": 14,
+                  "beat.ningyu.y3_fire": 14,
+                  "beat.le_mingzhu.s04_03.pan_secret": 14,
+                  "beat.lmz.l2.share": 14,
+                  "beat.lmz.l1_crow": 14,
+                  "beat.baihu.o3_report": 14,
+                  "beat.lmz.l3_harpoon": 14,
+                  "beat.ningyu.y5_enter": 14,
+                  "beat.lmz.l4_reunion": 14,
+                  "beat.lmz.l5_redlight": 14,
+                  "beat.baihu.o5_deadline": 14,
+                  "beat.ningyu.y6_door": 14,
+                  "beat.ningyu.y6.knock": 14,
+                  "beat.ningyu.y6.call": 14,
+                  "beat.ningyu.y6.recall": 14,
+                  "beat.ningyu.song_village_return": 14,
+                  "beat.ningyu.song_village_return_taiquan": 14
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_afterfall_taquan",
@@ -11949,10 +11949,10 @@
                 "event.pan_yu_tentacle_clash.done": false,
                 "event.rescue_yu_sisters.done": false,
                 "event.xiaozi_binds_yu_sisters.done": false,
-                "event.pan_settlement_clash.done": false,
-                "event.pan_hetu_exit.done": false,
-                "event.fen_wuchen_destroys_gate.done": false,
-                "event.taiquan_portal_exit.done": false,
+                "event.pan_settlement_clash.done": true,
+                "event.pan_hetu_exit.done": true,
+                "event.fen_wuchen_destroys_gate.done": true,
+                "event.taiquan_portal_exit.done": true,
                 "chapter.lyl.taiquan_afterfall.taquan.started": true,
                 "chapter.lyl.taiquan_afterfall.taquan.done": false,
                 "chapter.lyl.taiquan_afterfall.luodu.started": false,
@@ -11966,7 +11966,11 @@
                 "lyl.event.taiquan_afterfall_02_beat",
                 "lyl.event.taiquan_afterfall_03_beat",
                 "lyl.event.taiquan_afterfall_04_beat",
-                "lyl.event.taiquan_afterfall_05_beat"
+                "lyl.event.taiquan_afterfall_05_beat",
+                "lyl.event.pan_settlement_clash",
+                "lyl.event.pan_hetu_exit",
+                "lyl.event.fen_wuchen_destroys_gate",
+                "lyl.event.taiquan_portal_exit"
               ],
               "canon": {
                 "factions": [
@@ -18993,7 +18997,6 @@
                   "relatedFactionIds": [
                     "liuchao.faction.guang_ming_guan_tang"
                   ],
-                  "locationId": "liuchao.location.taiquan",
                   "objective": "应对潘金莲在居住区的追捕",
                   "evidence": "双源都有居住区再斗。deepseek seq 709：卫生间以阴鱼之力污染净化术制服。MiniMax《自缚》《羞姝》：潘金莲支开乐明珠后循迹，程宗扬以阴阳鱼禁制其穴道并囚于浴室。deepseek seq 710 剃毛、渔线仅单源，不写入 description。objective 不指定制服手段。",
                   "playerCompletionContract": {
@@ -19057,7 +19060,6 @@
                     "liuchao.faction.guang_ming_guan_tang",
                     "liuchao.faction.yao_chi_zong"
                   ],
-                  "locationId": "liuchao.location.taiquan",
                   "objective": "拦下带着《河图》要走的潘金莲",
                   "evidence": "双源叙述。deepseek seq 712 明写《河图》。MiniMax《备礼》写三人在中央广场由传送术消失于拱门之下。合并为河图启动拱门传送。朱殷不在本关 canon 名单，只入正文。",
                   "playerCompletionContract": {
@@ -19120,7 +19122,6 @@
                   "relatedFactionIds": [
                     "liuchao.faction.x8b538653d9"
                   ],
-                  "locationId": "liuchao.location.taiquan",
                   "objective": "在焚无尘自爆前保住能带走的东西",
                   "evidence": "deepseek seq 714–715：假圣果戏弄、围杀、自爆形神俱灭、毁秘境门户、未带出物品损失。MiniMax《穷寇》：墨枫林以假圣果脱身；众人围于轩辕坟；焚无尘火甲自爆。MiniMax 另写殇振羽与焚无尘同归于尽，但同份《真相》朱老头仍与程宗扬传送离阵，内自相矛盾，按裁定 #160 不采殇振羽之死。焚无尘、墨枫林不在本关名单，只入正文；朱老头以 shang_zhen_yu 入 related。",
                   "playerCompletionContract": {
@@ -19180,7 +19181,6 @@
                     "liuchao.character.xiao_zi",
                     "liuchao.character.shang_zhen_yu"
                   ],
-                  "locationId": "liuchao.location.taiquan",
                   "objective": "经传送阵离开太泉古阵",
                   "evidence": "双源都有传送离阵。deepseek seq 717 至首阳山；MiniMax《真相》先写云水流域附近，后章《首阳》会合。deepseek seq 716「豢养之地」是程宗扬的判断，正文作判断而非世界旁白；「决定炸毁并遗忘」是他的意向，不写入 objective。充能十年／机械守卫双源皆有。",
                   "playerCompletionContract": {
@@ -19233,7 +19233,11 @@
                 "lyl.event.taiquan_afterfall_02_beat",
                 "lyl.event.taiquan_afterfall_03_beat",
                 "lyl.event.taiquan_afterfall_04_beat",
-                "lyl.event.taiquan_afterfall_05_beat"
+                "lyl.event.taiquan_afterfall_05_beat",
+                "lyl.event.pan_settlement_clash",
+                "lyl.event.pan_hetu_exit",
+                "lyl.event.fen_wuchen_destroys_gate",
+                "lyl.event.taiquan_portal_exit"
               ],
               "playerKnowledge": {
                 "knowledge.player.entity.liuchao.character.cheng_zongyang": {
@@ -23237,6 +23241,38 @@
                   "title": "太泉古阵",
                   "detail": "探索人类居住区",
                   "sequence": 265
+                },
+                {
+                  "id": "chronicle.lyl.taiquan_afterfall.lyl.event.pan_settlement_clash",
+                  "type": "event",
+                  "stageId": "lyl.taiquan_afterfall",
+                  "title": "居住区再遇潘金莲",
+                  "detail": "应对潘金莲在居住区的追捕",
+                  "sequence": 266
+                },
+                {
+                  "id": "chronicle.lyl.taiquan_afterfall.lyl.event.pan_hetu_exit",
+                  "type": "event",
+                  "stageId": "lyl.taiquan_afterfall",
+                  "title": "河图带人离阵",
+                  "detail": "拦下带着《河图》要走的潘金莲",
+                  "sequence": 267
+                },
+                {
+                  "id": "chronicle.lyl.taiquan_afterfall.lyl.event.fen_wuchen_destroys_gate",
+                  "type": "event",
+                  "stageId": "lyl.taiquan_afterfall",
+                  "title": "焚无尘自爆",
+                  "detail": "在焚无尘自爆前保住能带走的东西",
+                  "sequence": 268
+                },
+                {
+                  "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_portal_exit",
+                  "type": "event",
+                  "stageId": "lyl.taiquan_afterfall",
+                  "title": "传送离阵",
+                  "detail": "经传送阵离开太泉古阵",
+                  "sequence": 269
                 }
               ],
               "acquaintances": {
@@ -23807,6 +23843,7 @@
                   "name": "潘金莲",
                   "kind": "encountered",
                   "atStageId": "lyl.taiquan_core_conflict",
+                  "atEventId": "lyl.event.pan_settlement_clash",
                   "identityAtMeeting": "光明观堂高阶医女，鹤羽剑姬，乐明珠的亲师姐",
                   "backfilled": false
                 },
@@ -23941,7 +23978,11 @@
                   "stance": "high"
                 },
                 "liuchao.character.shang_zhen_yu": {
-                  "stance": "mid"
+                  "stance": "mid",
+                  "pending": {
+                    "stance": "high",
+                    "sinceDay": 80727
+                  }
                 },
                 "liuchao.character.xiao_zi": {
                   "stance": "high"
@@ -24832,7 +24873,11 @@
                 "lyl.event.taiquan_afterfall_02_beat",
                 "lyl.event.taiquan_afterfall_03_beat",
                 "lyl.event.taiquan_afterfall_04_beat",
-                "lyl.event.taiquan_afterfall_05_beat"
+                "lyl.event.taiquan_afterfall_05_beat",
+                "lyl.event.pan_settlement_clash",
+                "lyl.event.pan_hetu_exit",
+                "lyl.event.fen_wuchen_destroys_gate",
+                "lyl.event.taiquan_portal_exit"
               ],
               "eventActivatedAtLocation": {
                 "lyl.event.taiquan_afterfall_01_beat": "lyl.location.luoyang",
@@ -24844,6 +24889,10 @@
                 "lyl.event.taiquan_afterfall_03_beat": "lyl.location.luoyang",
                 "lyl.event.taiquan_afterfall_04_beat": "lyl.location.luoyang",
                 "lyl.event.taiquan_afterfall_05_beat": "lyl.location.luoyang",
+                "lyl.event.pan_settlement_clash": "lyl.location.luoyang",
+                "lyl.event.pan_hetu_exit": "lyl.location.luoyang",
+                "lyl.event.fen_wuchen_destroys_gate": "lyl.location.luoyang",
+                "lyl.event.taiquan_portal_exit": "lyl.location.luoyang",
                 "lyl.event.han_shouyang_gaoyanei": "lyl.location.luoyang"
               },
               "offscreenResolvedEventIds": [],
@@ -24929,6 +24978,102 @@
                   "lastOutcome": "success",
                   "readyAtTurn": 5
                 },
+                "lyl.event.pan_settlement_clash": {
+                  "contractHash": "4eb59ef7",
+                  "attemptCount": 2,
+                  "preparations": [
+                    "pan_settlement_confronted"
+                  ],
+                  "attempts": [
+                    {
+                      "actionId": "face_pan_in_settlement",
+                      "outcome": "success",
+                      "attemptedAtTurn": 6,
+                      "detail": "你已在居住区对上潘金莲；最终完成真值由本地引擎落账。"
+                    },
+                    {
+                      "actionId": "resolve_pan_settlement_hunt",
+                      "outcome": "success",
+                      "attemptedAtTurn": 7,
+                      "detail": "你已应对潘金莲在居住区的追捕；事件完成真值将由本地引擎落账。"
+                    }
+                  ],
+                  "lastAttemptAtTurn": 7,
+                  "lastOutcome": "success",
+                  "readyAtTurn": 7
+                },
+                "lyl.event.pan_hetu_exit": {
+                  "contractHash": "9afa3e59",
+                  "attemptCount": 2,
+                  "preparations": [
+                    "pan_exit_party_seen"
+                  ],
+                  "attempts": [
+                    {
+                      "actionId": "see_pan_take_mingzhu",
+                      "outcome": "success",
+                      "attemptedAtTurn": 8,
+                      "detail": "你已看见潘金莲带走乐明珠与朱殷；最终完成真值由本地引擎落账。"
+                    },
+                    {
+                      "actionId": "confirm_pan_leaves_core",
+                      "outcome": "success",
+                      "attemptedAtTurn": 9,
+                      "detail": "你已拦下带着《河图》要走的潘金莲；事件完成真值将由本地引擎落账。"
+                    }
+                  ],
+                  "lastAttemptAtTurn": 9,
+                  "lastOutcome": "success",
+                  "readyAtTurn": 9
+                },
+                "lyl.event.fen_wuchen_destroys_gate": {
+                  "contractHash": "1e78eb45",
+                  "attemptCount": 2,
+                  "preparations": [
+                    "fen_wuchen_blast_seen"
+                  ],
+                  "attempts": [
+                    {
+                      "actionId": "witness_fen_wuchen_cornered",
+                      "outcome": "success",
+                      "attemptedAtTurn": 10,
+                      "detail": "你已看清焚无尘被围后的自爆；最终完成真值由本地引擎落账。"
+                    },
+                    {
+                      "actionId": "confirm_taiquan_gate_lost",
+                      "outcome": "success",
+                      "attemptedAtTurn": 11,
+                      "detail": "你已在焚无尘自爆前保住能带走的东西；事件完成真值将由本地引擎落账。"
+                    }
+                  ],
+                  "lastAttemptAtTurn": 11,
+                  "lastOutcome": "success",
+                  "readyAtTurn": 11
+                },
+                "lyl.event.taiquan_portal_exit": {
+                  "contractHash": "054effc8",
+                  "attemptCount": 2,
+                  "preparations": [
+                    "taiquan_portal_ready"
+                  ],
+                  "attempts": [
+                    {
+                      "actionId": "find_taiquan_portal",
+                      "outcome": "success",
+                      "attemptedAtTurn": 12,
+                      "detail": "你已找到可离开太泉的传送阵；最终完成真值由本地引擎落账。"
+                    },
+                    {
+                      "actionId": "leave_taiquan_by_portal",
+                      "outcome": "success",
+                      "attemptedAtTurn": 13,
+                      "detail": "你已经由传送阵离开太泉古阵；事件完成真值将由本地引擎落账。"
+                    }
+                  ],
+                  "lastAttemptAtTurn": 13,
+                  "lastOutcome": "success",
+                  "readyAtTurn": 13
+                },
                 "lyl.event.han_shouyang_gaoyanei": {
                   "contractHash": "d901a586",
                   "attemptCount": 0,
@@ -24937,7 +25082,7 @@
                 }
               },
               "stallTurns": 1,
-              "worldTurn": 7,
+              "worldTurn": 15,
               "divergenceSignal": {
                 "level": "low",
                 "score": 0,
@@ -24945,7 +25090,7 @@
                 "unfamiliarProperNounDensity": 0,
                 "stallTurns": 1,
                 "sampleTurns": 3,
-                "updatedAtTurn": 7
+                "updatedAtTurn": 15
               },
               "actorEngine": {
                 "surfacedAgendaIds": [],
@@ -24967,16 +25112,26 @@
                 "text": "太泉地陷之后，魔墟遗物、莫氏旧怨和小紫身世线继续发酵。程宗扬从太泉余波走向洛都，逐步卷入外戚、权贵与襄城君暗局。"
               },
               "maiguClock": {},
+              "worldPush": {
+                "due": true,
+                "intensity": 1,
+                "reason": "cadence",
+                "scheduledAtTurn": 15
+              },
               "lastSettledBeat": {
-                "eventId": "lyl.event.taiquan_afterfall_05_beat",
-                "settledAtTurn": 6,
+                "eventId": "lyl.event.taiquan_portal_exit",
+                "settledAtTurn": 14,
                 "targetEventId": "lyl.event.han_shouyang_gaoyanei"
               },
               "freeAction": {
                 "log": [],
                 "settled": {},
                 "affinityTurn": {
-                  "liuchao.character.cheng_zongyang": 3
+                  "liuchao.character.cheng_zongyang": 3,
+                  "liuchao.character.pan_jinlian": 3,
+                  "liuchao.character.le_mingzhu": 3,
+                  "liuchao.character.xiao_zi": 3,
+                  "liuchao.character.shang_zhen_yu": 3
                 },
                 "transferBudget": {},
                 "cooldowns": {},
@@ -24988,7 +25143,7 @@
                   "id": "arrive:lyl.event.han_shouyang_gaoyanei:liuchao.location.wudu",
                   "eventId": "lyl.event.han_shouyang_gaoyanei",
                   "locationId": "liuchao.location.wudu",
-                  "atTurn": 6
+                  "atTurn": 14
                 }
               ]
             }
@@ -31163,6 +31318,166 @@
                     "月": 3,
                     "日": 27,
                     "小时": 11,
+                    "分钟": 57
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:335": {
+                  "id": "line-checkpoint:335",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 11,
+                    "分钟": 57
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 12
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:336": {
+                  "id": "line-checkpoint:336",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 12
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 27
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:337": {
+                  "id": "line-checkpoint:337",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 27
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 42
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:338": {
+                  "id": "line-checkpoint:338",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 42
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 57
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:339": {
+                  "id": "line-checkpoint:339",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 12,
+                    "分钟": 57
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
+                    "分钟": 12
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:340": {
+                  "id": "line-checkpoint:340",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
+                    "分钟": 12
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
+                    "分钟": 27
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:341": {
+                  "id": "line-checkpoint:341",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
+                    "分钟": 27
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
+                    "分钟": 42
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:342": {
+                  "id": "line-checkpoint:342",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
+                    "分钟": 42
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 3,
+                    "日": 27,
+                    "小时": 13,
                     "分钟": 57
                   },
                   "version": 1

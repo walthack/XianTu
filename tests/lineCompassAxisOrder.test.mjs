@@ -448,7 +448,8 @@ test('汉 五线补全 H1–H20（2026-10-28）：默认路线从临安收束起
     const hint = Object.entries(HINTS).find(([, text]) => text === idle.step)?.[0];
     if (hint && seen.at(-1) !== hint) seen.push(hint);
   });
-  assert.deepEqual(seen, ['han_zhu_urge_luo_alt', 'han_yunruyao_bing', 'han_huo_bieyuan', 'han_liujian_yuxi_alt'],
+  // 2026-12-01 太泉出阵 4 拍排上 rail 后，默认路线会完成「传送离阵」、太泉线收束，afterfall_09 之后那一句（han_camera_palace_alt）才轮得到显示
+  assert.deepEqual(seen, ['han_zhu_urge_luo_alt', 'han_yunruyao_bing', 'han_camera_palace_alt', 'han_huo_bieyuan', 'han_liujian_yuxi_alt'],
     '带文案的步按表顺序依次出现、不回跳；饼肆、霍府两步不再是死步');
   // 入汉：H1 当焦点出主线指南针（去舞都）；过了 H1 显示 07 的「在舞都打听平亭侯下狱的风波」，入口提示不再出
   assert.equal(card(AF, upTo(H1), H1, acq).step, pointer(AF, H1));

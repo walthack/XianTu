@@ -65,8 +65,9 @@ for (const [stageId, ids] of Object.entries(FILLED)) {
 
 test('汉线补全：rail 插入位置按原著序——718 抵舞都先于云如瑶私奔、898 赏格先于回绝剑玉姬、舞阳侯（979）在 s01_08 与 s01_09 之间、冰冰验名单接 s02_09', () => {
   const short = stageId => railOf(stageId).orderedEventIds.map(id => id.split('.').pop());
-  assert.deepEqual(short('lyl.taiquan_afterfall').slice(4, 14), [
-    'taiquan_afterfall_05_beat', 'han_shouyang_gaoyanei', 'taiquan_afterfall_06_beat', 'taiquan_afterfall_07_beat',
+  // 太泉出阵 4 拍（709–717，2026-12-01 排上 rail）接在第 5 拍之后、下首阳（718）之前
+  assert.deepEqual(short('lyl.taiquan_afterfall').slice(4, 18), [
+    'taiquan_afterfall_05_beat', 'pan_settlement_clash', 'pan_hetu_exit', 'fen_wuchen_destroys_gate', 'taiquan_portal_exit', 'han_shouyang_gaoyanei', 'taiquan_afterfall_06_beat', 'taiquan_afterfall_07_beat',
     'han_wudu_bingsi', 'jin_guangyuan_ledger', 'taiquan_afterfall_08_beat', 'taiquan_afterfall_09_beat', 'han_court_grain_blame', 'taiquan_afterfall_10_beat',
   ]);
   assert.deepEqual(short('lyl.luoyang_cloud_secret').slice(8), ['s05_09', 'han_yuedan_ping', 'han_huo_villa', 'han_xingyue_framed', 'han_limit_field']);

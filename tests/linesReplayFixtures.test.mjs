@@ -46,7 +46,7 @@ const FIXTURES = {
   'jin-mid': { save: '晋国旧档-清远建康rail九拍', stage: 'lcq.stage_07_qingyuan_jiankang', focus: 'lcq.event.jin_panjiang_shaozhu', railDone: 9 },
   'jin-end': { save: '晋国旧档-商路脱身收束-江州暗战就绪', stage: 'lcq.stage_09_trade_and_escape', focus: null, ready: 'lcq.stage_10_jiangzhou_shadow_war', next: 'lcq.stage_10_jiangzhou_shadow_war' },
   'taiquan-mid': { save: '太泉旧档-赤阳圣果rail七拍', stage: 'lyl.taiquan_sacred_fruit', focus: 'lyl.event.taiquan_sacred_fruit_06', railDone: 7 },
-  'taiquan-end': { save: '太泉旧档-太泉余波收束-洛都就绪', stage: 'lyl.taiquan_afterfall', focus: null, ready: 'lyl.luoyang_cloud_secret', next: 'lyl.luoyang_cloud_secret' },
+  'taiquan-end': { save: '太泉旧档-太泉余波收束-洛都就绪', stage: 'lyl.taiquan_afterfall', focus: null, ready: 'lyl.luoyang_cloud_secret', next: 'lyl.luoyang_cloud_secret', lateRail: ['lyl.event.pan_settlement_clash', 'lyl.event.pan_hetu_exit', 'lyl.event.fen_wuchen_destroys_gate', 'lyl.event.taiquan_portal_exit'] },
   'han-mid': { save: '汉国旧档-汉宫rail九拍', stage: 'lyl.han_palace_endgame', focus: 'lyl.event.han_palace_endgame_02_beat', railDone: 9 },
   'han-end': { save: '汉国旧档-汉嗣收束-长安就绪', stage: 'lyg.han_succession', focus: null, ready: 'lyg.changgan_begins', next: 'lyg.changgan_begins' },
   'tang-mid': { save: '唐国旧档-长安插曲rail十四拍', stage: 'lyg.changgan_interlude', focus: 'lyg.event.changgan_interlude_02_beat', railDone: 14 },
@@ -159,7 +159,8 @@ for (const [key, meta] of Object.entries(FIXTURES)) {
     assert.deepEqual(progress(loaded), progress(save));
     // 进度：mid 恰好 rail 前 k 拍结算；end rail 全部结算、下一关就绪
     const rail = CR.getCanonRailProfile(rt(loaded)).orderedEventIds;
-    assert.deepEqual(unsettledRailBeats(rt(loaded)), meta.railDone ? rail.slice(meta.railDone) : []);
+    // taiquan-end 是出阵 4 拍排上 rail（2026-12-01）之前的旧档：这 4 拍没结算，但下一关已就绪，照常切关（见下面「正式切关」一项）
+    assert.deepEqual(unsettledRailBeats(rt(loaded)), meta.railDone ? rail.slice(meta.railDone) : (meta.lateRail || []));
     if (meta.railDone) assert.equal(checkpoint(key).expect.railDone, meta.railDone);
     else assert.equal(rt(loaded).nextStageReadyId ?? null, meta.ready);
   });

@@ -1,5 +1,5 @@
 {
-  "version": "4b422442d903ead1",
+  "version": "d7c90cf5a39ba521",
   "contracts": [
     {
       "meta": {
@@ -14574,6 +14574,10 @@
         "lyl.event.taiquan_afterfall_03_beat",
         "lyl.event.taiquan_afterfall_04_beat",
         "lyl.event.taiquan_afterfall_05_beat",
+        "lyl.event.pan_settlement_clash",
+        "lyl.event.pan_hetu_exit",
+        "lyl.event.fen_wuchen_destroys_gate",
+        "lyl.event.taiquan_portal_exit",
         "lyl.event.han_shouyang_gaoyanei",
         "lyl.event.taiquan_afterfall_06_beat",
         "lyl.event.taiquan_afterfall_07_beat",
@@ -14634,6 +14638,49 @@
             "提前演出后续剧情"
           ],
           "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
+        },
+        {
+          "eventId": "lyl.event.pan_settlement_clash",
+          "mustReach": "潘金莲在人类居住区循迹逼问程宗扬是否为黑魔海中人，程宗扬以阴阳鱼的阴力污染她的净化术，将她制服。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "潘金莲在本拍被杀或就此离开太泉",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足逼问与交手的经过，不得改写胜负。"
+        },
+        {
+          "eventId": "lyl.event.pan_hetu_exit",
+          "mustReach": "潘金莲凭《河图》从核心区拱门带走朱殷与乐明珠，离开太泉古阵返回外界。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "程宗扬夺下《河图》或把人留下",
+            "程宗扬随潘金莲一同从拱门离开",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足拦阻的经过与拱门前的对峙，不得改写三人离阵的结果。"
+        },
+        {
+          "eventId": "lyl.event.fen_wuchen_destroys_gate",
+          "mustReach": "焚无尘遭假赤阳圣果戏弄后被围，临死自爆，太泉古阵秘境入口被毁，程宗扬未及带出的物品随之损失。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "焚无尘活着逃脱",
+            "朱老头死于自爆",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足围困与抢出东西的经过，不得改写自爆与入口被毁的结果。"
+        },
+        {
+          "eventId": "lyl.event.taiquan_portal_exit",
+          "mustReach": "程宗扬与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫被算入传送，阵需约十年才能再充能。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "留在太泉不走",
+            "本拍就下山与冯源等人会合",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足找阵、启阵与落地所见，不得改写同行的人与落点。"
         },
         {
           "eventId": "lyl.event.han_shouyang_gaoyanei",
@@ -33232,7 +33279,7 @@
     "lyl.event.xingyin_beast_traps": "太泉古阵",
     "lyl.event.taiquan_afterfall_03_beat": "",
     "lyl.event.taiquan_afterfall_05_beat": "",
-    "lyl.event.taiquan_portal_exit": "太泉古阵"
+    "lyl.event.taiquan_portal_exit": ""
   },
   "lineCompassPlaceIds": {
     "lcq.event.iron_bridge_ambush": "liuchao.location.wuyuan",
@@ -33330,7 +33377,7 @@
     "lyl.event.xingyin_beast_traps": "liuchao.location.taiquan",
     "lyl.event.taiquan_afterfall_03_beat": "",
     "lyl.event.taiquan_afterfall_05_beat": "",
-    "lyl.event.taiquan_portal_exit": "liuchao.location.taiquan"
+    "lyl.event.taiquan_portal_exit": ""
   },
   "timeline": {
     "canonPresentYear": 220,
