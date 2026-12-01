@@ -1,5 +1,5 @@
 {
-  "version": "e66ba5dd1a78163d",
+  "version": "340309e19636f37e",
   "contracts": [
     {
       "meta": {
@@ -16930,8 +16930,10 @@
                 "label": "在舞都安顿，与冯源一行会合",
                 "playerLine": "我在舞都安顿下来，与冯源他们会合，打听云如瑶的下落。"
               }
-            ],
-            "objective": "在舞都与冯源一行会合，打听云如瑶的下落"
+            ]
+          },
+          "lyl.event.pan_hetu_exit": {
+            "mood": "explore"
           }
         }
       }
@@ -33240,7 +33242,7 @@
     "lyl.event.xiaoyingzhou_blacksea_trap_08_beat": "",
     "lyl.event.taiquan_sacred_fruit_04": "",
     "lyl.event.taiquan_sacred_fruit_06": "",
-    "lyl.event.han_shouyang_gaoyanei": "舞都",
+    "lyl.event.han_shouyang_gaoyanei": "首阳山",
     "lyl.event.taiquan_afterfall_07_beat": "",
     "lyl.event.han_wudu_bingsi": "舞都",
     "lyl.event.taiquan_afterfall_10_beat": "",
@@ -33338,7 +33340,7 @@
     "lyl.event.xiaoyingzhou_blacksea_trap_08_beat": "",
     "lyl.event.taiquan_sacred_fruit_04": "",
     "lyl.event.taiquan_sacred_fruit_06": "",
-    "lyl.event.han_shouyang_gaoyanei": "liuchao.location.wudu",
+    "lyl.event.han_shouyang_gaoyanei": "liuchao.location.shangyang_mountain",
     "lyl.event.taiquan_afterfall_07_beat": "",
     "lyl.event.han_wudu_bingsi": "liuchao.location.wudu",
     "lyl.event.taiquan_afterfall_10_beat": "",

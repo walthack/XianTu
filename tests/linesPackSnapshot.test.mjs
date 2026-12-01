@@ -257,13 +257,13 @@ test('29 关全部章与事件的配乐解析（章解析、事件 idOnly／full
   assert.deepEqual(eventMusic, snap.eventMusic);
   assert.equal(count(snap.chapterMusic), 65);
   assert.equal(count(snap.eventMusic), 449); // 2026-12-01 云如瑶私会一拍 +1
-  assert.equal(Object.values(snap.eventMusic).filter(m => m.anchorOnly !== 'theme').length, 46);
+  assert.equal(Object.values(snap.eventMusic).filter(m => m.anchorOnly !== 'theme').length, 47); // 2026-12-01 河图带人离阵写死秘境探幽 +1
 });
 
 test('29 关全部事件的目标覆盖（resolveFixedQuestObjective：只给 id／带事件全文）', () => {
   assert.deepEqual(computeObjectives(), snap.objectives);
   assert.equal(count(snap.objectives), 449);
-  assert.equal(Object.values(snap.objectives).filter(o => o.idOnly).length, 49);
+  assert.equal(Object.values(snap.objectives).filter(o => o.idOnly).length, 48); // 2026-12-01 下首阳山的目标覆盖撤掉 -1
 });
 
 test('eventNarrativeView：章名集合（汉宫／洛都／留仙坪／长安插曲）与 storyRouteLocation（全书事件＋_ins_ 变体）', () => {

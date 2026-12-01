@@ -14,8 +14,8 @@
           "游戏时长秒": 0,
           "时间": {
             "年": 224,
-            "月": 3,
-            "日": 27,
+            "月": 2,
+            "日": 28,
             "小时": 8,
             "分钟": 42
           },
@@ -2005,10 +2005,10 @@
               "与玩家关系": "相识",
               "好感度": 72,
               "当前位置": {
-                "locationId": "lyl.location.luoyang",
-                "描述": "汉·洛都",
-                "x": 6838,
-                "y": 3577
+                "locationId": "liuchao.location.canglan",
+                "描述": "太泉·苍澜镇",
+                "x": 7500,
+                "y": 9000
               },
               "factionIds": [],
               "势力归属列表": [],
@@ -3575,10 +3575,10 @@
               "与玩家关系": "陌生人",
               "好感度": 0,
               "当前位置": {
-                "locationId": "lyl.location.luoyang",
-                "描述": "汉·洛都",
-                "x": 6838,
-                "y": 3577
+                "locationId": "liuchao.location.canglan",
+                "描述": "太泉·苍澜镇",
+                "x": 7500,
+                "y": 9000
               },
               "factionId": "liuchao.faction.xing_yue_hu",
               "factionIds": [
@@ -17212,6 +17212,7 @@
               },
               "opening": {
                 "text": "小瀛洲血战暂歇，临安并未真正平静。黑魔海撤出条件、云涛观迷楼和太泉熊谷钥匙把程宗扬一路推向赤阳圣果争夺。",
+                "locationId": "liuchao.location.linan",
                 "relatedCharacterIds": [
                   "liuchao.character.cheng_zongyang"
                 ]
@@ -17536,6 +17537,7 @@
                   "relatedCharacterIds": [
                     "liuchao.character.cheng_zongyang"
                   ],
+                  "arrivalLocationId": "liuchao.location.canglan",
                   "objective": "抵达苍澜镇，打听进入太泉古阵的路",
                   "narrativeVariants": [
                     {
@@ -23290,15 +23292,15 @@
                 "lyl.event.taiquan_sacred_fruit_05"
               ],
               "eventActivatedAtLocation": {
-                "lyl.event.taiquan_sacred_fruit_01": "lyl.location.luoyang",
-                "lyl.event.taiquan_sacred_fruit_02": "lyl.location.luoyang",
-                "lyl.event.taiquan_sacred_fruit_03": "lyl.location.luoyang",
-                "lyl.event.sacred_against_lin": "lyl.location.luoyang",
-                "lyl.event.sacred_jin_drought": "lyl.location.luoyang",
-                "lyl.event.taiquan_sacred_fruit_04": "lyl.location.luoyang",
-                "lyl.event.taiquan_sacred_fruit_05": "lyl.location.luoyang",
-                "lyl.event.taiquan_sacred_fruit_06": "lyl.location.luoyang",
-                "lyl.event.taiquan_sacred_fruit_07": "lyl.location.luoyang"
+                "lyl.event.taiquan_sacred_fruit_01": "liuchao.location.linan",
+                "lyl.event.taiquan_sacred_fruit_02": "liuchao.location.linan",
+                "lyl.event.taiquan_sacred_fruit_03": "liuchao.location.linan",
+                "lyl.event.sacred_against_lin": "liuchao.location.linan",
+                "lyl.event.sacred_jin_drought": "liuchao.location.linan",
+                "lyl.event.taiquan_sacred_fruit_04": "liuchao.location.linan",
+                "lyl.event.taiquan_sacred_fruit_05": "liuchao.location.linan",
+                "lyl.event.taiquan_sacred_fruit_06": "liuchao.location.linan",
+                "lyl.event.taiquan_sacred_fruit_07": "liuchao.location.linan"
               },
               "offscreenResolvedEventIds": [],
               "eventTimeline": {},
@@ -29400,8 +29402,8 @@
                 },
                 "map:line-checkpoint:map:canglan": {
                   "id": "map:line-checkpoint:map:canglan",
-                  "source": "map:xc:汉:太泉:lyl.location.luoyang:liuchao.location.canglan",
-                  "minutes": 86400,
+                  "source": "map:xc:宋:太泉:liuchao.location.lin_an:liuchao.location.canglan",
+                  "minutes": 44640,
                   "oldTime": {
                     "年": 224,
                     "月": 1,
@@ -29411,8 +29413,8 @@
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 3,
-                    "日": 27,
+                    "月": 2,
+                    "日": 28,
                     "小时": 8,
                     "分钟": 42
                   },

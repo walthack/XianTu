@@ -5633,8 +5633,8 @@
           "actions": [
             {
               "id": "advance_curated_event",
-              "label": "确认秦桧归入麾下后的职责与约束",
-              "actionText": "我按当前事件目标行动：确认秦桧归入麾下后的职责与约束",
+              "label": "把秦桧收入麾下",
+              "actionText": "我把秦桧收入麾下，听他改称主公。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成“确认秦桧归入麾下后的职责与约束”的当前结构化步骤；最终完成真值由本地引擎落账。",

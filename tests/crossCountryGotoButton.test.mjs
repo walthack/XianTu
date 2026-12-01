@@ -24,7 +24,7 @@ const click = option => {
 };
 
 test('跨国前往按钮：打开地图并带上落点，不填输入框', () => {
-  assert.equal(save.角色.位置.locationId, 'liuchao.location.wudu');
+  assert.equal(save.角色.位置.locationId, 'liuchao.location.shangyang_mountain'); // 汉线进线档 2026-12-01 起停在首阳山（仍在汉境）
   const option = { source: 'event_engine', eventId: 'x', actionId: 'travel:liuchao.location.jiankang' };
   const target = M.crossCountryStoryTravel(save, option);
   assert.equal(target?.mapTargetId, 'liuchao.location.jiankang');

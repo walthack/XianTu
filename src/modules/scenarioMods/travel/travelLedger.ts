@@ -482,6 +482,7 @@ function hasExplicitMoveSinceLastForced(ledger: NanhuangTravelLedger): boolean {
  * 须在 refreshSaveEntityReferences 之后调用（叙事写回子地点描述后会按描述改偏 locationId）。
  */
 export function reconcileNanhuangPositionFromLedger(saveData: SaveData, runtime: LedgerRuntime): void {
+  // 函数名是南荒专用的旧名（不改名，总策划 2026-12-01 14:02 第 5 条）：现在还负责各关「在队且在场的人位置跟主角」的同步。
   reconcileNanhuangPosition(saveData, runtime);
   // 每回合推进的最后一步：主角位置定下来之后，在队且在场的人跟过来。
   syncPartyLocations(saveData);

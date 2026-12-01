@@ -158,7 +158,11 @@ test('P2-3 sessionStorage 开关+真实 UI 回合末路径：05b 模块寻兽不
 test('P2-4 汉线实际建议与罗盘承接已在舞都；三份检查点读档与原链路 repair 后保留九阳层次状态（标题不显示，见 report8091_f76e ③）',async()=>{
   const repair=await load('utils/dataRepair.ts'), realm=await load('utils/realmUtils.ts');
   for(const line of ['han','tang','taiquan']) {
-    const s=fixture(`checkpoints/current-${line}-entry.json`), store=await gameStore(s);
+    const s=fixture(`checkpoints/current-${line}-entry.json`);
+    // 2026-12-01 14:15 起这一拍在首阳山发生、做完落在舞都，新档不会「人在舞都、这一拍还没做」。这里把档改回旧档的样子（事件地点是舞都、人已到舞都），
+    // 守住旧档上「已在舞都」的按钮文字。旧档这一状态下的目标句回到事件原文（目标覆盖已撤，见 ASK-USER 2026-12-01 办理结果）。
+    if(line==='han'){const e=rt(s).events.find(e=>e.id==='lyl.event.han_shouyang_gaoyanei');e.locationId='liuchao.location.wudu';delete e.arrivalLocationId;Object.assign(s.角色.位置,{locationId:'liuchao.location.wudu',描述:'汉·舞都'});}
+    const store=await gameStore(s);
     const before=realm.formatRealmWithStage(store.attributes.境界);assert.equal(store.attributes.境界.九阳层次,'一阳');
     // processGmResponse 2621-2623 的原调用：修复后克隆，再 load。从修复起点验证字段不丢。
     const restored=repair.repairSaveData(store.toSaveData());store.loadFromSaveData(structuredClone(restored));
@@ -166,8 +170,6 @@ test('P2-4 汉线实际建议与罗盘承接已在舞都；三份检查点读档
     if(line==='han') {
       const options=engineOptions(store);assert.ok(options.length);assert.doesNotMatch(options.map(a=>a.label).join(''),/赶往舞都|下首阳/);
       assert.match(options[0].label,/在舞都/);
-      const state=rt(store.toSaveData()), event=state.events.find(e=>e.id==='lyl.event.han_shouyang_gaoyanei');
-      assert.doesNotMatch(V.formatQuestCompass(event,state,s.角色.位置.locationId),/赶往舞都|下首阳/);
     }
   }
 });

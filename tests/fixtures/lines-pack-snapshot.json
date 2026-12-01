@@ -6092,9 +6092,9 @@
   },
   "lyl.event.pan_hetu_exit": {
    "chapterId": "lyl.chapter.taiquan_afterfall_luodu",
-   "idOnly": "court",
-   "full": "court",
-   "anchorOnly": "theme"
+   "idOnly": "explore",
+   "full": "explore",
+   "anchorOnly": "explore"
   },
   "lyl.event.fen_wuchen_destroys_gate": {
    "chapterId": "lyl.chapter.taiquan_afterfall_luodu",
@@ -8237,8 +8237,8 @@
    "full": "探索人类居住区"
   },
   "lyl.event.han_shouyang_gaoyanei": {
-   "idOnly": "在舞都与冯源一行会合，打听云如瑶的下落",
-   "full": "在舞都与冯源一行会合，打听云如瑶的下落"
+   "idOnly": "",
+   "full": "下首阳山，与冯源他们会合，再赶往舞都"
   },
   "lyl.event.taiquan_afterfall_06_beat": {
    "idOnly": "",

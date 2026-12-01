@@ -4206,9 +4206,9 @@
     "selection": {
       "source": "map",
       "actionId": "line-checkpoint:map:canglan",
-      "fromId": "lyl.location.luoyang",
+      "fromId": "liuchao.location.lin_an",
       "toId": "liuchao.location.canglan",
-      "routeId": "xc:汉:太泉"
+      "routeId": "xc:宋:太泉"
     },
     "location": {
       "locationId": "liuchao.location.canglan",
@@ -4484,19 +4484,6 @@
       "completed": true,
       "eventId": "lyl.event.taiquan_portal_exit",
       "actionId": "leave_taiquan_by_portal",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.taiquan_afterfall",
-    "event": "lyl.event.han_shouyang_gaoyanei",
-    "action": "travel:liuchao.location.wudu",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.han_shouyang_gaoyanei",
-      "actionId": "travel:liuchao.location.wudu",
       "outcome": "success"
     }
   },

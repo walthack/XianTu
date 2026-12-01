@@ -12,7 +12,7 @@ const fixture = async name => JSON.parse(await read(`tests/fixtures/checkpoints/
 // ---------- P2-A 手打跨国目的地 ----------
 test('P2-A 汉线舞都手打「我要去大明宫」：不是罗盘动作，提示「先开地图去长安」并写到后再去大明宫', async () => {
   const s = R.advanceScenarioRuntime(await fixture('han-entry')).saveData;
-  assert.equal(s.角色.位置.locationId, 'liuchao.location.wudu');
+  assert.equal(s.角色.位置.locationId, 'liuchao.location.shangyang_mountain'); // 汉线进线档 2026-12-01 起停在首阳山（仍在汉境）
   for (const text of ['我要去大明宫', '去大明宫']) {
     assert.equal(R.resolveStoryEventActionFromPlayerText(structuredClone(s), text), undefined, '手打路径，不经罗盘');
     assert.equal(M.mapPreparationNotice(s, text), '跨国出行请先开地图去长安，到后再前往大明宫', text);

@@ -112,7 +112,8 @@ test('P1-2 汉线舞都段：焦点拍都在汉境；07 不再自称前往洛都
   const ids = seen.map(x => x.eventId);
   const at08 = seen.findIndex(x => x.eventId === 'lyl.event.taiquan_afterfall_08_beat');
   assert.ok(seen[at08].travel, '08 第一步是去洛都');
-  for (const x of seen.slice(0, at08)) assert.equal(x.place, 'liuchao.location.wudu', `${x.eventId} 在舞都完成（原著 #150–#155 都在舞都）`);
+  // 2026-12-01 14:15：「下首阳山」一拍在首阳山发出、做完落在舞都；其后几拍都在舞都。
+  for (const x of seen.slice(0, at08)) assert.equal(x.place, x.eventId === 'lyl.event.han_shouyang_gaoyanei' ? 'liuchao.location.shangyang_mountain' : 'liuchao.location.wudu', `${x.eventId} 在舞都完成（原著 #150–#155 都在舞都）`);
   assert.ok(ids.indexOf('lyl.event.taiquan_afterfall_07_beat') < ids.indexOf('lyl.event.han_wudu_bingsi'));
   assert.match(read('src/components/dashboard/MainGamePanel.vue'), /startsWith\('travel:'\)\) \(options\.eventAction as Record<string, unknown>\)\.travelFromLocationId = gameStateStore\.location\?\.locationId;/);
 });

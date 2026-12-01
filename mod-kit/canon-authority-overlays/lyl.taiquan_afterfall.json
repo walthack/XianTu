@@ -73,7 +73,8 @@
           "liuchao.character.qing_mian_shou",
           "lyl.character.np039"
         ],
-        "locationId": "liuchao.location.wudu",
+        "locationId": "liuchao.location.shangyang_mountain",
+        "arrivalLocationId": "liuchao.location.wudu",
         "objective": "下首阳山，与冯源他们会合，再赶往舞都",
         "narrativeVariants": [
           {
@@ -88,6 +89,17 @@
             "description": "程宗扬没走太泉古阵，由边境入汉，在首阳山脚邳家家奴的山棚与冯源、哈迷蚩、青面兽一行会合，见到瘦了一大圈的高智商。冯源说起铜矿的事正与平亭侯邳家扯皮；程宗扬听说云如瑶在首阳山下的舞都，便讨了冯源的马匹赶往舞都。不得写出太泉古阵、传送阵或同出古阵的经过。",
             "axisBeat": "程宗扬由边境入汉，在首阳山脚与冯源、高智商一行会合，随即赶往舞都。",
             "objective": "进汉国，在首阳山脚与冯源他们会合，再赶往舞都"
+          },
+          {
+            "when": [
+              {
+                "path": "done.lyl.event.xiaoyingzhou_cement_truce",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "actionLabel": "下首阳山，找个镇子落脚",
+            "actionText": "我下首阳山，与冯源他们会合后讨了马匹，先找个镇子落脚。"
           }
         ],
         "playerCompletionContract": {
@@ -98,7 +110,7 @@
           "actions": [
             {
               "id": "descend_shouyang_to_wudu",
-              "label": "下首阳山，赶往舞都",
+              "label": "下首阳山，去舞都",
               "actionText": "我下首阳山，与冯源他们会合后讨了马匹，赶往舞都。",
               "timeCost": 1,
               "outcomeText": {
@@ -337,6 +349,12 @@
       "entries": {
         "arrivalLocationId": "liuchao.location.shangyang_mountain"
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].playerCompletionContract.actions[id=advance_declared_objective].actionText",
+      "from": "我按当前主线目标行动：登门提亲带走云如瑶",
+      "to": "我登门提亲，带走云如瑶。"
     }
   ]
 }

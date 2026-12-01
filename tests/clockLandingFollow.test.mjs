@@ -22,7 +22,7 @@ const saveOf = name => structuredClone(json(`tests/fixtures/checkpoints/${name}.
 const XIAO_ZI = 'liuchao.character.xiao_zi', NING_YU = 'liuchao.character.ning_yu';
 const PORTAL = 'lyl.event.taiquan_portal_exit', SHOUYANG = 'liuchao.location.shangyang_mountain', TAIQUAN = 'liuchao.location.taiquan';
 
-test('时钟：点官方行动、模型判「一瞬」按「片刻」算；手打匹配上的和没点行动的仍按一瞬 0 分钟', () => {
+test('时钟：本回合命中官方事件行动、模型判「一瞬」按「片刻」算；没命中的纯自由输入仍按一瞬 0 分钟', () => {
   const c = GAME_NUMBERS.story.actionTime.minutes;
   assert.equal(c.instant, 0, '数值表没动');
   const eventAction = { source: 'event_engine', eventId: 'x', actionId: 'a', playerLine: '我先稳住自己。' };
@@ -32,9 +32,10 @@ test('时钟：点官方行动、模型判「一瞬」按「片刻」算；手�
     assert.ok(receipt);
     return C.gameTimeMinutes(s.元数据.时间) - before;
   };
-  // 结算处拿得到的是 playerIntentText（玩家原话）和 eventAction（含官方行动自带的那句 playerLine）；界面的 selected 标记不经 AIBS 传过来。
+  // 用户 2026-12-01 14:22 方案甲：以 options.eventAction 存在为准，点按钮、手打匹配上都算；点后改了字、没再匹配上事件的回合不带 eventAction，仍是 0 分钟（页面实点）。
   assert.equal(moved({ eventAction, playerIntentText: '我先稳住自己。', userAction: '<行动趋向>我先稳住自己。</行动趋向>' }), c.moment);
-  assert.equal(moved({ eventAction, playerIntentText: '我先稳住自己，再看看四周。' }), 0, '手打匹配上的回合不变');
+  assert.equal(moved({ eventAction, playerIntentText: '我先稳住自己，再看看四周。' }), c.moment, '手打匹配上（eventAction 带到了结算处）的也算');
+  assert.equal(moved({ eventAction: { source: 'event_engine', eventId: 'x', actionId: 'a' } }), c.moment, '行动没带自带那句也算');
   assert.equal(moved({ playerIntentText: '我先稳住自己。', userAction: '<行动趋向>我先稳住自己。</行动趋向>' }), 0, '自由输入不变');
   assert.equal(moved({ eventAction, playerIntentText: '我先稳住自己。', userAction: '<行动趋向>我先稳住自己。</行动趋向>' }, '一时辰'), c.shichen, '别的档位不变');
 });
@@ -57,7 +58,7 @@ const W = await withFixedHost(async () => {
   return out;
 });
 
-test('太泉余波关：传送离阵完成前人在太泉古阵、不出「前往」；完成后落在汉·首阳山，下一步是国内的「去舞都」', () => {
+test('太泉余波关：传送离阵完成前人在太泉古阵、不出「前往」；完成后落在汉·首阳山，直接出「下首阳山」合同动作，做完落在舞都（总策划 2026-12-01 14:15）', () => {
   const before = W.rows.filter(r => !r.portalDone), after = W.rows.filter(r => r.portalDone);
   assert.ok(before.length >= 13, `太泉里的拍 ${before.length} 步`);
   for (const r of before) {
@@ -67,7 +68,8 @@ test('太泉余波关：传送离阵完成前人在太泉古阵、不出「前�
   }
   assert.equal(after[0].at, SHOUYANG);
   assert.equal(after[0].where, '汉·首阳山');
-  assert.deepEqual(after[0].actions, ['travel:liuchao.location.wudu']);
+  assert.equal(after[0].focus, 'lyl.event.han_shouyang_gaoyanei');
+  assert.deepEqual(after[0].actions, ['descend_shouyang_to_wudu'], '人已在首阳山，不再先出「去舞都」');
   assert.ok(RD.isDomesticTravel(SHOUYANG, 'liuchao.location.wudu'), '首阳山到舞都是国内');
   assert.equal(after[1].at, 'liuchao.location.wudu');
 });
@@ -75,9 +77,12 @@ test('太泉余波关：传送离阵完成前人在太泉古阵、不出「前�
 test('完成后落点只在本拍完成时生效：没写这个字段的拍不受影响', () => {
   const stage = W.mods.find(m => m.manifest.id === 'lyl.taiquan_afterfall');
   assert.equal(stage.scenario.opening.locationId, TAIQUAN);
-  assert.deepEqual(stage.scenario.events.filter(e => e.arrivalLocationId).map(e => [e.id, e.arrivalLocationId]), [[PORTAL, SHOUYANG]]);
+  assert.deepEqual(stage.scenario.events.filter(e => e.arrivalLocationId).map(e => [e.id, e.arrivalLocationId]).sort(),
+    [['lyl.event.han_shouyang_gaoyanei', 'liuchao.location.wudu'], [PORTAL, SHOUYANG]]);
   assert.ok(stage.canon.locations.some(l => l.id === SHOUYANG && l.country === '汉'));
-  for (const mod of W.mods) if (mod !== stage) assert.ok(!mod.scenario.events.some(e => e.arrivalLocationId), mod.manifest.id);
+  // 全书写了「完成后落点」的拍只有三处（第三处：太泉圣果关「抵达苍澜镇」，总策划 2026-12-01 14:02 第 6 条）。
+  assert.deepEqual(W.mods.flatMap(m => m.scenario.events.filter(e => e.arrivalLocationId).map(e => e.id)).sort(),
+    ['lyl.event.han_shouyang_gaoyanei', 'lyl.event.taiquan_portal_exit', 'lyl.event.taiquan_sacred_fruit_07']);
 });
 
 test('在队且在场的人位置跟着主角：默认路线太泉余波关里小紫每一步都和主角同处', () => {
