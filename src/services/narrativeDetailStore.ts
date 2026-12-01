@@ -126,8 +126,26 @@ export function narrativeEntryWithDetail(saveKey: string, index: number, summary
   const detailId = narrativeDetailId(index, fullText);
   if (saveKey && fullText) {
     saveDetail(saveKey, detailId, fullText).catch(error => logError('LCQ-SAV-061', error, { detail: { reason: 'detail_write_failed', index, detailId } }));
+  } else if (fullText) {
+    // 开局正文落账时角色存档还没激活，拿不到存档标识：先记在内存里，开局流程拿到角色 ID 后用 flushPendingDetails 补存。
+    pendingDetails.push({ detailId, fullText });
+    if (pendingDetails.length > PENDING_DETAIL_MAX) pendingDetails.shift();
   }
   return { content: summary, summary, detailId, detailMigrated: NARRATIVE_DETAIL_MIGRATION_VERSION };
+}
+
+const PENDING_DETAIL_MAX = 4;
+const pendingDetails: Array<{ detailId: string; fullText: string }> = [];
+
+/** 把没有存档标识时暂记的全文副本补存到这个存档名下（开局流程调用）；返回补存条数。写失败记 LCQ-SAV-061，不抛。 */
+export async function flushPendingDetails(saveKey: string): Promise<number> {
+  if (!saveKey) return 0;
+  let saved = 0;
+  for (const item of pendingDetails.splice(0)) {
+    try { if (await saveDetail(saveKey, item.detailId, item.fullText)) saved += 1; }
+    catch (error) { logError('LCQ-SAV-061', error, { detail: { reason: 'detail_write_failed', detailId: item.detailId } }); }
+  }
+  return saved;
 }
 
 /** 删档时清掉该存档的全部全文副本。 */

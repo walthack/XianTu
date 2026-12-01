@@ -239,7 +239,7 @@
           <span class="un-dots" :aria-label="`第 ${unSegIndex + 1} 段，共 ${unSegments.length} 段`">
             <i v-for="(_, i) in unSegments" :key="i" :class="{ d: i < unSegIndex, c: i === unSegIndex }"></i>
           </span>
-          <button type="button" class="un-next" data-testid="ui-new-next" @click="unAdvance">▼</button>
+          <button type="button" class="un-next" data-testid="ui-new-next" @click="unAdvance"><span>▼</span></button>
         </div>
       </template>
 

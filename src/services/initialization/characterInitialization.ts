@@ -17,6 +17,7 @@ import { isTavernEnv } from '@/utils/tavern';
 import { useAPIManagementStore } from '@/stores/apiManagementStore';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { promptUsesSince, recordNarrativeSource } from '@/modules/diagnostics/narrativeSource';
+import { flushPendingDetails } from '@/services/narrativeDetailStore';
 import { 纪元基点, 计算起始年, enableLifespanCache } from '@/utils/lifespanCalculator';
 import { getNsfwSettingsFromStorage, ensureSystemConfigHasNsfw } from '@/utils/nsfw';
 import { createEmptyThousandDaoSystem } from '@/data/thousandDaoData';
@@ -1307,6 +1308,8 @@ export async function initializeCharacter(
     console.log('[初始化流程] 使用分步生成:', splitResponseGeneration);
     const { finalSaveData } = await generateOpeningScene(initialSaveData, processedBaseInfo, world, age, useStreaming, generateMode, splitResponseGeneration);
     console.log('[初始化流程] generateOpeningScene已返回');
+    // 开局正文落账时角色存档还没激活，全文副本没处存；这里拿角色 ID 补存，回看和短期记忆才看得到开局全文。
+    await flushPendingDetails(charId);
 
     // 步骤 3.5: 核心属性校准
     // AI在生成开场时可能会意外覆盖或删除我们预先计算好的核心属性。
