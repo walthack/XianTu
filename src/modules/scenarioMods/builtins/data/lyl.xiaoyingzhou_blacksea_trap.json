@@ -5345,6 +5345,7 @@
           "lyl.event.xiaoyingzhou_blacksea_trap_05_beat",
           "lyl.event.xiaoyingzhou_paper_plan",
           "lyl.event.xiaoyingzhou_paper_mint",
+          "lyl.event.song_ruyao_frame",
           "lyl.event.xiaoyingzhou_lin_takes_seat",
           "lyl.event.song_baochao_appointed"
         ]
@@ -6426,7 +6427,34 @@
               }
             }
           ]
-        }
+        },
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "done.lcq.event.yun_ruyao_private_vow",
+                "operator": "eq",
+                "value": true
+              },
+              {
+                "path": "done.lyl.event.han_wudu_bingsi",
+                "operator": "eq",
+                "value": false
+              }
+            ],
+            "name": "剑玉姬真身",
+            "description": "保宁寺殿后的放生池边，程宗扬劈头质问云家小姐那件事，剑玉姬承认此事是她所为。随后程宗扬识破她水中无影，逼出真身，屠龙刀异变引发龙吟。",
+            "axisBeat": "放生池边剑玉姬承认云家小姐一事是她所为；程宗扬在保宁寺放生池发现剑玉姬水中无影，识破幻术；剑玉姬露出真身，郭槐以龙爪手攻击，程宗扬用屠龙刀搏斗，真气耗尽时引丹田异变，屠龙刀寒力涌入引发龙吟。",
+            "objective": "前往保宁寺放生池"
+          },
+          {
+            "when": [],
+            "name": "剑玉姬真身",
+            "description": "保宁寺殿后的放生池边，程宗扬劈头质问云家断援那件事，剑玉姬承认局是她设的，送到云家的那份援助账目也是她做了手脚。随后程宗扬识破她水中无影，逼出真身，屠龙刀异变引发龙吟。",
+            "axisBeat": "放生池边剑玉姬承认设局、承认在援助账目上做了手脚；程宗扬在保宁寺放生池发现剑玉姬水中无影，识破幻术；剑玉姬露出真身，郭槐以龙爪手攻击，程宗扬用屠龙刀搏斗，真气耗尽时引丹田异变，屠龙刀寒力涌入引发龙吟。",
+            "objective": "前往保宁寺放生池"
+          }
+        ]
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_10_beat",
@@ -6638,6 +6666,92 @@
                 "success": "你已让纸钞能纳税，并以此逼宋军退兵；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "lyl.event.song_ruyao_frame",
+        "name": "云家断援",
+        "description": "程宗扬在临安梵天寺与云秀峰谈筠州现结之后、运往江州的援助与生意，话到一半，云家随从送来急讯。云秀峰看罢传讯大怒：有人把一份援助账目送到了云家，照账上看，云家运往江州的援助被程宗扬侵吞转手。云秀峰当场宣布云氏与江州一刀两断，带人离寺。程宗扬断定这是剑玉姬设的局，遣秦桧追上去问清缘由；秦桧回来只问出一层：云家认定自己被坑了，一时说不开。云氏的援助就此中断，江州只靠殇侯坐镇支撑。",
+        "axisId": null,
+        "axisMethod": "song-line-fill-axis-pending",
+        "axisAnchor": "六朝云龙吟·#29·大错",
+        "axisSeq": 580,
+        "axisBeat": "梵天寺。剑玉姬把做过手脚的援助账目送到云家，嫁祸程宗扬侵吞转手江州援助；云秀峰当场与江州一刀两断；程宗扬断定是剑玉姬设局，遣秦桧追问。云家断援，江州只靠殇侯坐镇。",
+        "critical": true,
+        "completion": [
+          {
+            "path": "flags.event.song_ruyao_frame.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.qin_hui"
+        ],
+        "relatedFactionIds": [
+          "liuchao.faction.yun_shi_shang_hui",
+          "liuchao.faction.hei_mo_hai"
+        ],
+        "objective": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由",
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "done.lyl.event.han_wudu_bingsi",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "name": "云家断援",
+            "description": "程宗扬在临安梵天寺与云秀峰谈筠州现结之后、运往江州的援助与生意，话到一半，云家随从送来急讯。云秀峰看罢传讯大怒：有人把一份援助账目送到了云家，照账上看，云家运往江州的援助被程宗扬侵吞转手。云秀峰当场宣布云氏与江州一刀两断，带人离寺。程宗扬断定这是剑玉姬设的局，遣秦桧追上去问清缘由；秦桧回来只问出一层：云家认定自己被坑了，一时说不开。云氏的援助就此中断，江州只靠殇侯坐镇支撑。",
+            "axisBeat": "梵天寺。剑玉姬把做过手脚的援助账目送到云家，嫁祸程宗扬侵吞转手江州援助；云秀峰当场与江州一刀两断；程宗扬断定是剑玉姬设局，遣秦桧追问。云家断援，江州只靠殇侯坐镇。",
+            "objective": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由"
+          },
+          {
+            "when": [
+              {
+                "path": "done.lcq.event.yun_ruyao_private_vow",
+                "operator": "eq",
+                "value": true
+              },
+              {
+                "path": "done.lyl.event.han_wudu_bingsi",
+                "operator": "eq",
+                "value": false
+              }
+            ],
+            "name": "云家断援",
+            "description": "程宗扬在临安梵天寺与云秀峰谈运往江州的援助与生意，话到一半，云家随从送来急讯。云秀峰看罢传讯大怒，一句「好个小侯爷」，当场宣布云氏与江州一刀两断、与盘江程氏的生意照旧，随即带人离寺。程宗扬断定这是剑玉姬设的局，遣秦桧追上去问清缘由。秦桧回报：云家那位深居内宅的小姐出了小产之事，云家认定是小侯爷萧遥逸所为。程宗扬这才恼起自己一直顶着小侯爷的名义——这口黑锅是萧遥逸替他背的。云氏的援助就此中断，江州只靠殇侯坐镇支撑。",
+            "axisBeat": "梵天寺。剑玉姬借云如瑶小产一事嫁祸萧遥逸；云秀峰当场与江州一刀两断；程宗扬断定是剑玉姬设局，遣秦桧追问，恼自己一直顶着小侯爷名义。云家断援，江州只靠殇侯坐镇。",
+            "objective": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由"
+          },
+          {
+            "when": [],
+            "name": "云家断援",
+            "description": "程宗扬在临安梵天寺与云秀峰谈筠州现结之后、运往江州的援助与生意，话到一半，云家随从送来急讯。云秀峰看罢传讯大怒：有人把一份援助账目送到了云家，照账上看，云家运往江州的援助被程宗扬侵吞转手。云秀峰当场宣布云氏与江州一刀两断，带人离寺。程宗扬断定这是剑玉姬设的局，遣秦桧追上去问清缘由；秦桧回来只问出一层：云家认定自己被坑了，一时说不开。云氏的援助就此中断，江州只靠殇侯坐镇支撑。",
+            "axisBeat": "梵天寺。剑玉姬把做过手脚的援助账目送到云家，嫁祸程宗扬侵吞转手江州援助；云秀峰当场与江州一刀两断；程宗扬断定是剑玉姬设局，遣秦桧追问。云家断援，江州只靠殇侯坐镇。",
+            "objective": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由"
+          }
+        ],
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "send_qin_hui_after_yun",
+              "label": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由",
+              "actionText": "云秀峰拂袖离开梵天寺，我断定是剑玉姬设的局，当即让秦桧追上去问清云家到底为什么变卦。",
+              "timeCost": 1,
+              "outcomeText": {
+                "success": "你已在梵天寺接住云秀峰的变卦，并遣秦桧问清缘由；事件完成真值由本地引擎落账。",
+                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
               }
             }
           ]

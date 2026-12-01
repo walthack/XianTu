@@ -4179,6 +4179,7 @@
    "lcq.event.xiangfu_stance": "<<FALLBACK>>",
    "lcq.event.spoils_split": "<<FALLBACK>>",
    "lcq.event.quanyuji_soul_pill": "<<FALLBACK>>",
+   "lcq.event.yun_ruyao_private_vow": "<<FALLBACK>>",
    "lcq.event.__lines_s0_not_in_catalog__": "<<FALLBACK>>",
    "liuchao.event.qin_hook_fangshi_rumor": "咸阳传闻"
   },
@@ -5798,6 +5799,12 @@
   },
   "lcq.event.quanyuji_soul_pill": {
    "chapterId": "lcq.chapter.stage_09_trade_and_escape_guangyang",
+   "idOnly": "battle",
+   "full": "battle",
+   "anchorOnly": "theme"
+  },
+  "lcq.event.yun_ruyao_private_vow": {
+   "chapterId": "lcq.chapter.stage_09_trade_and_escape_aftermath",
    "idOnly": "battle",
    "full": "battle",
    "anchorOnly": "theme"
@@ -8078,6 +8085,10 @@
    "idOnly": "",
    "full": "吞下泉玉姬的魂丹，掌握她的生死"
   },
+  "lcq.event.yun_ruyao_private_vow": {
+   "idOnly": "",
+   "full": "动身去江州前一夜，去云府小楼看云如瑶"
+  },
   "lyl.event.taiquan_sacred_fruit_01": {
    "idOnly": "",
    "full": "在翠微园处理伤员与善后"
@@ -9100,7 +9111,7 @@
     ]
    ]
   },
-  "storyRouteLocationProbeCount": 1156,
+  "storyRouteLocationProbeCount": 1160,
   "storyRouteLocation": {
    "lcq.event.ningyu_regicide_offer": "南荒途中·商队宿处",
    "lcq.event.iron_bridge_ambush": "南荒途中·铁索桥",
@@ -9993,7 +10004,7 @@
    }
   ],
   "beatsAtUndefined": [],
-  "beatsAtProbeCount": 594,
+  "beatsAtProbeCount": 596,
   "beatsAt": {
    "lcq.event.s01_03": [
     {

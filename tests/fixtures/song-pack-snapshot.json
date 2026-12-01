@@ -830,6 +830,7 @@
     "lyl.event.xiaoyingzhou_blacksea_trap_02_beat",
     "lyl.event.xiaoyingzhou_paper_plan",
     "lyl.event.xiaoyingzhou_paper_mint",
+    "lyl.event.song_ruyao_frame",
     "lyl.event.xiaoyingzhou_lin_takes_seat",
     "lyl.event.song_baochao_appointed",
     "lyl.event.xiaoyingzhou_blacksea_trap_03_beat",
@@ -902,6 +903,18 @@
       "提前演出后续剧情"
      ],
      "allowedElaboration": "可补足觐见过程与宋主的问答，不得改写共同监制的安排。"
+    },
+    {
+     "eventId": "lyl.event.song_ruyao_frame",
+     "mustReach": "梵天寺中云秀峰接到传讯，当场宣布云氏与江州一刀两断、带人离寺；程宗扬断定是剑玉姬设局，遣秦桧追问缘由。云家断援，江州只靠殇侯坐镇。",
+     "completionEvidence": [],
+     "forbiddenInCanon": [
+      "云家不断援江州",
+      "把设局者写成剑玉姬以外的人",
+      "展开小产细节",
+      "提前演出后续剧情"
+     ],
+     "allowedElaboration": "可补足梵天寺谈话与秦桧追问的经过；嫁祸由头只按本拍当前文字，不得混用两种由头。"
     },
     {
      "eventId": "lyl.event.xiaoyingzhou_lin_takes_seat",
@@ -1157,6 +1170,7 @@
    "lyl.event.xiaoyingzhou_cement_truce": "<<FALLBACK>>",
    "lyl.event.xiaoyingzhou_paper_plan": "<<FALLBACK>>",
    "lyl.event.xiaoyingzhou_paper_mint": "<<FALLBACK>>",
+   "lyl.event.song_ruyao_frame": "<<FALLBACK>>",
    "lyl.event.song_baochao_appointed": "<<FALLBACK>>",
    "lyl.event.linjia_sees_ningyi": "<<FALLBACK>>",
    "lyl.event.xihu_villa_eavesdrop": "<<FALLBACK>>",
@@ -1889,6 +1903,12 @@
    "full": "blacksea",
    "anchorOnly": "theme"
   },
+  "lyl.event.song_ruyao_frame": {
+   "chapterId": "lyl.chapter.xiaoyingzhou_blacksea_trap_linchong",
+   "idOnly": "blacksea",
+   "full": "blacksea",
+   "anchorOnly": "theme"
+  },
   "lyl.event.song_baochao_appointed": {
    "chapterId": "lyl.chapter.xiaoyingzhou_blacksea_trap_linchong",
    "idOnly": "blacksea",
@@ -2384,6 +2404,10 @@
   "lyl.event.xiaoyingzhou_paper_mint": {
    "idOnly": "",
    "full": "让纸钞能纳税，以此逼宋军退兵"
+  },
+  "lyl.event.song_ruyao_frame": {
+   "idOnly": "",
+   "full": "在梵天寺接住云秀峰的变卦，遣秦桧问清缘由"
   },
   "lyl.event.song_baochao_appointed": {
    "idOnly": "",
@@ -4117,6 +4141,12 @@
      "status": "ready",
      "stageId": "lyl.xiaoyingzhou_blacksea_trap",
      "eventId": "lyl.event.xiaoyingzhou_paper_mint"
+    },
+    {
+     "reviewSummary": "梵天寺里云秀峰接到传讯，当场与江州一刀两断——你断定是剑玉姬设局，遣秦桧去问",
+     "status": "ready",
+     "stageId": "lyl.xiaoyingzhou_blacksea_trap",
+     "eventId": "lyl.event.song_ruyao_frame"
     },
     {
      "reviewSummary": "户部新设宝钞局，宋主亲笔点你以员外郎兼任宝钞局主事",
@@ -6027,6 +6057,9 @@
    "song"
   ],
   "lyl.event.song_baochao_appointed": [
+   "song"
+  ],
+  "lyl.event.song_ruyao_frame": [
    "song"
   ],
   "lyl.event.survey_wumu_mansion": [

@@ -290,7 +290,8 @@ test('song-line-end：小瀛洲 rail 走完、太泉圣果就绪；线卡视图�
   const save = await loadFixture('song-line-end');
   const s = rt(save), expect = checkpoint('song-line-end').expect;
   const rail = CR.getCanonRailProfile({ modId: XYZ }).orderedEventIds;
-  assert.ok(rail.every(id => s.completedEventIds.includes(id)), '小瀛洲 rail 全部完成');
+  // 2026-12-01 起小瀛洲 rail 多一拍「云家断援」（lyl.event.song_ruyao_frame）；这份入库旧档当时没有这一拍，其余都已完成，关仍就绪、照常切关。
+  assert.deepEqual(rail.filter(id => !s.completedEventIds.includes(id)), ['lyl.event.song_ruyao_frame'], '小瀛洲 rail 除新加的一拍外全部完成');
   assert.equal(s.nextStageReadyId, SACRED);
   // 现状：宋线收束档不在小瀛洲写出（line.song.outcome 仍为空，宋线到太泉圣果关才收）；线卡当前线是宋、下一步为空
   assert.equal(s.flags['line.song.outcome'] ?? null, null);

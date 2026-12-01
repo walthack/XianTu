@@ -3886,6 +3886,19 @@
   {
     "kind": "action",
     "stage": "lyl.xiaoyingzhou_blacksea_trap",
+    "event": "lyl.event.song_ruyao_frame",
+    "action": "send_qin_hui_after_yun",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.song_ruyao_frame",
+      "actionId": "send_qin_hui_after_yun",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.xiaoyingzhou_blacksea_trap",
     "event": "lyl.event.xiaoyingzhou_lin_takes_seat",
     "action": "witness_helinyuan_succession",
     "receipt": {

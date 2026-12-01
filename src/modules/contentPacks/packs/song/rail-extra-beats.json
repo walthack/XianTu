@@ -362,6 +362,7 @@
     "eventIds": [
       "lyl.event.xiaoyingzhou_paper_plan",
       "lyl.event.xiaoyingzhou_paper_mint",
+      "lyl.event.song_ruyao_frame",
       "lyl.event.xiaoyingzhou_lin_takes_seat",
       "lyl.event.song_baochao_appointed"
     ],
@@ -385,6 +386,18 @@
           "提前演出后续剧情"
         ],
         "allowedElaboration": "可补足觐见过程与宋主的问答，不得改写共同监制的安排。"
+      },
+      {
+        "eventId": "lyl.event.song_ruyao_frame",
+        "mustReach": "梵天寺中云秀峰接到传讯，当场宣布云氏与江州一刀两断、带人离寺；程宗扬断定是剑玉姬设局，遣秦桧追问缘由。云家断援，江州只靠殇侯坐镇。",
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          "云家不断援江州",
+          "把设局者写成剑玉姬以外的人",
+          "展开小产细节",
+          "提前演出后续剧情"
+        ],
+        "allowedElaboration": "可补足梵天寺谈话与秦桧追问的经过；嫁祸由头只按本拍当前文字，不得混用两种由头。"
       },
       {
         "eventId": "lyl.event.xiaoyingzhou_lin_takes_seat",
