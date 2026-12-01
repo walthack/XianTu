@@ -314,7 +314,9 @@
 .ui-new .un-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--un-sub); }
 .ui-new .un-dots i.d { background: var(--un-sub); }
 .ui-new .un-dots i.c { background: var(--un-acc); border-color: var(--un-acc); width: 11px; height: 11px; }
-.ui-new .un-next { font-size: calc(22 * var(--u)); color: var(--un-acc); letter-spacing: 0; animation: un-bob 1.2s ease-in-out infinite; }
+/* 上下浮动只动里面的字，按钮本身不动：按钮一直在动时，自动化测试会判成「位置不稳定」点不下去（六朝测试 2026-12-01 报战斗里出不来输入框） */
+.ui-new .un-next { font-size: calc(22 * var(--u)); color: var(--un-acc); letter-spacing: 0; }
+.ui-new .un-next > span { display: inline-block; animation: un-bob 1.2s ease-in-out infinite; }
 @keyframes un-bob { 50% { transform: translateY(3px); } }
 
 /* 「你打算」 */

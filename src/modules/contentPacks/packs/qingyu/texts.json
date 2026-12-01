@@ -241,7 +241,7 @@
   "free.receipt.refused": "没成事：{facts}",
   "free.receipt.given": "已给出：{facts}",
   "free.receipt.other": "这一句没有对应的结算规则，只作叙述，不改变背包、状态或好感。",
-  "free.block.selfUse": "\n【本地物品已结算】{facts}。这一口已经服下、背包已扣除，只演出这些既定事实：不得写成没有入口、没有扣除，也不得杜撰上面没写的回血、修为或其他药效。\n",
+  "free.block.selfUse": "\n【本地物品已结算】{facts}。服下的人是主角本人，药效只落在主角身上；物品说明里提到的其他人只是这件东西的来历，不得写成喂给或用在在场的别人身上。这一口已经服下、背包已扣除，只演出这些既定事实：不得写成没有入口、没有扣除，也不得杜撰上面没写的回血、修为或其他药效。\n",
   "free.fact.selfUse.used": "你服下了{item}，背包扣除{count}份",
   "free.fact.selfUse.cured": "药力解除了{status}",
   "free.fact.selfUse.onUse": "药效生效：{status}",

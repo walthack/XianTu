@@ -82,3 +82,14 @@ test('独立库，不碰存档库；不被导出、云同步、叙事检索引�
   const forbidden = /cloudDataSync|userCloudStorage|dadBundle|services\/api\/|narrativeRagService|indexedDBManager|SavePanel|modules\/diagnostics\/(export|feedback|zip)\.ts/;
   assert.deepEqual(offenders.filter(file => forbidden.test(file)), []);
 });
+
+test('没有存档标识时（开局正文落账，角色存档还没激活）全文先暂记，拿到角色 ID 后补存', async () => {
+  fresh();
+  const entry = store.narrativeEntryWithDetail('', 0, '【220年1月1日】概要', '开局全文第一段。');
+  assert.equal(await store.getDetail('char_new', entry.detailId), undefined);
+  assert.equal(await store.flushPendingDetails(''), 0, '没有标识不补存，也不丢');
+  assert.equal(await store.flushPendingDetails('char_new'), 1);
+  assert.equal(await store.getDetail('char_new', entry.detailId), '开局全文第一段。');
+  assert.equal(await store.flushPendingDetails('char_other'), 0, '补存过就清掉，不会再写到别的角色名下');
+  assert.equal(await store.getDetail('char_other', entry.detailId), undefined);
+});
