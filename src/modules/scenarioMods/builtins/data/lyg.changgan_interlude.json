@@ -6469,7 +6469,7 @@
         "relatedFactionIds": [
           "liuchao.faction.hei_mo_hai"
         ],
-        "locationId": "liuchao.location.changan",
+        "locationId": "lyg.location.changan",
         "objective": "当面审讯飞鸟萤子并记下她拒绝合作",
         "playerCompletionContract": {
           "kind": "objective_action",
