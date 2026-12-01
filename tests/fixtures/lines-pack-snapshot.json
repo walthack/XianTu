@@ -4250,11 +4250,6 @@
   "lyl.taiquan_core_conflict": {
    "lyl.event.find_exit": "<<FALLBACK>>",
    "lyl.event.yu_baiying_truce": "<<FALLBACK>>",
-   "lyl.event.yin_fulan_aid": "<<FALLBACK>>",
-   "lyl.event.plan_counterattack": "<<FALLBACK>>",
-   "lyl.event.pan_jinlian_ambush": "<<FALLBACK>>",
-   "lyl.event.yin_yang_counter": "<<FALLBACK>>",
-   "lyl.event.decide_yin_fulan_fate": "<<FALLBACK>>",
    "lyl.event.__lines_s0_not_in_catalog__": "<<FALLBACK>>",
    "liuchao.event.qin_hook_fangshi_rumor": "咸阳传闻"
   },
@@ -4568,9 +4563,6 @@
   "lyl.chapter.taiquan_sacred_fruit_linan_close": "battle",
   "lyl.chapter.taiquan_sacred_fruit_canglan": "battle",
   "lyl.chapter.escape_ant_hill": "explore",
-  "lyl.chapter.meet_yin_fulan": "explore",
-  "lyl.chapter.confront_pan_jinlian": "explore",
-  "lyl.chapter.aftermath": "daily",
   "lyl.chapter.taiquan_afterfall_taquan": "court",
   "lyl.chapter.taiquan_afterfall_luodu": "court",
   "lyl.chapter.luoyang_cloud_secret": "court",
@@ -5944,36 +5936,6 @@
    "chapterId": "lyl.chapter.escape_ant_hill",
    "idOnly": "explore",
    "full": "explore",
-   "anchorOnly": "theme"
-  },
-  "lyl.event.yin_fulan_aid": {
-   "chapterId": "lyl.chapter.meet_yin_fulan",
-   "idOnly": "aspire",
-   "full": "aspire",
-   "anchorOnly": "aspire"
-  },
-  "lyl.event.plan_counterattack": {
-   "chapterId": "lyl.chapter.meet_yin_fulan",
-   "idOnly": "explore",
-   "full": "danger",
-   "anchorOnly": "theme"
-  },
-  "lyl.event.pan_jinlian_ambush": {
-   "chapterId": "lyl.chapter.confront_pan_jinlian",
-   "idOnly": "explore",
-   "full": "battle",
-   "anchorOnly": "theme"
-  },
-  "lyl.event.yin_yang_counter": {
-   "chapterId": "lyl.chapter.confront_pan_jinlian",
-   "idOnly": "explore",
-   "full": "battle",
-   "anchorOnly": "theme"
-  },
-  "lyl.event.decide_yin_fulan_fate": {
-   "chapterId": "lyl.chapter.aftermath",
-   "idOnly": "daily",
-   "full": "emotion",
    "anchorOnly": "theme"
   },
   "lyl.event.taiquan_afterfall_01_beat": {
@@ -8196,26 +8158,6 @@
    "idOnly": "",
    "full": "前往魔墟救出虞白樱"
   },
-  "lyl.event.yin_fulan_aid": {
-   "idOnly": "",
-   "full": "接受尹馥兰援手并确认后续安排"
-  },
-  "lyl.event.plan_counterattack": {
-   "idOnly": "",
-   "full": "与同伴确定下一步反制计划"
-  },
-  "lyl.event.pan_jinlian_ambush": {
-   "idOnly": "",
-   "full": "应对潘金莲发动的伏击"
-  },
-  "lyl.event.yin_yang_counter": {
-   "idOnly": "",
-   "full": "利用阴阳鱼线索抵御追击"
-  },
-  "lyl.event.decide_yin_fulan_fate": {
-   "idOnly": "",
-   "full": "处理尹馥兰去留与当前局势余波"
-  },
   "lyl.event.taiquan_afterfall_01_beat": {
    "idOnly": "",
    "full": "在蚁穴中寻找出路"
@@ -9158,7 +9100,7 @@
     ]
    ]
   },
-  "storyRouteLocationProbeCount": 1160,
+  "storyRouteLocationProbeCount": 1150,
   "storyRouteLocation": {
    "lcq.event.ningyu_regicide_offer": "南荒途中·商队宿处",
    "lcq.event.iron_bridge_ambush": "南荒途中·铁索桥",
@@ -9605,11 +9547,9 @@
    {
     "name": "尹馥兰",
     "eventIds": [
-     "lyl.event.yin_fulan_aid",
-     "lyl.event.taiquan_afterfall_02_beat",
-     "lyl.event.decide_yin_fulan_fate"
+     "lyl.event.taiquan_afterfall_02_beat"
     ],
-    "reviewSummary": "yin_fulan_aid 主动报伏并要后续安排／taiquan_afterfall_02_beat (688) 被弃下水道向你求救／decide_yin_fulan_fate 决定她与何漪莲的去留"
+    "reviewSummary": "taiquan_afterfall_02_beat (688) 被弃下水道向你求救"
    },
    {
     "name": "吕雉",
@@ -9747,13 +9687,6 @@
      "lyg.event.highlight_banchao_lamb_leg"
     ],
     "reviewSummary": "羊腿镇场立规矩，为田荣留退路"
-   },
-   {
-    "name": "潘金莲",
-    "eventIds": [
-     "lyl.event.pan_jinlian_ambush"
-    ],
-    "reviewSummary": "在太泉核心区主动设伏"
    },
    {
     "name": "袁天罡",
@@ -10051,7 +9984,7 @@
    }
   ],
   "beatsAtUndefined": [],
-  "beatsAtProbeCount": 596,
+  "beatsAtProbeCount": 591,
   "beatsAt": {
    "lcq.event.s01_03": [
     {
@@ -10690,7 +10623,7 @@
    "lyl.event.taiquan_afterfall_02_beat": [
     {
      "name": "尹馥兰",
-     "reviewSummary": "yin_fulan_aid 主动报伏并要后续安排／taiquan_afterfall_02_beat (688) 被弃下水道向你求救／decide_yin_fulan_fate 决定她与何漪莲的去留"
+     "reviewSummary": "taiquan_afterfall_02_beat (688) 被弃下水道向你求救"
     }
    ],
    "lyl.event.taiquan_afterfall_04_beat": [
@@ -10715,24 +10648,6 @@
     {
      "name": "虞白樱",
      "reviewSummary": "脚踝受伤要你去魔墟救她，并提合作条件"
-    }
-   ],
-   "lyl.event.yin_fulan_aid": [
-    {
-     "name": "尹馥兰",
-     "reviewSummary": "yin_fulan_aid 主动报伏并要后续安排／taiquan_afterfall_02_beat (688) 被弃下水道向你求救／decide_yin_fulan_fate 决定她与何漪莲的去留"
-    }
-   ],
-   "lyl.event.pan_jinlian_ambush": [
-    {
-     "name": "潘金莲",
-     "reviewSummary": "在太泉核心区主动设伏"
-    }
-   ],
-   "lyl.event.decide_yin_fulan_fate": [
-    {
-     "name": "尹馥兰",
-     "reviewSummary": "yin_fulan_aid 主动报伏并要后续安排／taiquan_afterfall_02_beat (688) 被弃下水道向你求救／decide_yin_fulan_fate 决定她与何漪莲的去留"
     }
    ],
    "lyl.event.taiquan_sacred_fruit_02": [

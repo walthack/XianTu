@@ -148,16 +148,16 @@ test('汉（总策划定）：han_camera_palace_alt 排在 han_yuncangfeng_luodu
   assert.notEqual(card(LUO, [...before, ...af, S0501], undefined)?.step, PALACE, 'afterfall_10 完成后不再显示');
 });
 
-test('太泉（总策划定）：tq_yinyang_fish 按关链排在 afterfall 各步之前；阴阳鱼反击后 afterfall 三步不被兜底跳过，tq_city_in_film 过了才出「找条路出古阵」', () => {
+test('太泉（用户 2026-12-01 21:37 定）：tq_yinyang_fish 改挂余波关「潘金莲清算」、排在 tq_city_in_film 之后；清算过了才出「找条路出古阵」，出古阵不再等已删的拍', () => {
   const CC = 'lyl.taiquan_core_conflict', AF = 'lyl.taiquan_afterfall';
-  const [YY, BEAST, A05, A06] = ['lyl.event.yin_yang_counter', 'lyl.event.xingyin_beast_traps', 'lyl.event.taiquan_afterfall_05_beat', 'lyl.event.taiquan_afterfall_06_beat'];
+  const [CLASH, BEAST, A05] = ['lyl.event.pan_settlement_clash', 'lyl.event.xingyin_beast_traps', 'lyl.event.taiquan_afterfall_05_beat'];
   const EXIT = texts['lineCompass.taiquan.step.tq_exit_to_han'];
   const cc = stageOrder(CC), af = stageOrder(AF), before = routeTo(CC);
-  const yy = card(CC, [...before, ...cc.slice(0, cc.indexOf(YY))], YY);
-  assert.equal(yy?.lineId, 'taiquan');
-  assert.equal(yy.step, pointer(CC, YY), '阴阳鱼反击当焦点：本步就是焦点 → 主线指南针');
-  const afterYY = [...before, ...cc.slice(0, cc.indexOf(YY) + 1)];
-  assert.equal(card(CC, afterYY, cc[cc.indexOf(YY) + 1]).step, returnTo(BEAST), '阴阳鱼反击完成：下一步是 tq_beast_traps，不再跳到出古阵');
+  const steps = compass.lineCompassTable().lines.find(l => l.lineId === 'taiquan').steps, ids = steps.map(s => s.id);
+  assert.equal(steps.find(s => s.id === 'tq_yinyang_fish').eventId, CLASH);
+  assert.ok(ids.indexOf('tq_city_in_film') < ids.indexOf('tq_yinyang_fish') && ids.indexOf('tq_yinyang_fish') < ids.indexOf('tq_exit_to_han'), '按主线顺序排');
+  assert.equal(steps.find(s => s.id === 'tq_exit_to_han').when, undefined, '出古阵一步不再读已删的「局势收尾」');
+  assert.deepEqual(cc, ['lyl.event.yu_baiying_truce', 'lyl.event.find_exit'], '核心关只剩蚁丘两拍');
   // afterfall 关：tq_city_in_film（afterfall_05）完成之前，任何一拍都不提前显示「找条路出古阵」
   const until05 = af.slice(0, af.indexOf(A05) + 1);
   assert.ok(until05.includes(BEAST) && until05.includes('lyl.event.taiquan_afterfall_03_beat'));
@@ -169,7 +169,12 @@ test('太泉（总策划定）：tq_yinyang_fish 按关链排在 afterfall 各�
     }
   });
   assert.equal(card(AF, [...before, ...cc, ...af.slice(0, 1)], af[1]).step, returnTo(BEAST), 'afterfall 开头：仍是 tq_beast_traps「回到太泉古阵看看」');
-  assert.equal(card(AF, [...before, ...cc, ...until05], A06).step, EXIT, 'tq_city_in_film 过了：显示「找条路出古阵」');
+  assert.equal(af[af.indexOf(A05) + 1], CLASH, 'afterfall_05 之后轮到潘金莲清算');
+  const clash = card(AF, [...before, ...cc, ...until05], CLASH);
+  assert.equal(clash?.lineId, 'taiquan');
+  assert.equal(clash.step, pointer(AF, CLASH), '潘金莲清算当焦点：本步就是焦点 → 主线指南针');
+  assert.notEqual(clash.step, EXIT, '清算没过不显示「找条路出古阵」');
+  assert.equal(card(AF, [...before, ...cc, ...until05, CLASH], af[af.indexOf(CLASH) + 1]).step, EXIT, '清算过了：显示「找条路出古阵」');
 });
 
 test('南荒 R-15（总策划定）：删掉 nh_leave_for_jin；山村那句显示到离队，离队即收束撤卡；晋入口 jin_arrive_from_nanhuang 照常接上', () => {

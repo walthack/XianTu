@@ -36,7 +36,7 @@ test('太泉 3 关的关／事件／章 id 不再写在框架 TS 文件里（允
     for (const e of mod.scenario.events) ids.add(e.id);
     for (const c of mod.scenario.chapters) ids.add(c.id);
   }
-  assert.equal(ids.size, 3 + 41 + 8);
+  assert.equal(ids.size, 3 + 36 + 5); // 2026-12-01 用户定：删核心关 5 拍废稿和 3 个空章
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const token = new RegExp(`(?<![\\w.])(?:${[...ids].map(escape).join('|')})(?![\\w])`, 'g');
   for (const file of ['src/modules/scenarioMods/canonRail.ts', 'src/utils/musicLibrary.ts', 'src/modules/scenarioMods/milestoneRewards.ts']) {

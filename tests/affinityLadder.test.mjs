@@ -429,8 +429,9 @@ test('有出场的主要女性角色全部有姿态档案（用户要求的覆�
   // 2026-11-10 C01 十人首登补丁补上雁儿／安乐公主／安康公主／阿兰迦的事件引用；四人均为总表主要女性。
   // 姿态档案待剧情策划提供，不由代码侧编造。
   // 补上档案后必须从此名单删掉（下面的断言会强制）。
+  // 2026-12-01 用户定删太泉核心关 5 拍废稿：何漪莲只在其中三拍的相关人物里，删后全书事件不再有她，从名单拿掉。
   const KNOWN_GAP_IDS = new Set([
-    'liuchao.character.he_yilian', 'liuchao.character.wang_hui',
+    'liuchao.character.wang_hui',
     'liuchao.character.yan_er', 'liuchao.character.an_le_gong_zhu',
     'canon.character.2cf90450c5', 'canon.character.886a02fef4',
   ]);

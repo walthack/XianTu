@@ -431,11 +431,9 @@
     {
       "name": "尹馥兰",
       "eventIds": [
-        "lyl.event.yin_fulan_aid",
-        "lyl.event.taiquan_afterfall_02_beat",
-        "lyl.event.decide_yin_fulan_fate"
+        "lyl.event.taiquan_afterfall_02_beat"
       ],
-      "reviewSummary": "yin_fulan_aid 主动报伏并要后续安排／taiquan_afterfall_02_beat (688) 被弃下水道向你求救／decide_yin_fulan_fate 决定她与何漪莲的去留"
+      "reviewSummary": "taiquan_afterfall_02_beat (688) 被弃下水道向你求救"
     },
     {
       "name": "吕雉",
@@ -573,13 +571,6 @@
         "lyg.event.highlight_banchao_lamb_leg"
       ],
       "reviewSummary": "羊腿镇场立规矩，为田荣留退路"
-    },
-    {
-      "name": "潘金莲",
-      "eventIds": [
-        "lyl.event.pan_jinlian_ambush"
-      ],
-      "reviewSummary": "在太泉核心区主动设伏"
     },
     {
       "name": "袁天罡",
