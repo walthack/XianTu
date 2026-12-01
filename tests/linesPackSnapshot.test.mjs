@@ -241,7 +241,7 @@ test('29 关全部事件的界面章名（fallback 哨兵）＋每关表外事�
     assert.deepEqual(Object.keys(titles[id]), Object.keys(snap.chapterTitles[id]), `${id} 事件集合`);
     assert.deepEqual(titles[id], snap.chapterTitles[id], id);
   }
-  assert.equal(Object.values(snap.chapterTitles).reduce((a, o) => a + count(o), 0), 507); // 2026-11-30 凝羽山村接回一拍（太泉圣果关）+1；2026-12-01 云如瑶私会一拍（晋第 9 关）+1
+  assert.equal(Object.values(snap.chapterTitles).reduce((a, o) => a + count(o), 0), 502); // 2026-11-30 凝羽山村接回一拍（太泉圣果关）+1；2026-12-01 云如瑶私会一拍（晋第 9 关）+1；2026-12-01 删太泉核心关 5 拍废稿 −5
   // 现状钉点：各特判表
   assert.equal(snap.chapterTitles['lcq.stage_04']['lcq.event.s04_02'], '第46章·袭击');
   assert.equal(snap.chapterTitles['lcq.stage_04b_lingfei_baiyi_crisis']['lcq.event.enter_dong_with_migu'], '第86章·随弥骨入峒');
@@ -255,14 +255,14 @@ test('29 关全部章与事件的配乐解析（章解析、事件 idOnly／full
   const { chapterMusic, eventMusic } = computeMusic();
   assert.deepEqual(chapterMusic, snap.chapterMusic);
   assert.deepEqual(eventMusic, snap.eventMusic);
-  assert.equal(count(snap.chapterMusic), 65);
-  assert.equal(count(snap.eventMusic), 449); // 2026-12-01 云如瑶私会一拍 +1
-  assert.equal(Object.values(snap.eventMusic).filter(m => m.anchorOnly !== 'theme').length, 47); // 2026-12-01 河图带人离阵写死秘境探幽 +1
+  assert.equal(count(snap.chapterMusic), 62); // 2026-12-01 删太泉核心关 3 个空章 −3
+  assert.equal(count(snap.eventMusic), 444); // 2026-12-01 云如瑶私会一拍 +1；2026-12-01 删太泉核心关 5 拍废稿 −5
+  assert.equal(Object.values(snap.eventMusic).filter(m => m.anchorOnly !== 'theme').length, 46); // 2026-12-01 河图带人离阵写死秘境探幽 +1；删太泉核心关「尹馥兰出手相助」−1
 });
 
 test('29 关全部事件的目标覆盖（resolveFixedQuestObjective：只给 id／带事件全文）', () => {
   assert.deepEqual(computeObjectives(), snap.objectives);
-  assert.equal(count(snap.objectives), 449);
+  assert.equal(count(snap.objectives), 444); // 2026-12-01 删太泉核心关 5 拍废稿 −5
   assert.equal(Object.values(snap.objectives).filter(o => o.idOnly).length, 48); // 2026-12-01 下首阳山的目标覆盖撤掉 -1
 });
 
@@ -274,7 +274,7 @@ test('eventNarrativeView：章名集合（汉宫／洛都／留仙坪／长安�
 test('characterQuests：CHARACTER_QUESTS／CHARACTER_HIGHLIGHTS 深快照，characterBeatsAt（全书事件＋表内 id）与 characterQuestProgress', () => {
   assert.deepStrictEqual(computeCharacterQuests(), snap.characterQuests);
   assert.equal(snap.characterQuests.CHARACTER_QUESTS.length, 8);
-  assert.equal(snap.characterQuests.CHARACTER_HIGHLIGHTS.length, 63);
+  assert.equal(snap.characterQuests.CHARACTER_HIGHLIGHTS.length, 62); // 2026-12-01 潘金莲「核心区设伏」一条只挂已删事件，摘掉 −1
 });
 
 test('mainQuestAxis：STAGE_ORDER／MAIN_QUEST_STAGES／MAIN_QUEST_NODES 等深快照与三个查询函数', () => {

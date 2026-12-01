@@ -1,5 +1,5 @@
 {
-  "version": "e42a188a2e79f465",
+  "version": "0dc784191d59fb0d",
   "contracts": [
     {
       "meta": {
@@ -16899,9 +16899,6 @@
       "stageId": "lyl.taiquan_core_conflict",
       "presentation": {
         "events": {
-          "lyl.event.yin_fulan_aid": {
-            "mood": "aspire"
-          },
           "lyl.event.find_exit": {
             "mood": "explore"
           }
@@ -19129,18 +19126,6 @@
           "eventId": "lyl.event.taiquan_sacred_fruit_10"
         },
         {
-          "reviewSummary": "与尹馥兰商定：用阴阳鱼和地形反制潘金莲——硬刚还是设伏",
-          "status": "ready",
-          "stageId": "lyl.taiquan_core_conflict",
-          "eventId": "lyl.event.plan_counterattack"
-        },
-        {
-          "reviewSummary": "与尹馥兰用阴阳鱼反击潘金莲，把追兵挡回去",
-          "status": "ready",
-          "stageId": "lyl.taiquan_core_conflict",
-          "eventId": "lyl.event.yin_yang_counter"
-        },
-        {
           "reviewSummary": "蚁穴被咬，虞白樱吸出淫毒——找到通往核心区的出口",
           "status": "ready",
           "stageId": "lyl.taiquan_core_conflict",
@@ -20184,11 +20169,9 @@
       {
         "name": "尹馥兰",
         "eventIds": [
-          "lyl.event.yin_fulan_aid",
-          "lyl.event.taiquan_afterfall_02_beat",
-          "lyl.event.decide_yin_fulan_fate"
+          "lyl.event.taiquan_afterfall_02_beat"
         ],
-        "reviewSummary": "yin_fulan_aid 主动报伏并要后续安排／taiquan_afterfall_02_beat (688) 被弃下水道向你求救／decide_yin_fulan_fate 决定她与何漪莲的去留"
+        "reviewSummary": "taiquan_afterfall_02_beat (688) 被弃下水道向你求救"
       },
       {
         "name": "吕雉",
@@ -20326,13 +20309,6 @@
           "lyg.event.highlight_banchao_lamb_leg"
         ],
         "reviewSummary": "羊腿镇场立规矩，为田荣留退路"
-      },
-      {
-        "name": "潘金莲",
-        "eventIds": [
-          "lyl.event.pan_jinlian_ambush"
-        ],
-        "reviewSummary": "在太泉核心区主动设伏"
       },
       {
         "name": "袁天罡",
@@ -33140,11 +33116,6 @@
             "note": "≈ lcq:42253"
           },
           {
-            "id": "tq_yinyang_fish",
-            "eventId": "lyl.event.yin_yang_counter",
-            "note": "按关链排在 sacred_fruit 关各步之后、afterfall 关各步之前（core_conflict 关，原著顺序 666；剧情策划稿 §14.3-4，总策划定）：阴阳鱼反击完成后只算过本步，afterfall 三步照常轮到，「找条路出古阵」要等 tq_city_in_film 过了才出"
-          },
-          {
             "id": "tq_beast_traps",
             "eventId": "lyl.event.xingyin_beast_traps",
             "note": "≈"
@@ -33172,15 +33143,13 @@
             "note": "≈"
           },
           {
+            "id": "tq_yinyang_fish",
+            "eventId": "lyl.event.pan_settlement_clash",
+            "note": "用户 2026-12-01 21:37 定：原挂的 lyl.event.yin_yang_counter（核心关早期废稿）已删，改挂余波关 lyl.event.pan_settlement_clash；按主线顺序排在 tq_city_in_film 之后、tq_exit_to_han 之前"
+          },
+          {
             "id": "tq_exit_to_han",
             "eventId": "lyl.event.taiquan_portal_exit",
-            "when": [
-              {
-                "path": "done.lyl.event.decide_yin_fulan_fate",
-                "operator": "eq",
-                "value": true
-              }
-            ],
             "hintKey": "lineCompass.taiquan.step.tq_exit_to_han",
             "note": "≈ 文案不写去向"
           }
@@ -33281,10 +33250,10 @@
     "lyl.event.taiquan_sacred_fruit_07": "",
     "lyl.event.taiquan_sacred_fruit_08": "",
     "lyl.event.taiquan_sacred_fruit_10": "火山口",
-    "lyl.event.yin_yang_counter": "太泉古阵核心区",
     "lyl.event.xingyin_beast_traps": "太泉古阵",
     "lyl.event.taiquan_afterfall_03_beat": "",
     "lyl.event.taiquan_afterfall_05_beat": "",
+    "lyl.event.pan_settlement_clash": "",
     "lyl.event.taiquan_portal_exit": ""
   },
   "lineCompassPlaceIds": {
@@ -33379,10 +33348,10 @@
     "lyl.event.taiquan_sacred_fruit_07": "",
     "lyl.event.taiquan_sacred_fruit_08": "",
     "lyl.event.taiquan_sacred_fruit_10": "lyl.location.taiquan_crater",
-    "lyl.event.yin_yang_counter": "lyl.location.taiquan_core",
     "lyl.event.xingyin_beast_traps": "liuchao.location.taiquan",
     "lyl.event.taiquan_afterfall_03_beat": "",
     "lyl.event.taiquan_afterfall_05_beat": "",
+    "lyl.event.pan_settlement_clash": "",
     "lyl.event.taiquan_portal_exit": ""
   },
   "timeline": {

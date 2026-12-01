@@ -2608,18 +2608,6 @@
      "eventId": "lyl.event.taiquan_sacred_fruit_10"
     },
     {
-     "reviewSummary": "与尹馥兰商定：用阴阳鱼和地形反制潘金莲——硬刚还是设伏",
-     "status": "ready",
-     "stageId": "lyl.taiquan_core_conflict",
-     "eventId": "lyl.event.plan_counterattack"
-    },
-    {
-     "reviewSummary": "与尹馥兰用阴阳鱼反击潘金莲，把追兵挡回去",
-     "status": "ready",
-     "stageId": "lyl.taiquan_core_conflict",
-     "eventId": "lyl.event.yin_yang_counter"
-    },
-    {
      "reviewSummary": "蚁穴被咬，虞白樱吸出淫毒——找到通往核心区的出口",
      "status": "ready",
      "stageId": "lyl.taiquan_core_conflict",
@@ -6004,9 +5992,6 @@
   "lyl.event.pass_kotian_stone": [
    "song"
   ],
-  "lyl.event.plan_counterattack": [
-   "taiquan"
-  ],
   "lyl.event.rescue_yu_sisters": [
    "taiquan"
   ],
@@ -6175,9 +6160,6 @@
   "lyl.event.xue_yanshan_slain": [
    "xingyuehu"
   ],
-  "lyl.event.yin_yang_counter": [
-   "taiquan"
-  ],
   "lyl.event.zhao_sisters_flee_north_palace": [
    "han"
   ],
@@ -6273,8 +6255,6 @@
    "required": true,
    "enteredEventIds": [
     "lyl.event.taiquan_sacred_fruit_10",
-    "lyl.event.plan_counterattack",
-    "lyl.event.yin_yang_counter",
     "lyl.event.find_exit",
     "lyl.event.xingyin_beast_traps",
     "lyl.event.pan_yu_tentacle_clash",

@@ -3819,12 +3819,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.decide_yin_fulan_fate:advance_curated_event",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.decode_bianmenwa_note:decode_qifu_cipher_to_bianmenwa",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -4281,12 +4275,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.pan_jinlian_ambush:advance_curated_event",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.pan_settlement_clash:face_pan_in_settlement",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
@@ -4319,12 +4307,6 @@
       "kind": "action",
       "id": "lyl.event.pass_kotian_stone:view_kotian_stone_sword",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.plan_counterattack:advance_curated_event",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -4913,18 +4895,6 @@
       "kind": "action",
       "id": "lyl.event.xue_yanshan_slain:confirm_xue_yanshan_death",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.yin_fulan_aid:advance_curated_event",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.yin_yang_counter:advance_curated_event",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -5750,18 +5720,6 @@
     },
     {
       "kind": "chapter",
-      "id": "lyl.chapter.aftermath",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "chapter",
-      "id": "lyl.chapter.confront_pan_jinlian",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "chapter",
       "id": "lyl.chapter.escape_ant_hill",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
@@ -5818,12 +5776,6 @@
       "kind": "chapter",
       "id": "lyl.chapter.luoyang_coup",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_coup.json",
-      "aliases": []
-    },
-    {
-      "kind": "chapter",
-      "id": "lyl.chapter.meet_yin_fulan",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -11617,12 +11569,6 @@
     },
     {
       "kind": "event",
-      "id": "lyl.event.decide_yin_fulan_fate",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
       "id": "lyl.event.decode_bianmenwa_note",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -11899,12 +11845,6 @@
     },
     {
       "kind": "event",
-      "id": "lyl.event.pan_jinlian_ambush",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
       "id": "lyl.event.pan_settlement_clash",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
@@ -11919,12 +11859,6 @@
       "kind": "event",
       "id": "lyl.event.pass_kotian_stone",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.plan_counterattack",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -12369,18 +12303,6 @@
       "kind": "event",
       "id": "lyl.event.xue_yanshan_slain",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.yin_fulan_aid",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.yin_yang_counter",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -13387,12 +13309,6 @@
     },
     {
       "kind": "flag",
-      "id": "chapter.aftermath.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
       "id": "chapter.ambush.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
@@ -13425,12 +13341,6 @@
       "kind": "flag",
       "id": "chapter.black_sea_prelude.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "chapter.confront_pan_jinlian.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -13875,12 +13785,6 @@
       "kind": "flag",
       "id": "chapter.lyl.xiaoyingzhou_blacksea_trap.trap.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.xiaoyingzhou_blacksea_trap.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "chapter.meet_yin_fulan.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -14955,12 +14859,6 @@
       "kind": "flag",
       "id": "event.pan_hetu_exit.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "event.pan_jinlian_ambush.triggered",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {
@@ -16851,12 +16749,6 @@
       "kind": "flag",
       "id": "event.yeying_seat_struggle.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_10_jiangzhou_shadow_war.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "event.yin_fulan_aid.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
       "aliases": []
     },
     {

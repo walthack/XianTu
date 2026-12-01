@@ -16,9 +16,6 @@
     "stageId": "lyl.taiquan_core_conflict",
     "presentation": {
       "events": {
-        "lyl.event.yin_fulan_aid": {
-          "mood": "aspire"
-        },
         "lyl.event.find_exit": {
           "mood": "explore"
         }

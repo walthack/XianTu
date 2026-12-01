@@ -176,11 +176,6 @@
           "note": "≈ lcq:42253"
         },
         {
-          "id": "tq_yinyang_fish",
-          "eventId": "lyl.event.yin_yang_counter",
-          "note": "按关链排在 sacred_fruit 关各步之后、afterfall 关各步之前（core_conflict 关，原著顺序 666；剧情策划稿 §14.3-4，总策划定）：阴阳鱼反击完成后只算过本步，afterfall 三步照常轮到，「找条路出古阵」要等 tq_city_in_film 过了才出"
-        },
-        {
           "id": "tq_beast_traps",
           "eventId": "lyl.event.xingyin_beast_traps",
           "note": "≈"
@@ -208,15 +203,13 @@
           "note": "≈"
         },
         {
+          "id": "tq_yinyang_fish",
+          "eventId": "lyl.event.pan_settlement_clash",
+          "note": "用户 2026-12-01 21:37 定：原挂的 lyl.event.yin_yang_counter（核心关早期废稿）已删，改挂余波关 lyl.event.pan_settlement_clash；按主线顺序排在 tq_city_in_film 之后、tq_exit_to_han 之前"
+        },
+        {
           "id": "tq_exit_to_han",
           "eventId": "lyl.event.taiquan_portal_exit",
-          "when": [
-            {
-              "path": "done.lyl.event.decide_yin_fulan_fate",
-              "operator": "eq",
-              "value": true
-            }
-          ],
           "hintKey": "lineCompass.taiquan.step.tq_exit_to_han",
           "note": "≈ 文案不写去向"
         }

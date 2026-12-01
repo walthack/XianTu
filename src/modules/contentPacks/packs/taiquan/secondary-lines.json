@@ -60,18 +60,6 @@
         "eventId": "lyl.event.taiquan_sacred_fruit_10"
       },
       {
-        "reviewSummary": "与尹馥兰商定：用阴阳鱼和地形反制潘金莲——硬刚还是设伏",
-        "status": "ready",
-        "stageId": "lyl.taiquan_core_conflict",
-        "eventId": "lyl.event.plan_counterattack"
-      },
-      {
-        "reviewSummary": "与尹馥兰用阴阳鱼反击潘金莲，把追兵挡回去",
-        "status": "ready",
-        "stageId": "lyl.taiquan_core_conflict",
-        "eventId": "lyl.event.yin_yang_counter"
-      },
-      {
         "reviewSummary": "蚁穴被咬，虞白樱吸出淫毒——找到通往核心区的出口",
         "status": "ready",
         "stageId": "lyl.taiquan_core_conflict",

@@ -19,7 +19,7 @@ test('快照覆盖面：基线、关数与全书事件数', () => {
   assert.equal(now.stageCount, snap.stageCount);
   assert.equal(now.eventCount, snap.eventCount);
   assert.equal(snap.stageCount, 38);
-  assert.equal(snap.eventCount, 589); // 2026-11-30 凝羽山村接回两拍 +2；2026-12-01 云如瑶私会、云家断援两拍 +2
+  assert.equal(snap.eventCount, 584); // 2026-11-30 凝羽山村接回两拍 +2；2026-12-01 云如瑶私会、云家断援两拍 +2；2026-12-01 删太泉核心关 5 拍废稿 −5
 });
 
 test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 × 三档 formatStanceProfile／hasStanceProfile', () => {
