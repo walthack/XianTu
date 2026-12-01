@@ -11,7 +11,8 @@ import {canonicalEntityId} from '../namedEntities';
 import {entityAliases} from '../namedEntities';
 import type { GameTime, SaveData } from '@/types/game';
 import { authoritativeAbsentCharacterIds, computePresentNames, departedPresentNames, partyPresentNames } from '../presence';
-import { playerLedgerRules } from '../playerLedgerRules';
+import { orderedDoneEventIds, playerLedgerRules } from '../playerLedgerRules';
+import { partyRoster } from '../partyLedger';
 import { normalizeGameTime } from '@/utils/time';
 import {
   SEVERAL_DAYS_PLACEHOLDER,
@@ -315,10 +316,12 @@ export function currentTravelCompanions(saveData: SaveData, runtime: LedgerRunti
   const joinedWuer = [...(runtime.completedEventIds || []), ...(runtime.travelLedger?.doneEventIds || [])].includes('lcq.event.wuerlang_joins');
   const wuer = (saveData as any).社交?.关系?.武二郎;
   if (joinedWuer && wuer && !containsEntityLabel(departedPresentNames(runtime),"character","liuchao.character.wu_er_lang")) names.add(String(wuer.名字 || entityName("character","liuchao.character.wu_er_lang")));
-  // 在队的人默认同行（用户 2026-12-01 09:38）；在队规则里登记过、现在不在队或暂留的人，不沿用上一张路途卡。
+  // 在队的人默认同行（用户 2026-12-01 09:38）；离队规则已经生效、现在不在队的人，不沿用上一张路途卡。
   const party = partyPresentNames(runtime);
-  const ruled = new Set([...(playerLedgerRules().partyJoins ?? []), ...(playerLedgerRules().partyLeaves ?? [])].flatMap(rule => entityAliases('character', rule.characterId)));
-  return [...new Set([...party, ...[...names].filter(name => !ruled.has(name))])];
+  const done = new Set(orderedDoneEventIds(runtime));
+  const roster = partyRoster(runtime);
+  const left = new Set((playerLedgerRules().partyLeaves ?? []).filter(rule => !rule.whenReceiptId && done.has(rule.eventId) && !roster.has(rule.characterId)).flatMap(rule => entityAliases('character', rule.characterId)));
+  return [...new Set([...party, ...[...names].filter(name => !left.has(name))])];
 }
 
 function travelCard(receiptId: string, routeId: string, companions: string[]): TravelCard | undefined {

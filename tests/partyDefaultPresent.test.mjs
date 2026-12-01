@@ -16,7 +16,7 @@ const rt = save => save.世界.状态.剧本模组;
 const XIAO_ZI = 'liuchao.character.xiao_zi', NING_YU = 'liuchao.character.ning_yu';
 
 test('晋、宋、秦进线档：在队的人在场、在同行里，不在离场名单里；已离队的凝羽不沿用上一张路途卡', () => {
-  for (const [line, party] of [['jin', ['小紫']], ['song', ['小紫']], ['qin', ['小紫', '萧遥逸']]]) {
+  for (const [line, party] of [['jin', ['小紫']], ['song', ['小紫']], ['qin', ['小紫']]]) {
     const save = saveOf(`formal-${line}-entry`), state = rt(save);
     assert.ok(Array.isArray(state.departedCast) && state.departedCast.includes(XIAO_ZI), `${line}：档里 departedCast 仍记着小紫（现象的来源）`);
     const departed = P.departedPresentNames(state);
@@ -28,6 +28,7 @@ test('晋、宋、秦进线档：在队的人在场、在同行里，不在离�
       assert.ok(companions.includes(name), `${line}：${name} 该在同行里`);
     }
     assert.ok(!PL.partyRoster(state).has(NING_YU) && !companions.includes('凝羽'), `${line}：凝羽已留村，不在同行里`);
+    if (line === 'qin') assert.ok(!present.has('萧遥逸') && !companions.includes('萧遥逸'), '秦：萧遥逸收束后不跟来咸阳');
   }
 });
 
