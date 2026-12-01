@@ -15,7 +15,7 @@ test('夜影关封航：没遇见过小紫时出星月湖引荐的说法，遇�
   const event = builtin('lcq.stage_10_jiangzhou_shadow_war').scenario.events.find(e => e.id === 'lcq.event.s10_02_yeying_pass');
   const at = doneIds => describe(event, runtimeOf('lcq.stage_10_jiangzhou_shadow_war', doneIds));
   const fallback = at(['lcq.event.s02_06']);
-  assert.match(fallback.description, /臧修把她引荐给程宗扬；小紫应下，暂且随行/);
+  assert.match(fallback.description, /臧修把投在星月湖的小紫引荐给程宗扬.*小紫应下，暂且随行/);
   assert.match(fallback.description, /改走陆路前往晴州/, '原拍内容保留');
   assert.doesNotMatch(fallback.description + fallback.axisBeat, /谢艺/, '引荐人不能是谢艺，也不点破谢艺的生死');
   for (const met of ['lcq.event.xiaozi_first_appears', 'lcq.event.debut_xiaozi', 'lcq.event.s07_03_xiaozi_appears', 'lcq.event.xieyi_entrustment']) {

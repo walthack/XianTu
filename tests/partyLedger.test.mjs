@@ -71,6 +71,8 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
     // 出阵后离队：默认路线不经过「传送离阵」，读出阵后第一拍「下首阳，赴舞都」；两处都挂。
     { eventId: 'lyl.event.han_shouyang_gaoyanei', characterId: XIAO },
     { eventId: 'lyl.event.taiquan_portal_exit', characterId: XIAO },
+    // 唐线渭水被掳（剧情策划 2026-12-01 11:15 核定起点）；归队拍待补。
+    { eventId: 'lyg.event.buddhist_conspiracy_02_beat', characterId: XIAO_ZI },
   ]);
   assert.deepEqual(repo.partyOpenings, []);
   const roster = doneIds => [...party.partyRoster(runtimeOf({ doneIds }))];
@@ -163,6 +165,10 @@ test('仓库规则表：萧遥逸股东大会后转剧情强制同行、出阵�
   assert.deepEqual(roster([...song, MEET, EXIT]), [NING_YU, XIAO_ZI], '出阵后离队');
   assert.deepEqual(roster([...song, MEET, 'lyl.event.han_shouyang_gaoyanei']), [NING_YU, XIAO_ZI], '默认路线：下首阳那一拍起离队');
   assert.deepEqual(roster(['lcq.event.s02_06', YEYING, MEET]), [NING_YU, XIAO_ZI], '没救过萧遥逸：股东大会不把他加进来');
+  // 唐线渭水被掳：「小紫失踪」一拍起小紫离队（归队拍待补）
+  const tang = [...song, MEET, 'lyl.event.han_shouyang_gaoyanei', 'lyg.event.buddhist_conspiracy_01_beat'];
+  assert.deepEqual(roster(tang, 'lyg.buddhist_conspiracy'), [NING_YU, XIAO_ZI], '失踪前在队');
+  assert.deepEqual(roster([...tang, 'lyg.event.buddhist_conspiracy_02_beat'], 'lyg.buddhist_conspiracy'), [NING_YU], '「小紫失踪」起离队');
   // 队满时：萧遥逸转成剧情强制后不占名额（夹具规则多加一名普通同伴验证候补补位）
   const { rules } = await loaded;
   const repo = rules.playerLedgerRules();
