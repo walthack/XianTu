@@ -327,6 +327,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
   backfillEventSkipWhen(rt);
+  repairChangganInterludeLocations(rt);
   // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
   if (repairMergedStepContracts(save)) rt = save.世界.状态.剧本模组;
   backfillMissingIntentMatch(rt);
@@ -448,6 +449,24 @@ export function backfillEventSkipWhen(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档补「满足条件就跳过」：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 长安插曲关「审讯飞鸟萤子」一拍的地点原先写的是「长安」，本关其余拍都在「长安城」（地点表里是两个条目）。
+ * 真实模型下点「去长安」后，模型同一回合把位置写回「长安城」，这一拍永远进不去（REPORT-并步试点真机验证-20261201 第三节）。
+ * 内置关已改成「长安城」；旧档把事件烘焙进了存档，读档时把本关还没完成、地点和内置关现值不同的拍对齐到现值（现在只有这一拍不同）。返回换了几拍。
+ */
+export function repairChangganInterludeLocations(rt: any): number {
+  if (rt?.modId !== changganInterlude.manifest.id || !Array.isArray(rt.events)) return 0;
+  let fixed = 0;
+  for (const source of changganInterlude.scenario.events as any[]) {
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    if (!saved || !source.locationId || !saved.locationId || saved.locationId === source.locationId || rt.completedEventIds?.includes(source.id)) continue;
+    saved.locationId = source.locationId;
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档对齐长安插曲关事件地点：${fixed} 拍`, { modId: rt.modId, fixed });
   return fixed;
 }
 
