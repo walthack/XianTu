@@ -22,7 +22,8 @@
         "lcq.event.s09_01_eight_steeds_leave",
         "lcq.event.xiangfu_stance",
         "lcq.event.s09_02_yun_ruyao_faints",
-        "lcq.event.yun_ruyao_private_vow"
+        "lcq.event.yun_ruyao_private_vow",
+        "lcq.event.quanyuji_soul_pill"
       ]
     },
     {
@@ -94,6 +95,45 @@
         "exploration": {
           "role": "seed"
         }
+      }
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lcq.chapter.stage_09_trade_and_escape_guangyang].eventIds",
+      "from": [
+        "lcq.event.s09_06_blacksea_fracture",
+        "lcq.event.s09_07_feiniao_infiltration",
+        "lcq.event.quanyuji_soul_pill",
+        "lcq.event.s09_08_six_doors_confession",
+        "lcq.event.s09_09_jiangzhou_crisis",
+        "lcq.event.s09_10_separation"
+      ],
+      "to": [
+        "lcq.event.s09_06_blacksea_fracture",
+        "lcq.event.s09_07_feiniao_infiltration",
+        "lcq.event.s09_08_six_doors_confession",
+        "lcq.event.s09_09_jiangzhou_crisis",
+        "lcq.event.s09_10_separation"
+      ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.quanyuji_soul_pill]",
+      "afterKey": "critical",
+      "beforeKey": "completion",
+      "entries": {
+        "conditions": [
+          {
+            "path": "flags.event.s09_07.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.s09_08.done",
+            "operator": "eq",
+            "value": false
+          }
+        ]
       }
     }
   ]

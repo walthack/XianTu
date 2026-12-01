@@ -30,6 +30,62 @@
     ]
   },
   {
+    "note": "太泉出阵 4 拍（2026-08-19 提交 5aa2294a 补进事件表和洛都入局章，当时没排上 rail，主线走完第 10 拍就切关、走不到）。总策划 2026-12-01 11:05 代定：按原著序（axisSeq 709/712/714/717）接在第 5 拍「太泉古阵」（708）后、「下首阳，赴舞都」（718）前。必达内容照事件原文写，待剧情策划事后过目。",
+    "modId": "lyl.taiquan_afterfall",
+    "afterEventId": "lyl.event.taiquan_afterfall_05_beat",
+    "eventIds": [
+      "lyl.event.pan_settlement_clash",
+      "lyl.event.pan_hetu_exit",
+      "lyl.event.fen_wuchen_destroys_gate",
+      "lyl.event.taiquan_portal_exit"
+    ],
+    "contracts": [
+      {
+        "eventId": "lyl.event.pan_settlement_clash",
+        "mustReach": "潘金莲在人类居住区循迹逼问程宗扬是否为黑魔海中人，程宗扬以阴阳鱼的阴力污染她的净化术，将她制服。",
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          "潘金莲在本拍被杀或就此离开太泉",
+          "提前演出后续剧情"
+        ],
+        "allowedElaboration": "可补足逼问与交手的经过，不得改写胜负。"
+      },
+      {
+        "eventId": "lyl.event.pan_hetu_exit",
+        "mustReach": "潘金莲凭《河图》从核心区拱门带走朱殷与乐明珠，离开太泉古阵返回外界。",
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          "程宗扬夺下《河图》或把人留下",
+          "程宗扬随潘金莲一同从拱门离开",
+          "提前演出后续剧情"
+        ],
+        "allowedElaboration": "可补足拦阻的经过与拱门前的对峙，不得改写三人离阵的结果。"
+      },
+      {
+        "eventId": "lyl.event.fen_wuchen_destroys_gate",
+        "mustReach": "焚无尘遭假赤阳圣果戏弄后被围，临死自爆，太泉古阵秘境入口被毁，程宗扬未及带出的物品随之损失。",
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          "焚无尘活着逃脱",
+          "朱老头死于自爆",
+          "提前演出后续剧情"
+        ],
+        "allowedElaboration": "可补足围困与抢出东西的经过，不得改写自爆与入口被毁的结果。"
+      },
+      {
+        "eventId": "lyl.event.taiquan_portal_exit",
+        "mustReach": "程宗扬与小紫、朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫被算入传送，阵需约十年才能再充能。",
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          "留在太泉不走",
+          "本拍就下山与冯源等人会合",
+          "提前演出后续剧情"
+        ],
+        "allowedElaboration": "可补足找阵、启阵与落地所见，不得改写同行的人与落点。"
+      }
+    ]
+  },
+  {
     "note": "（原 canonRail.ts 注释，领起其后汉线补全各条；TS 里仍保留以领起洛都条目）汉线补全（剧情策划 2026-10-28 五线补全·汉 H1–H20；用户 2026-10-28 01:26 授权）：欠账拍按原著序挂章上 rail，新建拍同上 rail。排序：按 axisSeq，同 seq 按原著行序（yly）——718：H1 抵舞都 22618 → 云如瑶私奔 22934；898：赏格争胡骑 47300 → 回绝剑玉姬 47483。H17 汉宫真空（901）、H18 是否拥立（902）是「没亲历宫变之夜」的条件拍（conditions 取反），只挂汉宫突入章、不上 rail。",
     "modId": "lyl.taiquan_afterfall",
     "beforeEventId": "lyl.event.taiquan_afterfall_06_beat",

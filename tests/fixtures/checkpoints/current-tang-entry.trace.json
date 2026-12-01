@@ -4386,6 +4386,110 @@
   {
     "kind": "action",
     "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.pan_settlement_clash",
+    "action": "face_pan_in_settlement",
+    "receipt": {
+      "attempted": true,
+      "completed": false,
+      "eventId": "lyl.event.pan_settlement_clash",
+      "actionId": "face_pan_in_settlement",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.pan_settlement_clash",
+    "action": "resolve_pan_settlement_hunt",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.pan_settlement_clash",
+      "actionId": "resolve_pan_settlement_hunt",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.pan_hetu_exit",
+    "action": "see_pan_take_mingzhu",
+    "receipt": {
+      "attempted": true,
+      "completed": false,
+      "eventId": "lyl.event.pan_hetu_exit",
+      "actionId": "see_pan_take_mingzhu",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.pan_hetu_exit",
+    "action": "confirm_pan_leaves_core",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.pan_hetu_exit",
+      "actionId": "confirm_pan_leaves_core",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.fen_wuchen_destroys_gate",
+    "action": "witness_fen_wuchen_cornered",
+    "receipt": {
+      "attempted": true,
+      "completed": false,
+      "eventId": "lyl.event.fen_wuchen_destroys_gate",
+      "actionId": "witness_fen_wuchen_cornered",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.fen_wuchen_destroys_gate",
+    "action": "confirm_taiquan_gate_lost",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.fen_wuchen_destroys_gate",
+      "actionId": "confirm_taiquan_gate_lost",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.taiquan_portal_exit",
+    "action": "find_taiquan_portal",
+    "receipt": {
+      "attempted": true,
+      "completed": false,
+      "eventId": "lyl.event.taiquan_portal_exit",
+      "actionId": "find_taiquan_portal",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.taiquan_portal_exit",
+    "action": "leave_taiquan_by_portal",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.taiquan_portal_exit",
+      "actionId": "leave_taiquan_by_portal",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
     "event": "lyl.event.han_shouyang_gaoyanei",
     "action": "travel:liuchao.location.wudu",
     "receipt": {
