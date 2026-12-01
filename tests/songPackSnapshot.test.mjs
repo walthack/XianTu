@@ -82,7 +82,7 @@ test('宋全部章与事件的配乐解析（章解析、事件锚点、带事�
   assert.deepEqual(chapterMusic, snap.chapterMusic);
   assert.deepEqual(eventMusic, snap.eventMusic);
   assert.equal(Object.keys(snap.chapterMusic).length, 25);
-  assert.equal(Object.keys(snap.eventMusic).length, 121); // 2026-11-30 凝羽山村接回一拍（小瀛洲关）+1
+  assert.equal(Object.keys(snap.eventMusic).length, 122); // 2026-11-30 凝羽山村接回一拍（小瀛洲关）+1；2026-12-01 云家断援一拍 +1
   // 13 个宋事件有人工锚点（anchorOnly 不是空章默认的 theme）
   assert.equal(Object.values(snap.eventMusic).filter(m => m.anchorOnly !== 'theme').length, 13);
 });

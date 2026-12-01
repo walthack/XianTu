@@ -34,7 +34,7 @@ test('宋 8 关的关／事件／章 id 不再写在五个框架 TS 文件里；
     for (const e of mod.scenario.events) ids.add(e.id);
     for (const c of mod.scenario.chapters) ids.add(c.id);
   }
-  assert.equal(ids.size, 8 + 120 + 25);
+  assert.equal(ids.size, 8 + 121 + 25); // 2026-12-01 云家断援一拍（小瀛洲关）+1
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const token = new RegExp(`(?<![\\w.])(?:${[...ids].map(escape).join('|')})(?![\\w])`, 'g');
   for (const file of ['src/modules/scenarioMods/canonRail.ts', 'src/modules/scenarioMods/eventNarrativeView.ts', 'src/utils/musicLibrary.ts',
