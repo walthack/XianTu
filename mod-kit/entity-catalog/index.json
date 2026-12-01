@@ -14533,6 +14533,12 @@
     },
     {
       "kind": "flag",
+      "id": "event.find_exit.done",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
+      "aliases": []
+    },
+    {
+      "kind": "flag",
       "id": "event.forewarned_from_xinyong.triggered",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []

@@ -49,6 +49,33 @@
       "path": "canon.characters[id=liuchao.character.mao_yan_shou].profile.appearance",
       "from": "十五六岁年纪，面上一块巴掌大的青色疤痕，从左眉一直延伸到眼下；瘦巴巴的身体",
       "to": "面上一块巴掌大的青色疤痕，从左眉一直延伸到眼下；瘦巴巴的身体"
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.initialFlags",
+      "afterKey": "chapter.escape_ant_hill.done",
+      "beforeKey": "chapter.meet_yin_fulan.done",
+      "entries": {
+        "event.find_exit.done": false
+      }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.find_exit].completion",
+      "from": [
+        {
+          "path": "flags.chapter.escape_ant_hill.done",
+          "operator": "eq",
+          "value": true
+        }
+      ],
+      "to": [
+        {
+          "path": "flags.event.find_exit.done",
+          "operator": "eq",
+          "value": true
+        }
+      ]
     }
   ]
 }

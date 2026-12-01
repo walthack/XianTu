@@ -3788,6 +3788,7 @@
     },
     "initialFlags": {
       "chapter.escape_ant_hill.done": false,
+      "event.find_exit.done": false,
       "chapter.meet_yin_fulan.done": false,
       "chapter.confront_pan_jinlian.done": false,
       "event.pan_jinlian_ambush.triggered": false,
@@ -3887,7 +3888,7 @@
         "description": "在蚁丘迷窟中找到通往核心区的出口，可能需要处理虞白樱的态度。",
         "completion": [
           {
-            "path": "flags.chapter.escape_ant_hill.done",
+            "path": "flags.event.find_exit.done",
             "operator": "eq",
             "value": true
           }

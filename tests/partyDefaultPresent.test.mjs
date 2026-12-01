@@ -56,7 +56,7 @@ test('不在队的人照旧：南荒进线档里小紫还没入队，不因这�
   for (const name of ['凝羽', '武二郎']) assert.ok(S.computeScenarioPresence(save).presentNames.has(name), name);
 });
 
-test('读档修补：旧档离场名单里的在队者摘掉，上一张路途卡的同行去掉已离队的、补上在队的；卡上文字不动；再跑一次不变', async () => {
+test('读档修补：旧档离场名单里的在队者摘掉，上一张路途卡的同行去掉已离队的、补上在队的；卡上文字里的「同行」一段跟着改，别的不动；再跑一次不变', async () => {
   const LR = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
   for (const line of ['jin', 'song', 'qin']) {
     const save = saveOf(`formal-${line}-entry`), state = rt(save);
@@ -70,9 +70,21 @@ test('读档修补：旧档离场名单里的在队者摘掉，上一张路途�
     assert.deepEqual(state.departedCast, others, `${line}：其余离场的人不动`);
     if (card) {
       assert.deepEqual(card.companions, ['祁远', '朱老头', '小紫'], line);
-      assert.equal(card.text, text, `${line}：卡上文字不动`);
+      // 文字里「同行：…」一段跟着名单改（总策划 2026-12-01 12:30），其余各段原样
+      const segs = t => t.split('｜');
+      assert.equal(segs(card.text).find(part => part.startsWith('同行：')), '同行：祁远、朱老头、小紫', line);
+      assert.doesNotMatch(card.text, /凝羽/, line);
+      assert.deepEqual(segs(card.text).filter(part => !part.startsWith('同行：')), segs(text).filter(part => !part.startsWith('同行：')), `${line}：别的段不动`);
     }
     assert.equal(LR.repairPartyPresence(save), false, `${line}：幂等`);
+    // 名单已经对过、只剩文字没跟上的档（REPORT-8092-c6dce361 的晋进线档）：只改文字那一段
+    if (card) {
+      card.text = text;
+      assert.equal(LR.repairPartyPresence(save), true, `${line}：只剩文字没跟上`);
+      assert.deepEqual(card.companions, ['祁远', '朱老头', '小紫'], line);
+      assert.doesNotMatch(card.text, /凝羽/, line);
+      assert.equal(LR.repairPartyPresence(save), false, `${line}：幂等`);
+    }
   }
   // 不该动的：南荒进线档（凝羽、武二郎在队）、权威暂留档
   for (const name of ['formal-nanhuang-entry', 'nanhuang-05b-inn-stay-before-rejoin', 'nanhuang-04b-before-letter-id']) {
