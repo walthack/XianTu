@@ -19,7 +19,8 @@
         "lyl.event.taiquan_sacred_fruit_04",
         "lyl.event.taiquan_sacred_fruit_05",
         "lyl.event.sacred_against_lin",
-        "lyl.event.sacred_jin_drought"
+        "lyl.event.sacred_jin_drought",
+        "lyl.event.taiquan_sacred_fruit_06"
       ]
     },
     {
@@ -239,6 +240,23 @@
       "entries": {
         "arrivalLocationId": "liuchao.location.canglan"
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.chapters[id=lyl.chapter.taiquan_sacred_fruit_canglan].eventIds",
+      "from": [
+        "lyl.event.taiquan_sacred_fruit_06",
+        "lyl.event.taiquan_sacred_fruit_07",
+        "lyl.event.taiquan_sacred_fruit_08",
+        "lyl.event.taiquan_sacred_fruit_09",
+        "lyl.event.taiquan_sacred_fruit_10"
+      ],
+      "to": [
+        "lyl.event.taiquan_sacred_fruit_07",
+        "lyl.event.taiquan_sacred_fruit_08",
+        "lyl.event.taiquan_sacred_fruit_09",
+        "lyl.event.taiquan_sacred_fruit_10"
+      ]
     }
   ]
 }
