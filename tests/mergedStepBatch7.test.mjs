@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
@@ -120,14 +121,22 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
     assert.deepEqual(others(NOW[s]), others(BEFORE[s]), s);
     const { scenario: { events: _x, ...restNow }, ...topNow } = NOW[s];
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
-    assert.deepEqual([topNow, restNow], [topOld, restOld], `${s} 事件以外原样`);
+    // 2026-12-02 15:26 代定：何漪莲人设卡里「甘为程宗扬奴婢」那句说明改了（tests/heyilianVoice.test.mjs 钉着新句），只对名册里她这一句开例外
+    const sansHeYilianLine = top => ({ ...top, canon: { ...top.canon, characters: top.canon.characters.map(c => c.id === 'liuchao.character.he_yilian' ? { ...c, description: '' } : c) } });
+    assert.deepEqual([sansHeYilianLine(topNow), restNow], [sansHeYilianLine(topOld), restOld], `${s} 事件以外原样`);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
   assert.ok(phrases(NOW[SB]).length > 0, '黑魔海插叙拍的作者短语还在');
   const twins = ['lyl.lin_an_bridge', 'lyl.xiaoyingzhou_blacksea_trap', 'lyl.han_palace_endgame'].map(file);
   const overlays = STAGES.map(s => `mod-kit/canon-authority-overlays/${s}.json`);
-  assert.equal(execSync(`git diff --stat ${BASE} -- ${[...twins, ...overlays].join(' ')}`).toString(), '', '现行版孪生关与补丁表一个字不动');
+  // 2026-12-02 15:26 代定：封侯关补丁表多了一条改何漪莲说明的 op（同上），这份表去掉那一条后逐字比，其余文件照旧整份比
+  const HE_OP = 'canon.characters[id=liuchao.character.he_yilian].description';
+  const heOverlay = `mod-kit/canon-authority-overlays/${SL}.json`;
+  const overlayNow = JSON.parse(readFileSync(new URL(`../${heOverlay}`, import.meta.url), 'utf8'));
+  const overlayOld = JSON.parse(execSync(`git show ${BASE}:${heOverlay}`, { maxBuffer: 1e8 }).toString());
+  assert.deepEqual({ ...overlayNow, ops: overlayNow.ops.filter(op => op.path !== HE_OP) }, overlayOld, '封侯关补丁表除何漪莲那条外原样');
+  assert.equal(execSync(`git diff --stat ${BASE} -- ${[...twins, ...overlays.filter(f => f !== heOverlay)].join(' ')}`).toString(), '', '现行版孪生关与补丁表一个字不动');
 });
 
 test('第七批账本效果：11 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {
