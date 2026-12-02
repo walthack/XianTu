@@ -108,7 +108,8 @@ test('下首阳山的两种说法：知道舞都用原句，不知道舞都换�
 test('股东大会挂在「临安收束」章，事件先后和地点不变', () => {
   const stage = stageOf('lyl.taiquan_sacred_fruit'), [linan, canglan] = stage.scenario.chapters, id = n => `lyl.event.${n}`;
   assert.equal(linan.id, 'lyl.chapter.taiquan_sacred_fruit_linan_close');
-  assert.equal(linan.eventIds.at(-1), id('taiquan_sacred_fruit_06'));
+  // 2026-12-02 何漪莲苍澜水果巷（可选拍，不在主线顺序上）照「不在 rail 上的拍挂首章」挂在本章末尾；股东大会仍是本章最后一个主线拍
+  assert.equal(linan.eventIds.filter(x => x !== id('char_he_yilian_canglan_alley')).at(-1), id('taiquan_sacred_fruit_06'));
   assert.deepEqual(canglan.eventIds, ['07', '08', '09', '10'].map(n => id(`taiquan_sacred_fruit_${n}`)));
   assert.equal(stage.scenario.events.find(e => e.id === id('taiquan_sacred_fruit_06')).locationId, undefined);
   const focusOrder = [...new Set(W.rows.map(r => r.focus).filter(Boolean))].map(x => x.replace('lyl.event.', ''));

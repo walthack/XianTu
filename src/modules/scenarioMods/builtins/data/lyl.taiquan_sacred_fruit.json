@@ -5409,7 +5409,8 @@
           "lyl.event.taiquan_sacred_fruit_05",
           "lyl.event.sacred_against_lin",
           "lyl.event.sacred_jin_drought",
-          "lyl.event.taiquan_sacred_fruit_06"
+          "lyl.event.taiquan_sacred_fruit_06",
+          "lyl.event.char_he_yilian_canglan_alley"
         ]
       },
       {
@@ -5859,6 +5860,206 @@
                 "success": "你已亲自执行“在酒店解决下毒乱战”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "lyl.event.char_he_yilian_canglan_alley",
+        "name": "苍澜水果巷",
+        "description": "苍澜镇背巷幽深杂乱、不见天日，几名衣着单薄的女子坐在高木凳上卖水果。程宗扬与小紫藏身巷中破旧阁楼，从剥落的泥墙缝里看见高凳上神情木然、任由摊主菊姐摆布的，竟是昔日青叶教教主夫人尹馥兰。洛帮大当家何漪莲由本地向导引路、带两名帮中好手款步而来，认出宿敌，先是狐疑，随即压不住快意与讥嘲，甩出银铢让向导买果，冷笑奚落尹馥兰沦落至此。菊姐看似热情圆滑，实则目光游移，暗中打量何漪莲与她身后的人；何漪莲为独享快意，把两名好手远远打发到巷口外候着，独自随菊姐走进背巷拐角。何漪莲仗着帮主之威与宿怨，在斗笠掩护下当街捉弄羞辱已失神智的尹馥兰，以此立住她落难前骄横得意、浑然不知大祸临头的反差。阁楼上小紫支着下巴轻笑看戏，话里透出早就盯上这两人；菊姐退到何漪莲身后半步，袖中指节微收，只等时机。蓦地一声巨吼，武二郎挥舞工字钢破墙冲出，身后大批苍澜外姓人喊杀着围追而来，半幢小楼轰然坍塌，烟尘碎木漫天；洛帮两名好手被四散逃窜的人群冲隔在外。何漪莲愕然抬头之际，菊姐趁乱抬掌直切她颈侧，程宗扬必须在阁楼上立刻决断。",
+        "axisAnchor": "六朝云龙吟·#94·狰容",
+        "axisBeat": "苍澜背巷，何漪莲撞见沦落卖果的宿敌尹馥兰，打发走帮中好手、独自随菊姐进了背巷；武二郎破墙冲出、外姓人围追，半幢小楼坍塌，菊姐趁乱抬掌切向何漪莲颈侧；程宗扬决断：旁观任由小紫收网，或出手格开菊姐。",
+        "critical": false,
+        "conditions": [
+          {
+            "path": "flags.event.taiquan_sacred_fruit_09.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.taiquan_sacred_fruit_10.done",
+            "operator": "neq",
+            "value": true
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.char_he_yilian_canglan_alley.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.xiao_zi",
+          "liuchao.character.he_yilian",
+          "liuchao.character.yin_fulan"
+        ],
+        "relatedFactionIds": [
+          "liuchao.faction.x3521715ccf"
+        ],
+        "objective": "在苍澜背巷决断：旁观，还是出手救下何漪莲",
+        "exploration": {
+          "role": "seed"
+        },
+        "sharedExperience": "suppress",
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "party.liuchao.character.wu_er_lang",
+                "operator": "eq",
+                "value": false
+              }
+            ],
+            "description": "苍澜镇背巷幽深杂乱、不见天日，几名衣着单薄的女子坐在高木凳上卖水果。程宗扬与小紫藏身巷中破旧阁楼，从剥落的泥墙缝里看见高凳上神情木然、任由摊主菊姐摆布的，竟是昔日青叶教教主夫人尹馥兰。洛帮大当家何漪莲由本地向导引路、带两名帮中好手款步而来，认出宿敌，先是狐疑，随即压不住快意与讥嘲，甩出银铢让向导买果，冷笑奚落尹馥兰沦落至此。菊姐看似热情圆滑，实则目光游移，暗中打量何漪莲与她身后的人；何漪莲为独享快意，把两名好手远远打发到巷口外候着，独自随菊姐走进背巷拐角。何漪莲仗着帮主之威与宿怨，在斗笠掩护下当街捉弄羞辱已失神智的尹馥兰，以此立住她落难前骄横得意、浑然不知大祸临头的反差。阁楼上小紫支着下巴轻笑看戏，话里透出早就盯上这两人；菊姐退到何漪莲身后半步，袖中指节微收，只等时机。蓦地巷外杀声大作：外姓人围攻徐君房老屋、宋三带人全城报复，火并波及背巷，墙体轰然震塌，烟尘碎木漫天，喊杀声涌进巷中；洛帮两名好手被四散逃窜的人群冲隔在外。何漪莲愕然抬头之际，菊姐趁乱抬掌直切她颈侧，程宗扬必须在阁楼上立刻决断。",
+            "axisBeat": "苍澜背巷，何漪莲撞见沦落卖果的宿敌尹馥兰，打发走帮中好手、独自随菊姐进了背巷；外姓人围攻徐君房老屋、宋三全城报复的火并波及背巷、震塌墙体，菊姐趁乱抬掌切向何漪莲颈侧；程宗扬决断：旁观任由小紫收网，或出手格开菊姐。",
+            "mustReach": "苍澜背巷，洛帮大当家何漪莲撞见沦落卖果的宿敌尹馥兰，打发走两名好手、独自随菊姐进了背巷；外姓人围攻徐君房老屋、宋三全城报复的火并波及背巷、震塌墙体，菊姐趁乱抬掌切向何漪莲颈侧。程宗扬是旁观还是出手、出手是否得手，以系统给出的结果为准；尹馥兰终归落入小紫之手。"
+          },
+          {
+            "when": [
+              {
+                "path": "party.liuchao.character.wu_er_lang",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "mustReach": "苍澜背巷，洛帮大当家何漪莲撞见沦落卖果的宿敌尹馥兰，打发走两名好手、独自随菊姐进了背巷；武二郎破墙冲出、外姓人围追，半幢小楼坍塌，菊姐趁乱抬掌切向何漪莲颈侧。程宗扬是旁观还是出手、出手是否得手，以系统给出的结果为准；尹馥兰终归落入小紫之手。"
+          }
+        ],
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success",
+            "partial",
+            "failure"
+          ],
+          "actions": [
+            {
+              "id": "act.hyl.canglan.stand_by",
+              "label": "旁观，任由小紫收网",
+              "actionText": "我不去格菊姐那一掌，先顾住巷里的乱局，任由小紫收网。",
+              "timeCost": 1,
+              "kind": "attempt",
+              "outcomeText": {
+                "success": "你没有去格菊姐那一掌，先顾住巷中乱局；回头时何漪莲已被菊姐切晕，小紫趁着烟尘把她和尹馥兰一并劫走。",
+                "partial": "该动作不产生 partial。",
+                "failure": "该动作不产生 failure。"
+              },
+              "intentMatch": {
+                "matchAny": [
+                  "旁观",
+                  "不插手",
+                  "任由小紫收网",
+                  "先顾住巷里的乱局",
+                  "先接应武二郎"
+                ],
+                "rejectIf": [
+                  "格开菊姐",
+                  "出手救"
+                ]
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_captured",
+                      "subjectId": "liuchao.character.he_yilian",
+                      "predicate": "taiquan_route_canon_captured",
+                      "claim": "何漪莲在苍澜背巷被菊姐切晕，由小紫连同尹馥兰一并劫走。",
+                      "status": "confirmed",
+                      "disclosureScope": "player"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "act.hyl.canglan.intercept",
+              "label": "出手格开菊姐",
+              "actionText": "我从阁楼翻身跃下，抢在菊姐掌落之前格开这一掌，护住何漪莲。",
+              "timeCost": 1,
+              "kind": "attempt",
+              "intentMatch": {
+                "matchAny": [
+                  "格开菊姐",
+                  "出手救下何漪莲",
+                  "护住何漪莲",
+                  "跃下阁楼"
+                ],
+                "rejectIf": [
+                  "旁观",
+                  "不插手"
+                ]
+              },
+              "judgement": {
+                "kind": "escape",
+                "difficulty": "normal",
+                "difficultyValue": 11,
+                "successOutcomes": [
+                  "success",
+                  "great_success",
+                  "perfect"
+                ],
+                "whyNow": "菊姐的掌已切向何漪莲颈侧，你要抢在这一掌落下前从阁楼跃下格开。",
+                "stakes": {
+                  "success": "格开菊姐，护下何漪莲杀出暗巷。",
+                  "partial": "慢了半步，何漪莲仍被切晕，由小紫劫走。",
+                  "failure": "没能抢在这一掌前赶到，何漪莲被切晕，由小紫劫走。"
+                }
+              },
+              "outcomeText": {
+                "success": "你抢先翻身跃下阁楼，反手格开菊姐这一记切颈，一把扯住惊魂未定的何漪莲退避碎木；菊姐一击落空，见外姓人追兵压境，不敢恋战，只拉着尹馥兰退入暗处，尹馥兰终归落入小紫之手。你挥刀逼退两名外姓人，带何漪莲从另一侧窄巷杀出乱局；小紫在屋檐上撇撇嘴笑了句「程头儿倒会怜香惜玉」，先带尹馥兰去接应大局。落脚僻静屋檐下，何漪莲反手按住暗器退开半步，冷声问你是哪路人马、为何多管闲事。你点破那摊主绝非寻常本地人，又抖出广源行庞白鸿与严森垒串通周飞的毒计：他们早嫌洛帮与青叶教阴奉阳违，要在太泉古阵里借假匪寇之手羞辱逼死何帮主，再由周飞「仗义相救」吞并洛帮。她起初冷笑斥你挑拨，话到嘴边却顿住，把广源行强把洛帮与周族编在一处、庞白鸿步步紧逼、青叶教先一步覆没这些疑点连成死局，脸色一寸寸泛白。她极快压下惊惧，当机立断：借苍澜大乱假作失踪，暗中收拢靠得住的心腹避开周族耳目，先混入太泉古阵边缘静观其变，等阵内乱起再寻机反制广源行。临别她郑重福了一礼：「今日救命与点破杀局两重人情，我何漪莲记在账上。阵里若再相逢，洛帮必有回报。」",
+                "partial": "你没能抢在这一掌落下前格开菊姐，何漪莲仍被切晕；小紫趁着烟尘把她和尹馥兰一并劫走。",
+                "failure": "你没能抢在这一掌落下前格开菊姐，何漪莲仍被切晕；小紫趁着烟尘把她和尹馥兰一并劫走。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved",
+                      "subjectId": "liuchao.character.he_yilian",
+                      "predicate": "taiquan_route_saved_ally",
+                      "claim": "何漪莲在苍澜背巷被你救下，已从你口中得知庞白鸿与周飞要在太泉古阵里逼死她、吞并洛帮的杀局。",
+                      "status": "confirmed",
+                      "disclosureScope": "player"
+                    }
+                  ],
+                  "relationships": [
+                    {
+                      "actorId": "liuchao.character.he_yilian",
+                      "targetCharacterId": "liuchao.character.cheng_zongyang",
+                      "dimension": "obligation",
+                      "delta": 4
+                    }
+                  ]
+                },
+                "partial": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_captured",
+                      "subjectId": "liuchao.character.he_yilian",
+                      "predicate": "taiquan_route_canon_captured",
+                      "claim": "何漪莲在苍澜背巷被菊姐切晕，由小紫连同尹馥兰一并劫走。",
+                      "status": "confirmed",
+                      "disclosureScope": "player"
+                    }
+                  ]
+                },
+                "failure": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_captured",
+                      "subjectId": "liuchao.character.he_yilian",
+                      "predicate": "taiquan_route_canon_captured",
+                      "claim": "何漪莲在苍澜背巷被菊姐切晕，由小紫连同尹馥兰一并劫走。",
+                      "status": "confirmed",
+                      "disclosureScope": "player"
+                    }
+                  ]
+                }
               }
             }
           ]
