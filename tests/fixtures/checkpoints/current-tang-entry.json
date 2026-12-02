@@ -16,8 +16,8 @@
             "年": 224,
             "月": 2,
             "日": 29,
-            "小时": 5,
-            "分钟": 27
+            "小时": 3,
+            "分钟": 42
           },
           "calendarVersion": 1
         },
@@ -23017,33 +23017,18 @@
                     ],
                     "actions": [
                       {
-                        "id": "infiltrate_qinglongsi_watch_expansion",
-                        "label": "潜入青龙寺察看扩张与外援",
-                        "actionText": "我与小紫潜入青龙寺，隐蔽察看释特昧普如何扩张、寺内有哪些外来人手。",
-                        "timeCost": 1,
-                        "outcomeText": {
-                          "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                          "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                          "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "kind": "prepare",
-                        "grantsPreparation": "qinglongsi_expansion_seen"
-                      },
-                      {
                         "id": "withdraw_qinglongsi_with_notes",
-                        "label": "记下外援后撤离",
-                        "actionText": "我把寺内分赃、外来信徒与黑魔海外援记清，在身份暴露前带小紫撤出青龙寺。",
+                        "label": "与小紫潜入青龙寺查探",
+                        "actionText": "我与小紫潜入青龙寺，隐蔽察看释特昧普如何扩张、寺内有哪些外来人手；再把寺内分赃、外来信徒与黑魔海外援记清，在身份暴露前带小紫撤出青龙寺。",
                         "timeCost": 1,
                         "outcomeText": {
                           "success": "你已潜入青龙寺查清释特昧普的扩张方式与外援，并在暴露前撤离；事件完成真值由本地引擎落账。",
                           "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                           "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "requiresPreparation": [
-                          "qinglongsi_expansion_seen"
-                        ]
+                        }
                       }
-                    ]
+                    ],
+                    "settleBy": "outcome"
                   }
                 },
                 {
@@ -23089,33 +23074,18 @@
                     ],
                     "actions": [
                       {
-                        "id": "hear_dayanta_trespass_siege",
-                        "label": "听清僧众按擅闯围塔",
-                        "actionText": "我先把大慈恩寺这边的说法听清：僧众认定有人擅闯大雁塔，正在围塔断水。",
-                        "timeCost": 1,
-                        "outcomeText": {
-                          "success": "你已听清僧众按擅闯围塔；最终完成真值由本地引擎落账。",
-                          "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                          "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "kind": "prepare",
-                        "grantsPreparation": "dayanta_siege_heard"
-                      },
-                      {
                         "id": "hear_xiaozi_claim",
-                        "label": "听小紫怎么解释自己为何在塔里",
-                        "actionText": "我听小紫自己怎么说：她称不是从寺门闯进去的，而是从兴庆宫某处遗迹被传送进塔。",
+                        "label": "到大雁塔下听两边说法",
+                        "actionText": "我先把大慈恩寺这边的说法听清：僧众认定有人擅闯大雁塔，正在围塔断水；再听小紫自己怎么说：她称不是从寺门闯进去的，而是从兴庆宫某处遗迹被传送进塔。",
                         "timeCost": 1,
                         "outcomeText": {
-                          "success": "你已听清小紫的说法；事件完成真值将由本地引擎落账。",
+                          "success": "你已听清僧众按擅闯围塔，也听清了小紫的说法；事件完成真值将由本地引擎落账。",
                           "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                           "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-                        },
-                        "requiresPreparation": [
-                          "dayanta_siege_heard"
-                        ]
+                        }
                       }
-                    ]
+                    ],
+                    "settleBy": "outcome"
                   },
                   "evidence": "⚠ **这是小紫的说法，不是叙述层的事实**（用户指出 2026-08-18）：MiniMax 全书重抽「显圣」章把她的自述压成了摘要事实，抽取层丢掉了「谁在说」这一层。同一份里另有「龙宸可能误将其认作狐族」，与「她是最纯正天狐」相矛盾——两条都对，一条是角色说法、一条是叙述判断。旁证：deepseek idx 1119「程宗扬与小紫夜探兴庆宫发现秘境传送迹象」——**兴庆宫确有传送迹象，但那是 1089 之后才查到的**，不能反过来坐实她当时的说法。动机：紧接着「中行说代表小紫与鸿胪寺谈判大雁塔囚禁事件，迫使唐方道歉赔偿」——这个说法为她换来了一笔赔偿，故有强烈的策略动机。写作约束（不进提示词）：不得把「被传送」写成已坐实；不得断言传送阵与太泉古阵同源。"
                 }
@@ -24574,7 +24544,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 4,
+                  "learnedAtTurn": 3,
                   "claim": "你已知晓长秋宫",
                   "source": {
                     "kind": "observed",
@@ -24588,7 +24558,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 6,
+                  "learnedAtTurn": 5,
                   "claim": "你已知晓定陶王",
                   "source": {
                     "kind": "observed",
@@ -24602,7 +24572,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 15,
+                  "learnedAtTurn": 11,
                   "claim": "你已知晓蔡敬仲",
                   "source": {
                     "kind": "observed",
@@ -24616,7 +24586,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 18,
+                  "learnedAtTurn": 13,
                   "claim": "你已知晓吕雉",
                   "source": {
                     "kind": "observed",
@@ -24630,7 +24600,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 19,
+                  "learnedAtTurn": 14,
                   "claim": "你已知晓古格尔",
                   "source": {
                     "kind": "observed",
@@ -24644,7 +24614,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 23,
+                  "learnedAtTurn": 18,
                   "claim": "你已知晓闻清语",
                   "source": {
                     "kind": "observed",
@@ -24658,7 +24628,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 25,
+                  "learnedAtTurn": 20,
                   "claim": "你已知晓董卓",
                   "source": {
                     "kind": "observed",
@@ -24672,7 +24642,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 25,
+                  "learnedAtTurn": 20,
                   "claim": "你已知晓凉州军",
                   "source": {
                     "kind": "observed",
@@ -29156,7 +29126,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.emperor_death_spreads",
-                  "atWorldTurn": 5,
+                  "atWorldTurn": 4,
                   "identityAtMeeting": "重要人物",
                   "backfilled": false
                 },
@@ -29166,7 +29136,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.emperor_death_spreads",
-                  "atWorldTurn": 5,
+                  "atWorldTurn": 4,
                   "identityAtMeeting": "重要人物",
                   "backfilled": false
                 },
@@ -29176,7 +29146,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.arrange_escape_route",
-                  "atWorldTurn": 7,
+                  "atWorldTurn": 6,
                   "identityAtMeeting": "定陶王",
                   "backfilled": false
                 },
@@ -29186,7 +29156,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.arrange_escape_route",
-                  "atWorldTurn": 7,
+                  "atWorldTurn": 6,
                   "identityAtMeeting": "大侠",
                   "backfilled": false
                 },
@@ -29196,7 +29166,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.liujian_takes_nangong",
-                  "atWorldTurn": 9,
+                  "atWorldTurn": 7,
                   "identityAtMeeting": "江都王太子，自称天子",
                   "backfilled": false
                 },
@@ -29206,7 +29176,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.changqiu_palace_defense",
-                  "atWorldTurn": 11,
+                  "atWorldTurn": 9,
                   "identityAtMeeting": "原中常侍，现伪装为蔡公子",
                   "backfilled": false
                 },
@@ -29216,7 +29186,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.han_jianyu_refused",
-                  "atWorldTurn": 16,
+                  "atWorldTurn": 12,
                   "identityAtMeeting": "神秘势力首领，刘建背后的支持者",
                   "backfilled": false
                 },
@@ -29226,7 +29196,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.han_palace_endgame",
                   "atEventId": "lyl.event.han_palace_endgame_08_beat",
-                  "atWorldTurn": 26,
+                  "atWorldTurn": 21,
                   "identityAtMeeting": "军阀",
                   "backfilled": false
                 },
@@ -36592,8 +36562,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:324": {
-                  "id": "line-checkpoint:324",
+                "line-checkpoint:325": {
+                  "id": "line-checkpoint:325",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -36612,8 +36582,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:325": {
-                  "id": "line-checkpoint:325",
+                "line-checkpoint:326": {
+                  "id": "line-checkpoint:326",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37032,8 +37002,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:347": {
-                  "id": "line-checkpoint:347",
+                "line-checkpoint:348": {
+                  "id": "line-checkpoint:348",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37052,8 +37022,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:348": {
-                  "id": "line-checkpoint:348",
+                "line-checkpoint:349": {
+                  "id": "line-checkpoint:349",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37069,26 +37039,6 @@
                     "日": 28,
                     "小时": 15,
                     "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:349": {
-                  "id": "line-checkpoint:349",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 15,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 15,
-                    "分钟": 27
                   },
                   "version": 1
                 },
@@ -37101,6 +37051,26 @@
                     "月": 2,
                     "日": 28,
                     "小时": 15,
+                    "分钟": 12
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 28,
+                    "小时": 15,
+                    "分钟": 27
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:351": {
+                  "id": "line-checkpoint:351",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 28,
+                    "小时": 15,
                     "分钟": 27
                   },
                   "newTime": {
@@ -37112,8 +37082,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:351": {
-                  "id": "line-checkpoint:351",
+                "line-checkpoint:352": {
+                  "id": "line-checkpoint:352",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37132,8 +37102,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:352": {
-                  "id": "line-checkpoint:352",
+                "line-checkpoint:353": {
+                  "id": "line-checkpoint:353",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37152,8 +37122,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:353": {
-                  "id": "line-checkpoint:353",
+                "line-checkpoint:354": {
+                  "id": "line-checkpoint:354",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37572,8 +37542,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:375": {
-                  "id": "line-checkpoint:375",
+                "line-checkpoint:376": {
+                  "id": "line-checkpoint:376",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37589,26 +37559,6 @@
                     "日": 28,
                     "小时": 21,
                     "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:376": {
-                  "id": "line-checkpoint:376",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 21,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 21,
-                    "分钟": 57
                   },
                   "version": 1
                 },
@@ -37621,14 +37571,14 @@
                     "月": 2,
                     "日": 28,
                     "小时": 21,
-                    "分钟": 57
+                    "分钟": 42
                   },
                   "newTime": {
                     "年": 224,
                     "月": 2,
                     "日": 28,
-                    "小时": 22,
-                    "分钟": 12
+                    "小时": 21,
+                    "分钟": 57
                   },
                   "version": 1
                 },
@@ -37640,15 +37590,15 @@
                     "年": 224,
                     "月": 2,
                     "日": 28,
-                    "小时": 22,
-                    "分钟": 12
+                    "小时": 21,
+                    "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
                     "月": 2,
                     "日": 28,
                     "小时": 22,
-                    "分钟": 27
+                    "分钟": 12
                   },
                   "version": 1
                 },
@@ -37661,6 +37611,26 @@
                     "月": 2,
                     "日": 28,
                     "小时": 22,
+                    "分钟": 12
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 28,
+                    "小时": 22,
+                    "分钟": 27
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:380": {
+                  "id": "line-checkpoint:380",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 28,
+                    "小时": 22,
                     "分钟": 27
                   },
                   "newTime": {
@@ -37672,8 +37642,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:380": {
-                  "id": "line-checkpoint:380",
+                "line-checkpoint:381": {
+                  "id": "line-checkpoint:381",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37692,8 +37662,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:381": {
-                  "id": "line-checkpoint:381",
+                "line-checkpoint:382": {
+                  "id": "line-checkpoint:382",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37872,8 +37842,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:391": {
-                  "id": "line-checkpoint:391",
+                "line-checkpoint:392": {
+                  "id": "line-checkpoint:392",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37889,26 +37859,6 @@
                     "日": 29,
                     "小时": 1,
                     "分钟": 27
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:392": {
-                  "id": "line-checkpoint:392",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 1,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 1,
-                    "分钟": 42
                   },
                   "version": 1
                 },
@@ -37921,14 +37871,14 @@
                     "月": 2,
                     "日": 29,
                     "小时": 1,
-                    "分钟": 42
+                    "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
                     "月": 2,
                     "日": 29,
                     "小时": 1,
-                    "分钟": 57
+                    "分钟": 42
                   },
                   "version": 1
                 },
@@ -37941,6 +37891,26 @@
                     "月": 2,
                     "日": 29,
                     "小时": 1,
+                    "分钟": 42
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 29,
+                    "小时": 1,
+                    "分钟": 57
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:395": {
+                  "id": "line-checkpoint:395",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 29,
+                    "小时": 1,
                     "分钟": 57
                   },
                   "newTime": {
@@ -37952,8 +37922,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:395": {
-                  "id": "line-checkpoint:395",
+                "line-checkpoint:396": {
+                  "id": "line-checkpoint:396",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37972,8 +37942,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:396": {
-                  "id": "line-checkpoint:396",
+                "line-checkpoint:397": {
+                  "id": "line-checkpoint:397",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -37992,8 +37962,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:397": {
-                  "id": "line-checkpoint:397",
+                "line-checkpoint:398": {
+                  "id": "line-checkpoint:398",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -38069,146 +38039,6 @@
                     "日": 29,
                     "小时": 3,
                     "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:402": {
-                  "id": "line-checkpoint:402",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 3,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 3,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:403": {
-                  "id": "line-checkpoint:403",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 3,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:404": {
-                  "id": "line-checkpoint:404",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 27
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:405": {
-                  "id": "line-checkpoint:405",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 27
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:406": {
-                  "id": "line-checkpoint:406",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:407": {
-                  "id": "line-checkpoint:407",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 4,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 5,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:408": {
-                  "id": "line-checkpoint:408",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 5,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 29,
-                    "小时": 5,
-                    "分钟": 27
                   },
                   "version": 1
                 }

@@ -6355,49 +6355,18 @@
           ],
           "actions": [
             {
-              "id": "hear_chengguang_for_liujian",
-              "label": "听剑玉姬以成光换支持刘建",
-              "actionText": "我听剑玉姬把条件说完：她拿成光来换我出面支持刘建。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已听清她要以成光换你支持刘建；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
-              "id": "hear_cai_expose_liujian",
-              "label": "听蔡敬仲揭出刘建劣迹",
-              "actionText": "我让蔡敬仲把刘建的劣迹当众说完，先把这桩交易的底揭开。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "蔡敬仲已揭出刘建劣迹；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_2",
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
-            },
-            {
               "id": "refuse_jianyu_to_her_face",
-              "label": "当面回绝这桩交易",
-              "actionText": "蔡敬仲揭完刘建劣迹后，我当面回绝剑玉姬：不成交，也不支持刘建。",
+              "label": "听完剑玉姬的条件，当面回绝",
+              "actionText": "我听剑玉姬把条件说完：她拿成光来换我出面支持刘建；再让蔡敬仲把刘建的劣迹当众说完，先把这桩交易的底揭开；蔡敬仲揭完刘建劣迹后，我当面回绝剑玉姬：不成交，也不支持刘建。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已当面回绝以成光换支持刘建的交易；事件完成真值将由本地引擎落账。",
+                "success": "蔡敬仲已揭出刘建劣迹，你已当面回绝以成光换支持刘建的交易；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_2"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -6434,49 +6403,18 @@
           ],
           "actions": [
             {
-              "id": "hear_emperor_dead_rumor",
-              "label": "听清天子已死的丧讯",
-              "actionText": "我按街巷与宫门传来的丧讯核对：天子已经死了。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已从传闻确认天子已死；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
-              "id": "confirm_hanguang_held_by_lvji",
-              "label": "确认含光殿落到吕冀手里",
-              "actionText": "我再核宫门换防：含光殿已经落到吕冀手里。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已确认含光殿落到吕冀手里；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_2",
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
-            },
-            {
               "id": "confirm_liujian_took_nangong",
-              "label": "确认刘建已起兵占了南宫",
-              "actionText": "我把南宫易手的风声对死：刘建已经起兵，南宫在他手里。",
+              "label": "打听汉宫变故",
+              "actionText": "我按街巷与宫门传来的丧讯核对：天子已经死了；再核宫门换防：含光殿已经落到吕冀手里；又把南宫易手的风声对死：刘建已经起兵，南宫在他手里。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已从传闻确认天子已死、含光殿落到吕冀手里、刘建已起兵占了南宫；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_2"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "conditions": [
           {
@@ -6598,33 +6536,18 @@
           ],
           "actions": [
             {
-              "id": "see_liujian_seize_nangong",
-              "label": "确认刘建起兵攻入南宫",
-              "actionText": "我赶到能看见南宫方向的位置，核对甲士旗号：刘建已经起兵，南宫落入他手。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已确认刘建起兵攻入南宫；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "nangong_fell_to_liujian"
-            },
-            {
               "id": "confirm_armory_fell_to_liujian",
-              "label": "确认武库一并落入刘建之手",
-              "actionText": "我再核武库方向的火光与兵械调动：武库也已被刘建攻占。",
+              "label": "远望核对南宫与武库",
+              "actionText": "我赶到能看见南宫方向的位置，核对甲士旗号：刘建已经起兵，南宫落入他手；再核武库方向的火光与兵械调动：武库也已被刘建攻占。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已确认刘建起兵攻占南宫与武库；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "nangong_fell_to_liujian"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "offscreenResolution": {
           "id": "offscreen.r3_11.liujian_takes_nangong",
@@ -6732,33 +6655,18 @@
           ],
           "actions": [
             {
-              "id": "disguise_as_neishi_leave_zhaoyang",
-              "label": "换上内侍衣物混出昭阳宫",
-              "actionText": "天子暴毙的消息传开后，我换上内侍衣物，扶着赵合德从藻井下来，低着头混出昭阳宫。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已扮作内侍混出昭阳宫；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "left_zhaoyang_as_neishi"
-            },
-            {
               "id": "escort_zhao_sisters_to_changqiu",
-              "label": "护送赵飞燕与赵合德回长秋宫",
-              "actionText": "我混在妃嫔与内侍队伍里，把赵飞燕与赵合德一路护回长秋宫。",
+              "label": "扮作内侍，护送赵氏姐妹回长秋宫",
+              "actionText": "天子暴毙的消息传开后，我换上内侍衣物，扶着赵合德从藻井下来，低着头混出昭阳宫；再混在妃嫔与内侍队伍里，把赵飞燕与赵合德一路护回长秋宫。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已扮作内侍混出昭阳宫，护送赵飞燕与赵合德撤回长秋宫；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "left_zhaoyang_as_neishi"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "offscreenResolution": {
           "id": "offscreen.r3_11.emperor_death_spreads",
@@ -7007,33 +6915,18 @@
           ],
           "actions": [
             {
-              "id": "watch_age_battle_from_que",
-              "label": "在阙楼上看住阿阁战局",
-              "actionText": "我在阙楼上看吕奉先单骑杀出、斩断天子旌旗，看两军在阿阁反复易手。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已看住阿阁战局；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "age_battle_watched"
-            },
-            {
               "id": "block_empress_north_palace_transfer",
-              "label": "把长秋宫门守死，不让移宫",
-              "actionText": "我把长秋宫的门守死，不让吕氏把赵皇后接往北宫。",
+              "label": "守死长秋宫门，不让移宫",
+              "actionText": "我在阙楼上看吕奉先单骑杀出、斩断天子旌旗，看两军在阿阁反复易手；再把长秋宫的门守死，不让吕氏把赵皇后接往北宫。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已看住阿阁战局，不让吕氏把赵皇后接往北宫；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "age_battle_watched"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "offscreenResolution": {
           "id": "offscreen.r3_11.lvfengxian_breaks_line",
