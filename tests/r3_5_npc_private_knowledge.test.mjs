@@ -325,10 +325,7 @@ test('the witnessed mother-daughter confrontation deterministically reveals both
   );
   const runtime = save.世界.状态.剧本模组;
   runtime.activeEventIds = ['lcq.event.s06_04'];
-  const [follow] = getCurrentStoryEventActions(save);
-  assert.equal(follow.actionId, 'follow_xiaozi_to_biji');
-  assert.equal(recordStoryEventStructuredAction(save, follow).outcome, 'success');
-  runtime.worldTurn = (runtime.worldTurn || 0) + 1;
+  // 并步第六批：追上小紫与见证决断并成一个入口，收尾动作 id 不变（mergedStepBatch6.test.mjs）。
   const [stay] = getCurrentStoryEventActions(save);
   assert.equal(stay.actionId, 'stay_through_xiaozi_decision');
   assert.equal(recordStoryEventStructuredAction(save, stay).outcome, 'success');

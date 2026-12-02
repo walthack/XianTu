@@ -152,7 +152,8 @@ test('seventeen hand-authored contracts replay through the whole chapter and sur
   for (const event of document.scenario.events) {
     assert.equal(event.playerCompletionContract?.kind, 'objective_action', event.id);
     assert.deepEqual(event.playerCompletionContract.settleOn, ['success'], event.id);
-    assert.equal(event.playerCompletionContract.actions.length, 2, event.id);
+    // 并步第六批：清单判「该并」的拍并成一个入口（settleBy=outcome），其余仍两步（mergedStepBatch6.test.mjs）。
+    assert.equal(event.playerCompletionContract.actions.length, event.playerCompletionContract.settleBy ? 1 : 2, event.id);
     assert.equal(event.playerCompletionContract.actions.some(action => action.id === 'advance_declared_objective'), false, event.id);
   }
   const { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction } = await loadTs('../src/modules/scenarioMods/runtime.ts');

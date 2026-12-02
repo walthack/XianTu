@@ -712,33 +712,18 @@
           ],
           "actions": [
             {
-              "id": "recognize_reversed_fusion",
-              "label": "认清合体已经逆转",
-              "actionText": "我与乐明珠留在龙角附近，看清龙神拒绝祭品、反将鬼巫王卷住，也看清苍龙星阵束缚的是鬼巫王本人。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "reverse_fusion_seen"
-            },
-            {
               "id": "withdraw_from_collapsing_cavern",
-              "label": "在吞噬后撤向高处",
-              "actionText": "龙神吞下鬼巫王并撞破山体后，我立即呼喊同伴离开崩塌洞窟，向高处撤离。",
+              "label": "看清龙神反噬，撤向高处",
+              "actionText": "我与乐明珠留在龙角附近，看清龙神拒绝祭品、反将鬼巫王卷住，也看清苍龙星阵束缚的是鬼巫王本人；龙神吞下鬼巫王并撞破山体后，我立即呼喊同伴离开崩塌洞窟，向高处撤离。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "reverse_fusion_seen"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -789,33 +774,18 @@
           ],
           "actions": [
             {
-              "id": "reach_dragon_brain",
-              "label": "依小紫提示找到龙脑",
-              "actionText": "我承接谢艺等人造成的伤势，依小紫手势爬到双角之间，确认细鳞下方才是龙脑所在。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "dragon_brain_found"
-            },
-            {
               "id": "pierce_dragon_skull",
-              "label": "合力刺穿龙颅",
-              "actionText": "我握紧珊瑚匕首，在乐明珠与那股神秘力量相助下贯穿龙颅、破坏苍龙星阵，直到龙神坠亡。",
+              "label": "依小紫手势刺向龙脑",
+              "actionText": "我承接谢艺等人造成的伤势，依小紫手势爬到双角之间，确认细鳞下方才是龙脑所在；再握紧珊瑚匕首，在乐明珠与那股神秘力量相助下贯穿龙颅、破坏苍龙星阵，直到龙神坠亡。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "dragon_brain_found"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -860,33 +830,18 @@
           ],
           "actions": [
             {
-              "id": "reach_fallen_xieyi",
-              "label": "赶到负伤的谢艺身边",
-              "actionText": "龙神坠亡后，我立即赶到谢艺身边，与云苍峰一同确认他的伤势，听他说完最后的话。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "xieyi_last_words_heard"
-            },
-            {
               "id": "accept_xiaozi_entrustment",
-              "label": "接下小紫与星月湖的托付",
-              "actionText": "我当着云苍峰接下谢艺的托付：照看小紫，并把她带往星月湖交给王韬、孟非卿或萧遥逸。",
+              "label": "赶到谢艺身边",
+              "actionText": "龙神坠亡后，我立即赶到谢艺身边，与云苍峰一同确认他的伤势，听他说完最后的话；再当着云苍峰接下谢艺的托付：照看小紫，并把她带往星月湖交给王韬、孟非卿或萧遥逸。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "xieyi_last_words_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -929,31 +884,15 @@
           ],
           "actions": [
             {
-              "id": "follow_xiaozi_to_biji",
-              "label": "追上小紫与碧姬",
-              "actionText": "我与乐明珠追到废墟旁，听清小紫向碧姬质问幼年旧事，不把这场对质错写成阻止碧姬逃亡。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "mother_daughter_confrontation_seen"
-            },
-            {
               "id": "stay_through_xiaozi_decision",
-              "label": "留在现场承接小紫的决断",
-              "actionText": "我留在现场见证小紫作出并完成她的决断，在她事后失控哭泣时接住她，承认这件事留下的余波。",
+              "label": "追上小紫",
+              "actionText": "我与乐明珠追到废墟旁，听清小紫向碧姬质问幼年旧事，不把这场对质错写成阻止碧姬逃亡；再留在现场见证小紫作出并完成她的决断，在她事后失控哭泣时接住她，承认这件事留下的余波。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
               },
-              "requiresPreparation": [
-                "mother_daughter_confrontation_seen"
-              ],
               "outcomeEffects": {
                 "success": {
                   "playerKnowledge": [
@@ -977,7 +916,8 @@
                 }
               }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1020,33 +960,18 @@
           ],
           "actions": [
             {
-              "id": "follow_zhu_route_to_village",
-              "label": "循朱老头路线进入村落",
-              "actionText": "我从山径白骨与朱老头刻意引路的痕迹确认其中有诈，仍随接引进入隐秘村落。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "shanghou_village_entered"
-            },
-            {
               "id": "confirm_shanghou_identity",
-              "label": "当面确认殇侯与天命之说",
-              "actionText": "我在堂中见到殇侯，从鬼羽剑、吴三桂与一路疑点确认朱老头就是他的化身，并听他说明所谓天命之人。",
+              "label": "循朱老头的路进村",
+              "actionText": "我从山径白骨与朱老头刻意引路的痕迹确认其中有诈，仍随接引进入隐秘村落；再在堂中见到殇侯，从鬼羽剑、吴三桂与一路疑点确认朱老头就是他的化身，并听他说明所谓天命之人。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "shanghou_village_entered"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1089,33 +1014,18 @@
           ],
           "actions": [
             {
-              "id": "accept_shanghou_treatment",
-              "label": "接受殇侯处置冰蛊",
-              "actionText": "我把苏妲己所下冰蛊与期限如实交代，接受殇侯在村中作出的处置，不擅自补写原文未载的具体解法。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "ice_gu_treated"
-            },
-            {
               "id": "confirm_ice_gu_removed",
-              "label": "确认冰蛊已经解除",
-              "actionText": "在《授艺》谈话中，我听殇侯亲口确认他已替我解去冰蛊，并把这项救命之恩与后续商号委托分开记清。",
+              "label": "请殇侯处置冰蛊",
+              "actionText": "我把苏妲己所下冰蛊与期限如实交代，接受殇侯在村中作出的处置，不擅自补写原文未载的具体解法；在《授艺》谈话中，我听殇侯亲口确认他已替我解去冰蛊，并把这项救命之恩与后续商号委托分开记清。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "ice_gu_treated"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ],
