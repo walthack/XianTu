@@ -45,6 +45,8 @@ import stage05 from './builtins/data/lcq.stage_05.json';
 import stage06 from './builtins/data/lcq.stage_06.json';
 import taiquanExpedition from './builtins/data/lyl.taiquan_expedition.json';
 import luoyangCoup from './builtins/data/lyl.luoyang_coup.json';
+import shixiangAmbush from './builtins/data/lyg.shixiang_ambush.json';
+import ganluBian from './builtins/data/lyg.ganlu_bian.json';
 import { syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
 import { countryOf } from './travel/mapTravel';
@@ -500,6 +502,7 @@ export function repairChangganInterludeLocations(rt: any): number {
  * 第五批（汉 3 关、唐·灞桥 1 关；其中有并步拍的 3 关）同样接入。
  * 第六批（南荒隔离关 lcq.stage_05、lcq.stage_06）同样接入。
  * 第七批（隔离关 lyl.lin_an_black_sea、lyl.taiquan_expedition、lyl.luoyang_coup）同样接入。
+ * 第八批（唐线隔离关 lyg.shixiang_ambush、lyg.ganlu_bian）同样接入。
  * 已经在这两关里的旧档把事件烘焙进了存档，还是两步。读档时把还没完成、存档里仍是两步且收尾动作与现在同一个 id 的拍换成内置关现在的合同；
  * 其中已点过第一步的，按用户定的「直接算过」：当场结算现在的入口并推进一轮。结算不了（不是当前拍等）就只换合同，玩家再点一次。返回换了几拍。
  */
@@ -507,7 +510,7 @@ const MERGED_STEP_STAGES: any[] = [changganInterlude, stage03, stage04b, stage05
   stage02, stage03b, stage04, stage08, stage09, stage10, stage11, jiangzhouCounterwar,
   linAnBridge, xiaoyingzhouTrap, sacredFruit, afterfall, luoyangCloudSecret,
   hanPalaceEndgame, changganBegins, stage05, stage06, blackSea,
-  taiquanExpedition, luoyangCoup];
+  taiquanExpedition, luoyangCoup, shixiangAmbush, ganluBian];
 export function repairMergedStepContracts(save: any): number {
   const rt = save?.世界?.状态?.剧本模组;
   const stage = MERGED_STEP_STAGES.find(item => item.manifest.id === rt?.modId);

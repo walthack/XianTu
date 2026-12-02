@@ -94,7 +94,8 @@ test('ten hand-authored contracts replay across all frozen chapters and are idem
   const document = await stage();
   for (const event of document.scenario.events) {
     assert.equal(event.playerCompletionContract?.kind, 'objective_action', event.id);
-    assert.equal(event.playerCompletionContract.actions.length, 2, event.id);
+    // 并步第八批：十拍都并成一个入口（settleBy=outcome），见 mergedStepBatch8.test.mjs。
+    assert.equal(event.playerCompletionContract.actions.length, event.playerCompletionContract.settleBy ? 1 : 2, event.id);
     assert.equal(event.playerCompletionContract.actions.some(item => item.id === 'advance_declared_objective'), false, event.id);
     assert.equal(event.completion.length, 1, event.id);
   }
