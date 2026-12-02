@@ -139,7 +139,9 @@ test('第四批保留的拍（该留①②、合规项、显示改写挂第一�
     assert.ok(now.playerCompletionContract.actions.length >= 2, id);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
-  for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
+  // 何漪莲人物线两拍（2026-12-02 用户批加拍）是并步后新加的可选拍，只对这两个事件开例外
+  const NEW_BEATS = ['lyl.event.char_he_yilian_canglan_alley:', 'lyl.event.char_he_yilian_submit:'];
+  for (const s of STAGES) assert.deepEqual(phrases(NOW[s]).filter(p => !NEW_BEATS.some(n => p.startsWith(n))), phrases(BEFORE[s]), s);
   assert.ok(phrases(NOW[LA]).some(p => p.startsWith(E('lin_an_bridge_xieyi_tomb'))), '祭墓拍的作者短语还在');
   // 朝会粮草拍第一步的显示改写还在
   const P = await loadTs('../src/modules/scenarioMods/playerActionPresentation.ts');

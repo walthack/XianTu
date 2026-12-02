@@ -4262,6 +4262,7 @@
    "lyl.event.taiquan_sacred_fruit_07": "<<FALLBACK>>",
    "lyl.event.taiquan_sacred_fruit_08": "<<FALLBACK>>",
    "lyl.event.taiquan_sacred_fruit_09": "<<FALLBACK>>",
+   "lyl.event.char_he_yilian_canglan_alley": "<<FALLBACK>>",
    "lyl.event.taiquan_sacred_fruit_10": "<<FALLBACK>>",
    "lyl.event.sacred_against_lin": "<<FALLBACK>>",
    "lyl.event.sacred_jin_drought": "<<FALLBACK>>",
@@ -4280,6 +4281,7 @@
    "lyl.event.taiquan_afterfall_02_beat": "<<FALLBACK>>",
    "lyl.event.taiquan_afterfall_03_beat": "<<FALLBACK>>",
    "lyl.event.taiquan_afterfall_04_beat": "<<FALLBACK>>",
+   "lyl.event.char_he_yilian_submit": "<<FALLBACK>>",
    "lyl.event.taiquan_afterfall_05_beat": "<<FALLBACK>>",
    "lyl.event.han_shouyang_gaoyanei": "<<FALLBACK>>",
    "lyl.event.taiquan_afterfall_06_beat": "<<FALLBACK>>",
@@ -5926,6 +5928,12 @@
    "full": "battle",
    "anchorOnly": "theme"
   },
+  "lyl.event.char_he_yilian_canglan_alley": {
+   "chapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",
+   "idOnly": "battle",
+   "full": "battle",
+   "anchorOnly": "theme"
+  },
   "lyl.event.taiquan_sacred_fruit_10": {
    "chapterId": "lyl.chapter.taiquan_sacred_fruit_canglan",
    "idOnly": "battle",
@@ -5984,6 +5992,12 @@
    "chapterId": "lyl.chapter.taiquan_afterfall_taquan",
    "idOnly": "court",
    "full": "danger",
+   "anchorOnly": "theme"
+  },
+  "lyl.event.char_he_yilian_submit": {
+   "chapterId": "lyl.chapter.taiquan_afterfall_taquan",
+   "idOnly": "court",
+   "full": "court",
    "anchorOnly": "theme"
   },
   "lyl.event.taiquan_afterfall_05_beat": {
@@ -8170,6 +8184,10 @@
    "idOnly": "",
    "full": "在酒店解决下毒乱战"
   },
+  "lyl.event.char_he_yilian_canglan_alley": {
+   "idOnly": "",
+   "full": "在苍澜背巷决断：旁观，还是出手救下何漪莲"
+  },
   "lyl.event.taiquan_sacred_fruit_10": {
    "idOnly": "",
    "full": "前往火山口争夺赤阳圣果"
@@ -8209,6 +8227,10 @@
   "lyl.event.taiquan_afterfall_04_beat": {
    "idOnly": "",
    "full": "与莫如霖对质"
+  },
+  "lyl.event.char_he_yilian_submit": {
+   "idOnly": "",
+   "full": "上小紫的车，收下何漪莲的归顺"
   },
   "lyl.event.taiquan_afterfall_05_beat": {
    "idOnly": "",
@@ -9146,7 +9168,7 @@
     ]
    ]
   },
-  "storyRouteLocationProbeCount": 1154,
+  "storyRouteLocationProbeCount": 1158,
   "storyRouteLocation": {
    "lcq.event.ningyu_regicide_offer": "南荒途中·商队宿处",
    "lcq.event.iron_bridge_ambush": "南荒途中·铁索桥",
@@ -10039,7 +10061,7 @@
    }
   ],
   "beatsAtUndefined": [],
-  "beatsAtProbeCount": 593,
+  "beatsAtProbeCount": 595,
   "beatsAt": {
    "lcq.event.s01_03": [
     {
