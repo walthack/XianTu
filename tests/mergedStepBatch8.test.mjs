@@ -137,7 +137,9 @@ test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和�
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
   const twins = ['lyg.changgan_interlude', 'lyg.ganlu_aftershock'].map(file);
-  assert.equal(execSync(`git diff --stat ${BASE} -- ${twins.join(' ')} mod-kit/canon-authority-overlays src/modules/contentPacks/packs`).toString(), '', '现行版孪生关、补丁表、内容包一个字不动');
+  // 2026-12-02 宋线文案纠错（s12_06 rail 必达句、s12_12 输档必达句）改了宋线这两个文件，与第八批无关，排除在外。
+  const TEXT_FIX_1202 = [':!mod-kit/canon-authority-overlays/lcq.stage_12_jiangzhou_counterwar.json', ':!src/modules/contentPacks/packs/song/rails.generated.json'];
+  assert.equal(execSync(`git diff --stat ${BASE} -- ${twins.join(' ')} mod-kit/canon-authority-overlays src/modules/contentPacks/packs ${TEXT_FIX_1202.map(p => `'${p}'`).join(' ')}`).toString(), '', '现行版孪生关、补丁表、内容包一个字不动');
 });
 
 test('第八批账本效果：22 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {

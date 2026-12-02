@@ -148,6 +148,10 @@ test('第三批账本效果：并步拍原来两步都没有 ledgerEffects／out
   assert.ok(W.done.has(E('s03b_wanwu_night')));
 });
 
+// 2026-12-02 总策划：s12_06 按钮敌我写反纠正，只换文案（label／actionText／完成提示），合同其余与并步前一样。
+const TEXT_FIX_1202 = {
+  [E('s12_06_dragon_guard_routs')]: c => ({ ...c, actions: c.actions.map(a => ({ ...a, label: '配合围歼龙卫第一军', actionText: '我率左翼配合星月湖中路，截堵并击溃宋军龙卫第一军。', outcomeText: { ...a.outcomeText, success: '你已亲自执行“配合围歼龙卫第一军”；事件完成真值将由本地引擎落账。' } })) }),
+};
 test('第三批战斗拍：8 关挂战斗合同的拍（按 meta.hook.eventId 全查，含今天宋线新合同）都不在并步之列，钩子动作都还在', async () => {
   const { CONTENT_PACKS } = await loadTs('../src/modules/contentPacks/index.ts');
   const ids = new Set(STAGES.flatMap(s => NOW[s].scenario.events.map(e => e.id)));
@@ -157,7 +161,7 @@ test('第三批战斗拍：8 关挂战斗合同的拍（按 meta.hook.eventId �
     assert.ok(!MERGED[h.eventId], `${h.eventId} 是战斗拍，没并`);
     const stage = STAGES.find(s => NOW[s].scenario.events.some(e => e.id === h.eventId));
     const live = W.mods.find(m => m.manifest.id === stage).scenario.events.find(e => e.id === h.eventId).playerCompletionContract;
-    assert.deepEqual(NOW[stage].scenario.events.find(e => e.id === h.eventId).playerCompletionContract, OLD[h.eventId], `${h.eventId} 内置关合同与并步前一样`);
+    assert.deepEqual(NOW[stage].scenario.events.find(e => e.id === h.eventId).playerCompletionContract, (TEXT_FIX_1202[h.eventId] || (c => c))(OLD[h.eventId]), `${h.eventId} 内置关合同与并步前一样`);
     assert.ok(live.actions.some(a => a.id === h.actionId || h.compatibleActionIds?.includes(a.id)), `${h.eventId} 钩子动作还在`);
   }
 });
