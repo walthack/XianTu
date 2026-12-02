@@ -5186,7 +5186,8 @@
       "text": "汉宫终局之后，定陶王继统问题成为新的主轴。巫宗、吕雉、小紫与赵氏姐妹的线索交错，程宗扬必须先稳住继位与自身真气危机。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.luoyang"
     },
     "initialFlags": {
       "event.han_succession_01.done": false,

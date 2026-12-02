@@ -3932,7 +3932,8 @@
       "text": "建康的狩猎邀请变成杀局。伏兵、苏妲己、黑魔海与宫中易容者陆续登场，程宗扬必须在伤势与宫变之间保住己方节奏。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.jiankang"
     },
     "initialFlags": {
       "event.s08_01.done": false,

@@ -112,6 +112,15 @@
           }
         ]
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": null,
+      "entries": {
+        "locationId": "lyg.location.wuyang_mansion"
+      }
     }
   ]
 }

@@ -5269,7 +5269,8 @@
       "text": "梁州之后，长安的佛门、宦官与龙宸杀手同时收网。小紫失踪和惊理线激怒程宗扬，十方丛林围杀则把局势推向甘露变。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "lyg.location.wuyang_mansion"
     },
     "initialFlags": {
       "event.buddhist_conspiracy_01.done": false,

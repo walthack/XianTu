@@ -174,6 +174,15 @@
         "liuchao.faction.han_guo_chao_ting",
         "liuchao.faction.x3521715ccf"
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": null,
+      "entries": {
+        "locationId": "lyl.location.nangong"
+      }
     }
   ]
 }

@@ -37,6 +37,9 @@ function travelTo(save, locationId) {
 
 }
 const here = save => C.questLineContext(save).locationIds;
+// 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：小瀛洲关开场就在临安（原先退回洛都）。「人在临安」不用再走地图；「人不在临安」改成从临安走去洛都。
+const ELSEWHERE = 'lyl.location.luoyang';
+const inLinAn = save => (here(save).includes(LIN_AN) ? save : travelTo(save, LIN_AN));
 
 // 一次真实推进，取五个时点的存档：进小瀛洲关时（纸钞未问）、纸钞问完、进太泉圣果关、宋线收束；另从云龙吟江州入口开一局（没走南荒）走到纸钞问完。
 const W = await withFixedHost(async () => {
@@ -63,12 +66,12 @@ test('走链前提：默认路线走过凝羽留村、凝羽此时不在队；�
 
 test('① 没走凝羽留村那一拍：纸钞问完也不出', () => withFixedHost(async () => {
   assert.deepEqual(offered(clone(W.noNanhuang)), []);
-  assert.deepEqual(offered(travelTo(clone(W.noNanhuang), LIN_AN)), []);
+  assert.deepEqual(offered(inLinAn(clone(W.noNanhuang))), []);
 }));
 
 test('② 窗口没到（纸钞没问）：不出', () => withFixedHost(async () => {
   assert.deepEqual(offered(clone(W.beforePlan)), []);
-  assert.deepEqual(offered(travelTo(clone(W.beforePlan), LIN_AN)), []);
+  assert.deepEqual(offered(inLinAn(clone(W.beforePlan))), []);
 }));
 
 /** 执行当前出的那一个「去接凝羽」，返回执行后的存档。 */
@@ -81,11 +84,13 @@ function fetchNingyu(from) {
   return R.advanceScenarioRuntime(save).saveData;
 }
 
-test('③ 不限地点：默认路线纸钞问完时人不在临安，也出；人在临安同样出', () => withFixedHost(async () => {
+test('③ 不限地点：默认路线纸钞问完时人在临安，出；人不在临安（走去洛都）同样出', () => withFixedHost(async () => {
   const save = clone(W.afterPlan);
-  assert.ok(!here(save).includes(LIN_AN), '默认路线纸钞问完时玩家不在临安');
+  assert.ok(here(save).includes(LIN_AN), '默认路线纸钞问完时玩家在临安');
   assert.deepEqual(offered(save).map(a => a.eventId), [EVENT]);
-  assert.deepEqual(offered(travelTo(save, LIN_AN)).map(a => a.eventId), [EVENT]);
+  const away = travelTo(save, ELSEWHERE);
+  assert.ok(!here(away).includes(LIN_AN), '走地图后不在临安');
+  assert.deepEqual(offered(away).map(a => a.eventId), [EVENT]);
 }));
 
 test('④a 小瀛洲关：人物线出「去接凝羽」，执行后玩家留在原地、这一拍收场不再出', () => withFixedHost(async () => {

@@ -3933,7 +3933,8 @@
       "text": "南荒终局之后，冰蛊已解，殇侯交代程宗扬去建康开商号。一行人连夜出南荒、沿江北上，前往晋都建康；左武军旧案、卓云君失势、小紫伪装下的本性，以及宫城异动随后一并浮出水面。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.south_wild_valley"
     },
     "initialFlags": {
       "event.s07_01.done": false,

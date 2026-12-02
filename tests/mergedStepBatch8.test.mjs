@@ -120,7 +120,7 @@ test('第八批包开（默认游戏）：并步拍的合同同内置关', () =>
   for (const id of Object.keys(MERGED)) assert.deepEqual(liveEvent(id).playerCompletionContract, eventOf(id).playerCompletionContract, id);
 });
 
-test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和并步前完全一样；作者短语原样；现行版孪生关与补丁表没动', () => {
+test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和并步前完全一样；作者短语原样；现行版孪生关与补丁表没动', async () => {
   for (const [stage, ids] of Object.entries(KEPT)) for (const id of ids) {
     const now = NOW[stage].scenario.events.find(e => e.id === id);
     assert.deepEqual(now, OLD_EVENT[id], `${id} 原样`);
@@ -138,7 +138,9 @@ test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和�
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
   const twins = ['lyg.changgan_interlude', 'lyg.ganlu_aftershock'].map(file);
   // 只钉现行版孪生关的数据没动。原先连整个补丁表目录、内容包目录一起比，此后任何内容改动都会让它红（2026-12-02 两次），收窄到孪生关。
-  assert.equal(execSync(`git diff --stat ${BASE} -- ${twins.join(' ')}`).toString(), '', '现行版孪生关一个字不动');
+  // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：孪生关只多了 scenario.opening.locationId 一项，抹掉这一项后整份和并步前逐字比
+  const sansOpeningLocation = text => { const doc = JSON.parse(text); delete doc.scenario.opening.locationId; return doc; };
+  for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()), `${f} 除开场地点外一个字不动`);
 });
 
 test('第八批账本效果：22 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {

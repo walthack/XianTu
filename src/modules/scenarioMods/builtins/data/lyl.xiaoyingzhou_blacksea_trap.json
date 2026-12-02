@@ -5291,7 +5291,8 @@
       "text": "临安水面并不平静。林冲遭陷、袈裟符文、黑魔海渗透与小瀛洲鸿门宴逐步连成一局，程宗扬要把疑云引到可反击的位置。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.linan"
     },
     "initialFlags": {
       "event.xiaoyingzhou_blacksea_trap_01.done": false,

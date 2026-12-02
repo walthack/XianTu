@@ -16,8 +16,8 @@
             "年": 224,
             "月": 2,
             "日": 28,
-            "小时": 1,
-            "分钟": 27
+            "小时": 0,
+            "分钟": 42
           },
           "calendarVersion": 1
         },
@@ -20092,7 +20092,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 8,
+                  "learnedAtTurn": 7,
                   "claim": "你已知晓秦桧",
                   "source": {
                     "kind": "observed",
@@ -20348,7 +20348,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 3,
+                  "learnedAtTurn": 2,
                   "claim": "你已知晓威远镖局",
                   "source": {
                     "kind": "observed",
@@ -20362,7 +20362,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 13,
+                  "learnedAtTurn": 12,
                   "claim": "你已知晓林清浦",
                   "source": {
                     "kind": "observed",
@@ -20376,7 +20376,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 20,
+                  "learnedAtTurn": 19,
                   "claim": "你已知晓林娘子",
                   "source": {
                     "kind": "observed",
@@ -20391,7 +20391,7 @@
                   "claim": "在风波亭后拜祭了岳鹏举与谢艺墓。",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 26,
+                  "learnedAtTurn": 25,
                   "sourceEventId": "lyl.event.lin_an_bridge_xieyi_tomb"
                 },
                 "knowledge.player.entity.liuchao.character.qing_mian_shou": {
@@ -23780,7 +23780,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.lin_an_bridge",
                   "atEventId": "lyl.event.weiyuan_extortion",
-                  "atWorldTurn": 10,
+                  "atWorldTurn": 9,
                   "identityAtMeeting": "弟子",
                   "backfilled": false
                 },
@@ -23790,7 +23790,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.lin_an_bridge",
                   "atEventId": "lyl.event.ivory_visit_weiyuan",
-                  "atWorldTurn": 24,
+                  "atWorldTurn": 23,
                   "identityAtMeeting": "李师师母亲、前官宦妻",
                   "backfilled": false
                 },
@@ -27750,8 +27750,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:153": {
-                  "id": "line-checkpoint:153",
+                "line-checkpoint:154": {
+                  "id": "line-checkpoint:154",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -27990,8 +27990,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:166": {
-                  "id": "line-checkpoint:166",
+                "line-checkpoint:167": {
+                  "id": "line-checkpoint:167",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28010,8 +28010,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:167": {
-                  "id": "line-checkpoint:167",
+                "line-checkpoint:168": {
+                  "id": "line-checkpoint:168",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28230,8 +28230,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:179": {
-                  "id": "line-checkpoint:179",
+                "line-checkpoint:180": {
+                  "id": "line-checkpoint:180",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28250,8 +28250,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:180": {
-                  "id": "line-checkpoint:180",
+                "line-checkpoint:181": {
+                  "id": "line-checkpoint:181",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28430,8 +28430,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:190": {
-                  "id": "line-checkpoint:190",
+                "line-checkpoint:191": {
+                  "id": "line-checkpoint:191",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28450,8 +28450,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:191": {
-                  "id": "line-checkpoint:191",
+                "line-checkpoint:192": {
+                  "id": "line-checkpoint:192",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28850,8 +28850,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:212": {
-                  "id": "line-checkpoint:212",
+                "line-checkpoint:213": {
+                  "id": "line-checkpoint:213",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -28870,8 +28870,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:213": {
-                  "id": "line-checkpoint:213",
+                "line-checkpoint:214": {
+                  "id": "line-checkpoint:214",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29010,8 +29010,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:221": {
-                  "id": "line-checkpoint:221",
+                "line-checkpoint:222": {
+                  "id": "line-checkpoint:222",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29030,8 +29030,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:222": {
-                  "id": "line-checkpoint:222",
+                "line-checkpoint:223": {
+                  "id": "line-checkpoint:223",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29510,8 +29510,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:247": {
-                  "id": "line-checkpoint:247",
+                "line-checkpoint:248": {
+                  "id": "line-checkpoint:248",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29530,8 +29530,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:248": {
-                  "id": "line-checkpoint:248",
+                "line-checkpoint:249": {
+                  "id": "line-checkpoint:249",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29550,8 +29550,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:249": {
-                  "id": "line-checkpoint:249",
+                "line-checkpoint:250": {
+                  "id": "line-checkpoint:250",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29870,8 +29870,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:266": {
-                  "id": "line-checkpoint:266",
+                "line-checkpoint:267": {
+                  "id": "line-checkpoint:267",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29890,8 +29890,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:267": {
-                  "id": "line-checkpoint:267",
+                "line-checkpoint:268": {
+                  "id": "line-checkpoint:268",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -29910,8 +29910,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:268": {
-                  "id": "line-checkpoint:268",
+                "line-checkpoint:269": {
+                  "id": "line-checkpoint:269",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30030,10 +30030,10 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:275": {
-                  "id": "line-checkpoint:275",
-                  "source": "model",
-                  "minutes": 15,
+                "map:line-checkpoint:map:canglan": {
+                  "id": "map:line-checkpoint:map:canglan",
+                  "source": "map:xc:宋:太泉:liuchao.location.lin_an:liuchao.location.canglan",
+                  "minutes": 44640,
                   "oldTime": {
                     "年": 224,
                     "月": 1,
@@ -30043,8 +30043,28 @@
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 1,
-                    "日": 26,
+                    "月": 2,
+                    "日": 27,
+                    "小时": 21,
+                    "分钟": 42
+                  },
+                  "version": 1
+                },
+                "line-checkpoint:275": {
+                  "id": "line-checkpoint:275",
+                  "source": "model",
+                  "minutes": 15,
+                  "oldTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 27,
+                    "小时": 21,
+                    "分钟": 42
+                  },
+                  "newTime": {
+                    "年": 224,
+                    "月": 2,
+                    "日": 27,
                     "小时": 21,
                     "分钟": 57
                   },
@@ -30056,15 +30076,15 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 1,
-                    "日": 26,
+                    "月": 2,
+                    "日": 27,
                     "小时": 21,
                     "分钟": 57
                   },
                   "newTime": {
                     "年": 224,
-                    "月": 1,
-                    "日": 26,
+                    "月": 2,
+                    "日": 27,
                     "小时": 22,
                     "分钟": 12
                   },
@@ -30076,30 +30096,10 @@
                   "minutes": 15,
                   "oldTime": {
                     "年": 224,
-                    "月": 1,
-                    "日": 26,
+                    "月": 2,
+                    "日": 27,
                     "小时": 22,
                     "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 27
-                  },
-                  "version": 1
-                },
-                "map:line-checkpoint:map:canglan": {
-                  "id": "map:line-checkpoint:map:canglan",
-                  "source": "map:xc:宋:太泉:liuchao.location.lin_an:liuchao.location.canglan",
-                  "minutes": 44640,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 1,
-                    "日": 26,
-                    "小时": 22,
-                    "分钟": 27
                   },
                   "newTime": {
                     "年": 224,
@@ -30150,8 +30150,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:280": {
-                  "id": "line-checkpoint:280",
+                "line-checkpoint:281": {
+                  "id": "line-checkpoint:281",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30170,8 +30170,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:281": {
-                  "id": "line-checkpoint:281",
+                "line-checkpoint:282": {
+                  "id": "line-checkpoint:282",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30190,8 +30190,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:282": {
-                  "id": "line-checkpoint:282",
+                "line-checkpoint:284": {
+                  "id": "line-checkpoint:284",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30210,8 +30210,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:284": {
-                  "id": "line-checkpoint:284",
+                "line-checkpoint:285": {
+                  "id": "line-checkpoint:285",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30230,8 +30230,8 @@
                   },
                   "version": 1
                 },
-                "line-checkpoint:285": {
-                  "id": "line-checkpoint:285",
+                "line-checkpoint:286": {
+                  "id": "line-checkpoint:286",
                   "source": "model",
                   "minutes": 15,
                   "oldTime": {
@@ -30287,66 +30287,6 @@
                     "日": 28,
                     "小时": 0,
                     "分钟": 42
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:289": {
-                  "id": "line-checkpoint:289",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 0,
-                    "分钟": 42
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 0,
-                    "分钟": 57
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:290": {
-                  "id": "line-checkpoint:290",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 0,
-                    "分钟": 57
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 1,
-                    "分钟": 12
-                  },
-                  "version": 1
-                },
-                "line-checkpoint:291": {
-                  "id": "line-checkpoint:291",
-                  "source": "model",
-                  "minutes": 15,
-                  "oldTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 1,
-                    "分钟": 12
-                  },
-                  "newTime": {
-                    "年": 224,
-                    "月": 2,
-                    "日": 28,
-                    "小时": 1,
-                    "分钟": 27
                   },
                   "version": 1
                 }
