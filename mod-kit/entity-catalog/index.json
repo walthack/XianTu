@@ -2043,20 +2043,8 @@
     },
     {
       "kind": "action",
-      "id": "liuchao.event.cold_poison_mystery:diagnose_xuesun_cold_poison",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "liuchao.event.cold_poison_mystery:show_ghost_fang",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "liuchao.event.du_zong_raid:observe_tulong_sale",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
       "aliases": []
     },
     {
@@ -2068,18 +2056,6 @@
     {
       "kind": "action",
       "id": "liuchao.event.enter_taiquan:dispatch_jiangzhou_messenger",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "liuchao.event.enter_taiquan:read_jiangzhou_reports",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "liuchao.event.escape_taiquan:follow_carriage_to_villa",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
       "aliases": []
     },
@@ -2109,26 +2085,8 @@
     },
     {
       "kind": "action",
-      "id": "liuchao.event.final_preparations:inspect_qingtian_sword",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "liuchao.event.fruit_conflict:identify_aunt_as_madam_lin",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "liuchao.event.fruit_conflict:retain_black_sea_suspicion",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "liuchao.event.gao_yanei_showdown:break_luqian_grip",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
       "aliases": []
     },
     {
@@ -2277,12 +2235,6 @@
     },
     {
       "kind": "action",
-      "id": "liuchao.event.reconnoiter:offer_mammoth_tusks",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_expedition.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "liuchao.event.wei_yuan_crisis_deepen:hear_weiyuan_terms",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
       "aliases": []
@@ -2296,12 +2248,6 @@
     {
       "kind": "action",
       "id": "liuchao.event.xue_sun_meeting:accept_xuesun_remnants",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "liuchao.event.xue_sun_meeting:hear_taihu_ambush",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
       "aliases": []
     },
@@ -3819,12 +3765,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.mingqingsi_encounter:observe_lin_lu_meeting",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_black_sea.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.mingqingsi_lin_lu_meeting:leave_mingqingsi_unseen",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -3958,12 +3898,6 @@
     {
       "kind": "action",
       "id": "lyl.event.s06_01:escort_empress_to_changqiu",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_coup.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.s06_01:hold_eunuch_disguise",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_coup.json",
       "aliases": []
     },

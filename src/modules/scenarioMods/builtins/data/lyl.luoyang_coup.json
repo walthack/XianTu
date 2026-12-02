@@ -4986,33 +4986,18 @@
           ],
           "actions": [
             {
-              "id": "hold_eunuch_disguise",
-              "label": "换上内侍衣物，等东阁的大臣散尽",
-              "actionText": "我趁群臣作鸟兽散、甲士随吕淑出宫的空档换上内侍衣物，扶着赵合德从藻井下来。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "escort_empress_to_changqiu",
-              "label": "混进妃嫔队伍护送皇后回长秋宫",
-              "actionText": "我低着头混在妃嫔与内侍的队伍里，跟着期门武士把赵飞燕与赵合德护送进长秋宫。",
+              "label": "扮作内侍，护送赵氏姐妹回长秋宫",
+              "actionText": "我趁群臣作鸟兽散、甲士随吕淑出宫的空档换上内侍衣物，扶着赵合德从藻井下来；再低着头混在妃嫔与内侍的队伍里，跟着期门武士把赵飞燕与赵合德护送进长秋宫。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
