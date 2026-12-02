@@ -1,5 +1,5 @@
 {
-  "version": "111de57626c2355c",
+  "version": "1d942dbdf36ccf75",
   "contracts": [
     {
       "meta": {
@@ -14227,7 +14227,7 @@
         },
         {
           "eventId": "lcq.event.s12_06_dragon_guard_routs",
-          "mustReach": "桑怿与斯明信、卢景激战，终因寡不敌众被斩首，第一军溃败。",
+          "mustReach": "好水川一战，程宗扬率左翼截堵宋军，中路斯明信与卢景联手斩杀宋军龙卫第一军指挥使桑怿，龙卫第一军溃败。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",

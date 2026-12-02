@@ -124,6 +124,8 @@ const LOSE_TEXT={
  'lcq.event.s12_16_corpse_poison':'秦翰亲自督战，宋军攻势不减；星月湖勉强支撑。',
  'lyl.event.s01_01':'秦翰没有受伤，亲自督战再攻江州；星月湖支撑不住，弃守江州、撤出。',
 };
+// 2026-12-02 总策划：城门拍输档必达句补「火攻没能把宋军逼退」，description 不换。
+const LOSE_REACH={'lcq.event.s12_12_gate_fire':'秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑，火攻没能把宋军逼退。'};
 const UNCHANGED=['lcq.event.s12_14_chenxing_appears','lcq.event.s12_15_capture_jingli','lcq.event.s12_17_shanghou_stays','lcq.event.s12_18_linan_grain_order'];
 const RAIL=new Map((await readFile(new URL('../src/modules/contentPacks/packs/song/rails.generated.json',import.meta.url),'utf8').then(JSON.parse)).flatMap(x=>x.contracts||[]).map(c=>[c.eventId,c.mustReach]));
 async function eventsOf(stage){return (await data(stage)).scenario.events;}
@@ -140,7 +142,7 @@ test('围城段与江州退军：赢档、没有旗标、输档三种情况各�
   }
   const lose=viewRt(e,{[FLAG]:'lose'},['lcq.event.tuntian_post']);
   if(LOSE_TEXT[id]){
-   assert.equal(lose.description,LOSE_TEXT[id]);assert.equal(lose.axisBeat,LOSE_TEXT[id]);assert.equal(lose.mustReach,LOSE_TEXT[id]);
+   assert.equal(lose.description,LOSE_TEXT[id]);assert.equal(lose.axisBeat,LOSE_REACH[id]||LOSE_TEXT[id]);assert.equal(lose.mustReach,LOSE_REACH[id]||LOSE_TEXT[id]);
    assert.ok(RAIL.get(id)&&RAIL.get(id)!==lose.mustReach,`${id} 的必达句换掉了原句`);
   }else if(UNCHANGED.includes(id)){assert.equal(lose.description,e.description,`${id} 输档不换`);assert.equal(lose.mustReach,undefined);}
  }

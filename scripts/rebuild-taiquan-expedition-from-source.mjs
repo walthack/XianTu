@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// 已停用（2026-12-02）
+console.error('本脚本已停用：它生成的是并步前的两步合同，重跑会冲掉 2026-12-02 的并步（PR #191～#193）。确需重跑请先把脚本改成生成单入口合同。');
+process.exit(1);
 
 // R2-11Q：按 EPUB《六朝云龙吟》第 12–14 章重建 lyl.taiquan_expedition。
 //

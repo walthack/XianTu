@@ -4694,11 +4694,11 @@
       {
         "id": "lcq.event.s12_06_dragon_guard_routs",
         "name": "龙卫第一军溃败",
-        "description": "桑怿战死，龙卫第一军溃败，宋军前线力量被星月湖反击撕开缺口。",
+        "description": "星月湖在好水川以铁丝网分割宋军，斯明信与卢景联手斩杀宋军龙卫第一军指挥使桑怿，龙卫第一军溃败，宋军前线被撕开缺口。",
         "axisId": "qingyu.268.1",
         "axisAnchor": "六朝清羽记·#268·第263章·围歼",
         "axisSeq": 500,
-        "axisBeat": "桑怿与斯明信、卢景激战，终因寡不敌众被斩首，第一军溃败。",
+        "axisBeat": "好水川一战，程宗扬率左翼截堵宋军，中路斯明信与卢景联手斩杀宋军龙卫第一军指挥使桑怿，龙卫第一军溃败。",
         "critical": true,
         "completion": [
           {
@@ -4712,7 +4712,7 @@
           "liuchao.character.xiao_zi",
           "liuchao.character.meng_fei_qing"
         ],
-        "objective": "支援龙卫第一军抗敌",
+        "objective": "配合围歼龙卫第一军",
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -4721,11 +4721,11 @@
           "actions": [
             {
               "id": "advance_declared_objective",
-              "label": "支援龙卫第一军抗敌",
-              "actionText": "我按当前主线目标行动：支援龙卫第一军抗敌",
+              "label": "配合围歼龙卫第一军",
+              "actionText": "我率左翼配合星月湖中路，截堵并击溃宋军龙卫第一军。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲自执行“支援龙卫第一军抗敌”；事件完成真值将由本地引擎落账。",
+                "success": "你已亲自执行“配合围歼龙卫第一军”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }
@@ -5004,8 +5004,8 @@
               }
             ],
             "description": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑。",
-            "axisBeat": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑。",
-            "mustReach": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑。",
+            "axisBeat": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑，火攻没能把宋军逼退。",
+            "mustReach": "秦翰亲自督战，宋军猛攻江州城门；星月湖勉强支撑，火攻没能把宋军逼退。",
             "objective": "在城门顶住宋军的猛攻",
             "actionLabel": "在城门顶住宋军的猛攻",
             "actionText": "我按当前主线目标行动：在城门顶住宋军的猛攻"
