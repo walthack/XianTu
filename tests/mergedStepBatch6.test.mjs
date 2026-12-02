@@ -77,8 +77,8 @@ const W = await withFixedHost(async () => {
   }
   return { mods, ...out };
 });
-// 既有人名投影：殇侯在按钮上显示成「朱老头」（并步前第一步「接受殇侯处置冰蛊」同样显示成「接受朱老头处置冰蛊」）
-const SHOWN = { [E('s06_06')]: '请朱老头处置冰蛊' };
+// 原先人名投影把揭开后的「殇侯」也遮成「朱老头」，按钮显示「请朱老头处置冰蛊」；2026-12-02 修正（shanghouLabelAfterReveal.test.mjs）后按原文显示「殇侯」。
+const SHOWN = {};
 const liveEvent = id => W.mods.find(m => m.manifest.id === MERGED[id].stage).scenario.events.find(e => e.id === id);
 
 test('第六批数据：该并的 18 拍各一个入口、入口名照清单、必达与禁写都在入口的话里；两关别的拍没有 settleBy', () => {
