@@ -767,33 +767,18 @@
           ],
           "actions": [
             {
-              "id": "shield_mingzhu_from_merfolk",
-              "label": "护住乐明珠",
-              "actionText": "我先利用殿内石像和珊瑚匕首护住受困的乐明珠，辨清鲛人的攻击方向。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "merfolk_attack_faced"
-            },
-            {
               "id": "repel_merfolk_with_sea_horn",
-              "label": "击退鲛人",
-              "actionText": "我抓住鲛人扑近的时机，以海蛇金角完成反击，让海神殿中的袭击暂时停下。",
+              "label": "在海神殿护住乐明珠、击退鲛人",
+              "actionText": "我先利用殿内石像和珊瑚匕首护住受困的乐明珠，辨清鲛人的攻击方向；再抓住鲛人扑近的时机，以海蛇金角完成反击，让海神殿中的袭击暂时停下。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "merfolk_attack_faced"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "supersededBy": {
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
@@ -841,33 +826,18 @@
           ],
           "actions": [
             {
-              "id": "remove_mingzhu_harpoon",
-              "label": "拔除鱼叉",
-              "actionText": "我确认倒刺和伤口方向，稳住乐明珠后拔除鲛人留下的鱼叉。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "harpoon_removed"
-            },
-            {
               "id": "stabilize_mingzhu_wound",
-              "label": "稳定伤势",
-              "actionText": "我立即止血包扎并确认乐明珠能够行动，不把救治过程扩写成后期关系。",
+              "label": "拔出鱼叉，稳住乐明珠伤势",
+              "actionText": "我确认倒刺和伤口方向，稳住乐明珠后拔除鲛人留下的鱼叉；再立即止血包扎并确认她能够行动，不把救治过程扩写成后期关系。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "harpoon_removed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "supersededBy": {
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
@@ -918,33 +888,18 @@
           ],
           "actions": [
             {
-              "id": "hear_biyu_war_history",
-              "label": "听清旧战与朱狐冠线索",
-              "actionText": "我让谢艺把碧鲮、鲛族、岳帅旧战和朱狐冠的关联分别说清。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sea_history_heard"
-            },
-            {
               "id": "answer_xieyi_mission",
-              "label": "回应谢艺的托付",
-              "actionText": "我承认这些线索的重要性，但不把相似等同于继承，明确保留自己的判断。",
+              "label": "听谢艺讲碧鲮旧战",
+              "actionText": "我让谢艺把碧鲮、鲛族、岳帅旧战和朱狐冠的关联分别说清；再承认这些线索的重要性，但不把相似等同于继承，明确保留自己的判断。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sea_history_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -990,33 +945,18 @@
           ],
           "actions": [
             {
-              "id": "account_for_missing_caravan",
-              "label": "清点失踪与留守人员",
-              "actionText": "我核对仍失踪的祁远、石刚等人和能够行动的队员，先定下撤离底线。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "caravan_accounted"
-            },
-            {
               "id": "observe_guiwang_envoy_arrival",
-              "label": "确认使者抵达",
-              "actionText": "白象与鬼王峒使者出现后，我停止贸然撤离，观察使者与碧鲮首领的接触。",
+              "label": "收拢残余商队",
+              "actionText": "我核对仍失踪的祁远、石刚等人和能够行动的队员，先定下撤离底线；白象与鬼王峒使者出现后，我停止贸然撤离，观察使者与碧鲮首领的接触。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "caravan_accounted"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1061,33 +1001,18 @@
           ],
           "actions": [
             {
-              "id": "support_qiyuan_arms_cover",
-              "label": "接住军火商说辞",
-              "actionText": "我沿着祁远的说法补足货源与交易条件，让阁罗相信我们是能供货的客商。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "arms_cover_accepted"
-            },
-            {
               "id": "settle_geluo_kickback",
-              "label": "敲定回扣与交易",
-              "actionText": "我把给阁罗的回扣和兵器交易条件说透，换取商队人员暂时安全。",
+              "label": "顺着祁远的说辞谈成兵器生意",
+              "actionText": "我沿着祁远的说法补足货源与交易条件，让阁罗相信我们是能供货的客商；再把给他的回扣和兵器交易条件说透，换取商队人员暂时安全。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "arms_cover_accepted"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1134,33 +1059,18 @@
           ],
           "actions": [
             {
-              "id": "assess_guiwang_arms_intent",
-              "label": "分析军器图谋",
-              "actionText": "我与云苍峰把鬼王峒采购数量、用途和北上风险逐项对照，确认这不只是普通交易。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "arms_intent_assessed"
-            },
-            {
               "id": "stop_guiwang_spy",
-              "label": "处置偷听眼线",
-              "actionText": "发现偷听者后，我立即阻断其传讯并完成现场处置，避免商队判断外泄。",
+              "label": "与云苍峰复盘军器图谋，揪出眼线",
+              "actionText": "我与云苍峰把鬼王峒采购数量、用途和北上风险逐项对照，确认这不只是普通交易；发现偷听者后，我立即阻断其传讯并完成现场处置，避免商队判断外泄。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "arms_intent_assessed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1272,33 +1182,18 @@
           ],
           "actions": [
             {
-              "id": "interrupt_snake_puppet_order",
-              "label": "打断蛇傀焚村命令",
-              "actionText": "蛇傀下令纵火时，我立即召集能够作战的人，从其随从与火源之间切入。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "snake_puppet_assault_opened"
-            },
-            {
               "id": "defeat_snake_puppet_group",
-              "label": "斩杀蛇傀解救族人",
-              "actionText": "我配合商队突袭斩杀蛇傀及其随从，确认碧鲮族人已摆脱现场控制。",
+              "label": "突袭蛇傀，救下碧鲮族",
+              "actionText": "蛇傀下令纵火时，我立即召集能够作战的人，从其随从与火源之间切入；再配合商队突袭斩杀蛇傀及其随从，确认碧鲮族人已摆脱现场控制。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "snake_puppet_assault_opened"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1343,33 +1238,18 @@
           ],
           "actions": [
             {
-              "id": "identify_guiwang_ruins",
-              "label": "识别鬼脸标记",
-              "actionText": "我确认废墟中的鬼脸标记属于鬼王峒，立即把宿营转为迎敌准备。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "ruins_defense_ready"
-            },
-            {
               "id": "support_yibiao_defense",
-              "label": "协助易彪守阵",
-              "actionText": "鬼战士来袭后，我配合易彪的阵形与弓弩火力守住废墟入口。",
+              "label": "识破鬼脸标记，守住古道废墟",
+              "actionText": "我确认废墟中的鬼脸标记属于鬼王峒，立即把宿营转为迎敌准备；鬼战士来袭后，我配合易彪的阵形与弓弩火力守住废墟入口。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "ruins_defense_ready"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "supersededBy": {
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
@@ -1419,33 +1299,18 @@
           ],
           "actions": [
             {
-              "id": "hold_against_dagu_force",
-              "label": "撑住达古围攻",
-              "actionText": "谈判被拒后，我继续组织弓弩和近战防线，为武二郎突击争取空间。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "dagu_line_held"
-            },
-            {
               "id": "witness_wuerlang_kill_dagu",
-              "label": "确认达古战败",
-              "actionText": "武二郎斩杀达古后，我确认鬼战士失去巫术支撑、商队已经脱险。",
+              "label": "撑住达古的围攻",
+              "actionText": "谈判被拒后，我继续组织弓弩和近战防线，为武二郎突击争取空间；武二郎斩杀达古后，我确认鬼战士失去巫术支撑、商队已经脱险。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "dagu_line_held"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "supersededBy": {
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
@@ -1493,33 +1358,18 @@
           ],
           "actions": [
             {
-              "id": "shield_suli_from_yinsha",
-              "label": "护住苏荔",
-              "actionText": "阴煞逼近时，我先阻止苏荔以自己换取片刻安全，正面承受阴寒压力。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "yinsha_pressure_faced"
-            },
-            {
               "id": "repel_yinsha_at_yiyang",
-              "label": "以一阳境逼退阴煞",
-              "actionText": "丹田真气爆发后，我稳住新破的一阳境，以阳气把阴煞暂时逼退。",
+              "label": "护住苏荔，逼退阴煞",
+              "actionText": "阴煞逼近时，我先阻止苏荔以自己换取片刻安全，正面承受阴寒压力；丹田真气爆发后，我稳住新破的一阳境，以阳气把阴煞暂时逼退，花苗仍付出伤亡。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "yinsha_pressure_faced"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         },
         "supersededBy": {
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
@@ -1645,33 +1495,18 @@
           ],
           "actions": [
             {
-              "id": "deescalate_migu_reception",
-              "label": "化解入口冲突",
-              "actionText": "接待者要带走苏荔、武二郎拔刀时，我配合云苍峰与谢艺把冲突压回交涉。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "guiwang_entry_cleared"
-            },
-            {
               "id": "map_guiwang_slave_routes",
-              "label": "记清洞窟路线",
-              "actionText": "进入鬼王峒后，我沿途记录岔路、层级与奴隶区位置，也确认苏荔的脚铃联络没有回应。",
+              "label": "随弥骨进鬼王峒",
+              "actionText": "接待者要带走苏荔、武二郎拔刀时，我配合云苍峰与谢艺把冲突压回交涉；进入鬼王峒后，我沿途记录岔路、层级与奴隶区位置，也确认苏荔的脚铃联络没有回应。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "guiwang_entry_cleared"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1870,33 +1705,18 @@
           ],
           "actions": [
             {
-              "id": "use_alarm_to_break_watch",
-              "label": "借机关异动摆脱看守",
-              "actionText": "阁罗被机关惊动离开时，我利用守卫注意转移寻找脱身位置。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "cave_escape_opened"
-            },
-            {
               "id": "pry_open_cave_passage",
-              "label": "撬开山洞通路",
-              "actionText": "我用匕首试探岩缝并撬开松动石块，确认前方山洞可以通行。",
+              "label": "趁机关异动脱身，撬开山洞",
+              "actionText": "阁罗被机关惊动离开时，我利用守卫注意转移寻找脱身位置；再用匕首试探岩缝并撬开松动石块，确认前方山洞可以通行。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "cave_escape_opened"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {

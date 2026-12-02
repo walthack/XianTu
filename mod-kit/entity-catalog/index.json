@@ -933,18 +933,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05_01:shield_mingzhu_from_merfolk",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05_02:remove_mingzhu_harpoon",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05_02:stabilize_mingzhu_wound",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
@@ -957,25 +945,7 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05_03:hear_biyu_war_history",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05_04:settle_geluo_kickback",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05_04:support_qiyuan_arms_cover",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05_05:hold_against_dagu_force",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
     },
@@ -987,31 +957,13 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05_06:assess_guiwang_arms_intent",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05_06:stop_guiwang_spy",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05_07:account_for_missing_caravan",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05_07:observe_guiwang_envoy_arrival",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05_08:identify_guiwang_ruins",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
     },
@@ -1029,12 +981,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05_09:shield_suli_from_yinsha",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05_10:agree_equal_guiwang_probe",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
@@ -1042,12 +988,6 @@
     {
       "kind": "action",
       "id": "lcq.event.s05_10:settle_ningyu_after_relapse",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05_11:deescalate_migu_reception",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
     },
@@ -1089,12 +1029,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s05_14:use_alarm_to_break_watch",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s05_15:confirm_redmiao_control",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
@@ -1108,12 +1042,6 @@
     {
       "kind": "action",
       "id": "lcq.event.s05_16:defeat_snake_puppet_group",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s05_16:interrupt_snake_puppet_order",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_05.json",
       "aliases": []
     },
@@ -1371,12 +1299,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s06_01:recognize_reversed_fusion",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s06_01:withdraw_from_collapsing_cavern",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
       "aliases": []
@@ -1389,25 +1311,7 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s06_02:reach_dragon_brain",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s06_03:accept_xiaozi_entrustment",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s06_03:reach_fallen_xieyi",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s06_04:follow_xiaozi_to_biji",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
       "aliases": []
     },
@@ -1420,18 +1324,6 @@
     {
       "kind": "action",
       "id": "lcq.event.s06_05:confirm_shanghou_identity",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s06_05:follow_zhu_route_to_village",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s06_06:accept_shanghou_treatment",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_06.json",
       "aliases": []
     },

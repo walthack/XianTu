@@ -160,7 +160,8 @@ test('six hand-authored contracts replay the full canonical rail deterministical
   for (const event of document.scenario.events) {
     assert.equal(event.playerCompletionContract?.kind, 'objective_action', event.id);
     assert.deepEqual(event.playerCompletionContract.settleOn, ['success'], event.id);
-    assert.equal(event.playerCompletionContract.actions.length, 2, event.id);
+    // 并步第六批：六拍都并成一个入口（settleBy=outcome），见 mergedStepBatch6.test.mjs。
+    assert.equal(event.playerCompletionContract.actions.length, event.playerCompletionContract.settleBy ? 1 : 2, event.id);
     assert.equal(event.playerCompletionContract.actions.some(action => action.id === 'advance_declared_objective'), false, event.id);
   }
   const { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction } = await loadTs('../src/modules/scenarioMods/runtime.ts');
