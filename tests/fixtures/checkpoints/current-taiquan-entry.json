@@ -17810,7 +17810,11 @@
                             "格开菊姐",
                             "出手救下何漪莲",
                             "护住何漪莲",
-                            "跃下阁楼"
+                            "跃下阁楼",
+                            "出手救人",
+                            "出手救她",
+                            "救下何漪莲",
+                            "救何漪莲"
                           ],
                           "rejectIf": [
                             "旁观",
@@ -17819,8 +17823,8 @@
                         },
                         "judgement": {
                           "kind": "escape",
-                          "difficulty": "normal",
-                          "difficultyValue": 11,
+                          "difficulty": "easy",
+                          "difficultyValue": 8,
                           "successOutcomes": [
                             "success",
                             "great_success",

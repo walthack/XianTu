@@ -29,6 +29,8 @@ const MERGED = {
 };
 const TANG_BANNED = /汉使|致歉|恢复|资格|在元正朝会/;
 const EXIT_SA = 'lyg.changgan_interlude';
+// 何漪莲车内一拍在第九批之后另改过（2026-12-03 用户定：两支都归顺、删定盟动作），AF「原样」比较不含这一拍。
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit']);
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
 const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
@@ -93,7 +95,7 @@ test('第九批数据：2 拍各一个入口、入口名对、原两步的话相
   assert.deepEqual(twinLabel('lyg.event.honglusi_amends'), [MERGED[S11].label]);
   assert.deepEqual(twinLabel('lyg.event.yuanzheng_globe'), [MERGED[S13].label]);
   for (const s of STAGES) {
-    const others = doc => doc.scenario.events.filter(e => !MERGED[e.id]);
+    const others = doc => doc.scenario.events.filter(e => !MERGED[e.id] && !LATER_EDITED.has(e.id));
     assert.deepEqual(others(NOW[s]), others(BEFORE[s]), `${s} 别的拍原样`);
     const { scenario: { events: _x, ...restNow }, ...topNow } = NOW[s];
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
@@ -117,7 +119,7 @@ test('第九批账本效果：2 拍原来两步都没有效果／作者短语／
     assert.deepEqual(restNow, restOld, `${id} 完成提示与其余字段同原收尾步`);
     for (const k of ['narrativeVariants', 'mustReach', 'skipWhen']) assert.equal(OLD_EVENT[id][k], undefined, `${id} 原来没有 ${k}`);
   }
-  const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
+  const phrases = s => s.scenario.events.filter(e => !LATER_EDITED.has(e.id)).flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
 });
 

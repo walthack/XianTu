@@ -1,8 +1,9 @@
 // 何漪莲人物线两拍（定稿 2026-12-02 17:36，方案 A＋改命版《车内归顺》）：
-// 拍 1 苍澜水果巷（圣果关，酒店乱战之后、圣果争夺之前）：两个入口——「旁观」直接完成；「出手格开菊姐」单次检定（escape／normal 11）。
+// 拍 1 苍澜水果巷（圣果关，酒店乱战之后、圣果争夺之前）：两个入口——「旁观」直接完成；「出手格开菊姐」单次检定（escape／easy 8，用户 2026-12-02 23:51）。
 // 可选拍走探索入口，冻结的 runtime.ts 不在探索选择上带 judgement；页面按 eventId／actionId 从存档合同取回（explorationJudgement.ts）再出判定卡。
 // 检定过写「救下」，不过（partial／failure）写「被劫走」，两种都完成这一拍；
-// 拍 2 车内归顺／车内定盟（太泉余波关，莫氏对质之后、传送离阵之前），按拍 1 结果分流；下水道救人按拍 1 结果换说法。
+// 拍 2 车内归顺（太泉余波关，莫氏对质之后、传送离阵之前）：按拍 1 结果换说法，但结果相同——不论救没救下都以「主子／奴婢」名分归顺、写 servant
+// （用户 2026-12-02 23:52 覆盖定稿里「救下线＝ally_confidante」的拆分）；下水道救人按拍 1 结果换说法。
 // 结果记在玩家知识账（outcomeEffects.playerKnowledge → knows.player.<factId>），切关整段携带。两拍都是可选拍，不点不卡主线。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,6 +25,17 @@ const HE = 'liuchao.character.he_yilian';
 const LEAK = /大将军府|何进|娇蛮|刁蛮|千金/;
 const LINE_ALLEY = '何漪莲仗着帮主之威与宿怨，在斗笠掩护下当街捉弄羞辱已失神智的尹馥兰，以此立住她落难前骄横得意、浑然不知大祸临头的反差。';
 const LINE_CAR = '何漪莲彻底放下洛帮大当家的戒备与心气，当面承认此前「不知是主子」，正式以「主子／奴婢」名分归顺程宗扬，并与宿敌尹馥兰转为同侍一主的关系。';
+// 救下支（用户 2026-12-03 拟稿，逐字）
+const SAVED_V = {
+  name: '车内归顺',
+  description: '程宗扬在外围恶战负伤，小紫驾车接他转场；拉开车门，却见何漪莲也安然坐在车内。她凭着苍澜那晚得来的预警，在太泉古阵里识破并避开了庞白鸿借周族设下的杀局，趁乱甩开广源行耳目，半路撞见小紫驾车接人便上车汇合；她衣着齐整、修为犹在，与同车已被小紫制住、神情温顺的尹馥兰形成强烈反差。小紫在驾驶座上促狭一笑：「程头儿救的人，自己找上门来还人情啦。」车内何漪莲熟练替负伤的程宗扬检视伤口、递上随身金疮药，不再端帮主架子，坦言在阵内亲眼证实了庞白鸿与周族吞并洛帮的勾当，若非苍澜那一晚，自己此刻怕是比身旁的尹馥兰更惨。她说洛帮的账归洛帮，欠下的这条命却要自己来还：出阵回洛都后，洛水船运听程宗扬调度，她借程宗扬之势拔除广源行埋在洛帮里的钉子。话到最后，她放下洛帮大当家的心气，头一回柔声唤他「主子」、自称「奴婢」，正式以「主子／奴婢」名分归顺程宗扬。',
+  axisBeat: '小紫驾车接负伤的程宗扬转场，苍澜获救的何漪莲已避开庞白鸿的杀局、自行上车汇合；她替程宗扬裹伤，许下洛水船运听他调度、借势拔除广源行的钉子，随后首次唤他「主子」，以「主子／奴婢」名分归顺。',
+  objective: '上小紫的车，收下何漪莲的归顺',
+  mustReach: '程宗扬负伤上了小紫的车，在苍澜获救的何漪莲已避开庞白鸿的杀局、自行上车汇合；她替他裹伤，许下出阵回洛都后洛水船运听程宗扬调度、借势拔除广源行埋在洛帮里的钉子；她首次柔声唤他「主子」、自称「奴婢」，以此名分归顺程宗扬。',
+};
+const savedWhen = op => v => v.when.length === 1 && v.when[0].path === `knows.player.${SAVED}` && v.when[0].operator === op && v.when[0].value === true;
+// 「出手救人」手打短语（用户 2026-12-02 23:51 同意的几句）
+const INTERCEPT_PHRASES = ['出手救人', '出手救她', '救下何漪莲', '救何漪莲', '格开菊姐'];
 
 const json = rel => JSON.parse(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'));
 const stage = id => json(`src/modules/scenarioMods/builtins/data/${id}.json`);
@@ -77,7 +89,7 @@ function intercept(save, outcome) {
   assert.equal(judgement?.kind, 'escape');
   const prepared = P.prepareEventActionJudgement(save, { ...action, judgement }, 0);
   assert.equal(prepared.kind, 'issued');
-  assert.deepEqual(prepared.proposal.difficulty, { band: 'normal', value: 11 });
+  assert.deepEqual(prepared.proposal.difficulty, { band: 'easy', value: 8 });
   const resolution = J.resolvePendingJudgement(save, prepared.proposal.id, { currentTurn: 0, testOutcome: outcome });
   assert.equal(resolution.outcome, outcome);
   const result = R.recordStoryEventStructuredAction(save, action, { judgementResolution: resolution });
@@ -113,7 +125,7 @@ test('两拍挂各关首章、可选、窗口条件；在场人物在名册；�
   assert.deepEqual(b.settleOn, ['success', 'partial', 'failure'], '检定不过也完成这一拍');
   assert.equal(b.actions[0].judgement, undefined);
   const j = b.actions[1].judgement;
-  assert.deepEqual([j.kind, j.difficulty, j.difficultyValue], ['escape', 'normal', 11]);
+  assert.deepEqual([j.kind, j.difficulty, j.difficultyValue], ['escape', 'easy', 8]);
   assert.deepEqual(b.actions[1].outcomeEffects.success.playerKnowledge.map(k => k.factId), [SAVED]);
   for (const o of ['partial', 'failure']) assert.deepEqual(b.actions[1].outcomeEffects[o].playerKnowledge.map(k => k.factId), [CAPTURED]);
 });
@@ -126,29 +138,40 @@ test('合规两行原文在、只出现一次，没有多余展开；不写串�
   assert.equal(count(e1.description, LINE_ALLEY), 1);
   assert.equal(count(e1.narrativeVariants[0].description, LINE_ALLEY), 1);
   assert.equal(texts(e1).filter(t => t.includes('斗笠')).length, 2);
-  // 车内侍奉段：只在归顺支说明里一行；定盟支没有
+  // 车内侍奉段：只在没救下那一支（及同文的基础说明）里一行；救下那一支没有
   assert.equal(count(e2.description, LINE_CAR), 1);
-  const servantV = e2.narrativeVariants.find(v => v.name === '车内归顺'), allyV = e2.narrativeVariants.find(v => v.name === '车内定盟');
+  const servantV = e2.narrativeVariants.find(savedWhen('neq')), savedV = e2.narrativeVariants.find(savedWhen('eq'));
   assert.equal(count(servantV.description, LINE_CAR), 1);
-  assert.equal(allyV.description.includes(LINE_CAR), false);
+  assert.equal(savedV.description.includes(LINE_CAR), false);
   assert.equal(texts(e2).filter(t => t.includes(LINE_CAR)).length, 2);
   assert.equal(texts(e2).filter(t => /侍奉/.test(t)).length, 0);
   for (const e of [e1, e2, ev(SEWER, AF)]) for (const t of [...texts(e), ...(ev(SEWER, AF).narrativeVariants || []).map(v => v.mustReach || '')]) assert.doesNotMatch(t, LEAK, t);
   for (const e of [e1, e2]) for (const a of e.playerCompletionContract.actions) assert.doesNotMatch(a.actionText, /去(?:往|到)?[^，。]{0,6}(?:镇|城|州|都|国|阵)/, a.actionText);
 });
 
-test('拍 2 两支称呼互不串：归顺支「主子／奴婢」，定盟支「程公子／程爷」「我／奴家」且挡住主子／奴婢', () => {
+test('拍 2 两支都是「车内归顺」、都以「主子／奴婢」归顺：救下支文案逐字；救下支不写侍奉那一行、不写同侍一主；没有定盟动作', () => {
   const e2 = ev(B2, AF);
-  const servantV = e2.narrativeVariants.find(v => v.name === '车内归顺'), allyV = e2.narrativeVariants.find(v => v.name === '车内定盟');
+  assert.equal(e2.narrativeVariants.length, 2);
+  const servantV = e2.narrativeVariants.find(savedWhen('neq')), savedV = e2.narrativeVariants.find(savedWhen('eq'));
+  assert.equal(servantV.name, '车内归顺');
   assert.match(servantV.mustReach, /唤他「主子」、自称「奴婢」/);
-  assert.doesNotMatch(servantV.mustReach, /程公子|程爷/);
-  assert.match(allyV.mustReach, /「程公子」或「程爷」/);
-  assert.match(allyV.mustReach, /自称「我」或「奴家」/);
-  assert.match(allyV.mustReach, /全程不称主子、不自称奴婢/);
-  assert.doesNotMatch(allyV.mustReach.replace('全程不称主子、不自称奴婢', ''), /主子|奴婢/);
-  const ally = e2.playerCompletionContract.actions.find(a => a.id === 'act.hyl.submit.ally');
-  for (const t of [ally.label, ally.actionText, ...Object.values(ally.outcomeText), allyV.objective, allyV.axisBeat]) assert.doesNotMatch(t, /主子|奴婢/, t);
-  assert.doesNotMatch(allyV.description.replace('不称主子、不自称奴婢', ''), /主子|奴婢/);
+  // 救下支逐字
+  assert.deepEqual(Object.fromEntries(Object.entries(savedV).filter(([k]) => k !== 'when')), SAVED_V);
+  assert.match(savedV.mustReach, /唤他「主子」、自称「奴婢」/);
+  for (const t of Object.values(SAVED_V)) {
+    assert.equal(t.includes(LINE_CAR), false, t);
+    assert.doesNotMatch(t, /同侍一主|侍奉|程公子|程爷|定盟|平辈|盟友|不称主子|不自称奴婢/, t);
+  }
+  // 只留归顺一个动作，两支都看得到（只要下水道救人已完成），没有定盟动作、没有否定词
+  const acts = e2.playerCompletionContract.actions;
+  assert.deepEqual(acts.map(a => a.id), ['act.hyl.submit.servant']);
+  const a = acts[0];
+  assert.equal(a.label, '上车，收下何漪莲的归顺');
+  assert.equal(a.actionText, '我上了小紫的车，收下何漪莲的归顺。');
+  assert.deepEqual(a.visibleWhen, [{ path: 'flags.event.taiquan_afterfall_02.done', operator: 'eq', value: true }]);
+  assert.deepEqual(a.intentMatch, { matchAny: ['收下何漪莲的归顺', '收下她的归顺'] });
+  assert.deepEqual(a.outcomeEffects.success.playerKnowledge.map(k => k.factId), [SERVANT]);
+  assert.doesNotMatch(JSON.stringify(e2), /ally_confidante|act\.hyl\.submit\.ally|定盟|平辈盟友|程公子/);
 });
 
 test('默认路线不点这两拍：窗口对（酒店乱战前不出、圣果争夺后不出；莫氏对质前不出、离阵后不出），照样走出两关；旧档（两拍和下水道说法拿掉）同样走得出，激活顺序除这两拍外一致', async () => {
@@ -204,7 +227,7 @@ test('拍 1 旁观（A）：直接完成，记「被劫走」；下水道照原�
   assert.equal(knows(s, ALLY), false);
 });
 
-test('拍 1 出手、检定过：完成这一拍，记「救下」＋何漪莲人情；主线下一手是圣果争夺；「救下」切关仍在；下水道只剩尹馥兰；拍 2 走定盟支，记 ally_confidante', async () => {
+test('拍 1 出手、检定过：完成这一拍，记「救下」＋何漪莲人情；主线下一手是圣果争夺；「救下」切关仍在；下水道只剩尹馥兰；拍 2 读救下说法，同样归顺、记 servant', async () => {
   const x = intercept(await afterSf09(), 'success');
   let s = x.save;
   assert.equal(x.result.completed, true);
@@ -221,14 +244,16 @@ test('拍 1 出手、检定过：完成这一拍，记「救下」＋何漪莲�
   assert.match(sewer.mustReach, /下水道里只有尹馥兰一人/);
   assert.equal(V.narrativeVariantReplacesCanonRail(rt(s).events.find(e => e.id === SEWER), rt(s).flags, rt(s).divergences, rt(s), s), true);
   s = await toAfterfall(s, r => done(r, 'lyl.event.taiquan_afterfall_04_beat'));
+  assert.equal(rt(s).flags['event.taiquan_afterfall_02.done'], true, '救下线到这一拍时下水道救人也已完成（按钮只看这一条）');
   const view = narrative(s, B2);
-  assert.equal(view.name, '车内定盟');
-  assert.match(view.mustReach, /程公子/);
-  assert.deepEqual(actionsOf(s, B2).map(x => x.actionId), ['act.hyl.submit.ally']);
-  const b = click(s, B2, 'act.hyl.submit.ally'); s = b.save;
+  assert.equal(view.name, '车内归顺');
+  assert.equal(view.description, SAVED_V.description);
+  assert.equal(view.mustReach, SAVED_V.mustReach);
+  assert.deepEqual(actionsOf(s, B2).map(x => x.actionId), ['act.hyl.submit.servant']);
+  const b = click(s, B2, 'act.hyl.submit.servant'); s = b.save;
   assert.equal(b.result.completed, true);
-  assert.equal(knows(s, ALLY), true);
-  assert.equal(knows(s, SERVANT), false);
+  assert.equal(knows(s, SERVANT), true);
+  assert.equal(knows(s, ALLY), false);
 });
 
 for (const outcome of ['partial', 'failure', 'critical_failure']) {
@@ -254,7 +279,7 @@ test('explorationContractJudgement：只认探索来源，按 eventId／actionId
   const got = X.explorationContractJudgement(s, hit);
   assert.deepEqual(got, rt(s).events.find(e => e.id === B1).playerCompletionContract.actions[1].judgement);
   got.difficultyValue = 99;
-  assert.equal(X.explorationContractJudgement(s, hit).difficultyValue, 11, '改副本不动存档');
+  assert.equal(X.explorationContractJudgement(s, hit).difficultyValue, 8, '改副本不动存档');
   assert.equal(X.explorationContractJudgement(s, stand), undefined, '动作没写判定');
   assert.equal(X.explorationContractJudgement(s, { ...hit, source: 'event_engine' }), undefined, '主线来源不走这条');
   assert.equal(X.explorationContractJudgement(s, { ...hit, actionId: 'nope' }), undefined);
@@ -293,15 +318,41 @@ test('武二郎不在队换说法：默认路线（已离队）读兜底版；�
   assert.match(view.mustReach, /武二郎破墙冲出/);
 });
 
-test('负例：拍 2 归顺支要求下水道救人已完成；定盟支不对未救下的档开放；09 之前拍 1 不激活', async () => {
-  let s = await afterSf09();
-  s = click(s, B1, 'act.hyl.canglan.stand_by').save;
-  s = await toAfterfall(s, r => done(r, 'lyl.event.taiquan_afterfall_04_beat'));
-  const noSewer = structuredClone(s);
-  rt(noSewer).flags['event.taiquan_afterfall_02.done'] = false;
-  assert.equal(actionsOf(noSewer, B2).length, 0, '没救过下水道的人，不出归顺按钮');
-  assert.equal(actionsOf(s, B2).some(a => a.actionId === 'act.hyl.submit.ally'), false);
+test('负例：拍 2 归顺按钮要求下水道救人已完成（救没救下都一样）；两支都没有定盟按钮；09 之前拍 1 不激活', async () => {
+  for (const route of [STAND, 'saved']) {
+    let s = await afterSf09();
+    s = route === STAND ? click(s, B1, STAND).save : intercept(s, 'success').save;
+    s = await toAfterfall(s, r => done(r, 'lyl.event.taiquan_afterfall_04_beat'));
+    assert.deepEqual(actionsOf(s, B2).map(a => a.actionId), ['act.hyl.submit.servant'], route);
+    const noSewer = structuredClone(s);
+    rt(noSewer).flags['event.taiquan_afterfall_02.done'] = false;
+    assert.equal(actionsOf(noSewer, B2).length, 0, `${route}：下水道救人没完成不出归顺按钮`);
+  }
   const before = await walk(entry(), r => r.modId === SF && (r.activeEventIds || []).includes('lyl.event.taiquan_sacred_fruit_09'));
   assert.equal((rt(before).activeEventIds || []).includes(B1), false);
   assert.equal(actionsOf(before, B1).length, 0);
+});
+
+// 探索种子拍的手打短语不走本地确定性匹配（runtime 只认主线当前拍、resolveOptionalLineAlias 只认非人物线停靠点），
+// 交意图模型，模型选中后 naturalIntentRouter 再按 rejectIf 否决。没有导出的函数能对探索拍跑短语，
+// 这里照 resolveOptionalLineAlias／runtime 同一口径（去空白标点后 rejectIf 优先、matchAny 任一包含）判两个动作互不抢。
+const compactText = t => String(t).replace(/[\s，。！？、；：,.!?;:「」『』“”"']/g, '');
+const phraseHit = (intent, text) => {
+  const raw = compactText(text), list = l => (l || []).map(compactText).filter(Boolean);
+  if (list(intent.rejectIf).some(w => raw.includes(w))) return false;
+  return list(intent.matchAny).some(w => raw.includes(w));
+};
+test('拍 1 手打短语：用户同意的几句都对到出手、不对到旁观；「旁观」「不插手」只对到旁观；无关的话两个都对不上', () => {
+  const acts = ev(B1, SF).playerCompletionContract.actions;
+  const [stand, hit] = [STAND, INTERCEPT].map(id => acts.find(a => a.id === id).intentMatch);
+  for (const p of INTERCEPT_PHRASES) assert.ok(hit.matchAny.includes(p), p);
+  assert.equal(new Set(hit.matchAny).size, hit.matchAny.length, '短语不重复');
+  assert.deepEqual(stand, { matchAny: ['旁观', '不插手', '任由小紫收网', '先顾住巷里的乱局', '先接应武二郎'], rejectIf: ['格开菊姐', '出手救'] }, '旁观词表不动');
+  const who = text => [STAND, INTERCEPT].filter((id, i) => phraseHit([stand, hit][i], text));
+  for (const p of INTERCEPT_PHRASES) assert.deepEqual(who(p), [INTERCEPT], p);
+  for (const p of ['我出手救人', '我跃下去救下何漪莲！']) assert.deepEqual(who(p), [INTERCEPT], p);
+  for (const p of ['旁观', '不插手', '我先旁观']) assert.deepEqual(who(p), [STAND], p);
+  for (const p of ['我四处看看', '问小紫这巷子什么来头']) assert.deepEqual(who(p), [], p);
+  // 两边都说到时谁也不认（否定优先）
+  assert.deepEqual(who('我不插手，也不出手救人'), []);
 });
