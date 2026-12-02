@@ -5462,7 +5462,8 @@
       "text": "洛都政变余波尚未平息，刘建、吕氏、左武军与宫中秘境同时牵动汉宫终局。程宗扬必须在内廷与军变之间抢回主动。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "lyl.location.nangong"
     },
     "initialFlags": {
       "event.han_palace_endgame_01.done": false,

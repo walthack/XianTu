@@ -145,6 +145,15 @@
           }
         ]
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": null,
+      "entries": {
+        "locationId": "liuchao.location.junzhou"
+      }
     }
   ]
 }

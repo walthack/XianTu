@@ -5272,7 +5272,8 @@
       "text": "甘露变后的长安并未平静。窥基魔化、李辅国夺舍、婆娑宝树与太皇太后返老还童接连出现；此关收束到原作当前断点，后续主轴保留开放口等待续补。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "lyg.location.wuyang_mansion"
     },
     "initialFlags": {
       "event.shituolin_endgame_01.done": false,

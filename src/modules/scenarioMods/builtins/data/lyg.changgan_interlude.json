@@ -5358,7 +5358,8 @@
       "text": "长安表面是年节往来，暗处却有昭南、宗室、十方丛林和赵飞燕病线一起翻涌。程宗扬要在礼数与杀局之间找出真正的刀口。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "lyg.location.changan"
     },
     "initialFlags": {
       "event.changgan_interlude_01.done": false,

@@ -3950,7 +3950,8 @@
       "text": "宋国朝堂决定以江州清除岳鹏举余党，云水航道被封。程宗扬在晴州筹钱、调人、探黑魔海巢穴，为江州大战抢时间。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.qingzhou"
     },
     "initialFlags": {
       "event.s10_01.done": false,

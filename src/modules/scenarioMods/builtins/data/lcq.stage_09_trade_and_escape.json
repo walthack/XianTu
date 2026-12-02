@@ -3932,7 +3932,8 @@
       "text": "玄武湖之战落幕后，建康转入利益分配与云氏商局。可苏妲己的追杀并未结束，小紫重伤和沉江脱险把程宗扬推向广阳与黑魔海内部。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.jiankang"
     },
     "initialFlags": {
       "event.s09_01.done": false,

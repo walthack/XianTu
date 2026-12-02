@@ -5269,7 +5269,8 @@
       "text": "甘露变之后，长安陷入失控余波。寺观劫掠、蓬莱秘阁审判与唐皇弑逆接连发生，程宗扬不得不重新判断唐国权力核心。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "lyg.location.wuyang_mansion"
     },
     "initialFlags": {
       "event.ganlu_aftershock_01.done": false,

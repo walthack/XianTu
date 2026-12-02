@@ -3932,7 +3932,8 @@
       "text": "江州前线已近。烈山三川口成为星月湖军与宋军捧日军的第一处正面战场，程宗扬也开始把商战手段接入军争。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.lie"
     },
     "initialFlags": {
       "event.s11_01.done": false,

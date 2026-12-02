@@ -5213,7 +5213,8 @@
       "text": "江州之后，临安的市井情报与禁军疑云先一步浮现。程宗扬从瓦棚、小瀛洲和明庆寺三处入口摸到黑魔海可能渗透禁军的线索。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.linan"
     },
     "initialFlags": {
       "event.lin_an_bridge_01.done": false,

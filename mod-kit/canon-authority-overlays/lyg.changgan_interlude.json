@@ -1570,6 +1570,15 @@
       "path": "scenario.events[id=lyg.event.interrogate_feiniao_yingzi].locationId",
       "from": "liuchao.location.changan",
       "to": "lyg.location.changan"
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": null,
+      "entries": {
+        "locationId": "lyg.location.changan"
+      }
     }
   ]
 }
