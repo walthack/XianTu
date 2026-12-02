@@ -108,8 +108,17 @@ test('05b 包开（默认游戏）：并步拍的合同同内置关（本关没�
 });
 
 test('05b 保留的拍（该留①②、殇侯三步、解蛊与白纸信）：整拍与并步前完全一样', () => {
+  // 用户 2026-12-02 21:19（裁定 #249）：揭开身份一拍的收尾按钮改字，只对这三处文字开例外，其余照旧逐字比
+  const REVEAL_TEXT_1202 = { label: '确认朱老头的真实身份并听天命之说', actionText: '我确认朱老头的真实身份并听天命之说。', success: '确认朱老头的真实身份并听天命之说。' };
+  const expected = id => {
+    const old = JSON.parse(JSON.stringify(OLD_EVENT[id]));
+    if (id !== E('shanghou_revealed')) return old;
+    const confirm = old.playerCompletionContract.actions.find(x => x.id === 'confirm_zhu_is_shanghou');
+    confirm.label = REVEAL_TEXT_1202.label; confirm.actionText = REVEAL_TEXT_1202.actionText; confirm.outcomeText.success = REVEAL_TEXT_1202.success;
+    return old;
+  };
   for (const id of KEPT) {
-    assert.deepEqual(eventOf(id), OLD_EVENT[id], `${id} 原样`);
+    assert.deepEqual(eventOf(id), expected(id), `${id} 原样`);
     assert.equal(eventOf(id).playerCompletionContract.settleBy, undefined, id);
     assert.ok(eventOf(id).playerCompletionContract.actions.length >= 2, id);
   }
