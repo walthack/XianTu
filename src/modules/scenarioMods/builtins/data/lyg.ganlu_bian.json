@@ -579,33 +579,18 @@
           ],
           "actions": [
             {
-              "id": "hear_liang_closed_gate_request",
-              "label": "确认闭门请求",
-              "actionText": "我通过杨玉环确认李昂要求天策府闭门不涉的原话与时限。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "liang_request_heard"
-            },
-            {
               "id": "record_yu_chaoen_assignment",
-              "label": "记录牵制目标",
-              "actionText": "我把牵制鱼朝恩与天策府闭门分开记录，不把杨玉环的质疑误写成计划取消。",
+              "label": "从杨玉环处接下闭门密令",
+              "actionText": "我通过杨玉环确认李昂要求天策府闭门不涉的原话与时限；再把牵制鱼朝恩与天策府闭门分开记录，不把杨玉环的质疑误写成计划取消。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "liang_request_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -649,33 +634,18 @@
           ],
           "actions": [
             {
-              "id": "verify_li_aid_in_wang_case",
-              "label": "核对王守澄案协助",
-              "actionText": "我让黎锦香说明她在王守澄案中实际做过什么，并与已知现场分开比对。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "li_wang_case_checked"
-            },
-            {
               "id": "open_guangyuan_inquiry",
-              "label": "追问广源行控制方式",
-              "actionText": "确认会面可信后，我追问广源行如何利用人质、婚姻和晋升控制周飞。",
+              "label": "赴废客栈会见黎锦香",
+              "actionText": "我让黎锦香说明她在王守澄案中暗中相助时实际做过什么，并与已知现场分开比对；确认会面可信后，我追问广源行如何利用人质、婚姻和晋升控制周飞。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "li_wang_case_checked"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -719,33 +689,18 @@
           ],
           "actions": [
             {
-              "id": "map_guangyuan_ranks",
-              "label": "记录等级制",
-              "actionText": "我把黎锦香提到的等级、奖惩与人质手段逐项记下。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "guangyuan_ranks_mapped"
-            },
-            {
               "id": "separate_zhou_choice_and_control",
-              "label": "区分周飞选择与受控",
-              "actionText": "我区分周飞主动逐权与广源行控制造成的后果，不替他免除责任。",
+              "label": "听黎锦香讲清广源行的控制",
+              "actionText": "我把黎锦香提到的等级、奖惩与人质手段逐项记下；再区分周飞主动逐权与广源行控制造成的后果，不替他免除责任。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "guangyuan_ranks_mapped"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -791,33 +746,18 @@
           ],
           "actions": [
             {
-              "id": "identify_zhou_buddhist_terms",
-              "label": "核对合谋条件",
-              "actionText": "我让黎锦香说清周飞与十方丛林交换的条件和目标名单。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "zhou_plot_terms_known"
-            },
-            {
               "id": "set_household_counterwatch",
-              "label": "布置程宅反监视",
-              "actionText": "我依据已知目标布置反监视，只防备已证实的计划，不把威胁写成既成伤害。",
+              "label": "听黎锦香说清合谋，布下反监视",
+              "actionText": "我让黎锦香说清周飞与十方丛林交换的条件和目标名单，确认孙寿与小紫被列为优先目标；再依据已知目标布置反监视，只防备已证实的计划，不把威胁写成既成伤害。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "zhou_plot_terms_known"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -861,33 +801,18 @@
           ],
           "actions": [
             {
-              "id": "reconstruct_li_house_infiltration",
-              "label": "复盘潜入经过",
-              "actionText": "我让黎锦香按进入、失手和撤离顺序复盘潜入程宅的过程。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "li_infiltration_reconstructed"
-            },
-            {
               "id": "locate_feiniao_custody",
-              "label": "确认飞鸟萤子状态",
-              "actionText": "我确认飞鸟萤子被带到何处、目前是否能回答问题，再进入下一步审讯。",
+              "label": "让黎锦香交代潜入与劫俘经过",
+              "actionText": "我让黎锦香按进入、失手和撤离顺序复盘潜入程宅的过程；接着确认飞鸟萤子被带到何处、目前是否能回答问题，再进入下一步审讯。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "li_infiltration_reconstructed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -931,33 +856,18 @@
           ],
           "actions": [
             {
-              "id": "ask_feiniao_employer_target",
-              "label": "确认雇佣目标",
-              "actionText": "我先确认谁雇佣飞鸟萤子、要寻找何人，避免把推测当作家族真相。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "feiniao_target_stated"
-            },
-            {
               "id": "log_futsu_and_seal_clues",
-              "label": "记录剑柄与印信线索",
-              "actionText": "我把布都御魂剑柄、藤原秀子后裔和印信线索分别记录，等待后续实物核验。",
+              "label": "问出飞鸟家族与剑柄线索",
+              "actionText": "我先确认谁雇佣飞鸟萤子、要寻找何人，避免把推测当作家族真相；再把布都御魂剑柄、藤原秀子后裔和印信线索分别记录，等待后续实物核验。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "feiniao_target_stated"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1003,33 +913,18 @@
           ],
           "actions": [
             {
-              "id": "record_eunuch_inquiry_roles",
-              "label": "记录追凶分工",
-              "actionText": "我从可靠消息中确认李辅国、鱼朝恩、仇士良与田令孜在追凶中的位置。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "eunuch_roles_logged"
-            },
-            {
               "id": "identify_eunuch_suspicion_lines",
-              "label": "标记猜忌方向",
-              "actionText": "我把李辅国对田令孜与绛王的警告列为内部猜忌，不预判哪一方已经动手。",
+              "label": "打听博陆王府追凶的分工",
+              "actionText": "我从可靠消息中确认李辅国、鱼朝恩、仇士良与田令孜在追凶中的位置；再把李辅国对田令孜与绛王的警告列为内部猜忌，不预判哪一方已经动手。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "eunuch_roles_logged"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1075,33 +970,18 @@
           ],
           "actions": [
             {
-              "id": "assemble_ganlu_intelligence",
-              "label": "汇总甘露情报",
-              "actionText": "我把郑注、李训、窥基和宦官集团的动向按来源与时间排好。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "ganlu_intelligence_assembled"
-            },
-            {
               "id": "approve_monk_release_gambit",
-              "label": "采纳释放搅局计",
-              "actionText": "我在明确不替番僧承诺立场的前提下，同意释放净念与纳觉容部转移窥基注意。",
+              "label": "与杨玉环、贾文和议定搅局计",
+              "actionText": "我把郑注、李训、窥基和宦官集团的动向按来源与时间排好；再在明确不替番僧承诺立场的前提下，同意释放净念与纳觉容部转移窥基注意。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "ganlu_intelligence_assembled"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1140,33 +1020,18 @@
           ],
           "actions": [
             {
-              "id": "ask_yaochi_qihai_method",
-              "label": "询问气海提升法",
-              "actionText": "我让白霓裳说明瑶池宗强提气海的步骤与适用条件。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "yaochi_method_heard"
-            },
-            {
               "id": "record_forced_upgrade_cost",
-              "label": "记录强提代价",
-              "actionText": "我确认朱殷潜力受限是已知代价，不把询问写成小紫已经闭关或晋级。",
+              "label": "陪小紫问白霓裳气海提升法",
+              "actionText": "我让白霓裳说明瑶池宗强提气海的步骤与适用条件；再确认朱殷潜力受限是已知代价，不把询问写成小紫已经闭关或晋级。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "yaochi_method_heard"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1207,33 +1072,18 @@
           ],
           "actions": [
             {
-              "id": "verify_household_duel_result",
-              "label": "核对比武结果",
-              "actionText": "我确认杨玉环与白霓裳的实际胜负以及榜上记录。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "household_board_verified"
-            },
-            {
               "id": "close_before_liangzhou_bouts",
-              "label": "在凉州赛前收束",
-              "actionText": "我把程宅战榜作为本关交接点，不提前宣告铁马堂八强或凉州盟下一场对阵。",
+              "label": "看程宅战榜张贴",
+              "actionText": "我确认杨玉环与白霓裳的实际胜负以及榜上记录；再把程宅战榜作为本关交接点，不提前宣告铁马堂八强或凉州盟下一场对阵。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "household_board_verified"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ]

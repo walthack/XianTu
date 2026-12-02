@@ -2265,19 +2265,7 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.ambush_at_shuixiang:stabilize_prescription_poison",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.bai_nichang_defeat:locate_feiniao_custody",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.bai_nichang_defeat:reconstruct_li_house_infiltration",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
@@ -2362,12 +2350,6 @@
     {
       "kind": "action",
       "id": "lyg.event.capture_feiniao:record_feiniao_refusal",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.capture_feiniao:state_feiniao_case_context",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
     },
@@ -2517,12 +2499,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.escape_or_counter:secure_prince_treatment",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.feiniao_hilt_clue:record_hilt_and_seal_clues",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -2535,19 +2511,7 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.final_showdown:clear_poolside_toxic_smoke",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.forewarned_from_xinyong:choose_informed_resistance",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.forewarned_from_xinyong:hear_tantric_warning",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
     },
@@ -2608,12 +2572,6 @@
     {
       "kind": "action",
       "id": "lyg.event.ganlu_crisis_final:close_before_liangzhou_bouts",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.ganlu_crisis_final:verify_household_duel_result",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
@@ -2721,31 +2679,13 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.investigate_te_master:observe_qinglongsi_spoils",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.investigate_te_master:withdraw_before_exposure",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
     },
     {
       "kind": "action",
-      "id": "lyg.event.jia_wenhe_plan:map_guangyuan_ranks",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.jia_wenhe_plan:separate_zhou_choice_and_control",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.li_jinxiang_meeting:hear_liang_closed_gate_request",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
@@ -2763,20 +2703,8 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.liangzhou_victory:ask_feiniao_employer_target",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.liangzhou_victory:log_futsu_and_seal_clues",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.lure_pan_jinlian:establish_shuixiang_watch",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
     },
     {
@@ -2823,12 +2751,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.raid_qinglongsi:open_mani_rescue_window",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.raid_qinglongsi:verify_mani_rescue_outcome",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
@@ -2836,12 +2758,6 @@
     {
       "kind": "action",
       "id": "lyg.event.release_jingnian:identify_eunuch_suspicion_lines",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.release_jingnian:record_eunuch_inquiry_roles",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
@@ -3153,12 +3069,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.shixiang_s10:separate_palace_and_buddhist_leads",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.shixiang_s10:set_response_boundary",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
@@ -3183,12 +3093,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.shixiang_s12:record_red_lotus_alignment",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.shixiang_s13:record_qin_envoy_claim",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
@@ -3207,12 +3111,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.shixiang_s14:survey_abandoned_palace",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.shuixiang_lure_setup:finish_shuixiang_lure_ring",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
       "aliases": []
@@ -3221,12 +3119,6 @@
       "kind": "action",
       "id": "lyg.event.song_tongwen:accept_libu_tongwen_seal",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_interlude.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.soul_summoning:identify_zhou_buddhist_terms",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
     {
@@ -3244,12 +3136,6 @@
     {
       "kind": "action",
       "id": "lyg.event.su_sha_identified:approve_monk_release_gambit",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.su_sha_identified:assemble_ganlu_intelligence",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
@@ -3279,20 +3165,8 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.track_dagger_attacker:inspect_eunuch_murder_scene",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.track_dagger_attacker:preserve_motive_branches",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.xiao_zi_departure:ask_yaochi_qihai_method",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
     {
@@ -3322,12 +3196,6 @@
     {
       "kind": "action",
       "id": "lyg.event.yang_yuhuan_report:open_guangyuan_inquiry",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.yang_yuhuan_report:verify_li_aid_in_wang_case",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json",
       "aliases": []
     },
