@@ -992,33 +992,18 @@
           ],
           "actions": [
             {
-              "id": "read_jiangzhou_reports",
-              "label": "逐份核对江州军情",
-              "actionText": "我与秦桧、俞子元逐份核对丹阳交涉、军费札子和秦翰请命刺杀孟非卿三条军情。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "reports_checked"
-            },
-            {
               "id": "dispatch_jiangzhou_messenger",
-              "label": "派快马向江州示警",
-              "actionText": "林清浦确认水镜被围城法阵阻断后，我命俞子元立即派人以最快速度赶往江州示警。",
+              "label": "核对江州军情，派快马示警",
+              "actionText": "我与秦桧、俞子元逐份核对丹阳交涉、军费札子和秦翰请命刺杀孟非卿三条军情；林清浦确认水镜被围城法阵阻断后，我命俞子元立即派人以最快速度赶往江州示警。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "reports_checked"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1064,33 +1049,18 @@
           ],
           "actions": [
             {
-              "id": "offer_mammoth_tusks",
-              "label": "以猛玛牙委托押运",
-              "actionText": "我让人抬出两根猛玛牙，向李寅臣提出送往晴州的押运委托，以此打开话头。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "escort_offer_made"
-            },
-            {
               "id": "hear_weiyuan_decision",
-              "label": "听清夫妇对婚事的争执",
-              "actionText": "我在厅中等候时留意后堂动静，确认阮香琳主张以李师师的婚事换取太尉府放过镖局。",
+              "label": "以押运象牙为名拜访李寅臣",
+              "actionText": "我让人抬出两根猛玛牙，向李寅臣提出送往晴州的押运委托，以此打开话头；再在厅中等候时留意后堂动静，确认阮香琳主张以李师师的婚事换取太尉府放过镖局。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "escort_offer_made"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1133,33 +1103,18 @@
           ],
           "actions": [
             {
-              "id": "observe_tulong_sale",
-              "label": "看清林冲买下屠龙刀",
-              "actionText": "我留在司营巷旁看灰衣人将屠龙刀卖给林冲，并提醒随从这是高衙内设下的局。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sale_observed"
-            },
-            {
               "id": "witness_assassins_repulsed",
-              "label": "确认林冲与鲁智深击退刺客",
-              "actionText": "藏剑竹杖骤然发难后，我没有抢先改写局面，只看清林冲拔刀援手、与鲁智深合力击退刺客。",
+              "label": "在司营巷旁观林冲买刀",
+              "actionText": "我留在司营巷旁看灰衣人将屠龙刀卖给林冲，并提醒随从这是高衙内设下的局；藏剑竹杖骤然发难后，我没有抢先改写局面，只看清林冲拔刀援手、与鲁智深合力击退刺客。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sale_observed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1206,33 +1161,18 @@
           ],
           "actions": [
             {
-              "id": "identify_aunt_as_madam_lin",
-              "label": "确认凝姨就是林娘子阮香凝",
-              "actionText": "我在林家楼上认出李师师口中的凝姨就是林冲之妻阮香凝，先不当面揭破。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "identity_confirmed"
-            },
-            {
               "id": "retain_black_sea_suspicion",
-              "label": "记下与黑魔海有关的疑点",
-              "actionText": "我把观察到的反常之处与此前线索相互印证，只将黑魔海关联作为待查疑点，不向在场众人下定论。",
+              "label": "在林家作客时留意凝姨",
+              "actionText": "我在林家楼上认出李师师口中的凝姨就是林冲之妻阮香凝，先不当面揭破；再把观察到的反常之处与此前线索相互印证，只将黑魔海关联作为待查疑点，不向在场众人下定论。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "identity_confirmed"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -1278,33 +1218,18 @@
           ],
           "actions": [
             {
-              "id": "follow_carriage_to_villa",
-              "label": "循车辙追到西湖别业",
-              "actionText": "我与俞子元循着威远镖局马车的车辙追到西湖岔路，随后让他在湖边接应，独自潜入别业。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "villa_infiltrated"
-            },
-            {
               "id": "overhear_yanei_luqian_plot",
-              "label": "在梁上听清陆谦的布局",
-              "actionText": "我伏在水榭梁上，听陆谦亲口说明如何劫走镖货、逼阮香琳就范，以及下一步如何对付林冲。",
+              "label": "循车辙潜入西湖别业窃听",
+              "actionText": "我与俞子元循着威远镖局马车的车辙追到西湖岔路，随后让他在湖边接应，独自潜入别业；再伏在水榭梁上，听陆谦亲口说明如何劫走镖货、逼阮香琳就范，以及下一步如何对付林冲。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "villa_infiltrated"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ],

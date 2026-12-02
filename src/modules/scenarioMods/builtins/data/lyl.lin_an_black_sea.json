@@ -1986,33 +1986,18 @@
           ],
           "actions": [
             {
-              "id": "observe_lin_lu_meeting",
-              "label": "看清林冲与鲁智深通名相交",
-              "actionText": "我留在菜园外看林冲翻墙入内，与刚倒拔垂杨柳的鲁智深通名结交。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "leave_before_contact",
-              "label": "判断时机未到，先行离寺",
-              "actionText": "我按住准备上前的秦桧，只说一句「不到时候」，随后回祈福榜取下接头字条离寺。",
+              "label": "在明庆寺菜园外旁观林鲁初会",
+              "actionText": "我留在菜园外看林冲翻墙入内，与刚倒拔垂杨柳的鲁智深通名结交；再按住准备上前的秦桧，只说一句「不到时候」，随后回祈福榜取下接头字条离寺。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -2181,33 +2166,18 @@
           ],
           "actions": [
             {
-              "id": "hear_taihu_ambush",
-              "label": "听薛延山讲完太湖遇袭经过",
-              "actionText": "我让旁人安静下来，听薛延山把三条座船被水鬼凿沉、雪隼团在湖中血战的经过讲完。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "accept_xuesun_remnants",
-              "label": "承诺照管雪隼团残部",
-              "actionText": "我当面答应薛延山：他的兄弟就是我的手足，雪隼团留下的人我会照管。",
+              "label": "去西湖农居见薛延山",
+              "actionText": "我让旁人安静下来，听薛延山把三条座船被水鬼凿沉、雪隼团在湖中血战的经过讲完；再当面答应他：他的兄弟就是我的手足，雪隼团留下的人我会照管。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -2245,33 +2215,18 @@
           ],
           "actions": [
             {
-              "id": "diagnose_xuesun_cold_poison",
-              "label": "扣脉确认寒毒同源",
-              "actionText": "我扣住薛延山的脉门仔细辨认，确认这股吞噬精血的寒毒与云如瑶、月霜体内的寒毒同源。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "show_ghost_fang",
-              "label": "取出鬼牙询问袭击者线索",
-              "actionText": "我取出萧遥逸给我的鬼牙，请薛延山仔细辨认；他看过之后仍无法确认袭击者身份。",
+              "label": "替薛延山诊脉，问袭击者",
+              "actionText": "我扣住薛延山的脉门仔细辨认，确认这股吞噬精血的寒毒与云如瑶、月霜体内的寒毒同源；再取出萧遥逸给我的鬼牙，请他仔细辨认；他看过之后仍无法确认袭击者身份。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -2414,33 +2369,18 @@
           ],
           "actions": [
             {
-              "id": "break_luqian_grip",
-              "label": "让秦桧逼陆谦放开李师师",
-              "actionText": "陆谦抓住李师师手腕时，我示意秦桧上前，以一指震麻他的经脉，先把人解开。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "drive_yanei_away",
-              "label": "当面喝退高衙内一行",
-              "actionText": "我当面喝出高俅之名，以真气震响塔檐铜铃，迫使陆谦判断不能硬来，带高衙内退走。",
+              "label": "在雷峰塔喝退高衙内",
+              "actionText": "陆谦抓住李师师手腕时，我示意秦桧上前以惊魔指出手，一指震麻他的经脉，先把人解开；再当面喝出高俅之名，以真气震响塔檐铜铃，迫使陆谦判断不能硬来，带高衙内退走。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {
@@ -2588,33 +2528,18 @@
           ],
           "actions": [
             {
-              "id": "inspect_qingtian_sword",
-              "label": "经过朝天门查看叩天石巨剑",
-              "actionText": "我在朝天门前看过斩开叩天石的巨剑，与秦桧说清自己眼下只想一步一步经营。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "depart_for_bianmenwa",
-              "label": "按约前往便门瓦接头",
-              "actionText": "我敲了敲车厢，让车夫转向便门瓦，去赴祈福字条上约定的接头。",
+              "label": "经朝天门，赴便门瓦接头",
+              "actionText": "我在朝天门前看过王哲留下、斩开叩天石的巨剑，与秦桧说清自己眼下只想一步一步经营；再敲了敲车厢，让车夫转向便门瓦，去赴祈福字条上约定的接头。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已完成当前结构化步骤；最终完成真值由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       }
     ]

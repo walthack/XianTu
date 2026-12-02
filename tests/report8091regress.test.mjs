@@ -55,7 +55,10 @@ test('I-1/I-5 overlay从基线精确重建builtins，重复同步幂等', async 
   for (const id of ['lyl.jiangzhou_retreat', 'lyl.lin_an_black_sea']) {
     const old = oldStage(id), overlay = catalog.byStageId.get(id);
     assert.ok(applyCanonAuthorityOverlay(old, overlay) > 0);
-    assert.deepEqual(old, stage(id));
+    // 并步第七批：黑魔海关并步拍（合同写 settleBy=outcome）直接改在内置关数据里、不经 overlay；比较前按现数据换上这几拍的合同。
+    const now = stage(id);
+    for (const e of now.scenario.events) if (e.playerCompletionContract?.settleBy === 'outcome') old.scenario.events.find(o => o.id === e.id).playerCompletionContract = structuredClone(e.playerCompletionContract);
+    assert.deepEqual(old, now);
     assert.equal(applyCanonAuthorityOverlay(old, overlay), 0);
   }
 });
