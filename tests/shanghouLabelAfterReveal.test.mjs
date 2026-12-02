@@ -1,5 +1,5 @@
 // 殇侯身份揭开以后，按钮／拍名里的「殇侯」不再被遮成面板名「朱老头」（总策划 2026-12-02 代定第 3 条）。
-// 揭开之前照旧遮名；人物面板名仍是「朱老头」（裁定 #199）；旧档读档后照样显示「殇侯」。
+// 用户 2026-12-02 21:19 选甲，裁定 #249。揭开之前照旧遮名；人物面板名仍是「朱老头」（裁定 #199）；旧档读档后照样显示「殇侯」。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -59,6 +59,13 @@ test('stage_06：s06_05 揭开前按钮遮名；完成后 s06_06 按钮与拍名
 test('stage_05b：shanghou_revealed 揭开前遮名；揭开后解蛊白纸信、授艺两拍按钮显示「殇侯」', async () => {
   const at = await walkTo('lcq.stage_05b', 'lcq.event.shanghou_revealed');
   for (const a of ofEvent(at, 'lcq.event.shanghou_revealed')) assert.ok(!a.label.includes('殇侯'), `揭开前不得亮出殇侯：${a.label}`);
+  // 用户 2026-12-02 21:19：揭开那一拍的收尾按钮改字，遮名后不再读成「确认朱老头就是朱老头…」
+  const reveal = JSON.parse(await readFile(new URL('../src/modules/scenarioMods/builtins/data/lcq.stage_05b.json', import.meta.url), 'utf8'))
+    .scenario.events.find(e => e.id === 'lcq.event.shanghou_revealed').playerCompletionContract.actions.find(x => x.id === 'confirm_zhu_is_shanghou');
+  assert.equal(reveal.label, '确认朱老头的真实身份并听天命之说');
+  assert.equal(reveal.actionText, '我确认朱老头的真实身份并听天命之说。');
+  assert.equal(projectNamingText(reveal.label, rt(at)), reveal.label, '遮名前后一个样');
+  assert.doesNotMatch(projectNamingText(reveal.actionText, rt(at)), /朱老头就是朱老头/);
   const letter = await walkTo('lcq.stage_05b', 'lcq.event.s05b_shanghou_reads_letter');
   const labels = ofEvent(letter, 'lcq.event.s05b_shanghou_reads_letter').map(a => a.label);
   assert.ok(labels.some(l => l.includes('把白纸信交给殇侯')), labels.join(' / '));

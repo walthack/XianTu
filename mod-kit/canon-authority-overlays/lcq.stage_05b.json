@@ -8162,11 +8162,11 @@
               },
               {
                 "id": "confirm_zhu_is_shanghou",
-                "label": "确认朱老头就是殇侯并听天命之说",
-                "actionText": "我确认朱老头就是殇侯并听天命之说。",
+                "label": "确认朱老头的真实身份并听天命之说",
+                "actionText": "我确认朱老头的真实身份并听天命之说。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "确认朱老头就是殇侯并听天命之说。",
+                  "success": "确认朱老头的真实身份并听天命之说。",
                   "partial": "本动作无部分成功。",
                   "failure": "本动作无失败分支。"
                 },
