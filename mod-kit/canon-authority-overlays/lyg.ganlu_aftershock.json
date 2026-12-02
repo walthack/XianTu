@@ -57,6 +57,15 @@
         "程宗扬在襄城君府密室发现小紫已控制襄城君孙寿，小紫透露刺杀韩定国一事。",
         "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.opening",
+      "afterKey": "relatedCharacterIds",
+      "beforeKey": null,
+      "entries": {
+        "locationId": "lyg.location.wuyang_mansion"
+      }
     }
   ]
 }

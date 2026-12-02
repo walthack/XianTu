@@ -47,8 +47,10 @@ export function projectNamingText(text: string, runtime: Runtime, channel: Namin
     const target = namingFor(entry.id, chapter, channel)?.text;
     if (!target) continue;
     if (channel === 'narration' && overrides.historicalNamePreservationIds.includes(entry.id)) continue; // 旧事中的姓名保留当时写法；在场形态由演员id投影
+    // 旁白已按章放开的名字（如身份揭开后的真名），按钮／拍名等文字里不再遮回面板名；面板名本身（人物面板）不变。
+    const openedNarrationName = namingFor(entry.id, chapter, 'narration')?.text;
     for (const alias of [...entry.aliases].sort((a,b) => b.length-a.length)) {
-      if (alias === target || overrides.nonReplacingAliases.includes(alias)) continue;
+      if (alias === target || alias === openedNarrationName || overrides.nonReplacingAliases.includes(alias)) continue;
       if (entry.id === overrides.historicalAliases.id && chapter < overrides.historicalAliases.beforeChapter && overrides.historicalAliases.names.includes(alias)) continue;
       // 亲昵称呼由独立通道决定，不把对白里的亲密别称等改成姓名。
       const displayAliases = new Set([...entry.naming.panel, ...entry.naming.narration].map(s=>s.text));

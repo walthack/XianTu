@@ -35,10 +35,11 @@ test('数据：这一拍的地点是长安城，和本关其余写了长安的�
   assert.deepEqual(events.filter(e => e.locationId === 'liuchao.location.changan').map(e => e.id), []);
 });
 
-test('默认路线：轮到这一拍时人已在本拍地点，直接出审讯的入口，不用先「去长安」；本关只在进关时走一次', () => {
+// 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：本关开场地点写成长安城，进关时那一次「去长安」也没有了。
+test('默认路线：轮到这一拍时人已在本拍地点，直接出审讯的入口，不用先「去长安」；本关进关就在长安城，一次都不用走', () => {
   assert.ok(W.at, '默认路线走得到这一拍');
   assert.deepEqual(R.getCurrentStoryEventActions(W.at).filter(a => a.eventId === B).map(a => a.actionId), ['record_feiniao_three_refusals']);
-  assert.deepEqual(W.travels, ['lyg.event.north_bureau_buddhist_moves travel:lyg.location.changan']);
+  assert.deepEqual(W.travels, []);
 });
 
 test('旧档：存档里这一拍还写着旧地点，读档换过来；已完成的不动；再读一次不变', () => {

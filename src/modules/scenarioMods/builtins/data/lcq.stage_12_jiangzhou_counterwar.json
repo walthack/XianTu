@@ -3932,7 +3932,8 @@
       "text": "江州大战进入长线拉锯。粮道、沐羽城、定川寨、围城攻防和刺杀线同时推进，程宗扬要把战场胜负转化为下一步临安粮战。",
       "relatedCharacterIds": [
         "liuchao.character.cheng_zongyang"
-      ]
+      ],
+      "locationId": "liuchao.location.junzhou"
     },
     "initialFlags": {
       "event.s12_01.done": false,

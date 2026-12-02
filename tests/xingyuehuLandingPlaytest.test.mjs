@@ -215,8 +215,9 @@ test('切关单测：沿正式 transition 走完整主路并跳过隔离关，�
     const dest = runtimeOf(save);
     assert.equal(dest.modId, expectedTo);
     const destSource = stages.find(stage => stage.manifest.id === expectedTo);
-    // 2026-11-09 交接需求一：04b 之后的清羽关，人在碧鲮村且未取过藻丝时，切关即补上取物入口（07 开场就在碧鲮村）。
-    const carried = expectedTo === 'lcq.stage_07_qingyuan_jiankang' ? ['lcq.event.side_biling_algae_silk'] : [];
+    // 2026-11-09 交接需求一：04b 之后的清羽关，人在碧鲮村且未取过藻丝时，切关即补上取物入口。
+    // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：07 开场改在南荒山谷（原先没写开场地点、退回碧鲮村），切关时人不在碧鲮，不再带入；人回到碧鲮时照旧补上（persistentLineEntries）。
+    const carried = [];
     assert.deepEqual(eventIdsOf({ scenario: { events: dest.events } }), [...eventIdsOf(destSource), ...carried]);
     for (const id of carried) assert.ok(!dest.completedEventIds.includes(id) && !dest.activeEventIds.includes(id), `${id} 不因切关伪完成或抢主线`);
     for (const key of FUTURE_DONE) {

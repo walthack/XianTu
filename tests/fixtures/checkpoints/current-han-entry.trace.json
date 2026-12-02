@@ -1992,19 +1992,6 @@
     "kind": "action",
     "stage": "lcq.stage_08_jiankang_coup",
     "event": "lcq.event.palm_oath_shanghou",
-    "action": "travel:liuchao.location.jiankang",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.palm_oath_shanghou",
-      "actionId": "travel:liuchao.location.jiankang",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_08_jiankang_coup",
-    "event": "lcq.event.palm_oath_shanghou",
     "action": "palm_oath_not_against_shanghou",
     "receipt": {
       "attempted": true,
@@ -2070,19 +2057,6 @@
     "kind": "stage",
     "from": "lcq.stage_08_jiankang_coup",
     "to": "lcq.stage_09_trade_and_escape"
-  },
-  {
-    "kind": "action",
-    "stage": "lcq.stage_09_trade_and_escape",
-    "event": "lcq.event.spoils_split",
-    "action": "travel:liuchao.location.jiankang",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.spoils_split",
-      "actionId": "travel:liuchao.location.jiankang",
-      "outcome": "success"
-    }
   },
   {
     "kind": "action",
@@ -2941,19 +2915,6 @@
     "kind": "stage",
     "from": "lyl.jiangzhou_retreat",
     "to": "lyl.lin_an_bridge"
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.lin_an_bridge",
-    "event": "lyl.event.linan_arrive_fengbo",
-    "action": "travel:liuchao.location.linan",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.linan_arrive_fengbo",
-      "actionId": "travel:liuchao.location.linan",
-      "outcome": "success"
-    }
   },
   {
     "kind": "action",

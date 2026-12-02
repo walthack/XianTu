@@ -109,7 +109,7 @@ test('第七批包开（默认游戏）：并步拍的合同同内置关', () =>
   for (const id of Object.keys(MERGED)) assert.deepEqual(liveEvent(id).playerCompletionContract, eventOf(id).playerCompletionContract, id);
 });
 
-test('第七批保留的拍（该留①、合规项）与三关其余部分：和并步前完全一样；作者短语原样；现行版孪生关与补丁表没动', () => {
+test('第七批保留的拍（该留①、合规项）与三关其余部分：和并步前完全一样；作者短语原样；现行版孪生关与补丁表没动', async () => {
   for (const [stage, ids] of Object.entries(KEPT)) for (const id of ids) {
     const now = NOW[stage].scenario.events.find(e => e.id === id);
     assert.deepEqual(now, OLD_EVENT[id], `${id} 原样`);
@@ -136,7 +136,10 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
   const overlayNow = JSON.parse(readFileSync(new URL(`../${heOverlay}`, import.meta.url), 'utf8'));
   const overlayOld = JSON.parse(execSync(`git show ${BASE}:${heOverlay}`, { maxBuffer: 1e8 }).toString());
   assert.deepEqual({ ...overlayNow, ops: overlayNow.ops.filter(op => op.path !== HE_OP) }, overlayOld, '封侯关补丁表除何漪莲那条外原样');
-  assert.equal(execSync(`git diff --stat ${BASE} -- ${[...twins, ...overlays.filter(f => f !== heOverlay)].join(' ')}`).toString(), '', '现行版孪生关与补丁表一个字不动');
+  // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：孪生关只多了 scenario.opening.locationId 一项，抹掉这一项后整份和并步前逐字比
+  const sansOpeningLocation = text => { const doc = JSON.parse(text); delete doc.scenario.opening.locationId; return doc; };
+  for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()), `${f} 除开场地点外一个字不动`);
+  assert.equal(execSync(`git diff --stat ${BASE} -- ${overlays.filter(f => f !== heOverlay).join(' ')}`).toString(), '', '补丁表一个字不动');
 });
 
 test('第七批账本效果：11 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {
