@@ -1,6 +1,7 @@
 // 何漪莲人物线两拍（定稿 2026-12-02 17:36，方案 A＋改命版《车内归顺》）：
-// 拍 1 苍澜水果巷（圣果关，酒店乱战之后、圣果争夺之前）：本次只有「旁观」入口；「出手格开菊姐」要单次检定，可选拍走探索入口，
-// 探索入口不带判定（冻结的 runtime.ts 不传 judgement，页面也只给 event_engine 出判定卡），等放行后再加，下面用直接写入「救下」事实模拟检定通过；
+// 拍 1 苍澜水果巷（圣果关，酒店乱战之后、圣果争夺之前）：两个入口——「旁观」直接完成；「出手格开菊姐」单次检定（escape／normal 11）。
+// 可选拍走探索入口，冻结的 runtime.ts 不在探索选择上带 judgement；页面按 eventId／actionId 从存档合同取回（explorationJudgement.ts）再出判定卡。
+// 检定过写「救下」，不过（partial／failure）写「被劫走」，两种都完成这一拍；
 // 拍 2 车内归顺／车内定盟（太泉余波关，莫氏对质之后、传送离阵之前），按拍 1 结果分流；下水道救人按拍 1 结果换说法。
 // 结果记在玩家知识账（outcomeEffects.playerKnowledge → knows.player.<factId>），切关整段携带。两拍都是可选拍，不点不卡主线。
 import assert from 'node:assert/strict';
@@ -32,6 +33,12 @@ const done = (r, id) => (r.completedEventIds || []).includes(id);
 
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const V = await loadTs('../src/modules/scenarioMods/eventNarrativeView.ts');
+const P = await loadTs('../src/utils/judgementPreflight.ts');
+const J = await loadTs('../src/utils/judgementEngine.ts');
+const X = await loadTs('../src/modules/scenarioMods/explorationJudgement.ts');
+const STAND = 'act.hyl.canglan.stand_by';
+const INTERCEPT = 'act.hyl.canglan.intercept';
+const CZY = 'liuchao.character.cheng_zongyang';
 
 const actionsOf = (save, eventId) => R.getCurrentStoryExplorationActions(save).concat(R.getCurrentStoryEventActions(save)).filter(a => a.eventId === eventId);
 const narrative = (save, eventId) => {
@@ -60,13 +67,24 @@ const entry = () => structuredClone(json('tests/fixtures/checkpoints/current-tai
 const afterSf09 = () => walk(entry(), r => r.modId === SF && done(r, 'lyl.event.taiquan_sacred_fruit_09'));
 const toAfterfall = (save, pred) => walk(save, r => r.modId === AF && pred(r));
 
-/** 模拟「出手格开菊姐」检定通过：照该动作 success 的 outcomeEffects 写入「救下」事实（检定入口待放行）。 */
-function injectSaved(save) {
-  const r = rt(save);
-  r.playerKnowledge ||= {};
-  r.playerKnowledge[SAVED] = { factId: SAVED, subjectId: HE, predicate: 'taiquan_route_saved_ally', status: 'confirmed', disclosureScope: 'player', sourceEventId: B1, learnedAtTurn: Number(r.worldTurn) || 0 };
-  return save;
+/** 「出手格开菊姐」照页面流程走：探索选择 → 从存档合同取回 judgement → 签发判定 → 给定档位掷骰 → 结果交给事件引擎。 */
+function intercept(save, outcome) {
+  const action = actionsOf(save, B1).find(a => a.actionId === INTERCEPT);
+  assert.ok(action, '出手按钮在');
+  assert.equal(action.source, 'exploration_engine');
+  assert.equal(action.judgement, undefined, '探索选择本身不带 judgement');
+  const judgement = X.explorationContractJudgement(save, action);
+  assert.equal(judgement?.kind, 'escape');
+  const prepared = P.prepareEventActionJudgement(save, { ...action, judgement }, 0);
+  assert.equal(prepared.kind, 'issued');
+  assert.deepEqual(prepared.proposal.difficulty, { band: 'normal', value: 11 });
+  const resolution = J.resolvePendingJudgement(save, prepared.proposal.id, { currentTurn: 0, testOutcome: outcome });
+  assert.equal(resolution.outcome, outcome);
+  const result = R.recordStoryEventStructuredAction(save, action, { judgementResolution: resolution });
+  return { result, save: R.advanceScenarioRuntime(save).saveData };
 }
+const obligation = save => rt(save).actorEngine?.actorMemory?.[HE]?.relationships?.[CZY]?.obligation;
+const nextMainline = save => R.getCurrentStoryEventActions(save).map(a => a.eventId);
 function click(save, eventId, actionId) {
   const action = actionsOf(save, eventId).find(a => a.actionId === actionId);
   assert.ok(action, `${actionId} 按钮在`);
@@ -74,7 +92,7 @@ function click(save, eventId, actionId) {
   return { result, save: R.advanceScenarioRuntime(save).saveData };
 }
 
-test('两拍挂各关首章、可选、窗口条件；在场人物在名册；拍 1 眼下只有旁观入口、不带检定', () => {
+test('两拍挂各关首章、可选、窗口条件；在场人物在名册；拍 1 两个入口：旁观不带检定，出手带单次检定、三档都结算', () => {
   for (const [sid, id, open, close] of [[SF, B1, 'taiquan_sacred_fruit_09', 'taiquan_sacred_fruit_10'], [AF, B2, 'taiquan_afterfall_04', 'taiquan_portal_exit']]) {
     const d = stage(sid), e = ev(id, sid);
     assert.ok(e, id);
@@ -91,9 +109,13 @@ test('两拍挂各关首章、可选、窗口条件；在场人物在名册；�
     assert.ok(e.relatedCharacterIds.includes(HE) && e.relatedCharacterIds.includes('liuchao.character.yin_fulan'));
   }
   const b = ev(B1, SF).playerCompletionContract;
-  assert.deepEqual(b.actions.map(a => a.id), ['act.hyl.canglan.stand_by'], '出手入口待检定放行后再加');
-  assert.deepEqual(b.settleOn, ['success']);
-  assert.equal(b.actions.some(a => a.judgement), false, '可选拍走探索入口，带检定的动作点不动，不能先上');
+  assert.deepEqual(b.actions.map(a => a.id), [STAND, INTERCEPT]);
+  assert.deepEqual(b.settleOn, ['success', 'partial', 'failure'], '检定不过也完成这一拍');
+  assert.equal(b.actions[0].judgement, undefined);
+  const j = b.actions[1].judgement;
+  assert.deepEqual([j.kind, j.difficulty, j.difficultyValue], ['escape', 'normal', 11]);
+  assert.deepEqual(b.actions[1].outcomeEffects.success.playerKnowledge.map(k => k.factId), [SAVED]);
+  for (const o of ['partial', 'failure']) assert.deepEqual(b.actions[1].outcomeEffects[o].playerKnowledge.map(k => k.factId), [CAPTURED]);
 });
 
 test('合规两行原文在、只出现一次，没有多余展开；不写串档词；按钮填入的话不写「去＋地名」', () => {
@@ -163,8 +185,8 @@ test('默认路线不点这两拍：窗口对（酒店乱战前不出、圣果�
 
 test('拍 1 旁观（A）：直接完成，记「被劫走」；下水道照原写法补苍澜前情；拍 2 走归顺支，记 servant', async () => {
   let s = await afterSf09();
-  assert.deepEqual(actionsOf(s, B1).map(a => a.actionId), ['act.hyl.canglan.stand_by']);
-  const a = click(s, B1, 'act.hyl.canglan.stand_by'); s = a.save;
+  assert.deepEqual(actionsOf(s, B1).map(a => a.actionId), [STAND, INTERCEPT]);
+  const a = click(s, B1, STAND); s = a.save;
   assert.equal(a.result.completed, true);
   assert.equal(knows(s, CAPTURED), true);
   assert.equal(knows(s, SAVED), false);
@@ -182,9 +204,16 @@ test('拍 1 旁观（A）：直接完成，记「被劫走」；下水道照原�
   assert.equal(knows(s, ALLY), false);
 });
 
-test('拍 1 救下（模拟检定通过）：「救下」事实切关仍在；下水道只剩尹馥兰；拍 2 走定盟支，记 ally_confidante', async () => {
-  let s = injectSaved(await afterSf09());
+test('拍 1 出手、检定过：完成这一拍，记「救下」＋何漪莲人情；主线下一手是圣果争夺；「救下」切关仍在；下水道只剩尹馥兰；拍 2 走定盟支，记 ally_confidante', async () => {
+  const x = intercept(await afterSf09(), 'success');
+  let s = x.save;
+  assert.equal(x.result.completed, true);
+  assert.equal(x.result.outcome, 'success');
+  assert.equal(done(rt(s), B1), true);
   assert.equal(knows(s, SAVED), true);
+  assert.equal(knows(s, CAPTURED), false);
+  assert.equal(obligation(s), 4);
+  assert.deepEqual(nextMainline(s), ['lyl.event.taiquan_sacred_fruit_10']);
   s = await toAfterfall(s, r => (r.activeEventIds || []).includes(SEWER));
   const sewer = narrative(s, SEWER);
   assert.match(sewer.description, /救下尹馥兰/);
@@ -200,6 +229,55 @@ test('拍 1 救下（模拟检定通过）：「救下」事实切关仍在；�
   assert.equal(b.result.completed, true);
   assert.equal(knows(s, ALLY), true);
   assert.equal(knows(s, SERVANT), false);
+});
+
+for (const outcome of ['partial', 'failure', 'critical_failure']) {
+  test(`拍 1 出手、检定不过（${outcome}）：这一拍照样完成，记「被劫走」、不记救下和人情；主线下一手是圣果争夺；下水道照「被劫走」补苍澜前情`, async () => {
+    const x = intercept(await afterSf09(), outcome);
+    let s = x.save;
+    assert.equal(x.result.completed, true);
+    assert.equal(x.result.outcome, outcome === 'critical_failure' ? 'failure' : outcome);
+    assert.equal(done(rt(s), B1), true);
+    assert.equal(knows(s, CAPTURED), true);
+    assert.equal(knows(s, SAVED), false);
+    assert.equal(obligation(s), undefined);
+    assert.equal(actionsOf(s, B1).length, 0, '完成后两个入口都收起');
+    assert.deepEqual(nextMainline(s), ['lyl.event.taiquan_sacred_fruit_10']);
+    s = await toAfterfall(s, r => (r.activeEventIds || []).includes(SEWER));
+    assert.ok(narrative(s, SEWER).description.startsWith('何漪莲先前在苍澜背巷被菊姐切晕'));
+  });
+}
+
+test('explorationContractJudgement：只认探索来源，按 eventId／actionId 取合同判定，取出的是副本', async () => {
+  const s = await afterSf09();
+  const [stand, hit] = [STAND, INTERCEPT].map(id => actionsOf(s, B1).find(a => a.actionId === id));
+  const got = X.explorationContractJudgement(s, hit);
+  assert.deepEqual(got, rt(s).events.find(e => e.id === B1).playerCompletionContract.actions[1].judgement);
+  got.difficultyValue = 99;
+  assert.equal(X.explorationContractJudgement(s, hit).difficultyValue, 11, '改副本不动存档');
+  assert.equal(X.explorationContractJudgement(s, stand), undefined, '动作没写判定');
+  assert.equal(X.explorationContractJudgement(s, { ...hit, source: 'event_engine' }), undefined, '主线来源不走这条');
+  assert.equal(X.explorationContractJudgement(s, { ...hit, actionId: 'nope' }), undefined);
+  assert.equal(X.explorationContractJudgement(s, { ...hit, eventId: 'nope' }), undefined);
+  assert.equal(X.explorationContractJudgement(s, undefined), undefined);
+  assert.equal(X.explorationContractJudgement({}, hit), undefined);
+  const main = R.getCurrentStoryEventActions(s)[0];
+  assert.equal(X.explorationContractJudgement(s, main), undefined);
+});
+
+test('负例：出手不掷骰直接交引擎＝要求判定、什么都不写；回执的动作对不上也不认', async () => {
+  const s = await afterSf09();
+  const action = actionsOf(s, B1).find(a => a.actionId === INTERCEPT);
+  const r = R.recordStoryEventStructuredAction(s, action);
+  assert.equal(r.completed, false);
+  assert.equal(r.reason, 'judgement_required');
+  const judgement = X.explorationContractJudgement(s, action);
+  const prepared = P.prepareEventActionJudgement(s, { ...action, judgement }, 0);
+  const resolution = J.resolvePendingJudgement(s, prepared.proposal.id, { currentTurn: 0, testOutcome: 'success' });
+  const forged = { ...resolution, authorityReceipt: { ...resolution.authorityReceipt, actionId: STAND } };
+  assert.equal(R.recordStoryEventStructuredAction(s, action, { judgementResolution: forged }).completed, false);
+  assert.equal(done(rt(s), B1), false);
+  assert.equal(knows(s, SAVED) || knows(s, CAPTURED), false);
 });
 
 test('武二郎不在队换说法：默认路线（已离队）读兜底版；在队读原著破墙版', async () => {

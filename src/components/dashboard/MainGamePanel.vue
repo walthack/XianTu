@@ -1110,6 +1110,7 @@ import {
   type JudgementKind,
 } from '@/utils/judgementEngine';
 import { buildLocalJudgementPreflight, buildModelRiskJudgementPreflight, composeJudgementAction, prepareEventActionJudgement, shouldSkipJudgementPreflight } from '@/utils/judgementPreflight';
+import { explorationContractJudgement } from '@/modules/scenarioMods/explorationJudgement';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { getLastTurnTelemetry } from '@/utils/turnTelemetry';
 import { GAME_MODEL_MODULES } from '@/services/moduleModelRuntime';
@@ -2912,12 +2913,18 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
     : routedIntentAction?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
       ? routedIntentAction
     : (saveData ? resolveBaihuGambleRefusalFromText(saveData, inputText.value.trim()) : undefined);
+  // 探索来源（可选拍）的选择不带 judgement：点按钮或手打认到该动作时，按 eventId／actionId 从存档合同取回，有就同样出判定卡。
+  const explorationSelection = selectedScenarioEngineAction.value?.source === 'exploration_engine'
+    && selectedScenarioEngineAction.value.playerLine === inputText.value.trim()
+    ? selectedScenarioEngineAction.value
+    : routedIntentAction?.source === 'exploration_engine' ? routedIntentAction : undefined;
+  const explorationJudgement = explorationContractJudgement(saveData, explorationSelection);
   const selectedEventJudgementAction = selectedScenarioEngineAction.value?.source === 'event_engine'
     && 'judgement' in selectedScenarioEngineAction.value
     && selectedScenarioEngineAction.value.judgement
     && selectedScenarioEngineAction.value.playerLine === inputText.value.trim()
     ? selectedScenarioEngineAction.value
-    : undefined;
+    : explorationSelection && explorationJudgement ? { ...explorationSelection, judgement: explorationJudgement } : undefined;
   let contractedJudgementResolution = execution?.resolution;
   // 自由行动票：判定类先签发待确认判定（至多一张），闸门不过的“未发生”事实留到拼消息时发给叙事。
   // 票校验阶段就确定“没成事”的（目标/物品无效）也在这里并进拒绝块。
