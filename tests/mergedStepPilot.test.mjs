@@ -66,10 +66,11 @@ const W = await withFixedHost(async () => {
 const eventsOf = id => W.mods.find(m => m.manifest.id === id).scenario.events;
 
 test('数据：25 拍并成一个入口、入口名照剧情策划清单；南荒 4 拍保留两步；别的关没有 settleBy', () => {
-  // 南荒 04b、05b、第三批 8 关与第四批 4 关之后照同一做法并步，另见 mergedStep04b／mergedStep05b／mergedStepBatch3／mergedStepBatch4.test.mjs
+  // 南荒 04b、05b、第三批 8 关、第四批 4 关与第五批 3 关之后照同一做法并步，另见 mergedStep04b／mergedStep05b／mergedStepBatch3／mergedStepBatch4／mergedStepBatch5.test.mjs
   const merged = W.mods.filter(m => !['lcq.stage_04b_lingfei_baiyi_crisis', 'lcq.stage_05b', 'lcq.stage_02', 'lcq.stage_03b_snake_flower_bridge',
     'lcq.stage_04', 'lcq.stage_08_jiankang_coup', 'lcq.stage_09_trade_and_escape', 'lcq.stage_10_jiangzhou_shadow_war', 'lcq.stage_11_lieshan_battle',
-    'lcq.stage_12_jiangzhou_counterwar', 'lyl.lin_an_bridge', 'lyl.xiaoyingzhou_blacksea_trap', 'lyl.taiquan_sacred_fruit', 'lyl.taiquan_afterfall'].includes(m.manifest.id))
+    'lcq.stage_12_jiangzhou_counterwar', 'lyl.lin_an_bridge', 'lyl.xiaoyingzhou_blacksea_trap', 'lyl.taiquan_sacred_fruit', 'lyl.taiquan_afterfall',
+    'lyl.luoyang_cloud_secret', 'lyl.han_palace_endgame', 'lyg.changgan_begins'].includes(m.manifest.id))
     .flatMap(m => m.scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => [m.manifest.id, e]));
   assert.deepEqual(merged.map(([, e]) => e.id).sort(), Object.keys(LABELS).sort());
   assert.deepEqual([...new Set(merged.map(([id]) => id))].sort(), ['lcq.stage_03', 'lyg.changgan_interlude']);

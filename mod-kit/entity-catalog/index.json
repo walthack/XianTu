@@ -2979,12 +2979,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.qinglongsi_te_master:infiltrate_qinglongsi_watch_expansion",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_begins.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.qinglongsi_te_master:withdraw_qinglongsi_with_notes",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_begins.json",
       "aliases": []
@@ -3471,12 +3465,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.xiaozi_teleported_into_dayanta:hear_dayanta_trespass_siege",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_begins.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.xiaozi_teleported_into_dayanta:hear_xiaozi_claim",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.changgan_begins.json",
       "aliases": []
@@ -3639,12 +3627,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.emperor_death_spreads:disguise_as_neishi_leave_zhaoyang",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.emperor_death_spreads:escort_zhao_sisters_to_changqiu",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
@@ -3687,26 +3669,8 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.han_jianyu_refused:hear_cai_expose_liujian",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_jianyu_refused:hear_chengguang_for_liujian",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.han_jianyu_refused:refuse_jianyu_to_her_face",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_limit_field:buy_fields_with_paper_notes",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
       "aliases": []
     },
     {
@@ -3777,19 +3741,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.han_power_vacuum:confirm_hanguang_held_by_lvji",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.han_power_vacuum:confirm_liujian_took_nangong",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_power_vacuum:hear_emperor_dead_rumor",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
     },
@@ -3826,12 +3778,6 @@
     {
       "kind": "action",
       "id": "lyl.event.han_xingyue_framed:hear_xingyue_framed_for_zuowu",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_xingyue_framed:show_watch_gain_yan_trust",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
       "aliases": []
     },
@@ -3951,19 +3897,7 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.liujian_takes_nangong:see_liujian_seize_nangong",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.lvfengxian_breaks_line:block_empress_north_palace_transfer",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.lvfengxian_breaks_line:watch_age_battle_from_que",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
     },

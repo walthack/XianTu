@@ -4224,19 +4224,6 @@
     "kind": "action",
     "stage": "lyl.luoyang_cloud_secret",
     "event": "lyl.event.han_xingyue_framed",
-    "action": "show_watch_gain_yan_trust",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.han_xingyue_framed",
-      "actionId": "show_watch_gain_yan_trust",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.luoyang_cloud_secret",
-    "event": "lyl.event.han_xingyue_framed",
     "action": "hear_xingyue_framed_for_zuowu",
     "receipt": {
       "attempted": true,
@@ -4256,19 +4243,6 @@
       "completed": true,
       "eventId": "lyl.event.han_suanmin_talk",
       "actionId": "talk_suanmin_and_staffing_line",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.luoyang_cloud_secret",
-    "event": "lyl.event.han_limit_field",
-    "action": "buy_fields_with_paper_notes",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.han_limit_field",
-      "actionId": "buy_fields_with_paper_notes",
       "outcome": "success"
     }
   },
@@ -4320,19 +4294,6 @@
     "kind": "action",
     "stage": "lyl.han_palace_endgame",
     "event": "lyl.event.emperor_death_spreads",
-    "action": "disguise_as_neishi_leave_zhaoyang",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.emperor_death_spreads",
-      "actionId": "disguise_as_neishi_leave_zhaoyang",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.han_palace_endgame",
-    "event": "lyl.event.emperor_death_spreads",
     "action": "escort_zhao_sisters_to_changqiu",
     "receipt": {
       "attempted": true,
@@ -4365,19 +4326,6 @@
       "completed": true,
       "eventId": "lyl.event.arrange_escape_route",
       "actionId": "convene_and_assign_dingtao",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.han_palace_endgame",
-    "event": "lyl.event.liujian_takes_nangong",
-    "action": "see_liujian_seize_nangong",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.liujian_takes_nangong",
-      "actionId": "see_liujian_seize_nangong",
       "outcome": "success"
     }
   },
@@ -4450,51 +4398,12 @@
     "kind": "action",
     "stage": "lyl.han_palace_endgame",
     "event": "lyl.event.han_jianyu_refused",
-    "action": "hear_chengguang_for_liujian",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.han_jianyu_refused",
-      "actionId": "hear_chengguang_for_liujian",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.han_palace_endgame",
-    "event": "lyl.event.han_jianyu_refused",
-    "action": "hear_cai_expose_liujian",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.han_jianyu_refused",
-      "actionId": "hear_cai_expose_liujian",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.han_palace_endgame",
-    "event": "lyl.event.han_jianyu_refused",
     "action": "refuse_jianyu_to_her_face",
     "receipt": {
       "attempted": true,
       "completed": true,
       "eventId": "lyl.event.han_jianyu_refused",
       "actionId": "refuse_jianyu_to_her_face",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.han_palace_endgame",
-    "event": "lyl.event.lvfengxian_breaks_line",
-    "action": "watch_age_battle_from_que",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.lvfengxian_breaks_line",
-      "actionId": "watch_age_battle_from_que",
       "outcome": "success"
     }
   },
