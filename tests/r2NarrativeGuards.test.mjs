@@ -49,3 +49,16 @@ test('行动选项规则锁定主角视角并承接世界留钩', async () => {
   assert.match(ACTION_OPTIONS_RULES, /不得出现主角姓名并把主角当第三人称对象/);
   assert.match(ACTION_OPTIONS_RULES, /至少一个选项必须明确承接该钩/);
 });
+
+// 用户 2026-12-02 21:19（晚报第 1 条）：正式路径的主提示词原先没有要求正文用第二人称，约四分之一的回合整段写成「程宗扬如何如何」。
+test('正文人称：三条正文路由都要求旁白用「你」称主角，别人对白里叫名字不受限', async () => {
+  const { getSystemPrompts } = await loadTs('../src/services/prompts/defaultPrompts.ts');
+  const prompts = getSystemPrompts();
+  for (const key of ['businessRules', 'splitGenerationStep1', 'splitInitStep1']) {
+    const content = prompts[key].content;
+    assert.match(content, /13\.正文人称:text正文的旁白一律以第二人称"你"称主角/, key);
+    assert.match(content, /旁白里不得用主角姓名指代主角/, key);
+    assert.match(content, /其他人物在对白里叫主角的名字或称呼不受此限/, key);
+    assert.equal(content.split('13.正文人称').length - 1, 1, `${key} 只出现一次`);
+  }
+});
