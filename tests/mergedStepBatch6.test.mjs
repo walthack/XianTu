@@ -112,7 +112,7 @@ test('第六批包开（默认游戏）：并步拍的合同同内置关', () =>
   for (const id of Object.keys(MERGED)) assert.deepEqual(liveEvent(id).playerCompletionContract, eventOf(id).playerCompletionContract, id);
 });
 
-test('第六批保留的拍（该留①）与两关其余部分：和并步前完全一样；作者短语原样；孪生关 04b／05b 没动', () => {
+test('第六批保留的拍（该留①）与两关其余部分：和并步前完全一样；作者短语原样；孪生关 04b／05b 没动', async () => {
   for (const [stage, ids] of Object.entries(KEPT)) for (const id of ids) {
     const now = NOW[stage].scenario.events.find(e => e.id === id);
     assert.deepEqual(now, OLD_EVENT[id], `${id} 原样`);
@@ -129,7 +129,18 @@ test('第六批保留的拍（该留①）与两关其余部分：和并步前�
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
   const twins = ['lcq.stage_04b_lingfei_baiyi_crisis', 'lcq.stage_05b'];
-  for (const s of twins) assert.equal(execSync(`git diff --stat ${BASE} -- ${file(s)}`).toString(), '', `${s} 一个字不动`);
+  // 用户 2026-12-02 21:19（裁定 #249）：05b 揭开身份一拍的收尾按钮改了三处文字（tests/shanghouLabelAfterReveal.test.mjs 钉着新字），抹掉这三处后整份逐字比
+  const sansRevealText = text => {
+    const doc = JSON.parse(text);
+    const confirm = doc.scenario.events.find(e => e.id === 'lcq.event.shanghou_revealed').playerCompletionContract.actions.find(x => x.id === 'confirm_zhu_is_shanghou');
+    confirm.label = confirm.actionText = confirm.outcomeText.success = '';
+    return doc;
+  };
+  for (const s of twins) {
+    if (s !== 'lcq.stage_05b') { assert.equal(execSync(`git diff --stat ${BASE} -- ${file(s)}`).toString(), '', `${s} 一个字不动`); continue; }
+    const before = execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString();
+    assert.deepEqual(sansRevealText(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8')), sansRevealText(before), `${s} 除揭开拍按钮三处文字外一个字不动`);
+  }
 });
 
 test('第六批账本效果：小紫弑母一拍收尾步的 outcomeEffects（母女两条知情）原样随入口保留；其余拍原来各步都没有，并后也没有；其余字段同原收尾步', () => {
