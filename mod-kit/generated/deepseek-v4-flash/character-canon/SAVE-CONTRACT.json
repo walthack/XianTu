@@ -2108,32 +2108,15 @@
     "lyl.taiquan_core_conflict": {
       "book": "yunlong",
       "chapterIds": [
-        "lyl.chapter.aftermath",
-        "lyl.chapter.confront_pan_jinlian",
-        "lyl.chapter.escape_ant_hill",
-        "lyl.chapter.meet_yin_fulan"
+        "lyl.chapter.escape_ant_hill"
       ],
       "eventIds": [
-        "lyl.event.decide_yin_fulan_fate",
         "lyl.event.find_exit",
-        "lyl.event.pan_jinlian_ambush",
-        "lyl.event.plan_counterattack",
-        "lyl.event.yin_fulan_aid",
-        "lyl.event.yin_yang_counter",
         "lyl.event.yu_baiying_truce"
       ],
       "chapterFlagPaths": {
         "lyl.chapter.escape_ant_hill": [
           "flags.chapter.escape_ant_hill.done"
-        ],
-        "lyl.chapter.meet_yin_fulan": [
-          "flags.chapter.meet_yin_fulan.done"
-        ],
-        "lyl.chapter.confront_pan_jinlian": [
-          "flags.chapter.confront_pan_jinlian.done"
-        ],
-        "lyl.chapter.aftermath": [
-          "flags.chapter.aftermath.done"
         ]
       },
       "eventFlagPaths": {
@@ -2142,21 +2125,6 @@
         ],
         "lyl.event.yu_baiying_truce": [
           "flags.chapter.escape_ant_hill.done"
-        ],
-        "lyl.event.yin_fulan_aid": [
-          "flags.event.yin_fulan_aid.done"
-        ],
-        "lyl.event.plan_counterattack": [
-          "flags.chapter.meet_yin_fulan.done"
-        ],
-        "lyl.event.pan_jinlian_ambush": [
-          "flags.chapter.confront_pan_jinlian.done"
-        ],
-        "lyl.event.yin_yang_counter": [
-          "flags.chapter.confront_pan_jinlian.done"
-        ],
-        "lyl.event.decide_yin_fulan_fate": [
-          "flags.chapter.aftermath.done"
         ]
       }
     },
