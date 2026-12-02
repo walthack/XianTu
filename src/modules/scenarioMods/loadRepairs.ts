@@ -503,6 +503,7 @@ export function repairChangganInterludeLocations(rt: any): number {
  * 第六批（南荒隔离关 lcq.stage_05、lcq.stage_06）同样接入。
  * 第七批（隔离关 lyl.lin_an_black_sea、lyl.taiquan_expedition、lyl.luoyang_coup）同样接入。
  * 第八批（唐线隔离关 lyg.shixiang_ambush、lyg.ganlu_bian）同样接入。
+ * 第九批（shixiang_ambush 鸿胪寺与元正朝会两拍）：该关已在表里，不另加。
  * 已经在这两关里的旧档把事件烘焙进了存档，还是两步。读档时把还没完成、存档里仍是两步且收尾动作与现在同一个 id 的拍换成内置关现在的合同；
  * 其中已点过第一步的，按用户定的「直接算过」：当场结算现在的入口并推进一轮。结算不了（不是当前拍等）就只换合同，玩家再点一次。返回换了几拍。
  */

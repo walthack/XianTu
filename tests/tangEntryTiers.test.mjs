@@ -130,11 +130,11 @@ test('隔离关 lyg.shixiang_ambush 里这两拍的孪生事件，按钮和主�
   const SA = JSON.parse(fs.readFileSync('src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json', 'utf8'));
   const actionsOf = (doc, id) => doc.scenario.events.find(e => e.id === lyg(id)).playerCompletionContract.actions;
   const TWINS = [
-    ['shixiang_s11', 'verify_envoy_privileges', 'honglusi_amends', 'verify_honglusi_courtesy'],
     ['shixiang_s11', 'accept_new_year_court_access', 'honglusi_amends', 'confirm_yuanzheng_eligibility'],
-    ['shixiang_s13', 'test_globe_knowledge', 'yuanzheng_globe', 'test_xu_junfang_globe'],
+    ['shixiang_s13', 'record_qin_envoy_claim', 'yuanzheng_globe', 'record_qin_envoy_rhetoric'],
   ];
-  // 主线两拍 2026-12-01 并成一个入口（方案乙一期试点），隔离关不在试点里、仍是两步：不再逐个动作对主线，只守孪生拍自己的说法。
+  // 主线两拍 2026-12-01 并成一个入口（方案乙一期试点）：不再逐个动作对主线，只守孪生拍自己的说法。
+  // 并步第九批（用户 2026-12-02 21:19）隔离关这两拍也并成一个入口，第一步 verify_envoy_privileges、test_globe_knowledge 并掉，只钉保留的收尾动作；禁词照旧逐个动作查。
   for (const [twinEvent, twinAction] of TWINS) assert.ok(actionsOf(SA, twinEvent).find(a => a.id === twinAction), `${twinEvent}:${twinAction}`);
   for (const id of ['shixiang_s11', 'shixiang_s13']) {
     for (const a of actionsOf(SA, id)) {

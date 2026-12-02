@@ -46,8 +46,10 @@ const MERGED = {
   [Y('ganlu_crisis_final')]: { stage: SG, label: '看程宅战榜张贴', must: ['程宅战榜', '不提前宣告', '凉州盟下一场对阵'] },
 };
 // 清单判「该并」但这次不并的两拍（入口名与总策划代定冲突），整拍原样
+// 并步第九批（用户 2026-12-02 21:19）这两拍也并了（入口名用现行版孪生拍的通用说法），由 mergedStepBatch9.test.mjs 钉；本文件只对这两拍开例外
+const BATCH9 = [Y('shixiang_s11'), Y('shixiang_s13')];
 const KEPT = {
-  [SA]: [Y('shixiang_s11'), Y('shixiang_s13')],
+  [SA]: [],
   [SG]: [],
 };
 const EXIT = { [SA]: 'lyg.changgan_interlude', [SG]: 'lyg.liangzhou_league' };
@@ -92,7 +94,7 @@ const W = await withFixedHost(async () => {
 const liveEvent = id => W.mods.find(m => m.manifest.id === MERGED[id].stage).scenario.events.find(e => e.id === id);
 
 test('第八批数据：该并的 22 拍各一个入口、入口名照清单、必达与禁写都在入口的话里；三关别的拍没有 settleBy', () => {
-  const merged = STAGES.flatMap(s => NOW[s].scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => e.id)).sort();
+  const merged = STAGES.flatMap(s => NOW[s].scenario.events.filter(e => e.playerCompletionContract?.settleBy && !BATCH9.includes(e.id)).map(e => e.id)).sort();
   assert.deepEqual(merged, Object.keys(MERGED).sort());
   for (const [id, { label, must }] of Object.entries(MERGED)) {
     const { actions, settleBy } = eventOf(id).playerCompletionContract;
@@ -128,7 +130,7 @@ test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和�
     assert.ok(now.playerCompletionContract.actions.length >= 2, id);
   }
   for (const s of STAGES) {
-    const others = st => st.scenario.events.filter(e => !MERGED[e.id]);
+    const others = st => st.scenario.events.filter(e => !MERGED[e.id] && !BATCH9.includes(e.id));
     assert.deepEqual(others(NOW[s]), others(BEFORE[s]), s);
     const { scenario: { events: _x, ...restNow }, ...topNow } = NOW[s];
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
@@ -193,7 +195,8 @@ test('第八批校验器：两关现数据过；保留两步的拍写 settleBy �
   const codes = m => validateScenarioMod(m).issues.filter(e => /settleBy/.test(e.path)).map(e => e.code);
   for (const s of STAGES) assert.deepEqual(codes(structuredClone(NOW[s])), [], s);
   const mod = structuredClone(NOW[SA]);
-  mod.scenario.events.find(e => e.id === Y('shixiang_s11')).playerCompletionContract.settleBy = 'outcome';
+  // 第九批后两关没有保留两步的拍了：拿鸿胪寺拍并前的两步合同来写 settleBy
+  mod.scenario.events.find(e => e.id === Y('shixiang_s11')).playerCompletionContract = { ...structuredClone(OLD[Y('shixiang_s11')]), settleBy: 'outcome' };
   assert.deepEqual(codes(mod), ['invalid_value']);
 });
 
@@ -239,20 +242,8 @@ test('第八批旧档已点过第一步：读档直接算过，轮到下一拍',
   }
 });
 
-test('第八批负例：没并的拍旧档点到一半读档不换合同；收尾 id 对不上的旧合同不换', () => {
-  const kept = Y('shixiang_s11');
-  assert.ok(W.at[kept], '走得到鸿胪寺拍');
-  const s = structuredClone(W.at[kept]);
-  const [firstOld] = OLD[kept].actions;
-  const first = R.getCurrentStoryEventActions(s).find(a => a.eventId === kept && a.actionId === firstOld.id);
-  assert.ok(first, '鸿胪寺拍第一步可点');
-  R.recordStoryEventStructuredAction(s, first);
-  const before = JSON.stringify(rt(s).events.find(e => e.id === kept));
-  LR.applyLoadRepairs(s);
-  assert.equal(JSON.stringify(rt(s).events.find(e => e.id === kept)), before);
-  assert.deepEqual(rt(s).eventActionStates[kept].preparations, [firstOld.grantsPreparation]);
-  assert.equal(focusOf(s), kept);
-
+test('第八批负例：收尾 id 对不上的旧合同不换', () => {
+  // 原先这里还拿没并的鸿胪寺拍（shixiang_s11）验「点到一半读档不换合同」；第九批把它并了，两关再没有保留两步的拍，这半条去掉（第九批另有负例）。
   const id = Y('release_jingnian');
   const odd = oldSave(W.at[id], id, false);
   for (const event of rt(odd).events) if (MERGED[event.id]) event.playerCompletionContract.actions.at(-1).id += '_renamed';

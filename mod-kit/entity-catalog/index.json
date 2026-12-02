@@ -3081,12 +3081,6 @@
     },
     {
       "kind": "action",
-      "id": "lyg.event.shixiang_s11:verify_envoy_privileges",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyg.event.shixiang_s12:compare_emperor_restraint_order",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
@@ -3094,12 +3088,6 @@
     {
       "kind": "action",
       "id": "lyg.event.shixiang_s13:record_qin_envoy_claim",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyg.event.shixiang_s13:test_globe_knowledge",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
     },
