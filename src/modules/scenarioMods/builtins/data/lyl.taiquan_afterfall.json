@@ -5793,10 +5793,59 @@
                   "path": "flags.event.taiquan_afterfall_02.done",
                   "operator": "eq",
                   "value": true
+                },
+                {
+                  "path": "knows.player.lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved",
+                  "operator": "neq",
+                  "value": true
                 }
               ],
               "outcomeText": {
                 "success": "何漪莲唤你「主子」、自称「奴婢」，以此名分归顺于你；尹馥兰与她从此同侍一主。",
+                "partial": "该动作不产生 partial。",
+                "failure": "该动作不产生 failure。"
+              },
+              "intentMatch": {
+                "matchAny": [
+                  "收下何漪莲的归顺",
+                  "收下她的归顺"
+                ]
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "lyl.event.char_he_yilian_submit.knowledge.he_yilian_bond_servant",
+                      "subjectId": "liuchao.character.he_yilian",
+                      "predicate": "bond_mode_servant",
+                      "claim": "何漪莲在小紫车上以「主子／奴婢」名分归顺于你。",
+                      "status": "confirmed",
+                      "disclosureScope": "player"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "act.hyl.submit.servant_saved",
+              "label": "上车，收下何漪莲的归顺",
+              "actionText": "我上了小紫的车，收下何漪莲的归顺。",
+              "timeCost": 1,
+              "kind": "attempt",
+              "visibleWhen": [
+                {
+                  "path": "flags.event.taiquan_afterfall_02.done",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "knows.player.lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "outcomeText": {
+                "success": "何漪莲替你裹了伤，许下洛水船运听你调度；她唤你「主子」、自称「奴婢」，以此名分归顺于你。",
                 "partial": "该动作不产生 partial。",
                 "failure": "该动作不产生 failure。"
               },
