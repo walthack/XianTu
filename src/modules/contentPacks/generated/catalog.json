@@ -1,5 +1,5 @@
 {
-  "version": "b33fbd3e063a9e1f",
+  "version": "4550058ea3bf83b0",
   "contracts": [
     {
       "meta": {
@@ -31853,8 +31853,8 @@
     "report8091.moderation.emptyOutput": "AI 返回了空正文，疑似被输出审核拦截（LCQ-NET-019）。本回合没有推进，可调整行动后重试。",
     "report8091.encounter.foreshadow": "{place}周围传来异样的声响，地上留着新鲜的踪迹。这里并不安全，你可以继续探查，也可以离开。",
     "report8091.encounter.reveal": "{enemy}循着动静现身，挡在前方。对方共{count}个，尚未交手，你可以决定如何应对。",
-    "actionDisplay.lyl.event.han_court_grain_blame.hear_court_grain_cutoff.label": "观察 · 听清朝会上粮草被掐断",
-    "actionDisplay.lyl.event.han_court_grain_blame.hear_court_grain_cutoff.line": "我在汉廷朝会上听完：御史王温舒攻击丞相韦玄成，左武军粮草因此接不上。",
+    "actionDisplay.lyl.event.han_court_grain_blame.ask_who_cut_zuowu_grain.label": "观察 · 在朝会上追问粮草不继之责",
+    "actionDisplay.lyl.event.han_court_grain_blame.ask_who_cut_zuowu_grain.line": "我在汉廷朝会上听完：御史王温舒攻击丞相韦玄成，左武军粮草因此接不上；再当场追问：左武军粮草不继，究竟是谁的责任。",
     "text.act.baihu.o1.priced": "挺直腰板，把话说成一笔买卖",
     "intent.baihu.o1.priced": "我挺直腰板对苏妲己说：这是一笔买卖，价钱先谈清楚。",
     "outcome.act.baihu.o1.priced": "你没有低头，把话说成了一笔买卖。苏妲己抬眼看了你一下，没有打断。",

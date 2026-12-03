@@ -4273,7 +4273,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1289,
+  "probeCount": 1288,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",
@@ -4332,9 +4332,9 @@
     "line": "我跟云苍峰谈清进鬼王峒的合作边界。",
     "label": "与云苍峰谈合作边界"
    },
-   "lyl.taiquan_afterfall|lyl.event.han_court_grain_blame::hear_court_grain_cutoff": {
-    "line": "我在汉廷朝会上听完：御史王温舒攻击丞相韦玄成，左武军粮草因此接不上。",
-    "label": "观察 · 听清朝会上粮草被掐断"
+   "lyl.taiquan_afterfall|lyl.event.han_court_grain_blame::ask_who_cut_zuowu_grain": {
+    "line": "我在汉廷朝会上听完：御史王温舒攻击丞相韦玄成，左武军粮草因此接不上；再当场追问：左武军粮草不继，究竟是谁的责任。",
+    "label": "观察 · 在朝会上追问粮草不继之责"
    }
   },
   "lookupOff": null,

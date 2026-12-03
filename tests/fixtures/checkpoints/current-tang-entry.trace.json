@@ -3958,19 +3958,6 @@
     "kind": "action",
     "stage": "lyl.taiquan_afterfall",
     "event": "lyl.event.han_court_grain_blame",
-    "action": "hear_court_grain_cutoff",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyl.event.han_court_grain_blame",
-      "actionId": "hear_court_grain_cutoff",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.taiquan_afterfall",
-    "event": "lyl.event.han_court_grain_blame",
     "action": "ask_who_cut_zuowu_grain",
     "receipt": {
       "attempted": true,

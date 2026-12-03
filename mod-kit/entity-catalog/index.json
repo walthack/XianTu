@@ -3351,12 +3351,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.han_court_grain_blame:hear_court_grain_cutoff",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.han_huo_villa:sneak_into_huo_villa",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
       "aliases": []
@@ -21251,13 +21245,13 @@
     },
     {
       "kind": "text",
-      "id": "actionDisplay.lyl.event.han_court_grain_blame.hear_court_grain_cutoff.label",
+      "id": "actionDisplay.lyl.event.han_court_grain_blame.ask_who_cut_zuowu_grain.label",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
       "kind": "text",
-      "id": "actionDisplay.lyl.event.han_court_grain_blame.hear_court_grain_cutoff.line",
+      "id": "actionDisplay.lyl.event.han_court_grain_blame.ask_who_cut_zuowu_grain.line",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

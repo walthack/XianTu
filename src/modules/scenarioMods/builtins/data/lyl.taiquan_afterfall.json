@@ -6548,33 +6548,18 @@
           ],
           "actions": [
             {
-              "id": "hear_court_grain_cutoff",
-              "label": "听清朝会上粮草被掐断",
-              "actionText": "我在汉廷朝会上听完：御史王温舒攻击丞相韦玄成，左武军粮草因此接不上。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已听清御史攻击丞相、左武军粮草不继；最终完成真值由本地引擎落账。",
-                "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "kind": "prepare",
-              "grantsPreparation": "sequence_step_1"
-            },
-            {
               "id": "ask_who_cut_zuowu_grain",
-              "label": "追问粮草不继是谁的责任",
-              "actionText": "我当场追问：左武军粮草不继，究竟是谁的责任。",
+              "label": "在朝会上追问粮草不继之责",
+              "actionText": "我在汉廷朝会上听完：御史王温舒攻击丞相韦玄成，左武军粮草因此接不上；再当场追问：左武军粮草不继，究竟是谁的责任。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已在汉廷朝会上追问左武军粮草不继究竟是谁的责任；事件完成真值将由本地引擎落账。",
                 "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                 "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
-              },
-              "requiresPreparation": [
-                "sequence_step_1"
-              ]
+              }
             }
-          ]
+          ],
+          "settleBy": "outcome"
         }
       },
       {

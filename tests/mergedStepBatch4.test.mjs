@@ -5,6 +5,7 @@
 // 是报告 C385 P2-6 定下的「观察 · 听清朝会上粮草被掐断」，挂到并后的入口上会把入口名换成第一步的话，有疑问不并）。
 // linan_arrive_fengbo（清单注「另报」）、pan_hetu_exit（注「口径不一」）、pan_settlement_clash（注「避开胁迫段」）只用原两步原句相接，不加清单必达。
 // 旧档读档换新合同，已点过第一步的直接算过。
+// 第十批（2026-12-03）：han_court_grain_blame 已并成一个入口、显示改写挂到并后的入口上（mergedStepBatch10.test.mjs 钉），这里不再当保留的拍钉。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
@@ -54,7 +55,7 @@ const VERBATIM = ['linan_arrive_fengbo', 'pan_settlement_clash', 'pan_hetu_exit'
 // 清单该并但这次没并（理由见文件头）＋该留①②：整拍原样
 const KEPT = {
   [LA]: ['decode_bianmenwa_note', 'libu_registration', 'lin_an_bridge_xieyi_tomb'].map(E),
-  [AF]: ['xingyin_beast_traps', 'pan_yu_tentacle_clash', 'xiaozi_binds_yu_sisters', 'han_court_grain_blame'].map(E),
+  [AF]: ['xingyin_beast_traps', 'pan_yu_tentacle_clash', 'xiaozi_binds_yu_sisters'].map(E),  // 第十批并掉 han_court_grain_blame，移出
 };
 // 默认路线上会轮到的并步拍（走链核过）：救虞氏姐妹拍（与三拍合规项同一段）默认路线上不轮到
 const ON_ROUTE = Object.keys(MERGED).filter(id => id !== E('rescue_yu_sisters'));
@@ -95,7 +96,7 @@ const W = await withFixedHost(async () => {
 const liveEvent = id => W.mods.find(m => m.manifest.id === MERGED[id].stage).scenario.events.find(e => e.id === id);
 
 test('第四批数据：该并的拍各一个入口、入口名照清单、必达与禁写都在入口的话里；4 关别的拍没有 settleBy', () => {
-  const merged = STAGES.flatMap(s => NOW[s].scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => e.id)).sort();
+  const merged = STAGES.flatMap(s => NOW[s].scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => e.id)).filter(id => id !== E('han_court_grain_blame')).sort();  // 第十批并的不算第四批
   assert.deepEqual(merged, Object.keys(MERGED).sort());
   for (const [id, { label, must }] of Object.entries(MERGED)) {
     const { actions, settleBy } = eventOf(id).playerCompletionContract;
@@ -143,9 +144,9 @@ test('第四批保留的拍（该留①②、合规项、显示改写挂第一�
   const NEW_BEATS = ['lyl.event.char_he_yilian_canglan_alley:', 'lyl.event.char_he_yilian_submit:'];
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]).filter(p => !NEW_BEATS.some(n => p.startsWith(n))), phrases(BEFORE[s]), s);
   assert.ok(phrases(NOW[LA]).some(p => p.startsWith(E('lin_an_bridge_xieyi_tomb'))), '祭墓拍的作者短语还在');
-  // 朝会粮草拍第一步的显示改写还在
+  // 朝会粮草拍的显示改写还在（第十批起挂在并后的入口 ask_who_cut_zuowu_grain 上）
   const P = await loadTs('../src/modules/scenarioMods/playerActionPresentation.ts');
-  assert.equal(P.playerActionDisplayOverride(E('han_court_grain_blame'), 'hear_court_grain_cutoff')?.label, '观察 · 听清朝会上粮草被掐断');
+  assert.equal(P.playerActionDisplayOverride(E('han_court_grain_blame'), 'ask_who_cut_zuowu_grain')?.label, '观察 · 在朝会上追问粮草不继之责');
 });
 
 test('第四批账本效果：并步拍原来两步都没有 ledgerEffects／outcomeEffects／intentMatch／场面字段，并后也没有；其余字段同原收尾步', () => {
@@ -183,7 +184,7 @@ test('第四批默认路线：走得到太泉余波关之后，并步的拍一�
     assert.ok(W.labels[id][0].endsWith(MERGED[id].label), `${id} 按钮：${W.labels[id][0]}`);
     assert.ok(W.done.has(id), `${id} 完成`);
   }
-  for (const id of ['decode_bianmenwa_note', 'libu_registration', 'lin_an_bridge_xieyi_tomb', 'han_court_grain_blame'].map(E)) assert.equal(W.turns[id], 2, id);
+  for (const id of ['decode_bianmenwa_note', 'libu_registration', 'lin_an_bridge_xieyi_tomb'].map(E)) assert.equal(W.turns[id], 2, id);  // 第十批：han_court_grain_blame 移出（现一回合，见 mergedStepBatch10）
   for (const id of [E('rescue_yu_sisters'), ...KEPT[AF].slice(0, 3)]) assert.equal(W.turns[id], undefined, `${id} 不在默认路线上`);
 });
 
