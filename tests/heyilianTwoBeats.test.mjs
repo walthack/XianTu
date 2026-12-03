@@ -5,6 +5,7 @@
 // 拍 2 车内归顺（太泉余波关，莫氏对质之后、传送离阵之前）：按拍 1 结果换说法，但结果相同——不论救没救下都以「主子／奴婢」名分归顺、写 servant
 // （用户 2026-12-02 23:52 覆盖定稿里「救下线＝ally_confidante」的拆分）；下水道救人按拍 1 结果换说法。
 // 用户 2026-12-03 22:07：两支各配一个按钮（同名同话，各带各的完成提示，救下支的提示不带「同侍一主」）；旁观动作的否决词补「救下何漪莲」「救何漪莲」。
+// 用户 2026-12-03 23:19：#203、#205 给拍 1 加的手打短语和否决词撤掉（这类可选拍的短语没有本地代码读），改走「关键抉择拍锁自由输入」。
 // 结果记在玩家知识账（outcomeEffects.playerKnowledge → knows.player.<factId>），切关整段携带。两拍都是可选拍，不点不卡主线。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -36,8 +37,8 @@ const SAVED_V = {
   mustReach: '程宗扬负伤上了小紫的车，在苍澜获救的何漪莲已避开庞白鸿的杀局、自行上车汇合；她替他裹伤，许下出阵回洛都后洛水船运听程宗扬调度、借势拔除广源行埋在洛帮里的钉子；她首次柔声唤他「主子」、自称「奴婢」，以此名分归顺程宗扬。',
 };
 const savedWhen = op => v => v.when.length === 1 && v.when[0].path === `knows.player.${SAVED}` && v.when[0].operator === op && v.when[0].value === true;
-// 「出手救人」手打短语（用户 2026-12-02 23:51 同意的几句）
-const INTERCEPT_PHRASES = ['出手救人', '出手救她', '救下何漪莲', '救何漪莲', '格开菊姐'];
+// 拍 1 出手动作的短语（#203 加的 4 句已按用户 2026-12-03 23:19 撤掉，回到定稿原有的）
+const INTERCEPT_PHRASES = ['格开菊姐', '出手救下何漪莲', '护住何漪莲', '跃下阁楼'];
 
 const json = rel => JSON.parse(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'));
 const stage = id => json(`src/modules/scenarioMods/builtins/data/${id}.json`);
@@ -352,19 +353,17 @@ const phraseHit = (intent, text) => {
   if (list(intent.rejectIf).some(w => raw.includes(w))) return false;
   return list(intent.matchAny).some(w => raw.includes(w));
 };
-test('拍 1 手打短语：用户同意的几句都对到出手、不对到旁观；「旁观」「不插手」只对到旁观；无关的话两个都对不上', () => {
+test('拍 1 手打短语：定稿原有的几句都对到出手、不对到旁观；后加的短语和否决词已撤；「旁观」「不插手」只对到旁观；无关的话两个都对不上', () => {
   const acts = ev(B1, SF).playerCompletionContract.actions;
   const [stand, hit] = [STAND, INTERCEPT].map(id => acts.find(a => a.id === id).intentMatch);
-  for (const p of INTERCEPT_PHRASES) assert.ok(hit.matchAny.includes(p), p);
+  assert.deepEqual(hit.matchAny, INTERCEPT_PHRASES, '出手词表回到定稿原有的 4 句');
   assert.equal(new Set(hit.matchAny).size, hit.matchAny.length, '短语不重复');
-  assert.deepEqual(stand, { matchAny: ['旁观', '不插手', '任由小紫收网', '先顾住巷里的乱局', '先接应武二郎'], rejectIf: ['格开菊姐', '出手救', '救下何漪莲', '救何漪莲'] }, '旁观词表：否决词补两句（用户 2026-12-03 22:07）');
-  // 意图模型把这两句错挑成旁观时，否决词挡得住（不带「出手救」的说法也挡）
-  for (const p of ['救下何漪莲', '救何漪莲', '我要救何漪莲，不能旁观']) assert.equal(phraseHit(stand, p), false, p);
+  assert.deepEqual(stand, { matchAny: ['旁观', '不插手', '任由小紫收网', '先顾住巷里的乱局', '先接应武二郎'], rejectIf: ['格开菊姐', '出手救'] }, '旁观词表：否决词回到定稿原有的两句（用户 2026-12-03 23:19）');
   const who = text => [STAND, INTERCEPT].filter((id, i) => phraseHit([stand, hit][i], text));
   for (const p of INTERCEPT_PHRASES) assert.deepEqual(who(p), [INTERCEPT], p);
-  for (const p of ['我出手救人', '我跃下去救下何漪莲！']) assert.deepEqual(who(p), [INTERCEPT], p);
+  for (const p of ['我跃下阁楼', '我出手救下何漪莲！']) assert.deepEqual(who(p), [INTERCEPT], p);
   for (const p of ['旁观', '不插手', '我先旁观']) assert.deepEqual(who(p), [STAND], p);
   for (const p of ['我四处看看', '问小紫这巷子什么来头']) assert.deepEqual(who(p), [], p);
   // 两边都说到时谁也不认（否定优先）
-  assert.deepEqual(who('我不插手，也不出手救人'), []);
+  assert.deepEqual(who('我不插手，也不出手救下何漪莲'), []);
 });
