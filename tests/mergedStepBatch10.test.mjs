@@ -21,6 +21,8 @@ const { validateScenarioMod } = await loadTs('../src/modules/scenarioMods/valida
 const BASE = '11f24ab9';
 const AF = 'lyl.taiquan_afterfall';
 const GRAIN = 'lyl.event.han_court_grain_blame';
+// 何漪莲车内一拍在第十批之后另改过（2026-12-03 用户 22:07：两支各配一个按钮），「别的拍原样」比较不含这一拍（heyilianTwoBeats.test.mjs 钉）。
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit']);
 const LABEL = '在朝会上追问粮草不继之责';
 const SHOWN = `观察 · ${LABEL}`;
 // 原两步禁写／必达在入口的话里的落点
@@ -74,7 +76,7 @@ test('第十批数据：粮草账一个入口、入口名对、原两步原句�
   const { actions: _c, settleBy: _d, ...cRest } = NOW_EVENT.playerCompletionContract;
   const { actions: _e, ...oldCRest } = OLD;
   assert.deepEqual(cRest, oldCRest);
-  const others = doc => doc.scenario.events.filter(e => e.id !== GRAIN);
+  const others = doc => doc.scenario.events.filter(e => e.id !== GRAIN && !LATER_EDITED.has(e.id));
   assert.deepEqual(others(NOW), others(BEFORE), '别的拍原样');
   const { scenario: { events: _x, ...restNow }, ...topNow } = NOW;
   const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE;
@@ -94,7 +96,7 @@ test('第十批账本效果：原两步都没有效果／作者短语／场面�
   const { label: _m, actionText: _u, requiresPreparation: _r, ...restOld } = OLD.actions[1];
   assert.deepEqual(restNow, restOld, '完成提示与其余字段同原收尾步');
   for (const k of ['narrativeVariants', 'mustReach', 'skipWhen']) assert.equal(OLD_EVENT[k], undefined, `原来没有 ${k}`);
-  const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
+  const phrases = s => s.scenario.events.filter(e => !LATER_EDITED.has(e.id)).flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   assert.deepEqual(phrases(NOW), phrases(BEFORE));
 });
 

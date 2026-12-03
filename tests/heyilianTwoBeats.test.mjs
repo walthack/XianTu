@@ -4,6 +4,7 @@
 // 检定过写「救下」，不过（partial／failure）写「被劫走」，两种都完成这一拍；
 // 拍 2 车内归顺（太泉余波关，莫氏对质之后、传送离阵之前）：按拍 1 结果换说法，但结果相同——不论救没救下都以「主子／奴婢」名分归顺、写 servant
 // （用户 2026-12-02 23:52 覆盖定稿里「救下线＝ally_confidante」的拆分）；下水道救人按拍 1 结果换说法。
+// 用户 2026-12-03 22:07：两支各配一个按钮（同名同话，各带各的完成提示，救下支的提示不带「同侍一主」）；旁观动作的否决词补「救下何漪莲」「救何漪莲」。
 // 结果记在玩家知识账（outcomeEffects.playerKnowledge → knows.player.<factId>），切关整段携带。两拍都是可选拍，不点不卡主线。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ const SAVED = `${B1}.knowledge.he_yilian_saved`;
 const CAPTURED = `${B1}.knowledge.he_yilian_captured`;
 const SERVANT = `${B2}.knowledge.he_yilian_bond_servant`;
 const ALLY = `${B2}.knowledge.he_yilian_bond_ally_confidante`;
+const SERVANT_ACT = 'act.hyl.submit.servant', SERVANT_SAVED_ACT = 'act.hyl.submit.servant_saved';
 const HE = 'liuchao.character.he_yilian';
 const LEAK = /大将军府|何进|娇蛮|刁蛮|千金/;
 const LINE_ALLEY = '何漪莲仗着帮主之威与宿怨，在斗笠掩护下当街捉弄羞辱已失神智的尹馥兰，以此立住她落难前骄横得意、浑然不知大祸临头的反差。';
@@ -162,15 +164,23 @@ test('拍 2 两支都是「车内归顺」、都以「主子／奴婢」归顺�
     assert.equal(t.includes(LINE_CAR), false, t);
     assert.doesNotMatch(t, /同侍一主|侍奉|程公子|程爷|定盟|平辈|盟友|不称主子|不自称奴婢/, t);
   }
-  // 只留归顺一个动作，两支都看得到（只要下水道救人已完成），没有定盟动作、没有否定词
+  // 两支各一个归顺动作（用户 2026-12-03 22:07 选丙）：同名同话、都写 servant，只有出现条件和完成提示不同；没有定盟动作、没有否定词
   const acts = e2.playerCompletionContract.actions;
-  assert.deepEqual(acts.map(a => a.id), ['act.hyl.submit.servant']);
-  const a = acts[0];
-  assert.equal(a.label, '上车，收下何漪莲的归顺');
-  assert.equal(a.actionText, '我上了小紫的车，收下何漪莲的归顺。');
-  assert.deepEqual(a.visibleWhen, [{ path: 'flags.event.taiquan_afterfall_02.done', operator: 'eq', value: true }]);
-  assert.deepEqual(a.intentMatch, { matchAny: ['收下何漪莲的归顺', '收下她的归顺'] });
-  assert.deepEqual(a.outcomeEffects.success.playerKnowledge.map(k => k.factId), [SERVANT]);
+  assert.deepEqual(acts.map(a => a.id), [SERVANT_ACT, SERVANT_SAVED_ACT]);
+  const SAVED_PATH = 'knows.player.lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved';
+  for (const [a, op] of [[acts[0], 'neq'], [acts[1], 'eq']]) {
+    assert.equal(a.label, '上车，收下何漪莲的归顺');
+    assert.equal(a.actionText, '我上了小紫的车，收下何漪莲的归顺。');
+    assert.deepEqual(a.visibleWhen, [{ path: 'flags.event.taiquan_afterfall_02.done', operator: 'eq', value: true }, { path: SAVED_PATH, operator: op, value: true }]);
+    assert.deepEqual(a.intentMatch, { matchAny: ['收下何漪莲的归顺', '收下她的归顺'] });
+    assert.deepEqual(a.outcomeEffects.success.playerKnowledge.map(k => k.factId), [SERVANT]);
+  }
+  // 除 id、出现条件、完成提示外两个动作一样
+  const rest = ({ id, visibleWhen, outcomeText: { success, ...ot }, ...r }) => ({ ...r, ot });
+  assert.deepEqual(rest(acts[0]), rest(acts[1]));
+  assert.equal(acts[0].outcomeText.success, '何漪莲唤你「主子」、自称「奴婢」，以此名分归顺于你；尹馥兰与她从此同侍一主。', '没救下支的提示一个字不动');
+  assert.equal(acts[1].outcomeText.success, '何漪莲替你裹了伤，许下洛水船运听你调度；她唤你「主子」、自称「奴婢」，以此名分归顺于你。');
+  assert.doesNotMatch(acts[1].outcomeText.success, /同侍一主|侍奉|程公子|定盟/);
   assert.doesNotMatch(JSON.stringify(e2), /ally_confidante|act\.hyl\.submit\.ally|定盟|平辈盟友|程公子/);
 });
 
@@ -220,8 +230,8 @@ test('拍 1 旁观（A）：直接完成，记「被劫走」；下水道照原�
   s = await toAfterfall(s, r => done(r, 'lyl.event.taiquan_afterfall_04_beat'));
   const view = narrative(s, B2);
   assert.equal(view.name, '车内归顺');
-  assert.deepEqual(actionsOf(s, B2).map(x => x.actionId), ['act.hyl.submit.servant']);
-  const b = click(s, B2, 'act.hyl.submit.servant'); s = b.save;
+  assert.deepEqual(actionsOf(s, B2).map(x => x.actionId), [SERVANT_ACT]);
+  const b = click(s, B2, SERVANT_ACT); s = b.save;
   assert.equal(b.result.completed, true);
   assert.equal(knows(s, SERVANT), true);
   assert.equal(knows(s, ALLY), false);
@@ -249,8 +259,8 @@ test('拍 1 出手、检定过：完成这一拍，记「救下」＋何漪莲�
   assert.equal(view.name, '车内归顺');
   assert.equal(view.description, SAVED_V.description);
   assert.equal(view.mustReach, SAVED_V.mustReach);
-  assert.deepEqual(actionsOf(s, B2).map(x => x.actionId), ['act.hyl.submit.servant']);
-  const b = click(s, B2, 'act.hyl.submit.servant'); s = b.save;
+  assert.deepEqual(actionsOf(s, B2).map(x => x.actionId), [SERVANT_SAVED_ACT], '救下线只出带救下提示的那个按钮');
+  const b = click(s, B2, SERVANT_SAVED_ACT); s = b.save;
   assert.equal(b.result.completed, true);
   assert.equal(knows(s, SERVANT), true);
   assert.equal(knows(s, ALLY), false);
@@ -323,7 +333,7 @@ test('负例：拍 2 归顺按钮要求下水道救人已完成（救没救下�
     let s = await afterSf09();
     s = route === STAND ? click(s, B1, STAND).save : intercept(s, 'success').save;
     s = await toAfterfall(s, r => done(r, 'lyl.event.taiquan_afterfall_04_beat'));
-    assert.deepEqual(actionsOf(s, B2).map(a => a.actionId), ['act.hyl.submit.servant'], route);
+    assert.deepEqual(actionsOf(s, B2).map(a => a.actionId), [route === STAND ? SERVANT_ACT : SERVANT_SAVED_ACT], `${route}：只出自己那一支的按钮`);
     const noSewer = structuredClone(s);
     rt(noSewer).flags['event.taiquan_afterfall_02.done'] = false;
     assert.equal(actionsOf(noSewer, B2).length, 0, `${route}：下水道救人没完成不出归顺按钮`);
@@ -347,7 +357,9 @@ test('拍 1 手打短语：用户同意的几句都对到出手、不对到旁�
   const [stand, hit] = [STAND, INTERCEPT].map(id => acts.find(a => a.id === id).intentMatch);
   for (const p of INTERCEPT_PHRASES) assert.ok(hit.matchAny.includes(p), p);
   assert.equal(new Set(hit.matchAny).size, hit.matchAny.length, '短语不重复');
-  assert.deepEqual(stand, { matchAny: ['旁观', '不插手', '任由小紫收网', '先顾住巷里的乱局', '先接应武二郎'], rejectIf: ['格开菊姐', '出手救'] }, '旁观词表不动');
+  assert.deepEqual(stand, { matchAny: ['旁观', '不插手', '任由小紫收网', '先顾住巷里的乱局', '先接应武二郎'], rejectIf: ['格开菊姐', '出手救', '救下何漪莲', '救何漪莲'] }, '旁观词表：否决词补两句（用户 2026-12-03 22:07）');
+  // 意图模型把这两句错挑成旁观时，否决词挡得住（不带「出手救」的说法也挡）
+  for (const p of ['救下何漪莲', '救何漪莲', '我要救何漪莲，不能旁观']) assert.equal(phraseHit(stand, p), false, p);
   const who = text => [STAND, INTERCEPT].filter((id, i) => phraseHit([stand, hit][i], text));
   for (const p of INTERCEPT_PHRASES) assert.deepEqual(who(p), [INTERCEPT], p);
   for (const p of ['我出手救人', '我跃下去救下何漪莲！']) assert.deepEqual(who(p), [INTERCEPT], p);
