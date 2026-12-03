@@ -15,7 +15,6 @@ import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './main
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const LR = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
-const P = await loadTs('../src/modules/scenarioMods/playerActionPresentation.ts');
 const { validateScenarioMod } = await loadTs('../src/modules/scenarioMods/validator.ts');
 
 const BASE = '7f0c9826';
@@ -30,7 +29,8 @@ const MERGED = {
 const TANG_BANNED = /汉使|致歉|恢复|资格|在元正朝会/;
 const EXIT_SA = 'lyg.changgan_interlude';
 // 何漪莲车内一拍在第九批之后另改过（2026-12-03 用户定：两支都归顺、删定盟动作），AF「原样」比较不含这一拍。
-const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit']);
+// 朝会粮草账第十批（2026-12-03）并成一个入口、显示改写挂到并后的入口上（mergedStepBatch10.test.mjs 钉），同样不含。
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', GRAIN]);
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
 const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
@@ -67,7 +67,7 @@ const liveEvent = id => W.mods.find(m => m.manifest.id === MERGED[id].stage).sce
 
 test('第九批数据：2 拍各一个入口、入口名对、原两步的话相接；两关别的拍并步前后不变', () => {
   for (const s of STAGES) {
-    const settled = doc => doc.scenario.events.filter(e => e.playerCompletionContract?.settleBy).map(e => e.id).sort();
+    const settled = doc => doc.scenario.events.filter(e => e.playerCompletionContract?.settleBy && !LATER_EDITED.has(e.id)).map(e => e.id).sort();
     assert.deepEqual(settled(NOW[s]), [...settled(BEFORE[s]), ...Object.keys(MERGED).filter(id => MERGED[id].stage === s)].sort(), s);
   }
   for (const [id, { label, must }] of Object.entries(MERGED)) {
@@ -123,11 +123,8 @@ test('第九批账本效果：2 拍原来两步都没有效果／作者短语／
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
 });
 
-test('第九批按钮：鸿胪寺、元正朝会两拍的按钮和话里没有汉使、致歉、恢复、资格、在元正朝会；粮草账没并，整拍与第一步显示改写原样', () => {
-  const grain = NOW[AF].scenario.events.find(e => e.id === GRAIN);
-  assert.deepEqual(grain, OLD_EVENT[GRAIN]);
-  assert.equal(grain.playerCompletionContract.actions.length, 2);
-  assert.equal(P.playerActionDisplayOverride(GRAIN, 'hear_court_grain_cutoff')?.label, '观察 · 听清朝会上粮草被掐断');
+test('第九批按钮：鸿胪寺、元正朝会两拍的按钮和话里没有汉使、致歉、恢复、资格、在元正朝会', () => {
+  // 原有「粮草账没并，整拍与第一步显示改写原样」三条断言第十批删去：该拍已并（见 mergedStepBatch10.test.mjs）
   for (const id of [S11, S13]) {
     const a = eventOf(id).playerCompletionContract.actions[0];
     for (const text of [a.label, a.actionText, a.outcomeText.success]) assert.doesNotMatch(text, TANG_BANNED, `${id}「${text}」`);

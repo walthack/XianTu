@@ -148,8 +148,9 @@ test('P2-5 太泉旧档补齐火山口地点：前往实际落位，到场不会
 });
 
 test('P2-6 汉廷听清动作按作者展示为观察，转述攻击不再成为按钮标签',()=>{
-  const shown=P.playerActionDisplayOverride('lyl.event.han_court_grain_blame','hear_court_grain_cutoff');
-  assert.equal(shown.label,'观察 · 听清朝会上粮草被掐断');assert.match(shown.line,/王温舒攻击丞相/);
+  // 第十批（2026-12-03）：这一拍并成一个入口，显示改写随之挂到并后的入口 ask_who_cut_zuowu_grain 上
+  const shown=P.playerActionDisplayOverride('lyl.event.han_court_grain_blame','ask_who_cut_zuowu_grain');
+  assert.equal(shown.label,'观察 · 在朝会上追问粮草不继之责');assert.match(shown.line,/王温舒攻击丞相/);
 });
 
 test('P2-7 长安当前位置禁止重复前往，地图权威及内置文本没有热闘',async()=>{
