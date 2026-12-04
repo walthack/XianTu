@@ -47,7 +47,7 @@ import taiquanExpedition from './builtins/data/lyl.taiquan_expedition.json';
 import luoyangCoup from './builtins/data/lyl.luoyang_coup.json';
 import shixiangAmbush from './builtins/data/lyg.shixiang_ambush.json';
 import ganluBian from './builtins/data/lyg.ganlu_bian.json';
-import { syncPersistentLineEntries } from './persistentLineEntries';
+import { refreshAlgaeContract, syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
 import { countryOf } from './travel/mapTravel';
 import locations from '../../../mod-kit/entity-catalog/locations.json';
@@ -359,6 +359,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   if (repairLingeringMapEntryMessage(save)) rt = save.世界.状态.剧本模组;
   // 关窗规则已删的拍：旧档按旧规则写下的 expired 作废（推进时同一迁移也跑）。
   clearStaleQuestLineExpiry(save);
+  // 藻丝一拍并步后的旧档：事件表里还是旧三步合同的，换成现在的单入口合同。
+  refreshAlgaeContract(save);
   // 跨关常驻的可选拍入口（藻丝取物、05b 驿馆会合）：旧档事件表缺的补上，已取过的按回执不补。
   syncPersistentLineEntries(save);
   if (rt.sceneLedger) injuryStore(save);

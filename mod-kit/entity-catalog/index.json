@@ -1815,12 +1815,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.side_biling_algae_silk:act.ask_biling_for_nylon",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.side_biling_algae_silk:act.commission_algae_purchase",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
       "aliases": []
@@ -22913,12 +22907,6 @@
     },
     {
       "kind": "text",
-      "id": "intent.ask_biling_for_nylon",
-      "authoritySource": "mod-kit/quest-lines/resources.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
       "id": "intent.baihu.o1.deferential",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -23779,12 +23767,6 @@
       "kind": "text",
       "id": "nanhuang.leopard.line.su_li",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "outcome.act.ask_biling_for_nylon",
-      "authoritySource": "mod-kit/quest-lines/resources.json",
       "aliases": []
     },
     {
@@ -25753,12 +25735,6 @@
       "kind": "text",
       "id": "settings.difficulty.trainingCap.label",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "text.act.ask_biling_for_nylon",
-      "authoritySource": "mod-kit/quest-lines/resources.json",
       "aliases": []
     },
     {

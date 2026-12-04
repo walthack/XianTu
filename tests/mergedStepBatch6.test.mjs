@@ -136,8 +136,18 @@ test('第六批保留的拍（该留①）与两关其余部分：和并步前�
     confirm.label = confirm.actionText = confirm.outcomeText.success = '';
     return doc;
   };
+  // 藻丝一拍并步（剧情策划 2026-12-04 选乙，mergedStepAlgaeSilk.test.mjs 钉）：04b 抹掉这一拍的合同后整份逐字比
+  const sansAlgae = text => {
+    const doc = JSON.parse(text);
+    doc.scenario.events.find(e => e.id === 'lcq.event.side_biling_algae_silk').playerCompletionContract = null;
+    return doc;
+  };
   for (const s of twins) {
-    if (s !== 'lcq.stage_05b') { assert.equal(execSync(`git diff --stat ${BASE} -- ${file(s)}`).toString(), '', `${s} 一个字不动`); continue; }
+    if (s === 'lcq.stage_04b_lingfei_baiyi_crisis') {
+      const before = execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString();
+      assert.deepEqual(sansAlgae(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8')), sansAlgae(before), `${s} 除藻丝一拍合同外一个字不动`);
+      continue;
+    }
     const before = execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString();
     assert.deepEqual(sansRevealText(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8')), sansRevealText(before), `${s} 除揭开拍按钮三处文字外一个字不动`);
   }

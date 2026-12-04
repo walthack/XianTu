@@ -88,6 +88,24 @@ function algaeTemplate() {
   return algaeSource;
 }
 
+/**
+ * 藻丝一拍并步（剧情策划 2026-12-04 选乙）：旧档把这一拍的旧合同（打听→请云苍峰看→下单）烘焙进了事件表。
+ * 读档时，还没取过藻丝、存档里这一拍的合同含现在已没有的动作、且现在的主入口动作还在的，换成现在的模板合同
+ * （主入口一步完成；请云苍峰看只在他在场时出、点了不结算）。合同换了，本拍点过的准备按合同哈希清零，主入口不再要准备。返回换了几拍。
+ */
+export function refreshAlgaeContract(save: SaveData | null | undefined): number {
+  const r = runtimeOf(save);
+  if (!r || !Array.isArray(r.events)) return 0;
+  const saved = r.events.find((e: any) => e?.id === ALGAE_ENTRY.eventId);
+  const now = (ALGAE.templateEvent as any)?.playerCompletionContract;
+  const old = saved?.playerCompletionContract?.actions;
+  if (!saved || !Array.isArray(now?.actions) || !Array.isArray(old) || r.completedEventIds?.includes(saved.id) || algaeCollected(save)) return 0;
+  const ids = new Set(now.actions.map((a: any) => a.id));
+  if (!old.some((a: any) => !ids.has(a?.id)) || !old.some((a: any) => a?.id === now.actions[0].id)) return 0;
+  saved.playerCompletionContract = structuredClone(now);
+  return 1;
+}
+
 function rejoinTemplate(): any {
   return CONTENT_PACKS.overlays.filter(o => o.stageId === REJOIN_ENTRY.stageId).flatMap(o => o.events || []).find(e => e.id === REJOIN_ENTRY.eventId);
 }
