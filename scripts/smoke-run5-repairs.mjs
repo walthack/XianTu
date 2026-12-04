@@ -156,9 +156,9 @@ try {
       const elapsed = Date.now() - timeoutStarted;
       assert.ok(elapsed >= beatJudge.timeoutMs && elapsed < beatDeadlineMs + 4000, `classifier must stop at its configured deadline (${beatJudge.timeoutMs}ms × ${beatJudge.timeoutRetries + 1}): ${elapsed}ms`);
       assert.equal(kindsSince(beforeTimeout, 'beat').length, beatJudge.timeoutRetries + 1, 'beat judge retried only as configured on timeout');
-      assert.deepEqual(kindsSince(beforeTimeout, 'narration'), [], 'timed-out classifier must not start narrative');
-      assert.equal(await input.inputValue(),'我再观察一下山那边的路');
-      assert.equal(await input.evaluate(node=>document.activeElement===node),true);
+      // 用户 2026-11-20 18:31 定「甲」（naturalIntentRouter.mergeBeatVerdict）：判拍超时（重发后仍超时）当普通自由行动照常写正文，本拍不结算，输入不保留。
+      assert.equal(kindsSince(beforeTimeout, 'narration').length, 1, 'timed-out classifier continues as a free action with one narrative request');
+      assert.equal(await input.inputValue(),'');
       classifierHanging = false;
       const manual = await page.evaluate(async () => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('characterV3');
