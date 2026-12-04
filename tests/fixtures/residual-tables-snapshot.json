@@ -4401,6 +4401,16 @@
      "rescue_xieyi",
      "救治"
     ]
+   ],
+   "lyl.event.char_he_yilian_canglan_alley": [
+    [
+     "act.hyl.canglan.stand_by",
+     "旁观，任由小紫收网"
+    ],
+    [
+     "act.hyl.canglan.intercept",
+     "出手格开菊姐"
+    ]
    ]
   },
   "lockedOrder": [
@@ -4409,9 +4419,10 @@
    "lcq.event.sudaji_south_pact",
    "lcq.event.free_ajiman",
    "lcq.event.s05b_09_temporary_pact_with_xiaozi",
-   "lcq.event.xieyi_entrustment"
+   "lcq.event.xieyi_entrustment",
+   "lyl.event.char_he_yilian_canglan_alley"
   ],
-  "probeCount": 2337,
+  "probeCount": 2338,
   "detect": {
    "lcq.stage_02|lcq.event.sudaji_south_pact|all": {
     "options": [
@@ -4604,6 +4615,36 @@
      "认出警示标记，不碰",
      "伸手去碰那件神物"
     ]
+   },
+   "lyl.taiquan_sacred_fruit|lyl.event.char_he_yilian_canglan_alley|all": {
+    "options": [
+     "event_engine:act.hyl.canglan.stand_by",
+     "event_engine:act.hyl.canglan.intercept"
+    ],
+    "labels": [
+     "旁观，任由小紫收网",
+     "出手格开菊姐"
+    ]
+   },
+   "lyl.taiquan_sacred_fruit|lyl.event.char_he_yilian_canglan_alley|reversed": {
+    "options": [
+     "event_engine:act.hyl.canglan.stand_by",
+     "event_engine:act.hyl.canglan.intercept"
+    ],
+    "labels": [
+     "旁观，任由小紫收网",
+     "出手格开菊姐"
+    ]
+   },
+   "lyl.taiquan_sacred_fruit|lyl.event.char_he_yilian_canglan_alley|withOffTable": {
+    "options": [
+     "event_engine:act.hyl.canglan.stand_by",
+     "event_engine:act.hyl.canglan.intercept"
+    ],
+    "labels": [
+     "旁观，任由小紫收网",
+     "出手格开菊姐"
+    ]
    }
   },
   "dormant": {
@@ -4618,7 +4659,9 @@
    "lcq.stage_05b|lcq.event.xieyi_entrustment::accept_entrustment": true,
    "lcq.stage_05b|lcq.event.xieyi_entrustment::rescue_xieyi": true,
    "lcq.stage_05b|lcq.event.shanghou_revealed::refuse_shanghou_relic_test": true,
-   "lcq.stage_05b|lcq.event.shanghou_revealed::touch_shanghou_relic": true
+   "lcq.stage_05b|lcq.event.shanghou_revealed::touch_shanghou_relic": true,
+   "lyl.taiquan_sacred_fruit|lyl.event.char_he_yilian_canglan_alley::act.hyl.canglan.stand_by": true,
+   "lyl.taiquan_sacred_fruit|lyl.event.char_he_yilian_canglan_alley::act.hyl.canglan.intercept": true
   },
   "empty": null
  },

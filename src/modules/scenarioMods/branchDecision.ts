@@ -2,6 +2,7 @@
  * 剧情分支决定（硬编码选项锁，用户裁定 2026-10-02）：重大抉择时只让玩家从固定选项里选，
  * 锁定时输入框与发送键一起禁用（灰色，占位文字明示有意禁用）、不显示任何步骤进度。每把锁只锁真正做决定的那一步，两把锁之间至少隔 3 个事件。
  * 本表之外的事件一律不锁（白夷族到达不锁）。2026-11-03 用户指令加锁南荒之约、谢艺托付（修订裁定 #165「谢艺托付不锁」；南荒之约与白湖赌局相邻，间距待用户确认）。
+ * 2026-12-04 用户批准：锁也认可选拍（exploration_engine）的动作，苍澜水果巷一拍（太泉包 stageMeta）加锁；锁住时主线按钮不显示，须先二选一。
  *
  * 判定是确定性的：表中第一个动作（决定动作）出现在当前可选动作里即为分支点；
  * 锁只作用于输入方式，选中后仍走原有结构化动作与本地合同，不改任何结算。
@@ -47,14 +48,14 @@ export function mergeLockedDecisions(ts: LockedDecisionTable, stageMeta: readonl
 export const LOCKED_DECISIONS: LockedDecisionTable = mergeLockedDecisions(TS_LOCKED_DECISIONS, CONTENT_PACKS.stageMeta || []);
 
 function lockedEntry(option: BranchDecisionCandidate): ReadonlyArray<readonly [string, string]> | undefined {
-  return option.source === 'event_engine' && option.eventId ? LOCKED_DECISIONS[option.eventId] : undefined;
+  return (option.source === 'event_engine' || option.source === 'exploration_engine') && option.eventId ? LOCKED_DECISIONS[option.eventId] : undefined;
 }
 
 export function detectBranchDecision<T extends BranchDecisionCandidate>(options: readonly T[]): BranchDecision<T> | null {
   const anchor = options.find(option => Boolean(lockedEntry(option) && lockedEntry(option)![0][0] === option.actionId));
   if (!anchor) return null;
   const picked = lockedEntry(anchor)!
-    .map(([actionId, label]) => ({ option: options.find(item => item.source === 'event_engine' && item.eventId === anchor.eventId && item.actionId === actionId), label }))
+    .map(([actionId, label]) => ({ option: options.find(item => item.source === anchor.source && item.eventId === anchor.eventId && item.actionId === actionId), label }))
     .filter((item): item is { option: T; label: string } => Boolean(item.option));
   return { options: picked.map(item => item.option), labels: picked.map(item => item.label) };
 }

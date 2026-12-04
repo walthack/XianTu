@@ -8,6 +8,18 @@
         },
         "lyl.event.taiquan_sacred_fruit_07": {
           "mood": "daily"
+        },
+        "lyl.event.char_he_yilian_canglan_alley": {
+          "lockedDecision": [
+            [
+              "act.hyl.canglan.stand_by",
+              "旁观，任由小紫收网"
+            ],
+            [
+              "act.hyl.canglan.intercept",
+              "出手格开菊姐"
+            ]
+          ]
         }
       }
     }
