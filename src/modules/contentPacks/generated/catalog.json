@@ -1,5 +1,5 @@
 {
-  "version": "26b8f97828e9960e",
+  "version": "8418f306484a031b",
   "contracts": [
     {
       "meta": {
@@ -24611,13 +24611,12 @@
           ],
           "actions": [
             {
-              "id": "act.ask_biling_for_nylon",
-              "label": "向碧鲮人打听霓龙丝",
-              "actionText": "我向碧鲮人打听霓龙丝。",
+              "id": "act.commission_algae_purchase",
+              "label": "向碧鲮族打听并收购藻丝",
+              "actionText": "我向碧鲮人打听霓龙丝；再向碧鲮族下单收购各色藻丝。",
               "timeCost": 1,
-              "kind": "prepare",
+              "kind": "attempt",
               "requiresPreparation": [],
-              "grantsPreparation": "prep.nylon_asked",
               "requiresPresentCharacterIds": [
                 "lcq.character.biling_woman_ch80"
               ],
@@ -24628,18 +24627,24 @@
               },
               "sceneLocation": "碧鲮族",
               "sceneObjective": "在碧鲮族问到霓龙丝，碧鲮女子说山里没有，拿来一团湿藻丝，比头发还结实；礁石上的黑绿，珊瑚上的红白，礁石含铜的是黄的。程宗扬要透亮，完整不断、晒干不褪色，各色都要。只有明确下单才结算，打听并不等于已拿到样品。祁远、云苍峰等人只在实际同行时出场和发言，不在场就不写。不编女子姓名，不编收购价格，不写前夜杀戮、小紫外貌或岳帅调侃。",
-              "fallbackText": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。",
+              "fallbackText": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。",
               "outcomeText": {
-                "success": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。",
-                "partial": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。",
-                "failure": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。"
+                "success": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。",
+                "partial": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。",
+                "failure": "你向碧鲮女子打听霓龙丝。她说山里没有，却拿来一团湿藻丝，细得像头发，还要结实。你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。"
               },
               "intentMatch": {
                 "matchAny": [
-                  "打听霓龙丝",
-                  "哪里有霓龙丝",
-                  "询问霓龙丝",
-                  "找霓龙丝"
+                  "收购各色",
+                  "下单收购",
+                  "买下藻丝",
+                  "收购藻丝",
+                  "这些颜色我都要"
+                ],
+                "rejectIf": [
+                  "不收购",
+                  "不买",
+                  "先不下单"
                 ]
               }
             },
@@ -24649,9 +24654,7 @@
               "actionText": "我请云苍峰看看这藻丝能不能织。",
               "timeCost": 1,
               "kind": "prepare",
-              "requiresPreparation": [
-                "prep.nylon_asked"
-              ],
+              "requiresPreparation": [],
               "grantsPreparation": "prep.algae_examined",
               "requiresPresentCharacterIds": [
                 "liuchao.character.yun_cang_feng"
@@ -24675,44 +24678,6 @@
                   "看看海藻丝",
                   "请云苍峰鉴定",
                   "能不能织"
-                ]
-              }
-            },
-            {
-              "id": "act.commission_algae_purchase",
-              "label": "向碧鲮族下单收购各色藻丝",
-              "actionText": "我向碧鲮族下单收购各色藻丝。",
-              "timeCost": 1,
-              "kind": "attempt",
-              "requiresPreparation": [
-                "prep.nylon_asked"
-              ],
-              "requiresPresentCharacterIds": [],
-              "cast": {
-                "present": [
-                  "lcq.character.biling_woman_ch80"
-                ]
-              },
-              "sceneLocation": "碧鲮族",
-              "sceneObjective": "在碧鲮族问到霓龙丝，碧鲮女子说山里没有，拿来一团湿藻丝，比头发还结实；礁石上的黑绿，珊瑚上的红白，礁石含铜的是黄的。程宗扬要透亮，完整不断、晒干不褪色，各色都要。只有明确下单才结算，打听并不等于已拿到样品。祁远、云苍峰等人只在实际同行时出场和发言，不在场就不写。不编女子姓名，不编收购价格，不写前夜杀戮、小紫外貌或岳帅调侃。",
-              "fallbackText": "你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。",
-              "outcomeText": {
-                "success": "你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。",
-                "partial": "你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。",
-                "failure": "你提出各色都要，完整不断、晒干不褪色，真金白银地收购。碧鲮女子交给你藻丝样品。"
-              },
-              "intentMatch": {
-                "matchAny": [
-                  "收购各色",
-                  "下单收购",
-                  "买下藻丝",
-                  "收购藻丝",
-                  "这些颜色我都要"
-                ],
-                "rejectIf": [
-                  "不收购",
-                  "不买",
-                  "先不下单"
                 ]
               }
             }

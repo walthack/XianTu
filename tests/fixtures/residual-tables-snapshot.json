@@ -4273,7 +4273,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1289,
+  "probeCount": 1288,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",

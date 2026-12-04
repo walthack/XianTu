@@ -82,8 +82,10 @@ test('A: a later stage (05b) picks up the entry by map arrival, without a quest,
  assert.ok(r.canon.items.some(i=>i.id===ALGAE.itemId));
  assert.deepEqual(save.元数据?.时间?.相对日,before?.相对日,'domestic map move keeps the existing moment cost');
  const offered=lineActions(save,ALGAE.eventId).map(a=>a.actionId);
- assert.ok(offered.includes('act.ask_biling_for_nylon'),JSON.stringify(offered));
- assert.equal(settle(save,ALGAE.eventId,'act.ask_biling_for_nylon').completed,false);
+ // 藻丝并步（剧情策划 2026-12-04 选乙）：入口只剩一步「打听并收购」；只打听（手打）不结算。
+ assert.ok(offered.includes('act.commission_algae_purchase'),JSON.stringify(offered));
+ assert.equal(nir.resolveOptionalLineAlias(save,'我向碧鲮人打听霓龙丝。'),undefined,'只打听不算完成');
+ assert.equal(r.questLineState?.receipts?.[ALGAE.beatId],undefined);
  assert.ok(!lineActions(save,ALGAE.eventId).some(a=>a.actionId==='act.have_yun_examine_algae'),'Yun is not here: the optional look is not offered and not required');
  const done=settle(save,ALGAE.eventId,'act.commission_algae_purchase');
  assert.equal(done.completed,true);
@@ -106,7 +108,6 @@ test('A: each of Qi Yuan / np003 / Yun learns the fact only when actually presen
   const r=runtimeOf(save);r.sceneLedger||={receipts:[],actors:{},injuries:{},names:{},worldFacts:[]};r.sceneLedger.actors||={};
   if(!r.canon.characters.some(c=>c.id===present)){const card=ec.resolveScenarioContent({manifest:{id:'lcq.stage_04b_lingfei_baiyi_crisis'},canon:{characters:[]},scenario:{optionalActorIds:[present]}}).canon.characters[0];r.canon.characters.push(card);}
   r.sceneLedger.actors[present]={status:'present'};
-  settle(save,ALGAE.eventId,'act.ask_biling_for_nylon');
   assert.equal(settle(save,ALGAE.eventId,'act.commission_algae_purchase').completed,true);
   for(const id of [QI,NP3,YUN])assert.equal(knows(save,id),id===present,`${present} present → ${id}`);
  }
@@ -432,7 +433,7 @@ test('PR1-2: a stale expired record for a beat whose current definition has no c
  assert.ok(all.some(stale)&&all.some(x=>!stale(x)),'fixture covers both kinds');
  for(const x of all)assert.equal(r.questLineState.expired[x.b.id],stale(x)?undefined:87,x.b.id);
  assert.equal(r.questLineState.expired[ALGAE.beatId],undefined);
- assert.ok(lineActions(save,ALGAE.eventId).some(a=>a.actionId==='act.ask_biling_for_nylon'),'the algae pickup is offered again');
+ assert.ok(lineActions(save,ALGAE.eventId).some(a=>a.actionId==='act.commission_algae_purchase'),'the algae pickup is offered again');
  // 推进路径同一迁移；有完成回执的不动
  const adv=atBiyu(stageSave('lcq.stage_05b'));runtimeOf(adv).questLineState={version:1,receipts:{[ALGAE.beatId]:{receiptId:'x',turn:1,outcome:'success'}},expired:{[ALGAE.beatId]:87,'beat.ningyu.o2_regicide':87}};
  ctxmod.clearStaleQuestLineExpiry(adv);
@@ -455,7 +456,7 @@ test('PR1-2: a Nanhuang domestic map move is written to the travel ledger (arriv
  const out=rt.advanceScenarioRuntime(save).saveData;
  assert.equal(out.角色.位置.locationId,BIYU,'not pulled back to the inn');
  assert.equal(runtimeOf(out).travelLedger.state.currentZoneId,last.toZoneId);
- assert.ok(lineActions(out,ALGAE.eventId).some(a=>a.actionId==='act.ask_biling_for_nylon'));
+ assert.ok(lineActions(out,ALGAE.eventId).some(a=>a.actionId==='act.commission_algae_purchase'));
  const capsule=narrator.readLocalMemoryCapsule(out);
  assert.notEqual(capsule.currentObjective,rt.getScenarioFocusEvent(runtimeOf(out)).objective,'away from the inn the free turn does not aim at the letter');
  assert.match(capsule.currentObjective,/^去/);

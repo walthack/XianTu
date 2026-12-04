@@ -29,7 +29,8 @@ const MERGED = {
   [E('wuerlang_slays_dagu')]: { label: '撑住达古的围攻', must: ['撑住达古率领的围攻', '武二郎斩杀巫师达古', '战局已经扭转'] },
   [E('yiyang_repels_yinsha')]: { label: '护住苏荔，逼退阴煞', must: ['不让她以自己换取片刻安全', '破入一阳境', '逼退'] },
 };
-const KEPT = [E('ice_gu_coercion'), E('guiwangdong_coop_pact'), E('enter_dong_with_migu'), E('side_biling_algae_silk')];
+// 藻丝支线拍已另行并步（剧情策划 2026-12-04 选乙，见 mergedStepAlgaeSilk.test.mjs），从 KEPT 拿掉。
+const KEPT = [E('ice_gu_coercion'), E('guiwangdong_coop_pact'), E('enter_dong_with_migu')];
 const COMBAT = [E('haishen_hall_merfolk'), E('wuerlang_slays_dagu'), E('yiyang_repels_yinsha')];
 // 并步前（4665a328）的本关合同：比账本效果、造旧档用。
 const OLD = Object.fromEntries(JSON.parse(execSync(`git show 4665a328:src/modules/scenarioMods/builtins/data/${STAGE}.json`, { maxBuffer: 1e8 }).toString())
@@ -92,16 +93,13 @@ test('04b 包开（默认游戏）：非战斗的并步拍同内置关；三个�
   }
 });
 
-test('04b 保留两步的 3 拍与藻丝支线拍：合同与并步前完全一样；藻丝作者短语都在', () => {
+test('04b 保留两步的 3 拍：合同与并步前完全一样', () => {
   for (const id of KEPT) {
     const { actions, settleBy } = eventOf(id).playerCompletionContract;
     assert.equal(settleBy, undefined, id);
     assert.ok(actions.length >= 2, id);
     assert.deepEqual(actions, OLD[id].actions, `${id} 原样`);
   }
-  const algae = eventOf(E('side_biling_algae_silk')).playerCompletionContract.actions;
-  assert.deepEqual(algae.map(a => a.intentMatch), OLD[E('side_biling_algae_silk')].actions.map(a => a.intentMatch));
-  assert.ok(algae.every(a => a.intentMatch?.matchAny?.length));
 });
 
 test('04b 账本效果：兵器生意两步、收拢商队、一阳境的效果并后一条不丢', () => {

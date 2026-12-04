@@ -27,24 +27,20 @@
           },
           "steps": [
             {
-              "actionId": "act.ask_biling_for_nylon",
-              "kind": "prepare",
-              "grantsPreparation": "prep.nylon_asked",
+              "actionId": "act.commission_algae_purchase",
+              "kind": "attempt",
               "requiresPresentActors": [
                 "lcq.character.biling_woman_ch80"
               ],
-              "labelId": "text.act.ask_biling_for_nylon",
-              "intentId": "intent.ask_biling_for_nylon",
-              "outcomeId": "outcome.act.ask_biling_for_nylon",
-              "intentMatchId": "match.ask_biling_for_nylon"
+              "labelId": "text.act.commission_algae_purchase",
+              "intentId": "intent.commission_algae_purchase",
+              "outcomeId": "outcome.act.commission_algae_purchase",
+              "intentMatchId": "match.commission_algae_purchase"
             },
             {
               "actionId": "act.have_yun_examine_algae",
               "kind": "prepare",
               "optional": true,
-              "requiresPreparation": [
-                "prep.nylon_asked"
-              ],
               "requiresPresentActors": [
                 "liuchao.character.yun_cang_feng"
               ],
@@ -53,17 +49,6 @@
               "intentId": "intent.have_yun_examine_algae",
               "outcomeId": "outcome.act.have_yun_examine_algae",
               "intentMatchId": "match.have_yun_examine_algae"
-            },
-            {
-              "actionId": "act.commission_algae_purchase",
-              "kind": "attempt",
-              "requiresPreparation": [
-                "prep.nylon_asked"
-              ],
-              "labelId": "text.act.commission_algae_purchase",
-              "intentId": "intent.commission_algae_purchase",
-              "outcomeId": "outcome.act.commission_algae_purchase",
-              "intentMatchId": "match.commission_algae_purchase"
             }
           ],
           "completedBy": {
