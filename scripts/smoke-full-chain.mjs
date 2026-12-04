@@ -381,6 +381,16 @@ async function goTo(page, ui, marker, attempt, eventId) {
 async function executeMove(page, ui, plan, attempt) {
   const save = ui.save;
   current.judged = null; current.beatCandidates = null; current.intentCandidates = null;
+  // 可选拍的分支锁（2026-12-04 起锁也认探索入口的动作）：锁住时主线按钮不显示，walker 走的默认路线又不做可选拍——
+  // 先点锁里第一项（内容包声明的第一项＝不改主线的那一项）把锁解开，记预备手，不与 walker 对照。
+  if (ui.branch.length) {
+    const decision = branchOf(save);
+    if (decision?.options[0]?.source === 'exploration_engine' && !(plan.kind === 'action' && decision.options.some(o => o.eventId === plan.action.eventId && o.actionId === plan.action.actionId))) {
+      await page.locator('[data-testid="branch-decision-option"]').filter({ hasText: decision.labels[0] }).first().click();
+      await settle(page, ui);
+      return { via: 'b', how: `可选拍分支锁：先点「${decision.labels[0]}」`, prep: true };
+    }
+  }
   if (plan.kind === 'stage') {
     const entry = questEntries(save).find(e => e.key.startsWith('departure:'));
     if (!entry) return { failed: '任务日志没有启程条目' };

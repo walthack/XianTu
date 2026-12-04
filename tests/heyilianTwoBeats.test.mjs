@@ -367,3 +367,24 @@ test('拍 1 手打短语：定稿原有的几句都对到出手、不对到旁�
   // 两边都说到时谁也不认（否定优先）
   assert.deepEqual(who('我不插手，也不出手救下何漪莲'), []);
 });
+
+// 用户 2026-12-04 23:27：苍澜水果巷一拍挂分支锁（锁也认可选拍的动作），只锁这一拍；锁上后须先二选一才接主线，提示文字不换。
+test('拍 1 分支锁：这一拍激活时锁成「旁观／出手」并关闭自由输入；激活前、选定后都不锁；其余多动作可选拍不在锁表', async () => {
+  const B = await loadTs('../src/modules/scenarioMods/branchDecision.ts');
+  const all = save => R.getCurrentStoryExplorationActions(save).concat(R.getCurrentStoryEventActions(save));
+  assert.deepEqual(B.LOCKED_DECISIONS[B1], [[STAND, '旁观，任由小紫收网'], [INTERCEPT, '出手格开菊姐']]);
+  let s = await afterSf09();
+  const decision = B.detectBranchDecision(all(s));
+  assert.deepEqual(decision?.options.map(o => [o.source, o.eventId, o.actionId]), [['exploration_engine', B1, STAND], ['exploration_engine', B1, INTERCEPT]]);
+  assert.deepEqual(decision.labels, ['旁观，任由小紫收网', '出手格开菊姐']);
+  assert.equal(B.branchDecisionLocksInput(decision), true);
+  assert.equal(B.branchDecisionAllowsSend(decision, null, '我出手救下何漪莲', o => o.playerLine), false);
+  assert.ok(all(s).some(o => o.eventId === 'lyl.event.taiquan_sacred_fruit_10'), '主线下一拍的动作仍在候选里（页面锁住时不显示）');
+  assert.equal(decision.options.some(o => o.eventId !== B1), false, '锁里只有这一拍的两个动作');
+  s = click(s, B1, STAND).save;
+  assert.equal(B.detectBranchDecision(all(s)), null, '选定后锁消失');
+  const before = await walk(entry(), r => r.modId === SF && (r.activeEventIds || []).includes('lyl.event.taiquan_sacred_fruit_09'));
+  assert.equal(B.detectBranchDecision(all(before)), null, '这一拍没激活时不锁');
+  assert.equal(B2 in B.LOCKED_DECISIONS, false, '车内归顺不锁');
+  assert.equal(Object.keys(B.LOCKED_DECISIONS).filter(id => id.startsWith('lyl.') || id.startsWith('lyg.')).length, 1, '太泉、唐线只这一把');
+});

@@ -51,7 +51,7 @@ test('playerActionPresentation：全书事件 × 全部动作＋表外动作的 
 
 test('branchDecision：LOCKED_DECISIONS 深快照（含键顺序）＋全书事件的 detectBranchDecision／isDormantLockedOption', () => {
   assert.deepStrictEqual(now.branchDecision, snap.branchDecision);
-  assert.equal(snap.branchDecision.lockedOrder.length, 6);
+  assert.equal(snap.branchDecision.lockedOrder.length, 7);
 });
 
 test('eventNarrativeView：兼容变体三事件＋shanghou_revealed 在各 flag 组合 × 新旧事件快照下；s02_04 罗盘；寿阳下舞都展示', () => {
