@@ -39,7 +39,7 @@ async function childMain(files) {
   const L = {};
   for (const [k, p] of Object.entries({ QL: 'modules/scenarioMods/questLog.ts', LC: 'modules/scenarioMods/lineCompass.ts', NV: 'modules/scenarioMods/eventNarrativeView.ts',
     CQ: 'modules/scenarioMods/characterQuests.ts', QLV: 'modules/scenarioMods/questLineView.ts', TL: 'modules/scenarioMods/travel/travelLedger.ts',
-    I: 'modules/scenarioMods/strictInitializer.ts', QO: 'modules/scenarioMods/qingyuOpeningPlaytest.ts', D: 'utils/dataRepair.ts', SM: 'utils/saveMigration.ts', SV: 'utils/saveValidationV3.ts' })) L[k] = await H.load(p);
+    I: 'modules/scenarioMods/strictInitializer.ts', BP: 'modules/scenarioMods/beatProgress.ts', QO: 'modules/scenarioMods/qingyuOpeningPlaytest.ts', D: 'utils/dataRepair.ts', SM: 'utils/saveMigration.ts', SV: 'utils/saveValidationV3.ts' })) L[k] = await H.load(p);
   const MODS = mods.BUILTIN_SCENARIO_MODS;
 
   const progressOf = save => {
@@ -125,6 +125,9 @@ async function childMain(files) {
         const result = quiet(() => L.I.transitionToNextScenarioStage(structuredClone(live), MODS));
         assert.ok(result.ok, `Node 侧切关失败：${result.reason}`);
         rec.plan = { kind: 'departButton', label: offer.label, next: rt(result.saveData).modId, nextName: result.toName, after: progressOf(result.saveData) };
+      } else if (departure && (rec.cross = quiet(() => L.BP.stageDepartureMapTarget(structuredClone(live), MODS)))) {
+        // 下一关在别国：启程这一手只记下待启程目标、转地图点选（beatProgress.stageDepartureMapTarget）；地图点选到切关由 smoke-full-chain 覆盖。
+        rec.plan = { kind: 'departMap', typed: departure.objective, mapTargetId: rec.cross.mapTargetId, toId: rec.cross.toId };
       } else if (departure) {
         const result = quiet(() => L.I.transitionToNextScenarioStage(structuredClone(live), MODS));
         assert.ok(result.ok, `Node 侧切关失败：${result.reason}`);
@@ -357,6 +360,17 @@ try {
             assert.deepEqual(requests, [], '启程本身不应发模型请求');
             assert.deepEqual(after.progress, plan.after, `启程后进度应同 Node 侧切关（浏览器 ${brief(after.progress)}；Node ${brief(plan.after)}）`);
             record.turn = `点启程按钮「${btn.text}」→ ${plan.next}（${plan.nextName}）`;
+          } else if (plan.kind === 'departMap') {
+            requests = [];
+            await page.locator('textarea.game-input').fill(plan.typed);
+            await page.locator('.send-button').click();
+            await page.waitForFunction(expr => { const st = eval(expr)._s; return !st.get('ui').isAIProcessing && Boolean(st.get('gameState').toSaveData().系统?.扩展?.stageDepartureMap); }, PINIA, { timeout: 45_000, polling: 200 });
+            const pending = await page.evaluate(expr => eval(expr)._s.get('gameState').toSaveData().系统.扩展.stageDepartureMap, PINIA);
+            const after = await readUi(page, exp.ui.focus);
+            assert.deepEqual(requests, [], '启程本身不应发模型请求');
+            assert.equal(pending.mapTargetId, plan.mapTargetId, '待启程的地图落点应同 Node 侧');
+            assert.equal(after.progress.modId, exp.loaded.modId, '跨国启程这一手不切关（等地图点选）');
+            record.turn = `手打启程目标「${plan.typed}」→ 跨国，记下待启程落点 ${plan.mapTargetId}，转地图点选（地图一段由 smoke-full-chain 覆盖）`;
           } else if (plan.kind === 'depart') {
             requests = [];
             const { after } = await send(plan.typed);
@@ -437,6 +451,9 @@ try {
               record.turn = `${how}：第一手未落账（Node 首点 ${staleOutcome.reason}；界面 hold「${after.hold || '无'}」，历史+1 叙事照常）；第二手${ok2 ? `生效＝Node 第二次点击结果` : `仍不一致：${brief(second.after.progress)}`}`;
               assert.ok(ok2, record.turn);
               record.gameIssue = `读档后第一手不落账（${staleOutcome.reason}），第二手才生效`;
+            } else if (unchanged && await page.locator('.scene-encounter').count()) {
+              // 这一拍挂着场面合同（内容包）：第一手不落账，而是开出场面卡；场面内怎么打由场面档（[scene]）与 smoke-full-chain 覆盖。
+              record.turn = `${how} → 进入场面（${await sceneKey(page)}），本拍等场面打完再落账`;
             } else {
               assert.fail(`第一手后进度不等于任何当前拍动作的 Node 结果（浏览器 ${brief(after.progress)} ${JSON.stringify(after.focusState)}；hold「${after.hold}」；Node 候选 ${plan.outcomes.map(o => `${o.id}:${o.reason ?? (o.completed ? '完成' : '一步')}→${brief(o.after)} ${JSON.stringify(o.focusState)}`).join(' | ')}）`);
             }

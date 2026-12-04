@@ -64,13 +64,15 @@ async function expectationOf(line) {
   }
   const departure = before.quest.find(e => e.key === `departure:${offer.nextStageId}`);
   assert.ok(departure, `${line.key} 任务日志应有启程条目`);
+  // 下一关在别国：启程这一手只记下待启程目标、转地图点选（地图点选到切关由 smoke-full-chain 覆盖），本脚本只验到这一步。
+  const cross = await quiet(async () => BP.stageDepartureMapTarget(structuredClone(save), MODS));
+  if (cross) return { slot, ...before, offer, cross, departureText: `${departure.title}：${departure.objective}` };
   const marker = QL.questMarkers(save, MODS).find(m => m.key === departure.key);
   const here = save.角色.位置?.locationId;
   // 按钮化方案 B 后任务模式下主面板有启程按钮，本脚本点它（照任务日志启程目标原文手打的入口由 smoke-full-chain 覆盖）。标记在别处、地图却走不到的记为界面缺口（汉：留仙坪）。
   const away = marker && !QL.atLocation(here, marker.locationId) ? marker : null;
   const gap = away && !MT.mapTravelPreview(save, away.locationId) ? `任务标记「${away.name}」不在脚下，地图上却没有可走的路线（mapTravelPreview 为空）` : null;
   assert.ok(!away || gap, `${line.key} 任务标记在别处且地图走得到：本脚本只覆盖手打启程，须补地图启程路径`);
-  assert.equal(await quiet(async () => BP.stageDepartureMapTarget(structuredClone(save), MODS)), undefined, `${line.key} 下一关不应跨国（跨国启程另一条路，本脚本未覆盖）`);
   const source = structuredClone(save);
   const result = await quiet(async () => I.transitionToNextScenarioStage(source, MODS));
   assert.ok(result.ok, `${line.key} 切关失败：${result.reason}`);
@@ -141,6 +143,23 @@ try {
             requests = [];
             // 点主面板启程按钮（手打启程目标的路径由 smoke-full-chain 覆盖）。
             await page.locator('.opportunity-action-options button.opportunity-action-btn').click();
+            if (exp.cross) {
+              await page.waitForFunction(expr => Boolean(eval(expr)._s.get('gameState').toSaveData()?.系统?.扩展?.stageDepartureMap), PINIA, { timeout: 20_000 });
+              await page.waitForTimeout(500);
+              const pending = await page.evaluate(expr => eval(expr)._s.get('gameState').toSaveData().系统.扩展.stageDepartureMap, PINIA);
+              const ui = await readUi(page);
+              assert.deepEqual(requests, [], '启程本身不应发模型请求');
+              assert.equal(pending.mapTargetId, exp.cross.mapTargetId, '待启程的地图落点应同 Node 侧');
+              assert.equal(ui.modId, exp.stage, '跨国启程这一手不切关（等地图点选）');
+              assert.deepEqual(ui.lcq, [], '启程后不应弹 LCQ 报错码');
+              assert.deepEqual(pageErrors, [], '控制台不应有未捕获异常');
+              record.result = `点启程按钮「${ui0.departButtons[0]}」 → 跨国，记下待启程落点 ${pending.mapTargetId}，转地图点选（地图一段由 smoke-full-chain 覆盖）`;
+              record.status = 'passed';
+              if (await page.locator('.action-config-overlay').count()) await page.locator('.action-config-overlay button.cancel-btn').click().catch(() => {});
+              await page.keyboard.press('Escape').catch(() => {});
+              console.log(`PASS ${line.key}（${line.label}）${record.result}`);
+              continue;
+            }
             await page.waitForFunction(({ expr, next }) => eval(expr)._s.get('gameState').toSaveData()?.世界?.状态?.剧本模组?.modId === next,
               { expr: PINIA, next: exp.next }, { timeout: 20_000 });
             await page.locator('textarea.game-input').waitFor({ timeout: 15_000 });
