@@ -1203,6 +1203,8 @@ const currentNarrativeStateChanges = computed(() => {
 // 🔥 使用 uiStore 持久化输入框内容
 const crossCountryNotice = computed(() => {
   const save = gameStateStore.toSaveData();
+  // 只在玩家手打（或在按钮文字上改过）时提示；原样点官方按钮发出去的话不提示（总策划 2026-12-08 23:05：太泉「经传送阵离开太泉古阵」被认成要去太泉）。
+  if (uiStore.lastSentUserIntentSource === 'action_option') return undefined;
   return save ? mapPreparationNotice(save, uiStore.lastSentUserIntentText || '') : undefined;
 });
 const selectedCultivationTime = ref<{ text: string; selection: import('@/modules/scenarioMods/actionTime').CultivationSelection } | null>(null);

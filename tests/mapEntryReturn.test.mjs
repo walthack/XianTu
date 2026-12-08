@@ -101,9 +101,15 @@ function assertReturned(after, before) {
   assert.equal(after.系统.扩展.mapEntryResume, undefined);
   assert.deepEqual(after.角色.位置, resume.position);
   assert.equal(after.世界.信息.世界名称, S.buildStrictScenarioInitialization(DEP_MOD).worldInfo.世界名称);
-  for (const field of ['completedEventIds', 'activeEventIds', 'currentChapterId', 'chapters', 'events', 'travelLedger']) {
+  for (const field of ['completedEventIds', 'activeEventIds', 'currentChapterId', 'chapters', 'events']) {
     assert.deepEqual(s[field], base[field], field);
   }
+  // 路途账原样恢复，只有上一张路途卡的同行名单按现在的在队账对过（总策划 2026-12-08 23:05：回出发关不得多出已离队的凝羽）。
+  const { lastCard: cardAfter, ...ledgerAfter } = s.travelLedger, { lastCard: cardBase, ...ledgerBase } = base.travelLedger;
+  assert.deepEqual(ledgerAfter, ledgerBase, 'travelLedger');
+  assert.ok(!cardAfter.companions.includes('凝羽') && !cardAfter.text.includes('凝羽'));
+  assert.ok(cardAfter.text.endsWith(`同行：${cardAfter.companions.join('、')}`));
+  assert.deepEqual({ ...cardAfter, companions: 0, text: 0 }, { ...cardBase, companions: 0, text: 0 });
   // 时钟取出发关快照；返回时与普通切关一样推进一轮，所以 +1。
   assert.equal(s.worldTurn, base.worldTurn + 1);
   assert.equal(R.getScenarioFocusEvent(s)?.id, DEP_FOCUS);
@@ -170,6 +176,7 @@ test('A qin-rail-end 读入 → 返回出发关', async () => {
   assert.equal(result.to, DEP);
   assert.deepEqual(save, before, '不改入参存档');
   const after = result.saveData;
+  assert.ok(before.系统.扩展.mapEntryResume.runtime.travelLedger.lastCard.companions.includes('凝羽'), '夹具前提：快照里的卡带着凝羽');
   assertReturned(after, before);
   assert.equal(RET.getMapEntryReturnOffer(after), null);
   // A12 返回后推进一拍，JSON 往返再读一致。

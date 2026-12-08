@@ -19,7 +19,7 @@ import { logEvent } from '../diagnostics/log';
 import { isDefaultLineQuarantinedStageId } from './canonRail';
 import { isQingyuOpeningPlaytestSave } from './qingyuOpeningPlaytest';
 import { playerLineLeaksAuthorNotes } from './playerActionPresentation';
-import { variantQuestObjective } from './eventNarrativeView';
+import { storyRouteLocation, variantQuestObjective } from './eventNarrativeView';
 import { countryOf } from './travel/mapTravel';
 import { currentLocation } from './travel/travelLedger';
 import { canonicalLocationId, LOCATION_PARENTS } from './travel/locationIds';
@@ -293,7 +293,10 @@ function beatEntry(save: SaveData, event: any, level: number, focus: boolean): Q
   if (!spec && !focus) return undefined;
   if (!spec?.objective) logMissingObjective(save, event.id);
   const where = Object.values(spec?.actions || {}).map(action => action.completion?.where).find(Boolean);
-  const placeId = where && where !== 'any' ? stripPrefix(where, 'place:') : travelTargetOf(save, event.id) || event.locationId;
+  const travelTarget = where ? undefined : travelTargetOf(save, event.id);
+  const placeId = where && where !== 'any' ? stripPrefix(where, 'place:') : travelTarget || event.locationId;
+  // 路上的拍（作者写死 routeLocation，如「南荒途中·铁索桥」）：人不在拍登记的城里，日志地点跟顶栏一样取路上那一段（REPORT-8092-edcb68bb：任务栏「五原城」、顶栏「铁索桥」）。
+  const routePlace = where || travelTarget ? undefined : storyRouteLocation(event.id)?.split('·').filter(Boolean).at(-1);
   const left = questDeadlineLeft(save, event.id);
   return {
     key: event.id,
@@ -303,7 +306,7 @@ function beatEntry(save: SaveData, event: any, level: number, focus: boolean): Q
     title: spec?.title || styleOf(spec?.line).label,
     objective: spec?.objective || variantQuestObjective(event, save) || String(event.objective || ''),
     detail: spec?.detail,
-    place: where === 'any' ? questConfig().anywhereText : locationName(placeId) || undefined,
+    place: where === 'any' ? questConfig().anywhereText : routePlace || locationName(placeId) || undefined,
     hints: focus ? releasedHints(spec?.hints, level) : [],
     warn: left !== undefined && left <= questConfig().deadlineWarnTurns ? questConfig().deadlineWarnText : undefined,
     authored: Boolean(spec?.objective),

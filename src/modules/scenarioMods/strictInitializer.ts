@@ -16,7 +16,7 @@ import type { PlayerLocation, SaveData, WorldInfo } from '@/types/game';
 
 import type { ScenarioMod } from './schema';
 import { buildExpandScenarioInitialization, type ExpandScenarioInitialization } from './expandInitializer';
-import { settleNanhuangStageTransition, currentTravelCompanions } from './travel/travelLedger';
+import { settleNanhuangStageTransition, currentTravelCompanions, reconcileLastCardCompanions } from './travel/travelLedger';
 import { withNativeScenarioLocationType } from './locationTypes';
 import { advanceScenarioRuntime, createScenarioProgress, getInitialScenarioChapterId, type ScenarioProgressState } from './runtime';
 import { applyScenarioRelationshipsToSave } from './relationships';
@@ -403,6 +403,8 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   }
   const departed = [...new Set([...(base.departedCast || []), ...(cur.departedCast || [])])];
   if (departed.length) base.departedCast = departed;
+  // 出发关快照里的路途卡是入关前存的：同行名单按现在的在队账对一次，已离队的人（如凝羽）不跟着快照回来。
+  reconcileLastCardCompanions(base);
   // 出发关快照里可能残留入关前的开场卡，不能再展示。
   delete base.stageEntryPresentation;
   next.世界.状态.剧本模组 = base;
