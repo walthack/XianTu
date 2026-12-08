@@ -102,3 +102,19 @@ test('重生后的晋、宋、秦进线档：档里的离场名单不含在队�
     for (const id of PL.partyRoster(state)) assert.ok(!(state.departedCast || []).includes(id), `${line} ${id}`);
   }
 });
+
+// 六朝测试 2026-12-08 真机（8092 edcb68bb）P1：晋、秦进线小紫在队、位置也对，连续两回合正文没点她的名，秦只写「随从」。
+test('提示词里写明同行的人：晋、秦进线档有小紫；没人在队时不加这一行；暂留的人不列', () => {
+  for (const line of ['jin', 'qin']) {
+    const prompt = S.buildScenarioStoryPrompt(saveOf(`formal-${line}-entry`));
+    const row = prompt.split('\n').find(text => text.startsWith('【同行的人】'));
+    assert.ok(row, `${line}：该有同行这一行`);
+    assert.match(row, /小紫[^。]*此刻与你同行/);
+    assert.ok(!row.includes('凝羽') && !row.includes('程宗扬'), `${line}：已离队的和主角自己不列`);
+  }
+  const alone = saveOf('formal-jin-entry');
+  PL.partyRoster(rt(alone)).forEach(id => { rt(alone).sceneLedger ||= { receipts: [], actors: {} }; rt(alone).sceneLedger.actors[id] = { name: id, characterId: id, status: 'departed', eventId: 'test.event', actionId: 'test' }; });
+  assert.ok(!S.buildScenarioStoryPrompt(alone).includes('【同行的人】'));
+  const stay = S.buildScenarioStoryPrompt(saveOf('nanhuang-05b-inn-stay-before-rejoin'));
+  assert.ok(!(stay.split('\n').find(text => text.startsWith('【同行的人】')) || '').includes('凝羽'), '暂留峒外的凝羽不列');
+});
