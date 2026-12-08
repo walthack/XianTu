@@ -559,6 +559,17 @@ export function stripNarrativeEntityTypeConflicts(text: string): { text: string;
  * 全局库收录不代表本存档已经相识。未进入允许名单的人物不得被正文或 NPC 记忆
  * 当作已知熟人提及；这样 RAG 命中未来角色时也不会造成时间线泄露。
  */
+/** 活跃／已完成事件写给模型的说明文字（含按条件换用的说法）。 */
+function authoredEventNarrativeText(runtime: unknown): string {
+  const r = runtime as { events?: any[]; activeEventIds?: string[]; completedEventIds?: string[] } | undefined;
+  if (!r || !Array.isArray(r.events)) return '';
+  const ids = new Set([...(r.activeEventIds || []), ...(r.completedEventIds || [])]);
+  const fields = (item: any) => [item?.description, item?.axisBeat, item?.mustReach];
+  return r.events.filter(event => ids.has(event?.id))
+    .flatMap(event => [...fields(event), ...(Array.isArray(event.narrativeVariants) ? event.narrativeVariants.flatMap(fields) : [])])
+    .filter(value => typeof value === 'string').join('\n');
+}
+
 export function stripNarrativeUnintroducedCharacters(
   text: string,
   introducedCanonicalNames: Iterable<string>,
@@ -570,8 +581,12 @@ export function stripNarrativeUnintroducedCharacters(
   // 自动删句的证据。它们仍保留在 registry 中供提示词和身份召回使用。
   const safeForBlocklist = (name: string) => name.length >= 3
     && !/(?:氏|王|公子|姑娘|夫人|老头|婢|儿)$/.test(name);
+  // 活跃／已完成事件的说明里点了名的人，提示词已经叫模型写他，不能再当「未登场」删掉。
+  // 2026-12-08 真机：「下首阳山」一拍说明里有哈迷蚩、关联人物里没有，模型只写一段，整段被删成空正文。
+  const authoredEventText = authoredEventNarrativeText(disclosureContext);
   const blocked = (registryJson as { characters: RegistryEntry[] }).characters
     .filter(entry => !introduced.has(entry.canonicalName))
+    .filter(entry => !authoredEventText || ![entry.canonicalName, ...(entry.aliases || [])].some(name => safeForBlocklist(name) && authoredEventText.includes(name)))
     // 时间线删除是不可逆的高风险操作：只用明确专名，绝不把“贱婢/郭氏/陈王”
     // 等泛称或双字名纳入黑名单；它们仍可用于提示词召回。
     .flatMap(entry => [entry.canonicalName, ...(entry.aliases || [])].filter(safeForBlocklist))
