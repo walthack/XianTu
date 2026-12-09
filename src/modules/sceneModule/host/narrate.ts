@@ -16,7 +16,8 @@ import { undisclosedSelfFactTerms } from '@/modules/scenarioMods/undisclosedSelf
 import { sanitizeAITextForDisplay } from '@/utils/textSanitizer';
 
 
-export function buildNarrationPrompt(contract: Contract, state: SceneState, result: BeatResult, playerText: string, runtime: unknown): ModelRequest {
+/** menuLabel：这一手是点选来的（没有原话），提示词里写成「玩家选择」，不当原话。 */
+export function buildNarrationPrompt(contract: Contract, state: SceneState, result: BeatResult, playerText: string, runtime: unknown, menuLabel?: string): ModelRequest {
   const input = buildNarrationInput(contract, state, result);
   const system = [
     '你是游戏的叙事者，只负责把已经结算的结果写成一段场面描写：第二人称“你”，120–260 字，只写这一拍。',
@@ -40,7 +41,7 @@ export function buildNarrationPrompt(contract: Contract, state: SceneState, resu
     ...(input.flourish ? ['', '【基调】这一下是大成功：做得干净漂亮，但不要借此编造新的依据或结果。'] : []),
     ...(input.forbidden.length ? ['', `【禁写】${input.forbidden.join('、')}`] : []),
     '',
-    `【玩家原话】${playerText}`,
+    menuLabel ? `【玩家选择】${menuLabel}` : `【玩家原话】${playerText}`,
   ].join('\n');
   return { system, user, generationPrefix: 'scene_beat_narration' };
 }
@@ -82,6 +83,7 @@ export async function narrateBeat(
   playerText: string,
   runtime: unknown,
   ask?: (request: ModelRequest, signal?: AbortSignal) => Promise<string>,
+  menuLabel?: string,
 ): Promise<{ text: string; by: 'model' | 'template'; problems: string[] }> {
   const problems: string[] = [];
   // The informational answer is an authored code receipt. Free prose cannot add a new confession.
@@ -100,7 +102,7 @@ export async function narrateBeat(
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           // 场面描写不经 AIBS，直接写进历史：在这里过一遍正文清洗（含夹在中文里的英文字段名，REPORT-8091-da90cb13 P2-1）。
-          const raw = sanitizeAITextForDisplay(String(await askWithin(buildNarrationPrompt(contract, state, result, playerText, runtime)))
+          const raw = sanitizeAITextForDisplay(String(await askWithin(buildNarrationPrompt(contract, state, result, playerText, runtime, menuLabel)))
             .replace(/<think>[\s\S]*?<\/think>/gi, '')).trim();
           const issues = raw ? acceptable(contract, state, result, raw, runtime) : ['描写为空'];
           if (!issues.length) { noteSceneNarrative('scene_beat', raw, contract, state.beat, undefined, runtime); return { text: raw, by: 'model', problems }; }

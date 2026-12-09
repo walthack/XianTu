@@ -2,25 +2,26 @@ import { expireRareEncounters } from '@/modules/scenarioMods/rareEncounters';
 import { recordShiweimoEnding, F02_CONTRACT_ID } from '@/modules/scenarioMods/shiweimoRescue';
 import { GAME_NUMBERS } from '../numbers';
 import { logError } from '@/modules/diagnostics/log';
-import { applyCombatHeal } from './combatHeal';
+import { applyCombatHeal, healItemById } from './combatHeal';
 import {statusNamePattern} from '../statuses';
 import {acknowledgeStageEntryPresentation} from '@/modules/scenarioMods/runtime';
 import { evalExpr } from '../conditions';
 import type { SaveData } from '@/types/game';
 import { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction, type ScenarioEventActionSelection } from '@/modules/scenarioMods/runtime';
 import { interrogationMaterial, interrogationChapter, wantsInterrogation } from './information';
-import { validateProposal } from '../plan';
+import { goalOf, validateMove, validateProposal, type ChoiceSlip, type MoveRejectCode, type MoveSlip } from '../plan';
+import { receiptText } from '../brief';
 import { restoreSceneInjuries } from './injuries';
 import { fixedEndingNarrative, endingBridge, BATTLE_LOSS_ENDINGS, applyStepSceneLedger } from '@/modules/scenarioMods/fixedEndingNarratives';
 import { endingPresentation } from '@/modules/scenarioMods/endingPresentation';
 import { settleTime, actionTimeConfig } from '@/modules/scenarioMods/actionTime';
-import { applyPlayerChoice, beginScene, buildSceneBrief, closeScene, confirmAction, matchPlayerChoice, previewAction, renderResultLines, classifyByRules, resolveInputPolicy, route, appendInput, trackInfo, type Contract } from '../index';
+import { applyPlayerChoice, beginScene, buildSceneBrief, closeScene, confirmAction, matchPlayerChoice, playerChoicesOf, previewAction, renderResultLines, classifyByRules, resolveInputPolicy, route, appendInput, trackInfo, type Contract } from '../index';
 import { settleDownedAfterHostSync } from '../scene';
 import { sceneContractById, sceneContractForEvent, sceneContractSupportsAction } from '../contracts/registry';
 import { instantiateRandomContract, isRandomContract, randomContractId } from '../contracts/randomContract';
 import { pendingRandomBattle, settleRandomEncounterClose } from '@/modules/scenarioMods/randomEncounter';
 import { grantLootSpoils } from '@/modules/scenarioMods/locationLoot';
-import { activeScene, cloneSave, newActive, readExt, sceneModuleEnabled, writeExt, type ActiveScene } from './ext';
+import { activeScene, cloneSave, newActive, readExt, sceneModuleEnabled, writeExt, type ActiveScene, type PendingAction } from './ext';
 import { sceneContext, snapshotLevels } from './factors';
 import { partyName, renderRefs, runtimeOf } from './refs';
 import { checkBeatLimit } from '../beatLimit';
@@ -124,6 +125,18 @@ function logInput(a: ActiveScene, c: Contract, text: string, model: { used: bool
   const rule=classifyByRules(c,text); const routed=route(policy,'engaged',rule,model);
   a.inputLog=appendInput(a.inputLog,{contractId:c.meta.id,beat:a.state.beat,phase:'engaged',text,rule,model,decision:decision||routed.decision,reason:routed.reason,policy:{mode:policy.mode,fallbackActive:a.inputLog.fallbackActive,layer:winningLayer},disagreement:routed.disagreement,suspect:false,judgement},policy);
 }
+/** 「停止抵抗」「卖破绽」把主角的防守直接算成最低：说话、点选、确认三处共用这一份。 */
+function actionContext(save: SaveData, c: Contract, text: string, goal: string): ReturnType<typeof sceneContext> {
+  const context=sceneContext(save,c,text);
+  if(goal==='yield_guard'||goal==='expose_self'){context.playerDefense=-100;context.playerDefenseParts=[{key:'yield',value:-100}];}
+  return context;
+}
+/** 战报、回看、日志里记的「玩家这一手」：点选的写「玩家选择：某某」，不当原话。 */
+const saidOf=(p:PendingAction):string=>p.by==='menu'?`玩家选择：${p.label}`:p.text;
+/** 出手 → 预览：说话和点选两条路共用，只差这一手是怎么来的（模型/规则从话里认，还是单子上写着）。结算两条路都走 confirmSceneAction。 */
+function stagePending(a: ActiveScene, c: Contract, context: ReturnType<typeof sceneContext>, action: Omit<PendingAction,'preview'|'cursor'>): void {
+  a.choice=null;a.pending={...action,preview:previewAction(c,a.state,action.plan,context),cursor:a.state.cursors.action};a.notice='请确认预览后掷骰。';
+}
 /** Single input gate. It returns true even for clarification; never leaks an unresolved scene to the story engine. */
 export async function submitSceneInput(source: SaveData, text: string, deps: HostDeps, selected?: {eventId?:string;actionId?:string}): Promise<boolean> {
   const save=cloneSave(source); expireRareEncounters(save); const ext=cloneSave(readExt(save)); let a=ext.active;
@@ -186,8 +199,38 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
     appendHistory(save,reply,text);a.notice='';writeExt(save,ext);await deps.persist(save);return true;
   }
   if(!recognized.plan||routed.decision==='clarify') {a.pending=null;a.notice='请用陈述句说明本拍目标和打法；可用要素见场面简报。';logInput(a,c,text,{used:!!modelClass,class:modelClass},'clarify');}
-  else {const previewContext=sceneContext(save,c,text);if(recognized.plan.goal==='yield_guard'||recognized.plan.goal==='expose_self'){previewContext.playerDefense=-100;previewContext.playerDefenseParts=[{key:'yield',value:-100}];}a.choice=null;a.pending={plan:recognized.plan,text,preview:previewAction(c,a.state,recognized.plan,previewContext),by:recognized.by,dropped:recognized.dropped,cursor:a.state.cursors.action};a.notice='请确认预览后掷骰。';logInput(a,c,text,{used:!!modelClass,class:modelClass},'redirectAction');}
+  else {stagePending(a,c,actionContext(save,c,text,recognized.plan.goal),{plan:recognized.plan,text,by:recognized.by,dropped:recognized.dropped});logInput(a,c,text,{used:!!modelClass,class:modelClass},'redirectAction');}
   writeExt(save,ext);await deps.persist(save);return true;
+}
+export type MoveReceipt = { ok: true } | { ok: false; code: MoveRejectCode; message: string };
+/**
+ * 「直接交一手」：收一张填好的单子（出手，或收场选项），不经识别层。只在已经开打的场面里收。
+ * 合规矩就出预览（和说完一句话之后一样，确认仍走 confirmSceneAction／confirmSceneChoice）；
+ * 不合规矩整张拒收：不存档、不掷骰、不算拍，只回代号和给玩家看的话（内容包 texts 的 scene.move.reject.<代号>，没有就不显示），并记 LCQ-SAV-066。
+ * 不接原著锁（锁只认原话，留在说话那条路）。mode_mismatch 现在没有地方回：唯一能开打的打法 dialogue_dice 收这种单子。
+ */
+export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceSlip, deps: HostDeps): Promise<MoveReceipt> {
+  const save=cloneSave(source); expireRareEncounters(save); const ext=cloneSave(readExt(save)),a=ext.active;
+  const reject=(code:MoveRejectCode):MoveReceipt=>{logEvent({code:'LCQ-SAV-066',echo:false,detail:{reason:code,contractId:a?.contractId??null,beat:a?.state.beat??null,goal:(slip as MoveSlip)?.goal??null,choiceId:(slip as ChoiceSlip)?.choiceId??null}});return {ok:false,code,message:receiptText(`scene.move.reject.${code}`)};};
+  if(!a||a.phase!=='fighting'||a.state.status!=='engaged')return reject('no_active_battle');
+  const c=sceneContractById(a.contractId);if(!c)throw new Error('场面合同缺失，未回退旧路径');
+  alignContract(a,c);
+  if(c.levelContext)snapshotLevels(save,c,a.state);
+  if(!slip||typeof slip!=='object'||slip.formatVersion!==1)return reject('bad_format');
+  if('choiceId' in slip) {
+    const choice=playerChoicesOf(c).find(row=>row.id===slip.choiceId);
+    if(!choice)return reject('bad_choice');
+    logInput(a,c,`玩家选择：${choice.label}`,{used:false},'intercept');
+    a.choice={choiceId:choice.id,label:choice.label,confirmText:choice.confirmText,endingId:choice.endingId};a.pending=null;writeExt(save,ext);await deps.persist(save);return {ok:true};
+  }
+  const context=actionContext(save,c,'',String(slip.goal));
+  const checked=validateMove(c,a.state,slip,context);
+  if('code' in checked)return reject(checked.code);
+  if(slip.itemId!==undefined&&(checked.plan.goal!==(GAME_NUMBERS.combat as any).heal?.goalId||!healItemById(save,slip.itemId)))return reject('bad_item');
+  const label=slip.label||[goalOf(c,checked.plan.goal)!.label,checked.plan.targets.map(id=>partyName(c,runtimeOf(save),id)).join('、')].filter(Boolean).join(' → ');
+  stagePending(a,c,context,{plan:checked.plan,text:'',by:'menu',label,itemId:slip.itemId,dropped:[]});
+  logInput(a,c,saidOf(a.pending!),{used:false},'redirectAction');
+  writeExt(save,ext);await deps.persist(save);return {ok:true};
 }
 export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promise<void> {
   const save=cloneSave(source); expireRareEncounters(save);
@@ -195,19 +238,18 @@ export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promis
   const c=sceneContractById(a.contractId)!;
   if(alignContract(a,c)){writeExt(save,ext);await deps.persist(save);return;}
   const p=a.pending!;if(p.cursor!==a.state.cursors.action)throw new Error('stale_scene_preview');
-  const context=sceneContext(save,c,p.text);
-  if(p.plan.goal==='yield_guard'||p.plan.goal==='expose_self'){context.playerDefense=-100;context.playerDefenseParts=[{key:'yield',value:-100}];}
+  const context=actionContext(save,c,p.text,p.plan.goal),said=saidOf(p);
   const confirmed=confirmAction(c,a.state,p.plan,context);a.state=confirmed.state;a.pending=null;
   // 战中疗伤：用掉这一拍（敌方照常出手），回血与药品消耗由 host 落账。
-  if(confirmed.result.goal===(GAME_NUMBERS.combat as any).heal?.goalId){const pc=c.parties.find(x=>x.player)?.id;if(pc)(confirmed.result as any).healReceipt=applyCombatHeal(save,a.state,pc,p.text);}
+  if(confirmed.result.goal===(GAME_NUMBERS.combat as any).heal?.goalId){const pc=c.parties.find(x=>x.player)?.id;if(pc)(confirmed.result as any).healReceipt=applyCombatHeal(save,a.state,pc,p.text,p.itemId);}
   // 拍数门禁：combat.beatLimit.max 默认 0＝不限；设了正整数时超过仍未分胜负就记 LCQ-SAV-020（只记录，不改判）。
   checkBeatLimit(c,a.state);
   if(c.levelContext)snapshotLevels(save,c,a.state);
   const lines=renderResultLines(c,confirmed.result).map(line=>renderRefs(line,runtimeOf(save)));
-  a.last={playerText:p.text,result:confirmed.result,lines,text:''};a.narrativeIndex=appendHistory(save,lines.join('\n'),p.text);
+  a.last={playerText:said,result:confirmed.result,lines,text:''};a.narrativeIndex=appendHistory(save,lines.join('\n'),said);
   const entry=a.inputLog.entries.at(-1);
-  if(entry && entry.text===p.text){entry.judgement={rollIndex:confirmed.result.index,tier:confirmed.result.tier};a.inputLog.counters.judgements++;}
-  else logInput(a,c,p.text,{used:p.by==='model',class:'action'},'redirectAction',{rollIndex:confirmed.result.index,tier:confirmed.result.tier});
+  if(entry && entry.text===said){entry.judgement={rollIndex:confirmed.result.index,tier:confirmed.result.tier};a.inputLog.counters.judgements++;}
+  else logInput(a,c,said,{used:p.by==='model',class:'action'},'redirectAction',{rollIndex:confirmed.result.index,tier:confirmed.result.tier});
   if(c.interrogation?.goalIds.includes(confirmed.result.goal)) {
     const runtime=runtimeOf(save),ledger=runtime.sceneLedger ||= {receipts:[],actors:{},injuries:{},names:{},worldFacts:[]};
     const receiptId=`${c.meta.id}:${confirmed.result.index}`;
@@ -220,7 +262,7 @@ export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promis
   // 场面每拍也推进 worldTurn：限时增益（白尾豹「山神庇佑」）按同一回合数到期，不等战后下一个故事回合（05e63d31 真机：战中 14–19 拍仍生效）。
   runtimeOf(save).worldTurn+=1;writeExt(save,ext);expireRareEncounters(save);
   await deps.persist(save);checkAbort(deps); // Dice checkpoint BEFORE any model request.
-  const narration=await narrateBeat(c,a.state,confirmed.result,p.text,runtimeOf(save),deps.askNarrative);checkAbort(deps);
+  const narration=await narrateBeat(c,a.state,confirmed.result,p.text,runtimeOf(save),deps.askNarrative,p.by==='menu'?p.label:undefined);checkAbort(deps);
   a.last.text=narration.text;history(save)[a.narrativeIndex].content=[narration.text,...lines].join('\n\n');
   if(a.state.status==='decided') await closeHost(save,ext,c,deps); else {a.notice='';writeExt(save,ext);await deps.persist(save);}
 }
@@ -240,7 +282,7 @@ async function closeHost(save:SaveData,ext:ReturnType<typeof readExt>,c:Contract
   const written=applyWriteBack(save,c,a.state,closed.writeBack);writeExt(save,ext);
   // 战斗结果统一结构与写回（设计稿 2.4）：判负首行、短期记忆、伤势、combat.writeback 日志都走 writeCombatResult，与自由行动交手同一函数。
   const kind=closed.writeBack.outcome.kind;
-  const result=combatResult({source:'scene',outcome:kind==='win'?'win':kind==='lose'?'lose':'flee',hpFrom,hpTo:Number((save as any).角色?.属性?.气血?.当前),downed:kind==='lose',injuries:written.injuries,memoryLine:'',sourceId:c.meta.id});
+  const result=combatResult({source:'scene',outcome:kind,hpFrom,hpTo:Number((save as any).角色?.属性?.气血?.当前),downed:kind==='lose',injuries:written.injuries,memoryLine:'',sourceId:c.meta.id});
   const close=(lines:string[]):void=>{const body=withCombatHeadline(result,lines).join('\n');appendHistory(save,body);writeCombatResult(save,{...result,memoryLine:body});};
   if(closed.writeBack.outcome.endingId) {
     const id=closed.writeBack.outcome.endingId;

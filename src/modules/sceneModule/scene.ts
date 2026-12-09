@@ -8,7 +8,7 @@ import { peekActionDice, newSeed } from './dice';
 import { applyWorstCaseEnemyPhase, resolveEnemyPhase, type EnemyRoll } from './enemy';
 import { lintContract } from './lint';
 import { applyLocks, evaluatePlan, type PlanEvaluation } from './plan';
-import { allTrackInfos, isPresent, partyDisplay, partyOf, playerParty, resolveTagTargets, trackInfo, trackLabel, trackStep } from './queries';
+import { allTrackInfos, isPresent, partyDisplay, partyOf, playerParty, playModeOf, resolveTagTargets, trackInfo, trackLabel, trackStep } from './queries';
 import { applyStatus, expireStatuses, isDowned, persistentStatuses, type StatusEvent } from './statuses';
 import { afterWinClears, woundRulesConfig } from './woundRules';
 import { pickFace, resolveCheck, resolveSettings, type ResolvedSettings } from './tiers';
@@ -47,6 +47,7 @@ export function beginScene(contract: Contract, options: BeginOptions = {}): Begi
     version: 1,
     contractId: contract.meta.id,
     contractVersion: contract.meta.version,
+    playMode: playModeOf(contract),
     status: 'engaged',
     beat: 1,
     seed: options.seed ?? newSeed(),
@@ -582,10 +583,15 @@ export function matchPlayerChoice(contract: Contract, text: string): { id: strin
 }
 
 /** 玩家在专用确认卡上确认之后才调用。 */
-export function applyPlayerChoice(contract: Contract, stateIn: SceneState, choiceId: string): SceneState {
-  const choice = (contract.defeat?.conditions || [])
+/** 这场战斗文件里列出的收场选项。 */
+export function playerChoicesOf(contract: Contract): PlayerChoiceCond['choices'] {
+  return (contract.defeat?.conditions || [])
     .filter((c): c is PlayerChoiceCond => (c as PlayerChoiceCond).kind === 'playerChoice')
-    .flatMap(c => c.choices).find(c => c.id === choiceId);
+    .flatMap(c => c.choices);
+}
+
+export function applyPlayerChoice(contract: Contract, stateIn: SceneState, choiceId: string): SceneState {
+  const choice = playerChoicesOf(contract).find(c => c.id === choiceId);
   if (!choice) throw new Error(`没有这个主动选择：${choiceId}`);
   const state = structuredClone(stateIn);
   state.status = 'decided';

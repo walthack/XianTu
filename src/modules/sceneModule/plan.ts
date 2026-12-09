@@ -115,6 +115,63 @@ export function validateProposal(
   return { plan: { goal: goal.id, magnitude, scope, targets, levers, cash, text: playerText }, dropped };
 }
 
+// ---------- 直接交一手（点选，不经识别层） ----------
+
+/** 「直接交一手」的单子：界面点出来的一手，字段就是 ActionPlan 加防连点的 beat、疗伤用的 itemId、显示用的 label。 */
+export interface MoveSlip {
+  formatVersion: 1;
+  /** 这一手交给第几拍；对不上当前拍就拒收。 */
+  beat: number;
+  goal: string;
+  targets?: string[];
+  magnitude?: 1 | 2 | 3;
+  scope?: 'single' | 'group' | 'all';
+  levers?: Array<{ element: string; verb: string }>;
+  cash?: string[];
+  /** 战中疗伤用哪样药（背包物品 id）。 */
+  itemId?: string;
+  /** 只用来显示（战报、回看），不当玩家原话。 */
+  label?: string;
+}
+/** 收场选项也走点选。 */
+export interface ChoiceSlip { formatVersion: 1; choiceId: string }
+export type MoveRejectCode = 'no_active_battle' | 'bad_format' | 'stale_beat' | 'unknown_goal' | 'goal_unavailable' | 'bad_target' | 'bad_lever' | 'bad_item' | 'bad_choice' | 'mode_mismatch';
+
+const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string');
+
+/**
+ * 单子 → 行动计划。不合规矩整张拒收（只回代号），不像 validateProposal 那样丢掉不合规矩的部分照打：
+ * 菜单是代码列的，点出来的不合规矩是程序错了，改成别的打法会让玩家点的是甲、打出来是乙。
+ * 不查原话（没有原话）；借的东西按「在不在、用没用完、对这个目标起不起作用」查。itemId 要查背包，由 host 查。
+ */
+export function validateMove(contract: Contract, state: SceneState, slip: MoveSlip, ctx: SceneContext): { plan: ActionPlan } | { code: MoveRejectCode } {
+  const s = slip as Partial<MoveSlip> | null;
+  if (!s || typeof s !== 'object' || s.formatVersion !== 1 || !Number.isInteger(s.beat) || typeof s.goal !== 'string' || !s.goal
+    || (s.magnitude !== undefined && ![1, 2, 3].includes(s.magnitude))
+    || (s.scope !== undefined && !['single', 'group', 'all'].includes(s.scope))
+    || (s.targets !== undefined && !isStringList(s.targets))
+    || (s.cash !== undefined && !isStringList(s.cash))
+    || (s.levers !== undefined && !(Array.isArray(s.levers) && s.levers.every(l => l && typeof l.element === 'string' && typeof l.verb === 'string')))
+    || (s.itemId !== undefined && typeof s.itemId !== 'string')
+    || (s.label !== undefined && typeof s.label !== 'string')) return { code: 'bad_format' };
+  if (s.beat !== state.beat) return { code: 'stale_beat' };
+  const goal = goalOf(contract, s.goal);
+  if (!goal) return { code: 'unknown_goal' };
+  if ((goal.availability?.fromBeat || 1) > state.beat || (goal.availability?.untilBeat ?? Infinity) < state.beat || (goal.when && !evalExpr(goal.when, contract, state, ctx))) return { code: 'goal_unavailable' };
+  const targets = [...new Set(s.targets || [])];
+  if (targets.some(id => !partyOf(contract, id) || !isPresent(state, id) || (goal.targetIds && !goal.targetIds.includes(id)))) return { code: 'bad_target' };
+  if (goal.targetIds && (goal.type || 'push') === 'push' && !targets.length) return { code: 'bad_target' };
+  const levers = s.levers || [], elementIds = levers.map(l => l.element), cash = s.cash || [];
+  // 态势不在了的单子多半是过期的，规格没有单列代号，按格式不对拒收（只记日志）。
+  if (cash.some(id => !state.tags.some(tag => tag.id === id))) return { code: 'bad_format' };
+  if (levers.length > resolveSettings(contract.settings).pricing.leverMax || new Set(elementIds).size !== elementIds.length) return { code: 'bad_lever' };
+  for (const [index, item] of levers.entries()) {
+    const element = contract.elements?.find(e => e.id === item.element), verb = element?.verbs?.find(v => v.id === item.verb);
+    if (!element || !verb || whyNotLanded(contract, state, ctx, element, verb, goal, elementIds, cash, elementIds.slice(0, index))) return { code: 'bad_lever' };
+  }
+  return { plan: { goal: goal.id, magnitude: s.magnitude ?? 1, scope: s.scope ?? 'single', targets, levers: levers.map(l => ({ element: l.element, verb: l.verb })), cash, text: '' } };
+}
+
 // ---------- 原著锁 ----------
 
 export function applyLocks(contract: Contract, plan: ActionPlan): { plan: ActionPlan; lock?: { id: string; reply: string; redirectTo?: string } } {

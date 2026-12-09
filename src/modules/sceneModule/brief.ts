@@ -97,7 +97,7 @@ export function buildSceneBrief(contract: Contract, state: SceneState, ctx?: Pic
 // ---------- 代码渲染的结果卡与给描写模型的“已结算” ----------
 
 /** 回执文案取内容包 texts（scene.*），{槽位} 由代码填。 */
-const receiptText = (id: string, slots: Record<string, string> = {}): string =>
+export const receiptText = (id: string, slots: Record<string, string> = {}): string =>
   String(CONTENT_PACKS.texts[id] ?? '').replace(/\{(\w+)\}/g, (_, key: string) => slots[key] ?? '');
 const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
 /** 防御加值写明来源（真机 da893388 #24：加值一直 -4/-5 却看不出从哪来）。 */

@@ -13,7 +13,7 @@ import { GAME_NUMBERS } from '../numbers';
 import { logEvent } from '@/modules/diagnostics/log';
 import { composeShortTermMemoryEntry } from '@/utils/memorySanitizer';
 
-export type CombatOutcome = 'win' | 'lose' | 'flee';
+export type CombatOutcome = 'win' | 'lose';
 export interface CombatResult {
   source: 'scene' | 'freeAction';
   outcome: CombatOutcome;
