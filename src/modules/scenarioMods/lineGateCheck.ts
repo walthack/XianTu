@@ -46,11 +46,13 @@ export function lineGateViolations(lines: readonly QuestLine[]): LineGateViolati
  * - otherLineDone：说法的 when 读了别的国家线某一拍的 done.*——跨国的因果要改成玩家看得见的钥匙（背包信物、身份、在队、相识、好感档）；
  *   本线自己的拍、不属任何国家线的关（塞外）里的拍不算。
  * - missingHint：说法的 when 读了背包信物（item.*）却没写 playerVisibleHint。提示句和条件对不对得上，机器查不了，靠人看。
+ * - activationOtherLineDone：事件的激活条件（conditions）读了别的国家线某一拍的 done.*（总策划 2026-12-09 21:06 第 5 条：一起拦）——
+ *   那条线没走，这一拍就永远不出；算不算别的线同上。
  * 现状名单在 tests/variant-gate-baseline.json。
  */
-export type VariantGateViolationKind = 'otherLineDone' | 'missingHint';
+export type VariantGateViolationKind = 'otherLineDone' | 'missingHint' | 'activationOtherLineDone';
 export interface VariantGateViolation { eventId: string; kind: VariantGateViolationKind; ref: string }
-export interface VariantGateStage { id: string; events: ReadonlyArray<{ id: string; narrativeVariants?: ReadonlyArray<{ when?: ReadonlyArray<{ path?: unknown }>; playerVisibleHint?: unknown }> }> }
+export interface VariantGateStage { id: string; events: ReadonlyArray<{ id: string; conditions?: ReadonlyArray<{ path?: unknown }>; narrativeVariants?: ReadonlyArray<{ when?: ReadonlyArray<{ path?: unknown }>; playerVisibleHint?: unknown }> }> }
 
 export function variantGateViolations(stages: readonly VariantGateStage[], lineOfStage: (stageId: string) => string | undefined): VariantGateViolation[] {
   const stageOfEvent = new Map<string, string>();
@@ -63,14 +65,19 @@ export function variantGateViolations(stages: readonly VariantGateStage[], lineO
       const add = (kind: VariantGateViolationKind, ref: string) => {
         if (!seen.has(`${kind}|${ref}`)) { seen.add(`${kind}|${ref}`); out.push({ eventId: event.id, kind, ref }); }
       };
-      for (const variant of event.narrativeVariants || []) {
-        const paths = (variant.when || []).map(condition => String(condition?.path ?? ''));
-        for (const path of paths) {
+      const otherLineDone = (conditions: ReadonlyArray<{ path?: unknown }> | undefined, kind: VariantGateViolationKind) => {
+        for (const condition of conditions || []) {
+          const path = String(condition?.path ?? '');
           if (!path.startsWith('done.')) continue;
           const otherStage = stageOfEvent.get(path.slice('done.'.length));
           const otherLine = otherStage === undefined ? undefined : lineOfStage(otherStage);
-          if (otherLine !== undefined && otherLine !== ownLine) add('otherLineDone', path.slice('done.'.length));
+          if (otherLine !== undefined && otherLine !== ownLine) add(kind, path.slice('done.'.length));
         }
+      };
+      otherLineDone(event.conditions, 'activationOtherLineDone');
+      for (const variant of event.narrativeVariants || []) {
+        const paths = (variant.when || []).map(condition => String(condition?.path ?? ''));
+        otherLineDone(variant.when, 'otherLineDone');
         const hint = variant.playerVisibleHint;
         if (!(typeof hint === 'string' && hint.trim())) for (const path of paths) if (path.startsWith('item.')) add('missingHint', path);
       }

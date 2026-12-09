@@ -1,6 +1,7 @@
 // 主线拍说法（narrativeVariants）不许读别的国家线的 done.*，读背包信物的要带玩家看得懂的提示句（跨国人物线设计稿 v2 §4.2 第 4、6 条）。
 // 总策划 2026-12-09 20:10：检查器的主线变体那一半接着做；口径同人物线那一半——先记现状名单、只拦新增。
 // 名单 tests/variant-gate-baseline.json：2026-12-09 记下 11 条（读别的线 10 条，分在 5 个事件上；读信物没写提示句 1 条）。
+// 总策划 2026-12-09 21:06 第 5 条：事件激活条件（conditions）读别的国家线 done.* 的一起拦，名单加 3 条（晋 秦桧两拍、秦 虞氏姐妹求庇护）。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -34,6 +35,15 @@ test('读别的国家线的 done.* 算违规；本线的拍、不属任何国家
     { id: 'stage.free', events: [{ id: 'free.1', narrativeVariants: [{ when: when('done.a.1') }] }] },
   ];
   assert.deepEqual(G.variantGateViolations(stages, lineOf).map(key), ['a.2｜otherLineDone｜b.1', 'free.1｜otherLineDone｜a.1']);
+});
+
+test('事件激活条件读别的国家线的 done.* 算违规；读本线的拍、读内部状态的不算；和说法那一半分开记', () => {
+  const stages = [
+    { id: 'stage.a', events: [{ id: 'a.1' }, { id: 'a.2', conditions: when('done.a.1', 'done.b.1', 'flags.event.b_1.done', 'done.nowhere'), narrativeVariants: [{ when: when('done.b.1') }] }] },
+    { id: 'stage.b', events: [{ id: 'b.1', conditions: when('done.a.1', 'done.a.1') }] },
+  ];
+  assert.deepEqual(G.variantGateViolations(stages, lineOf).map(key),
+    ['a.2｜activationOtherLineDone｜b.1', 'a.2｜otherLineDone｜b.1', 'b.1｜activationOtherLineDone｜a.1']);
 });
 
 test('读背包信物的说法要写 playerVisibleHint：没写、写了空白都算；写了就过；不读信物的说法不要求', () => {
