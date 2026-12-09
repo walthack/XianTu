@@ -288,6 +288,8 @@ const travelTargetOf = (save: SaveData, eventId: string): string | undefined => 
   return travel ? travel.actionId.slice('travel:'.length) : undefined;
 };
 
+const routePlaceOf = (eventId: string) => storyRouteLocation(eventId)?.split('·').filter(Boolean).at(-1);
+
 function beatEntry(save: SaveData, event: any, level: number, focus: boolean): QuestEntry | undefined {
   const spec = questBeatSpec(event.id);
   if (!spec && !focus) return undefined;
@@ -296,7 +298,7 @@ function beatEntry(save: SaveData, event: any, level: number, focus: boolean): Q
   const travelTarget = where ? undefined : travelTargetOf(save, event.id);
   const placeId = where && where !== 'any' ? stripPrefix(where, 'place:') : travelTarget || event.locationId;
   // 路上的拍（作者写死 routeLocation，如「南荒途中·铁索桥」）：人不在拍登记的城里，日志地点跟顶栏一样取路上那一段（REPORT-8092-edcb68bb：任务栏「五原城」、顶栏「铁索桥」）。
-  const routePlace = where || travelTarget ? undefined : storyRouteLocation(event.id)?.split('·').filter(Boolean).at(-1);
+  const routePlace = where || travelTarget ? undefined : routePlaceOf(event.id);
   const left = questDeadlineLeft(save, event.id);
   return {
     key: event.id,
@@ -342,11 +344,11 @@ export function questMarkers(save: SaveData | null | undefined, mods: readonly S
   if (!save || !runtime || !questGuideEnabled(save)) return [];
   const beatKey = questBeatKey(save);
   const out: QuestMarker[] = [];
-  const push = (markerKey: string, line: QuestLine | undefined, locationId: string | undefined, crossCountry = false) => {
+  const push = (markerKey: string, line: QuestLine | undefined, locationId: string | undefined, crossCountry = false, routePlace?: string) => {
     const id = canonicalLocationId(locationId || '');
     if (!id || out.some(marker => marker.key === markerKey && marker.locationId === id)) return;
     const style = styleOf(line);
-    out.push({ key: markerKey, line: line || 'main', locationId: id, name: locationName(id), color: style.color, icon: style.icon, label: style.label, ...(crossCountry ? { crossCountry } : {}) });
+    out.push({ key: markerKey, line: line || 'main', locationId: id, name: routePlace || locationName(id), color: style.color, icon: style.icon, label: style.label, ...(crossCountry ? { crossCountry } : {}) });
   };
   if (beatKey.startsWith('departure:')) {
     const next = nextStageModOf(save, mods);
@@ -366,7 +368,11 @@ export function questMarkers(save: SaveData | null | undefined, mods: readonly S
     const wheres = Object.values(spec?.actions || {}).map(action => action.completion?.where).filter(Boolean) as string[];
     if (wheres.includes('any')) continue;
     const refs = spec?.markers?.length ? spec.markers : wheres.length ? wheres.map(where => `place:${stripPrefix(where, 'place:')}`) : [];
-    if (!refs.length && event.locationId) push(id, spec?.line, travelTargetOf(save, id) || event.locationId);
+    if (!refs.length && event.locationId) {
+      const travelTarget = travelTargetOf(save, id);
+      // 路上的拍：世界地图上没有路上这一点，标记仍画在拍登记的地点（主角标也在那里），名字跟任务日志一样取 routeLocation 末段。
+      push(id, spec?.line, travelTarget || event.locationId, false, travelTarget ? undefined : routePlaceOf(id));
+    }
     for (const ref of refs) {
       if (ref.startsWith('npc:')) {
         // 人物位置以拍的 locationId 为准（模型叙事写的位置不算，设计稿风险 3）；approach 且 moveMarker 时跟到玩家所在地。

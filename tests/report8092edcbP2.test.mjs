@@ -25,12 +25,14 @@ test('路上的拍：任务日志地点取 routeLocation 末段（铁索桥伏�
     const quest = GAME_NUMBERS.story.quest, prev = quest.enabled;
     quest.enabled = true;
     try {
-      const seen = new Map();
+      const seen = new Map(), markers = new Map();
       for (let n = 0; n < 400 && rt(save).modId !== 'lcq.stage_03' && seen.size < routeBeats.length; n++) {
         const focus = R.getScenarioFocusEvent(rt(save));
         if (focus && NV.storyRouteLocation(focus.id) && !seen.has(focus.id)) {
           const entry = quiet(() => Q.questLogView(save, mods)).current.find(e => e.key === focus.id);
           if (entry) seen.set(focus.id, entry.place);
+          const marker = quiet(() => Q.questMarkers(save, mods)).find(m => m.key === focus.id);
+          if (marker) markers.set(focus.id, marker);
         }
         save = quiet(() => step(save, mods, n)).save;
       }
@@ -38,6 +40,9 @@ test('路上的拍：任务日志地点取 routeLocation 末段（铁索桥伏�
       assert.ok(bridge, '塞外包里有一拍 routeLocation 以铁索桥结尾');
       assert.equal(seen.get(bridge.id), '铁索桥');
       assert.notEqual(seen.get(bridge.id), Q.locationName(bridge.locationId), '对照：不再显示拍登记的城');
+      // 地图任务标记（总策划 2026-12-09 09:20 代定）：名字跟任务栏一致；世界地图上没有铁索桥这一点，标记仍画在拍登记的地点。
+      assert.equal(markers.get(bridge.id)?.name, '铁索桥');
+      assert.equal(markers.get(bridge.id)?.locationId, bridge.locationId);
       for (const [id, place] of seen) assert.equal(place, NV.storyRouteLocation(id).split('·').at(-1), id);
       assert.ok(seen.size >= 3, `默认路线上至少看到 3 个路上的拍（实际 ${seen.size}）`);
     } finally { quest.enabled = prev; }
