@@ -343,9 +343,10 @@ export function questLogView(save: SaveData | null | undefined, mods: readonly S
  *（总策划 2026-12-09 21:13 第 3 条）：显示时去掉带开发用语的半句；整句都是就不显示。不带的原样返回。已存进存档的旧条目也在这里一并处理。
  * 带「落账」的也算（总策划 2026-12-09 22:05 第 1 条）：「本场结果由战斗合同落账。」、星月开库那句整句不显示；八骏得讯只去掉「这项安排已经落账」半句。
  * 八骏得讯前半句里的「只听完不算完成」也去掉（总策划 2026-12-09 22:42 第 2 条）。
+ * 萧遥逸上门那句的后半句「这是他的首次登场，左武旧案还没开口。」也去掉（总策划 2026-12-09 22:57 第 1 条）。
  */
 const DONE_DEV_CLAUSE = /完成真值|本地引擎|落账/;
-const DONE_DEV_SENTENCE = /只听完不算完成[。；;]?/g;
+const DONE_DEV_SENTENCE = /(?:只听完不算完成|这是他的首次登场，左武旧案还没开口)[。；;]?/g;
 function cleanDoneEntry(entry: QuestDoneEntry): QuestDoneEntry {
   if (!entry.result) return entry;
   const { result: raw, ...rest } = entry;
