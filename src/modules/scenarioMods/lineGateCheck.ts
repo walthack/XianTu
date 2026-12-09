@@ -40,3 +40,41 @@ export function lineGateViolations(lines: readonly QuestLine[]): LineGateViolati
   }
   return out;
 }
+
+/**
+ * 主线拍说法（narrativeVariants）的检查（设计稿 v2 §4.2 第 4、6 条；总策划 2026-12-09 20:10：主线变体那一半接着做，口径同上：先记现状名单、只拦新增）。
+ * - otherLineDone：说法的 when 读了别的国家线某一拍的 done.*——跨国的因果要改成玩家看得见的钥匙（背包信物、身份、在队、相识、好感档）；
+ *   本线自己的拍、不属任何国家线的关（塞外）里的拍不算。
+ * - missingHint：说法的 when 读了背包信物（item.*）却没写 playerVisibleHint。提示句和条件对不对得上，机器查不了，靠人看。
+ * 现状名单在 tests/variant-gate-baseline.json。
+ */
+export type VariantGateViolationKind = 'otherLineDone' | 'missingHint';
+export interface VariantGateViolation { eventId: string; kind: VariantGateViolationKind; ref: string }
+export interface VariantGateStage { id: string; events: ReadonlyArray<{ id: string; narrativeVariants?: ReadonlyArray<{ when?: ReadonlyArray<{ path?: unknown }>; playerVisibleHint?: unknown }> }> }
+
+export function variantGateViolations(stages: readonly VariantGateStage[], lineOfStage: (stageId: string) => string | undefined): VariantGateViolation[] {
+  const stageOfEvent = new Map<string, string>();
+  for (const stage of stages) for (const event of stage.events) stageOfEvent.set(event.id, stage.id);
+  const out: VariantGateViolation[] = [];
+  for (const stage of stages) {
+    const ownLine = lineOfStage(stage.id);
+    for (const event of stage.events) {
+      const seen = new Set<string>();
+      const add = (kind: VariantGateViolationKind, ref: string) => {
+        if (!seen.has(`${kind}|${ref}`)) { seen.add(`${kind}|${ref}`); out.push({ eventId: event.id, kind, ref }); }
+      };
+      for (const variant of event.narrativeVariants || []) {
+        const paths = (variant.when || []).map(condition => String(condition?.path ?? ''));
+        for (const path of paths) {
+          if (!path.startsWith('done.')) continue;
+          const otherStage = stageOfEvent.get(path.slice('done.'.length));
+          const otherLine = otherStage === undefined ? undefined : lineOfStage(otherStage);
+          if (otherLine !== undefined && otherLine !== ownLine) add('otherLineDone', path.slice('done.'.length));
+        }
+        const hint = variant.playerVisibleHint;
+        if (!(typeof hint === 'string' && hint.trim())) for (const path of paths) if (path.startsWith('item.')) add('missingHint', path);
+      }
+    }
+  }
+  return out;
+}
