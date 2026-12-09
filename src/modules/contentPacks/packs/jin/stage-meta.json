@@ -40,6 +40,9 @@
         },
         "lcq.event.palace_haunting_rumor": {
           "objective": "用灵飞镜窥探宫城，记下眼前异常"
+        },
+        "lcq.event.s07_00b_return_north": {
+          "routeLocation": "北上途中"
         }
       }
     }

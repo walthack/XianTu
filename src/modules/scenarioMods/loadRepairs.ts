@@ -32,6 +32,7 @@ import stage05b from './builtins/data/lcq.stage_05b.json';
 import stage02 from './builtins/data/lcq.stage_02.json';
 import stage03b from './builtins/data/lcq.stage_03b_snake_flower_bridge.json';
 import stage04 from './builtins/data/lcq.stage_04.json';
+import stage07 from './builtins/data/lcq.stage_07_qingyuan_jiankang.json';
 import stage08 from './builtins/data/lcq.stage_08_jiankang_coup.json';
 import stage09 from './builtins/data/lcq.stage_09_trade_and_escape.json';
 import stage10 from './builtins/data/lcq.stage_10_jiangzhou_shadow_war.json';
@@ -349,6 +350,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
   backfillEventSkipWhen(rt);
+  backfillArrivalLocation(rt);
   backfillSongDefeatVariants(rt);
   repairChangganInterludeLocations(rt);
   // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -474,6 +476,24 @@ export function backfillEventSkipWhen(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档补「满足条件就跳过」：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 「完成后落点」（arrivalLocationId）后加到清远至建康关的「晋都建康」一拍（总策划 2026-12-09 20:10 代定）：已在这一关的旧档把事件烘焙进了存档，没有这个字段，
+ * 人会一直记在「北上途中」。读档时给本关还没完成、存档里没写落点的拍补上内置关现值。返回补了几拍。
+ */
+export function backfillArrivalLocation(rt: any): number {
+  if (rt?.modId !== stage07.manifest.id || !Array.isArray(rt.events)) return 0;
+  let fixed = 0;
+  for (const source of stage07.scenario.events as any[]) {
+    if (!source.arrivalLocationId) continue;
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    if (!saved || saved.arrivalLocationId || rt.completedEventIds?.includes(source.id)) continue;
+    saved.arrivalLocationId = source.arrivalLocationId;
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档补「完成后落点」：${fixed} 拍`, { modId: rt.modId, fixed });
   return fixed;
 }
 
