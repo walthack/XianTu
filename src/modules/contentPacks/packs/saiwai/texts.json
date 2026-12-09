@@ -26,5 +26,8 @@
   "scopedPlayerLine.lcq.event.free_ajiman::tear_bond_and_face_blockade": "我当着阿姬曼的面撕毁身契，还她自由；遇到封锁后改道出城。",
   "scopedPlayerLine.lcq.event.baihu_shangguan_escape::walk_out_wuyuan_shangguan": "我走出五原商馆。",
   "actionDisplay.lcq.event.ningyu_regicide_offer.hear_ningyu_regicide_price.line": "我听她说明条件。",
-  "actionDisplay.lcq.event.ningyu_regicide_offer.hear_ningyu_regicide_price.label": "听她说明条件"
+  "actionDisplay.lcq.event.ningyu_regicide_offer.hear_ningyu_regicide_price.label": "听她说明条件",
+  "questBoard.stageTitle.lcq.stage_01": "穿越草原",
+  "questBoard.stageTitle.lcq.stage_02": "军中传功",
+  "questBoard.stageTitle.lcq.stage_03": "白湖商馆至蛇彝村"
 }

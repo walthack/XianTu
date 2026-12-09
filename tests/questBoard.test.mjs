@@ -11,11 +11,11 @@ const fixture = name => structuredClone(JSON.parse(readFileSync(new URL(`./fixtu
 const flat = (nodes, depth = 0) => nodes.flatMap(n => [{ ...n, depth }, ...flat(n.children, depth + 1)]);
 const lines = nodes => nodes.map(n => `${n.title}:${n.status ?? '-'}`);
 
-test('唐进线档：进行中只有唐国一条，线 → 章节 → 眼下一层套一层；已完成按线归拢、顺序同编年史、收束的线标已收束', () => {
+test('唐进线档：进行中是唐国一条加还没知道的秦国一行，线 → 章节 → 眼下一层套一层；已完成按线归拢、顺序同编年史、收束的线标已收束', () => {
   const save = fixture('current-tang-entry');
   const view = B.questBoardView(save);
-  assert.deepEqual(lines(view.active), ['唐国:active']);
-  const chain = flat(view.active);
+  assert.deepEqual(lines(view.active), ['唐国:active', '秦国:known']);
+  const chain = flat(view.active.slice(0, 1));
   assert.deepEqual(chain.map(n => [n.depth, n.kind]), [[0, 'line'], [1, 'stage'], [2, 'beat']]);
   assert.equal(chain[2].title, '眼下');
   assert.ok(chain[2].text.length > 4, '眼下这一拍带目标');
@@ -31,13 +31,26 @@ test('唐进线档：进行中只有唐国一条，线 → 章节 → 眼下一�
   assert.equal(view.done[5].children.at(-1).children.at(-1).title, events.at(-1).title, '最后一拍排在最后');
 });
 
-test('太泉进线档：别处已知、还没动身的线列在进行中并标明；没知道的线（秦）不出现；正在走的关还没有「完成某关」时用关名', () => {
+test('太泉进线档：别处已知、还没动身的线列在进行中并标明；没知道的线（秦）也列一行「尚未动身」、下面不挂任何提示；七条国家线都在；关名是给玩家看的章名', () => {
   const view = B.questBoardView(fixture('current-taiquan-entry'));
-  assert.deepEqual(lines(view.active), ['太泉古阵:active', '汉国:known', '唐国:known']);
-  assert.ok(!flat([...view.active, ...view.done]).some(n => /秦/.test(n.title) && n.kind === 'line'));
+  assert.deepEqual(lines(view.active), ['太泉古阵:active', '汉国:known', '唐国:known', '秦国:known']);
+  assert.deepEqual(view.active.at(-1).children, [], '没知道的线不带提示（不剧透）');
+  assert.deepEqual([...new Set([...view.active, ...view.done].filter(n => n.key.startsWith('line:')).map(n => n.title))].sort(), ['南荒', '唐国', '太泉古阵', '宋国', '晋国', '汉国', '秦国'].sort());
   const taiquan = view.done.find(n => n.key === 'line:taiquan');
   assert.equal(taiquan.status, 'active', '已完成一栏里，没收束的线标进行中');
-  assert.equal(taiquan.children[0].title, '六朝云龙吟·临安收束与赤阳圣果');
+  assert.equal(taiquan.children[0].title, '临安收束与赤阳圣果');
+  for (const group of view.done) for (const stage of group.children) if (stage.kind === 'stage') assert.doesNotMatch(stage.title, /六朝|第\d+/, `${stage.title} 不带书名、章号`);
+});
+
+test('每一关都有给玩家看的章名（questBoard.stageTitle.<关 id>），不带书名和章号', async () => {
+  const { CONTENT_PACKS } = await loadTs('../src/modules/contentPacks/index.ts');
+  const ids = [...(await loadMainlineMods()).map(mod => mod.manifest.id), ...CONTENT_PACKS.stages.map(stage => stage.manifest.id)];
+  assert.ok(ids.length >= 38);
+  for (const id of ids) {
+    const title = CONTENT_PACKS.texts[`questBoard.stageTitle.${id}`];
+    assert.ok(title, `${id} 缺章名`);
+    assert.doesNotMatch(title, /六朝|第\d+|[章集]$/, `${id}：${title}`);
+  }
 });
 
 test('南荒进线档：没解锁的线标时机未到，缺什么挂在它下面；线名不重复带「时机未到」', () => {
