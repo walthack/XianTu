@@ -1,4 +1,5 @@
 import {CONTENT_PACKS} from '../contentPacks';
+import {GAME_NUMBERS} from '../sceneModule/numbers';
 import {LINE_FLAG_PREFIX} from './lineOutcomes';
 import {DEADLINE_FLAG_PREFIX} from './progressDeadlines';
 import {WHEN_HELD} from './playerLedgerRules';
@@ -14,6 +15,9 @@ export type LineCondition = {all:LineCondition[]}|{any:LineCondition[]}|{not:Lin
  {chapterAtLeast:string}|{affinityAtLeast:{actorId:string;value:number}}|{flag:{id:string;value:string|number|boolean}}|
  /** The event's preparation step was committed (eventActionStates of the current stage). */
  {preparationDone:{eventId:string;step:string}}|
+ /** 玩家看得见的条件（跨国人物线设计稿 v2 §4.2-1，2026-12-09 开工）：和账本条件同义，只读已有存档——
+  * 在队 party.<id>、相识到哪一档 acq.<id>、好感档 favor.<id>.tier、背包里有 item.<id>.held、有某身份 identity.<id>；beatDone＝本线某拍已有完成回执（不读别的线）。 */
+ {partyMember:string}|{acquaintedAtLeast:{actorId:string;kind:'introduced'|'encountered'|'joined'}}|{affinityTierAtLeast:{actorId:string;tier:string}}|{itemHeld:string}|{hasIdentity:string}|{beatDone:string}|
  /** Sum of the score of each recorded choice (state value → points; unset or unlisted counts 0) plus `plus` (the choice being settled) reaches `value`. */
  {stateScoreAtLeast:{terms:Array<{stateId:string;scores:Record<string,number>}>;plus?:number;value:number}};
 /** `when` (optional) is checked against the context at the moment of the own receipt; an effect whose condition fails is not applied. */
@@ -30,7 +34,7 @@ export interface LineEcho {reads:string;variants:Record<string,{previousId?:stri
 export interface LineBeat {role?:LineRole[];card?:LineCard;echo?:LineEcho;onExpire?:LineEffect[];id:string;mode:'insert'|'standalone';hostEventId:string|null;eventId:string;requires?:LineCondition;completedBy:{eventActionReceipt?:{eventId:string;actionId:string};anyOf?:Array<{eventActionReceipt:{eventId:string;actionId:string}}>};onComplete:LineEffect[];byAction?:Record<string,LineEffect[]>;closeWhen?:LineCondition;steps?:any[];sharedExperience?:'default'|'suppress';ifOwnerAbsent?:'no_trigger';canonChapter?:number;chapterId?:string;stageId?:string;locationId?:string;sceneLocationId?:string;presentActorIds?:string[];briefId?:string;endingId?:string;objective:string}
 export interface QuestLine {id:string;kind:'secondary'|'side'|'character';name:string;entryHint:string;ownerCharacterIds:string[];entry:LineCondition;closeWhen?:LineCondition;loadBearing?:boolean;resolution?:{endingId:string|null;endingKind:string};beats:LineBeat[]}
 export interface QuestLineTable {version:1;lines:QuestLine[]}
-export interface LineContext {completedEventIds:readonly string[];activeEventIds?:readonly string[];preparations?:Record<string,readonly string[]>;presentActorIds:readonly string[];knownFactIds:readonly string[];locationId?:string;/** The current place and every place that contains it (a zone counts as being in its settlement). */locationIds?:readonly string[];chapterOrder:Record<string,number>;currentChapterOrder:number;affinity:Record<string,number>;flags:Record<string,string|number|boolean>}
+export interface LineContext {completedEventIds:readonly string[];activeEventIds?:readonly string[];preparations?:Record<string,readonly string[]>;presentActorIds:readonly string[];knownFactIds:readonly string[];locationId?:string;/** The current place and every place that contains it (a zone counts as being in its settlement). */locationIds?:readonly string[];chapterOrder:Record<string,number>;currentChapterOrder:number;affinity:Record<string,number>;flags:Record<string,string|number|boolean>;/** 账本条件求值（questLineContext 接 evaluateLedgerCondition）；没接时在队／相识／好感档／背包／身份这几种条件一律不成立。 */ledger?:(path:string,operator:'eq'|'gte',value:string|boolean)=>boolean;/** 已有完成回执的拍 id（questLineState.receipts）。 */doneBeatIds?:readonly string[]}
 export interface LineReceipt {id:string;eventId:string;actionId:string;outcome:string;turn:number}
 /** 主动得分明细（只读快照，供存档导出核对）：每个按得分过线才写入的状态，各项当时得几分、合计与过线分。判定仍由 lineConditionMet 现算，这里不参与判定。 */
 export interface LineScoreSnapshot {line:string;beat:string;action:string;terms:Array<{stateId:string;value:string|null;score:number}>;plus:number;total:number;needed:number;passed:boolean}
@@ -47,7 +51,9 @@ function condition(x:unknown,where:string,depth=0):asserts x is LineCondition {
  const [key,value]=Object.entries(x)[0];
  if(key==='all'||key==='any'){if(!Array.isArray(value)||!value.length)throw Error(`${where}: empty ${key}`);value.forEach((v,i)=>condition(v,`${where}.${i}`,depth+1));return;}
  if(key==='not'){condition(value,where,depth+1);return;}
- if(['eventDone','eventActive','presentActor','knownFact','atLocation','chapterAtLeast'].includes(key)&&id(value))return;
+ if(['eventDone','eventActive','presentActor','knownFact','atLocation','chapterAtLeast','partyMember','itemHeld','hasIdentity','beatDone'].includes(key)&&id(value))return;
+ if(key==='acquaintedAtLeast'&&object(value)){fields(value,['actorId','kind'],where);if(id(value.actorId)&&['introduced','encountered','joined'].includes(value.kind))return;}
+ if(key==='affinityTierAtLeast'&&object(value)){fields(value,['actorId','tier'],where);if(id(value.actorId)&&Object.hasOwn(GAME_NUMBERS.affinity.tiers,value.tier))return;throw Error(`${where}: unknown affinity tier ${value.tier}`);}
  if(key==='canonChapterAtLeast'&&Number.isSafeInteger(value)&&Number(value)>=1)return;
  if(key==='affinityAtLeast'&&object(value)){fields(value,['actorId','value'],where);if(id(value.actorId)&&Number.isFinite(value.value))return;}
  if(key==='stateScoreAtLeast'&&object(value)){fields(value,['terms','plus','value'],where);const num=(n:unknown)=>Number.isFinite(n);if(Array.isArray(value.terms)&&value.terms.length&&value.terms.every((t:unknown)=>{if(!object(t))return false;fields(t,['stateId','scores'],where);return id(t.stateId)&&object(t.scores)&&!!Object.keys(t.scores).length&&Object.values(t.scores).every(num);})&&num(value.value)&&(value.plus===undefined||num(value.plus)))return;}
@@ -97,6 +103,9 @@ export function parseQuestLines(raw:unknown,textLookup:(id:string)=>string=lineT
    for(const es of Object.values(beat.byAction||{})) (es as unknown[]).forEach(e=>effect(e,beat.id));
    beat.onComplete.forEach((e:unknown)=>effect(e,beat.id));if(beat.endingId!==undefined&&!id(beat.endingId))throw Error('invalid ending id');
   }
+  // beatDone 只读本线的拍（不读别的线）
+  const own=new Set(line.beats.map((b:any)=>b.id)),beatRefs=(c:any):string[]=>!object(c)?[]:'beatDone'in c?[c.beatDone]:'all'in c?c.all.flatMap(beatRefs):'any'in c?c.any.flatMap(beatRefs):'not'in c?beatRefs(c.not):[];
+  for(const ref of [line.entry,line.closeWhen,...line.beats.flatMap((b:any)=>[b.requires,b.closeWhen])].flatMap(beatRefs))if(!own.has(ref))throw Error(`${line.id}: beatDone names a beat outside this line (${ref})`);
  }
  return JSON.parse(JSON.stringify(raw));
 }
@@ -111,6 +120,12 @@ export function lineConditionMet(c:LineCondition,ctx:LineContext):boolean {
  if('affinityAtLeast'in c)return (ctx.affinity[c.affinityAtLeast.actorId]??0)>=c.affinityAtLeast.value;
  if('stateScoreAtLeast'in c){const s=c.stateScoreAtLeast;return s.terms.reduce((sum,t)=>{const v=ctx.flags[t.stateId];return sum+(v!==undefined&&Object.hasOwn(t.scores,String(v))?t.scores[String(v)]:0);},s.plus??0)>=s.value;}
  if('preparationDone'in c)return !!ctx.preparations?.[c.preparationDone.eventId]?.includes(c.preparationDone.step);
+ if('partyMember'in c)return !!ctx.ledger?.(`party.${c.partyMember}`,'eq',true);
+ if('acquaintedAtLeast'in c)return !!ctx.ledger?.(`acq.${c.acquaintedAtLeast.actorId}`,'gte',c.acquaintedAtLeast.kind);
+ if('affinityTierAtLeast'in c)return !!ctx.ledger?.(`favor.${c.affinityTierAtLeast.actorId}.tier`,'gte',c.affinityTierAtLeast.tier);
+ if('itemHeld'in c)return !!ctx.ledger?.(`item.${c.itemHeld}.held`,'eq',true);
+ if('hasIdentity'in c)return !!ctx.ledger?.(`identity.${c.hasIdentity}`,'eq',true);
+ if('beatDone'in c)return !!ctx.doneBeatIds?.includes(c.beatDone);
  return ctx.flags[c.flag.id]===c.flag.value;
 }
 export function lineInsertionsAt(lines:QuestLine[],eventId:string|undefined,ctx:LineContext,state?:LineState){
@@ -141,7 +156,7 @@ export function settleLineInsertion(line:QuestLine,beatId:string,receipt:LineRec
 export function validateQuestLineReferences(table:QuestLineTable,has:ReferenceLookup):string[]{
  const errors:string[]=[];const ref=(k:ReferenceKind,v:string,event?:string)=>{if(!has(k,v,event))errors.push(`${k}: ${v}`);};
  const cond=(c:LineCondition):void=>{if('all'in c){c.all.forEach(cond);return;}if('any'in c){c.any.forEach(cond);return;}if('not'in c){cond(c.not);return;}
-  if('canonChapterAtLeast'in c)return;else if('eventActive'in c)ref('event',c.eventActive);else if('eventDone'in c)ref('event',c.eventDone);else if('presentActor'in c)ref('character',c.presentActor);else if('knownFact'in c)ref('fact',c.knownFact);else if('atLocation'in c)ref('location',c.atLocation);else if('chapterAtLeast'in c)ref('chapter',c.chapterAtLeast);else if('affinityAtLeast'in c)ref('character',c.affinityAtLeast.actorId);else if('stateScoreAtLeast'in c)c.stateScoreAtLeast.terms.forEach(t=>ref('state',t.stateId));else if('preparationDone'in c)ref('event',c.preparationDone.eventId);else ref('flag',c.flag.id);};
+  if('canonChapterAtLeast'in c)return;else if('eventActive'in c)ref('event',c.eventActive);else if('eventDone'in c)ref('event',c.eventDone);else if('presentActor'in c)ref('character',c.presentActor);else if('knownFact'in c)ref('fact',c.knownFact);else if('atLocation'in c)ref('location',c.atLocation);else if('chapterAtLeast'in c)ref('chapter',c.chapterAtLeast);else if('affinityAtLeast'in c)ref('character',c.affinityAtLeast.actorId);else if('stateScoreAtLeast'in c)c.stateScoreAtLeast.terms.forEach(t=>ref('state',t.stateId));else if('preparationDone'in c)ref('event',c.preparationDone.eventId);else if('partyMember'in c)ref('character',c.partyMember);else if('acquaintedAtLeast'in c)ref('character',c.acquaintedAtLeast.actorId);else if('affinityTierAtLeast'in c)ref('character',c.affinityTierAtLeast.actorId);else if('itemHeld'in c)ref('item',c.itemHeld);else if('hasIdentity'in c)ref('identity',c.hasIdentity);else if('beatDone'in c)return;else ref('flag',c.flag.id);};
  for(const l of table.lines){l.ownerCharacterIds.forEach(i=>ref('character',i));cond(l.entry);if(l.closeWhen)cond(l.closeWhen);if(l.resolution?.endingId)ref('ending',l.resolution.endingId);for(const b of l.beats){if(b.hostEventId)ref('event',b.hostEventId);if(b.sceneLocationId)ref('location',b.sceneLocationId);ref('event',b.eventId);for(const r of completionReceipts(b))ref('action',r.eventActionReceipt.actionId,b.eventId);for(const a of b.steps||[]){ref('text',a.labelId);ref('text',a.intentId);if(a.previousId)ref('text',a.previousId);(a.requiresPresentActors||[]).forEach((id:string)=>ref('character',id));}for(const v of Object.values(b.echo?.variants||{})){if(v.previousId)ref('text',v.previousId);for(const t of Object.values(v.outcomeIds||{}))ref('text',t);}if(b.closeWhen)cond(b.closeWhen);if(b.requires)cond(b.requires);if(b.endingId)ref('ending',b.endingId);
  for(const e of [...b.onComplete,...Object.values(b.byAction||{}).flat(),...(b.onExpire||[])]){if(e.when)cond(e.when);if('actorId'in e&&e.actorId)ref('character',e.actorId);if(e.kind==='affinityGrant')ref('affinityWeight',e.weightId);if(e.kind==='memoryTicket')ref('memoryTemplate',e.episodeTemplateId);if(e.kind==='ending'&&e.textId)ref('text',e.textId as string);if(e.kind==='reveal')ref('fact',e.factId);if(e.kind==='itemGrant')ref('item',e.itemId);if(e.kind==='status')ref('status',e.statusId);if(e.kind==='ending')ref('ending',e.endingId);if(e.kind==='npcKnowledge'){e.actorIds.forEach(id=>ref('character',id));ref('fact',e.factId);}if(e.kind==='setState')ref('state',e.stateId);if(e.kind==='identityGrant'||e.kind==='identityRevoke')ref('identity',e.identityId);if(e.kind==='identityGrant'&&e.redirectIdentityId)ref('identity',e.redirectIdentityId);if(e.kind==='setReceipt'){ref('receipt',e.receiptId);e.consumeAtEventIds.forEach(id=>ref('event',id));}}}}
  return [...new Set(errors)];
