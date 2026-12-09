@@ -67,6 +67,9 @@ export async function generateFormalLineEntryCheckpoints() {
       const result = step(save, mods, n);
       trace.push({ kind: result.kind, stage: state.modId, focus: focus?.id ?? null });
       save = result.save;
+      // 跳年过场（草原四年）：正常游玩时在跳年那一回合的正文落账后就接上、清掉（flushTimeSkipInterlude）。脚本不生成正文，
+      // 不清的话它一直挂在档里，读档后第一回合才补演在正文最前面（REPORT-8092-19279332：南荒进线第 1 回合前段是四年回顾）。这里当作已演。
+      delete rt(save).timeSkipInterlude;
     }
     assert.ok(qinReady(save), 'qinEntryReady never reached');
     for (const line of formalCheckpointLines) if (line.eventId) assert.ok(out[line.id], `${line.id} 入口拍没走到`);
