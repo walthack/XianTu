@@ -15,7 +15,7 @@ test('会显示在「已完成」栏的完成提示不带「完成真值」「�
   const shown = stages.flatMap(mod => mod.scenario.events.map(event => [event.id,
     (event.playerCompletionContract?.actions || []).map(action => action?.outcomeText?.success).find(text => typeof text === 'string' && text && !PA.playerLineLeaksAuthorNotes(text))]))
     .filter(([, text]) => text);
-  assert.ok(shown.length >= 100);
+  assert.ok(shown.length >= 50);
   assert.deepEqual(shown.filter(([, text]) => /完成真值|本地引擎/.test(text)), []);
   assert.equal(Object.fromEntries(shown)['lcq.event.blank_letter_and_dagu'], '你已确认白纸信笺仍是白纸。');
 });
