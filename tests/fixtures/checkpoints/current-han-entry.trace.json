@@ -2272,43 +2272,16 @@
     }
   },
   {
-    "kind": "opportunity",
+    "kind": "action",
     "stage": "lcq.stage_10_jiangzhou_shadow_war",
-    "selection": {
-      "source": "opportunity_engine",
-      "opportunityId": "opportunity.lcq.s10_04.close_supply_gap",
-      "stepId": "verify_supply_gap",
-      "actionId": "audit_supply_records",
-      "label": "【推进·1/2】与孟非卿逐段核对补给记录",
-      "actionText": "我与孟非卿逐段核对补给记录，只标出已有证据支持的断点，不先指认真凶。",
-      "timeCost": 1,
-      "contractHash": "08ea39a8"
-    },
+    "event": "lcq.event.s10_04_left_army_review",
+    "action": "review_left_army_fall_with_meng",
     "receipt": {
-      "progressed": true,
-      "completed": false,
-      "opportunityId": "opportunity.lcq.s10_04.close_supply_gap",
-      "stepId": "verify_supply_gap"
-    }
-  },
-  {
-    "kind": "opportunity",
-    "stage": "lcq.stage_10_jiangzhou_shadow_war",
-    "selection": {
-      "source": "opportunity_engine",
-      "opportunityId": "opportunity.lcq.s10_04.close_supply_gap",
-      "stepId": "close_verified_gap",
-      "actionId": "split_supply_route",
-      "label": "【推进·2/2】拆分单线补给与保管",
-      "actionText": "我按已核清的断点拆分单线补给与账册保管，并留下可复核的交接记录。",
-      "timeCost": 1,
-      "contractHash": "08ea39a8"
-    },
-    "receipt": {
-      "progressed": true,
+      "attempted": true,
       "completed": true,
-      "opportunityId": "opportunity.lcq.s10_04.close_supply_gap",
-      "stepId": "close_verified_gap"
+      "eventId": "lcq.event.s10_04_left_army_review",
+      "actionId": "review_left_army_fall_with_meng",
+      "outcome": "success"
     }
   },
   {
