@@ -1189,6 +1189,24 @@
       "note": "道具来路去重（身份账补充设计稿 2026-10-26 §2.5；总策划 2026-10-26 审定取推荐值）：dedupeBy 为唯一道具组（mod-kit/player-ledger-rules.json itemGroups）判「已得过」的口径。everObtained＝组内任一 itemId 有发放回执或背包现存即算得过，用掉了也不再发；currentlyHeld＝只看背包现存。取值只能是这两个之一",
       "dedupeBy": "everObtained"
     },
+    "relationStages": {
+      "note": "人物线关系阶段（跨国人物线设计稿 v2 §4.2 第 2 条；门槛用户 2026-12-09 20:38 定）：升到某阶段＝这条线标了该阶段及之前各阶段的关键拍（拍的 keyStage）全部完成＋对线主人的好感达到该阶段门槛。阶段一律现算，不落存档。default＝四阶段 R1–R4；twoStage＝两阶段 S1/S2（线里的关键拍标 S1／S2 就按两阶段算）；byLine.<线 id>.thresholds 可按线覆盖，现在不设",
+      "default": {
+        "thresholds": {
+          "R1": 20,
+          "R2": 50,
+          "R3": 80,
+          "R4": 100
+        }
+      },
+      "twoStage": {
+        "thresholds": {
+          "S1": 30,
+          "S2": 70
+        }
+      },
+      "byLine": {}
+    },
     "party": {
       "note": "队伍人数上限（用户 2026-11-28 06:43 定）：maxSize＝同时在队的同伴人数上限，不算主角。在队账（partyLedger.ts）按它推导：队满时新入队的人排进候补、读成不在队，有人离队后按入队先后补上；开局在队名单不得超过它",
       "maxSize": 3

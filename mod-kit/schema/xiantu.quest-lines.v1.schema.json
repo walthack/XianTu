@@ -161,6 +161,16 @@
                 "ifOwnerAbsent": {
                   "const": "no_trigger"
                 },
+                "keyStage": {
+                  "enum": [
+                    "R1",
+                    "R2",
+                    "R3",
+                    "R4",
+                    "S1",
+                    "S2"
+                  ]
+                },
                 "stageId": {
                   "type": "string",
                   "pattern": "^[a-zA-Z0-9_.:-]+$"
@@ -646,6 +656,25 @@
           },
           "required": [
             "beatDone"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "stageAtLeast": {
+              "enum": [
+                "R1",
+                "R2",
+                "R3",
+                "R4",
+                "S1",
+                "S2"
+              ]
+            }
+          },
+          "required": [
+            "stageAtLeast"
           ],
           "additionalProperties": false
         },

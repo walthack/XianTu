@@ -20,6 +20,11 @@ export type LineCondition = {all:LineCondition[]}|{any:LineCondition[]}|{not:Lin
  {partyMember:string}|{acquaintedAtLeast:{actorId:string;kind:'introduced'|'encountered'|'joined'}}|{affinityTierAtLeast:{actorId:string;tier:string}}|{itemHeld:string}|{hasIdentity:string}|{beatDone:string}|
  /** Sum of the score of each recorded choice (state value → points; unset or unlisted counts 0) plus `plus` (the choice being settled) reaches `value`. */
  {stateScoreAtLeast:{terms:Array<{stateId:string;scores:Record<string,number>}>;plus?:number;value:number}};
+/** 关系阶段（跨国人物线设计稿 v2 §4.2 第 2 条；门槛在 numbers-progress.json 的 story.relationStages）：四阶段 R1–R4 或两阶段 S1/S2，一律现算、不落存档。
+ * 数据里的写法：拍上 keyStage＝这一拍是该阶段的关键拍；条件里 {stageAtLeast:'R2'}＝本线已到 R2。
+ * stageAtLeast 只是写法：parseQuestLines 当场展开成「该阶段及之前各阶段的关键拍 beatDone ＋ 对线主人 affinityAtLeast 门槛」，所以不在 LineCondition 里，求值器也不认它。 */
+export type RelationStage='R1'|'R2'|'R3'|'R4'|'S1'|'S2';
+export const RELATION_STAGE_LADDERS:{R:RelationStage[];S:RelationStage[]}={R:['R1','R2','R3','R4'],S:['S1','S2']};
 /** `when` (optional) is checked against the context at the moment of the own receipt; an effect whose condition fails is not applied. */
 export type LineEffect = LineEffectBody & {when?:LineCondition};
 type LineEffectBody = {kind:'affinityGrant';actorId:string;weightId:string}|{kind:'memoryTicket';actorId:string;episodeTemplateId:string}|
@@ -31,7 +36,7 @@ export type LineRole='load_bearing'|'choice'|'color'|'transition';
 /** Optional authoring cards. Unset fields keep the old behaviour. */
 export interface LineCard {previous:string;tension:string;options:string[]}
 export interface LineEcho {reads:string;variants:Record<string,{previousId?:string;outcomeIds?:Record<string,string>}>}
-export interface LineBeat {role?:LineRole[];card?:LineCard;echo?:LineEcho;onExpire?:LineEffect[];id:string;mode:'insert'|'standalone';hostEventId:string|null;eventId:string;requires?:LineCondition;completedBy:{eventActionReceipt?:{eventId:string;actionId:string};anyOf?:Array<{eventActionReceipt:{eventId:string;actionId:string}}>};onComplete:LineEffect[];byAction?:Record<string,LineEffect[]>;closeWhen?:LineCondition;steps?:any[];sharedExperience?:'default'|'suppress';ifOwnerAbsent?:'no_trigger';canonChapter?:number;chapterId?:string;stageId?:string;locationId?:string;sceneLocationId?:string;presentActorIds?:string[];briefId?:string;endingId?:string;objective:string}
+export interface LineBeat {role?:LineRole[];card?:LineCard;echo?:LineEcho;onExpire?:LineEffect[];id:string;mode:'insert'|'standalone';hostEventId:string|null;eventId:string;requires?:LineCondition;completedBy:{eventActionReceipt?:{eventId:string;actionId:string};anyOf?:Array<{eventActionReceipt:{eventId:string;actionId:string}}>};onComplete:LineEffect[];byAction?:Record<string,LineEffect[]>;closeWhen?:LineCondition;steps?:any[];sharedExperience?:'default'|'suppress';ifOwnerAbsent?:'no_trigger';keyStage?:RelationStage;canonChapter?:number;chapterId?:string;stageId?:string;locationId?:string;sceneLocationId?:string;presentActorIds?:string[];briefId?:string;endingId?:string;objective:string}
 export interface QuestLine {id:string;kind:'secondary'|'side'|'character';name:string;entryHint:string;ownerCharacterIds:string[];entry:LineCondition;closeWhen?:LineCondition;loadBearing?:boolean;resolution?:{endingId:string|null;endingKind:string};beats:LineBeat[]}
 export interface QuestLineTable {version:1;lines:QuestLine[]}
 export interface LineContext {completedEventIds:readonly string[];activeEventIds?:readonly string[];preparations?:Record<string,readonly string[]>;presentActorIds:readonly string[];knownFactIds:readonly string[];locationId?:string;/** The current place and every place that contains it (a zone counts as being in its settlement). */locationIds?:readonly string[];chapterOrder:Record<string,number>;currentChapterOrder:number;affinity:Record<string,number>;flags:Record<string,string|number|boolean>;/** 账本条件求值（questLineContext 接 evaluateLedgerCondition）；没接时在队／相识／好感档／背包／身份这几种条件一律不成立。 */ledger?:(path:string,operator:'eq'|'gte',value:string|boolean)=>boolean;/** 已有完成回执的拍 id（questLineState.receipts）。 */doneBeatIds?:readonly string[]}
@@ -52,6 +57,7 @@ function condition(x:unknown,where:string,depth=0):asserts x is LineCondition {
  if(key==='all'||key==='any'){if(!Array.isArray(value)||!value.length)throw Error(`${where}: empty ${key}`);value.forEach((v,i)=>condition(v,`${where}.${i}`,depth+1));return;}
  if(key==='not'){condition(value,where,depth+1);return;}
  if(['eventDone','eventActive','presentActor','knownFact','atLocation','chapterAtLeast','partyMember','itemHeld','hasIdentity','beatDone'].includes(key)&&id(value))return;
+ if(key==='stageAtLeast'){if([...RELATION_STAGE_LADDERS.R,...RELATION_STAGE_LADDERS.S].includes(value))return;throw Error(`${where}: unknown relation stage ${value}`);}
  if(key==='acquaintedAtLeast'&&object(value)){fields(value,['actorId','kind'],where);if(id(value.actorId)&&['introduced','encountered','joined'].includes(value.kind))return;}
  if(key==='affinityTierAtLeast'&&object(value)){fields(value,['actorId','tier'],where);if(id(value.actorId)&&Object.hasOwn(GAME_NUMBERS.affinity.tiers,value.tier))return;throw Error(`${where}: unknown affinity tier ${value.tier}`);}
  if(key==='canonChapterAtLeast'&&Number.isSafeInteger(value)&&Number(value)>=1)return;
@@ -78,6 +84,43 @@ function effect(x:unknown,where:string):asserts x is LineEffect {
  if(x.kind==='itemGrant'&&(!Number.isSafeInteger(x.quantity)||x.quantity<1))throw Error(`${where}: invalid quantity`);
  if(x.kind==='reveal'&&!['told_privately','heard','seen'].includes(x.source))throw Error(`${where}: invalid disclosure source`);
 }
+/** 这条线按哪一套阶段算：关键拍标的是 R 还是 S；一拍都没标＝这条线没有阶段。 */
+export function relationStageLadder(line:{beats:Array<{keyStage?:string}>}):RelationStage[]|undefined {
+ const tags=line.beats.map(b=>b.keyStage).filter(Boolean) as string[];
+ return !tags.length?undefined:tags[0].startsWith('S')?RELATION_STAGE_LADDERS.S:RELATION_STAGE_LADDERS.R;
+}
+/** 「本线已到某阶段」展开成的条件：该阶段及之前各阶段的关键拍都完成＋对线主人（ownerCharacterIds 第一个）的好感达到该阶段门槛。 */
+export function relationStageCondition(line:{id:string;ownerCharacterIds:string[];beats:Array<{id:string;keyStage?:string}>},stage:RelationStage):LineCondition {
+ const ladder=relationStageLadder(line),config=GAME_NUMBERS.story.relationStages as {default:{thresholds:Record<string,number>};twoStage:{thresholds:Record<string,number>};byLine:Record<string,{thresholds:Record<string,number>}>};
+ if(!ladder?.includes(stage))throw Error(`${line.id}: stage ${stage} is not on this line's ladder (tag key beats with keyStage first)`);
+ const upTo=ladder.slice(0,ladder.indexOf(stage)+1),value=(config.byLine[line.id]??(ladder===RELATION_STAGE_LADDERS.S?config.twoStage:config.default)).thresholds[stage];
+ if(!Number.isFinite(value))throw Error(`${line.id}: no affinity threshold for ${stage}`);
+ return {all:[...line.beats.filter(b=>upTo.includes(b.keyStage as RelationStage)).map(b=>({beatDone:b.id})),{affinityAtLeast:{actorId:line.ownerCharacterIds[0],value}}]};
+}
+/** 现算这条线眼下的关系阶段；还没到第一阶段、或这条线没标关键拍时返回 undefined。 */
+export function relationStageOf(line:QuestLine,ctx:LineContext):RelationStage|undefined {
+ let reached:RelationStage|undefined;
+ for(const stage of relationStageLadder(line)||[]){if(!lineConditionMet(relationStageCondition(line,stage),ctx))break;reached=stage;}
+ return reached;
+}
+/** parseQuestLines 用：检查 keyStage 的写法，把本线条件里的 stageAtLeast 展开掉。 */
+function expandRelationStages(line:any):void {
+ const all=[...RELATION_STAGE_LADDERS.R,...RELATION_STAGE_LADDERS.S] as string[],tags=line.beats.map((b:any)=>b.keyStage).filter((t:unknown)=>t!==undefined);
+ if(tags.some((t:unknown)=>!all.includes(t as string)))throw Error(`${line.id}: invalid keyStage`);
+ if(new Set(tags.map((t:string)=>t[0])).size>1)throw Error(`${line.id}: keyStage mixes R and S stages`);
+ if(tags.length&&!line.ownerCharacterIds.length)throw Error(`${line.id}: keyStage needs an owner character (affinity is read against it)`);
+ const expand=(c:any,beat?:any):any=>{
+  if(!object(c))return c;
+  if('all'in c)return {all:c.all.map((v:any)=>expand(v,beat))};if('any'in c)return {any:c.any.map((v:any)=>expand(v,beat))};if('not'in c)return {not:expand(c.not,beat)};
+  if(!('stageAtLeast'in c))return c;
+  const ladder=relationStageLadder(line);
+  // 关键拍不能拿自己所在或更后的阶段当门槛（那样它永远出不来）
+  if(beat?.keyStage&&ladder&&ladder.indexOf(c.stageAtLeast)>=ladder.indexOf(beat.keyStage))throw Error(`${beat.id}: a ${beat.keyStage} key beat cannot require stage ${c.stageAtLeast}`);
+  return relationStageCondition(line,c.stageAtLeast);
+ };
+ if(line.entry)line.entry=expand(line.entry);if(line.closeWhen)line.closeWhen=expand(line.closeWhen);
+ for(const beat of line.beats){if(beat.requires)beat.requires=expand(beat.requires,beat);if(beat.closeWhen)beat.closeWhen=expand(beat.closeWhen);}
+}
 export function parseQuestLines(raw:unknown,textLookup:(id:string)=>string=lineText,intentMatches:Record<string,any>=LINE_RESOURCES.intentMatches):QuestLineTable {
  raw=JSON.parse(JSON.stringify(raw));if(object(raw)&&Array.isArray(raw.lines))for(const l of raw.lines){if(l.nameId){l.name=textLookup(l.nameId);delete l.nameId;}if(l.entryHintId){l.entryHint=textLookup(l.entryHintId);delete l.entryHintId;}for(const b of l.beats||[]){if(b.objectiveId){b.objective=textLookup(b.objectiveId);delete b.objectiveId;}if(object(b.card)&&('previousId'in b.card||'tensionId'in b.card||'optionIds'in b.card)){const c=b.card;b.card={previous:textLookup(c.previousId),tension:textLookup(c.tensionId),options:(c.optionIds||[]).map((x:string)=>textLookup(x))};}}}
  if(!object(raw)||raw.version!==1||!Array.isArray(raw.lines))throw Error('invalid quest line table');fields(raw,['version','lines'],'table');
@@ -87,7 +130,7 @@ export function parseQuestLines(raw:unknown,textLookup:(id:string)=>string=lineT
   if(!id(line.id)||lineIds.has(line.id)||!['secondary','side','character'].includes(line.kind)||typeof line.name!=='string'||!line.name.trim()||typeof line.entryHint!=='string'||!Array.isArray(line.ownerCharacterIds)||!line.ownerCharacterIds.every(id)||!Array.isArray(line.beats))throw Error(`invalid line ${line.id}`);
   if(line.kind==='character'&&!line.ownerCharacterIds.length)throw Error('character line needs owner ids');lineIds.add(line.id);condition(line.entry,line.id);if(line.closeWhen)condition(line.closeWhen,line.id);if(line.resolution?.endingId) {if(!id(line.resolution.endingId))throw Error('invalid resolution');}
   for(const beat of line.beats){
-   if(!object(beat))throw Error('invalid beat');fields(beat,['id','mode','hostEventId','eventId','requires','completedBy','onComplete','endingId','objective','byAction','closeWhen','steps','sharedExperience','ifOwnerAbsent','canonChapter','chapterId','stageId','locationId','sceneLocationId','presentActorIds','briefId','role','card','echo','onExpire','chronicleTitleId','chronicleDetailId'],'beat');
+   if(!object(beat))throw Error('invalid beat');fields(beat,['id','mode','hostEventId','eventId','requires','completedBy','onComplete','endingId','objective','byAction','closeWhen','steps','sharedExperience','ifOwnerAbsent','canonChapter','chapterId','stageId','locationId','sceneLocationId','presentActorIds','briefId','role','card','echo','onExpire','chronicleTitleId','chronicleDetailId','keyStage'],'beat');
    if(!id(beat.id)||beatIds.has(beat.id)||!['insert','standalone'].includes(beat.mode)||(beat.mode==='insert'&&!id(beat.hostEventId))||!id(beat.eventId)||beat.eventId===beat.hostEventId||typeof beat.objective!=='string'||!beat.objective.trim()||!Array.isArray(beat.onComplete))throw Error(`invalid insertion ${beat.id}`);
    beatIds.add(beat.id);if(beat.requires)condition(beat.requires,beat.id);if(beat.closeWhen)condition(beat.closeWhen,beat.id);
    if(beat.sharedExperience && !['default','suppress'].includes(beat.sharedExperience))throw Error('invalid sharedExperience');
@@ -103,6 +146,7 @@ export function parseQuestLines(raw:unknown,textLookup:(id:string)=>string=lineT
    for(const es of Object.values(beat.byAction||{})) (es as unknown[]).forEach(e=>effect(e,beat.id));
    beat.onComplete.forEach((e:unknown)=>effect(e,beat.id));if(beat.endingId!==undefined&&!id(beat.endingId))throw Error('invalid ending id');
   }
+  expandRelationStages(line);
   // beatDone 只读本线的拍（不读别的线）
   const own=new Set(line.beats.map((b:any)=>b.id)),beatRefs=(c:any):string[]=>!object(c)?[]:'beatDone'in c?[c.beatDone]:'all'in c?c.all.flatMap(beatRefs):'any'in c?c.any.flatMap(beatRefs):'not'in c?beatRefs(c.not):[];
   for(const ref of [line.entry,line.closeWhen,...line.beats.flatMap((b:any)=>[b.requires,b.closeWhen])].flatMap(beatRefs))if(!own.has(ref))throw Error(`${line.id}: beatDone names a beat outside this line (${ref})`);
