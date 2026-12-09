@@ -1070,6 +1070,24 @@
           ]
         }
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.xingyin_beast_traps].playerCompletionContract.actions[id=observe_xingyin_ceiling].outcomeText.success",
+      "from": "你已看清天井里的触肢与被困者；最终完成真值由本地引擎落账。",
+      "to": "你已看清天井里的触肢与被困者。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.pan_yu_tentacle_clash].playerCompletionContract.actions[id=witness_pan_yu_tentacles].outcomeText.success",
+      "from": "你已看清触肢丛里这场冲突；最终完成真值由本地引擎落账。",
+      "to": "你已看清触肢丛里这场冲突。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.xiaozi_binds_yu_sisters].playerCompletionContract.actions[id=watch_xiaozi_subdue_baiying].outcomeText.success",
+      "from": "你已看清小紫如何制住虞白樱；最终完成真值由本地引擎落账。",
+      "to": "你已看清小紫如何制住虞白樱。"
     }
   ]
 }
