@@ -774,24 +774,6 @@
       "entries": {
         "locationId": "liuchao.location.linan"
       }
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.lin_an_bridge_xieyi_tomb].playerCompletionContract.actions[id=meet_yueshuang_outside_linan].outcomeText.success",
-      "from": "你已出城接到月霜等人；最终完成真值由本地引擎落账。",
-      "to": "你已出城接到月霜等人。"
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.libu_registration].playerCompletionContract.actions[id=register_at_libu_panjiang].outcomeText.success",
-      "from": "你已完成吏部报到；最终完成真值由本地引擎落账。",
-      "to": "你已完成吏部报到。"
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.decode_bianmenwa_note].playerCompletionContract.actions[id=decode_qifu_cipher_to_bianmenwa].outcomeText.success",
-      "from": "你已解读祈福暗号；最终完成真值由本地引擎落账。",
-      "to": "你已解读祈福暗号。"
     }
   ]
 }

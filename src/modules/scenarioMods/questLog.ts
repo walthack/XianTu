@@ -335,7 +335,24 @@ export function questLogView(save: SaveData | null | undefined, mods: readonly S
       if (other) current.push(other);
     }
   }
-  return { current, done: [...(state?.done || [])].reverse() };
+  return { current, done: [...(state?.done || [])].reverse().map(cleanDoneEntry) };
+}
+
+/**
+ * 已完成栏那一行取的是按钮合同的完成提示。「你已……；最终完成真值由本地引擎落账。」这种句子，前半句是给玩家看的，后半句是开发用语
+ *（总策划 2026-12-09 21:13 第 3 条）：显示时去掉带开发用语的半句；整句都是就不显示。不带的原样返回。已存进存档的旧条目也在这里一并处理。
+ */
+const DONE_DEV_CLAUSE = /完成真值|本地引擎/;
+function cleanDoneEntry(entry: QuestDoneEntry): QuestDoneEntry {
+  if (!entry.result) return entry;
+  const { result: raw, ...rest } = entry;
+  const result = playerFacingDoneResult(raw);
+  return result ? { ...rest, result } : rest;
+}
+export function playerFacingDoneResult(text: string): string {
+  if (!DONE_DEV_CLAUSE.test(text)) return text;
+  const kept = text.split(/[；;]/).map(clause => clause.trim()).filter(clause => clause && !DONE_DEV_CLAUSE.test(clause));
+  return kept.length ? `${kept.join('；').replace(/。+$/, '')}。` : '';
 }
 
 /** 地图任务标记：只取当前激活拍的 completion.where／markers（或拍的 locationId）与待启程落点，不读模型叙事。 */

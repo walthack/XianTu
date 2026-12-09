@@ -183,36 +183,6 @@
       "entries": {
         "locationId": "lyl.location.nangong"
       }
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.han_sponsor_dingtao].playerCompletionContract.actions[id=hear_dingtao_sponsorship_motion].outcomeText.success",
-      "from": "你已听清是否出面拥立定陶王这件事；最终完成真值由本地引擎落账。",
-      "to": "你已听清是否出面拥立定陶王这件事。"
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.lvji_defiles_consort].playerCompletionContract.actions[id=hold_hede_silent_on_coffer].outcomeText.success",
-      "from": "你已与赵合德伏在藻井上屏息藏住；最终完成真值由本地引擎落账。",
-      "to": "你已与赵合德伏在藻井上屏息藏住。"
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.arrange_escape_route].playerCompletionContract.actions[id=exit_palace_by_secret_passage].outcomeText.success",
-      "from": "你已从密道出宫；最终完成真值由本地引擎落账。",
-      "to": "你已从密道出宫。"
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.changqiu_palace_defense].playerCompletionContract.actions[id=hold_changqiu_steps].outcomeText.success",
-      "from": "你已守住长秋宫台阶；最终完成真值由本地引擎落账。",
-      "to": "你已守住长秋宫台阶。"
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lyl.event.bounty_and_hu_cavalry].playerCompletionContract.actions[id=post_changqiu_private_bounty].outcomeText.success",
-      "from": "你已立下赏格稳住长秋宫守军；最终完成真值由本地引擎落账。",
-      "to": "你已立下赏格稳住长秋宫守军。"
     }
   ]
 }
