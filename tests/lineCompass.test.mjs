@@ -287,9 +287,11 @@ test('pending 步运行时跳过、不进玩家可见；R-4 只有 eventId 的�
   }
   assert.ok(out.some(([msg]) => msg.startsWith('[dbg:story]') && msg.includes('没有地点')), 'story 调试日志');
   assert.equal(store.logStore.recent(500).filter(e => e.detail?.source === 'lineCompass').length, 0, '不报错码');
-  // 仓库表：晋 s07_08 等事件 locationId 为空 → 编译期记空串；南荒同地拍有地点名
+  // 仓库表：晋 s08_01 等事件 locationId 为空 → 编译期记空串；南荒同地拍有地点名。
+  // 晋 s07_08 原先也是空的，2026-12-09 22:05 第 2 条登记在建康后有地点名了。
   const places = compass.lineCompassPlaces();
-  assert.equal(places['lcq.event.s07_08_palace_escape'], '');
+  assert.equal(places['lcq.event.s08_01_eagle_valley'], '');
+  assert.equal(places['lcq.event.s07_08_palace_escape'], '建康');
   assert.equal(places['lcq.event.s04b_lingfei_baiyi_crisis_02'], '白夷族');
 });
 

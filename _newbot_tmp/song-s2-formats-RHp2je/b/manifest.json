@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"test.b","dependsOn":["test.a"],"stages":["stage.json"]}
