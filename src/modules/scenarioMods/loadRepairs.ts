@@ -501,6 +501,7 @@ export function backfillArrivalLocation(rt: any): number {
 /**
  * 清远至建康关「清远斩吴」「小紫现身」后补了事件地点（总策划 2026-12-09 21:06 代定第 3 条）：已在这一关的旧档把事件烘焙进了存档，没有地点，
  * 人在建康就能点清远的事。读档时给本关还没完成、存档里没写地点的拍补上内置关现值；不挪人。返回补了几拍。
+ * 2026-12-09 22:05 第 2 条又给发生在建康的 9 拍补了地点，同样走这里。
  */
 export function backfillStage07EventLocation(rt: any): number {
   if (rt?.modId !== stage07.manifest.id || !Array.isArray(rt.events)) return 0;
