@@ -14,13 +14,16 @@ export const PORTRAIT_KINDS=['bust','full','avatar'];
 export const PORTRAIT_EXPRESSIONS=['neutral','joy','anger','sorrow','surprise','shy'];
 /** catalog 里的空段（没有包声明时）。 */
 export const emptyAssets=()=>({portraits:[],scenes:[],cg:[],locationScenes:[]});
-/** 归属扫描只看对外 id 引用：立绘的 characterId、CG 的 eventId；其余字段（sceneType、服装、表情、文件路径）是本段自己的取值，不进通用扫描。 */
-export const scannedAssetRefs=v=>object(v)?{portraits:(Array.isArray(v.portraits)?v.portraits:[]).map(x=>x?.characterId),cg:(Array.isArray(v.cg)?v.cg:[]).map(x=>x?.eventId)}:v;
+/** CG 什么时候出（docs/2026-12-08-战斗接口规格.md 第五节）。挂在事件上：enter 进这一拍（默认）、exit 这一拍完成；挂在战斗上（必须写）：intro 登场、special 大招（现在没有触发的地方，只占名字）、win 打赢、lose 打输。 */
+export const CG_AT={event:['enter','exit'],combat:['intro','special','win','lose']};
+export const CG_KINDS=['image','animation'];
+/** 归属扫描只看对外 id 引用：立绘的 characterId、CG 的 eventId／combatId；其余字段（sceneType、服装、表情、文件路径）是本段自己的取值，不进通用扫描。 */
+export const scannedAssetRefs=v=>object(v)?{portraits:(Array.isArray(v.portraits)?v.portraits:[]).map(x=>x?.characterId),cg:(Array.isArray(v.cg)?v.cg:[]).flatMap(x=>[x?.eventId,x?.combatId])}:v;
 
 const fileOk=f=>typeof f==='string'&&!f.startsWith('/')&&!f.includes('..')&&!f.includes('\\')&&!f.split('/').includes('')&&/\.(png|webp|jpg|jpeg)$/.test(f);
 
-/** raw: [{packId,value}]（value 是 assets 文件的原始内容）；events: 本次编译的全部事件 id。返回 catalog.assets。 */
-export async function compileAssets(raw,{events}){
+/** raw: [{packId,value}]（value 是 assets 文件的原始内容）；events: 本次编译的全部事件 id；combats: 有战斗文件的战斗 id（随机遇敌没有文件，不能挂）。返回 catalog.assets。 */
+export async function compileAssets(raw,{events,combats}){
  const out=emptyAssets();
  let locationIds;const isLocation=async id=>(locationIds||=new Set((await createJiti(import.meta.url,{interopDefault:true,alias:{'@':join(root,'src')}}).import(join(root,'src/modules/scenarioMods/namedEntities.ts'))).namedEntityEntries('location').map(e=>e.id))).has(id);
  let characterIds;const isCharacter=async id=>(characterIds||=new Set((await createJiti(import.meta.url,{interopDefault:true,alias:{'@':join(root,'src')}}).import(join(root,'src/modules/scenarioMods/namedEntities.ts'))).namedEntityEntries('character').map(e=>e.id))).has(id);
@@ -48,12 +51,20 @@ export async function compileAssets(raw,{events}){
    const e={sceneType:x.sceneType,variant:x.variant??null,file:x.file};
    claim(owners,`scene\u0000${e.sceneType}\u0000${e.variant??''}`,`asset scene ${e.sceneType}${e.variant?`/${e.variant}`:''}`,packId);
    checkFile(at,x,packId);out.scenes.push(e);}
-  for(const x of list(packId,v,'cg')){const at=`asset cg ${x?.eventId}#${x?.seq}`;
-   if(!onlyKeys(x,['eventId','seq','file','note'])||!noteOk(x)||typeof x.eventId!=='string'||!x.eventId)fail(`${at}: invalid fields`);
-   if(!events.has(x.eventId))fail(`${at}: unknown event`);
+  // CG：挂在事件上（eventId）或有战斗文件的战斗上（combatId），二选一。同一处、同一时刻、同一序号只能有一条。
+  for(const x of list(packId,v,'cg')){const where=x?.eventId??x?.combatId,onCombat=x?.eventId===undefined;const at=`asset cg ${where}#${x?.seq}`;
+   if(!onlyKeys(x,['eventId','combatId','seq','file','at','kind','poster','note'])||!noteOk(x)||typeof where!=='string'||!where||(x.eventId!==undefined&&x.combatId!==undefined))fail(`${at}: invalid fields`);
+   if(onCombat?!combats.has(where):!events.has(where))fail(`${at}: unknown ${onCombat?'combat':'event'}`);
    if(!Number.isSafeInteger(x.seq)||x.seq<1)fail(`${at}: seq must be a positive integer`);
-   claim(owners,`cg\u0000${x.eventId}\u0000${x.seq}`,at,packId);
-   checkFile(at,x,packId);out.cg.push({eventId:x.eventId,seq:x.seq,file:x.file});}
+   const when=x.at??(onCombat?undefined:'enter'),allowed=CG_AT[onCombat?'combat':'event'];
+   if(!allowed.includes(when))fail(`${at}: at must be ${allowed.join('/')}`);
+   const kind=x.kind??'image';
+   if(!CG_KINDS.includes(kind))fail(`${at}: kind must be ${CG_KINDS.join('/')}`);
+   // 动画文件的格式还没定（扩展名、打包规则都没放开），先拦；poster 只给动画用。
+   if(kind==='animation')fail(`${at}: kind animation is reserved until an animation file format is decided`);
+   if(x.poster!==undefined)fail(`${at}: poster only allowed for animation`);
+   const label=when==='enter'?at:`${at}@${when}`;claim(owners,`cg\u0000${onCombat?'combat':'event'}\u0000${where}\u0000${when}\u0000${x.seq}`,label,packId);
+   checkFile(at,x,packId);out.cg.push({...(onCombat?{combatId:where}:{eventId:where}),at:when,seq:x.seq,kind,file:x.file});}
   // 地点 → 场景类型（2026-11-25）：locationId 须是地点总表的主 id（区内节点也在总表里）；sceneTypes 按先后试，每个都须有登记的默认图（全部包读完后查）。
   for(const x of list(packId,v,'locationScenes')){const at=`asset locationScene ${x?.locationId}`;
    if(!onlyKeys(x,['locationId','sceneTypes','note'])||!noteOk(x)||typeof x.locationId!=='string'||!x.locationId)fail(`${at}: invalid fields`);

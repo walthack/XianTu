@@ -13,7 +13,11 @@ export type PackPortrait=
  |{characterId:string;kind:'avatar';file:string};
 /** variant 为 null＝该类型的默认图。 */
 export interface PackScene {sceneType:string;variant:string|null;file:string}
-export interface PackCg {eventId:string;seq:number;file:string}
+export type CgEventAt='enter'|'exit';
+/** special（大招）现在没有触发的地方，只占名字。 */
+export type CgCombatAt='intro'|'special'|'win'|'lose';
+/** 挂在事件上（eventId）或有战斗文件的战斗上（combatId），二选一；at 是什么时候出；kind 现在只有 image（animation 等格式定了再放开）。 */
+export type PackCg={seq:number;kind:'image'|'animation';file:string;poster?:string}&({eventId:string;combatId?:undefined;at:CgEventAt}|{combatId:string;eventId?:undefined;at:CgCombatAt});
 /** 地点（或区内节点）用哪几类场景图，按先后试；locationId 是地点总表的主 id。 */
 export interface PackLocationScene {locationId:string;sceneTypes:string[]}
 export interface PackAssets {portraits:PackPortrait[];scenes:PackScene[];cg:PackCg[];locationScenes?:PackLocationScene[]}
@@ -84,7 +88,11 @@ export function locationSceneCandidates(req:{locationIds:(string|undefined)[];ni
  return [...(req.night?pick('night'):[]),...pick(null)];
 }
 
-/** 该事件的全部 CG，按 seq 升序；没有就 []（走文字，不挡拍）。 */
-export function resolveCg(eventId:string,assets:PackAssets=packAssets()):PackCg[] {
- return assets.cg.filter(c=>c.eventId===eventId).sort((a,b)=>a.seq-b.seq);
+/** 该事件的全部 CG，按 seq 升序；没有就 []（走文字，不挡拍）。at 给了就只取那个时刻的。 */
+export function resolveCg(eventId:string,assets:PackAssets=packAssets(),at?:CgEventAt):PackCg[] {
+ return assets.cg.filter(c=>c.eventId===eventId&&(at===undefined||c.at===at)).sort((a,b)=>a.seq-b.seq);
+}
+/** 这场战斗在这个时刻的 CG，按 seq 升序；没有就 []（走文字）。随机遇敌没有战斗文件，挂不了。 */
+export function resolveCombatCg(combatId:string,at:CgCombatAt,assets:PackAssets=packAssets()):PackCg[] {
+ return assets.cg.filter(c=>c.combatId===combatId&&c.at===at).sort((a,b)=>a.seq-b.seq);
 }

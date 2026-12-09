@@ -539,12 +539,18 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
   ```
   - 立绘 `portraits`：`characterId` 须是人物总表里的角色 id（整串比对，名字和别名不算）。`kind` 是 `bust`（半身）、`full`（全身）或 `avatar`（头像）。`outfitId` 省略即 `default`，头像不许写。`expression` 只有半身能写，取 `neutral`／`joy`／`anger`／`sorrow`／`surprise`／`shy`，省略即 `neutral`。同一个角色＋种类＋服装＋表情全部包里只能有一条。
   - 场景图 `scenes`：`sceneType` 必填；`variant` 省略表示这一类的默认图。同一个类型＋变体全部包里只能有一条。
-  - CG `cg`：`eventId` 须是存在的事件；`seq` 是正整数；同一个事件＋序号全部包里只能有一条。引用别的包里的事件要写 `dependsOn`（和其它段一样）。
+  - CG `cg`：`eventId` 须是存在的事件；`seq` 是正整数。引用别的包里的事件要写 `dependsOn`（和其它段一样）。
+    - **2026-12-09 起**（`docs/2026-12-08-战斗接口规格.md` 第五节）加三项可省的字段，并可改挂在战斗上：
+      - `combatId`：和 `eventId` 二选一，须是有战斗文件的战斗（随机遇敌没有文件，挂不了，用通用场面图）。
+      - `at`：什么时候出。挂在事件上取 `enter`（进这一拍，省略即此）或 `exit`（这一拍完成）；挂在战斗上**必须写**，取 `intro`（登场）、`special`（大招，现在没有触发的地方，只占名字）、`win`、`lose`。
+      - `kind`：`image`（省略即此）或 `animation`。**登记 `animation` 现在会报错**：动画文件的格式没定，扩展名和打包规则都没放开。`poster`（动画放不了时顶上的静态图，须是另一个文件）只给动画用，现在写了也报错。
+      - 判重复按「挂在哪＋时刻＋序号」：同一个事件在开头和结尾可以各挂一张第 1 张。
+      - 取图：`resolveCg(eventId, assets, at?)`、`resolveCombatCg(combatId, at)`。界面都还没接。
   - 地点用哪类场景图 `locationScenes`（2026-11-25）：`{"locationId": "liuchao.location.wuyuan", "sceneTypes": ["loc_wuyuan", "street"]}`。`locationId` 须是地点总表里的主 id（别名不算；五原、南荒的区内节点也在总表里，可以单独登记）。`sceneTypes` 是按先后试的类型列表，不许空、不许重复，每个类型都必须有登记的默认图。同一个地点全部包里只能有一条。
   - `sceneType`、`variant`、`outfitId` 只许小写字母、数字、下划线、连字符。
   - `file` 是相对素材根目录的路径：不许以 `/` 开头，不许含 `..`、`\`、空段；扩展名只许 `.png`、`.webp`、`.jpg`、`.jpeg`（小写）。同一个文件全部包里只能声明一次。**编译时不检查文件是否存在。**
   - 每条都可写 `note`，编译时剥掉；别的键报错。
-- **编译结果**：catalog 末尾多一段 `assets: {portraits, scenes, cg}`，省略的值补成显式值（半身补齐服装和表情，全身补齐服装，场景没写变体时 `variant` 为 `null`）。没有包声明时是空数组（`locationScenes` 也是）。编译代码在 `scripts/content-pack-assets.mjs`。
+- **编译结果**：catalog 末尾多一段 `assets: {portraits, scenes, cg}`，省略的值补成显式值（半身补齐服装和表情，全身补齐服装，场景没写变体时 `variant` 为 `null`，CG 补齐 `at` 和 `kind`）。没有包声明时是空数组（`locationScenes` 也是）。编译代码在 `scripts/content-pack-assets.mjs`。
 - **文件名约定**（建议，编译不强制；路径从 `src/assets/` 起算）：
   - 半身 `characters/<角色id>/bust__<服装>__<表情>.<扩展名>`
   - 全身 `characters/<角色id>/full__<服装>.<扩展名>`
