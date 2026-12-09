@@ -543,6 +543,115 @@
         {
           "type": "object",
           "properties": {
+            "partyMember": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]+$"
+            }
+          },
+          "required": [
+            "partyMember"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "acquaintedAtLeast": {
+              "type": "object",
+              "properties": {
+                "actorId": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_.:-]+$"
+                },
+                "kind": {
+                  "enum": [
+                    "introduced",
+                    "encountered",
+                    "joined"
+                  ]
+                }
+              },
+              "required": [
+                "actorId",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "acquaintedAtLeast"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "affinityTierAtLeast": {
+              "type": "object",
+              "properties": {
+                "actorId": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_.:-]+$"
+                },
+                "tier": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_.:-]+$"
+                }
+              },
+              "required": [
+                "actorId",
+                "tier"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "affinityTierAtLeast"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "itemHeld": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]+$"
+            }
+          },
+          "required": [
+            "itemHeld"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hasIdentity": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]+$"
+            }
+          },
+          "required": [
+            "hasIdentity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "beatDone": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.:-]+$"
+            }
+          },
+          "required": [
+            "beatDone"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "stateScoreAtLeast": {
               "type": "object",
               "properties": {
