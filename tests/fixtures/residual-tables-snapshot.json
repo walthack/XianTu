@@ -4273,7 +4273,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1288,
+  "probeCount": 1289,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",
@@ -4422,7 +4422,7 @@
    "lcq.event.xieyi_entrustment",
    "lyl.event.char_he_yilian_canglan_alley"
   ],
-  "probeCount": 2338,
+  "probeCount": 2342,
   "detect": {
    "lcq.stage_02|lcq.event.sudaji_south_pact|all": {
     "options": [
@@ -10704,7 +10704,7 @@
     "lcq.event.ningyu_regicide_offer_ins_ningyu_reply": "f27676f0",
     "lcq.event.guiwangdong_coop_pact_ins_ningyu_enter": "aff4748f"
    },
-   "probeCount": 1164,
+   "probeCount": 1166,
    "hits": {
     "lcq.event.wuerlang_joins": {
      "withFromHash": {

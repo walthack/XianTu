@@ -54,7 +54,8 @@ test('every event has exactly one deterministic completion owner', async () => {
   // 总数不写死（同 r2_11j，2026-08-17）：按线补写 event 会让它持续增长。
   // 保留的是两个**小而固定的集合**——它们是例外，例外变多才该警觉。
   assert.equal(localCondition.length, 1, 'local_condition 只该有一条（R2-11E 那个）');
-  assert.equal(opportunityOnly.length, 6, '只靠机会卡兜底的 event 只该有 6 条');
+  // 2026-12-09：宋「左武军复盘」加了主线按钮（总策划 20:10 代定），不再只靠机会卡，6 → 5。
+  assert.equal(opportunityOnly.length, 5, '只靠机会卡兜底的 event 只该有 5 条');
   assert.ok(objective.length >= 389, 'objective_action 只增不减');
   assert.deepEqual(uncovered, []);
   for (const { event } of rows) {

@@ -256,6 +256,33 @@
       "entries": {
         "locationId": "liuchao.location.qingzhou"
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_04_left_army_review]",
+      "afterKey": "objective",
+      "beforeKey": "relatedFactionIds",
+      "entries": {
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "review_left_army_fall_with_meng",
+              "label": "与孟非卿复盘左武军覆灭的原因",
+              "actionText": "我把左武军覆灭前后的事同孟非卿一条条对：补给是怎么断的，军机又是从哪里漏出去的。",
+              "timeCost": 1,
+              "outcomeText": {
+                "success": "你已与孟非卿复盘左武军覆灭的原因：推断有人故意切断补给并泄漏军机，金蜜镝的嫌疑排除；事件完成真值由本地引擎落账。",
+                "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
+                "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+              }
+            }
+          ]
+        }
+      }
     }
   ]
 }
