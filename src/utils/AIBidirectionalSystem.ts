@@ -2856,10 +2856,12 @@ ${stripSpeakerMarks(step1Text)}
       const authoredHistory = currentCard?.fixedFacts?.join('；') || sourceEvent?.playerCompletionContract?.actions?.find((action: any) => action.id === options?.eventAction?.actionId)?.actionText || '';
       const guardText = stripNarrativeUnintroducedCharacters(textContent, introduced, authoredHistory, (saveData as any)?.世界?.状态?.剧本模组);
       const guardMemory = stripNarrativeUnintroducedCharacters(midTermContent, introduced, authoredHistory, (saveData as any)?.世界?.状态?.剧本模组);
+      // 2026-12-09 用户批准改 AIBS（只此一处）：整篇被这道过滤删空时退回过滤前的正文——空正文不进叙事记录，事件却照常结算，玩家看到的是「点了没反应」。
+      const emptiedByGuard = Boolean(textContent.trim()) && !guardText.text.trim();
       if (guardText.conflicts.length || guardMemory.conflicts.length) {
-        console.warn('[正典时间线守卫] 已移除提前登场人物：', [...guardText.conflicts, ...guardMemory.conflicts]);
+        console.warn(emptiedByGuard ? '[正典时间线守卫] 正文被整篇删空，退回过滤前正文：' : '[正典时间线守卫] 已移除提前登场人物：', [...guardText.conflicts, ...guardMemory.conflicts]);
       }
-      textContent = guardText.text;
+      if (!emptiedByGuard) textContent = guardText.text;
       midTermContent = guardMemory.text;
     }
 

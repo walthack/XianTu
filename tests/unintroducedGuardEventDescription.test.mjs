@@ -29,3 +29,13 @@ test('事件没活跃也没完成时，说明里的人照旧算未登场', async
   assert.match(out.conflicts.join(''), /哈迷蚩/);
   assert.ok(stripNarrativeUnintroducedCharacters(TEXT, INTRODUCED).conflicts.length, '不传关卡状态时行为不变');
 });
+
+// 2026-12-09 用户批准改冻结文件一处：这道过滤把正文整篇删空时，回合用过滤前的正文（空正文不进叙事记录，事件却照常结算）。
+test('回合落账：未登场过滤删空整篇时退回过滤前正文，没删空时照用过滤后的', () => {
+  const ai = fs.readFileSync(new URL('../src/utils/AIBidirectionalSystem.ts', import.meta.url), 'utf8');
+  const at = ai.indexOf('const guardText = stripNarrativeUnintroducedCharacters(textContent,');
+  const block = ai.slice(at, ai.indexOf('midTermContent = guardMemory.text;', at));
+  assert.match(block, /const emptiedByGuard = Boolean\(textContent\.trim\(\)\) && !guardText\.text\.trim\(\);/);
+  assert.match(block, /if \(!emptiedByGuard\) textContent = guardText\.text;/);
+  assert.equal((block.match(/textContent = guardText\.text/g) || []).length, 1, '没有第二处无条件覆盖');
+});
