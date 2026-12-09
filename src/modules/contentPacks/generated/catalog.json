@@ -1,5 +1,5 @@
 {
-  "version": "8418f306484a031b",
+  "version": "b03e8a7f83f6f4e9",
   "contracts": [
     {
       "meta": {
@@ -31810,6 +31810,11 @@
     "scene.defense.part.assist": "同伴助战",
     "scene.defense.part.goal": "本拍行动的防御代价",
     "scene.defense.part.yield": "不躲不挡（放弃防御）",
+    "scene.move.reject.unknown_goal": "这一手现在用不了。",
+    "scene.move.reject.goal_unavailable": "这一手现在用不了。",
+    "scene.move.reject.bad_target": "打不到那个对象。",
+    "scene.move.reject.bad_lever": "那样东西现在借不上。",
+    "scene.move.reject.bad_item": "这样东西现在用不了。",
     "scene.receipt.defense.sources": "（加值来源：{parts}）",
     "scene.receipt.defense.edge": "（难度含敌方占先{edge}）",
     "scene.brief.tagOn.scene": "全场",

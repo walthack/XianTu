@@ -1,6 +1,9 @@
 // 合同 / 状态的只读查询。
 
-import type { Contract, EndingDef, PartyDef, PartyTrack, SceneState, TrackDef } from './types';
+import { DEFAULT_PLAY_MODE, type Contract, type EndingDef, type PartyDef, type PartyTrack, type PlayMode, type SceneState, type TrackDef } from './types';
+
+/** 这场的打法：默认值写在这里，战斗文件和随机遇敌（没有文件）都不用写这一项。 */
+export const playModeOf = (contract: Contract): PlayMode => contract.meta.playMode ?? DEFAULT_PLAY_MODE;
 
 export interface TrackInfo {
   party: string;

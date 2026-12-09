@@ -418,12 +418,19 @@ export interface SceneSettings {
   brief?: { maxChars?: number; digestKeep?: number };
 }
 
+/** 打法。dialogue_dice：说一句话再掷骰（现行）；turn_menu：回合制点命令，现在只占名字，合同写了它 lint 报错。 */
+export const PLAY_MODES = ['dialogue_dice', 'turn_menu'] as const;
+export type PlayMode = typeof PLAY_MODES[number];
+export const DEFAULT_PLAY_MODE: PlayMode = 'dialogue_dice';
+
 export interface Contract {
   levelContext?: { chapter:number; variants?:Record<string,string>; nonLevelPartyIds?:string[]; variantWhen?:Array<{entityId:string;variant:string;when:Cond|Expr}>; chaptersByBeat?:Array<{fromBeat:number;chapter:number}> };
   meta: {
     id: string;
     version: number;
     compatibleStateVersions?: number[];
+    /** 这场用哪种打法；不写按 DEFAULT_PLAY_MODE（取值处 queries.playModeOf）。和 scene.kind（这是什么场面）不是一回事。 */
+    playMode?: PlayMode;
     scene: { kind: string };
     hook: { eventId?: string; actionId?: string; compatibleActionIds?: string[]; completionSceneByOutcome?: Partial<Record<'win'|'lose', {fixedFacts?:string[];fallbackText?:string;factChecks?:string[][];cast?:{present?:string[];exit?:{name:string;status:'dead'|'missing'|'departed'|'present'}[]};dayPart?:string;sceneLocation?:string;ledgerEffects?:Record<string,unknown>}>>; required?: boolean; ambushAfterStall?: number; requiredFlag?: string; escapeFlag?: string; escapeState?: string; consumedFlag?: string; pendingDefeat?: boolean; inputPolicy?: Record<string, unknown> };
   };
@@ -496,6 +503,8 @@ export interface SceneState {
   version: 1;
   contractId: string;
   contractVersion: number;
+  /** 开打时记下的打法（meta.playMode，缺省 dialogue_dice）。 */
+  playMode: PlayMode;
   status: 'engaged' | 'decided' | 'closed';
   /** 当前是第几拍（从 1 起）。 */
   beat: number;

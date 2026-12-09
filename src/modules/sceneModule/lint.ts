@@ -8,7 +8,7 @@ import { goalsOf } from './plan';
 import { allTrackInfos, partyOf, partyTrackId, trackInfo } from './queries';
 import { resolveStatusDef } from './statuses';
 import { validateWoundRules, woundRuleStatuses } from './woundRules';
-import type { Cond, Contract, EnemyActionDef, Expr, FixedEventEffect, PlayerChoiceCond, SceneContext, StatusDef } from './types';
+import { DEFAULT_PLAY_MODE, PLAY_MODES, type Cond, type Contract, type EnemyActionDef, type Expr, type FixedEventEffect, type PlayerChoiceCond, type SceneContext, type StatusDef } from './types';
 
 export interface LintReport {
   errors: string[];
@@ -77,6 +77,9 @@ export function lintContract(contract: Contract, ctx?: Pick<SceneContext, 'catal
   // ---- meta ----
   if (!contract.meta?.id) err('meta.id 缺失');
   if (!contract.meta?.scene?.kind) err('meta.scene.kind 缺失');
+  const playMode = contract.meta?.playMode;
+  if (playMode !== undefined && !PLAY_MODES.includes(playMode)) err(`meta.playMode = ${JSON.stringify(playMode)} 不在可选值里（${PLAY_MODES.join('、')}）`);
+  else if (playMode !== undefined && playMode !== DEFAULT_PLAY_MODE) err(`meta.playMode = "${playMode}" 现在只占名字，回合制做出来之前不能写`);
   if (contract.meta?.scene?.kind !== 'random') for (const party of contract.parties || []) {
     if (party.fixedLevel !== undefined || party.levelOffset !== undefined) err(`parties.${party.id}：fixedLevel / levelOffset 只给随机遇敌合同（meta.scene.kind="random"），剧情合同按等级表与敌人预设定级`);
   }

@@ -361,7 +361,7 @@ test('稀有遇见几率：URL xiantu.test.rare.<id> 定值、xiantu.test.rareCh
 test('稀有遇见接线：回合收尾走 tickRareEncounters，场面每拍／收场走 expireRareEncounters；白尾豹旧接口仍在', () => {
   assert.match(read('src/components/dashboard/MainGamePanel.vue'), /const rare = tickRareEncounters\(s\);/);
   const controller = read('src/modules/sceneModule/host/controller.ts');
-  assert.equal((controller.match(/expireRareEncounters\(/g) || []).length, 4);
+  assert.equal((controller.match(/expireRareEncounters\(/g) || []).length, 5); // 第 5 处：点选入口 submitSceneMove，和说话入口一样先过期再出预览
   assert.doesNotMatch(controller, /expireWhiteTailLeopard/);
   for (const fn of ['tickWhiteTailLeopard', 'expireWhiteTailLeopard', 'leopardConfig', 'leopardCompanionLine']) assert.equal(typeof WL[fn], 'function', fn);
 });

@@ -23,7 +23,12 @@ export interface PendingAction {
   plan: ActionPlan;
   text: string;
   preview: ActionPreview;
-  by: 'model' | 'rules';
+  /** menu：点选交上来的一手（submitSceneMove），没有原话，text 为空。 */
+  by: 'model' | 'rules' | 'menu';
+  /** 点选的一手显示在战报和回看里的那一句；不当玩家原话。 */
+  label?: string;
+  /** 点选的一手战中疗伤用哪样药。 */
+  itemId?: string;
   dropped: string[];
   /** 预览时的玩家检定骰游标；确认时必须一致，防止过期预览被重放。 */
   cursor: number;
