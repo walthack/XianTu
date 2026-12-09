@@ -18,5 +18,11 @@
   "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.yinzhu_strikes_ajia.line": "我听见阿葭那边的蕨丛里有异响，提刀赶了过去。",
   "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.yinzhu_strikes_ajia.label": "赶去阿葭身边查看异动",
   "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.burn_yinzhu_victim.line": "我照祁远的吩咐，和花苗人一起把阿葭、阴蛛和那具蛇彝遇害者焚化。",
-  "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.burn_yinzhu_victim.label": "焚化阿葭的遗体和阴蛛"
+  "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.burn_yinzhu_victim.label": "焚化阿葭的遗体和阴蛛",
+  "questBoard.stageTitle.lcq.stage_03b_snake_flower_bridge": "南荒初险",
+  "questBoard.stageTitle.lcq.stage_04": "送亲路",
+  "questBoard.stageTitle.lcq.stage_04b_lingfei_baiyi_crisis": "灵飞镜与白夷",
+  "questBoard.stageTitle.lcq.stage_05": "碧鲮湾至鬼王峒初探",
+  "questBoard.stageTitle.lcq.stage_05b": "鬼王峒与山村尾声",
+  "questBoard.stageTitle.lcq.stage_06": "唤龙至授艺"
 }

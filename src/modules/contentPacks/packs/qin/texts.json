@@ -12,5 +12,6 @@
   "report8091.qin.preview": "前往秦都咸阳落脚，打听商人求见秦王的门路。",
   "mapEntry.qin.return.label": "【扩写】了结咸阳之事，返回{stage}",
   "mapEntry.qin.return.narrative": "【扩写·待剧情策划】咸阳诸事暂告一段落，你动身返回，回到了离开时的地方。",
-  "mapEntry.qin.return.chronicle": "【扩写】了结咸阳之事，返回「{stage}」"
+  "mapEntry.qin.return.chronicle": "【扩写】了结咸阳之事，返回「{stage}」",
+  "questBoard.stageTitle.lyg.qin_xianyang": "咸阳"
 }

@@ -4,14 +4,16 @@
  *
  * 依附关系用树表示：国家线 → 关 → 拍；人物的事、此刻可做的可选事挂在当前这一拍下面。
  * - 进行中：当前所在的线（线 → 章节 → 这一拍 → 挂在这一拍上的人物事／可选事），再加别处已知、未收束的线（同右栏「当前线」卡的已知／收束／解锁口径，lineCompassView）。
- *   没知道的线不出现（不剧透）。
+ *   国家线全列（总策划 2026-12-09 20:10 代定）：还没知道的线也列一行，只有线名和「尚未动身」，不带任何提示（不剧透）。
  * - 已完成：编年史里记过的每一拍，按 线 → 关 归拢，顺序同编年史；线名后标「已收束」或「进行中」。不属任何国家线的关按地区名归拢。
+ *   关名用内容包 texts 的 `questBoard.stageTitle.<关 id>`（给玩家看的章名）；没写的退回编年史里的关名。
  *   人物回应拍的收场（已回应／略过／到期）和人物归宿另成一组。
  */
 import { CONTENT_PACKS } from '../contentPacks';
 import { resolveScenarioEventNarrative, storyChapterTitle } from './eventNarrativeView';
 import { lineCompassTable, lineCompassView, lineOfEvent, lineOfStage } from './lineCompass';
 import { lineClosed } from './lineOutcomes';
+import { lineClosedByWorldEvent } from './worldEvents';
 import { questLineView } from './questLineView';
 import { questLogView } from './questLog';
 import { STAGE_REGION } from './reputationLedger';
@@ -49,6 +51,8 @@ const lineName = (lineId: string): string => {
 };
 /** 关的显示名：编年史「完成「某关」」那一条里的名字。 */
 const stageTitleOf = (entry: any): string | undefined => /「(.+)」/.exec(String(entry?.title || ''))?.[1];
+/** 给玩家看的章名（各线包 texts）；没写的关返回 undefined。 */
+const playerStageTitle = (stageId: string): string | undefined => CONTENT_PACKS.texts[`questBoard.stageTitle.${stageId}`];
 
 export function questBoardView(save: SaveData | null | undefined, options: QuestBoardOptions = {}): QuestBoardView {
   const rt = runtimeOf(save);
@@ -81,7 +85,7 @@ export function questBoardView(save: SaveData | null | undefined, options: Quest
     let stage = group.children.find(item => item.key === `stage:${stageId}`);
     if (!stage) {
       // 正在走的这一关还没有「完成某关」那一条，名字取当前章节
-      stage = node(`stage:${stageId}`, 'stage', show(stageNames.get(stageId) || (stageId === rt.modId ? String(rt.modName || '') : '') || '这一程'));
+      stage = node(`stage:${stageId}`, 'stage', playerStageTitle(stageId) ?? show(stageNames.get(stageId) || (stageId === rt.modId ? String(rt.modName || '') : '') || '这一程'));
       group.children.push(stage);
     }
     stage.children.push(node(String(entry.id), 'beat', show(entry.title), typeof entry.detail === 'string' && entry.detail.trim() ? { text: show(entry.detail) } : {}));
@@ -133,6 +137,14 @@ export function questBoardView(save: SaveData | null | undefined, options: Quest
       status: other.locked ? 'locked' : startedLines.has(other.lineId) ? 'active' : 'known',
       children: hints.map((hint, index) => node(`hint:${other.lineId}:${index}`, 'note', show(hint))),
     }));
+  }
+  // 国家线全列：上面没列到、也没收束的线补一行「尚未动身」；收束了但编年史里没有它的拍（被世界事件关掉）的，在已完成里补一行「已收束」
+  for (const line of table.lines) {
+    const key = `line:${line.lineId}`;
+    if (active.some(item => item.key === key)) continue;
+    const closed = lineClosed(line.lineId, rt, { lines: table.lines }) || lineClosedByWorldEvent(save, rt, line.lineId);
+    if (!closed) active.push(node(key, 'line', lineName(line.lineId), { status: startedLines.has(line.lineId) ? 'active' : 'known' }));
+    else if (!done.some(item => item.key === key)) done.push(node(key, 'line', lineName(line.lineId), { status: 'closed' }));
   }
   return { active, done, doneCount };
 }
