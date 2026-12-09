@@ -5043,7 +5043,7 @@
         "id": "lyl.item.np045",
         "name": "封血琥珀",
         "type": "other",
-        "description": "小紫在建康封入苏妲己一滴血的澄黄琥珀，遇苏妲己会发烫示警。",
+        "description": "小紫在建康封入苏妲己一滴血的澄黄琥珀，苏妲己或狐族血脉靠近（约二十步内）会发烫示警。",
         "grade": "仙品"
       },
       "stageVariants": {},
