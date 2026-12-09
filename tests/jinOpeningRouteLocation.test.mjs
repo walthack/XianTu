@@ -46,3 +46,30 @@ test('读档修补：已在这一关、事件里没有落点的旧档补上；�
   delete rt(other).events.find(event => event.id === ARRIVE).arrivalLocationId;
   assert.equal(LR.backfillArrivalLocation(rt(other)), 0, '别的关不动');
 });
+
+// 「清远斩吴」「小紫现身」补事件地点（总策划 2026-12-09 21:06 代定第 3 条）：之前人在建康就能点「在清远斩杀吴行德」，到下一拍「王哲密信」才出「去清远」。
+const KILL_WU = 'lcq.event.s07_02_kill_wu', XIAOZI = 'lcq.event.s07_03_xiaozi_appears', QINGYUAN = 'liuchao.location.qingyuan_jin';
+
+test('清远斩吴、小紫现身登记在清远：斩吴完成时人已在清远，回建康的拍之前不离开', async () => {
+  let save = await walkUntil(entry(), 'lcq.event.s07_01_old_case');
+  assert.equal(save.角色.位置.locationId, JIANKANG);
+  await withFixedHost(async () => { for (let n = 0; n < 6 && !done(save, KILL_WU); n++) save = step(save, mods, n).save; });
+  assert.ok(done(save, KILL_WU));
+  assert.equal(save.角色.位置.描述, '晋·清远');
+  await withFixedHost(async () => { for (let n = 0; n < 6 && !done(save, XIAOZI); n++) { save = step(save, mods, n).save; assert.equal(save.角色.位置.locationId, QINGYUAN); } });
+  assert.ok(done(save, XIAOZI));
+});
+
+test('读档修补：旧档里这两拍没有地点的补上；已完成的不补；别的关不动；幂等', async () => {
+  const strip = save => { for (const id of [KILL_WU, XIAOZI]) delete rt(save).events.find(event => event.id === id).locationId; return save; };
+  const old = strip(entry());
+  assert.equal(LR.backfillStage07EventLocation(rt(old)), 2);
+  assert.equal(rt(old).events.find(event => event.id === KILL_WU).locationId, QINGYUAN);
+  assert.equal(LR.backfillStage07EventLocation(rt(old)), 0, '幂等');
+  let past = entry();
+  await withFixedHost(async () => { for (let n = 0; n < 14 && !done(past, KILL_WU); n++) past = step(past, mods, n).save; });
+  assert.equal(LR.backfillStage07EventLocation(rt(strip(past))), 1, '已完成的斩吴不补，只补小紫现身');
+  const other = strip(entry());
+  rt(other).modId = 'lcq.stage_08_jiankang_coup';
+  assert.equal(LR.backfillStage07EventLocation(rt(other)), 0, '别的关不动');
+});

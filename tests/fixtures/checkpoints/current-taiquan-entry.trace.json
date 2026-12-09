@@ -1714,25 +1714,25 @@
     "kind": "action",
     "stage": "lcq.stage_07_qingyuan_jiankang",
     "event": "lcq.event.s07_02_kill_wu",
-    "action": "advance_declared_objective",
+    "action": "travel:liuchao.location.qingyuan_jin",
     "receipt": {
       "attempted": true,
-      "completed": true,
+      "completed": false,
       "eventId": "lcq.event.s07_02_kill_wu",
-      "actionId": "advance_declared_objective",
+      "actionId": "travel:liuchao.location.qingyuan_jin",
       "outcome": "success"
     }
   },
   {
     "kind": "action",
     "stage": "lcq.stage_07_qingyuan_jiankang",
-    "event": "lcq.event.wangzhe_letter",
-    "action": "travel:liuchao.location.qingyuan_jin",
+    "event": "lcq.event.s07_02_kill_wu",
+    "action": "advance_declared_objective",
     "receipt": {
       "attempted": true,
-      "completed": false,
-      "eventId": "lcq.event.wangzhe_letter",
-      "actionId": "travel:liuchao.location.qingyuan_jin",
+      "completed": true,
+      "eventId": "lcq.event.s07_02_kill_wu",
+      "actionId": "advance_declared_objective",
       "outcome": "success"
     }
   },

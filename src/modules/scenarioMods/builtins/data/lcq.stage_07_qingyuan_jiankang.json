@@ -4250,6 +4250,7 @@
         "id": "lcq.event.s07_02_kill_wu",
         "name": "清远斩吴",
         "description": "程宗扬斩杀吴行德，救下卓云君，使太乙真宗敌手转入可被挟制的关键位置。",
+        "locationId": "liuchao.location.qingyuan_jin",
         "axisId": "qingyu.133.3",
         "axisAnchor": "六朝清羽记·#133·第131章·内斗",
         "axisSeq": 236,
@@ -4633,6 +4634,7 @@
         "id": "lcq.event.s07_03_xiaozi_appears",
         "name": "小紫现身",
         "description": "小紫以毒戒制住卓云君并救下程宗扬，她先前的弱态伪装开始转向残忍操控。",
+        "locationId": "liuchao.location.qingyuan_jin",
         "narrativeVariants": [
           {
             "when": [
