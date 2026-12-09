@@ -43,7 +43,7 @@
           <div class="un-panel-acts">
             <button class="pq xs on" type="button" @click="questOpen = false">{{ t('收起') }}</button>
           </div>
-          <div class="un-pane"><div class="un-panel-body un-quest-body"><p class="un-quest-empty" data-testid="ui-new-quest-empty">{{ t('眼下没有记下的事') }}</p><ErrorBoundary><RightSidebar /></ErrorBoundary></div></div>
+          <div class="un-pane"><div class="un-panel-body un-quest-body"><ErrorBoundary><QuestBoard><p class="un-quest-empty" data-testid="ui-new-quest-empty">{{ t('眼下没有记下的事') }}</p><RightSidebar /></QuestBoard></ErrorBoundary></div></div>
         </section>
         <slot name="extra" />
       </template>
@@ -119,6 +119,7 @@ import { uiNewPhone, uiNewKeyboard, uiNewQuestOpen } from '@/composables/uiNew';
 import { shortGameTime } from '@/components/uiNew/phoneLayout';
 import RightSidebar from '@/components/dashboard/RightSidebar.vue';
 import UiNewInventory from '@/components/uiNew/UiNewInventory.vue';
+import QuestBoard from '@/components/dashboard/QuestBoard.vue';
 import UiNewSaves from '@/components/uiNew/UiNewSaves.vue';
 import UiNewMap from '@/components/uiNew/UiNewMap.vue';
 import ErrorBoundary from '@/components/common/ErrorBoundary.vue';

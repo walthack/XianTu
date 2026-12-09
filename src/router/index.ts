@@ -43,6 +43,7 @@ import MainGamePanel from '../components/dashboard/MainGamePanel.vue';
 import MemoryCenterPanel from '../components/dashboard/MemoryCenterPanel.vue';
 import CharacterDetailsPanel from '../components/dashboard/CharacterDetailsPanel.vue';
 import InventoryPanel from '../components/dashboard/InventoryPanel.vue';
+import QuestBoard from '../components/dashboard/QuestBoard.vue';
 import RelationshipNetworkPanel from '../components/dashboard/RelationshipNetworkPanel.vue';
 import SkillsPanel from '../components/dashboard/SkillsPanel.vue'; // 功法面板
 import ThousandDaoPanel from '../components/dashboard/ThousandDaoPanel.vue'; // 新的三千大道面板
@@ -119,6 +120,11 @@ const routes = [
         path: 'inventory',
         name: 'Inventory',
         component: InventoryPanel,
+      },
+      {
+        path: 'quests',
+        name: 'Quests',
+        component: QuestBoard,
       },
       {
         path: 'relationships',

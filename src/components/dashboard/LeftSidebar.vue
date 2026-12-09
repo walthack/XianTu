@@ -37,6 +37,17 @@
             </div>
             <ChevronRight :size="14" class="btn-arrow" />
           </button>
+
+          <button class="function-btn primary" data-testid="left-quests" @click="router.push('/game/quests')">
+            <div class="btn-icon">
+              <FileText :size="18" />
+            </div>
+            <div class="btn-content">
+              <span class="btn-text">{{ t('任务') }}</span>
+              <span class="btn-desc">{{ t('查看任务清单') }}</span>
+            </div>
+            <ChevronRight :size="14" class="btn-arrow" />
+          </button>
         </div>
       </div>
 

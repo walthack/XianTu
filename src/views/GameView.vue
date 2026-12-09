@@ -245,7 +245,7 @@ const maybePromptSectMigration = () => {
 
 // 面板状态管理
 const panelRoutes = new Set([
-  'Inventory', 'CharacterDetails', 'Memory', 'Relationships',
+  'Inventory', 'Quests', 'CharacterDetails', 'Memory', 'Relationships',
   'Cultivation', 'Techniques', 'ThousandDao', 'Settings', 'Save', 'WorldMap',
   'Events', 'Crafting', 'Sect', 'SectOverview', 'SectMembers', 'SectManagement', 'SectLibrary', 'SectTasks', 'SectContribution', 'SectWar', 'GameVariables',
   'Prompts', 'APIManagement', 'Travel', 'BackendAdminPanel'
@@ -266,6 +266,7 @@ type IconComponent = typeof Package;
 
 const panelTitles: Record<string, { title: string; icon: IconComponent }> = {
   Inventory: { title: '背包物品', icon: Package },
+  Quests: { title: '任务', icon: Scroll },
   CharacterDetails: { title: '人物详情', icon: User },
   Memory: { title: '记忆中心', icon: Brain },
   Relationships: { title: '人物关系', icon: Users },
