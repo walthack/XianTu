@@ -351,6 +351,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairTaiquanCoreSharedCompletion(rt);
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
+  backfillStage07EventLocation(rt);
   backfillSongDefeatVariants(rt);
   repairChangganInterludeLocations(rt);
   // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -494,6 +495,24 @@ export function backfillArrivalLocation(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档补「完成后落点」：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 清远至建康关「清远斩吴」「小紫现身」后补了事件地点（总策划 2026-12-09 21:06 代定第 3 条）：已在这一关的旧档把事件烘焙进了存档，没有地点，
+ * 人在建康就能点清远的事。读档时给本关还没完成、存档里没写地点的拍补上内置关现值；不挪人。返回补了几拍。
+ */
+export function backfillStage07EventLocation(rt: any): number {
+  if (rt?.modId !== stage07.manifest.id || !Array.isArray(rt.events)) return 0;
+  let fixed = 0;
+  for (const source of stage07.scenario.events as any[]) {
+    if (!source.locationId) continue;
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    if (!saved || saved.locationId || rt.completedEventIds?.includes(source.id)) continue;
+    saved.locationId = source.locationId;
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档补事件地点：${fixed} 拍`, { modId: rt.modId, fixed });
   return fixed;
 }
 
