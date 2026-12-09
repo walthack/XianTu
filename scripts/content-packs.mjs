@@ -335,7 +335,7 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
  // 合同哈希迁移表（BZ1）：放在 compassConditions 之后（catalog 末段），既有校验的报错先后不变
  catalog.contractRevisions=compileContractRevisions(contractRevisions,{events});
  // 图片挂位：紧接 contractRevisions（catalog 末段），既有校验的报错先后不变；没有包声明时是三个空数组
- catalog.assets=assets.length?await compileAssets(assets,{events}):emptyAssets();
+ catalog.assets=assets.length?await compileAssets(assets,{events,combats:new Set(catalog.contracts.map(c=>c.meta.id))}):emptyAssets();
  unique(catalog.mapEntries,e=>e.id,'mapEntries');
  // 2026-11-12：字段白名单＝运行时读取的字段（mapEntries.ts MapEntry）；locationId 须是规范地点 id（locations.json 主 id，且不是包 locationAliases.canonical 的键——运行时按 canonicalLocationId 比对，别名永远对不上），且不与别的入口共用（运行时 find 只取第一条）
  {const mainLocationIds=new Set(JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-catalog/locations.json'),'utf8')).entries.map(e=>e.id)),entryOfLocation=new Map();

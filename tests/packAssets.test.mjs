@@ -70,7 +70,7 @@ test('合成包：三类编译通过，默认值补齐成显式值，note 剥掉
    {characterId:XZ,kind:'full',outfitId:'default',file:'characters/liuchao.character.xiao_zi/full__default.jpg'},
    {characterId:XZ,kind:'avatar',file:'characters/liuchao.character.xiao_zi/avatar.jpeg'}],
   scenes:[{sceneType:'city',variant:null,file:'scenes/city.webp'},{sceneType:'city',variant:'night',file:'scenes/city__night.webp'}],
-  cg:[{eventId:EV,seq:2,file:'cg/test.a/lcq.event.s02_04__2.webp'},{eventId:EV,seq:1,file:'cg/test.a/lcq.event.s02_04__1.webp'}],
+  cg:[{eventId:EV,at:'enter',seq:2,kind:'image',file:'cg/test.a/lcq.event.s02_04__2.webp'},{eventId:EV,at:'enter',seq:1,kind:'image',file:'cg/test.a/lcq.event.s02_04__1.webp'}],
   locationScenes:[]});
  assert.ok(Object.keys(c).indexOf('assets')>Object.keys(c).indexOf('contractRevisions'));
  // 编译产物直接喂给解析函数
@@ -140,6 +140,39 @@ test('反例：文件与 manifest 段的形状、未知顶层键',async()=>{
  await R({note:1},/test\.a\.assets: expected object/);
  await R({portraits:{}},/test\.a\.assets\.portraits: expected array/);
  await rejects({a:{id:'test.a',assets:'assets.json'}},/test\.a\.assets: expected file list/);
+});
+// 2026-12-09 战斗接口规格第五节：CG 加「什么时候出」at、可挂在战斗上 combatId、种类 kind（动画先拦）
+const F04='combat.f04.crow_man';
+const combatPack=async(id='test.a',value,extra={})=>({...pack(id,value,extra),contracts:['f04.json'],files:{'assets.json':value,'f04.json':await read(join(root,'src/modules/sceneModule/contracts/f04.json'))}});
+test('CG 时刻：同一事件开头、结尾可以各挂第 1 张；同一时刻同一序号才算重复；时刻写错报错',async()=>{
+ const c=await compile({a:pack('test.a',{cg:[{eventId:EV,seq:1,file:'a.webp'},{eventId:EV,at:'exit',seq:1,file:'b.webp'},{eventId:EV,at:'enter',seq:2,file:'c.webp'}]})});
+ assert.deepStrictEqual(c.assets.cg.map(x=>[x.at,x.seq,x.kind]),[['enter',1,'image'],['exit',1,'image'],['enter',2,'image']]);
+ assert.deepStrictEqual(A.resolveCg(EV,c.assets).map(x=>x.file),['a.webp','b.webp','c.webp']);
+ assert.deepStrictEqual(A.resolveCg(EV,c.assets,'exit').map(x=>x.file),['b.webp']);
+ assert.deepStrictEqual(A.resolveCg(EV,c.assets,'enter').map(x=>x.file),['a.webp','c.webp']);
+ await R({cg:[{eventId:EV,at:'exit',seq:1,file:'a.webp'},{eventId:EV,at:'exit',seq:1,file:'b.webp'}]},/asset cg lcq\.event\.s02_04#1@exit: duplicate/);
+ await R({cg:[{eventId:EV,at:'intro',seq:1,file:'a.webp'}]},/at must be enter\/exit/);
+});
+test('CG 挂在战斗上：combatId 须是有战斗文件的战斗，时刻必须写（intro／special／win／lose），按「战斗＋时刻」取',async()=>{
+ const c=await compile({a:await combatPack('test.a',{cg:[{combatId:F04,at:'win',seq:1,file:'w.webp'},{combatId:F04,at:'intro',seq:2,file:'i2.webp'},{combatId:F04,at:'intro',seq:1,file:'i1.webp'},{combatId:F04,at:'special',seq:1,file:'s.webp'},{eventId:EV,seq:1,file:'e.webp'}]})});
+ assert.deepStrictEqual(c.assets.cg[0],{combatId:F04,at:'win',seq:1,kind:'image',file:'w.webp'});
+ assert.deepStrictEqual(A.resolveCombatCg(F04,'intro',c.assets).map(x=>x.file),['i1.webp','i2.webp']);
+ assert.deepStrictEqual(A.resolveCombatCg(F04,'lose',c.assets),[]);
+ assert.deepStrictEqual(A.resolveCg(EV,c.assets).map(x=>x.file),['e.webp'],'按事件取不会带出战斗的图');
+ const bad=async(cg,re)=>rejects({a:await combatPack('test.a',{cg})},re);
+ await bad([{combatId:F04,seq:1,file:'a.webp'}],/at must be intro\/special\/win\/lose/);
+ await bad([{combatId:F04,at:'enter',seq:1,file:'a.webp'}],/at must be intro\/special\/win\/lose/);
+ await bad([{combatId:F04,at:'intro',seq:1,file:'a.webp'},{combatId:F04,at:'intro',seq:1,file:'b.webp'}],/asset cg combat\.f04\.crow_man#1@intro: duplicate/);
+ await bad([{combatId:F04,eventId:EV,at:'intro',seq:1,file:'a.webp'}],/invalid fields/);
+ await R({cg:[{combatId:F04,at:'intro',seq:1,file:'a.webp'}]},/asset cg combat\.f04\.crow_man#1: unknown combat/);
+ await R({cg:[{combatId:'combat.random.skirmish~enc:x',at:'intro',seq:1,file:'a.webp'}]},/unknown combat/);
+ await rejects({a:await combatPack('test.a',{}),b:pack('test.b',{cg:[{combatId:F04,at:'intro',seq:1,file:'a.webp'}]})},/test\.b references \S+ owned by test\.a; add dependsOn/);
+});
+test('CG 种类：不写就是图片；动画的格式还没定，登记会被拦；poster 只给动画用',async()=>{
+ await R({cg:[{eventId:EV,seq:1,kind:'animation',file:'a.webp',poster:'p.webp'}]},/kind animation is reserved/);
+ await R({cg:[{eventId:EV,seq:1,kind:'video',file:'a.webp'}]},/kind must be image\/animation/);
+ await R({cg:[{eventId:EV,seq:1,file:'a.webp',poster:'p.webp'}]},/poster only allowed for animation/);
+ await R({cg:[{eventId:EV,seq:1,file:'a.webm'}]},/ending in \.png/);
 });
 test('归属：CG 引用别包关内事件要 dependsOn，写了就通过',async()=>{
  const qinDir=join(root,'src/modules/contentPacks/packs/qin');
