@@ -96,9 +96,9 @@ test('完成后落点只在本拍完成时生效：没写这个字段的拍不�
   assert.deepEqual(stage.scenario.events.filter(e => e.arrivalLocationId).map(e => [e.id, e.arrivalLocationId]).sort(),
     [['lyl.event.han_shouyang_gaoyanei', 'liuchao.location.wudu'], [PORTAL, SHOUYANG]]);
   assert.ok(stage.canon.locations.some(l => l.id === SHOUYANG && l.country === '汉'));
-  // 全书写了「完成后落点」的拍只有三处（第三处：太泉圣果关「抵达苍澜镇」，总策划 2026-12-01 14:02 第 6 条）。
+  // 全书写了「完成后落点」的拍只有四处（第三处：太泉圣果关「抵达苍澜镇」，总策划 2026-12-01 14:02 第 6 条；第四处：清远至建康关「晋都建康」，总策划 2026-12-09 20:10 第 5 条）。
   assert.deepEqual(W.mods.flatMap(m => m.scenario.events.filter(e => e.arrivalLocationId).map(e => e.id)).sort(),
-    ['lyl.event.han_shouyang_gaoyanei', 'lyl.event.taiquan_portal_exit', 'lyl.event.taiquan_sacred_fruit_07']);
+    ['lcq.event.s07_00c_arrive_jiankang', 'lyl.event.han_shouyang_gaoyanei', 'lyl.event.taiquan_portal_exit', 'lyl.event.taiquan_sacred_fruit_07']);
 });
 
 test('在队且在场的人位置跟着主角：默认路线太泉余波关里小紫每一步都和主角同处', () => {

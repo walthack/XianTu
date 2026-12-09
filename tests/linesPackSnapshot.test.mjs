@@ -268,7 +268,7 @@ test('29 关全部事件的目标覆盖（resolveFixedQuestObjective：只给 id
 
 test('eventNarrativeView：章名集合（汉宫／洛都／留仙坪／长安插曲）与 storyRouteLocation（全书事件＋_ins_ 变体）', () => {
   assert.deepEqual(computeNarrativeTables(), snap.narrativeTables);
-  assert.equal(count(snap.narrativeTables.storyRouteLocation), 12);
+  assert.equal(count(snap.narrativeTables.storyRouteLocation), 14); // 2026-12-09 晋国第一关「返程」写了路上地点「北上途中」，连同它的 _ins_ 变体 +2
 });
 
 test('characterQuests：CHARACTER_QUESTS／CHARACTER_HIGHLIGHTS 深快照，characterBeatsAt（全书事件＋表内 id）与 characterQuestProgress', () => {

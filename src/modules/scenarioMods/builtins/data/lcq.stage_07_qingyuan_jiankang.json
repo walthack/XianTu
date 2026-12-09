@@ -6041,6 +6041,7 @@
         "axisSeq": 229,
         "axisBeat": "程宗扬与云苍峰一同到达晋都建康，住进玉鸡巷的宅子。",
         "critical": true,
+        "arrivalLocationId": "liuchao.location.jiankang",
         "completion": [
           {
             "path": "flags.event.s07_00c_arrive_jiankang.done",
