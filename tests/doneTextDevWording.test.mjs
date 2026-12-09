@@ -26,6 +26,8 @@ test('去掉带开发用语的半句：前半句原样留下；整句都是就�
   assert.equal(Q.playerFacingDoneResult('孟非卿受死讯，安排葬事，并令查生药铺。只听完不算完成；这项安排已经落账。'), '孟非卿受死讯，安排葬事，并令查生药铺。');
   // 总策划 2026-12-09 22:42 第 2 条：「只听完不算完成」也去掉；不带别的开发用语时同样去掉
   assert.equal(Q.playerFacingDoneResult('孟非卿受死讯。只听完不算完成。'), '孟非卿受死讯。');
+  // 总策划 2026-12-09 22:57 第 1 条：萧遥逸上门那句的后半句是写给作者看的，去掉
+  assert.equal(Q.playerFacingDoneResult('萧遥逸登门玉鸡巷，接过谢艺的骨灰，失声痛哭。这是他的首次登场，左武旧案还没开口。'), '萧遥逸登门玉鸡巷，接过谢艺的骨灰，失声痛哭。');
 });
 
 test('全书会显示在「已完成」栏的完成提示，处理后都不带「完成真值」「本地引擎」「落账」；现在有 21 拍靠这一步，其中 5 拍整句不显示', () => {
@@ -39,6 +41,7 @@ test('全书会显示在「已完成」栏的完成提示，处理后都不带�
   const hidden = shown.filter(text => !Q.playerFacingDoneResult(text));
   assert.deepEqual([...new Set(hidden)].sort(), ['星月湖组织支持已经落账。谢艺名下遗留事务按遗产路径处理。', '本场结果由战斗合同落账。'].sort());
   assert.equal(hidden.length, 5);
+  assert.deepEqual(shown.map(Q.playerFacingDoneResult).filter(text => /首次登场/.test(text)), []);
 });
 
 test('任务日志的已完成栏：存档里已经存着带开发用语的旧条目，读出来也是干净的；没有结果行的条目不动', () => {
