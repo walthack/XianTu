@@ -1110,7 +1110,7 @@ import {
   type JudgementKind,
 } from '@/utils/judgementEngine';
 import { buildLocalJudgementPreflight, buildModelRiskJudgementPreflight, composeJudgementAction, prepareEventActionJudgement, shouldSkipJudgementPreflight } from '@/utils/judgementPreflight';
-import { explorationContractJudgement } from '@/modules/scenarioMods/explorationJudgement';
+import { eventActionSettledFeedback, explorationContractJudgement } from '@/modules/scenarioMods/explorationJudgement';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { getLastTurnTelemetry } from '@/utils/turnTelemetry';
 import { GAME_MODEL_MODULES } from '@/services/moduleModelRuntime';
@@ -3209,8 +3209,11 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   if (notThereNote) finalUserMessage += notThereNote;
   if (resolvedEventAction) {
     const result = resolvedEventAction;
+    // 带判定的动作：掷骰后按判定结果取合同里该档的反馈，不用选择上掷骰前按「成功」取的那句。
+    const settled = eventActionSettledFeedback(scenarioSaveAtSend, result, contractedJudgementResolution);
+    const settledOutcome = settled?.outcome ?? result.expectedOutcome;
     // 结果档给模型只写中文、只给模型看（真机 658435d5eb8b：档名被原样念进叙事）；事件／动作 ID 原样。
-    finalUserMessage += `\n【本地事件判定已预结算】事件=${result.eventId}；动作=${result.actionId}；结果档（只给你看，正文不写档名）=${JUDGEMENT_OUTCOME_LABELS[result.expectedOutcome] ?? result.expectedOutcome}；既定反馈=${result.outcomeText}。只演出该既定结果，不得另行判定、升级结果或写入事件完成标记。\n`;
+    finalUserMessage += `\n【本地事件判定已预结算】事件=${result.eventId}；动作=${result.actionId}；结果档（只给你看，正文不写档名）=${JUDGEMENT_OUTCOME_LABELS[settledOutcome] ?? settledOutcome}；既定反馈=${settled?.outcomeText ?? result.outcomeText}。只演出该既定结果，不得另行判定、升级结果或写入事件完成标记。\n`;
   }
   if (resolvedOpenWorldAction) {
     finalUserMessage += `\n【本地开放世界行动已预结算】类型=${OPEN_WORLD_KIND_LABELS[resolvedOpenWorldAction.kind] ?? resolvedOpenWorldAction.kind}；既定事实=${resolvedOpenWorldAction.settledFacts.join('；')}。只演出这些既定事实，不得另行移动玩家、改写路线、免除代价或写入开放世界账本。\n`;

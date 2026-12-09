@@ -126,7 +126,7 @@ test('MainGamePanel 拼给模型的回执：本地判定写结果档与修为说
   assert.match(judged, /\$\{JUDGEMENT_RECEIPT_NO_COPY\}/);
   assert.match(panel, /const labels = judgementPromptLabels\(result\), progressNote = cultivationProgressNote\(result\);/);
   const event = panel.split('\n').find(row => row.includes('【本地事件判定已预结算】'));
-  assert.match(event, /结果档（只给你看，正文不写档名）=\$\{JUDGEMENT_OUTCOME_LABELS\[result\.expectedOutcome\] \?\? result\.expectedOutcome\}/);
+  assert.match(event, /结果档（只给你看，正文不写档名）=\$\{JUDGEMENT_OUTCOME_LABELS\[settledOutcome\] \?\? settledOutcome\}/);
   assert.ok(!/结果=\$\{result\.expectedOutcome\}/.test(event), event);
   const openWorld = panel.split('\n').find(row => row.includes('【本地开放世界行动已预结算】'));
   assert.match(openWorld, /类型=\$\{OPEN_WORLD_KIND_LABELS\[resolvedOpenWorldAction\.kind\] \?\? resolvedOpenWorldAction\.kind\}/);
