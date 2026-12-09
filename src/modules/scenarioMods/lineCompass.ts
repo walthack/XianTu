@@ -15,7 +15,7 @@ import { lineClosedByWorldEvent } from './worldEvents';
  *   兜底（总策划定）：后面某一步（非 draft／pending）已过，它前面的步一律算过——进度只往前走，不回头等走不到的那一路。
  *   这一步正好是焦点事件 → 直接用主线指南针的「去X · 见Y」；否则用 hintKey 的文案。缺键记 LCQ-PCK-005 并不出这一步，绝不回退旧 entryHint（Q8）。
  *   只有 eventId、焦点又不在这一拍（R-4／P-12，总策划定）→ 通用句 texts[lineCompass.step.returnTo]「回到{地点}看看」，
- *   地点＝该事件 locationId 的显示名（content-packs 编译时求得，catalog.lineCompassPlaces）；locationId 为空就不出下一步（只显示线名），记 story 调试日志，不报错码。
+ *   地点＝该事件 locationId 的显示名（content-packs 编译时求得，catalog.lineCompassPlaces）；人已在这个地点（locationWithin）就不出这句、只显示线名；locationId 为空就不出下一步（只显示线名），记 story 调试日志，不报错码。
  *   表里没有可用的一步、而当前线是焦点事件所在的线 → 也用「去X · 见Y」（焦点事件就是这条线眼下这一拍）。
  * - 判定只读跨关账（编年史、相识账、身份账、line.*／期限 flags），不读 rt.completedEventIds，不新增存档字段（§5.3）。
  * - 条件求值传存档（evaluateLedgerCondition 第三参），unlock.* 读得到；不是账本路径的条件一律不成立（validator 已拦）。
@@ -281,7 +281,9 @@ export function lineCompassView(save: unknown, input: LineCompassInput): LineCom
       else if (!stepText && !atFocus && step.eventId) {
         // 只有 eventId、焦点不在这一拍：「回到{地点}看看」；没有地点只显示线名（记 story 调试日志，不报错码）
         const place = places[step.eventId];
-        if (place) stepText = (text(line, LINE_COMPASS_RETURN_KEY) ?? '').split(LINE_COMPASS_PLACE_SLOT).join(place);
+        // 人已在当地就不出这句，只显示线名（总策划 2026-12-09 22:42 第 1 条）
+        if (place && locationWithin(input.atLocationId, placeIds[step.eventId])) stepText = '';
+        else if (place) stepText = (text(line, LINE_COMPASS_RETURN_KEY) ?? '').split(LINE_COMPASS_PLACE_SLOT).join(place);
         else if (debugEnabled('story') && !loggedNoPlace.has(`${line.lineId}.${step.id}`)) {
           loggedNoPlace.add(`${line.lineId}.${step.id}`);
           debugLog('story', `[当前线] ${line.lineId} 步 ${step.id} 的事件 ${step.eventId} 没有地点，这一次不出下一步（只显示线名）`, () => ({ lineId: line.lineId, stepId: step.id, eventId: step.eventId }));

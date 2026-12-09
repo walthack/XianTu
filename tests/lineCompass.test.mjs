@@ -275,6 +275,11 @@ test('pending 步运行时跳过、不进玩家可见；R-4 只有 eventId 的�
   const at = (focus, places) => view(saveOf(), focus, { table, texts: tx, places }).current.step;
   assert.equal(at(XIAOZI, { [KILL_WU]: '清远' }), '回到清远看看');
   assert.equal(at(KILL_WU, { [KILL_WU]: '清远' }), POINTER, '焦点正好在这一拍 → 指南针');
+  // 总策划 2026-12-09 22:42 第 1 条：人已在当地就不出这句（只显示线名）；在别处照旧
+  const atPlace = atLocationId => view(saveOf(), XIAOZI, { table, texts: tx, places: { [KILL_WU]: '清远' }, placeIds: { [KILL_WU]: 'liuchao.location.qingyuan_jin' }, atLocationId }).current.step;
+  assert.equal(atPlace('liuchao.location.qingyuan_jin'), '');
+  assert.equal(atPlace('liuchao.location.jiankang'), '回到清远看看');
+  assert.equal(atPlace(undefined), '回到清远看看');
   log.resetLogState();
   const out = [];
   numbers.applyGameNumbers({ diagnostics: { debug: { categories: { story: true } } } });

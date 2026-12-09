@@ -23,7 +23,9 @@ test('去掉带开发用语的半句：前半句原样留下；整句都是就�
   assert.equal(Q.playerFacingDoneResult('王哲把话交代完了！'), '王哲把话交代完了！');
   assert.equal(Q.playerFacingDoneResult('本场结果由战斗合同落账。'), '');
   assert.equal(Q.playerFacingDoneResult('星月湖组织支持已经落账。谢艺名下遗留事务按遗产路径处理。'), '');
-  assert.equal(Q.playerFacingDoneResult('孟非卿受死讯，安排葬事，并令查生药铺。只听完不算完成；这项安排已经落账。'), '孟非卿受死讯，安排葬事，并令查生药铺。只听完不算完成。');
+  assert.equal(Q.playerFacingDoneResult('孟非卿受死讯，安排葬事，并令查生药铺。只听完不算完成；这项安排已经落账。'), '孟非卿受死讯，安排葬事，并令查生药铺。');
+  // 总策划 2026-12-09 22:42 第 2 条：「只听完不算完成」也去掉；不带别的开发用语时同样去掉
+  assert.equal(Q.playerFacingDoneResult('孟非卿受死讯。只听完不算完成。'), '孟非卿受死讯。');
 });
 
 test('全书会显示在「已完成」栏的完成提示，处理后都不带「完成真值」「本地引擎」「落账」；现在有 21 拍靠这一步，其中 5 拍整句不显示', () => {
