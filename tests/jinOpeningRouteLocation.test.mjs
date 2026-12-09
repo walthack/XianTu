@@ -24,7 +24,8 @@ test('返程一拍完成后位置是「北上途中」；晋都建康一拍完�
   const stage = mods.find(mod => mod.manifest.id === 'lcq.stage_07_qingyuan_jiankang');
   assert.equal(stage.scenario.events.find(event => event.id === ARRIVE).arrivalLocationId, JIANKANG);
   let save = entry();
-  assert.equal(save.角色.位置.描述, '南荒·碧鲮族');
+  // 进线档 2026-12-09 整份重生后，起点是本关的开场地点（12-02 补的）；重生前的旧档停在上一关末尾的「南荒·碧鲮族」。
+  assert.equal(save.角色.位置.描述, '南荒·南荒山谷');
   save = await walkUntil(save, RETURN);
   assert.equal(save.角色.位置.描述, '中州·北上途中');
   save = await walkUntil(save, ARRIVE);
