@@ -428,8 +428,10 @@
     "prevKind": "自动(唯一本家)",
     "verdict": "keep",
     "finalId": "lyl.item.np045",
-    "name": "琥珀",
-    "description": "程宗扬拥有琥珀，可感应苏妲己。"
+    "name": "封血琥珀",
+    "originalName": "琥珀",
+    "description": "程宗扬拥有琥珀，可感应苏妲己。",
+    "unifiedDescription": "小紫在建康封入苏妲己一滴血的澄黄琥珀，遇苏妲己会发烫示警。"
   },
   {
     "stage": "lyl.luoyang_coup",
