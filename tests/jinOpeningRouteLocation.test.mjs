@@ -73,3 +73,51 @@ test('读档修补：旧档里这两拍没有地点的补上；已完成的不�
   rt(other).modId = 'lcq.stage_08_jiankang_coup';
   assert.equal(LR.backfillStage07EventLocation(rt(other)), 0, '别的关不动');
 });
+
+// 这一关发生在建康的 9 拍也登记在建康（总策划 2026-12-09 22:05 第 2 条）：之前没登记，玩家自己走开（比如留在清远）后这些拍在外地照样能点完。
+// 没登记的 5 拍是有意的：殇侯交代商号（人还在南荒）、返程（路上的拍）、晋都建康（靠完成后落点进城，登记了会在路上多出跨国「去建康」）、
+// 秦桧再现／秦桧归入麾下（可选拍，从南荒一路带到建康，哪里都能谈）。
+const IN_JIANKANG = ['xiaoyaoyi_arrives', 's07_01_old_case', 's07_04_zhuo_subdued', 's07_05_eight_steeds_informed', 's07_06_water_assassins',
+  's07_07_dragon_hall', 's07_08_palace_escape', 's07_09_hengtang_ambush', 's07_10_dragon_fang'].map(id => `lcq.event.${id}`);
+const NOT_REGISTERED = ['s07_00a_shanghou_trading_house', 's07_00b_return_north', 's07_00c_arrive_jiankang', 's07_debut_qinhui', 's07_qinhui_join'].map(id => `lcq.event.${id}`);
+const stage07 = mods.find(mod => mod.manifest.id === 'lcq.stage_07_qingyuan_jiankang');
+
+test('建康的 9 拍登记在建康；有意不登记的 5 拍没有地点；全关 20 拍都数到了', () => {
+  const at = id => stage07.scenario.events.find(event => event.id === id).locationId;
+  for (const id of IN_JIANKANG) assert.equal(at(id), JIANKANG, id);
+  for (const id of NOT_REGISTERED) assert.equal(at(id), undefined, id);
+  assert.equal(stage07.scenario.events.length, 20);
+  assert.equal(stage07.scenario.events.filter(event => event.locationId).length, 15);
+});
+
+test('人走开到清远：登记后先回建康再做「水鬼暗杀」；没登记的旧事件（对照）在清远就做完了', async () => {
+  const WATER = 'lcq.event.s07_06_water_assassins';
+  let save = entry(), qingyuan;
+  await withFixedHost(async () => {
+    for (let n = 0; n < 30 && !done(save, 'lcq.event.xiao_opens_resources'); n++) { save = step(save, mods, n).save; if (save.角色.位置.locationId === QINGYUAN) qingyuan = structuredClone(save.角色.位置); }
+  });
+  assert.ok(done(save, 'lcq.event.xiao_opens_resources') && qingyuan);
+  const away = () => { const copy = structuredClone(save); copy.角色.位置 = structuredClone(qingyuan); return copy; };
+  await withFixedHost(async () => {
+    let now = away();
+    now = step(now, mods, 0).save;
+    assert.equal(now.角色.位置.locationId, JIANKANG);
+    assert.ok(!done(now, WATER), '第一手只是回建康');
+    now = step(now, mods, 1).save;
+    assert.ok(done(now, WATER));
+    let old = away();
+    delete rt(old).events.find(event => event.id === WATER).locationId;
+    old = step(old, mods, 0).save;
+    assert.equal(old.角色.位置.locationId, QINGYUAN);
+    assert.ok(done(old, WATER));
+  });
+});
+
+test('读档修补：旧档里建康 9 拍没有地点的一并补上', () => {
+  const old = entry();
+  for (const id of IN_JIANKANG) delete rt(old).events.find(event => event.id === id).locationId;
+  assert.equal(LR.backfillStage07EventLocation(rt(old)), 9);
+  for (const id of IN_JIANKANG) assert.equal(rt(old).events.find(event => event.id === id).locationId, JIANKANG);
+  for (const id of NOT_REGISTERED) assert.equal(rt(old).events.find(event => event.id === id).locationId, undefined);
+  assert.equal(LR.backfillStage07EventLocation(rt(old)), 0, '幂等');
+});

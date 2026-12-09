@@ -8,7 +8,8 @@ const stageUrl = new URL('../src/modules/scenarioMods/builtins/data/lcq.stage_07
 
 function fixture(stage, flags = {}) {
   return {
-    角色: { 位置: { 描述: '中州·清远' } },
+    // 2026-12-09 建康的拍登记了地点：人放在建康（原来写的「中州·清远」没有地点 id，会先出「去建康」）。
+    角色: { 位置: { 描述: '晋·建康', locationId: 'liuchao.location.jiankang' } },
     世界: {
       状态: {
         剧本模组: {
