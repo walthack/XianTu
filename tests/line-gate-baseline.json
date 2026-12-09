@@ -1,0 +1,28 @@
+{
+  "note": "人物线／支线门槛现状名单（lineGateCheck.ts）。只许减不许加：改掉一条就删一条；新增违规须先改写成玩家看得见的条件。",
+  "violations": [
+    "line.char.le_mingzhu.bond｜beat.lmz.l1_crow｜otherEvent｜lcq.event.s04b_lingfei_baiyi_crisis_02",
+    "line.char.le_mingzhu.bond｜beat.lmz.l1_crow｜otherEvent｜lcq.event.s04b_lingfei_baiyi_crisis_03",
+    "line.char.le_mingzhu.bond｜beat.lmz.l2.share｜otherEvent｜lcq.event.s04_03",
+    "line.char.le_mingzhu.bond｜beat.lmz.l3_harpoon｜otherEvent｜lcq.event.pull_harpoon_lemingzhu",
+    "line.char.le_mingzhu.bond｜beat.lmz.l4_reunion｜otherEvent｜lcq.event.s05b_06_breakout_and_reunion",
+    "line.char.le_mingzhu.bond｜beat.lmz.l5_redlight｜otherEvent｜lcq.event.s05b_10_slave_revolt_and_phoenix_change",
+    "line.char.le_mingzhu｜beat.le_mingzhu.s04_03.pan_secret｜otherEvent｜lcq.event.s04_03",
+    "line.char.le_mingzhu｜entry｜otherEvent｜lcq.event.s04_03",
+    "line.char.ning_yu｜beat.ningyu.o2_regicide｜otherEvent｜lcq.event.ningyu_regicide_offer",
+    "line.char.ning_yu｜beat.ningyu.song_village_return_taiquan｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
+    "line.char.ning_yu｜beat.ningyu.song_village_return_taiquan｜otherEvent｜lyl.event.xiaoyingzhou_paper_plan",
+    "line.char.ning_yu｜beat.ningyu.song_village_return｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
+    "line.char.ning_yu｜beat.ningyu.song_village_return｜otherEvent｜lyl.event.xiaoyingzhou_paper_plan",
+    "line.char.ning_yu｜beat.ningyu.y3_fire｜otherEvent｜lcq.event.rainforest_black_shoal",
+    "line.char.ning_yu｜beat.ningyu.y5_enter｜otherEvent｜lcq.event.guiwangdong_coop_pact",
+    "line.char.ning_yu｜beat.ningyu.y5_rejoin｜otherEvent｜lcq.event.blank_letter_and_dagu",
+    "line.char.ning_yu｜beat.ningyu.y6.call｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
+    "line.char.ning_yu｜beat.ningyu.y6.knock｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
+    "line.char.ning_yu｜beat.ningyu.y6.recall｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
+    "line.char.ning_yu｜beat.ningyu.y6_door｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
+    "line.side.baihu｜beat.baihu.o1_price｜otherEvent｜lcq.event.charge_sudaji_fee",
+    "line.side.baihu｜beat.baihu.o3_report｜otherEvent｜lcq.event.s04b_lingfei_baiyi_crisis_07",
+    "line.side.baihu｜beat.baihu.o5_deadline｜otherEvent｜lcq.event.s05b_ice_gu_detour"
+  ]
+}
