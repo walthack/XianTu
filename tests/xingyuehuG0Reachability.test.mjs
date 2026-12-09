@@ -49,6 +49,13 @@ function completionFlag(runtime, eventId) {
   return `event.${eventId.split('.').pop()}.done`;
 }
 
+// 这里的走法是直接写完成标记，不经过按钮，「晋都建康」的完成后落点不会生效。2026-12-09 建康的拍登记了地点后，
+// 人不在建康会先出「去建康」，所以写完成标记时把落点也照着落一下。
+function landLikeButton(save, eventId) {
+  const landing = (runtimeOf(save).events || []).find(item => item.id === eventId)?.arrivalLocationId;
+  if (landing) save.角色.位置 = { ...(save.角色.位置 || {}), 描述: '晋·建康', locationId: landing };
+}
+
 async function walkRailUntil(save, targetId, railIds) {
   const { advanceScenarioRuntime } = await loadTs('../src/modules/scenarioMods/runtime.ts');
   let current = save;
@@ -61,6 +68,7 @@ async function walkRailUntil(save, targetId, railIds) {
     const head = railIds.find(id => (runtime.activeEventIds || []).includes(id));
     if (!head) throw new Error(`rail stalled before ${targetId}; active=${runtime.activeEventIds}`);
     runtime.flags[completionFlag(runtime, head)] = true;
+    landLikeButton(current, head);
     current = advanceScenarioRuntime(current).saveData;
   }
   throw new Error(`did not reach ${targetId}`);
@@ -79,6 +87,7 @@ async function finishRail(save, railIds) {
       continue;
     }
     runtime.flags[completionFlag(runtime, head)] = true;
+    landLikeButton(current, head);
     current = advanceScenarioRuntime(current).saveData;
   }
   throw new Error(`rail did not reach stage_ready; active=${runtimeOf(current).activeEventIds}`);
@@ -205,7 +214,8 @@ test('B4：07 生产入口在 s07_05 之后激活星月开库', async () => {
 
   save = await walkRailUntil(save, XIAO_OPENS, rail);
   assert.ok(runtimeOf(save).activeEventIds.includes(XIAO_OPENS));
-  // 到达≠完成：人不在开库地点时只有移动，到场后才是合同动作。
+  // 到达≠完成：人不在开库地点时只有移动，到场后才是合同动作。（人按落点已在建康，这里先把人放到清远。）
+  save.角色.位置 = { ...save.角色.位置, 描述: '晋·清远', locationId: 'liuchao.location.qingyuan_jin' };
   const [travel] = getCurrentStoryEventActions(save);
   assert.match(travel.actionId, /^travel:/);
   assert.equal(recordStoryEventStructuredAction(save, travel).completed, false);
