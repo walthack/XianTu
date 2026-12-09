@@ -866,6 +866,7 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
         optionalString(variant.actionLabel, `${variantPath}.actionLabel`, add);
         optionalString(variant.actionText, `${variantPath}.actionText`, add);
         optionalString(variant.mustReach, `${variantPath}.mustReach`, add);
+        optionalString(variant.playerVisibleHint, `${variantPath}.playerVisibleHint`, add);
       });
       if (entity.offscreenResolution !== undefined) {
         const resolutionPath = `${entity.__path}.offscreenResolution`;

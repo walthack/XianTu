@@ -780,6 +780,8 @@ export interface ScenarioModEventNarrativeVariant {
   actionText?: string;
   /** 这条说法命中时替换主线合同里的「本拍必须达成」（可选）；没写的说法照用合同原句，其余合同字段不变。 */
   mustReach?: string;
+  /** 这条说法靠什么命中，写成玩家看得懂的一句（如「身上有云如瑶的信物」）；读背包信物的说法必须写（variantGateViolations）。眼下只给检查用，页面还没有显示它的地方。 */
+  playerVisibleHint?: string;
 }
 
 export interface ScenarioModChapter {
