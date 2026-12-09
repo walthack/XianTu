@@ -193,16 +193,6 @@
  {
   "kind": "action",
   "stage": "lcq.stage_02",
-  "focus": "lcq.event.zixi_taiyi_intercept"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_02",
-  "focus": "lcq.event.rainforest_black_shoal"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_02",
   "focus": "lcq.event.rainforest_black_shoal"
  },
  {
@@ -259,11 +249,6 @@
   "kind": "action",
   "stage": "lcq.stage_03b_snake_flower_bridge",
   "focus": "lcq.event.s03b_snake_flower_bridge_07"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_03b_snake_flower_bridge",
-  "focus": "lcq.event.s03b_wanwu_night"
  },
  {
   "kind": "action",
@@ -408,11 +393,6 @@
  {
   "kind": "action",
   "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.s04b_xi_furen_trade_route"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
   "focus": "lcq.event.s04b_lingfei_baiyi_crisis_13"
  },
  {
@@ -434,11 +414,6 @@
   "kind": "action",
   "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
   "focus": "lcq.event.s04b_lingfei_baiyi_crisis_16"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.xieyi_biling_war"
  },
  {
   "kind": "action",
@@ -478,32 +453,12 @@
  {
   "kind": "action",
   "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.pull_harpoon_lemingzhu"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.regroup_caravan_envoy"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
   "focus": "lcq.event.regroup_caravan_envoy"
  },
  {
   "kind": "action",
   "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
   "focus": "lcq.event.weapon_deal_with_geluo"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.weapon_deal_with_geluo"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.spot_dong_informant"
  },
  {
   "kind": "action",
@@ -514,11 +469,6 @@
   "kind": "action",
   "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
   "focus": "lcq.event.biling_bay_stance"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_04b_lingfei_baiyi_crisis",
-  "focus": "lcq.event.ruins_ghost_warriors"
  },
  {
   "kind": "action",
@@ -579,16 +529,6 @@
   "kind": "action",
   "stage": "lcq.stage_05b",
   "focus": "lcq.event.geluo_summons_biji"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_05b",
-  "focus": "lcq.event.geluo_summons_biji"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_05b",
-  "focus": "lcq.event.escape_cave_mechanism"
  },
  {
   "kind": "action",
@@ -698,11 +638,6 @@
  {
   "kind": "action",
   "stage": "lcq.stage_05b",
-  "focus": "lcq.event.xiaozi_kills_mother"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_05b",
   "focus": "lcq.event.tribes_pledge"
  },
  {
@@ -713,11 +648,6 @@
  {
   "kind": "action",
   "stage": "lcq.stage_05b",
-  "focus": "lcq.event.s05b_ice_gu_detour"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_05b",
   "focus": "lcq.event.s05b_wuer_suli_depart"
  },
  {
@@ -754,16 +684,6 @@
   "kind": "action",
   "stage": "lcq.stage_05b",
   "focus": "lcq.event.s05b_yeao_palm_ningyu_stays"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_05b",
-  "focus": "lcq.event.s05b_yeao_palm_ningyu_stays"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_05b",
-  "focus": "lcq.event.shanghou_cures_ice_gu"
  },
  {
   "kind": "action",
@@ -808,7 +728,7 @@
  {
   "kind": "action",
   "stage": "lcq.stage_07_qingyuan_jiankang",
-  "focus": "lcq.event.wangzhe_letter"
+  "focus": "lcq.event.s07_02_kill_wu"
  },
  {
   "kind": "action",
@@ -918,16 +838,6 @@
  {
   "kind": "action",
   "stage": "lcq.stage_08_jiankang_coup",
-  "focus": "lcq.event.palm_oath_shanghou"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_08_jiankang_coup",
-  "focus": "lcq.event.palm_oath_shanghou"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_08_jiankang_coup",
   "focus": "lcq.event.s08_07_palace_ninja"
  },
  {
@@ -958,22 +868,7 @@
  {
   "kind": "action",
   "stage": "lcq.stage_09_trade_and_escape",
-  "focus": "lcq.event.spoils_split"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_09_trade_and_escape",
-  "focus": "lcq.event.spoils_split"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_09_trade_and_escape",
   "focus": "lcq.event.s09_01_eight_steeds_leave"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_09_trade_and_escape",
-  "focus": "lcq.event.xiangfu_stance"
  },
  {
   "kind": "action",
@@ -1048,20 +943,10 @@
  {
   "kind": "action",
   "stage": "lcq.stage_10_jiangzhou_shadow_war",
-  "focus": "lcq.event.yeying_seat_struggle"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_10_jiangzhou_shadow_war",
   "focus": "lcq.event.s10_03_ninja_trace"
  },
  {
-  "kind": "opportunity",
-  "stage": "lcq.stage_10_jiangzhou_shadow_war",
-  "focus": "lcq.event.s10_04_left_army_review"
- },
- {
-  "kind": "opportunity",
+  "kind": "action",
   "stage": "lcq.stage_10_jiangzhou_shadow_war",
   "focus": "lcq.event.s10_04_left_army_review"
  },
@@ -1178,17 +1063,7 @@
  {
   "kind": "action",
   "stage": "lcq.stage_12_jiangzhou_counterwar",
-  "focus": "lcq.event.jin_vacate_jiangzhou"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_12_jiangzhou_counterwar",
   "focus": "lcq.event.s12_04_river_granary"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_12_jiangzhou_counterwar",
-  "focus": "lcq.event.tuntian_post"
  },
  {
   "kind": "action",
@@ -1239,11 +1114,6 @@
   "kind": "action",
   "stage": "lcq.stage_12_jiangzhou_counterwar",
   "focus": "lcq.event.s12_13_long_siege"
- },
- {
-  "kind": "action",
-  "stage": "lcq.stage_12_jiangzhou_counterwar",
-  "focus": "lcq.event.pengyi_takeover"
  },
  {
   "kind": "action",
@@ -1333,21 +1203,6 @@
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.linan_arrive_fengbo"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.linan_arrive_fengbo"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.tail_li_shishi"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.tail_li_shishi"
  },
  {
@@ -1358,22 +1213,7 @@
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.survey_wumu_mansion"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.evade_huangchengsi"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.evade_huangchengsi"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.mingqingsi_lin_lu_meeting"
  },
  {
   "kind": "action",
@@ -1398,11 +1238,6 @@
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.weiyuan_extortion"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.libu_registration"
  },
  {
@@ -1418,32 +1253,12 @@
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.meet_xue_yanshan"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.blacksea_iron_puppet"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.blacksea_iron_puppet"
  },
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.identify_xue_cold_poison"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.identify_xue_cold_poison"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.leifeng_pagoda_invite"
  },
  {
   "kind": "action",
@@ -1463,17 +1278,7 @@
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.leifeng_repel_gao"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.lin_an_bridge_02_beat"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.decide_chase_weiyuan"
  },
  {
   "kind": "action",
@@ -1493,27 +1298,12 @@
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.pass_kotian_stone"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.lin_an_bridge_04_beat"
  },
  {
   "kind": "action",
   "stage": "lyl.lin_an_bridge",
   "focus": "lyl.event.ivory_visit_weiyuan"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.ivory_visit_weiyuan"
- },
- {
-  "kind": "action",
-  "stage": "lyl.lin_an_bridge",
-  "focus": "lyl.event.siying_lane_saber_ambush"
  },
  {
   "kind": "action",
@@ -1539,16 +1329,6 @@
   "kind": "action",
   "stage": "lyl.xiaoyingzhou_blacksea_trap",
   "focus": "lyl.event.linjia_sees_ningyi"
- },
- {
-  "kind": "action",
-  "stage": "lyl.xiaoyingzhou_blacksea_trap",
-  "focus": "lyl.event.linjia_sees_ningyi"
- },
- {
-  "kind": "action",
-  "stage": "lyl.xiaoyingzhou_blacksea_trap",
-  "focus": "lyl.event.xihu_villa_eavesdrop"
  },
  {
   "kind": "action",
@@ -1659,16 +1439,6 @@
   "kind": "action",
   "stage": "lyl.taiquan_sacred_fruit",
   "focus": "lyl.event.sacred_against_lin"
- },
- {
-  "kind": "action",
-  "stage": "lyl.taiquan_sacred_fruit",
-  "focus": "lyl.event.sacred_against_lin"
- },
- {
-  "kind": "action",
-  "stage": "lyl.taiquan_sacred_fruit",
-  "focus": "lyl.event.sacred_jin_drought"
  },
  {
   "kind": "action",
