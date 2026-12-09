@@ -1,5 +1,5 @@
 {
-  "note": "主线拍说法（narrativeVariants）现状名单（lineGateCheck.ts 的 variantGateViolations）。只许减不许加：改掉一条就删一条；新写的说法不许读别的国家线的 done.*，读背包信物的要写 playerVisibleHint。",
+  "note": "主线拍说法（narrativeVariants）现状名单（lineGateCheck.ts 的 variantGateViolations）。只许减不许加：改掉一条就删一条；新写的说法不许读别的国家线的 done.*，读背包信物的要写 playerVisibleHint。事件激活条件（conditions）读别的国家线的 done.* 也记在这里（activationOtherLineDone）。",
   "violations": [
     "lcq.event.s10_02_yeying_pass｜otherLineDone｜lcq.event.xiaozi_first_appears",
     "lcq.event.s10_02_yeying_pass｜otherLineDone｜lcq.event.debut_xiaozi",
@@ -11,6 +11,9 @@
     "lyl.event.xiaoyingzhou_blacksea_trap_09_beat｜otherLineDone｜lcq.event.yun_ruyao_private_vow",
     "lyl.event.xiaoyingzhou_blacksea_trap_09_beat｜otherLineDone｜lyl.event.han_wudu_bingsi",
     "lyl.event.song_ruyao_frame｜otherLineDone｜lyl.event.han_wudu_bingsi",
-    "lyl.event.song_ruyao_frame｜otherLineDone｜lcq.event.yun_ruyao_private_vow"
+    "lyl.event.song_ruyao_frame｜otherLineDone｜lcq.event.yun_ruyao_private_vow",
+    "lcq.event.s07_debut_qinhui｜activationOtherLineDone｜lcq.event.shanghou_cures_ice_gu",
+    "lcq.event.s07_qinhui_join｜activationOtherLineDone｜lcq.event.shanghou_cures_ice_gu",
+    "liuchao.event.qin_yu_sisters_refuge｜activationOtherLineDone｜lyl.event.rescue_yu_sisters"
   ]
 }
