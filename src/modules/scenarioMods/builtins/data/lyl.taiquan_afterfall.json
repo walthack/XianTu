@@ -5579,6 +5579,20 @@
         ],
         "locationId": "liuchao.location.taiquan",
         "objective": "前往下水道救人",
+        "consequences": [
+          {
+            "kind": "relationLabel",
+            "characterId": "liuchao.character.he_yilian",
+            "relation": "被救",
+            "when": [
+              {
+                "path": "knows.player.lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved",
+                "operator": "neq",
+                "value": true
+              }
+            ]
+          }
+        ],
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [

@@ -86,7 +86,8 @@ test('①a 冻结文件只改两处并已重新上锁：runtime.ts 不动，AIBS
   // 2026-11-30 23:48 用户批准（「凝羽入队按甲修」）：runtime.ts 只改 1 处——人物线拍点完也落完成标记、进已完成事件账。
   // 2026-12-01 13:18 用户批准（「1、2、4 按推荐」第 2 项）：runtime.ts 只加 2 行——本拍完成且事件写了完成后落点（arrivalLocationId）时挪人。
   // 2026-12-01 18:22 用户批准（ASK-USER 17:56 第二题选甲）：runtime.ts 只加 voidSkippedRailBeats 一个函数和 1 行调用——主线顺序轮到的拍写了 skipWhen 且条件成立时记作废、直接轮到下一拍。
-  assert.equal(base.files['src/modules/scenarioMods/runtime.ts'], 'c758163d2956a0d446bb5ba46d4cabc7d118a1c18378040f45943d975776822d');
+  // 2026-12-10 22:01 用户批准（ASK-USER「按推荐」，何漪莲方案 C）：runtime.ts 只加 2 行——import settleBeatConsequences 和动作结算处 1 行调用（拍后果表）。
+  assert.equal(base.files['src/modules/scenarioMods/runtime.ts'], '525e1fa844a2ef2723ba647608cc0d52d136943c6c01b51147d92087bfd837ca');
 });
 
 test('①a 普通叙事回合搜刮：先本地预结算出回执正文（不请求模型），落账按回执入包；清单未配置照旧交模型', () => {

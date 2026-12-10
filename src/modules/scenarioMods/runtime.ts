@@ -9,6 +9,7 @@ import {entityAliases,canonicalEntityId} from './namedEntities';
 import {isNamedEntityLabel} from './namedEntities';
 import {refreshSaveEntityReferences} from './entitySaveRefs';
 import { settleQuestLineEffects } from './questLineEffects';
+import { settleBeatConsequences } from './beatConsequences';
 import { syncPlayerLedgers } from './identityLedger';
 import { resolveLedgerPath } from './ledgerConditions';
 import { reconcileNpcRealm } from './actorLevels';
@@ -1938,6 +1939,7 @@ function recordStoryEventStructuredActionAt(
     ));
   }
   if (completed && (event as any).questLineBeatId) inventorySettlements.push(...settleOptionalLine(saveData,runtime,event,action.id,outcome,selection.lineAffinityDelta));
+  if (completed) settleBeatConsequences(saveData, runtime, event, action.id, outcome, condition => evaluateScenarioCondition(condition, saveData, runtime));
   if (completed) state.readyAtTurn = turn;
   if (outcome === 'success' && event.id === 'lcq.event.s05b_shanghou_reads_letter' && action.id === 'hand_blank_letter_to_shanghou') {
     runtime.flags['event.s05b_shanghou_reads_letter.ice_gu_cured'] = true;

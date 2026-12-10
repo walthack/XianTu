@@ -6162,7 +6162,7 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "陌生人",
+              "与玩家关系": "被救",
               "好感度": 8,
               "当前位置": {
                 "描述": "位置未定"
@@ -17953,6 +17953,20 @@
                   ],
                   "locationId": "liuchao.location.taiquan",
                   "objective": "前往下水道救人",
+                  "consequences": [
+                    {
+                      "kind": "relationLabel",
+                      "characterId": "liuchao.character.he_yilian",
+                      "relation": "被救",
+                      "when": [
+                        {
+                          "path": "knows.player.lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved",
+                          "operator": "neq",
+                          "value": true
+                        }
+                      ]
+                    }
+                  ],
                   "playerCompletionContract": {
                     "kind": "objective_action",
                     "settleOn": [
@@ -25291,6 +25305,13 @@
                 "eventId": "lyl.event.taiquan_portal_exit",
                 "settledAtTurn": 10,
                 "targetEventId": "lyl.event.han_shouyang_gaoyanei"
+              },
+              "beatConsequenceReceipts": {
+                "lyl.event.taiquan_afterfall_02_beat#0:relationLabel": {
+                  "status": "applied",
+                  "atTurn": 2,
+                  "source": "action"
+                }
               },
               "freeAction": {
                 "log": [],

@@ -398,7 +398,7 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   for (const field of ['playerIdentities', 'acquaintances', 'stanceStates', 'playerKnowledge', 'pathReceipts', 'npcPrivateKnowledge']) {
     base[field] = { ...(base[field] || {}), ...(cur[field] || {}) };
   }
-  for (const field of ['divergences', 'questLineState', 'inventoryTransferReceipts', 'locationLoot', 'sceneLedger', 'personIdentities', 'reconciledRegistryVersion', 'baihuGambleRefusal']) {
+  for (const field of ['divergences', 'questLineState', 'inventoryTransferReceipts', 'locationLoot', 'sceneLedger', 'personIdentities', 'reconciledRegistryVersion', 'baihuGambleRefusal', 'beatConsequenceReceipts']) {
     if (cur[field] !== undefined) base[field] = structuredClone(cur[field]);
   }
   const departed = [...new Set([...(base.departedCast || []), ...(cur.departedCast || [])])];
@@ -547,7 +547,7 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   }
   newRuntime.reconciledRegistryVersion = rt.reconciledRegistryVersion;
   if (divergenceSnapshot.length) newRuntime.divergences = divergenceSnapshot;
-  for (const field of ['locationLoot', 'sceneLedger', 'personIdentities']) if ((rt as any)[field]) (newRuntime as any)[field] = structuredClone((rt as any)[field]);
+  for (const field of ['locationLoot', 'sceneLedger', 'personIdentities', 'beatConsequenceReceipts']) if ((rt as any)[field]) (newRuntime as any)[field] = structuredClone((rt as any)[field]);
   if (chronicleSnapshot.length) newRuntime.chronicle = chronicleSnapshot;
   if (Object.keys(acquaintanceSnapshot).length) {
     newRuntime.acquaintances = { ...(newRuntime.acquaintances || {}), ...acquaintanceSnapshot };

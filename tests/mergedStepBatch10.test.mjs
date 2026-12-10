@@ -22,7 +22,8 @@ const BASE = '11f24ab9';
 const AF = 'lyl.taiquan_afterfall';
 const GRAIN = 'lyl.event.han_court_grain_blame';
 // 何漪莲车内一拍在第十批之后另改过（2026-12-03 用户 22:07：两支各配一个按钮），「别的拍原样」比较不含这一拍（heyilianTwoBeats.test.mjs 钉）。
-const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit']);
+// 下水道救人一拍 2026-12-10 加了拍后果声明（consequences，用户 22:01 批方案 C），同样不比（beatConsequences.test.mjs 钉）。
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', 'lyl.event.taiquan_afterfall_02_beat']);
 const LABEL = '在朝会上追问粮草不继之责';
 const SHOWN = `观察 · ${LABEL}`;
 // 原两步禁写／必达在入口的话里的落点
