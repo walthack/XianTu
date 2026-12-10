@@ -23,9 +23,10 @@ import { reconcileRegistryBirthdates } from './relationships';
 import { isRegistryPerson, getRegistryCanonicalId, registryPersonIdsInText } from './characterResolver';
 import { updateLifespanFromGameTime, lifespanCacheEnabled, enableLifespanCache, 计算起始年 } from '@/utils/lifespanCalculator';
 import { debugLog } from '../diagnostics/debugLog';
+import { settleBeatConsequences } from './beatConsequences';
 import stage01 from './builtins/data/lcq.stage_01.json';
 import { CONTENT_PACKS } from '../contentPacks';
-import { advanceScenarioRuntime, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
+import { advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
 import stage03 from './builtins/data/lcq.stage_03.json';
 import stage04b from './builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json';
 import stage05b from './builtins/data/lcq.stage_05b.json';
@@ -349,6 +350,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairHanLuoduRoute(rt);
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
+  backfillBeatConsequences(save);
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
   backfillStage07EventLocation(rt);
@@ -462,6 +464,36 @@ export function repairTaiquanCrater(rt: any): void {
  * 存档里它却没完成、下一关也没就绪。内置关已给它单独的完成标记；旧档把事件烘焙进了存档，读档时把还没完成、完成条件仍与另一拍相同的拍换成内置关现在的完成条件，
  * 并补上缺的标记初值。不补记完成，不动尝试账。返回换了几拍。
  */
+/**
+ * 「拍后果」（consequences，用户 2026-12-10 22:01 批方案 C）是后加的字段。旧档两种情况：
+ * 1. 人还在这一关、那一拍没完成：事件烘焙在存档里没有这个字段，补上内置关现值，完成时照常结算。
+ * 2. 那一拍已经完成（在本关，或已经出关、编年史里有这一拍）：按现在的存档补结算一次。带动作过滤的后果不补；
+ *    关系标签只在还是「陌生人」时补（beatConsequences.ts），之后剧情里变过的不盖。每条有回执，不重复补。
+ * 返回补结算写成的条数。
+ */
+const BEAT_CONSEQUENCE_STAGES: any[] = [afterfall];
+export function backfillBeatConsequences(save: any): number {
+  const rt = save?.世界?.状态?.剧本模组;
+  if (!rt || typeof rt !== 'object') return 0;
+  let applied = 0;
+  for (const stage of BEAT_CONSEQUENCE_STAGES) {
+    const here = rt.modId === stage.manifest.id;
+    for (const source of stage.scenario.events as any[]) {
+      if (!Array.isArray(source.consequences) || !source.consequences.length) continue;
+      const done = (here && rt.completedEventIds?.includes(source.id))
+        || (Array.isArray(rt.chronicle) && rt.chronicle.some((entry: any) => entry?.id === `chronicle.${stage.manifest.id}.${source.id}`));
+      if (done) {
+        applied += settleBeatConsequences(save, rt, source, undefined, 'success', condition => evaluateScenarioCondition(condition, save, rt), { source: 'load' });
+        continue;
+      }
+      const saved = here && Array.isArray(rt.events) ? rt.events.find((event: any) => event?.id === source.id) : undefined;
+      if (saved && !saved.consequences) saved.consequences = structuredClone(source.consequences);
+    }
+  }
+  if (applied) debugLog('save', `读档补「拍后果」：${applied} 条`, { modId: rt.modId, applied });
+  return applied;
+}
+
 /**
  * 「满足条件就跳过」（skipWhen，用户 2026-12-01 18:22 批）是后加的字段：已经在长安插曲关里的旧档把事件烘焙进了存档，没有这个字段。
  * 读档时给还没完成、存档里没写 skipWhen 的拍补上内置关现在的 skipWhen；跳不跳过仍由推进时按条件判。返回补了几拍。

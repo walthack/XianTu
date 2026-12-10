@@ -17,6 +17,7 @@ import { DEADLINE_STATES } from './progressDeadlines';
 import { lineOutcomeTiers } from './lineOutcomes';
 import { lineUnlockConfig } from './lineUnlock';
 import { isAcquaintanceKind } from './acquaintanceLedger';
+import { checkBeatConsequence } from './beatConsequences';
 import { indexIds, knownEventIds, playerIdentityDefs, playerLedgerRules } from './playerLedgerRules';
 import { SECONDARY_LINES } from './secondaryLines';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -855,6 +856,11 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
           }
         }
       }
+      forEachRecord(entity.consequences, `${entity.__path}.consequences`, (consequence, consequencePath) => {
+        validateConditions(consequence.when, `${consequencePath}.when`, add, runtimeLedger);
+        const problem = checkBeatConsequence(consequence, { characterIds });
+        if (problem) add(consequencePath, 'invalid_consequence', problem);
+      });
       forEachRecord(entity.narrativeVariants, `${entity.__path}.narrativeVariants`, (variant, variantPath) => {
         // 变体不许 unlock.*（2026-10-27 定；2026-11-28 变体求值已传存档，item.*.held / attr.* / favor.* 可用，unlock.* 按用户意见仍不放开）
         validateConditions(variant.when, `${variantPath}.when`, add, { refs: ledgerRefs, variant: true });
