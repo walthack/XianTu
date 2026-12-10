@@ -102,7 +102,7 @@ export function settleBeatConsequences(
       receipt(failure ? 'skipped' : 'applied', failure);
       if (!failure) applied++;
       debugLog('story', `拍后果 ${consequence.kind}：${failure ? `没写（${failure}）` : '已写'}`, { eventId: event.id, index, source });
-    } catch (error) {
+    } catch (error) { // lcq-allow: 后果写坏了不该挡住这一拍完成；已记调试日志
       debugLog('story', `拍后果结算出错（不挡这一拍完成）：${error instanceof Error ? error.message : String(error)}`, { eventId: event.id, index, source });
     }
   });

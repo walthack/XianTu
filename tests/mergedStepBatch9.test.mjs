@@ -30,7 +30,8 @@ const TANG_BANNED = /汉使|致歉|恢复|资格|在元正朝会/;
 const EXIT_SA = 'lyg.changgan_interlude';
 // 何漪莲车内一拍在第九批之后另改过（2026-12-03 用户定：两支都归顺、删定盟动作），AF「原样」比较不含这一拍。
 // 朝会粮草账第十批（2026-12-03）并成一个入口、显示改写挂到并后的入口上（mergedStepBatch10.test.mjs 钉），同样不含。
-const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', GRAIN]);
+// 下水道救人一拍 2026-12-10 加了拍后果声明（consequences，用户 22:01 批方案 C），同样不比（beatConsequences.test.mjs 钉）。
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', GRAIN, 'lyl.event.taiquan_afterfall_02_beat']);
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
 const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));

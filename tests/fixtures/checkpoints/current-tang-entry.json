@@ -6239,7 +6239,7 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "陌生人",
+              "与玩家关系": "被救",
               "好感度": 16,
               "当前位置": {
                 "描述": "位置未定"
@@ -25564,6 +25564,13 @@
                 },
                 "liuchao.character.xue_li": {
                   "name": "薛礼"
+                }
+              },
+              "beatConsequenceReceipts": {
+                "lyl.event.taiquan_afterfall_02_beat#0:relationLabel": {
+                  "status": "applied",
+                  "atTurn": 2,
+                  "source": "action"
                 }
               },
               "chronicle": [
