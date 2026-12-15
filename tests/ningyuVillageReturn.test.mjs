@@ -2,6 +2,8 @@
 // 从小瀛洲问清纸钞（lyl.event.xiaoyingzhou_paper_plan）完成起、到宋线收束（宋线指南针 closedWhen：done.lyl.event.taiquan_sacred_fruit_06）止，
 // 走过凝羽留村那一拍（lcq.event.s05b_yeao_palm_ningyu_stays）、还没接回过，人物线就出「去接凝羽」，不限地点；执行后凝羽在队，玩家留在原地。
 // 一拍只能挂一关：小瀛洲关、太泉圣果关各挂一拍，前提相同，接过一次两关都不再出。
+// 2026-12-15（总策划交办，支线触发条件清单乙类；Fable 代定读法）：门槛换成玩家看得见的条件——凝羽不在队（partyMember 取反）、相识账里见过她（acquaintedAtLeast encountered）、还没接回过。
+// 不再读「凝羽留村」「问清纸钞」两拍：默认路线上凝羽在五原入队时记下相识、南荒解蛊后离队，结果和原来一样；窗口起点从「问清纸钞之后」提前到进小瀛洲关。
 // 全部走引擎真实入口：正式新档 + mainlineWalker 的 step 推进、地图行旅 settleMapTravel、getCurrentStoryExplorationActions + recordStoryEventStructuredAction；不手写完成标记。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,14 +66,22 @@ test('走链前提：默认路线走过凝羽留村、凝羽此时不在队；�
   assert.ok(!done(W.noNanhuang).includes(STAYS), '江州入口开局没走南荒');
 });
 
-test('① 没走凝羽留村那一拍：纸钞问完也不出', () => withFixedHost(async () => {
+test('① 没走南荒（相识账里没有凝羽）：纸钞问完也不出', () => withFixedHost(async () => {
+  assert.equal(rt(W.noNanhuang).acquaintances?.[NING_YU], undefined, '江州入口开局没见过凝羽');
   assert.deepEqual(offered(clone(W.noNanhuang)), []);
   assert.deepEqual(offered(inLinAn(clone(W.noNanhuang))), []);
 }));
 
-test('② 窗口没到（纸钞没问）：不出', () => withFixedHost(async () => {
-  assert.deepEqual(offered(clone(W.beforePlan)), []);
-  assert.deepEqual(offered(inLinAn(clone(W.beforePlan))), []);
+test('② 进小瀛洲关就出（2026-12-15 起不等问清纸钞）；凝羽在队时不出', () => withFixedHost(async () => {
+  const save = clone(W.beforePlan);
+  assert.equal(rt(save).acquaintances[NING_YU].kind, 'encountered', '默认路线见过凝羽（五原入队那一拍记下）');
+  assert.deepEqual(offered(save).map(a => a.eventId), [EVENT]);
+  // 凝羽在队：把解蛊离队那一拍从编年史摘掉（只为构造条件），在队账读成在队，这一拍不出
+  const still = clone(W.beforePlan);
+  const LEAVE = 'lcq.event.shanghou_cures_ice_gu';
+  rt(still).chronicle = rt(still).chronicle.filter(entry => !entry.id.endsWith(`.${LEAVE}`));
+  assert.equal(PL.isInParty(rt(still), NING_YU), true);
+  assert.deepEqual(offered(still), []);
 }));
 
 /** 执行当前出的那一个「去接凝羽」，返回执行后的存档。 */

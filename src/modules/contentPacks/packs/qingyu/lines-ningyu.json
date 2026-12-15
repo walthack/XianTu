@@ -1116,10 +1116,15 @@
         "requires": {
           "all": [
             {
-              "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+              "not": {
+                "partyMember": "liuchao.character.ning_yu"
+              }
             },
             {
-              "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+              "acquaintedAtLeast": {
+                "actorId": "liuchao.character.ning_yu",
+                "kind": "encountered"
+              }
             },
             {
               "not": {
@@ -1188,10 +1193,15 @@
         "requires": {
           "all": [
             {
-              "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+              "not": {
+                "partyMember": "liuchao.character.ning_yu"
+              }
             },
             {
-              "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+              "acquaintedAtLeast": {
+                "actorId": "liuchao.character.ning_yu",
+                "kind": "encountered"
+              }
             },
             {
               "not": {
