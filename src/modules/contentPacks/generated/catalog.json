@@ -1,5 +1,5 @@
 {
-  "version": "6bd16b6d6fe27887",
+  "version": "299319c96bed7204",
   "contracts": [
     {
       "meta": {
@@ -29023,19 +29023,19 @@
                     "value": true
                   }
                 }
-              },
+              }
+            ]
+          },
+          "closeWhen": {
+            "any": [
               {
-                "not": {
-                  "preparationDone": {
-                    "eventId": "lcq.event.blank_letter_and_dagu",
-                    "step": "blank_letter_confirmed"
-                  }
+                "preparationDone": {
+                  "eventId": "lcq.event.blank_letter_and_dagu",
+                  "step": "blank_letter_confirmed"
                 }
               },
               {
-                "not": {
-                  "eventDone": "lcq.event.blank_letter_and_dagu"
-                }
+                "eventDone": "lcq.event.blank_letter_and_dagu"
               }
             ]
           },
