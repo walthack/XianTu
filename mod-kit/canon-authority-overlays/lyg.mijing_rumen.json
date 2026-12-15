@@ -140,6 +140,27 @@
           }
         ]
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.s02_09]",
+      "afterKey": "objective",
+      "beforeKey": "playerCompletionContract",
+      "entries": {
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "acq.liuchao.character.lu_jing",
+                "operator": "lt",
+                "value": "encountered"
+              }
+            ],
+            "objective": "星月湖尚不信任——先结识卢景，再来追岳帅遗产这条线",
+            "playerVisibleHint": "还不认识卢景"
+          }
+        ]
+      }
     }
   ]
 }
