@@ -1,5 +1,5 @@
 {
-  "version": "5cd28d1d2c05706c",
+  "version": "df486f5b8caa92ac",
   "contracts": [
     {
       "meta": {
@@ -15658,6 +15658,7 @@
         "lyl.event.han_wudu_bingsi",
         "lyl.event.jin_guangyuan_ledger",
         "lyl.event.taiquan_afterfall_08_beat",
+        "lyl.event.han_case_with_lujing",
         "lyl.event.taiquan_afterfall_09_beat",
         "lyl.event.han_court_grain_blame",
         "lyl.event.taiquan_afterfall_10_beat"
@@ -15816,6 +15817,18 @@
             "提前演出后续剧情"
           ],
           "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
+        },
+        {
+          "eventId": "lyl.event.han_case_with_lujing",
+          "mustReach": "程宗扬随卢景接下寻人的生意，去上汤走访初九那晚住过长兴脚店的客人；卢景听出事主是颍阳侯吕不疑，两人找出其中几人，被找到的人却接连死于意外。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "本拍就查明脚店里那晚发生了什么",
+            "本拍就找到严君平",
+            "与颍阳侯当面冲突",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足卢景乔装走访的手段与两人的斗嘴，不得改写委托的条件与被找到的人接连身亡的走向。"
         },
         {
           "eventId": "lyl.event.taiquan_afterfall_09_beat",
@@ -19885,6 +19898,12 @@
           "status": "ready",
           "stageId": "lyl.taiquan_afterfall",
           "eventId": "lyl.event.taiquan_afterfall_08_beat"
+        },
+        {
+          "reviewSummary": "跟卢景去上汤查脚店的旧客，被找到的人接连死于意外",
+          "status": "ready",
+          "stageId": "lyl.taiquan_afterfall",
+          "eventId": "lyl.event.han_case_with_lujing"
         },
         {
           "reviewSummary": "汉廷朝会上追问：王温舒攻韦玄成，左武军粮草不继究竟谁的责",
