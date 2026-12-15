@@ -37,7 +37,7 @@ const contractActionIds=e=>new Set((e?.playerCompletionContract?.actions||[]).ma
 export const stageMetaEventExtraKeys=['uiChapterTitle','routeLocation','compassObjectiveOnly','lockedDecision','actionPresentation','compatNarrativeVariants'];
 export const stageMetaPresentationExtraKeys=['uiChapterByRouteLocation'];
 const VARIANT_FIELDS=['name','description','axisBeat','objective','relatedFactionIds'];
-const conditionOk=c=>onlyKeys(c,['path','operator','value'])&&text(c.path)&&['eq','neq'].includes(c.operator)&&['string','number','boolean'].includes(typeof c.value);
+const conditionOk=c=>onlyKeys(c,['path','operator','value'])&&text(c.path)&&['eq','neq','lt'].includes(c.operator)&&['string','number','boolean'].includes(typeof c.value);
 
 /**
  * stageMeta 一关的新字段校验（scripts/content-packs.mjs 的 stageMeta 编译里调用，$text 已解析）：

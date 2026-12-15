@@ -21,8 +21,8 @@ const VOID = 'event.honglusi_amends.void';
 const P = 'liuchao.identity.';
 const held = id => ({ [P + id]: { identityId: P + id, status: 'active', acquiredAtEventId: 'test.event', history: [] } });
 const withIds = (save, ids) => { const s = structuredClone(save); if (ids) rt(s).playerIdentities = ids; return s; };
-// 「两样都没有」的档：身份账清空，并把发汉使、舞阳侯身份的两拍从编年史里摘掉（身份账每回合按已完成事件补，不摘会被补回汉使）。
-const GRANTS = ['lyg.event.han_succession_10_beat', 'lyg.event.han_marquis_wuyang_enfeoff'];
+// 「两样都没有」的档：身份账清空，并把发汉使、舞阳侯与两宋职身份的四拍从编年史里摘掉（身份账每回合按已完成事件补，不摘会被补回身份）。
+const GRANTS = ['lyg.event.han_succession_10_beat', 'lyg.event.han_marquis_wuyang_enfeoff', 'lcq.event.tuntian_post', 'lyl.event.song_baochao_appointed'];
 const asNone = save => { const s = withIds(save, {}); rt(s).chronicle = (rt(s).chronicle || []).filter(entry => !GRANTS.some(id => String(entry.id).endsWith('.' + id))); return s; };
 const advance = save => R.advanceScenarioRuntime(save).saveData;
 const focusOf = save => R.getScenarioFocusEvent(rt(save))?.id;
