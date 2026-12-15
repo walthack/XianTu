@@ -36,6 +36,8 @@ const KEPT = {
   [HP]: ['lvji_defiles_consort', 'arrange_escape_route', 'changqiu_palace_defense', 'bounty_and_hu_cavalry', 'han_sponsor_dingtao'].map(E),
   [DT]: ['s01_09', 'highlight_banchao_lamb_leg'].map(G),
 };
+// 并步之后单独改过的拍：抵留仙坪的行商说法 2026-12-15 从 done s02_09 换成读汉使身份（清单 V2），只动 narrativeVariants[0].when
+const LATER_EDITED = new Set([G('tang_liuxianping_arrive')]);
 // 默认路线上不轮到的并步拍（走链核过）
 const OFF_ROUTE = [E('han_power_vacuum'), G('xiaozi_teleported_into_dayanta')];
 const ON_ROUTE = Object.keys(MERGED).filter(id => !OFF_ROUTE.includes(id));
@@ -118,7 +120,7 @@ test('第五批保留的拍（该留①②、合规项、半预制高光）：�
   }
   // 4 关并步拍以外的事件整条原样
   for (const s of STAGES) {
-    const others = st => st.scenario.events.filter(e => !MERGED[e.id]);
+    const others = st => st.scenario.events.filter(e => !MERGED[e.id] && !LATER_EDITED.has(e.id));
     assert.deepEqual(others(NOW[s]), others(BEFORE[s]), s);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));

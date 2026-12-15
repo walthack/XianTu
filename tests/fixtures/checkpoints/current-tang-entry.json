@@ -21998,9 +21998,9 @@
                     {
                       "when": [
                         {
-                          "path": "done.lyg.event.s02_09",
-                          "operator": "eq",
-                          "value": false
+                          "path": "identity.liuchao.identity.han.tang_envoy",
+                          "operator": "neq",
+                          "value": true
                         }
                       ],
                       "name": "抵留仙坪",
