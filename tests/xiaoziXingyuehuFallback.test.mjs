@@ -13,14 +13,15 @@ const describe = (event, runtime, save = { 角色: { 背包: { 物品: {} } }, �
 
 test('夜影关封航：没遇见过小紫时出星月湖引荐的说法，遇见过或入过队走原文', () => {
   const event = builtin('lcq.stage_10_jiangzhou_shadow_war').scenario.events.find(e => e.id === 'lcq.event.s10_02_yeying_pass');
-  const at = doneIds => describe(event, runtimeOf('lcq.stage_10_jiangzhou_shadow_war', doneIds));
-  const fallback = at(['lcq.event.s02_06']);
+  // 总策划 2026-12-15 13:45 定甲：只读相识账（acq 小紫低于「见过」），不再读四个初现拍的完成情况。
+  assert.deepEqual(event.narrativeVariants[0].when, [{ path: 'acq.liuchao.character.xiao_zi', operator: 'lt', value: 'encountered' }]);
+  const at = kind => describe(event, { ...runtimeOf('lcq.stage_10_jiangzhou_shadow_war', ['lcq.event.s02_06']),
+    acquaintances: kind ? { 'liuchao.character.xiao_zi': { characterId: 'liuchao.character.xiao_zi', name: '小紫', kind } } : {} });
+  const fallback = at(null);
   assert.match(fallback.description, /臧修把投在星月湖的小紫引荐给程宗扬.*小紫应下，暂且随行/);
   assert.match(fallback.description, /改走陆路前往晴州/, '原拍内容保留');
   assert.doesNotMatch(fallback.description + fallback.axisBeat, /谢艺/, '引荐人不能是谢艺，也不点破谢艺的生死');
-  for (const met of ['lcq.event.xiaozi_first_appears', 'lcq.event.debut_xiaozi', 'lcq.event.s07_03_xiaozi_appears', 'lcq.event.xieyi_entrustment']) {
-    assert.equal(at([met]).description, event.description, met);
-  }
+  for (const kind of ['encountered', 'joined']) assert.equal(at(kind).description, event.description, kind);
 });
 
 test('抵达苍澜镇：走完宋线默认顺序（救萧、股东大会）后仍读到萧遥逸同行的说法；没救过不读', () => {
@@ -37,7 +38,6 @@ test('夜影关封航兜底：按钮文字和填入的话跟着换；遇见过�
   const { step, rt, formalNewSave, withFixedHost, loadMainlineMods } = await import('./mainlineWalker.mjs');
   const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
   const YEYING = 'lcq.event.s10_02_yeying_pass';
-  const MET = ['lcq.event.xiaozi_first_appears', 'lcq.event.debut_xiaozi', 'lcq.event.s07_03_xiaozi_appears', 'lcq.event.xieyi_entrustment'];
   await withFixedHost(async () => {
     const mods = await loadMainlineMods();
     let save = formalNewSave(mods.find(m => m.manifest.id === 'lcq.stage_01'));
@@ -45,11 +45,12 @@ test('夜影关封航兜底：按钮文字和填入的话跟着换；遇见过�
     const action = R.getCurrentStoryEventActions(save).find(a => a.eventId === YEYING && !a.actionId.startsWith('travel:'));
     assert.ok(action, '默认路线走到夜影关封航，有主线按钮');
     assert.equal(view.storyActionPresentation(action, save), action, '遇见过小紫：原样');
-    // 没遇见过小紫的档：把四个「遇见过」事件从已完成账里拿掉（只为构造条件，不走这条路推进）
+    // 没遇见过小紫的档：把相识账里小紫那条拿掉（只为构造条件，不走这条路推进）
     const never = structuredClone(save);
     const runtime = rt(never);
-    runtime.chronicle = runtime.chronicle.filter(entry => !MET.some(id => entry.id.endsWith(`.${id}`)));
-    runtime.completedEventIds = runtime.completedEventIds.filter(id => !MET.includes(id));
+    assert.equal(runtime.acquaintances['liuchao.character.xiao_zi']?.kind, 'encountered', '默认路线到这里见过小紫');
+    delete runtime.acquaintances['liuchao.character.xiao_zi'];
+    if (runtime.actorEngine?.acquaintance) delete runtime.actorEngine.acquaintance['liuchao.character.xiao_zi'];
     const shown = view.storyActionPresentation(action, never);
     assert.match(shown.label, /听臧修引荐小紫，改走陆路赴晴州$/);
     assert.doesNotMatch(shown.label, /抵达夜影关/);
