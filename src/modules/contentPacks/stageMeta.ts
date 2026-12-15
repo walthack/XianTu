@@ -19,7 +19,7 @@ export interface StageMetaEventPresentation {
 }
 /** 旧档兼容变体：形状同 eventNarrativeView.ts 的 TS_COMPAT_NARRATIVE_VARIANTS 条目（作者 note 已剥掉）。 */
 export interface StageMetaCompatNarrativeVariant {
-  when: Array<{ path: string; operator: 'eq' | 'neq'; value: string | number | boolean }>;
+  when: Array<{ path: string; operator: 'eq' | 'neq' | 'lt'; value: string | number | boolean }>;
   /** 先于事件自带的 narrativeVariants 生效（只改写文案字段，不参与 narrativeVariantReplacesCanonRail）。 */
   priority?: 'before-event-variants';
   replacesCanonRail?: true;

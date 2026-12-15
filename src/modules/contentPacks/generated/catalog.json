@@ -1,5 +1,5 @@
 {
-  "version": "331a742f259faed4",
+  "version": "a92108ae9ce4e996",
   "contracts": [
     {
       "meta": {
@@ -17706,7 +17706,28 @@
         },
         "events": {
           "lyl.event.linan_arrive_fengbo": {
-            "uiChapterId": "lyl.chapter.lin_an_bridge_arrival"
+            "uiChapterId": "lyl.chapter.lin_an_bridge_arrival",
+            "compatNarrativeVariants": [
+              {
+                "when": [
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "neq",
+                    "value": true
+                  },
+                  {
+                    "path": "acq.liuchao.character.xie_yi",
+                    "operator": "lt",
+                    "value": "encountered"
+                  }
+                ],
+                "name": "入钱塘门，风波亭",
+                "description": "程宗扬一行由钱塘门进入临安，车过城内的风波亭，亭后只有岳鹏举的一座空坟。程宗扬在亭前稍作停留，没有拜祭，随后随众人赶往保和坊落脚。",
+                "axisBeat": "程宗扬一行由钱塘门进入临安，途经风波亭，随后赶往落脚处。",
+                "objective": "由钱塘门进临安，经过风波亭，再去落脚处安顿",
+                "priority": "before-event-variants"
+              }
+            ]
           },
           "lyl.event.tail_li_shishi": {
             "uiChapterId": "lyl.chapter.lin_an_bridge_arrival"
