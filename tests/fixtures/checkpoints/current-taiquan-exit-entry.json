@@ -24116,6 +24116,34 @@
                   "backfilled": false
                 }
               },
+              "playerIdentities": {
+                "liuchao.identity.song.yuanwailang": {
+                  "identityId": "liuchao.identity.song.yuanwailang",
+                  "status": "active",
+                  "acquiredAtEventId": "lcq.event.tuntian_post",
+                  "history": [
+                    {
+                      "eventId": "lcq.event.tuntian_post",
+                      "op": "grant",
+                      "atStageId": "lcq.stage_12_jiangzhou_counterwar",
+                      "atWorldTurn": 7
+                    }
+                  ]
+                },
+                "liuchao.identity.song.baochao_zhushi": {
+                  "identityId": "liuchao.identity.song.baochao_zhushi",
+                  "status": "active",
+                  "acquiredAtEventId": "lyl.event.song_baochao_appointed",
+                  "history": [
+                    {
+                      "eventId": "lyl.event.song_baochao_appointed",
+                      "op": "grant",
+                      "atStageId": "lyl.xiaoyingzhou_blacksea_trap",
+                      "atWorldTurn": 10
+                    }
+                  ]
+                }
+              },
               "departedCast": [
                 "lcq.character.duan_qiang",
                 "lcq.character.wang_zhe",

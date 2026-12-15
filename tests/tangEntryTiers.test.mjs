@@ -32,7 +32,7 @@ const PLACEHOLDER = /^【占位·待剧情策划】/;
 const TIER_MARK = [['有舞阳侯、无汉使', /舞阳侯/], ['宋职', /宋使团/], ['两样都没有', /没有使节身份/]];
 
 test('汉使身份写在出使诏那一拍（han_succession_10_beat），记进身份账 playerIdentities', () => {
-  assert.deepEqual(rules.playerLedgerRules().identityGrants, [{ eventId: ENFEOFF, identityId: MARQUIS }, { eventId: EDICT, identityId: ENVOY }]);
+  assert.deepEqual(rules.playerLedgerRules().identityGrants.filter(rule => rule.identityId.startsWith('liuchao.identity.han.')), [{ eventId: ENFEOFF, identityId: MARQUIS }, { eventId: EDICT, identityId: ENVOY }]);
   // 舞阳侯身份写在受封那一拍；只完成武帝秘境不算
   const enfeoffed = rt([['lyg.dingtao_beijing', ENFEOFF], MIJING]);
   ledger.syncPlayerIdentities(enfeoffed);
