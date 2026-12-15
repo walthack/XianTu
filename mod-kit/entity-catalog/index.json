@@ -1581,12 +1581,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s10_04_left_army_review:review_left_army_fall_with_meng",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_10_jiangzhou_shadow_war.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s10_05_war_funds:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_10_jiangzhou_shadow_war.json",
       "aliases": []
@@ -3255,30 +3249,6 @@
     },
     {
       "kind": "action",
-      "id": "lyl.event.char_he_yilian_canglan_alley:act.hyl.canglan.intercept",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.char_he_yilian_canglan_alley:act.hyl.canglan.stand_by",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.char_he_yilian_submit:act.hyl.submit.servant",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.char_he_yilian_submit:act.hyl.submit.servant_saved",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lyl.event.debut_jianyuji:advance_curated_event",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -3365,18 +3335,6 @@
       "kind": "action",
       "id": "lyl.event.find_exit:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_beiyuan_council:settle_luoshui_shipping_control",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_case_with_lujing:follow_lujing_shangtang_case",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
     {
@@ -3491,12 +3449,6 @@
       "kind": "action",
       "id": "lyl.event.han_sponsor_dingtao:withhold_dingtao_sponsorship",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.han_suanmin_talk:talk_suanmin_and_staffing_line",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
       "aliases": []
     },
     {
@@ -10837,18 +10789,6 @@
     },
     {
       "kind": "event",
-      "id": "lyl.event.char_he_yilian_canglan_alley",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.char_he_yilian_submit",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
       "id": "lyl.event.debut_jianyuji",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -10929,18 +10869,6 @@
       "kind": "event",
       "id": "lyl.event.find_exit",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_core_conflict.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.han_beiyuan_council",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.han_case_with_lujing",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
     {
@@ -11043,12 +10971,6 @@
       "kind": "event",
       "id": "lyl.event.han_sponsor_dingtao",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "event",
-      "id": "lyl.event.han_suanmin_talk",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
       "aliases": []
     },
     {
@@ -11859,24 +11781,6 @@
       "kind": "fact",
       "id": "lyg.event.yangwuhou_rumor.knowledge.public_spread",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.mijing_rumen.json",
-      "aliases": []
-    },
-    {
-      "kind": "fact",
-      "id": "lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_captured",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "fact",
-      "id": "lyl.event.char_he_yilian_canglan_alley.knowledge.he_yilian_saved",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "fact",
-      "id": "lyl.event.char_he_yilian_submit.knowledge.he_yilian_bond_servant",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
     },
     {
@@ -13405,18 +13309,6 @@
     },
     {
       "kind": "flag",
-      "id": "event.char_he_yilian_canglan_alley.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "event.char_he_yilian_submit.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
       "id": "event.charge_sudaji_fee.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_02.json",
       "aliases": []
@@ -13789,18 +13681,6 @@
     },
     {
       "kind": "flag",
-      "id": "event.han_beiyuan_council.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "event.han_case_with_lujing.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
       "id": "event.han_court_grain_blame.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json",
       "aliases": []
@@ -13905,12 +13785,6 @@
       "kind": "flag",
       "id": "event.han_sponsor_dingtao.done",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "event.han_suanmin_talk.done",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json",
       "aliases": []
     },
     {
@@ -16221,12 +16095,6 @@
       "kind": "flag",
       "id": "scene.f03.escaped",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "scene.song_s12_10.result",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_12_jiangzhou_counterwar.json",
       "aliases": []
     },
     {
@@ -19739,36 +19607,6 @@
     },
     {
       "kind": "scene",
-      "id": "combat.song.s10_06.yu_baiying",
-      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
-      "aliases": []
-    },
-    {
-      "kind": "scene",
-      "id": "combat.song.s10_08.blacksea_lair",
-      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
-      "aliases": []
-    },
-    {
-      "kind": "scene",
-      "id": "combat.song.s11_06.guo_zun",
-      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
-      "aliases": []
-    },
-    {
-      "kind": "scene",
-      "id": "combat.song.s12_06.haoshuichuan",
-      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
-      "aliases": []
-    },
-    {
-      "kind": "scene",
-      "id": "combat.song.s12_10.qin_han",
-      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
-      "aliases": []
-    },
-    {
-      "kind": "scene",
       "id": "encounter.f07.geluo_suspicion",
       "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
       "aliases": []
@@ -21396,18 +21234,6 @@
     {
       "kind": "text",
       "id": "actionDisplay.lcq.event.s03b_yinzhu_xiongerpu.yinzhu_strikes_ajia.line",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "actionDisplay.lcq.event.weapon_deal_with_geluo.close_weapon_deal_with_geluo.label",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "actionDisplay.lcq.event.weapon_deal_with_geluo.close_weapon_deal_with_geluo.line",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -25613,234 +25439,6 @@
     },
     {
       "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_01",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_02",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_03",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_03b_snake_flower_bridge",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_04",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_04b_lingfei_baiyi_crisis",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_05",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_05b",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_06",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_07_qingyuan_jiankang",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_08_jiankang_coup",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_09_trade_and_escape",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_10_jiangzhou_shadow_war",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_11_lieshan_battle",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lcq.stage_12_jiangzhou_counterwar",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.buddhist_conspiracy",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.changgan_begins",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.changgan_interlude",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.dingtao_beijing",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.ganlu_aftershock",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.ganlu_bian",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.han_succession",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.liangzhou_league",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.mijing_rumen",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.qin_xianyang",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.shituolin_endgame",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyg.shixiang_ambush",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.han_palace_endgame",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.jiangzhou_retreat",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.lin_an_black_sea",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.lin_an_bridge",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.luoyang_cloud_secret",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.luoyang_coup",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.taiquan_afterfall",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.taiquan_core_conflict",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.taiquan_expedition",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.taiquan_sacred_fruit",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "questBoard.stageTitle.lyl.xiaoyingzhou_blacksea_trap",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
       "id": "realm.breakthrough.capped",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -25956,36 +25554,6 @@
     {
       "kind": "text",
       "id": "scene.defense.part.yield",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "scene.move.reject.bad_item",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "scene.move.reject.bad_lever",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "scene.move.reject.bad_target",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "scene.move.reject.goal_unavailable",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "scene.move.reject.unknown_goal",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
