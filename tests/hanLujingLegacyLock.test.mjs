@@ -22,7 +22,7 @@ const LOCKS = { 'lyl.event.han_yuedan_ping': LY, 'lyl.event.han_huo_villa': LY, 
 const CLOSE = 'lyg.event.s02_09';
 const LOCK = { path: `acq.${LU}`, operator: 'exists' };
 // 锁住时的提示（总策划 2026-12-15 14:40 代定第 3 条）：三拍各一条只换目标的说法，读「相识账里卢景低于见过」。
-const HINT = '星月湖尚不信任——先结识卢景，再来追岳帅遗产这条线';
+const HINT = '星月湖尚不信任你——先结识卢景，岳帅留下的线索才会对你敞开';
 
 const MODS = await loadMainlineMods();
 const modOf = (id, mods = MODS) => mods.find(m => m.manifest.id === id);
