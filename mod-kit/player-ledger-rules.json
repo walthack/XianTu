@@ -9,6 +9,14 @@
     {
       "eventId": "lyg.event.han_succession_10_beat",
       "identityId": "liuchao.identity.han.tang_envoy"
+    },
+    {
+      "eventId": "lcq.event.tuntian_post",
+      "identityId": "liuchao.identity.song.yuanwailang"
+    },
+    {
+      "eventId": "lyl.event.song_baochao_appointed",
+      "identityId": "liuchao.identity.song.baochao_zhushi"
     }
   ],
   "identityRevokes": [],
