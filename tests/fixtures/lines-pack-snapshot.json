@@ -9168,7 +9168,7 @@
     ]
    ]
   },
-  "storyRouteLocationProbeCount": 1158,
+  "storyRouteLocationProbeCount": 1160,
   "storyRouteLocation": {
    "lcq.event.ningyu_regicide_offer": "南荒途中·商队宿处",
    "lcq.event.iron_bridge_ambush": "南荒途中·铁索桥",
@@ -10063,7 +10063,7 @@
    }
   ],
   "beatsAtUndefined": [],
-  "beatsAtProbeCount": 595,
+  "beatsAtProbeCount": 596,
   "beatsAt": {
    "lcq.event.s01_03": [
     {
