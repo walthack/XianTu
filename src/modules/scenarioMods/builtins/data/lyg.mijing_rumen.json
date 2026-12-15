@@ -6023,6 +6023,10 @@
             "path": "flags.event.s02_08.done",
             "operator": "eq",
             "value": true
+          },
+          {
+            "path": "acq.liuchao.character.lu_jing",
+            "operator": "exists"
           }
         ],
         "completion": [
@@ -6047,6 +6051,19 @@
         "axisAnchor": "六朝燕歌行·#24·笑颜",
         "axisBeat": "程拜武帝像后星光化游龙绕身，众人震惊误认有帝王血脉。",
         "objective": "在武帝像前观察真龙异象",
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "acq.liuchao.character.lu_jing",
+                "operator": "lt",
+                "value": "encountered"
+              }
+            ],
+            "objective": "星月湖尚不信任你——先结识卢景，岳帅留下的线索才会对你敞开",
+            "playerVisibleHint": "还不认识卢景"
+          }
+        ],
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -6062,7 +6079,13 @@
                 "success": "你已亲自执行“在武帝像前观察真龙异象”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
-              }
+              },
+              "visibleWhen": [
+                {
+                  "path": "acq.liuchao.character.lu_jing",
+                  "operator": "exists"
+                }
+              ]
             }
           ]
         }
