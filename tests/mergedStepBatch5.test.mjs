@@ -37,7 +37,8 @@ const KEPT = {
   [DT]: ['s01_09', 'highlight_banchao_lamb_leg'].map(G),
 };
 // 并步之后单独改过的拍：抵留仙坪的行商说法 2026-12-15 从 done s02_09 换成读汉使身份（清单 V2），只动 narrativeVariants[0].when
-const LATER_EDITED = new Set([G('tang_liuxianping_arrive')]);
+// 武帝像前、月旦评、霍府别院 2026-12-15 各加了「相识账里有卢景」的锁（用户定甲版），只动 conditions 和动作的 visibleWhen（hanLujingLegacyLock.test.mjs 钉）
+const LATER_EDITED = new Set([G('tang_liuxianping_arrive'), G('s02_09'), E('han_yuedan_ping'), E('han_huo_villa')]);
 // 默认路线上不轮到的并步拍（走链核过）
 const OFF_ROUTE = [E('han_power_vacuum'), G('xiaozi_teleported_into_dayanta')];
 const ON_ROUTE = Object.keys(MERGED).filter(id => !OFF_ROUTE.includes(id));

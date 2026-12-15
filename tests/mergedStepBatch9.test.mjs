@@ -31,7 +31,11 @@ const EXIT_SA = 'lyg.changgan_interlude';
 // 何漪莲车内一拍在第九批之后另改过（2026-12-03 用户定：两支都归顺、删定盟动作），AF「原样」比较不含这一拍。
 // 朝会粮草账第十批（2026-12-03）并成一个入口、显示改写挂到并后的入口上（mergedStepBatch10.test.mjs 钉），同样不含。
 // 下水道救人一拍 2026-12-10 加了拍后果声明（consequences，用户 22:01 批方案 C），同样不比（beatConsequences.test.mjs 钉）。
-const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', GRAIN, 'lyl.event.taiquan_afterfall_02_beat']);
+const CASE = 'lyl.event.han_case_with_lujing';
+/** 上汤脚店案 2026-12-15 新加（用户定甲版，hanLujingLegacyLock.test.mjs 钉）：比「事件以外原样」前，把它在章名单和初始旗标里的条目摘掉。 */
+const withoutCase = scenario => ({ ...scenario, chapters: scenario.chapters.map(c => ({ ...c, eventIds: c.eventIds.filter(id => id !== CASE) })),
+  initialFlags: Object.fromEntries(Object.entries(scenario.initialFlags).filter(([k]) => k !== 'event.han_case_with_lujing.done')) });
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', GRAIN, 'lyl.event.taiquan_afterfall_02_beat', CASE]);
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
 const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
@@ -98,7 +102,7 @@ test('第九批数据：2 拍各一个入口、入口名对、原两步的话相
   for (const s of STAGES) {
     const others = doc => doc.scenario.events.filter(e => !MERGED[e.id] && !LATER_EDITED.has(e.id));
     assert.deepEqual(others(NOW[s]), others(BEFORE[s]), `${s} 别的拍原样`);
-    const { scenario: { events: _x, ...restNow }, ...topNow } = NOW[s];
+    const { scenario: { events: _x, ...nowRest }, ...topNow } = NOW[s], restNow = withoutCase(nowRest);
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
     assert.deepEqual([topNow, restNow], [topOld, restOld], `${s} 事件以外原样`);
   }
