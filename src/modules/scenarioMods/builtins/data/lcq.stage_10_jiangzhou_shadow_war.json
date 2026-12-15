@@ -4113,24 +4113,9 @@
           {
             "when": [
               {
-                "path": "done.lcq.event.xiaozi_first_appears",
-                "operator": "neq",
-                "value": true
-              },
-              {
-                "path": "done.lcq.event.debut_xiaozi",
-                "operator": "neq",
-                "value": true
-              },
-              {
-                "path": "done.lcq.event.s07_03_xiaozi_appears",
-                "operator": "neq",
-                "value": true
-              },
-              {
-                "path": "done.lcq.event.xieyi_entrustment",
-                "operator": "neq",
-                "value": true
+                "path": "acq.liuchao.character.xiao_zi",
+                "operator": "lt",
+                "value": "encountered"
               }
             ],
             "name": "夜影关封航",

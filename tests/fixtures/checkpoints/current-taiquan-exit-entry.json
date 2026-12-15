@@ -11953,6 +11953,7 @@
                   "beat.baihu.o3_report": 5,
                   "beat.lmz.l3_harpoon": 5,
                   "beat.ningyu.y5_enter": 5,
+                  "beat.ningyu.y5_rejoin": 5,
                   "beat.lmz.l4_reunion": 5,
                   "beat.lmz.l5_redlight": 5,
                   "beat.baihu.o5_deadline": 5,
@@ -11979,6 +11980,7 @@
                 "event.han_shouyang_gaoyanei.done": false,
                 "event.han_wudu_bingsi.done": false,
                 "event.jin_guangyuan_ledger.done": false,
+                "event.han_case_with_lujing.done": false,
                 "event.han_court_grain_blame.done": false,
                 "event.xingyin_beast_traps.done": false,
                 "event.pan_yu_tentacle_clash.done": false,
@@ -17868,6 +17870,7 @@
                     "lyl.event.han_wudu_bingsi",
                     "lyl.event.jin_guangyuan_ledger",
                     "lyl.event.taiquan_afterfall_08_beat",
+                    "lyl.event.han_case_with_lujing",
                     "lyl.event.taiquan_afterfall_09_beat",
                     "lyl.event.han_court_grain_blame",
                     "lyl.event.taiquan_afterfall_10_beat",
@@ -18949,6 +18952,55 @@
                       }
                     ],
                     "settleBy": "outcome"
+                  }
+                },
+                {
+                  "id": "lyl.event.han_case_with_lujing",
+                  "name": "上汤脚店案",
+                  "description": "朱老头与小紫撇下程宗扬，去同黑魔海巫宗谈事。程宗扬去找卢景打发时间——卢景顶着「阳泉暴氏」的招牌在洛都接生意。夜里一个自称姓唐的中年人上门，要找出初九那晚在城西上汤镇一家客栈落脚的所有客人：不知男女、不知来历，而那间客栈昨日已被一把火烧光，店主也葬身火场；十日内每找到一人酬五百金铢。卢景从来人避讳「不疑」二字，听出事主是颍阳侯吕不疑，接下了生意，半夜拖着程宗扬出城去上汤走访，到镇上才问出那间客栈叫长兴脚店。两人抽丝剥茧找出其中几人，被找到的人却接连死于「意外」。",
+                  "axisId": null,
+                  "axisMethod": "han-line-fill-axis-pending",
+                  "axisAnchor": "六朝云龙吟·第51集·连环杀劫",
+                  "axisSeq": 749,
+                  "axisBeat": "程宗扬随卢景接下寻人的生意，去上汤走访长兴脚店的旧客，发现被找出的人接连死于意外。",
+                  "critical": true,
+                  "conditions": [
+                    {
+                      "path": "flags.event.taiquan_afterfall_08.done",
+                      "operator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "completion": [
+                    {
+                      "path": "flags.event.han_case_with_lujing.done",
+                      "operator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "relatedCharacterIds": [
+                    "liuchao.character.cheng_zongyang",
+                    "liuchao.character.lu_jing"
+                  ],
+                  "objective": "去找卢景，跟他接一桩生意打发时间",
+                  "playerCompletionContract": {
+                    "kind": "objective_action",
+                    "settleOn": [
+                      "success"
+                    ],
+                    "actions": [
+                      {
+                        "id": "follow_lujing_shangtang_case",
+                        "label": "跟卢景去上汤查脚店的旧客",
+                        "actionText": "我跟着卢五哥接下这桩寻人的生意，随他去上汤，把初九那晚在那间客栈落过脚的人一个个找出来。",
+                        "timeCost": 1,
+                        "outcomeText": {
+                          "success": "你随卢景查过了上汤长兴脚店的旧客：找出了几个人，可他们一个接一个都死于『意外』。",
+                          "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                          "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                        }
+                      }
+                    ]
                   }
                 },
                 {

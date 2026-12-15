@@ -23,7 +23,11 @@ const AF = 'lyl.taiquan_afterfall';
 const GRAIN = 'lyl.event.han_court_grain_blame';
 // 何漪莲车内一拍在第十批之后另改过（2026-12-03 用户 22:07：两支各配一个按钮），「别的拍原样」比较不含这一拍（heyilianTwoBeats.test.mjs 钉）。
 // 下水道救人一拍 2026-12-10 加了拍后果声明（consequences，用户 22:01 批方案 C），同样不比（beatConsequences.test.mjs 钉）。
-const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', 'lyl.event.taiquan_afterfall_02_beat']);
+const CASE = 'lyl.event.han_case_with_lujing';
+/** 上汤脚店案 2026-12-15 新加（用户定甲版，hanLujingLegacyLock.test.mjs 钉）：比「事件以外原样」前，把它在章名单和初始旗标里的条目摘掉。 */
+const withoutCase = scenario => ({ ...scenario, chapters: scenario.chapters.map(c => ({ ...c, eventIds: c.eventIds.filter(id => id !== CASE) })),
+  initialFlags: Object.fromEntries(Object.entries(scenario.initialFlags).filter(([k]) => k !== 'event.han_case_with_lujing.done')) });
+const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', 'lyl.event.taiquan_afterfall_02_beat', CASE]);
 const LABEL = '在朝会上追问粮草不继之责';
 const SHOWN = `观察 · ${LABEL}`;
 // 原两步禁写／必达在入口的话里的落点
@@ -79,7 +83,7 @@ test('第十批数据：粮草账一个入口、入口名对、原两步原句�
   assert.deepEqual(cRest, oldCRest);
   const others = doc => doc.scenario.events.filter(e => e.id !== GRAIN && !LATER_EDITED.has(e.id));
   assert.deepEqual(others(NOW), others(BEFORE), '别的拍原样');
-  const { scenario: { events: _x, ...restNow }, ...topNow } = NOW;
+  const { scenario: { events: _x, ...nowRest }, ...topNow } = NOW, restNow = withoutCase(nowRest);
   const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE;
   assert.deepEqual([topNow, restNow], [topOld, restOld], '事件以外原样');
 });
