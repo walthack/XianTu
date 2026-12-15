@@ -1,5 +1,5 @@
 {
-  "version": "6bd16b6d6fe27887",
+  "version": "38ece4217e712524",
   "contracts": [
     {
       "meta": {
@@ -15657,6 +15657,7 @@
         "lyl.event.taiquan_afterfall_07_beat",
         "lyl.event.han_wudu_bingsi",
         "lyl.event.jin_guangyuan_ledger",
+        "lyl.event.han_case_with_lujing",
         "lyl.event.taiquan_afterfall_08_beat",
         "lyl.event.taiquan_afterfall_09_beat",
         "lyl.event.han_court_grain_blame",
@@ -15806,6 +15807,18 @@
             "提前演出后续剧情"
           ],
           "allowedElaboration": "可补足翻查旧账的经过，不得改写账目指向龙宸的结论。"
+        },
+        {
+          "eventId": "lyl.event.han_case_with_lujing",
+          "mustReach": "程宗扬随卢景接下寻人的生意，去上汤走访初九那晚住过长兴脚店的客人；卢景听出事主是颍阳侯吕不疑，两人找出其中几人，被找到的人却接连死于意外。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "本拍就查明脚店里那晚发生了什么",
+            "本拍就找到严君平",
+            "与颍阳侯当面冲突",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足卢景乔装走访的手段与两人的斗嘴，不得改写委托的条件与被找到的人接连身亡的走向。"
         },
         {
           "eventId": "lyl.event.taiquan_afterfall_08_beat",
@@ -19858,6 +19871,12 @@
           "status": "ready",
           "stageId": "lyl.taiquan_afterfall",
           "eventId": "lyl.event.han_wudu_bingsi"
+        },
+        {
+          "reviewSummary": "跟卢景去上汤查脚店的旧客，被找到的人接连死于意外",
+          "status": "ready",
+          "stageId": "lyl.taiquan_afterfall",
+          "eventId": "lyl.event.han_case_with_lujing"
         },
         {
           "reviewSummary": "与冯子都结交探听渠道——高智商、徐璜登场",

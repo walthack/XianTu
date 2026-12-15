@@ -104,6 +104,42 @@
       "path": "canon.characters[id=liuchao.character.mao_yan_shou].profile.appearance",
       "from": "十五六岁年纪，面上一块巴掌大的青色疤痕，从左眉一直延伸到眼下；瘦巴巴的身体",
       "to": "面上一块巴掌大的青色疤痕，从左眉一直延伸到眼下；瘦巴巴的身体"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_09].conditions",
+      "from": [
+        {
+          "path": "flags.event.s02_08.done",
+          "operator": "eq",
+          "value": true
+        }
+      ],
+      "to": [
+        {
+          "path": "flags.event.s02_08.done",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "acq.liuchao.character.lu_jing",
+          "operator": "exists"
+        }
+      ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.s02_09].playerCompletionContract.actions[id=advance_declared_objective]",
+      "afterKey": "outcomeText",
+      "beforeKey": null,
+      "entries": {
+        "visibleWhen": [
+          {
+            "path": "acq.liuchao.character.lu_jing",
+            "operator": "exists"
+          }
+        ]
+      }
     }
   ]
 }

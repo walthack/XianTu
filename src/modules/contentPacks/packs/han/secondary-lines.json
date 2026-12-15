@@ -70,6 +70,12 @@
         "eventId": "lyl.event.han_wudu_bingsi"
       },
       {
+        "reviewSummary": "跟卢景去上汤查脚店的旧客，被找到的人接连死于意外",
+        "status": "ready",
+        "stageId": "lyl.taiquan_afterfall",
+        "eventId": "lyl.event.han_case_with_lujing"
+      },
+      {
         "reviewSummary": "与冯子都结交探听渠道——高智商、徐璜登场",
         "status": "ready",
         "stageId": "lyl.taiquan_afterfall",
