@@ -18,7 +18,7 @@ import type { ScenarioMod } from './schema';
 import { buildExpandScenarioInitialization, type ExpandScenarioInitialization } from './expandInitializer';
 import { settleNanhuangStageTransition, currentTravelCompanions, reconcileLastCardCompanions } from './travel/travelLedger';
 import { withNativeScenarioLocationType } from './locationTypes';
-import { advanceScenarioRuntime, createScenarioProgress, getInitialScenarioChapterId, type ScenarioProgressState } from './runtime';
+import { advanceScenarioRuntime, createScenarioProgress, getInitialScenarioChapterId, type ScenarioProgressState, type ScenarioChronicleEntry } from './runtime';
 import { applyScenarioRelationshipsToSave } from './relationships';
 import { getCanonRailProfile, isDefaultLineQuarantinedStageId } from './canonRail';
 import { overlayQingyuStage02Opening } from './qingyuOpeningPlaytest';
@@ -366,6 +366,32 @@ function isWorldlineFlagKey(key: string, persistentContractFlags: ReadonlySet<st
     || key === 'event.gamble_bond_signed.outcome';
 }
 
+/** 正常重入一关时只恢复亲历完成的进度，不重放动作合同或补发奖励。 */
+function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
+  chronicle?: ScenarioChronicleEntry[];
+  reputationGrantedEventIds?: string[];
+}): void {
+  const recorded = new Set((runtime.chronicle || [])
+    .filter(entry => entry.type === 'event' && entry.stageId === runtime.modId)
+    .map(entry => entry.id));
+  const restored = runtime.events.filter(event => recorded.has(`chronicle.${runtime.modId}.${event.id}`));
+  if (!restored.length) return;
+  const ids = restored.map(event => event.id);
+  runtime.completedEventIds = [...new Set([...runtime.completedEventIds, ...ids])];
+  runtime.activeEventIds = runtime.activeEventIds.filter(id => !ids.includes(id));
+  for (const event of restored) {
+    for (const condition of event.completion || []) {
+      // 完成合同的 flag 等值条件可以精确恢复；不从历史反推背包、数值或其他世界状态。
+      if (condition.path.startsWith('flags.') && condition.operator === 'eq' && condition.value !== undefined) {
+        runtime.flags[condition.path.slice('flags.'.length)] = condition.value;
+      }
+    }
+  }
+  // 共历好感与声望按 completedEventIds 扫描；历史完成只登记，不能再结算一次。
+  runtime.affinityGrantedEventIds = [...new Set([...(runtime.affinityGrantedEventIds || []), ...ids])];
+  runtime.reputationGrantedEventIds = [...new Set([...(runtime.reputationGrantedEventIds || []), ...ids])];
+}
+
 /**
  * 地图入口关走完后回到出发关：以入关时存下的出发关 runtime（mapEntryResume.runtime）为底恢复关内进度，
  * 玩家历史（编年史、身份/相识/知识账、世界线 flag 等）取入口关当前值。不另计时，不重发初始物品。
@@ -486,7 +512,7 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   backfillRelationshipIds(saveData, rt.canon?.characters);
   const relationSnapshot = structuredClone((saveData as any)?.社交?.关系 || {});
   // 世界线分歧是玩家历史，不是当前关卡模板数据。切关时必须跨关携带；
-  // done/章节进度仍按新关初始化，只继承分支、人物状态与 void 审计标记。
+  // 关内进度先按模板初始化，目标关已有的编年史事件在首次推进前恢复。
   const divergenceSnapshot = structuredClone(Array.isArray(rt.divergences) ? rt.divergences : []);
   const chronicleSnapshot = structuredClone(Array.isArray(rt.chronicle) ? rt.chronicle : []);
   // 相识账本同理：玩家见过谁是**玩家历史**，换一关不会变回没见过。
@@ -632,6 +658,7 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
     newRuntime.completedEventIds = [...new Set([...newRuntime.completedEventIds, entry.eventId])];
     newRuntime.activeEventIds = newRuntime.activeEventIds.filter((id: string) => id !== entry.eventId);
   }
+  if (!entry) restoreChronicleEventProgress(newRuntime);
   // 立即推进一轮：激活新关首章/首批事件
   const advanced = advanceScenarioRuntime(next);
   const advancedRuntime = (advanced.saveData as any)?.世界?.状态?.剧本模组;
