@@ -435,7 +435,7 @@ test('汉 五线补全 H1–H20（2026-10-28）：默认路线从临安收束起
   }
   assert.deepEqual(table.steps.map(s => s.id).slice(4, 7), ['han_zhu_urge_luo_alt', 'han_yunruyao_bing', 'han_camera_palace_alt'], '饼肆挪到 han_zhu_urge_luo_alt 之后');
   assert.equal(texts['lineCompass.han.step.han_yunruyao_bing'], '在舞都城里走走看看');
-  // H1 带上高智商：完成后相识账记 encountered，饼肆那步的 when 才成立
+  // H1 带上高智商：完成后相识账记 encountered；饼肆那步 2026-12-15 起不再读它（总策划代定，跳过宋线的档也出这一句）
   assert.ok(eventOf.get(H1).relatedCharacterIds.includes('liuchao.character.gao_zhishang'));
   // ④ 逐拍走：焦点＝本线表里的拍时当前线是汉；带文案的步按表序出现、不回跳
   const acq = { 'liuchao.character.gao_zhishang': { kind: 'encountered' } };
@@ -465,6 +465,7 @@ test('汉 五线补全 H1–H20（2026-10-28）：默认路线从临安收束起
   for (const id of [H2, lyl('taiquan_afterfall_10_beat'), lyl('s05_01'), H6]) assert.ok(!ENTRY.includes(card(eventOf.get(id).stageId, upTo(id), undefined, acq)?.step), `${id} 之前不再出入口提示`);
   // 饼肆：afterfall_07 之后显示到饼肆完成；饼肆当焦点出指南针
   assert.equal(card(AF, upTo(H2), undefined, acq).step, HINTS.han_yunruyao_bing);
+  assert.equal(card(AF, upTo(H2), undefined, {}).step, HINTS.han_yunruyao_bing, '没见过高智商的档也出这一句');
   assert.equal(card(AF, upTo(H2), H2, acq).step, pointer(AF, H2));
   assert.notEqual(card(AF, upTo(lyl('jin_guangyuan_ledger')), undefined, acq).step, HINTS.han_yunruyao_bing, '饼肆之后不再显示');
   // 霍府：进洛都之后显示到霍府别院完成，之后不再显示
