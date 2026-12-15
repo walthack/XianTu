@@ -137,7 +137,8 @@ test('R-8：表现不变——合并的 4 对非待建步，见过和没见过�
     // 入汉四步已改挂 H1（五线补全·汉 2026-10-28，不再 pending）：编年史按真实顺序先过 H1
     ['han_zhu_urge_luo', 'shang_zhen_yu', [PACT, 'lyl.event.han_shouyang_gaoyanei'], 'lyl.event.s05_01', '在舞都打听平亭侯下狱的风波'],
     // 进宫看看已挪到进洛都那一拍（s05_01）之前（原著顺序，总策划定）：编年史按真实顺序，afterfall_09 之后、s05_01 之前
-    ['han_camera_palace', 'si_ming_xin', [PACT, 'lyl.event.taiquan_afterfall_07_beat', 'lyl.event.taiquan_afterfall_09_beat'], 'lyl.event.s06_01', '进宫看看'],
+    // 2026-12-15 饼肆那步去掉 acq 高智商条件后，没演饼肆的档会先停在饼肆那一句；编年史按真实顺序补上饼肆（rail 730，在 afterfall_09 之前）
+    ['han_camera_palace', 'si_ming_xin', [PACT, 'lyl.event.taiquan_afterfall_07_beat', 'lyl.event.han_wudu_bingsi', 'lyl.event.taiquan_afterfall_09_beat'], 'lyl.event.s06_01', '进宫看看'],
     ['han_liujian_yuxi', 'zhao_feiyan', [PACT, 'lyl.event.emperor_death_spreads'], 'lyl.event.han_palace_endgame_08_beat', '去长秋宫看看'],
   ];
   for (const [label, who, done, focus, sentence] of cases) {
@@ -147,7 +148,7 @@ test('R-8：表现不变——合并的 4 对非待建步，见过和没见过�
     }
   }
   // 斯明信那对：原「见过」版另要求走过太泉；走过太泉、见过斯明信也照样出这一句
-  const viaTaiquan = stepOf(saveOf([PACT, 'lyl.event.taiquan_portal_exit', 'lyl.event.taiquan_afterfall_07_beat', 'lyl.event.taiquan_afterfall_09_beat'], ['si_ming_xin']), 'lyl.event.s06_01');
+  const viaTaiquan = stepOf(saveOf([PACT, 'lyl.event.taiquan_portal_exit', 'lyl.event.taiquan_afterfall_07_beat', 'lyl.event.han_wudu_bingsi', 'lyl.event.taiquan_afterfall_09_beat'], ['si_ming_xin']), 'lyl.event.s06_01');
   assert.equal(viaTaiquan?.step, '进宫看看');
   const qin = compass.lineCompassTable().lines.find(l => l.lineId === 'qin').steps.find(s => s.id === 'qin_entry_xu_unmet');
   assert.equal(qin.pending, undefined);

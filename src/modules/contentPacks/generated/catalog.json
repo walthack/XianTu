@@ -1,5 +1,5 @@
 {
-  "version": "ed540e27e4884560",
+  "version": "5b608e8d8eb8ea35",
   "contracts": [
     {
       "meta": {
@@ -33669,15 +33669,8 @@
           {
             "id": "han_yunruyao_bing",
             "eventId": "lyl.event.han_wudu_bingsi",
-            "when": [
-              {
-                "path": "acq.liuchao.character.gao_zhishang",
-                "operator": "gte",
-                "value": "encountered"
-              }
-            ],
             "hintKey": "lineCompass.han.step.han_yunruyao_bing",
-            "note": "H2 舞都饼肆（五线补全·汉 2026-10-28，afterfall rail 730）；按原著序挪到 han_zhu_urge_luo_alt（728）之后；lyl:24180、24262–24267"
+            "note": "H2 舞都饼肆（五线补全·汉 2026-10-28，afterfall rail 730）；按原著序挪到 han_zhu_urge_luo_alt（728）之后；lyl:24180、24262–24267；总策划 2026-12-15 代定（可推翻）：去掉 acq 高智商条件，跳过宋线、没见过高智商的档也出这一句（照 R-8 先例）"
           },
           {
             "id": "han_camera_palace_alt",
