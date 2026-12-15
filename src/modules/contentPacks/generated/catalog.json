@@ -1,5 +1,5 @@
 {
-  "version": "5b608e8d8eb8ea35",
+  "version": "bec6cf87491f3c1c",
   "contracts": [
     {
       "meta": {
@@ -33753,13 +33753,13 @@
             "eventId": "lyg.event.tang_liuxianping_arrive",
             "when": [
               {
-                "path": "done.lyg.event.s02_09",
+                "path": "identity.liuchao.identity.han.tang_envoy",
                 "operator": "eq",
                 "value": true
               }
             ],
             "hintKey": "lineCompass.tang.step.tang_entry_from_han",
-            "note": "T1 抵留仙坪（五线补全·唐 2026-10-28，changgan_begins 新首章「留仙坪」rail 1059，排在 s03_01 之前）；until 缺省＝T1 完成；走过汉那一版（P-05；lyg:8298、8478、8289）"
+            "note": "T1 抵留仙坪（五线补全·唐 2026-10-28，changgan_begins 新首章「留仙坪」rail 1059，排在 s03_01 之前）；until 缺省＝T1 完成；走过汉那一版（P-05；lyg:8298、8478、8289）；总策划 2026-12-15 12:58 代定（可推翻）：读点从 done s02_09 换成汉使身份，和留仙坪正文的行商说法同一读法（PR #239）"
           },
           {
             "id": "tang_entry",

@@ -531,6 +531,10 @@ test('唐 五线补全 T1–T24（2026-10-28）：默认路线从汉线收束起
   assert.equal(pointer(CB, T1), '去留仙坪');
   assert.equal(pointer(CB, T1, atTown), '');
   assert.equal(card(CB, upTo(T1), T1, undefined, atTown).step, HINTS.tang_entry_from_han);
+  // 2026-12-15：入口步读汉使身份（出使诏那一拍写入），不再读武帝秘境 s02_09；只演过武帝秘境、没有汉使身份的档落到「跳过汉」那一版
+  const noEdict = upTo(T1).filter(id => id !== lyg('han_succession_10_beat'));
+  assert.ok(noEdict.includes(lyg('s02_09')) && noEdict.length === upTo(T1).length - 1);
+  assert.equal(card(CB, noEdict, T1, undefined, atTown).step, HINTS.tang_entry);
   assert.equal(pointer(CB, T2, atTown), '见袁天罡', '镇上相士当焦点、人已在留仙坪：只见人');
   assert.equal(card(CB, upTo(T2), T2, undefined, atTown).step, pointer(CB, T2, atTown));
   for (const id of [T2, lyg('changgan_fanseng_hunt'), lyg('s03_01')]) {
