@@ -160,6 +160,33 @@ test('宋线补全：风波亭按谢艺生死与是否结识出文案——死�
   assert.match(alive.description, /不得出现谢艺墓/);
   assert.equal(view.narrativeVariantReplacesCanonRail(event, { 'branch.lcq.if_xieyi_longrest.active': true }, undefined, met), true);
   const stranger = view.resolveScenarioEventNarrative(event, {}, undefined, { acquaintances: {} });
-  assert.match(stranger.description, /不出谢艺的名字/);
+  assert.match(stranger.description, /岳鹏举的一座空坟/);
+  assert.doesNotMatch(stranger.description, /谢艺|两座/);
   assert.equal(view.narrativeVariantReplacesCanonRail(event, {}, undefined, { acquaintances: {} }), false, '未识只是条件化文案，不关闭 Canon Rail');
 });
+
+for (const snapshot of ['新档', '旧快照含变体', '旧快照无变体']) {
+  test(`N2 风波亭：${snapshot}未识只留一座岳坟，长养与已死文字不变`, () => {
+    const current = stageOf('lyl.lin_an_bridge').scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo');
+    const event = structuredClone(current);
+    if (snapshot === '旧快照含变体') event.narrativeVariants[1].description = '亭后有两座无碑的坟。程宗扬不曾结识谢艺。';
+    if (snapshot === '旧快照无变体') delete event.narrativeVariants;
+    const original = JSON.stringify(event);
+    for (const kind of [undefined, 'rumored', 'introduced']) {
+      const runtime = { acquaintances: kind ? { 'liuchao.character.xie_yi': { kind } } : {} };
+      const result = view.resolveScenarioEventNarrative(event, {}, undefined, runtime);
+      assert.match(result.description, /只有岳鹏举的一座空坟/);
+      assert.doesNotMatch([result.name, result.description, result.axisBeat, result.objective].join(''), /谢艺|两座/);
+      assert.equal(view.narrativeVariantReplacesCanonRail(event, {}, undefined, runtime), false);
+    }
+    const met = { acquaintances: { 'liuchao.character.xie_yi': { kind: 'encountered' } } };
+    assert.equal(view.resolveScenarioEventNarrative(event, {}, undefined, met).description, current.description);
+    const flags = { 'branch.lcq.if_xieyi_longrest.active': true };
+    // 无变体快照原本由默认正文处理；本补丁不改变其长养输出。
+    const expected = snapshot === '旧快照无变体' ? event.description : current.narrativeVariants[0].description;
+    for (const runtime of [met, { acquaintances: {} }]) {
+      assert.equal(view.resolveScenarioEventNarrative(event, flags, undefined, runtime).description, expected);
+    }
+    assert.equal(JSON.stringify(event), original, '读取展示不得改写旧存档事件');
+  });
+}
