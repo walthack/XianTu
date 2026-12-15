@@ -12,7 +12,6 @@
     "line.char.ning_yu｜beat.ningyu.o2_regicide｜otherEvent｜lcq.event.ningyu_regicide_offer",
     "line.char.ning_yu｜beat.ningyu.y3_fire｜otherEvent｜lcq.event.rainforest_black_shoal",
     "line.char.ning_yu｜beat.ningyu.y5_enter｜otherEvent｜lcq.event.guiwangdong_coop_pact",
-    "line.char.ning_yu｜beat.ningyu.y5_rejoin｜otherEvent｜lcq.event.blank_letter_and_dagu",
     "line.char.ning_yu｜beat.ningyu.y6.call｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
     "line.char.ning_yu｜beat.ningyu.y6.knock｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
     "line.char.ning_yu｜beat.ningyu.y6.recall｜otherEvent｜lcq.event.s05b_yeao_palm_ningyu_stays",
@@ -20,5 +19,45 @@
     "line.side.baihu｜beat.baihu.o1_price｜otherEvent｜lcq.event.charge_sudaji_fee",
     "line.side.baihu｜beat.baihu.o3_report｜otherEvent｜lcq.event.s04b_lingfei_baiyi_crisis_07",
     "line.side.baihu｜beat.baihu.o5_deadline｜otherEvent｜lcq.event.s05b_ice_gu_detour"
+  ],
+  "retainedNote": "总策划 2026-12-15 13:45 代定（可推翻）：下面各条算有意保留，不改检查器口径。检查器只读 violations，这一段只是说明。",
+  "retained": [
+    {
+      "reason": "正在演的主线插曲或主线拍内部步骤（看得见的条件表达不了「这场戏正在演」）",
+      "items": [
+        "beat.lmz.l1_crow（2 条）",
+        "beat.lmz.l3_harpoon",
+        "beat.lmz.l4_reunion",
+        "beat.ningyu.o2_regicide",
+        "beat.ningyu.y5_enter",
+        "beat.baihu.o1_price",
+        "beat.baihu.o3_report",
+        "beat.baihu.o5_deadline"
+      ]
+    },
+    {
+      "reason": "去掉时点会提前出（暴动前乐明珠已在鬼王宫在场）",
+      "items": [
+        "beat.lmz.l5_redlight"
+      ]
+    },
+    {
+      "reason": "窗口会提前、和戏对不上（凝羽离队比留村早 4 拍）",
+      "items": [
+        "beat.ningyu.y6.call",
+        "beat.ningyu.y6.knock",
+        "beat.ningyu.y6.recall",
+        "beat.ningyu.y6_door"
+      ]
+    },
+    {
+      "reason": "2026-12-15 走链验证没过（默认路线上去掉时点后会提前出现，脚本 work/uc15f-task/verify4.mjs）",
+      "items": [
+        "beat.lmz.l2.share（人到山涧、s04_03 还没演时提前 1 步）",
+        "beat.le_mingzhu.s04_03.pan_secret（同上）",
+        "line.char.le_mingzhu entry（乐明珠的相识在花苗寨一关就记了，入口提前 6 步）",
+        "beat.ningyu.y3_fire（人到黑石滩、主线拍还没演时提前 1 步）"
+      ]
+    }
   ]
 }
