@@ -3,7 +3,7 @@ import { lineClosedByWorldEvent } from './worldEvents';
  * 账本条件读取（身份账设计稿 2026-10-25 §4）：变体求值用的五类路径
  * identity.* / done.* / line.*.outcome / acq.* / knows.player.*，道具来路 item.*（补充设计稿 2026-10-26 §2.4），在队 party.*（同稿 §3.4，数据源 partyLedger.ts），进度期限 deadline.*（同稿 §4.5，数据源 progressDeadlines.ts），
  * 整线解锁 unlock.<lineId>（太泉解锁设计稿 2026-10-27 §4，数据源 lineUnlock.ts；要读存档里的境界，只有传了 save 的调用方读得到，否则为 undefined），
- * 派生读取点 compass.<id>（右栏线入口复用分析 2026-10-27 §6 R-3，总策划定；数据源＝收束唯一读取点 lineClosed：line.*.outcome，规则表无本线规则时退回 closedWhen）。
+ * 派生读取点 compass.<id>（右栏线入口复用分析 2026-10-27 §6 R-3，总策划定；数据源＝收束唯一读取点 lineClosed：line.*.outcome，规则表无本线的无条件规则时退回 closedWhen）。
  * 支线钥匙（PR-A，用户 2026-11-28 批）：物 item.<id>.held（现在背包里有）、属性 attr.<key>（魅力／心性／悟性／根骨＝先天六司＋后天六司，境界＝九级级数）、
  * 好感 favor.<characterId>（数字）与 favor.<characterId>.tier（好感档 id）。三样都读存档：没传 save 读成 undefined，任何 operator 都不成立。
  * 只读不写；读不到的账本一律当空。不是本模块的前缀交还原 flags 逻辑。

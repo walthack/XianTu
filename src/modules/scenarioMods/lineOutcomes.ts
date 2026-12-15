@@ -3,6 +3,8 @@
  * 档位集合（resolved/unresolved；「没去」＝无收束记录，不是档位）与是否只写一次只读数值配置 story.lineOutcome.{tiers,writeOnce}；判档线集合与失败是否结束游戏读各线包 nation-lines.json 的 judged／failEndsGame（G4）；写入只由规则表驱动，按完成顺序幂等同步。
  * 「这条线收束了没有」只有一个读取点 lineClosed（总策划定，真机 1f9f24127b4e 报告③）：当前线卡、compass.anyLineClosed、太泉解锁都读它。
  */
+import { evaluateLedgerCondition } from './ledgerConditions';
+import type { ScenarioCondition } from './schema';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
 import { logError } from '../diagnostics/log';
@@ -65,8 +67,8 @@ const lastFallback = new Map<string, boolean>();
 /**
  * 国家线是否已收束——唯一读取点（总策划定）。纯读，不写 flags。
  * ① line.<id>.outcome 已写（档位在 story.lineOutcome.tiers 里）：档位在 opts.tiers 里即收束，resolved、unresolved 都算；
- * ② 没写、规则表 lineOutcomes 里已有这条线的规则：未收束（等规则写档）；
- * ③ 规则表里还没有这条线的规则：退回读线的下一步表里配好的收束事件 closedWhen，按编年史判，记 identity 调试日志（结果变了才记）。
+ * ② 没写、规则表 lineOutcomes 里有这条线的无条件规则：未收束（等规则写档）；
+ * ③ 规则表里没有本线规则或只有条件规则（旧档可能缺条件记录）：退回读线的下一步表里配好的收束事件 closedWhen，按编年史判，记 identity 调试日志（结果变了才记）。
  * 「没去」「半路走掉」＝没有收束记录、也没走到收束事件，都不算（用户 2026-10-27 01:12 定）。不编各线胜负规则，规则表留给剧情侧填。
  * 太泉不计入由调用方的线集合决定（judgedLines、计入线 CLOSURE_TALLY_LINE_IDS 都不含 taiquan）。
  */
@@ -78,12 +80,12 @@ export function lineClosed(lineId: string, runtime: unknown, opts: LineClosedOpt
   const failures = FAILURE_CLOSURE_EVENTS;
   const done = new Set(orderedDoneEventIds(runtime));
   if (failures[lineId]?.some(eventId => done.has(eventId))) return (opts.tiers ?? lineOutcomeTiers()).includes('unresolved');
-  if (playerLedgerRules().lineOutcomes.some(rule => rule.lineId === lineId)) return false;
+  if (playerLedgerRules().lineOutcomes.some(rule => rule.lineId === lineId && !rule.when?.length)) return false;
   const closedWhen = (opts.lines ?? packLines()).find(line => line.lineId === lineId)?.closedWhen;
   const closed = !!closedWhen?.length && closedWhenHolds(closedWhen, done);
   if (debugEnabled('identity') && lastFallback.get(lineId) !== closed) {
     lastFallback.set(lineId, closed);
-    debugLog('identity', `[收束] ${lineId}：规则表 lineOutcomes 还没有本线规则，退回读线的下一步表收束事件（closedWhen，按编年史）→ ${closed ? '已收束' : '未收束'}`, () => ({ lineId, closedWhen }));
+    debugLog('identity', `[收束] ${lineId}：规则表 lineOutcomes 没有本线无条件规则，退回读线的下一步表收束事件（closedWhen，按编年史）→ ${closed ? '已收束' : '未收束'}`, () => ({ lineId, closedWhen }));
   }
   return closed;
 }
@@ -124,6 +126,25 @@ export interface SyncLineOutcomesOptions {
   backfilled?: boolean;
   /** 测试夹具可替换规则表；缺省读 mod-kit/player-ledger-rules.json */
   rules?: PlayerLedgerRules;
+  /** 持物等账本条件需要的存档；不传时沿用账本求值的缺省行为 */
+  save?: unknown;
+}
+
+/** 与事件变体相同：账本条件交现有求值器，flags 路径兼容嵌套及扁平场景旗标，仅 eq/neq。 */
+function outcomeConditionHolds(condition: ScenarioCondition, runtime: unknown, save?: unknown): boolean {
+  const ledger = evaluateLedgerCondition(condition, runtime, save);
+  if (ledger !== undefined) return ledger;
+  if (!condition.path.startsWith('flags.')) return false;
+  const flags = (runtime as { flags?: Record<string, unknown> }).flags ?? {};
+  const key = condition.path.slice('flags.'.length);
+  let actual: unknown = flags;
+  for (const part of key.split('.')) {
+    actual = actual && typeof actual === 'object' && !Array.isArray(actual)
+      ? (actual as Record<string, unknown>)[part] : undefined;
+  }
+  if (actual === undefined) actual = flags[key];
+  return condition.operator === 'eq' ? actual === condition.value
+    : condition.operator === 'neq' ? actual !== condition.value : false;
 }
 
 /** 按完成顺序扫规则表写 runtime.flags['line.<lineId>.outcome']；返回改动条数。 */
@@ -136,6 +157,7 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
   let changed = 0;
   for (const eventId of orderedDoneEventIds(runtime)) {
     for (const rule of byEvent.get(eventId) || []) {
+      if (rule.when && !rule.when.every(condition => outcomeConditionHolds(condition, runtime, opts.save))) continue;
       rt.flags ||= {};
       if (writeLineOutcome(rt.flags, rule.lineId, rule.outcome, eventId)) changed += 1;
     }

@@ -3,6 +3,7 @@
  * 规则表 mod-kit/player-ledger-rules.json，身份定义 mod-kit/entity-catalog/identities.json；唯一道具组 itemGroups 见补充设计稿 2026-10-26 §2.2，在队账 partyJoins / partyLeaves / partyOpenings 见同稿 §3.2，进度期限 progressTicks / progressDeadlines 见同稿 §4.3；
  * 档位集合、判档线集合、身份 kind 集合与期限数值只读数值配置 story.lineOutcome.tiers / story.identity.kinds / story.progressDeadline.limits 与各线包 nation-lines.json 的 judged（G4），这里不写死。
  */
+import type { ScenarioCondition } from './schema';
 import rulesJson from '../../../mod-kit/player-ledger-rules.json';
 import identitiesJson from '../../../mod-kit/entity-catalog/identities.json';
 import endingsJson from '../../../mod-kit/entity-catalog/endings.json';
@@ -22,7 +23,13 @@ export interface IdentityGrantRule {
 }
 export interface IdentityRevokeRule { eventId: string; identityId: string }
 /** outcome ∈ story.lineOutcome.tiers；lineId ∈ 判档线（各线包 nation-lines.json judged: true；太泉不判档） */
-export interface LineOutcomeRule { eventId: string; lineId: string; outcome: string }
+export interface LineOutcomeRule {
+  eventId: string;
+  lineId: string;
+  outcome: string;
+  /** 事件已完成后仍须全部满足；缺省或空数组沿用只按事件判档。 */
+  when?: ScenarioCondition[];
+}
 
 /** 唯一道具组（补充设计稿 2026-10-26 §2.2）：同一件东西在各书里的 id，组内任一件得过就不再发（口径读 story.itemProvenance.dedupeBy）。 */
 export interface ItemGroupRule {
@@ -241,6 +248,10 @@ export function validatePlayerLedgerRules(rules: PlayerLedgerRules, refs: Player
     checkEvent(where, rule.eventId);
     if (!lineIds.has(rule.lineId)) errors.push(`${where}lineId 未知：${rule.lineId}`);
     else if (!judgedLines.includes(rule.lineId)) errors.push(`${where}lineId 不在 story.lineOutcome.judgedLines（非判档线不写收束档）：${rule.lineId}`);
+    if (rule.when !== undefined && (!Array.isArray(rule.when) || rule.when.some(c =>
+      !c || typeof c.path !== 'string' || !['eq', 'neq', 'exists', 'gt', 'gte', 'lt', 'lte', 'includes'].includes(c.operator)))) {
+      errors.push(`${where}when 须为账本条件数组`);
+    }
     if (!tiers.includes(rule.outcome)) errors.push(`${where}outcome 不在 story.lineOutcome.tiers：${String(rule.outcome)}`);
   }
   validateItemGroups(rules.itemGroups ?? [], refs, errors);
