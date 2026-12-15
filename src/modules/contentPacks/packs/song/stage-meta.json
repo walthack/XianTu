@@ -18,6 +18,9 @@
       "events": {
         "lcq.event.s11_04_xingyue_appears": {
           "mood": "aspire"
+        },
+        "lcq.event.song_grain_yunzhou": {
+          "uiChapterId": "lcq.chapter.stage_11_lieshan_battle_grain"
         }
       }
     }

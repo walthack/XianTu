@@ -1061,6 +1061,7 @@
    "lcq.event.s11_10_sanchuankou_defeat": "<<FALLBACK>>",
    "lcq.event.qiushaojun_breaks_with_linzhilan": "<<FALLBACK>>",
    "lcq.event.sanchuankou_result_rumor": "<<FALLBACK>>",
+   "lcq.event.song_grain_yunzhou": "粮战开局",
    "lyl.event.__song_s0_not_in_catalog__": "<<FALLBACK>>"
   },
   "lcq.stage_12_jiangzhou_counterwar": {
@@ -1937,6 +1938,12 @@
    "idOnly": "theme",
    "full": "blacksea",
    "anchorOnly": "theme"
+  },
+  "lcq.event.song_grain_yunzhou": {
+   "chapterId": "lcq.chapter.stage_11_lieshan_battle_fortress",
+   "idOnly": "battle",
+   "full": "battle",
+   "anchorOnly": "theme"
   }
  },
  "objectives": {
@@ -2427,6 +2434,10 @@
   "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return": {
    "idOnly": "",
    "full": "到南荒山村接回凝羽。她伤势已可同行。"
+  },
+  "lcq.event.song_grain_yunzhou": {
+   "idOnly": "",
+   "full": "经云家牵线赴筠州购粮、施粥，探访荆溪"
   }
  },
  "secondaryLines": [

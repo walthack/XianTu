@@ -11,7 +11,7 @@ manifest字段：`schemaVersion:1`、全局唯一`id`；以下都是JSON文件�
 | contracts / drafts | 合同对象；draft只校验，不可进入游戏 | sceneModule注册表 |
 | statuses | 状态增量数组，不允许覆盖目录id | 状态目录 |
 | stages | 完整ScenarioMod；不允许覆盖内置stage id | 内置模组库 |
-| overlays | `{stageId,events:[完整事件]}`数组；只允许事件，不写canon角色/年龄/归属 | 加载stage时合并 |
+| overlays | `{stageId,events:[完整事件],chapterBindings?:{章id:[本overlay事件id]}}`数组；挂章只追加去重，不加入必经rail；只允许事件，不写canon角色/年龄/归属 | 加载stage时合并 |
 | questLines | 现有quest-line v1的line增量数组 | 人物/支线引擎 |
 | entities | `{kind:item/skill/technique,entry:现有CatalogEntry}`数组 | 实体目录 |
 | texts | `{全局textId:正文}`对象；开场/固定结局逐字移入 | 正文、人物线文本引用 |

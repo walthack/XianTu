@@ -1,5 +1,5 @@
 {
-  "version": "df486f5b8caa92ac",
+  "version": "a92108ae9ce4e996",
   "contracts": [
     {
       "meta": {
@@ -17613,8 +17613,14 @@
         "events": {
           "lcq.event.s11_04_xingyue_appears": {
             "mood": "aspire"
+          },
+          "lcq.event.song_grain_yunzhou": {
+            "uiChapterId": "lcq.chapter.stage_11_lieshan_battle_grain"
           }
         }
+      },
+      "chapterTitles": {
+        "lcq.chapter.stage_11_lieshan_battle_grain": "粮战开局"
       }
     },
     {
@@ -25105,6 +25111,138 @@
           }
         }
       ]
+    },
+    {
+      "stageId": "lcq.stage_11_lieshan_battle",
+      "events": [
+        {
+          "id": "lcq.event.song_grain_yunzhou",
+          "name": "筠州购粮",
+          "description": "云家牵线，在筠州购粮、施粥，并探访荆溪。",
+          "axisAnchor": "六朝清羽记·第249–252章（第27集简介38147–38149）",
+          "axisSeq": 466,
+          "axisBeat": "云家牵线，在筠州购粮、施粥，并探访荆溪。",
+          "critical": false,
+          "conditions": [
+            {
+              "path": "done.lcq.event.s11_08_jiangzhou_lockdown",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "done.lcq.event.s11_10_sanchuankou_defeat",
+              "operator": "eq",
+              "value": false
+            }
+          ],
+          "completion": [
+            {
+              "path": "flags.event.song_grain_yunzhou.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.yun_cang_feng"
+          ],
+          "objective": "经云家牵线赴筠州购粮、施粥，探访荆溪",
+          "exploration": {
+            "role": "payoff"
+          },
+          "narrativeVariants": [
+            {
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_zi",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "acq.liuchao.character.yun_cang_feng",
+                  "operator": "gte",
+                  "value": "encountered"
+                }
+              ],
+              "description": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。",
+              "axisBeat": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。"
+            },
+            {
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_zi",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "acq.liuchao.character.yun_cang_feng",
+                  "operator": "lt",
+                  "value": "encountered"
+                }
+              ],
+              "description": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。",
+              "axisBeat": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。"
+            },
+            {
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_zi",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "acq.liuchao.character.yun_cang_feng",
+                  "operator": "gte",
+                  "value": "encountered"
+                }
+              ],
+              "description": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
+              "axisBeat": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
+            },
+            {
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_zi",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "acq.liuchao.character.yun_cang_feng",
+                  "operator": "lt",
+                  "value": "encountered"
+                }
+              ],
+              "description": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
+              "axisBeat": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
+            }
+          ],
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "settleBy": "outcome",
+            "actions": [
+              {
+                "id": "buy_grain_yunzhou",
+                "label": "赴筠州购粮、施粥，探访荆溪",
+                "actionText": "我经云家牵线赴筠州购粮、施粥，并探访荆溪。",
+                "timeCost": 1,
+                "outcomeText": {
+                  "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪，与云氏结识。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              }
+            ]
+          },
+          "locationId": "liuchao.location.junzhou"
+        }
+      ],
+      "chapterBindings": {
+        "lcq.chapter.stage_11_lieshan_battle_fortress": [
+          "lcq.event.song_grain_yunzhou"
+        ]
+      }
     },
     {
       "stageId": "lcq.stage_02",
