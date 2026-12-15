@@ -5,7 +5,7 @@ import { lineClosedByWorldEvent } from './worldEvents';
  *
  * - 只有 7 条国家线（NATION_LINE_IDS，太泉算国家线）。势力线（黑魔海、星月湖、太乙）不单独上卡，只在国家线的下一步里自然出现；商道不是线，走身份账。
  * - 已知＝锚已满足（anchorLine＝旧二级线 id，锚读编年史 knownSecondaryLines）或 knownWhen 全满足；未知的线不出现，也不进折叠行。
- * - 收束＝唯一读取点 lineClosed（lineOutcomes.ts）：line.<id>.outcome 有档按档，规则表还没有本线规则时退回读 closedWhen（按编年史）；收束的线卡片和折叠行都撤（Q6）。
+ * - 收束＝唯一读取点 lineClosed（lineOutcomes.ts）：line.<id>.outcome 有档按档，规则表没有本线的无条件规则时退回读 closedWhen（按编年史）；收束的线卡片和折叠行都撤（Q6）。
  * - 整线解锁（story.lineUnlock，太泉）：没解锁不当当前线，只在折叠行灰显，标题与缺项句复用 secondaryLineEntryView 的锁定分支。
  * - 当前线（Q7）：焦点事件所在国家线（下一步表里写了这个 eventId 的线，否则按焦点事件所在关的地区，地区映射在各线包 nationLines）；
  *   不在任何线上、或那条线未知／已收束／没解锁，取编年史里最近推进过、未收束的线；都没有返回 null，右栏退回原主线指南针那一句（Q1）。
@@ -103,7 +103,7 @@ export interface LineCompassLine {
   anchorLine?: string;
   /** 另一条已知判定：全满足即已知（与 anchorLine 任一成立即可） */
   knownWhen?: LineCompassCondition[];
-  /** 收束事件：规则表 lineOutcomes 还没有本线规则时，全满足即算收束（lineClosed 读；只许 done.*，可含 anyOf 组，按编年史判）；line.<id>.outcome 有档时按档 */
+  /** 收束事件：规则表 lineOutcomes 没有本线的无条件规则时，全满足即算收束（lineClosed 读；只许 done.*，可含 anyOf 组，按编年史判）；line.<id>.outcome 有档时按档 */
   closedWhen?: LineCompassCondition[];
   /** 已知但尚未进入目标关时持续显示；只指向地图，不触发转场。 */
   entryHint?: { stageId: string; hintKey: string };
