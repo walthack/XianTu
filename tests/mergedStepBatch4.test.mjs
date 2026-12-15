@@ -113,6 +113,11 @@ test('第四批数据：该并的拍各一个入口、入口名照清单、必�
     assert.doesNotMatch(actions[0].actionText, /去(?:秦|晋|宋|汉|唐|太泉|临安|长安|洛阳|洛都|江州|建康|五原)/, `${id} 入口的话不写去别国`);
     const { playerCompletionContract: _a, ...rest } = eventOf(id);
     const { playerCompletionContract: _b, ...oldRest } = OLD_EVENT[id];
+    // N2（用户 2026-12-15）：仅放行风波亭未识变体正文；三态文案由 songLineFill 钉住。
+    if (id === 'lyl.event.linan_arrive_fengbo') {
+      oldRest.narrativeVariants = structuredClone(oldRest.narrativeVariants);
+      oldRest.narrativeVariants[1].description = rest.narrativeVariants[1].description;
+    }
     assert.deepEqual(rest, oldRest, `${id} 合同外字段原样（含 narrativeVariants、在场名单、地点）`);
     const { actions: _c, settleBy: _d, ...cRest } = eventOf(id).playerCompletionContract;
     const { actions: _e, ...oldCRest } = OLD[id];
