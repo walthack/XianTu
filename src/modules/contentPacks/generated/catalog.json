@@ -1,5 +1,5 @@
 {
-  "version": "5b608e8d8eb8ea35",
+  "version": "db32cf86466a7c2d",
   "contracts": [
     {
       "meta": {
@@ -29789,10 +29789,15 @@
           "requires": {
             "all": [
               {
-                "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+                "not": {
+                  "partyMember": "liuchao.character.ning_yu"
+                }
               },
               {
-                "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+                "acquaintedAtLeast": {
+                  "actorId": "liuchao.character.ning_yu",
+                  "kind": "encountered"
+                }
               },
               {
                 "not": {
@@ -29861,10 +29866,15 @@
           "requires": {
             "all": [
               {
-                "eventDone": "lcq.event.s05b_yeao_palm_ningyu_stays"
+                "not": {
+                  "partyMember": "liuchao.character.ning_yu"
+                }
               },
               {
-                "eventDone": "lyl.event.xiaoyingzhou_paper_plan"
+                "acquaintedAtLeast": {
+                  "actorId": "liuchao.character.ning_yu",
+                  "kind": "encountered"
+                }
               },
               {
                 "not": {
