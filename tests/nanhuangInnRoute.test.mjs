@@ -82,9 +82,13 @@ test('c2: after 启程 the rejoin is listed at the inn in 05b',()=>{
 });
 
 test('c regression: the stage filter only ever hides beats the engine cannot act on, and never hides o2/y3/y5_enter/y6/other lines in their own stage',()=>{
- assert.deepEqual(plainHidden,[],'plain walk: nothing hidden');
+ // 2026-12-15：凝羽「回山村接回」两拍的门槛换成看得见的条件（不在队、见过她）后，解蛊离队起门槛就成立；这两拍各挂在宋线一关（stageId），
+ // 在南荒这两关里显示层照旧藏掉、引擎也没有可执行动作。除它们以外什么都不藏。
+ const RETURN_BEATS=['beat.ningyu.song_village_return','beat.ningyu.song_village_return_taiquan'];
+ assert.deepEqual(plainHidden.filter(x=>!RETURN_BEATS.includes(x.beatId)),[],'plain walk: nothing hidden besides the village-return beats outside their own stage');
+ assert.ok(plainHidden.every(x=>x.actions===0&&x.stage==='lcq.stage_05b'),'village-return beats: hidden only in 05b here, never actionable');
  assert.ok(stayHidden.length>0);
- assert.deepEqual([...new Set(stayHidden.map(x=>`${x.beatId}@${x.stage}`))],[`${REJOIN_BEAT}@${CRISIS}`]);
+ assert.deepEqual([...new Set(stayHidden.filter(x=>!RETURN_BEATS.includes(x.beatId)).map(x=>`${x.beatId}@${x.stage}`))],[`${REJOIN_BEAT}@${CRISIS}`]);
  assert.ok(stayHidden.every(x=>x.actions===0),'hidden beats had no executable action');
 });
 

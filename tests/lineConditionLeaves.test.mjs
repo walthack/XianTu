@@ -81,12 +81,15 @@ test('引用检查：在队／相识／好感档查人物，背包查物品，�
   assert.ok(!errors.some(e => /: test\.b1$/.test(e)), 'beatDone 的拍 id 不当外部引用查');
 });
 
-test('schema 里有这六种；已入库的线一条也没用到（这个 PR 不改内容）', () => {
+test('schema 里有这六种；已入库的线只有凝羽「回山村接回」两拍用了 partyMember、acquaintedAtLeast（2026-12-15 批 5），其余四种还没人用', () => {
   const schema = JSON.parse(readFileSync(new URL('../mod-kit/schema/xiantu.quest-lines.v1.schema.json', import.meta.url), 'utf8'));
   const leaves = schema.definitions.condition.oneOf.flatMap(item => Object.keys(item.properties || {}));
   const NEW = ['partyMember', 'acquaintedAtLeast', 'affinityTierAtLeast', 'itemHeld', 'hasIdentity', 'beatDone'];
   for (const name of NEW) assert.ok(leaves.includes(name), name);
   assert.deepEqual(schema.definitions.condition.oneOf.find(item => item.properties?.acquaintedAtLeast).properties.acquaintedAtLeast.properties.kind, { enum: ['introduced', 'encountered', 'joined'] });
   const used = JSON.stringify(Q.QUEST_LINES);
-  for (const name of NEW) assert.ok(!used.includes(`"${name}"`), `已入库的线没有用 ${name}`);
+  for (const name of NEW.slice(2)) assert.ok(!used.includes(`"${name}"`), `已入库的线没有用 ${name}`);
+  const users = name => Q.QUEST_LINES.flatMap(line => line.beats).filter(beat => JSON.stringify(beat.requires || null).includes(`"${name}"`)).map(beat => beat.id);
+  for (const name of NEW.slice(0, 2)) assert.deepEqual(users(name), ['beat.ningyu.song_village_return', 'beat.ningyu.song_village_return_taiquan'], name);
+  assert.ok(!JSON.stringify(Q.QUEST_LINES.map(line => line.entry)).match(/"partyMember"|"acquaintedAtLeast"/), '整线入口没用');
 });
