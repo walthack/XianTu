@@ -183,7 +183,8 @@ test('帅帐及旧别名归中立边陲，函谷关汉，江州水香楼保留�
 });
 test('所有关之外也能获得跨国落点标记（含江州、含五原），按总表坐标且优先去重',()=>{
   const markers=P.withMapCapitalMarkers([]),points=Object.entries(config.destinations).flatMap(([c,ids])=>ids.map(id=>[c,id]));
-  assert.equal(markers.length,points.length);
+  assert.equal(markers.length,new Set([...points.map(([,id])=>id),...CONTENT_PACKS.mapEntries.filter(e=>!e.start).map(e=>e.locationId)]).size);
+  assert.ok(!markers.some(m=>m.id==='liuchao.location.guangyang'), '章拍入口广阳只在入口就绪时出标记（lineEntryDispatch）');
   assert.ok(markers.some(m=>m.id==='liuchao.location.jiangzhou'));
   assert.ok(markers.some(m=>m.id===config.capitals.中立边陲));
   for(const [country,id] of points){

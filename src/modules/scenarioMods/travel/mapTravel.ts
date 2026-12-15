@@ -2,12 +2,13 @@ import { resolveStoryEventActionFromPlayerText } from '../runtime';
 import { randomUUID } from '@/utils/uuid';
 import runtimeNumbers from '../../../../mod-kit/numbers-runtime.json';
 import travelUi from '../../../../mod-kit/cross-country-travel-ui.json';
-import { mapEntryReady } from '../mapEntries';
+import { mapEntryAt, mapEntryReady } from '../mapEntries';
 import { syncPersistentLineEntries } from '../persistentLineEntries';
 import { transitionToMapEntryStage } from '../strictInitializer';
 import locations from '../../../../mod-kit/entity-catalog/locations.json';
 import { CONTENT_PACKS, packText } from '../../contentPacks';
 import type { SaveData } from '@/types/game';
+import type { ScenarioMod } from '../schema';
 import { currentLocation, isNanhuangTravelStage, noteNanhuangArrival, syncPartyLocations } from './travelLedger';
 import { canonicalLocationId, locationDescriptionWithCountry } from './locationIds';
 import { SEVERAL_DAYS_PLACEHOLDER } from '../openWorldSlice';
@@ -37,9 +38,11 @@ const capitals: Readonly<Record<string, string>> = crossCountryTravel.capitals;
 const destinations: Readonly<Record<string, readonly string[]>> = crossCountryTravel.destinations;
 /** 单独落点的「出发国→该点」天数表，自该点出发去该国同天数（来回对称）；未列落点用国别矩阵。 */
 const destinationRawDays: Readonly<Record<string, Readonly<Record<string, number>>>> = crossCountryTravel.destinationRawDays;
-/** 各关共用的地图跨国落点标记；始终取总表坐标，不受当前关地点列表限制。 */
-export function mapCapitalMarkers() {
-  return Object.entries(destinations).flatMap(([country, ids]) => ids.map(id => [country, id] as const)).flatMap(([country, id]) => {
+/** 各关共用的地图跨国落点标记；始终取总表坐标，不受当前关地点列表限制。章拍入口的落点只在入口就绪时加。 */
+export function mapCapitalMarkers(save?: SaveData) {
+  const points = [...new Set([...Object.values(destinations).flat(), ...CONTENT_PACKS.mapEntries.filter(e => !e.start || (save && mapEntryReady(save, e))).map(e => e.locationId)])];
+  return points.flatMap(id => {
+    const country = countryOf(id);
     const entry = locations.entries.find(e => e.id === canonicalLocationId(id));
     const definition = entry?.definition;
     return definition?.coordinates ? [{ ...definition, id: entry!.id, country,
@@ -58,8 +61,8 @@ export function withoutMapHiddenLocations<T extends { id?: string }>(points: T[]
 }
 
 /** 代表点优先插入：同坐标地点的最近点命中平手时仍能点到代表点。 */
-export function withMapCapitalMarkers<T extends { id?: string; name?: string }>(points: T[]) {
-  const markers = mapCapitalMarkers();
+export function withMapCapitalMarkers<T extends { id?: string; name?: string }>(points: T[], save?: SaveData) {
+  const markers = mapCapitalMarkers(save);
   return [...markers, ...points.filter(point => !markers.some(marker =>
     canonicalLocationId(point.id) === marker.id || point.name === marker.name))];
 }
@@ -72,7 +75,9 @@ export function mapTravelRestriction(save: SaveData, toId: string): string | und
   if (!from || !to) return '此处国别未定，暂无主动路线。';
   if (!capitals[from] || !capitals[to]) return '此国别暂不开放主动路线。';
   if (from !== to && !destinations[to]?.length) return '此国别暂不开放跨国落点。';
-  if (from !== to && !destinations[to].some(id => canonicalLocationId(id) === canonicalLocationId(toId))) return '跨国须前往该国都城/代表地点';
+  const entry = mapEntryAt(save, canonicalLocationId(toId) || '');
+  if (from !== to && !destinations[to].some(id => canonicalLocationId(id) === canonicalLocationId(toId))
+    && !entry?.start) return '跨国须前往该国都城/代表地点';
   return undefined;
 }
 /** 作者登记路线优先（包括未解锁路线）；没有地点路线才按国别回退。 */
@@ -114,28 +119,30 @@ function questRouteDaysRoute(save: SaveData, fromId: string, targetId: string | 
 }
 export function selectMapTravel(save: SaveData, toId: string): MapTravelSelection | undefined {
   if (mapTravelRestriction(save, toId)) return undefined;
-  const entry = CONTENT_PACKS.mapEntries?.find(e => e.locationId === canonicalLocationId(toId));
+  const entry = mapEntryAt(save, canonicalLocationId(toId) || '');
   if (entry) return mapEntryReady(save, entry) ? { source: 'map', actionId: randomUUID(), fromId: currentLocation(save).canonicalLocationId || '', toId: entry.locationId, routeId: entry.id } : undefined;
   const route = mapRoutes(save, toId)[0], fromId = currentLocation(save).canonicalLocationId;
   return route && fromId ? { source: 'map', actionId: randomUUID(), fromId, toId: canonicalLocationId(toId), routeId: route.id } : undefined;
 }
 /** 调用入口仅地图按钮；模型与自然语言不进入此函数。提交者先克隆存档，落账后原子持久化。 */
-export function settleMapTravel(save: SaveData, selection: MapTravelSelection): boolean {
+export function settleMapTravel(save: SaveData, selection: MapTravelSelection, modsOverride?: ScenarioMod[]): boolean {
   if (selection?.source !== 'map' || !selection.actionId) return false;
   // 重放按原收据核验，不以抵达后的当前国别重新生成路线。
   const source = `map:${selection.routeId}:${selection.fromId}:${selection.toId}`;
   const prior = (save as any).系统?.扩展?.actionTime?.receipts?.['map:' + selection.actionId];
   if (prior) return prior.source === source;
   if (mapTravelRestriction(save, selection.toId)) return false;
-  const entry = CONTENT_PACKS.mapEntries?.find(e => e.locationId === canonicalLocationId(selection.toId));
+  const entry = mapEntryAt(save, canonicalLocationId(selection.toId) || '');
   if (entry) {
     if (selection.routeId !== entry.id || selection.fromId !== (currentLocation(save).canonicalLocationId || '') || !mapEntryReady(save, entry)) return false;
-    const result = transitionToMapEntryStage(save, entry, CONTENT_PACKS.stages);
+    // 口信入口照旧只从包内关取；章拍入口可指向内置关，缺省由切关函数取全部内置关。
+    const result = transitionToMapEntryStage(save, entry, modsOverride || (entry.start ? undefined : CONTENT_PACKS.stages));
     if (!result.ok) return false;
     // 位置描述与普通地图抵达同口径「国别·地名」：新关开场位置是「大陆·地名」（中州·咸阳），顶栏会显示成中州（真机 REPORT-8091-fbef6792）。
     const arrived = result.saveData.角色.位置, entryLoc = locations.entries.find(e => canonicalLocationId(e.id) === entry.locationId)?.definition;
     arrived.locationId = entry.locationId;
     if (countryOf(entry.locationId) && entryLoc?.name) arrived.描述 = `${countryOf(entry.locationId)}·${entryLoc.name}`;
+    if (entryLoc?.coordinates) { arrived.x = entryLoc.coordinates.x; arrived.y = entryLoc.coordinates.y; }
     Object.assign(save, result.saveData);
     clearDepartureActionOptions(save);
     syncPartyLocations(save);
@@ -249,7 +256,7 @@ export function domesticTypedTravel(save: SaveData, text: string): MapTravelSele
     .sort((a, b) => b.definition.name.length - a.definition.name.length);
   for (const entry of named) {
     const toId = canonicalLocationId(entry.id)!;
-    if (CONTENT_PACKS.mapEntries?.some(e => e.locationId === toId)) continue;
+    if (mapEntryAt(save, toId)) continue;
     const selection = selectMapTravel(save, toId);
     if (selection) return selection;
   }
@@ -297,7 +304,7 @@ export function mapTravelPreview(save: SaveData, toId: string): { key: string; l
   if (mapTravelRestriction(save, toId)) return undefined;
   const fromId = currentLocation(save).canonicalLocationId;
   if (!fromId) return undefined;
-  const entry = CONTENT_PACKS.mapEntries?.find(e => e.locationId === canonicalLocationId(toId));
+  const entry = mapEntryAt(save, canonicalLocationId(toId) || '');
   if (entry) return mapEntryReady(save, entry) ? { key: `${fromId}:${entry.id}`, label: '剧情入口转场（不另计路程天数）', days: null, description: entry.previewTextId ? packText(entry.previewTextId) : undefined } : undefined;
   const route = mapRoutes(save, toId)[0];
   if (!route) return undefined;
@@ -333,7 +340,7 @@ export function mapRouteMinutes(route: MapTravelRoute): number {
  * 剧情入口转场不另计路程，按片刻演；路线找不到时 undefined（不演）。
  */
 export function mapTravelPlaybackRoute(save: SaveData, selection: MapTravelSelection): { days: number | 'several'; via?: { x: number; y: number }[] } | undefined {
-  if (CONTENT_PACKS.mapEntries?.some(e => e.locationId === canonicalLocationId(selection.toId))) return { days: 0 };
+  if (CONTENT_PACKS.mapEntries?.some(e => e.id === selection.routeId)) return { days: 0 };
   const route = mapRoutes(save, selection.toId).find(r => r.id === selection.routeId);
   if (!route) return undefined;
   return { days: isDomesticMapRoute(route) ? 0 : route.dayCost, ...(route.via?.length ? { via: route.via } : {}) };

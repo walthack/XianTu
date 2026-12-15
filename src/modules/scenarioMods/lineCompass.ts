@@ -181,6 +181,26 @@ export const lineCompassPlaceIds = (): Readonly<Record<string, string>> =>
 
 const runtimeOf = (save: unknown): any => (save as any)?.世界?.状态?.剧本模组;
 
+function nextLineCompassStep(save: unknown, line: LineCompassLine): LineCompassStep | undefined {
+  const rt = runtimeOf(save) || {};
+  const holds = (conds: readonly LineCompassCondition[] | undefined) =>
+    lineCompassConditionsHold(conds, c => evaluateLedgerCondition(c, rt, save) === true);
+  const done = new Set(orderedDoneEventIds(rt));
+  const live = (s: LineCompassStep) => !s.draft && !s.pending;
+  const passed = (s: LineCompassStep) => s.until?.length ? holds(s.until) : !!s.eventId && done.has(s.eventId);
+  let lastPassed = -1;
+  line.steps.forEach((s, i) => { if (live(s) && passed(s)) lastPassed = i; });
+  return line.steps.find((s, i) => i > lastPassed && live(s) && holds(s.when) && !passed(s));
+}
+
+/** 地图入口与线卡共用知情、收束、解锁及下一步顺序；不要求该线当前获得焦点。 */
+export function activeLineCompassStep(save: unknown, lineId: string): LineCompassStep | undefined {
+  const view = lineCompassView(save, { atLocationId: (save as any)?.角色?.位置?.locationId, compassPointer: () => '' });
+  if (view.current?.lineId !== lineId && !view.others.some(line => line.lineId === lineId && !line.locked)) return undefined;
+  const line = lineCompassTable().lines.find(line => line.lineId === lineId);
+  return line ? nextLineCompassStep(save, line) : undefined;
+}
+
 const lastDebug = { key: '' };
 function debugOnChange(msg: string, data: () => unknown): void {
   if (!debugEnabled('story') || lastDebug.key === msg) return;
@@ -224,7 +244,6 @@ export function lineCompassView(save: unknown, input: LineCompassInput): LineCom
   const rt = runtimeOf(save) || {};
   const holds = (conds: readonly LineCompassCondition[] | undefined): boolean =>
     lineCompassConditionsHold(conds, c => evaluateLedgerCondition(c, rt, save) === true);
-  const done = new Set(orderedDoneEventIds(rt));
   const knownOld = new Set(knownSecondaryLines(rt, input.atLocationId).map(line => line.id));
 
   const text = (line: LineCompassLine, key: string): string | undefined => {
@@ -264,12 +283,7 @@ export function lineCompassView(save: unknown, input: LineCompassInput): LineCom
   let card: LineCompassCard | null = null;
   if (current) {
     const line = current;
-    const live = (s: LineCompassStep): boolean => !s.draft && !s.pending;
-    const passed = (s: LineCompassStep): boolean => (s.until?.length ? holds(s.until) : s.eventId !== undefined && done.has(s.eventId));
-    // 兜底：最后一个已过的步之前一律算过（进度只往前走）
-    let lastPassed = -1;
-    line.steps.forEach((s, i) => { if (live(s) && passed(s)) lastPassed = i; });
-    const step = line.steps.find((s, i) => i > lastPassed && live(s) && holds(s.when) && !passed(s));
+    const step = nextLineCompassStep(save, line);
     let stepText = '';
     if (step) {
       const atFocus = !!step.eventId && step.eventId === input.focusEventId;

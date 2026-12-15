@@ -170,6 +170,7 @@ export function repairLingeringMapEntryMessage(save: any): number {
   if (!rt || !ext?.mapEntryResume || !Array.isArray(rt.completedEventIds)) return 0;
   let fixed = 0;
   for (const entry of CONTENT_PACKS.mapEntries || []) {
+    if (!entry.eventId) continue;
     if (rt.modId !== entry.stageId || ext.mapEntryResume.entryId !== entry.id) continue;
     const position = save.角色?.位置, country = countryOf(entry.locationId);
     const name = locations.entries.find(e => e.id === entry.locationId)?.definition?.name;

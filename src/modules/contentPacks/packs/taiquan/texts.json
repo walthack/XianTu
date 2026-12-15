@@ -11,5 +11,6 @@
   "lineCompass.taiquan.key.xionggu_key": "岳鹏举留下的钥匙",
   "questBoard.stageTitle.lyl.taiquan_sacred_fruit": "临安收束与赤阳圣果",
   "questBoard.stageTitle.lyl.taiquan_core_conflict": "蚁丘迷窟",
-  "questBoard.stageTitle.lyl.taiquan_afterfall": "太泉余波与洛都入局"
+  "questBoard.stageTitle.lyl.taiquan_afterfall": "太泉余波与洛都入局",
+  "mapEntry.taiquan_skip_song.return.label": "返回{stage}"
 }

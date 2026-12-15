@@ -20,7 +20,7 @@ import { settleNanhuangStageTransition, currentTravelCompanions, reconcileLastCa
 import { withNativeScenarioLocationType } from './locationTypes';
 import { advanceScenarioRuntime, createScenarioProgress, getInitialScenarioChapterId, type ScenarioProgressState } from './runtime';
 import { applyScenarioRelationshipsToSave } from './relationships';
-import { isDefaultLineQuarantinedStageId } from './canonRail';
+import { getCanonRailProfile, isDefaultLineQuarantinedStageId } from './canonRail';
 import { overlayQingyuStage02Opening } from './qingyuOpeningPlaytest';
 import { overlayXingyuehuQuestPlaytestStage, XINGYUEHU_QUEST_PLAYTEST_KIND } from './xingyuehuQuestPlaytest';
 import {
@@ -36,6 +36,8 @@ import { applyTimelineInserts } from './timelineInserts';
 
 export interface ScenarioModRuntimeState extends ScenarioProgressState {
   entitySaveFormat: number;
+  /** 仅章拍地图入口写入；省略时沿用整关 rail，兼容既有存档。 */
+  mapEntryStart?: string;
   questLineState: import('./questLines').LineState;
   schema: ScenarioMod['schema'];
   version: ScenarioMod['version'];
@@ -331,13 +333,14 @@ export function transitionToNextScenarioStage(saveData: SaveData, modsOverride?:
 }
 
 /** Only map selections call this entry; retain the paused source independently of the target runtime. */
-export function transitionToMapEntryStage(saveData: SaveData, entry: MapEntry, mods: ScenarioMod[]): StageTransitionResult {
+export function transitionToMapEntryStage(saveData: SaveData, entry: MapEntry, mods?: ScenarioMod[]): StageTransitionResult {
   if (!mapEntryReady(saveData, entry)) return { saveData, ok: false, reason: '入口尚未开放' };
   const source = structuredClone(saveData);
   const result = transitionScenarioStage(source, mods, entry);
   if (result.ok) {
     const ext = (result.saveData as any).系统.扩展;
     ext.mapEntryResume = { entryId: entry.id, runtime: structuredClone((saveData as any).世界.状态.剧本模组), position: structuredClone(saveData.角色.位置) };
+    if (entry.start) (ext.mapEntryVisits ||= {})[entry.id] = true;
   }
   return result;
 }
@@ -389,7 +392,8 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   const chronicleId = `chronicle.mapEntryReturn.${entry.id}`;
   if (!chronicle.some((item: any) => item?.id === chronicleId)) {
     chronicle.push({
-      id: chronicleId, type: 'stage', stageId: entry.stageId,
+      // 章拍入口可从后续关返回：记走完的那一关，与标题同源。
+      id: chronicleId, type: 'stage', stageId: String(cur.modId),
       title: entry.returnChronicleTextId ? mapEntryReturnText(entry.returnChronicleTextId, base) : `完成「${cur.modName || cur.modId}」`,
       sequence: chronicle.length + 1,
     });
@@ -458,6 +462,13 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
     mod = targetId ? (mods || []).find(item => item.manifest.id === targetId) : undefined;
   }
   if (!mod) return { saveData, ok: false, reason: `未找到下一关模组 ${targetId}` };
+  if (entry?.start) {
+    const chapter = mod.scenario.chapters?.find(c => c.id === entry.start!.chapterId);
+    const rail = getCanonRailProfile({ modId: targetId });
+    if (!chapter?.eventIds?.includes(entry.start.eventId) || !rail?.orderedEventIds.includes(entry.start.eventId)) {
+      return { saveData, ok: false, reason: '入口章/拍不在目标关主线上' };
+    }
+  }
   if ((saveData as any)?.系统?.扩展?.清羽记开局?.kind === 'qingyu-demo-v1') {
     mod = overlayQingyuStage02Opening(mod);
   }
@@ -506,11 +517,13 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   const inventoryTransferReceiptsSnapshot = structuredClone(
     Array.isArray(rt.inventoryTransferReceipts) ? rt.inventoryTransferReceipts : [],
   );
-  if (!chronicleSnapshot.some((item: any) => item?.id === `chronicle.stage.${rt.modId}.${targetId}`)) {
+  // 章拍入口是半路离开，另用一个 id：日后正常走完这一关再切到同一目标关时，「完成」条目仍能记上。
+  const stageChronicleId = entry?.start ? `chronicle.mapEntry.${entry.id}` : `chronicle.stage.${rt.modId}.${targetId}`;
+  if (!chronicleSnapshot.some((item: any) => item?.id === stageChronicleId)) {
     chronicleSnapshot.push({
-      id: `chronicle.stage.${rt.modId}.${targetId}`,
+      id: stageChronicleId,
       type: 'stage', stageId: String(rt.modId || ''),
-      title: `完成「${rt.modName || rt.modId}」`,
+      title: `${entry?.start ? '暂离' : '完成'}「${rt.modName || rt.modId}」`,
       detail: `进入「${mod.manifest.name}」`,
       sequence: chronicleSnapshot.length + 1,
     });
@@ -581,7 +594,36 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   }
   // 行旅账跨关携带；转关强制路线先落回执再定位置（开场地点只在账为空时生效）。
   if (!entry) settleNanhuangStageTransition(next, newRuntime, String(rt.modId), targetId, rt.travelLedger, currentTravelCompanions(saveData, rt));
-  if (entry) {
+  if (entry?.start) {
+    // 仅投影可达的后缀，不把跳过的章、拍、完成 flag 写进历史。
+    const rail = getCanonRailProfile(newRuntime)!;
+    const chapterIndex = newRuntime.chapters.findIndex((c: any) => c.id === entry.start!.chapterId);
+    const chapter = newRuntime.chapters[chapterIndex];
+    const skippedIds = new Set<string>([
+      ...newRuntime.chapters.slice(0, chapterIndex).flatMap((c: any) => c.eventIds),
+      ...chapter.eventIds.slice(0, chapter.eventIds.indexOf(entry.start.eventId)),
+      ...rail.orderedEventIds.slice(0, rail.orderedEventIds.indexOf(entry.start.eventId)),
+    ]);
+    // rail 顺序可能跨章交错；起点之后的 rail 拍始终保留。
+    for (const id of rail.orderedEventIds.slice(rail.orderedEventIds.indexOf(entry.start.eventId))) skippedIds.delete(id);
+    // 挂在前章的可选拍，若前置拍都在起点之后（正常路线也要走到后缀才触发），改挂起始章保留；前置在被跳过部分的照旧略去。
+    const doneBy = new Map<string, string>(newRuntime.events.flatMap((e: any) => [[`done.${e.id}`, e.id],
+      ...(e.completion || []).map((c: any) => [c.path, e.id])]));
+    const carriedIds = [...skippedIds].filter(id => {
+      const event = newRuntime.events.find((e: any) => e.id === id);
+      if (!event || event.critical !== false || rail.orderedEventIds.includes(id)) return false;
+      const needs = (event.conditions || []).filter((c: any) => c.operator === 'eq' && c.value === true && doneBy.has(c.path)).map((c: any) => doneBy.get(c.path)!);
+      return needs.length > 0 && needs.every((need: string) => !skippedIds.has(need));
+    });
+    for (const id of carriedIds) skippedIds.delete(id);
+    newRuntime.events = newRuntime.events.filter((e: any) => !skippedIds.has(e.id));
+    newRuntime.chapters = newRuntime.chapters.slice(chapterIndex).map((c: any) => ({ ...c, eventIds: c.eventIds.filter((id: string) => !skippedIds.has(id)) }));
+    newRuntime.chapters[0].eventIds = [...new Set([...newRuntime.chapters[0].eventIds, ...carriedIds])];
+    newRuntime.currentChapterId = entry.start.chapterId;
+    newRuntime.activeEventIds = [];
+    newRuntime.completedEventIds = newRuntime.completedEventIds.filter((id: string) => !skippedIds.has(id));
+    newRuntime.mapEntryStart = entry.id;
+  } else if (entry?.eventId) {
     // 从地图点入口地点入关，本身就是口信要玩家做的「决定前往」：不论之前点没点「先记下」，口信拍一律记为已完成。
     // 旧版只在「先记下」后才记完成，直接点地图入秦时口信拍原样带进秦关、仍是当前拍，
     // 主线目标停在「听取口信，决定何时前往咸阳」（真机 REPORT-8091-fbef6792）。
@@ -600,7 +642,7 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
       toStageId: targetId,
       ...(mod.manifest.name ? { toStageName: mod.manifest.name } : {}),
       enteredAtTurn: Math.max(0, Number(advancedRuntime.worldTurn) || 0),
-      text: String(mod.scenario.opening.text || '').trim(),
+      text: entry?.start ? '' : String(mod.scenario.opening.text || '').trim(),
     };
   }
   // fee4：冰蛊等剧情来源状态原来只在「模型叙事可写状态」时由兜底入口补挂，清羽记本地叙事走不到，05/05b 从没挂上。进段时补挂一次。
