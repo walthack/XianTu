@@ -17873,8 +17873,8 @@
                     "lyl.event.taiquan_afterfall_07_beat",
                     "lyl.event.han_wudu_bingsi",
                     "lyl.event.jin_guangyuan_ledger",
-                    "lyl.event.han_case_with_lujing",
                     "lyl.event.taiquan_afterfall_08_beat",
+                    "lyl.event.han_case_with_lujing",
                     "lyl.event.taiquan_afterfall_09_beat",
                     "lyl.event.han_court_grain_blame",
                     "lyl.event.taiquan_afterfall_10_beat",
@@ -18965,12 +18965,12 @@
                   "axisId": null,
                   "axisMethod": "han-line-fill-axis-pending",
                   "axisAnchor": "六朝云龙吟·第51集·连环杀劫",
-                  "axisSeq": 740,
+                  "axisSeq": 749,
                   "axisBeat": "程宗扬随卢景接下寻人的生意，去上汤走访长兴脚店的旧客，发现被找出的人接连死于意外。",
                   "critical": true,
                   "conditions": [
                     {
-                      "path": "flags.event.jin_guangyuan_ledger.done",
+                      "path": "flags.event.taiquan_afterfall_08.done",
                       "operator": "eq",
                       "value": true
                     }

@@ -67,11 +67,12 @@ const OLD_MODS = MODS.map(mod => {
 
 const FROM_START = await run(() => walk(startAt(modOf('lcq.stage_01')), completed(CLOSE), { limit: 900 }));
 
-test('新拍在主线顺序上紧接「广源行旧账」、在太泉余波第 8 拍之前，必经且不挂地点', () => {
+// 排在第 8 拍「卖官渠道」之后：人是在第 8 拍才从舞都到洛都的（P1-2 汉线舞都段），查案在洛都接的生意。原著里查案（第 20 集）在第 8 拍（#176）之前。
+test('新拍在主线顺序上紧接太泉余波第 8 拍（人到洛都）之后、第 9 拍之前，必经且不挂地点', () => {
   const rail = CR.getCanonRailProfile(rt(startAt(modOf(AF)))).orderedEventIds;
   const at = rail.indexOf(CASE);
   assert.ok(at > 0);
-  assert.deepEqual(rail.slice(at - 1, at + 2), [JIN, CASE, BEAT08]);
+  assert.deepEqual(rail.slice(at - 2, at + 2), [JIN, BEAT08, CASE, 'lyl.event.taiquan_afterfall_09_beat']);
   const e = eventOf(modOf(AF), CASE);
   assert.equal(e.critical, true);
   assert.equal(e.locationId, undefined);

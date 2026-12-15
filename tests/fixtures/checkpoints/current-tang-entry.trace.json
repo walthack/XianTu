@@ -3891,19 +3891,6 @@
   {
     "kind": "action",
     "stage": "lyl.taiquan_afterfall",
-    "event": "lyl.event.han_case_with_lujing",
-    "action": "follow_lujing_shangtang_case",
-    "receipt": {
-      "attempted": true,
-      "completed": true,
-      "eventId": "lyl.event.han_case_with_lujing",
-      "actionId": "follow_lujing_shangtang_case",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyl.taiquan_afterfall",
     "event": "lyl.event.taiquan_afterfall_08_beat",
     "action": "travel:lyl.location.luoyang",
     "receipt": {
@@ -3924,6 +3911,19 @@
       "completed": true,
       "eventId": "lyl.event.taiquan_afterfall_08_beat",
       "actionId": "advance_declared_objective",
+      "outcome": "success"
+    }
+  },
+  {
+    "kind": "action",
+    "stage": "lyl.taiquan_afterfall",
+    "event": "lyl.event.han_case_with_lujing",
+    "action": "follow_lujing_shangtang_case",
+    "receipt": {
+      "attempted": true,
+      "completed": true,
+      "eventId": "lyl.event.han_case_with_lujing",
+      "actionId": "follow_lujing_shangtang_case",
       "outcome": "success"
     }
   },

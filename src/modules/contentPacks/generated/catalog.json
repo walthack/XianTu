@@ -1,5 +1,5 @@
 {
-  "version": "1337ed33eee567c5",
+  "version": "7ec3db92e9d4417e",
   "contracts": [
     {
       "meta": {
@@ -15657,8 +15657,8 @@
         "lyl.event.taiquan_afterfall_07_beat",
         "lyl.event.han_wudu_bingsi",
         "lyl.event.jin_guangyuan_ledger",
-        "lyl.event.han_case_with_lujing",
         "lyl.event.taiquan_afterfall_08_beat",
+        "lyl.event.han_case_with_lujing",
         "lyl.event.taiquan_afterfall_09_beat",
         "lyl.event.han_court_grain_blame",
         "lyl.event.taiquan_afterfall_10_beat"
@@ -15809,6 +15809,16 @@
           "allowedElaboration": "可补足翻查旧账的经过，不得改写账目指向龙宸的结论。"
         },
         {
+          "eventId": "lyl.event.taiquan_afterfall_08_beat",
+          "mustReach": "高智商以假名甄厚道与冯子都结交，展示软晶玉杯并赠送贵宾卡和纸钞，冯子都透露西邸卖官渠道并暗示徐璜为天子内臣。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "改写本拍原著结果",
+            "提前演出后续剧情"
+          ],
+          "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
+        },
+        {
           "eventId": "lyl.event.han_case_with_lujing",
           "mustReach": "程宗扬随卢景接下寻人的生意，去上汤走访初九那晚住过长兴脚店的客人；卢景听出事主是颍阳侯吕不疑，两人找出其中几人，被找到的人却接连死于意外。",
           "completionEvidence": [],
@@ -15819,16 +15829,6 @@
             "提前演出后续剧情"
           ],
           "allowedElaboration": "可补足卢景乔装走访的手段与两人的斗嘴，不得改写委托的条件与被找到的人接连身亡的走向。"
-        },
-        {
-          "eventId": "lyl.event.taiquan_afterfall_08_beat",
-          "mustReach": "高智商以假名甄厚道与冯子都结交，展示软晶玉杯并赠送贵宾卡和纸钞，冯子都透露西邸卖官渠道并暗示徐璜为天子内臣。",
-          "completionEvidence": [],
-          "forbiddenInCanon": [
-            "改写本拍原著结果",
-            "提前演出后续剧情"
-          ],
-          "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
         },
         {
           "eventId": "lyl.event.taiquan_afterfall_09_beat",

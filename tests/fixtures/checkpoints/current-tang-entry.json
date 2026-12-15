@@ -24432,13 +24432,27 @@
                   },
                   "sourceEventId": "lyl.event.han_shouyang_gaoyanei"
                 },
+                "knowledge.player.entity.liuchao.character.xu_huang": {
+                  "factId": "knowledge.player.entity.liuchao.character.xu_huang",
+                  "subjectId": "liuchao.character.xu_huang",
+                  "predicate": "known",
+                  "status": "confirmed",
+                  "disclosureScope": "player",
+                  "learnedAtTurn": 16,
+                  "claim": "你已知晓徐璜",
+                  "source": {
+                    "kind": "observed",
+                    "label": "卖官渠道"
+                  },
+                  "sourceEventId": "lyl.event.taiquan_afterfall_08_beat"
+                },
                 "knowledge.player.entity.liuchao.character.lu_jing": {
                   "factId": "knowledge.player.entity.liuchao.character.lu_jing",
                   "subjectId": "liuchao.character.lu_jing",
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 15,
+                  "learnedAtTurn": 17,
                   "claim": "你已知晓卢景",
                   "source": {
                     "kind": "observed",
@@ -24452,7 +24466,7 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 15,
+                  "learnedAtTurn": 17,
                   "claim": "你已知晓吕不疑",
                   "source": {
                     "kind": "observed",
@@ -24466,27 +24480,13 @@
                   "predicate": "known",
                   "status": "confirmed",
                   "disclosureScope": "player",
-                  "learnedAtTurn": 15,
+                  "learnedAtTurn": 17,
                   "claim": "你已知晓巫宗",
                   "source": {
                     "kind": "observed",
                     "label": "上汤脚店案"
                   },
                   "sourceEventId": "lyl.event.han_case_with_lujing"
-                },
-                "knowledge.player.entity.liuchao.character.xu_huang": {
-                  "factId": "knowledge.player.entity.liuchao.character.xu_huang",
-                  "subjectId": "liuchao.character.xu_huang",
-                  "predicate": "known",
-                  "status": "confirmed",
-                  "disclosureScope": "player",
-                  "learnedAtTurn": 17,
-                  "claim": "你已知晓徐璜",
-                  "source": {
-                    "kind": "observed",
-                    "label": "卖官渠道"
-                  },
-                  "sourceEventId": "lyl.event.taiquan_afterfall_08_beat"
                 },
                 "knowledge.player.entity.liuchao.character.zhao_he_de": {
                   "factId": "knowledge.player.entity.liuchao.character.zhao_he_de",
@@ -27796,19 +27796,19 @@
                   "sequence": 274
                 },
                 {
-                  "id": "chronicle.lyl.taiquan_afterfall.lyl.event.han_case_with_lujing",
-                  "type": "event",
-                  "stageId": "lyl.taiquan_afterfall",
-                  "title": "上汤脚店案",
-                  "detail": "去找卢景，跟他接一桩生意打发时间",
-                  "sequence": 275
-                },
-                {
                   "id": "chronicle.lyl.taiquan_afterfall.lyl.event.taiquan_afterfall_08_beat",
                   "type": "event",
                   "stageId": "lyl.taiquan_afterfall",
                   "title": "卖官渠道",
                   "detail": "与冯子都结交探听渠道",
+                  "sequence": 275
+                },
+                {
+                  "id": "chronicle.lyl.taiquan_afterfall.lyl.event.han_case_with_lujing",
+                  "type": "event",
+                  "stageId": "lyl.taiquan_afterfall",
+                  "title": "上汤脚店案",
+                  "detail": "去找卢景，跟他接一桩生意打发时间",
                   "sequence": 276
                 },
                 {
@@ -29101,7 +29101,7 @@
                   "kind": "encountered",
                   "atStageId": "lyl.taiquan_afterfall",
                   "atEventId": "lyl.event.han_case_with_lujing",
-                  "atWorldTurn": 16,
+                  "atWorldTurn": 18,
                   "identityAtMeeting": "同伴",
                   "backfilled": false
                 },
