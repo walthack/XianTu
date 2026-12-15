@@ -10,6 +10,7 @@ const M = await loadTs('../src/modules/scenarioMods/travel/mapTravel.ts');
 const CR = await loadTs('../src/modules/scenarioMods/canonRail.ts');
 const LC = await loadTs('../src/modules/scenarioMods/lineCompass.ts');
 const Timeline = await loadTs('../src/modules/scenarioMods/timelineInserts.ts');
+const { REPUTATION_EVENT_GRANT } = await loadTs('../src/modules/scenarioMods/reputationLedger.ts');
 const data = new URL('../src/modules/scenarioMods/builtins/data/', import.meta.url);
 const mods = [
   ...readdirSync(data).filter(f => f.endsWith('.json')).map(f => P.applyContentPackOverlays(JSON.parse(readFileSync(new URL(f, data))))),
@@ -73,7 +74,8 @@ function assertRestored(s, ids) {
 }
 function assertNoReplay(result, ids) {
   assertRestored(result.saveData, ids);
-  assert.ok(!result.transitions.some(t => ['event_activated', 'event_completed'].includes(t.type) && ids.includes(t.id)));
+  assert.ok(!result.transitions.some(t => ['event_activated', 'event_completed'].includes(t.type) && ids.includes(t.id)),
+    '已完成后缀不能再次 event_activated / event_completed');
   for (const grant of [...result.affinityGrants || [], ...result.reputationGrants || []]) {
     assert.ok(!ids.includes(grant.eventId), `历史完成不能重发好感/声望：${grant.eventId}`);
   }
@@ -165,6 +167,13 @@ for (const entryId of ['song_skip_jin', 'taiquan_skip_song']) for (const prefixC
       id: `chronicle.${knownStage}.${knownEvent}`, sequence: rt(s).chronicle.length + 1 });
     s = normalEntry(s, entry.stageId);
     const rail = [...CR.getCanonRailProfile(rt(s)).orderedEventIds];
+    const events = new Map(rt(s).events.map(event => [event.id, event]));
+    const configuredReputation = id => {
+      const event = events.get(id);
+      // 这两关 rail 的事件数据均显式声明 critical，金额从共享数值配置读取。
+      assert.equal(typeof event?.critical, 'boolean', `事件须有明确声望档位：${id}`);
+      return REPUTATION_EVENT_GRANT[event.critical ? 'critical' : 'normal'];
+    };
     for (const id of rail.slice(0, prefixCount)) s = settle(s, id).saveData;
     const completedBeforeEntry = [...rt(s).completedEventIds];
     const time = clone(s.元数据.时间);
@@ -175,9 +184,36 @@ for (const entryId of ['song_skip_jin', 'taiquan_skip_song']) for (const prefixC
     assert.deepEqual(s.元数据.时间, time, '同关入口转场不计天数');
     const suffix = [...CR.getCanonRailProfile(rt(s)).orderedEventIds];
     assert.equal(suffix.length, 4);
-    for (const id of suffix) s = settle(s, id).saveData;
+    // 声望在下一次推进时结算：四拍走完时只有前三拍发奖，末拍由返回恢复登记。
+    const rewardedSuffix = suffix.slice(0, -1);
+    const expectedSuffixReputation = rewardedSuffix.reduce((sum, id) => sum + configuredReputation(id), 0);
+    assert.equal(expectedSuffixReputation, 60, '后缀首次实际发奖三拍的配置声望之和应为 60');
+    const beforeSuffixReputation = s.角色.属性.声望;
+    const suffixGrants = [];
+    let suffixReputation = 0;
+    for (const id of suffix) {
+      const before = s.角色.属性.声望;
+      const result = settle(s, id);
+      const grants = result.reputationGrants || [];
+      for (const grant of grants) {
+        assert.ok(rewardedSuffix.includes(grant.eventId), `入口只发已完成后缀的声望：${grant.eventId}`);
+        assert.equal(grant.amount, configuredReputation(grant.eventId), '后缀单拍声望须符合事件配置档位');
+      }
+      const delta = grants.reduce((sum, grant) => sum + grant.amount, 0);
+      suffixReputation += delta;
+      suffixGrants.push(...grants);
+      s = result.saveData;
+      assert.equal(s.角色.属性.声望 - before, delta, `逐拍回执与存档声望增量一致：${id}`);
+    }
+    assert.deepEqual(suffixGrants.map(grant => grant.eventId), rewardedSuffix, '三个发奖后缀各结算一次，不遗漏、不重复');
+    assert.equal(suffixReputation, expectedSuffixReputation, '后缀 reputationGrants 逐拍累计等于配置之和');
+    assert.equal(s.角色.属性.声望 - beforeSuffixReputation, expectedSuffixReputation, '入口首次后缀结算存档声望合计增加 60');
     const history = clone(eventHistory(s, suffix));
     assert.equal(history.length, suffix.length);
+    for (const id of suffix) {
+      assert.equal(history.filter(item => item.id === `chronicle.${entry.stageId}.${id}`).length, 1,
+        `后缀每拍只有一条编年史：${id}`);
+    }
     const reputation = s.角色.属性.声望;
     assert.ok(reputation >= 137, '存档具有非零声望初值');
 
@@ -189,26 +225,44 @@ for (const entryId of ['song_skip_jin', 'taiquan_skip_song']) for (const prefixC
     assert.deepEqual(s.元数据.时间, time, '返回不计天数');
     assertRestored(s, [...completedBeforeEntry, ...suffix]);
     assert.equal(s.角色.属性.声望, reputation, '返回时不重发声望');
+    assert.deepEqual(eventHistory(s, suffix), history, '返回时后缀编年史不重复、不改写');
+    const pending = rail.filter(id => !completedBeforeEntry.includes(id) && !suffix.includes(id));
+    const prefixGrants = [];
+    let prefixReputation = 0;
+    const checkReturnedProgress = result => {
+      assertNoReplay(result, suffix); // 同时检查两类 grant、激活/完成转移及 activeEventIds。
+      const grants = result.reputationGrants || [];
+      for (const grant of grants) {
+        assert.ok(pending.includes(grant.eventId), `返回后声望只能来自尚未走过的前缀：${grant.eventId}`);
+        assert.equal(grant.amount, configuredReputation(grant.eventId));
+      }
+      const delta = grants.reduce((sum, grant) => sum + grant.amount, 0);
+      assert.equal(result.saveData.角色.属性.声望 - s.角色.属性.声望, delta, '返回后逐拍声望变化只能等于未走前缀回执');
+      prefixReputation += delta;
+      prefixGrants.push(...grants);
+      assert.equal(result.saveData.角色.属性.声望, reputation + prefixReputation, '后缀声望不再变化，累计增量只含未走前缀');
+      assert.deepEqual(eventHistory(result.saveData, suffix), history, '每次推进均不得重复或改写后缀编年史');
+      s = result.saveData;
+    };
     for (let i = 0; i < 3; i++) {
       const result = R.advanceScenarioRuntime(s);
-      assertNoReplay(result, suffix);
-      s = result.saveData;
+      checkReturnedProgress(result);
       assert.equal(s.角色.属性.声望, reputation, '返回后继续推进声望数值不变');
     }
-    const pending = rail.filter(id => !completedBeforeEntry.includes(id) && !suffix.includes(id));
     for (const id of pending) {
       assert.ok(!rt(s).completedEventIds.includes(id), `不能伪造未完成前缀：${id}`);
       const result = settle(s, id);
-      assertNoReplay(result, suffix);
-      s = result.saveData;
+      checkReturnedProgress(result);
     }
     assertRestored(s, rail);
     assert.equal(rt(s).nextStageReadyId, rt(s).nextStageId, '同关返回后正常收束整关');
     // 最后一拍的声望在下一轮结算；只允许尚未走过的前缀获得首次奖励。
     const settled = R.advanceScenarioRuntime(s);
-    assertNoReplay(settled, suffix);
-    for (const grant of settled.reputationGrants || []) assert.ok(pending.includes(grant.eventId));
-    s = settled.saveData;
+    checkReturnedProgress(settled);
+    assert.deepEqual(prefixGrants.map(grant => grant.eventId), pending, '返回到整关收束仅未走前缀各发奖一次');
+    assert.equal(prefixReputation, pending.reduce((sum, id) => sum + configuredReputation(id), 0), '返回后总声望增量等于未走前缀配置之和');
+    assert.equal(s.角色.属性.声望 - beforeSuffixReputation, expectedSuffixReputation + prefixReputation,
+      '全流程后缀声望只发一次，合计仍为 60');
     assert.deepEqual(eventHistory(s, suffix), history, '同关返回不重复编年史');
   });
 }
