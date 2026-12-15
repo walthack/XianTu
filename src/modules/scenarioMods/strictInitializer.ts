@@ -366,17 +366,37 @@ function isWorldlineFlagKey(key: string, persistentContractFlags: ReadonlySet<st
     || key === 'event.gamble_bond_signed.outcome';
 }
 
-/** 重入或入口返回一关时只恢复亲历完成的进度，不重放动作合同或补发奖励。 */
+const eventGrantFields = ['affinityGrantedEventIds', 'reputationGrantedEventIds'] as const;
+type EventGrantField = typeof eventGrantFields[number];
+type EventRewardState = Pick<ScenarioModRuntimeState, 'completedEventIds' | 'affinityGrantedEventIds'> & {
+  reputationGrantedEventIds?: string[];
+  offscreenResolvedEventIds?: string[];
+};
+type PendingEventGrants = Record<EventGrantField, Set<string>>;
+
+/** 恢复亲历进度；历史奖励只登记，来源中确知尚未结算的奖励留给下一次推进。 */
 function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
   chronicle?: ScenarioChronicleEntry[];
   reputationGrantedEventIds?: string[];
-}): void {
+}, pendingSources: EventRewardState[]): PendingEventGrants {
+  // 必须在写回 completed/granted 前计算（返回路径的 runtime 本身也是来源之一）。
+  const pending = Object.fromEntries(eventGrantFields.map(field => [field, new Set(pendingSources.flatMap(source => {
+    if (!Array.isArray(source[field])) return []; // 旧档首次只登记，不反推补发。
+    const granted = new Set(source[field]);
+    const offscreen = new Set(source.offscreenResolvedEventIds || []);
+    return source.completedEventIds.filter(id => !granted.has(id) && !offscreen.has(id));
+  }))])) as PendingEventGrants;
   const recorded = new Set((runtime.chronicle || [])
     .filter(entry => entry.type === 'event' && entry.stageId === runtime.modId)
     .map(entry => entry.id));
   const restored = runtime.events.filter(event => recorded.has(`chronicle.${runtime.modId}.${event.id}`));
-  if (!restored.length) return;
   const ids = restored.map(event => event.id);
+  for (const field of eventGrantFields) {
+    // 缺字段的旧档须登记全部既有完成事件，不能因创建了部分数组而意外补发。
+    const granted = runtime[field] === undefined ? runtime.completedEventIds : runtime[field];
+    pending[field] = new Set(ids.filter(id => pending[field].has(id)));
+    runtime[field] = [...new Set([...granted, ...ids])].filter(id => !pending[field].has(id));
+  }
   runtime.completedEventIds = [...new Set([...runtime.completedEventIds, ...ids])];
   runtime.activeEventIds = runtime.activeEventIds.filter(id => !ids.includes(id));
   for (const event of restored) {
@@ -387,9 +407,21 @@ function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
       }
     }
   }
-  // 共历好感与声望按 completedEventIds 扫描；历史完成只登记，不能再结算一次。
-  runtime.affinityGrantedEventIds = [...new Set([...(runtime.affinityGrantedEventIds || []), ...ids])];
-  runtime.reputationGrantedEventIds = [...new Set([...(runtime.reputationGrantedEventIds || []), ...ids])];
+  return pending;
+}
+
+/** 切关内部推进只激活剧情；恢复的待结算奖励仍由玩家下一次推进发放。 */
+function advanceWithDeferredEventGrants(saveData: SaveData, pending: PendingEventGrants): ReturnType<typeof advanceScenarioRuntime> {
+  const next = structuredClone(saveData);
+  const runtime = (next as any).世界.状态.剧本模组 as EventRewardState;
+  // 临时屏蔽内部推进的奖励扫描；完成列表始终保留，章/拍收束仍走生产路径。
+  for (const field of eventGrantFields) runtime[field] = [...new Set([...(runtime[field] || []), ...pending[field]])];
+  const advanced = advanceScenarioRuntime(next);
+  const advancedRuntime = (advanced.saveData as any).世界.状态.剧本模组 as EventRewardState;
+  for (const field of eventGrantFields) {
+    advancedRuntime[field] = (advancedRuntime[field] || []).filter(id => !pending[field].has(id));
+  }
+  return advanced;
 }
 
 /**
@@ -447,8 +479,8 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   const latest = next.系统?.历史?.叙事?.at?.(-1);
   if (latest && Array.isArray(latest.actionOptions) && latest.actionOptions.length) latest.actionOptions = [];
   // 同关入口在快照之后完成的拍也要恢复，避免旧完成列表重放新编年史里的事件。
-  restoreChronicleEventProgress(base);
-  const advanced = advanceScenarioRuntime(next);
+  const pendingGrants = restoreChronicleEventProgress(base, [cur, base]);
+  const advanced = advanceWithDeferredEventGrants(next, pendingGrants);
   const advancedRuntime = (advanced.saveData as any).世界.状态.剧本模组;
   const presentation = entry.returnTextId ? mapEntryReturnText(entry.returnTextId, base) : '';
   if (presentation) {
@@ -660,9 +692,9 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
     newRuntime.completedEventIds = [...new Set([...newRuntime.completedEventIds, entry.eventId])];
     newRuntime.activeEventIds = newRuntime.activeEventIds.filter((id: string) => id !== entry.eventId);
   }
-  if (!entry) restoreChronicleEventProgress(newRuntime);
+  const pendingGrants = !entry ? restoreChronicleEventProgress(newRuntime, [rt]) : undefined;
   // 立即推进一轮：激活新关首章/首批事件
-  const advanced = advanceScenarioRuntime(next);
+  const advanced = pendingGrants ? advanceWithDeferredEventGrants(next, pendingGrants) : advanceScenarioRuntime(next);
   const advancedRuntime = (advanced.saveData as any)?.世界?.状态?.剧本模组;
   if (advancedRuntime) {
     advancedRuntime.stageEntryPresentation = {
