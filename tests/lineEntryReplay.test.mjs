@@ -23,7 +23,7 @@ function save() {
   const init = I.buildStrictScenarioInitialization(source);
   const s = {
     元数据: { 时间: { 年: 224, 月: 1, 日: 1, 小时: 12, 分钟: 0 } },
-    角色: { 身份: {}, 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 位置: init.initialLocation, 背包: { 金钱: {}, 物品: {} } },
+    角色: { 身份: {}, 属性: { 声望: 137, 境界: { 名称: '坐照', 阶段: '初期' } }, 位置: init.initialLocation, 背包: { 金钱: {}, 物品: {} } },
     社交: { 关系: {} }, 系统: { 扩展: {} }, 世界: { 状态: { 剧本模组: init.runtimeState } },
   };
   rt(s).completedEventIds.push('lcq.event.sudaji_south_pact');
@@ -151,6 +151,65 @@ for (const [entryId, lineId, optionalId, triggerId, optionalAction] of [
     assertRestored(s, rail);
     assert.equal(rt(s).nextStageReadyId, rt(s).nextStageId);
     assert.deepEqual({ bag: s.角色.背包, receipts: rt(s).inventoryTransferReceipts || [] }, beforeIdle);
+  });
+}
+
+for (const entryId of ['song_skip_jin', 'taiquan_skip_song']) for (const prefixCount of [0, 4]) {
+  test(`${entryId}：同关${prefixCount ? '关中' : '关首'}走入口再返回，后缀不重演、不重发声望`, () => {
+    const entry = P.CONTENT_PACKS.mapEntries.find(e => e.id === entryId);
+    let s = save();
+    // 旧档跨关保留南荒已收束的亲历记录，宋入口才能按生产线卡判定就绪。
+    const knownEvent = 'lcq.event.sudaji_south_pact';
+    const knownStage = mods.find(m => m.scenario.events.some(e => e.id === knownEvent)).manifest.id;
+    (rt(s).chronicle ||= []).push({ type: 'event', stageId: knownStage,
+      id: `chronicle.${knownStage}.${knownEvent}`, sequence: rt(s).chronicle.length + 1 });
+    s = normalEntry(s, entry.stageId);
+    const rail = [...CR.getCanonRailProfile(rt(s)).orderedEventIds];
+    for (const id of rail.slice(0, prefixCount)) s = settle(s, id).saveData;
+    const completedBeforeEntry = [...rt(s).completedEventIds];
+    const time = clone(s.元数据.时间);
+    const selection = M.selectMapTravel(s, entry.locationId);
+    assert.equal(selection?.routeId, entry.id);
+    assert.equal(M.settleMapTravel(s, selection, mods), true);
+    assert.equal(s.系统.扩展.mapEntryResume.runtime.modId, entry.stageId);
+    assert.deepEqual(s.元数据.时间, time, '同关入口转场不计天数');
+    const suffix = [...CR.getCanonRailProfile(rt(s)).orderedEventIds];
+    assert.equal(suffix.length, 4);
+    for (const id of suffix) s = settle(s, id).saveData;
+    const history = clone(eventHistory(s, suffix));
+    assert.equal(history.length, suffix.length);
+    const reputation = s.角色.属性.声望;
+    assert.ok(reputation >= 137, '存档具有非零声望初值');
+
+    const returned = I.transitionFromMapEntryStage(s, mods);
+    assert.equal(returned.ok, true, returned.reason);
+    s = clone(returned.saveData);
+    assert.equal(rt(s).modId, entry.stageId);
+    assert.equal(s.系统.扩展.mapEntryResume, undefined, '仅一个返回点，返回后清除');
+    assert.deepEqual(s.元数据.时间, time, '返回不计天数');
+    assertRestored(s, [...completedBeforeEntry, ...suffix]);
+    assert.equal(s.角色.属性.声望, reputation, '返回时不重发声望');
+    for (let i = 0; i < 3; i++) {
+      const result = R.advanceScenarioRuntime(s);
+      assertNoReplay(result, suffix);
+      s = result.saveData;
+      assert.equal(s.角色.属性.声望, reputation, '返回后继续推进声望数值不变');
+    }
+    const pending = rail.filter(id => !completedBeforeEntry.includes(id) && !suffix.includes(id));
+    for (const id of pending) {
+      assert.ok(!rt(s).completedEventIds.includes(id), `不能伪造未完成前缀：${id}`);
+      const result = settle(s, id);
+      assertNoReplay(result, suffix);
+      s = result.saveData;
+    }
+    assertRestored(s, rail);
+    assert.equal(rt(s).nextStageReadyId, rt(s).nextStageId, '同关返回后正常收束整关');
+    // 最后一拍的声望在下一轮结算；只允许尚未走过的前缀获得首次奖励。
+    const settled = R.advanceScenarioRuntime(s);
+    assertNoReplay(settled, suffix);
+    for (const grant of settled.reputationGrants || []) assert.ok(pending.includes(grant.eventId));
+    s = settled.saveData;
+    assert.deepEqual(eventHistory(s, suffix), history, '同关返回不重复编年史');
   });
 }
 

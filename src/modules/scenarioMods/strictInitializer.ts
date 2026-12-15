@@ -366,7 +366,7 @@ function isWorldlineFlagKey(key: string, persistentContractFlags: ReadonlySet<st
     || key === 'event.gamble_bond_signed.outcome';
 }
 
-/** 正常重入一关时只恢复亲历完成的进度，不重放动作合同或补发奖励。 */
+/** 重入或入口返回一关时只恢复亲历完成的进度，不重放动作合同或补发奖励。 */
 function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
   chronicle?: ScenarioChronicleEntry[];
   reputationGrantedEventIds?: string[];
@@ -446,6 +446,8 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   // 最近一段正文附带的建议是按入口关写的（同地图抵达 clearDepartureActionOptions）。
   const latest = next.系统?.历史?.叙事?.at?.(-1);
   if (latest && Array.isArray(latest.actionOptions) && latest.actionOptions.length) latest.actionOptions = [];
+  // 同关入口在快照之后完成的拍也要恢复，避免旧完成列表重放新编年史里的事件。
+  restoreChronicleEventProgress(base);
   const advanced = advanceScenarioRuntime(next);
   const advancedRuntime = (advanced.saveData as any).世界.状态.剧本模组;
   const presentation = entry.returnTextId ? mapEntryReturnText(entry.returnTextId, base) : '';
