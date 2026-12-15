@@ -13,6 +13,7 @@ import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './main
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const CR = await loadTs('../src/modules/scenarioMods/canonRail.ts');
 const repairs = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
+const NV = await loadTs('../src/modules/scenarioMods/eventNarrativeView.ts');
 
 const LU = 'liuchao.character.lu_jing';
 const AF = 'lyl.taiquan_afterfall', LY = 'lyl.luoyang_cloud_secret', MJ = 'lyg.mijing_rumen';
@@ -20,6 +21,8 @@ const JIN = 'lyl.event.jin_guangyuan_ledger', CASE = 'lyl.event.han_case_with_lu
 const LOCKS = { 'lyl.event.han_yuedan_ping': LY, 'lyl.event.han_huo_villa': LY, 'lyg.event.s02_09': MJ };
 const CLOSE = 'lyg.event.s02_09';
 const LOCK = { path: `acq.${LU}`, operator: 'exists' };
+// 锁住时的提示（总策划 2026-12-15 14:40 代定第 3 条）：三拍各一条只换目标的说法，读「相识账里卢景低于见过」。
+const HINT = '星月湖尚不信任——先结识卢景，再来追岳帅遗产这条线';
 
 const MODS = await loadMainlineMods();
 const modOf = (id, mods = MODS) => mods.find(m => m.manifest.id === id);
@@ -110,6 +113,12 @@ test('反例：没有卢景相识时三拍都不出主线按钮、交原来的�
     assert.equal(lu(save), undefined, `${id}：来源已摘干净`);
     // 引擎自带的兜底：没有可做的动作时只给一条过时间的「留意四周」，不落完成
     assert.deepEqual(R.getCurrentStoryEventActions(save).map(a => a.actionId), [`idle:${id}`], `${id} 不出主线按钮`);
+    // 锁住时任务日志和发给模型的目标换成提示句；有相识时照原目标
+    const event = eventOf({ scenario: rt(save) }, id);
+    assert.equal(NV.variantQuestObjective(event, save), HINT, `${id} 锁住时的提示`);
+    assert.equal(NV.resolveScenarioEventNarrative(event, rt(save).flags, undefined, rt(save), save).objective, HINT);
+    assert.equal(NV.variantQuestObjective(eventOf({ scenario: rt(ready) }, id), ready), undefined, `${id} 有相识时不换`);
+    assert.equal(NV.resolveScenarioEventNarrative(event, rt(ready).flags, undefined, rt(ready), ready).objective, event.objective);
     const receipt = R.recordStoryEventStructuredAction(save, action);
     assert.equal(receipt.attempted, false, `${id} 交动作被拒`);
     for (let n = 0; n < 3; n++) save = step(save, MODS, n).save;

@@ -6051,6 +6051,19 @@
         "axisAnchor": "六朝燕歌行·#24·笑颜",
         "axisBeat": "程拜武帝像后星光化游龙绕身，众人震惊误认有帝王血脉。",
         "objective": "在武帝像前观察真龙异象",
+        "narrativeVariants": [
+          {
+            "when": [
+              {
+                "path": "acq.liuchao.character.lu_jing",
+                "operator": "lt",
+                "value": "encountered"
+              }
+            ],
+            "objective": "星月湖尚不信任——先结识卢景，再来追岳帅遗产这条线",
+            "playerVisibleHint": "还不认识卢景"
+          }
+        ],
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
