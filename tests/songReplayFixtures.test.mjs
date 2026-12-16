@@ -165,6 +165,9 @@ for (const [key, meta] of Object.entries(FIXTURES)) {
     if (meta.focus) {
       assert.equal(step.focus, meta.focus);
       assert.ok(step.action, `${key} 主拍应有可执行动作`);
+    } else if (key === 'song-line-end') {
+      // PR-03：小瀛洲「水泥换休战」已完成，宋按 closedWhen 兜底算收束；加上南荒、晋共三线收束，秦线口信（三条线收束）在此出现。
+      assert.equal(step.action?.eventId, 'liuchao.event.qin_hook_fangshi_rumor', '宋收束后三线收束，出现秦线口信动作');
     } else {
       assert.equal(step.action, undefined, '本关收束、待切关时不再有主拍动作');
     }
@@ -293,12 +296,12 @@ test('song-line-end：小瀛洲 rail 走完、太泉圣果就绪；线卡视图�
   // 2026-12-01 起小瀛洲 rail 多一拍「云家断援」（lyl.event.song_ruyao_frame）；这份入库旧档当时没有这一拍，其余都已完成，关仍就绪、照常切关。
   assert.deepEqual(rail.filter(id => !s.completedEventIds.includes(id)), ['lyl.event.song_ruyao_frame'], '小瀛洲 rail 除新加的一拍外全部完成');
   assert.equal(s.nextStageReadyId, SACRED);
-  // 现状：宋线收束档不在小瀛洲写出（line.song.outcome 仍为空，宋线到太泉圣果关才收）；线卡当前线是宋、下一步为空
+  // PR-03：宋线收束末拍改为小瀛洲「水泥换休战」。这份旧档没有 s12_10 胜负记录，不补写收束档，按 closedWhen 兜底算宋已收束；线卡撤掉宋。
   assert.equal(s.flags['line.song.outcome'] ?? null, null);
-  assert.equal(O.lineClosed('song', s), false);
+  assert.equal(O.lineClosed('song', s), true);
   const view = LC.lineCompassView(save, { focusEventId: R.getScenarioFocusEvent(s)?.id, atLocationId: save.角色.位置?.locationId, compassPointer: () => POINTER });
   assert.deepEqual(view, expect.lineCompass);
-  assert.equal(view.current?.lineId, 'song');
+  assert.notEqual(view.current?.lineId, 'song');
   const result = await quiet(async () => I.transitionToNextScenarioStage(save, MODS));
   assert.ok(result.ok, result.reason);
   assert.deepEqual(summary(result.saveData), expect.afterTransition);
