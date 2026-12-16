@@ -11,7 +11,7 @@ import { lineClosedByWorldEvent } from './worldEvents';
  * 用户 2026-10-25 23:24 批），那里 gt/gte/lt/lte 只比数字，相识等级比较只在变体里可用（validator 拦）。
  */
 import type { ScenarioCondition, ScenarioConditionOperator } from './schema';
-import { absenceEntryIds, absenceVariantActive } from './absenceVariants';
+import { absenceEntryIds, absenceVariantActive, absenceOpenActive, absenceOpenIds } from './absenceVariants';
 import { orderedDoneEventIds } from './playerLedgerRules';
 import type { PlayerIdentityLedger } from './identityLedger';
 import { lineClosed, nationClosedLineCount, readLineOutcome } from './lineOutcomes';
@@ -28,7 +28,7 @@ import { GAME_NUMBERS, resolveNumberRef } from '../sceneModule/numbers';
 import { CLOSURE_TALLY_LINE_IDS, COMPASS_CONDITIONS, NATION_LINE_OF_REGION } from '../contentPacks';
 import { STAGE_REGION } from './reputationLedger';
 
-export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence';
+export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'absenceOpen';
 
 /**
  * attr.<key> 只许这五项（用户 2026-11-28 只批了这几项；灵性、气运等不开）：四项六司读 角色.身份.先天六司 + 角色.身份.后天六司 的同名项之和
@@ -79,6 +79,7 @@ export const LEDGER_OPERATORS: Record<LedgerPathKind, readonly ScenarioCondition
   attr: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'],
   favor: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'],
   absence: ['eq', 'neq'],
+  absenceOpen: ['eq', 'neq'],
 };
 
 /** item.<id>（是否得过）与 item.<id>.held（现在持有）恒为 boolean，只有 eq / neq；exists 只给 item.<id>.from。 */
@@ -140,6 +141,11 @@ export function parseLedgerPath(path: string): ParsedLedgerPath | undefined {
   }
   if (path.startsWith('unlock.')) return { kind: 'unlock', id: rest('unlock.') };
   // PR-02：absence.<id>＝缺席版/措辞版条目是否触发（mod-kit/absence-variants.json）
+  // PR-02：absenceOpen.<id>＝原拍 conditions 成立，或该条 openWhenAny 成立（没走过昭南时不跳过归附拍）
+  if (path.startsWith('absenceOpen.')) {
+    const id = rest('absenceOpen.');
+    return absenceOpenIds().includes(id) ? { kind: 'absenceOpen', id } : { kind: 'absenceOpen', id: '', invalid: true };
+  }
   if (path.startsWith('absence.')) {
     const id = rest('absence.');
     return absenceEntryIds().includes(id) ? { kind: 'absence', id } : { kind: 'absence', id: '', invalid: true };
@@ -236,6 +242,8 @@ function readPath(parsed: ParsedLedgerPath, runtime: unknown, save?: unknown): u
     }
     case 'absence':
       return absenceVariantActive(parsed.id, runtime, save);
+    case 'absenceOpen':
+      return absenceOpenActive(parsed.id, runtime, save);
     case 'party':
       // 显式在队账（开局名单 → 编年史顺序入/离队 → 去掉场景账里记为死亡的人）；不在队为 false
       return isInParty(runtime, parsed.id);

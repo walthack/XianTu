@@ -1,5 +1,5 @@
 import { projectNamingText } from './ledger/naming';
-import { applyAbsenceVariantNarrative } from './absenceVariants';
+import { applyAbsenceVariantNarrative, applyDisplayRewrites, applySourceReplacements, withoutSuppressedNarrativeVariants } from './absenceVariants';
 import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { ScenarioDivergence } from './divergenceLedger';
 import { locationWithin } from './travel/locationIds';
@@ -84,6 +84,7 @@ function resolveScenarioEventNarrativeRaw(
   runtime?: unknown,
   save?: unknown,
 ): ScenarioModEvent {
+  event = applySourceReplacements(withoutSuppressedNarrativeVariants(event, runtime ?? (Object.keys(flags || {}).length ? { flags } : undefined), save));
   const first = compatNarrativeVariants(event.id)?.find(item => item.priority === 'before-event-variants'
     && item.when.every(condition => matches(condition, flags, runtime, save)));
   if (first) {
@@ -105,6 +106,7 @@ function resolveScenarioEventNarrativeRaw(
 export function variantQuestObjective(event: ScenarioModEvent, save: unknown): string | undefined {
   const runtime = (save as { 世界?: { 状态?: { 剧本模组?: any } } } | null | undefined)?.世界?.状态?.剧本模组;
   if (!runtime || !event?.id) return undefined;
+  event = withoutSuppressedNarrativeVariants(event, runtime, save);
   const first = compatNarrativeVariants(event.id)?.find(item => item.priority === 'before-event-variants'
     && item.when.every(condition => matches(condition, runtime.flags || {}, runtime, save)));
   const variants = event.narrativeVariants?.length ? event.narrativeVariants : fillInCompatVariants(event.id);
@@ -116,7 +118,8 @@ export function variantQuestObjective(event: ScenarioModEvent, save: unknown): s
 /** 页面与叙事共享称呼出口；投影副本，不改合同哈希或存档里的事件真值。 */
 /** save（可选末位）：手上有存档的调用方传进来，变体条件才读得到 item.*.held / attr.* / favor.*。 */
 export function resolveScenarioEventNarrative(event: ScenarioModEvent, flags: Record<string, unknown>, divergences?: ScenarioDivergence[], runtime?: Parameters<typeof projectNamingText>[1], save?: unknown): ScenarioModEvent {
-  const view = applyAbsenceVariantNarrative(resolveScenarioEventNarrativeRaw(event, flags, divergences, runtime, save), runtime ?? (Object.keys(flags || {}).length ? { flags } : undefined), save);
+  const rwRuntime = runtime ?? (Object.keys(flags || {}).length ? { flags } : undefined);
+  const view = applyDisplayRewrites(applyAbsenceVariantNarrative(resolveScenarioEventNarrativeRaw(event, flags, divergences, runtime, save), rwRuntime, save), rwRuntime, save);
   if (!runtime) return view;
   return { ...view, name: projectNamingText(view.name, runtime), description: projectNamingText(view.description || '', runtime, 'narration'), objective: projectNamingText(view.objective || '', runtime), axisBeat: projectNamingText(view.axisBeat || '', runtime, 'narration') };
 }
