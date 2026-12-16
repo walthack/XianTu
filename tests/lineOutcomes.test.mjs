@@ -152,7 +152,7 @@ test('closedLineIds：按 judgedLines 顺序、非判档线手写也不算、tie
 });
 
 const SONG_BOSS = 'lcq.event.s12_10_rescue_xiao';
-const SONG_CLOSE = 'lyl.event.taiquan_sacred_fruit_06';
+const SONG_CLOSE = 'lyl.event.xiaoyingzhou_cement_truce'; // PR-03：宋收束末拍移回宋线内部（总策划 12-16 16:12 定）
 const SONG_RESULT = 'scene.song_s12_10.result';
 
 for (const [result, tier] of [['win', 'resolved'], ['lose', 'unresolved']]) {

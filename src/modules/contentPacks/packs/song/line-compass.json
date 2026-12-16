@@ -14,7 +14,7 @@
       ],
       "closedWhen": [
         {
-          "path": "done.lyl.event.taiquan_sacred_fruit_06",
+          "path": "done.lyl.event.xiaoyingzhou_cement_truce",
           "operator": "eq",
           "value": true
         }

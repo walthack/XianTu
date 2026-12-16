@@ -2253,7 +2253,8 @@
   "active": 0,
   "closedLines": [
    "nanhuang",
-   "jin"
+   "jin",
+   "song"
   ],
   "songOutcome": null,
   "nextStageId": "lyl.taiquan_sacred_fruit",
@@ -2262,12 +2263,7 @@
   "location": "lyl.location.luoyang",
   "expect": {
    "lineCompass": {
-    "current": {
-     "lineId": "song",
-     "name": "宋国",
-     "step": "",
-     "source": "recent"
-    },
+    "current": null,
     "others": [
      {
       "lineId": "han",
@@ -2297,10 +2293,11 @@
     "chapter": "lyl.chapter.taiquan_sacred_fruit_linan_close",
     "focus": "lyl.event.taiquan_sacred_fruit_01",
     "completed": 0,
-    "active": 1,
+    "active": 2,
     "closedLines": [
      "nanhuang",
-     "jin"
+     "jin",
+     "song"
     ],
     "songOutcome": null,
     "nextStageId": "lyl.taiquan_core_conflict",

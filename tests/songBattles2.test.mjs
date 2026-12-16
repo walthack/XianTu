@@ -25,7 +25,7 @@ function enable(){globalThis.location={search:'?sceneModule=on',hostname:'localh
 function harness(save){let current=save;return {get save(){return current;},deps:{persist:async s=>{current=structuredClone(s);}}};}
 
 const STAGE='lcq.stage_12_jiangzhou_counterwar',BOSS='lcq.event.s12_10_rescue_xiao',CONTRACT='combat.song.s12_10.qin_han';
-const CLOSE='lyl.event.taiquan_sacred_fruit_06',CLOSE_STAGE='lyl.taiquan_sacred_fruit';
+const CLOSE='lyl.event.xiaoyingzhou_cement_truce',CLOSE_STAGE='lyl.xiaoyingzhou_blacksea_trap',TQ_MEET='lyl.event.taiquan_sacred_fruit_06',TQ_STAGE='lyl.taiquan_sacred_fruit'; // PR-03：宋收束末拍移回宋线内部
 const FLAG='scene.song_s12_10.result';
 const done=(r,id)=>LC.evaluateLedgerCondition({path:`done.${id}`,operator:'eq',value:true},r);
 
@@ -206,12 +206,12 @@ test('规则表：宋线在收束事件（线卡 closedWhen）上按 s12_10 明�
 });
 
 for(const [result,tier] of [['win','resolved'],['lose','unresolved'],['旧档无结果',undefined]]){
- test(`跨关 ${result}：s12 真实切关走到太泉圣果，收束事件前线卡在、不写档；收束事件完成时${tier?`写 ${tier}`:'不写档、按 closedWhen 收束'}`,async()=>{
+ test(`跨关 ${result}：s12 真实切关走到小瀛洲，收束事件前线卡在、不写档；收束事件（水泥换休战）完成时${tier?`写 ${tier}`:'不写档、按 closedWhen 收束'}`,async()=>{
   let save=(await fight(result==='lose'?'lose':'win')).save;
   const want=tier?result:undefined;
   if(!tier)delete runtime(save).flags[FLAG];
   // 切关函数会跳过默认路线隔离的关，所以给它后续全部关。
-  const mods=await Promise.all(['lyl.jiangzhou_retreat','lyl.lin_an_black_sea','lyl.lin_an_bridge','lyl.taiquan_expedition','lyl.xiaoyingzhou_blacksea_trap',CLOSE_STAGE].map(data));
+  const mods=await Promise.all(['lyl.jiangzhou_retreat','lyl.lin_an_black_sea','lyl.lin_an_bridge','lyl.taiquan_expedition',CLOSE_STAGE,TQ_STAGE].map(data));
   const visited=[];
   for(let n=0;n<12&&runtime(save).modId!==CLOSE_STAGE;n++){
    save=playTo(save);
@@ -226,8 +226,10 @@ for(const [result,tier] of [['win','resolved'],['lose','unresolved'],['旧档无
    assert.equal(songCard(save),true,`${now.modId} 宋线卡仍在`);
   }
   assert.ok(visited.includes('lyl.jiangzhou_retreat')&&visited.at(-1)===CLOSE_STAGE,visited.join());
+  // 小瀛洲关内：rail 末拍之前的拍（含八臂收束 trap_10）走完，水泥换休战还没做，不收束。
   save=playTo(save,CLOSE);
   assert.ok(!runtime(save).completedEventIds.includes(CLOSE));
+  assert.ok(runtime(save).completedEventIds.includes('lyl.event.xiaoyingzhou_blacksea_trap_10_beat'),'八臂收束已过');
   assert.equal(LO.lineClosed('song',runtime(save)),false);
   assert.equal(songCard(save),true);
   // 玩家点收束拍的按钮，由回合推进自己结算并同步收束档，测试不直接调同步。
@@ -235,12 +237,26 @@ for(const [result,tier] of [['win','resolved'],['lose','unresolved'],['旧档无
   assert.ok(action,'收束拍有可走的动作');
   assert.ok(rt.recordStoryEventStructuredAction(save,action).attempted);
   save=rt.advanceScenarioRuntime(save).saveData;
-  const r=runtime(save);
+  let r=runtime(save);
   assert.ok(r.completedEventIds.includes(CLOSE));
+  assert.equal(r.modId,CLOSE_STAGE,'收束发生在小瀛洲关内，不进太泉');
   assert.equal(LO.readLineOutcome(r.flags,'song'),tier);
   assert.equal(LO.lineClosed('song',r),true);
-  assert.equal(songCard(save),false,'收卡时点不变');
+  assert.equal(songCard(save),false,'宋线卡在水泥换休战完成时收起');
   assert.equal(r.gameOver,undefined);
+  assert.equal(LO.syncLineOutcomes(r),0,'幂等');
+  // 之后进太泉、做完股东大会，宋档不变（太泉大会不再是宋收束点）。
+  for(let n=0;n<4&&runtime(save).modId!==TQ_STAGE;n++){
+   save=playTo(save);
+   const moved=init.transitionToNextScenarioStage(save,mods);
+   assert.equal(moved.ok,true,moved.reason);save=moved.saveData;
+  }
+  assert.equal(runtime(save).modId,TQ_STAGE);
+  save=playTo(save);
+  r=runtime(save);
+  assert.ok(r.completedEventIds.includes(TQ_MEET),'股东大会已完成');
+  assert.equal(LO.readLineOutcome(r.flags,'song'),tier);
+  assert.equal(LO.lineClosed('song',r),true);
   assert.equal(LO.syncLineOutcomes(r),0,'幂等');
  });
 }

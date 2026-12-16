@@ -22,13 +22,13 @@
   "identityRevokes": [],
   "lineOutcomes": [
     {
-      "eventId": "lyl.event.taiquan_sacred_fruit_06",
+      "eventId": "lyl.event.xiaoyingzhou_cement_truce",
       "lineId": "song",
       "outcome": "resolved",
       "when": [{ "path": "flags.scene.song_s12_10.result", "operator": "eq", "value": "win" }]
     },
     {
-      "eventId": "lyl.event.taiquan_sacred_fruit_06",
+      "eventId": "lyl.event.xiaoyingzhou_cement_truce",
       "lineId": "song",
       "outcome": "unresolved",
       "when": [{ "path": "flags.scene.song_s12_10.result", "operator": "eq", "value": "lose" }]
