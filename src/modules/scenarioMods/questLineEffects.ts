@@ -18,6 +18,7 @@ import type { RuntimeState } from './runtime';
 import { LINE_RESOURCES, lineText, settleLineInsertion, type ActorResolution, type LineEffect, type LineState, type QuestLine } from './questLines';
 import { originalPartyActionId } from './partyRejoinId';
 import { partyLeaveSkippedStates } from './partyRejoinActions';
+import { partyAbsenceRules, partyLeftHere } from './partyAbsenceRules';
 import { questLineOffer } from './questLineContext';
 import { relationshipOf, runtimeEntityName } from './ledger/affinityIdentity';
 import { affinityCapFor } from './affinityCaps';
@@ -140,6 +141,18 @@ export function settleQuestLineEffects(
   // 归队选了「不带」：配置点名的旗标不写，别的接回入口才不会跟着关。
   const skipped = partyLeaveSkippedStates(r, event.id);
   if (skipped.size) plan.effects = plan.effects.filter((e: LineEffect) => !(e.kind === 'setState' && skipped.has(e.stateId)));
+  // 选「不带」的人：这一拍不结算他的人物线进度与好感，其他奖励照常（配置 partyLeaveSettlement，总策划 2026-12-16 定）。
+  const leftHere = new Set(partyLeftHere(r, event.id));
+  const settle = partyAbsenceRules().partyLeaveSettlement;
+  if (leftHere.size && settle) {
+    const owners = offer.line.ownerCharacterIds ?? [];
+    if (settle.skipOwnerLineProgress && owners.some(id => leftHere.has(id))) {
+      delete plan.state.receipts[offer.beat.id];
+      plan.effects = plan.effects.filter((e: LineEffect) => e.kind !== 'ending' || Boolean((e as { actorId?: string }).actorId && !leftHere.has((e as { actorId?: string }).actorId!)));
+    }
+    const kinds = new Set(settle.skipEffectKinds ?? []);
+    plan.effects = plan.effects.filter((e: LineEffect) => !(kinds.has(e.kind) && 'actorId' in e && leftHere.has(String((e as { actorId?: string }).actorId))));
+  }
   const ctx: EffectContext = {
     save, r, event, actionId, receiptId, line: offer.line, beatObjective: offer.beat.objective, hostDelta,
     majorResponse: hostDelta !== undefined && Math.abs(clampLineAffinityDelta(hostDelta)) >= Number(numbers().lineBonds.majorResponse.delta),

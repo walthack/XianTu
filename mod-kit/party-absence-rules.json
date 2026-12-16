@@ -7,7 +7,7 @@
   "partyStateBlocksJoin": ["dead", "missing", "departed"],
   "partyRejoinChoice": {
     "states": ["departed"],
-    "take": "带上他【临时文本·待剧情核】",
+    "take": "带上【临时文本·待剧情核】",
     "leave": "不带【临时文本·待剧情核】",
     "blocked": "未能同行",
     "named": "{name} · {choice}",
@@ -38,6 +38,12 @@
       "chronicleTitle": "武二郎未入队【临时文本·待剧情核】"
     }
   ],
+  "partyLeaveSettlement": {
+    "note": "总策划 2026-12-16 19:55 定（#270 跟进）：入队拍选「不带」的人，这一拍不结算他的人物线进度（人物线拍回执不记、他的人物线结局不触发）与好感（他的 affinityGrant、memoryTicket 记忆，以及共历事件好感）。同一拍其他人的好感与其他奖励（物品、身份、状态、回执、知识、旗标）照常。只在选「不带」的那一拍生效；老档读档不回算。",
+    "skipOwnerLineProgress": true,
+    "skipEffectKinds": ["affinityGrant", "memoryTicket"],
+    "skipSharedExperienceAffinity": true
+  },
   "partyRejoinAllowlist": [
     { "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" },
     { "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" }

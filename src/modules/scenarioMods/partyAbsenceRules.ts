@@ -5,7 +5,7 @@
  * 缺值不算：没写状态就按存活/在场处理。
  */
 import rulesJson from '../../../mod-kit/party-absence-rules.json';
-import { orderedDoneEventIds } from './playerLedgerRules';
+import { orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
 export interface CharacterStatusWrite { eventId: string; characterId: string; status: string; note?: string }
 export interface PartyRejoinRule { eventId: string; characterId: string }
@@ -29,6 +29,8 @@ export interface PartyAbsenceRules {
     leaveNote: string;
   };
   partyLeaveVariants?: PartyLeaveVariant[];
+  /** 选「不带」时这一拍不结算此人的人物线进度与好感（配置驱动）。 */
+  partyLeaveSettlement?: { skipOwnerLineProgress?: boolean; skipEffectKinds?: string[]; skipSharedExperienceAffinity?: boolean };
   /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口。 */
   partyRejoinAllowlist?: PartyRejoinRule[];
 }
@@ -132,4 +134,13 @@ export function syncCharacterStatusWrites(runtime: unknown, rules: PartyAbsenceR
     changed += 1;
   }
   return changed;
+}
+
+/**
+ * 这一拍选了「不带」的人（按本拍 partyJoins 规则与本拍的选择回执）。只看本拍：老档没有选择回执时为空，读档不回算。
+ */
+export function partyLeftHere(runtime: unknown, eventId: string): string[] {
+  const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
+  const ids = (playerLedgerRules().partyJoins ?? []).filter(rule => rule.eventId === eventId).map(rule => rule.characterId);
+  return [...new Set(ids)].filter(id => rejoinDecision(receipts, eventId, id) === 'leave');
 }
