@@ -18,6 +18,7 @@
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
+import { characterBlockedByStatus, isRejoinAllowed, partyAbsenceRules, type PartyAbsenceRules } from './partyAbsenceRules';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { logEventOnce } from '../diagnostics/log';
 import { debugLog } from '../diagnostics/debugLog';
@@ -40,7 +41,7 @@ export function partyOpeningStage(runtime: unknown): string | undefined {
   return first?.stageId || rt.modId || undefined;
 }
 
-function deriveRoster(runtime: unknown, rules: PlayerLedgerRules): Set<string> {
+function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules): Set<string> {
   const joins = rules.partyJoins ?? [];
   const leaves = rules.partyLeaves ?? [];
   const openings = rules.partyOpenings ?? [];
@@ -63,10 +64,23 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules): Set<string> {
   const stageBound = new Map<string, string[]>();
   const remove = (id: string): void => { roster.delete(id); forced.delete(id); stageBound.delete(id); waiting = waiting.filter(w => w !== id); };
   const fill = (): void => { while (roster.size - forced.size < cap && waiting.length) roster.add(waiting.shift()!); };
+  // PR-01：离队/死亡/失踪后，该角色后来的入队规则不再把他加回队伍（白名单 partyRejoinAllowlist 与同一事件先离后入除外）。
+  const left = new Map<string, string>();
+  const blockedByStatus = new Map<string, boolean>();
+  const statusBlocks = (id: string): boolean => {
+    if (!blockedByStatus.has(id)) blockedByStatus.set(id, characterBlockedByStatus(runtime, id, absence));
+    return blockedByStatus.get(id)!;
+  };
   for (const eventId of orderedDoneEventIds(runtime)) {
     seen.add(eventId);
-    for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); applied.push(`leave ${rule.characterId}@${eventId}`); }
+    for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); left.set(rule.characterId, eventId); applied.push(`leave ${rule.characterId}@${eventId}`); }
     for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
+      const leftAt = left.get(rule.characterId);
+      if (((leftAt !== undefined && leftAt !== eventId) || statusBlocks(rule.characterId)) && !isRejoinAllowed(eventId, rule.characterId, absence)) {
+        applied.push('blocked join ' + rule.characterId + '@' + eventId);
+        continue;
+      }
+      if (leftAt !== undefined) left.delete(rule.characterId);
       if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
       applied.push(`join ${rule.characterId}@${eventId}`);
@@ -93,7 +107,7 @@ export function partyRoster(runtime: unknown, rules?: PlayerLedgerRules): Set<st
     return new Set();
   }
   try {
-    return deriveRoster(runtime, table);
+    return deriveRoster(runtime, table, partyAbsenceRules());
   } catch (error) {
     logEventOnce('LCQ-SAV-026:derive_failed', { code: 'LCQ-SAV-026', cause: error, detail: { reason: 'derive_failed', modId: (runtime as PartyRuntime | undefined)?.modId } });
     return new Set();
