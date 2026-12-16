@@ -21,7 +21,7 @@ import { relationshipOf } from './ledger/affinityIdentity';
 import { assistLevelOf } from '../sceneModule/assist';
 import { levelOf } from '../../utils/realmUtils';
 import { partyAbsence } from './partyAbsenceRules';
-import { isInParty, pendingPartyRejoins } from './partyLedger';
+import { isInParty, pendingPartyRejoins, refusedCompanions } from './partyLedger';
 import { deadlineState } from './progressDeadlines';
 import { lineUnlockLedgerValue } from './lineUnlock';
 import { SECONDARY_LINES, secondaryLineUnlockOptions } from './secondaryLines';
@@ -248,6 +248,7 @@ function readPath(parsed: ParsedLedgerPath, runtime: unknown, save?: unknown): u
     }
     case 'partyRejoin': {
       const [eventId, characterId] = parsed.id.split(':');
+      if (refusedCompanions(runtime).get(characterId) === eventId) return 'leave';
       if (partyAbsence(runtime, characterId) === 'hard') return 'blocked';
       return pendingPartyRejoins(runtime, [eventId]).get(eventId)?.includes(characterId) ? 'choice' : 'normal';
     }

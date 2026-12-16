@@ -45,7 +45,9 @@ export interface AbsenceVariantTexts { description?: string; axisBeat?: string; 
 export interface SourceReplacement { no: number; id: string; eventId: string; character: string; textKey: string; texts: AbsenceVariantTexts; canonAnchor?: string; note?: string }
 /** 显示时的字句替换（#21）：whenAny 成立且 whenNone 都不成立时，按 replaceWhen 第一条成立的替换表（否则 replace）替换 description / axisBeat 里的字句。 */
 export interface DisplayRewrite { id: string; eventId: string; whenAny?: ScenarioCondition[][]; whenNone?: ScenarioCondition[][]; replace: Record<string, string>; replaceWhen?: Array<{ whenAny: ScenarioCondition[][]; replace: Record<string, string> }>; note?: string }
-export interface AbsenceVariantsConfig { version: 1; enabled?: boolean; entries: AbsenceVariantEntry[]; sourceReplacements?: SourceReplacement[]; displayRewrites?: DisplayRewrite[] }
+/** 玩家选「不带」后，牵涉此人的拍前面加的一句（partyRefusal.ts）；{name}＝角色名。 */
+export interface CompanionRefusalTexts { note?: string; separate: string; absent: string }
+export interface AbsenceVariantsConfig { version: 1; enabled?: boolean; entries: AbsenceVariantEntry[]; sourceReplacements?: SourceReplacement[]; displayRewrites?: DisplayRewrite[]; companionRefusals?: CompanionRefusalTexts }
 
 let override: AbsenceVariantsConfig | undefined;
 let disabledForTest = false;
@@ -54,6 +56,7 @@ export function setAbsenceVariantsConfigForTest(config?: AbsenceVariantsConfig):
 /** 反向验证用：关掉机制后行为回到改动前。 */
 export function setAbsenceVariantsDisabledForTest(disabled: boolean): void { disabledForTest = disabled; }
 const active = (): boolean => !disabledForTest && absenceVariantsConfig().enabled !== false;
+export const absenceVariantsActive = active;
 
 export const ABSENCE_PATH_PREFIX = 'absence.';
 export const absenceEntryById = (id: string): AbsenceVariantEntry | undefined => absenceVariantsConfig().entries.find(entry => entry.id === id);

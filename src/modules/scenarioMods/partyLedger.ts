@@ -18,7 +18,7 @@
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
-import { partyAbsence, rejoinDecision, isRejoinAllowed, partyAbsenceRules, type PartyAbsenceRules } from './partyAbsenceRules';
+import { partyAbsence, rejoinDecision, isRejoinAllowed, partyAbsenceRules, REJOIN_RECEIPT_MARK, type PartyAbsenceRules } from './partyAbsenceRules';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { logEventOnce } from '../diagnostics/log';
 import { debugLog } from '../diagnostics/debugLog';
@@ -41,7 +41,7 @@ export function partyOpeningStage(runtime: unknown): string | undefined {
   return first?.stageId || rt.modId || undefined;
 }
 
-function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>): Set<string> {
+function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>, refused?: Map<string, string>): Set<string> {
   const joins = rules.partyJoins ?? [];
   const leaves = rules.partyLeaves ?? [];
   const openings = rules.partyOpenings ?? [];
@@ -72,7 +72,7 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   }
   for (const eventId of orderedDoneEventIds(runtime)) {
     seen.add(eventId);
-    for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); left.set(rule.characterId, eventId); applied.push(`leave ${rule.characterId}@${eventId}`); }
+    for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); left.set(rule.characterId, eventId); refused?.delete(rule.characterId); applied.push(`leave ${rule.characterId}@${eventId}`); }
     for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
       const leftAt = left.get(rule.characterId);
       const decision = rejoinDecision(receipts, eventId, rule.characterId);
@@ -82,10 +82,13 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
         ? absent && !isRejoinAllowed(eventId, rule.characterId, absence)
         : decision !== 'take' || status(rule.characterId) === 'hard';
       if (blocked) {
+        // 玩家选了「不带」：只是不在队，往后遇到他的入队拍照样再问一次。
+        if (decision === 'leave') { left.set(rule.characterId, eventId); refused?.set(rule.characterId, eventId); }
         applied.push('blocked join ' + rule.characterId + '@' + eventId);
         continue;
       }
       if (leftAt !== undefined) left.delete(rule.characterId);
+      refused?.delete(rule.characterId);
       if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
       applied.push(`join ${rule.characterId}@${eventId}`);
@@ -120,6 +123,23 @@ export function pendingPartyRejoins(runtime: unknown, eventIds: string[], rules 
   const pending = new Map(eventIds.map(id => [id, [] as string[]]));
   deriveRoster(runtime, rules, partyAbsenceRules(), pending);
   return pending;
+}
+
+/**
+ * 玩家选了「不带」、此后既没带上也没走到他自己离队那一拍的人：角色 id → 拒绝他的那一拍。只从回执推导，不写存档。
+ * 走到离队规则的拍就不再算拒绝：那之后的正文本来就按他不在队写。推导失败按没人被拒绝处理，不挡主线。
+ */
+export function refusedCompanions(runtime: unknown): Map<string, string> {
+  const refused = new Map<string, string>();
+  const receipts = (runtime as PartyRuntime | undefined)?.pathReceipts;
+  if (!receipts || !Object.keys(receipts).some(key => key.includes(REJOIN_RECEIPT_MARK))) return refused;
+  try {
+    deriveRoster(runtime, playerLedgerRules(), partyAbsenceRules(), undefined, refused);
+  } catch (error) {
+    logEventOnce('LCQ-SAV-026:derive_failed', { code: 'LCQ-SAV-026', cause: error, detail: { reason: 'derive_failed', modId: (runtime as PartyRuntime | undefined)?.modId } });
+    return new Map();
+  }
+  return refused;
 }
 
 /** 在队角色 id 集合（纯推导，不写存档）。规则表为空且无开局名单时为空集；规则表或推导出错时为空集并记 LCQ-SAV-026。 */

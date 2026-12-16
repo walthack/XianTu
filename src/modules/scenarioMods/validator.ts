@@ -2399,7 +2399,7 @@ function validateLedgerCondition(condition: ScenarioCondition, itemPath: string,
   }
   if (condition.operator !== 'exists') {
     const value = condition.value;
-    const ok = parsed.kind === 'partyRejoin' ? ['normal', 'choice', 'blocked'].includes(String(value))
+    const ok = parsed.kind === 'partyRejoin' ? ['normal', 'choice', 'blocked', 'leave'].includes(String(value))
       : parsed.kind === 'acq' ? isAcquaintanceKind(value)
       : parsed.kind === 'line' ? lineOutcomeTiers().includes(value as string)
         : parsed.kind === 'identity' && parsed.field === 'status' ? (PLAYER_IDENTITY_STATUSES as readonly unknown[]).includes(value)

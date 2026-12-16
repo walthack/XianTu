@@ -9,6 +9,15 @@ import { orderedDoneEventIds } from './playerLedgerRules';
 
 export interface CharacterStatusWrite { eventId: string; characterId: string; status: string; note?: string }
 export interface PartyRejoinRule { eventId: string; characterId: string }
+/** 选「不带」时，这一拍单独改写的部分；没写的字段用 partyRejoinChoice 的通用句式。 */
+export interface PartyLeaveVariant {
+  eventId: string; characterId: string;
+  /** 选「不带」时不写的旗标（人物线 byAction / onComplete 的 setState）。 */
+  skipStateIds?: string[];
+  /** 整段替换结算正文与固定正文；原场面的出场名单、地点一并去掉。 */
+  outcome?: string;
+  chronicleTitle?: string; chronicleDetail?: string;
+}
 export interface PartyAbsenceRules {
   version: 1;
   characterStatusWrites?: CharacterStatusWrite[];
@@ -16,7 +25,10 @@ export interface PartyAbsenceRules {
   partyRejoinChoice?: {
     states: string[]; take: string; leave: string; blocked: string;
     named: string; separator: string; prepareTimeCost: 1;
+    /** 没有单独改写的拍，选「不带」后接在原结算正文与编年史后面的一句；{name}＝角色名。 */
+    leaveNote: string;
   };
+  partyLeaveVariants?: PartyLeaveVariant[];
   /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口。 */
   partyRejoinAllowlist?: PartyRejoinRule[];
 }
@@ -76,8 +88,9 @@ export const characterBlockedByStatus = (runtime: unknown, characterId: string, 
 
 export type RejoinDecision = 'take' | 'leave' | 'blocked';
 export const rejoinGroup = (eventId: string, characterId: string): string => `${eventId}.mutex.rejoin.${characterId}`;
+export const REJOIN_RECEIPT_MARK = '.path.rejoin.';
 export const rejoinReceipt = (eventId: string, characterId: string, decision: RejoinDecision): string =>
-  `${eventId}.path.rejoin.${characterId}.${decision}`;
+  `${eventId}${REJOIN_RECEIPT_MARK}${characterId}.${decision}`;
 export function rejoinDecision(receipts: Record<string, unknown>, eventId: string, characterId: string): RejoinDecision | undefined {
   const group = rejoinGroup(eventId, characterId);
   for (const decision of ['blocked', 'leave', 'take'] as const) {
@@ -93,6 +106,9 @@ export function rejoinDecision(receipts: Record<string, unknown>, eventId: strin
 
 export const isRejoinAllowed = (eventId: string, characterId: string, rules: PartyAbsenceRules = partyAbsenceRules()): boolean =>
   (rules.partyRejoinAllowlist ?? []).some(rule => rule.eventId === eventId && rule.characterId === characterId);
+
+export const partyLeaveVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
+  partyAbsenceRules().partyLeaveVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
 
 /**
  * 通用「事件写入 status」：按编年史完成顺序套用 characterStatusWrites，只在目标键尚无值时写（不覆盖已写结果，#261 口径）。

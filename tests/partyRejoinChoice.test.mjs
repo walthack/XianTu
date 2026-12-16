@@ -173,7 +173,7 @@ function village(id) {
   I.syncPlayerLedgers(r);
   return save;
 }
-test('凝羽两拍 requires 原样，两选都落人物线回执和原分支旗标，拒绝压过白名单', () => withFixedHost(async () => {
+test('凝羽两拍 requires 原样，两选都落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
   for (const id of [SONG, TQ]) {
     const beat = Q.QUEST_LINES.flatMap(l => l.beats).find(b => b.eventId === id);
     assert.deepEqual(beat.requires, { all: [
@@ -186,7 +186,7 @@ test('凝羽两拍 requires 原样，两选都落人物线回执和原分支旗�
     for (const action of [take, leave]) {
       const after = finish(structuredClone(save), action), r = rt(after);
       assert.ok(r.questLineState.receipts[beat.id]);
-      assert.equal(r.flags['branch.ningyu.song_village_returned'], true);
+      assert.equal(r.flags['branch.ningyu.song_village_returned'], action === take ? true : undefined);
       assert.equal(P.isInParty(r, NY), action === take);
       assert.deepEqual(offers(after, id), []);
     }

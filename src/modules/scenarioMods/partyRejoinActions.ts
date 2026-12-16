@@ -2,7 +2,7 @@
 import type { ScenarioPlayerCompletionContract } from './schema';
 import type { RuntimeState } from './runtime';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
-import { isRejoinAllowed, partyAbsence, partyAbsenceRules, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
+import { isRejoinAllowed, partyAbsence, partyAbsenceRules, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
 import { pendingPartyRejoins } from './partyLedger';
 import { partyActionId, originalPartyActionId } from './partyRejoinId';
 import { entityName } from './namedEntities';
@@ -11,6 +11,45 @@ import { seedHash } from './seededRng';
 type Action = ScenarioPlayerCompletionContract['actions'][number];
 type Text = NonNullable<ReturnType<typeof partyAbsenceRules>['partyRejoinChoice']>;
 type Decision = { characterId: string; decision: RejoinDecision };
+
+const leaveNote = (text: Text, characterId: string): string => text.leaveNote.replaceAll('{name}', entityName('character', characterId));
+
+/** 选「不带」的正文：配置里单独写了就整段换（不演原场面），否则原文后面接一句。只改文字，动作效果不变。 */
+function applyLeaveText(action: Action, eventId: string, characterId: string, text: Text): void {
+  const own = partyLeaveVariant(eventId, characterId)?.outcome;
+  const note = leaveNote(text, characterId);
+  const rewrite = (value: string): string => own ?? value + note;
+  action.outcomeText = { success: rewrite(action.outcomeText.success), partial: rewrite(action.outcomeText.partial), failure: rewrite(action.outcomeText.failure) };
+  if (action.fallbackText) action.fallbackText = rewrite(action.fallbackText);
+  if (own) {
+    action.sceneObjective = own;
+    delete action.cast;
+    delete action.sceneLocation;
+  } else if (action.fixedFacts?.length) action.fixedFacts = [...action.fixedFacts, note];
+}
+
+/** 一拍完成时把拒绝写进编年史用的事件名与概要（runtime 按事件副本落编年史）。幂等。 */
+export function applyPartyLeaveRecord(runtime: unknown, event: { id: string; name?: string; objective?: string; axisBeat?: string; description?: string }): void {
+  const text = partyAbsenceRules().partyRejoinChoice;
+  const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts;
+  if (!text || !receipts) return;
+  for (const { eventId, characterId } of playerLedgerRules().partyJoins ?? []) {
+    if (eventId !== event.id || rejoinDecision(receipts, eventId, characterId) !== 'leave') continue;
+    const own = partyLeaveVariant(eventId, characterId), note = leaveNote(text, characterId);
+    if (own?.chronicleTitle) event.name = own.chronicleTitle;
+    const detail = event.objective || event.axisBeat || event.description || '';
+    if (own?.chronicleDetail) event.objective = own.chronicleDetail;
+    else if (!detail.includes(note)) event.objective = detail + (/[。！？]$/.test(detail) ? '' : '。') + note;
+  }
+}
+
+/** 这次结算里因「不带」而不写的旗标。 */
+export function partyLeaveSkippedStates(runtime: unknown, eventId: string): Set<string> {
+  const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
+  return new Set((partyAbsenceRules().partyLeaveVariants ?? [])
+    .filter(item => item.eventId === eventId && rejoinDecision(receipts, eventId, item.characterId) === 'leave')
+    .flatMap(item => item.skipStateIds ?? []));
+}
 
 function withDecision(action: Action, eventId: string, decisions: Decision[], text: Text, outcomes: ScenarioPlayerCompletionContract['settleOn']): Action {
   const id = partyActionId(action.id, decisions.map(d => d.characterId + '.' + d.decision).join('.'));
@@ -23,6 +62,8 @@ function withDecision(action: Action, eventId: string, decisions: Decision[], te
     next.actionText = label;
     next.intentMatch = { matchAny: [label] };
   }
+  // 准备步（独立判定拍）只记选择，正文仍由后面的原动作给。
+  if (action.kind !== 'prepare') for (const d of decisions) if (d.decision === 'leave') applyLeaveText(next, eventId, d.characterId, text);
   for (const outcome of outcomes) {
     const effects = action.outcomeEffects?.[outcome];
     next.outcomeEffects![outcome] = { ...effects, pathReceipts: [

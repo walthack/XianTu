@@ -12,6 +12,7 @@ import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { RuntimeState } from './runtime';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { JOINED_RELATION_RE } from './acquaintanceLedger';
+import { applyPartyLeaveRecord } from './partyRejoinActions';
 import { debugLog } from '../diagnostics/debugLog';
 
 export interface BeatConsequence {
@@ -82,6 +83,7 @@ export function settleBeatConsequences(
   conditionMet: (condition: ScenarioCondition) => boolean,
   options: BeatConsequenceOptions = {},
 ): number {
+  if (options.source !== 'load') applyPartyLeaveRecord(runtime, event);
   const list = (event as { consequences?: BeatConsequence[] }).consequences;
   if (!Array.isArray(list) || !list.length) return 0;
   const source = options.source || 'action';
