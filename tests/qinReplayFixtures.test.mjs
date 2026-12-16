@@ -145,15 +145,16 @@ for (const [key, meta] of Object.entries(FIXTURES)) {
   });
 }
 
-test('qin-before-entry：已有两线收束、qinEntryReady 未就绪；口信未投递，Q-1 未烘进 runtime，地图不开咸阳', async () => {
+test('qin-before-entry：已有三线收束（PR-03 起宋在小瀛洲水泥换休战收束）、qinEntryReady 就绪；口信未投递，Q-1 未烘进 runtime', async () => {
   const save = await loadLikeGame(importBundle(read('qin-before-entry'), FIXTURES['qin-before-entry'].name), 'qin-before-entry');
-  assert.equal(L.resolveLedgerPath('compass.qinEntryReady', rt(save), save).value, false);
+  // PR-03：这份旧档已完成小瀛洲「水泥换休战」、没做太泉股东大会；宋改在宋线内部收束后按 closedWhen 兜底算收束，南荒、晋、宋共三线。
+  assert.equal(L.resolveLedgerPath('compass.qinEntryReady', rt(save), save).value, true);
   assert.equal(L.resolveLedgerPath('compass.anyLineClosed', rt(save), save).value, true);
   for (const id of ['lcq.event.s05b_wuer_suli_depart', 'lcq.event.s09_10_separation']) assert.equal(L.resolveLedgerPath(`done.${id}`, rt(save), save).value, true, id);
   assert.equal(L.resolveLedgerPath('done.lyl.event.taiquan_sacred_fruit_06', rt(save), save).value, false);
   assert.ok(!rt(save).events.some(e => e.id === HOOK));
   assert.equal(save.系统.扩展.mapEntryMessages, undefined);
-  assert.equal(M.selectMapTravel(save, XIANYANG), undefined);
+  assert.ok(M.selectMapTravel(save, XIANYANG), 'PR-03：三线收束后地图咸阳入口可用（原先宋未收束，不开）');
 });
 
 test('qin-entry-ready：qinEntryReady 就绪，Q-1 已投递并「先记下」，烘焙条件仍是 compass.qinEntryReady；地图入秦切入咸阳', async () => {
