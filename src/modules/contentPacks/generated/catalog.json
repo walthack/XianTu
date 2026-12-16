@@ -1,5 +1,5 @@
 {
-  "version": "810011b15f2bd4ec",
+  "version": "438e87561fa392f5",
   "contracts": [
     {
       "meta": {
@@ -14116,7 +14116,7 @@
         },
         {
           "eventId": "lcq.event.s11_10_sanchuankou_defeat",
-          "mustReach": "宋军在三川口遭遇西夏军十倍兵力围攻，主将刘平重伤后因后军都监黄德和临阵脱逃导致溃败，最终被俘。",
+          "mustReach": "捧日军左厢三军在烈山三川口一带被星月湖大营连番夜袭。中军大纛遭雷击折断后，侯玄直属营攻灭营寨，主将刘平力战身亡；殊后阵都监黄德和先已擅退，事后反诬刘平投敌。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
