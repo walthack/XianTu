@@ -213,7 +213,7 @@ test('缺键记 LCQ-PCK-005 并不出这一步（同一键只记一次），绝�
 const ledger = await loadTs('../src/modules/scenarioMods/ledgerConditions.ts');
 const dbg = await loadTs('../src/modules/diagnostics/debugLog.ts');
 const PACT = 'lcq.event.sudaji_south_pact';
-const CLOSERS = { nanhuang: ['lcq.stage_05b', 'lcq.event.s05b_wuer_suli_depart'], jin: ['lcq.stage_09_trade_and_escape', 'lcq.event.s09_10_separation'], song: [TQ, 'lyl.event.taiquan_sacred_fruit_06'], han: ['lyg.mijing_rumen', 'lyg.event.s02_09'], tang: ['lyg.buddhist_conspiracy', 'lyg.event.buddhist_conspiracy_11_beat'] };
+const CLOSERS = { nanhuang: ['lcq.stage_05b', 'lcq.event.s05b_wuer_suli_depart'], jin: ['lcq.stage_09_trade_and_escape', 'lcq.event.s09_10_separation'], song: ['lyl.xiaoyingzhou_blacksea_trap', 'lyl.event.xiaoyingzhou_cement_truce'], han: ['lyg.mijing_rumen', 'lyg.event.s02_09'], tang: ['lyg.buddhist_conspiracy', 'lyg.event.buddhist_conspiracy_11_beat'] };
 const ANY_CLOSED = { path: 'compass.anyLineClosed', operator: 'eq', value: true };
 const rtOf = save => save.世界.状态.剧本模组;
 
