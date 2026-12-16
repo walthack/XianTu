@@ -460,7 +460,13 @@ export async function writeContentPacks(options={}){
 }
 /** 子进程入口：重新编译，确认与磁盘逐字节相同，再做 TS 校验（此时磁盘上就是新 catalog）。 */
 async function validateOnDisk(options){const {catalog,ctx}=await buildCatalog(options);if(await readFile(catalogPath,'utf8')!==serialize(catalog))fail('catalog on disk differs from this build');await validateWithTs(catalog,ctx,options);}
-export async function checkContentPacks(){const {catalog,ctx}=await buildCatalog();const generated=JSON.parse(await readFile(catalogPath,'utf8'));if(JSON.stringify(catalog)!==JSON.stringify(generated))fail('generated catalog is stale; run node scripts/content-packs.mjs');await validateWithTs(catalog,ctx);return catalog;}
+export async function checkContentPacks(){const {catalog,ctx}=await buildCatalog();const generated=JSON.parse(await readFile(catalogPath,'utf8'));if(JSON.stringify(catalog)!==JSON.stringify(generated))fail('generated catalog is stale; run node scripts/content-packs.mjs');await validateWithTs(catalog,ctx);
+ // 仅在全库检查时校验换人表。此时已确认磁盘上的国家线与本次编译一致，单包夹具无需提供全线入口。
+ const {partySwapRules,validatePartySwapRules}=await tsLoader().import(join(root,'src/modules/scenarioMods/partySwapRules.ts'));
+ const errors=validatePartySwapRules(partySwapRules());
+ if(errors.length)fail('party-swap-rules.json '+errors.join('；'));
+ return catalog;
+}
 if(process.argv[1]===import.meta.filename){
  const i=process.argv.indexOf('--validate-only');
  if(i>=0){try{await validateOnDisk(JSON.parse(process.argv[i+1]||'{}'));}catch(e){console.error(e.message);process.exitCode=1;}}
