@@ -1,5 +1,5 @@
 {
-  "version": "0767aef6c8dc7a22",
+  "version": "2d04b15351b40667",
   "contracts": [
     {
       "meta": {
@@ -19585,7 +19585,7 @@
           "eventId": "lcq.event.s11_08_jiangzhou_lockdown"
         },
         {
-          "reviewSummary": "在三川口抵御西夏围攻，后军黄德和脱逃改写前线",
+          "reviewSummary": "在三川口抵御星月湖大营围攻，殿后阵都监黄德和擅退改写前线",
           "status": "ready",
           "stageId": "lcq.stage_11_lieshan_battle",
           "eventId": "lcq.event.s11_10_sanchuankou_defeat"
