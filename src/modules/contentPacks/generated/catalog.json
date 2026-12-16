@@ -1,5 +1,5 @@
 {
-  "version": "49439cf807096c26",
+  "version": "810011b15f2bd4ec",
   "contracts": [
     {
       "meta": {
@@ -25253,7 +25253,7 @@
               {
                 "id": "receive_xiao_unconfirmed",
                 "label": "接待萧遥逸",
-                "actionText": "我接待上门的萧遥逸。谢艺的下落眼下没有确认的消息，不说他已死，也不交出骨灰。",
+                "actionText": "我接待上门的萧遥逸。谢艺的下落眼下没有确认的消息，我照实说。",
                 "timeCost": 1,
                 "visibleWhen": [
                   {
@@ -25289,7 +25289,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "萧遥逸登门玉鸡巷。谢艺的下落没有确认的消息，不交接骨灰，也不发丧；两人先说眼下的安排。",
+                  "success": "萧遥逸登门玉鸡巷，开口便问谢艺。谢艺的下落还没有确认的消息，两人先说眼下的安排。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
@@ -25297,7 +25297,7 @@
               {
                 "id": "receive_xiao_missing",
                 "label": "接待萧遥逸",
-                "actionText": "【临时文本·待剧情核】我接待上门的萧遥逸。没有骨灰可交，谢艺下落未明。",
+                "actionText": "我接待上门的萧遥逸，如实告诉他谢艺下落未明。",
                 "timeCost": 1,
                 "visibleWhen": [
                   {
@@ -25328,7 +25328,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "【临时文本·待剧情核】萧遥逸登门玉鸡巷。没有骨灰，谢艺下落未明。",
+                  "success": "萧遥逸登门玉鸡巷，开口便问谢艺。谢艺下落未明，两人先说眼下的安排。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
@@ -25336,7 +25336,7 @@
               {
                 "id": "receive_xiao_missing_absence",
                 "label": "接待萧遥逸",
-                "actionText": "【临时文本·待剧情核】我接待上门的萧遥逸。没有骨灰可交，谢艺下落未明。",
+                "actionText": "我接待上门的萧遥逸，如实告诉他谢艺下落未明。",
                 "timeCost": 1,
                 "visibleWhen": [
                   {
@@ -25372,7 +25372,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "【临时文本·待剧情核】萧遥逸登门玉鸡巷。没有骨灰，谢艺下落未明。",
+                  "success": "萧遥逸登门玉鸡巷，开口便问谢艺。谢艺下落未明，两人先说眼下的安排。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
@@ -25713,7 +25713,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "孟非卿得知谢艺下落尚无确认的消息，不为他发丧，分出人手打听谢艺下落，并护住联络线。",
+                  "success": "孟非卿得知谢艺下落尚无确认的消息，分出人手打听谢艺下落，并护住联络线。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
@@ -25721,7 +25721,7 @@
               {
                 "id": "report_missing",
                 "label": "说明下落未明",
-                "actionText": "【临时文本·待剧情核】我向孟非卿说明：萧遥逸登门时没有骨灰，谢艺下落未明。",
+                "actionText": "我向孟非卿说明谢艺下落未明。",
                 "timeCost": 1,
                 "visibleWhen": [
                   {
@@ -25753,7 +25753,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "【临时文本·待剧情核】孟非卿得知萧遥逸登门时没有骨灰，谢艺下落未明，不为他发丧。",
+                  "success": "孟非卿得知谢艺下落未明，分出人手打听他的下落。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
@@ -25761,7 +25761,7 @@
               {
                 "id": "report_missing_absence",
                 "label": "说明下落未明",
-                "actionText": "【临时文本·待剧情核】我向孟非卿说明：萧遥逸登门时没有骨灰，谢艺下落未明。",
+                "actionText": "我向孟非卿说明谢艺下落未明。",
                 "timeCost": 1,
                 "visibleWhen": [
                   {
@@ -25798,7 +25798,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "【临时文本·待剧情核】孟非卿得知萧遥逸登门时没有骨灰，谢艺下落未明，不为他发丧。",
+                  "success": "孟非卿得知谢艺下落未明，分出人手打听他的下落。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
@@ -25996,7 +25996,7 @@
               ],
               "replacesCanonRail": true,
               "name": "拜祭岳鹏举",
-              "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。没有确认谢艺已死，不出现谢艺墓。",
+              "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。谢艺下落未明，风波亭后不出现谢艺墓。",
               "axisBeat": "出城迎接月霜等人，到风波亭后拜祭岳鹏举。",
               "objective": "出城迎接月霜等人，到风波亭后拜祭岳鹏举"
             }
@@ -26104,7 +26104,7 @@
               {
                 "id": "worship_yue_unconfirmed",
                 "label": "到风波亭后拜祭岳鹏举",
-                "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。谢艺是否已死没有确认，不拜谢艺墓。",
+                "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。",
                 "timeCost": 1,
                 "visibleWhen": [
                   {
@@ -26129,7 +26129,7 @@
                   ]
                 },
                 "outcomeText": {
-                  "success": "你已到风波亭后拜祭岳鹏举。谢艺是否已死没有确认，这里不拜谢艺墓。",
+                  "success": "你已到风波亭后拜祭岳鹏举。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 },
