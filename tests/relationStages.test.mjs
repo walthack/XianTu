@@ -68,12 +68,12 @@ test('写错的拦在解析时：阶段名不认识、R 和 S 混标、没有线
   assert.doesNotThrow(() => parse(line([beat('a', { keyStage: 'R1' }), beat('b', { keyStage: 'R2', requires: { stageAtLeast: 'R1' } })])));
 });
 
-test('schema 里有 keyStage 和 stageAtLeast；已入库的线一条也没用（这个 PR 不改内容）；门槛检查器不把展开后的条件当违规', async () => {
+test('schema 里有 keyStage 和 stageAtLeast；入库的关键拍可解析；门槛检查器不把展开后的条件当违规', async () => {
   const schema = JSON.parse(readFileSync(new URL('../mod-kit/schema/xiantu.quest-lines.v1.schema.json', import.meta.url), 'utf8'));
   const stages = ['R1', 'R2', 'R3', 'R4', 'S1', 'S2'];
   assert.deepEqual(schema.definitions.condition.oneOf.find(item => item.properties?.stageAtLeast).properties.stageAtLeast, { enum: stages });
   assert.ok(JSON.stringify(schema).includes('"keyStage":{"enum":["R1","R2","R3","R4","S1","S2"]}'));
-  assert.ok(Q.QUEST_LINES.every(l => l.beats.every(b => b.keyStage === undefined)));
+  assert.equal(Q.QUEST_LINES.flatMap(l => l.beats).filter(b => b.keyStage).length, 5);
   const G = await loadTs('../src/modules/scenarioMods/lineGateCheck.ts');
   const raw = FOUR();
   raw.beats[4].requires = { stageAtLeast: 'R1' };

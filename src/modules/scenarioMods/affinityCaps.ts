@@ -4,7 +4,7 @@ import { canonicalIdentityName } from './ledger/affinityIdentity';
  *
  * 解决两个不同的问题，但用同一套机制——因为它们本质都是"这个人现在不可能跟你更近"：
  *
- *   1. **立场先于情感**：吕雉在飞羽族拿到实质保障前、义姁在太后仍是她主君时，
+ *   1. **立场先于情感**：义姁在太后仍是她主君时，
  *      好感再刷也不会把她们变成你的人。她们的忠诚有明确的排序，感情排在后面。
  *   2. **未触发加入事件**：惊理、蛇夫人这类**非剧情承重**角色，正典里都有明确的加入
  *      经过（registry `joining` 字段）。事件没发生就不该"刷好感刷成自己人"——
@@ -17,7 +17,7 @@ import { canonicalIdentityName } from './ledger/affinityIdentity';
  * 解除方式：**看关系标签**。当 `与玩家关系` 已表明其归属（阵营/后宫/心腹等），
  * 说明正典事件已经发生，cap 自动失效。不另建 flag，因为标签本来就是这件事的既有载体。
  *
- * 数据（B4 起）：13 条上限在人物包 `contentPacks/packs/characters/profiles.json` 的 `affinityCaps`，
+ * 数据：11 条上限在人物包 `contentPacks/packs/characters/profiles.json` 的 `affinityCaps`，
  * 权威来源是那份 JSON；`TS_AFFINITY_CAPS` 为空表，导出名与查询函数不变。
  */
 
@@ -26,6 +26,8 @@ import { JOINED_RELATION_RE as SETTLED_RELATION_RE } from './acquaintanceLedger'
 import { CONTENT_PACKS } from '../contentPacks';
 import type { PackAffinityCap } from '../contentPacks/coreFormats';
 import { packEntityNames } from './stanceProfiles';
+import { GAME_NUMBERS } from '../sceneModule/numbers';
+import lineSource from '../../../mod-kit/quest-lines/lines.json';
 
 export interface AffinityCap {
   names: string[];
@@ -52,6 +54,13 @@ export function mergeAffinityCaps(ts: readonly AffinityCap[], pack: readonly Pac
 /** 全部好感上限：TS 表加内容包 characterProfiles.affinityCaps。 */
 export const AFFINITY_CAPS: readonly AffinityCap[] = mergeAffinityCaps(TS_AFFINITY_CAPS, CONTENT_PACKS.characterProfiles?.affinityCaps || []);
 
+// 只读两份线数据，不引入 questLines 的求值／结算依赖链，避免与好感命令门产生循环。
+const CHARACTER_LINE_OWNER_NAMES = new Set(
+  [...lineSource.lines, ...(CONTENT_PACKS.questLines || [])]
+    .filter(line => line.kind === 'character')
+    .flatMap(line => packEntityNames({ entities: line.ownerCharacterIds.map((id: string) => ({ kind: 'character' as const, id })) })),
+);
+
 /**
  * 取该角色当前的好感上限。返回 `null` 表示无上限。
  *
@@ -59,7 +68,9 @@ export const AFFINITY_CAPS: readonly AffinityCap[] = mergeAffinityCaps(TS_AFFINI
  * 已经发生，cap 自动失效——避免"人都进后宫了好感还卡在陌路"这种自相矛盾。
  */
 export function affinityCapFor(name: string, relationLabel?: string, displayName?: string): AffinityCap | null {
-  const entry = AFFINITY_CAPS.find(item => item.names.includes(canonicalIdentityName(name) || displayName || name));
+  const identityName = canonicalIdentityName(name) || displayName || name;
+  if (GAME_NUMBERS.affinity.caps.liftForCharacterLineOwners && CHARACTER_LINE_OWNER_NAMES.has(identityName)) return null;
+  const entry = AFFINITY_CAPS.find(item => item.names.includes(identityName));
   if (!entry) return null;
   if (relationLabel && SETTLED_RELATION_RE.test(relationLabel)) return null;
   return entry;

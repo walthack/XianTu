@@ -555,29 +555,29 @@
     },
     "ningyu": {
       "replyMode": "fixed",
-      "regicideAgree": 1,
+      "regicideAgree": 3,
       "regicideRefuse": -1,
-      "regicideAskWhy": 3,
-      "carePublicThanks": 1,
-      "careWarm": 4,
+      "regicideAskWhy": 5,
+      "carePublicThanks": 3,
+      "careWarm": 6,
       "careNone": 0,
-      "enterBring": 1,
+      "enterBring": 3,
       "enterStay": -2,
-      "enterAsk": 2,
-      "farewellWord": 6,
-      "farewellToken": 6
+      "enterAsk": 4,
+      "farewellWord": 8,
+      "farewellToken": 8
     },
     "lemingzhu": {
       "teasePenalty": -3,
-      "shareMushroom": 2,
-      "crowRush": 2,
+      "shareMushroom": 3,
+      "crowRush": 3,
       "crowWait": 0,
-      "crowShield": 3,
-      "reunionLaugh": 3,
+      "crowShield": 5,
+      "reunionLaugh": 5,
       "reunionScold": -1,
-      "reunionRun": 2,
-      "harpoonPull": 2,
-      "harpoonBandage": 3,
+      "reunionRun": 4,
+      "harpoonPull": 4,
+      "harpoonBandage": 5,
       "titleUpgradeActiveScore": 8,
       "activeScore": {
         "l1Rush": 2,
@@ -592,7 +592,10 @@
         "l4Laugh": 3,
         "l4Scold": -1,
         "l4Run": 2
-      }
+      },
+      "panPromise": 5,
+      "panHardTruth": 1,
+      "redlightWitness": 2
     }
   },
   "npcCard": {
@@ -688,6 +691,9 @@
     "range": {
       "min": -100,
       "max": 100
+    },
+    "caps": {
+      "liftForCharacterLineOwners": true
     }
   },
   "reputation": {

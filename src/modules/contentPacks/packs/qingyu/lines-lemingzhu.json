@@ -6,7 +6,10 @@
       "liuchao.character.le_mingzhu"
     ],
     "entry": {
-      "canonChapterAtLeast": 47
+      "acquaintedAtLeast": {
+        "actorId": "liuchao.character.le_mingzhu",
+        "kind": "encountered"
+      }
     },
     "loadBearing": false,
     "beats": [
@@ -39,9 +42,6 @@
           "any": [
             {
               "eventDone": "lcq.event.s04b_lingfei_baiyi_crisis_03"
-            },
-            {
-              "canonChapterAtLeast": 58
             }
           ]
         },
@@ -187,7 +187,8 @@
         ],
         "canonChapter": 57,
         "briefId": "brief.lmz.l1_crow",
-        "objectiveId": "text.obj.lmz.l1_crow"
+        "objectiveId": "text.obj.lmz.l1_crow",
+        "keyStage": "R1"
       },
       {
         "id": "beat.lmz.l2.share",
@@ -211,9 +212,6 @@
           "any": [
             {
               "eventActive": "lcq.event.s04_04"
-            },
-            {
-              "canonChapterAtLeast": 56
             }
           ]
         },
@@ -292,13 +290,6 @@
             },
             {
               "atLocation": "liuchao.location.sea_temple"
-            }
-          ]
-        },
-        "closeWhen": {
-          "any": [
-            {
-              "canonChapterAtLeast": 77
             }
           ]
         },
@@ -412,7 +403,8 @@
         ],
         "canonChapter": 75,
         "briefId": "brief.lmz.l3_harpoon",
-        "objectiveId": "text.obj.lmz.l3_harpoon"
+        "objectiveId": "text.obj.lmz.l3_harpoon",
+        "keyStage": "R2"
       },
       {
         "id": "beat.lmz.l4_reunion",
@@ -436,9 +428,6 @@
           "any": [
             {
               "eventDone": "lcq.event.s05b_06_breakout_and_reunion"
-            },
-            {
-              "canonChapterAtLeast": 101
             }
           ]
         },
@@ -785,7 +774,8 @@
         ],
         "canonChapter": 99,
         "briefId": "brief.lmz.l4_reunion",
-        "objectiveId": "text.obj.lmz.l4_reunion"
+        "objectiveId": "text.obj.lmz.l4_reunion",
+        "keyStage": "R2"
       },
       {
         "id": "beat.lmz.l5_redlight",
@@ -809,9 +799,6 @@
           "any": [
             {
               "eventDone": "lcq.event.ghost_king_swallowed"
-            },
-            {
-              "canonChapterAtLeast": 115
             }
           ]
         },
@@ -843,6 +830,11 @@
               "kind": "setState",
               "stateId": "branch.lmz.phoenix_change",
               "value": "seen"
+            },
+            {
+              "kind": "affinityGrant",
+              "actorId": "liuchao.character.le_mingzhu",
+              "weightId": "aff.w.lmz.redlight_witness"
             }
           ]
         },

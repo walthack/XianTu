@@ -1,5 +1,5 @@
 {
-  "version": "2466e43e653cd616",
+  "version": "132f3e729cf425ef",
   "contracts": [
     {
       "meta": {
@@ -23259,17 +23259,6 @@
         "entities": [
           {
             "kind": "character",
-            "id": "liuchao.character.lv_zhi"
-          }
-        ],
-        "capTier": "acquainted",
-        "reason": "她的唯一动机锚是飞羽族存续；在你被确认为对族群有实质价值之前，一切亲近都只是权衡中的选项。",
-        "liftedBy": "飞羽族存续获得实质保障（非口头承诺）后，由剧情裁定解除。"
-      },
-      {
-        "entities": [
-          {
-            "kind": "character",
             "id": "liuchao.character.yi_xin"
           }
         ],
@@ -23350,17 +23339,6 @@
         "capTier": "trusted",
         "reason": "你撕毁卖身契还了她自由，她因此敬重你——但她的路在自己族人那边，正典中她其后离开去寻家园。",
         "liftedBy": "不解除；她不是留下侍奉的角色。"
-      },
-      {
-        "entities": [
-          {
-            "kind": "character",
-            "id": "lcq.character.yue_shuang"
-          }
-        ],
-        "capTier": "trusted",
-        "reason": "正典明写关系不因次数增加而缓和，事后仍动杀心；僵持是这段关系的稳定态。",
-        "liftedBy": "不解除——软化即 OOC。"
       },
       {
         "entities": [
@@ -29290,7 +29268,10 @@
         "liuchao.character.ning_yu"
       ],
       "entry": {
-        "canonChapterAtLeast": 33
+        "acquaintedAtLeast": {
+          "actorId": "liuchao.character.ning_yu",
+          "kind": "encountered"
+        }
       },
       "loadBearing": false,
       "beats": [
@@ -29319,9 +29300,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.ningyu_regicide_offer"
-              },
-              {
-                "canonChapterAtLeast": 35
               }
             ]
           },
@@ -29527,9 +29505,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.silent_sheyi_village"
-              },
-              {
-                "canonChapterAtLeast": 37
               }
             ]
           },
@@ -29674,7 +29649,8 @@
           ],
           "canonChapter": 35,
           "briefId": "brief.ningyu.y3_fire",
-          "objectiveId": "text.obj.ningyu.y3_fire"
+          "objectiveId": "text.obj.ningyu.y3_fire",
+          "keyStage": "R1"
         },
         {
           "id": "beat.ningyu.y5_enter",
@@ -29701,9 +29677,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.guiwangdong_coop_pact"
-              },
-              {
-                "canonChapterAtLeast": 87
               }
             ]
           },
@@ -30184,9 +30157,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
-              },
-              {
-                "canonChapterAtLeast": 125
               }
             ]
           },
@@ -30624,7 +30594,8 @@
           ],
           "canonChapter": 123,
           "briefId": "brief.ningyu.y6_door",
-          "objectiveId": "text.obj.ningyu.y6_door"
+          "objectiveId": "text.obj.ningyu.y6_door",
+          "keyStage": "R2"
         },
         {
           "id": "beat.ningyu.y6.knock",
@@ -30648,9 +30619,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
-              },
-              {
-                "canonChapterAtLeast": 125
               }
             ]
           },
@@ -30725,9 +30693,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
-              },
-              {
-                "canonChapterAtLeast": 125
               }
             ]
           },
@@ -30802,9 +30767,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
-              },
-              {
-                "canonChapterAtLeast": 125
               }
             ]
           },
@@ -31014,7 +30976,10 @@
         "liuchao.character.le_mingzhu"
       ],
       "entry": {
-        "canonChapterAtLeast": 47
+        "acquaintedAtLeast": {
+          "actorId": "liuchao.character.le_mingzhu",
+          "kind": "encountered"
+        }
       },
       "loadBearing": false,
       "beats": [
@@ -31047,9 +31012,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.s04b_lingfei_baiyi_crisis_03"
-              },
-              {
-                "canonChapterAtLeast": 58
               }
             ]
           },
@@ -31195,7 +31157,8 @@
           ],
           "canonChapter": 57,
           "briefId": "brief.lmz.l1_crow",
-          "objectiveId": "text.obj.lmz.l1_crow"
+          "objectiveId": "text.obj.lmz.l1_crow",
+          "keyStage": "R1"
         },
         {
           "id": "beat.lmz.l2.share",
@@ -31219,9 +31182,6 @@
             "any": [
               {
                 "eventActive": "lcq.event.s04_04"
-              },
-              {
-                "canonChapterAtLeast": 56
               }
             ]
           },
@@ -31300,13 +31260,6 @@
               },
               {
                 "atLocation": "liuchao.location.sea_temple"
-              }
-            ]
-          },
-          "closeWhen": {
-            "any": [
-              {
-                "canonChapterAtLeast": 77
               }
             ]
           },
@@ -31526,7 +31479,8 @@
           ],
           "canonChapter": 75,
           "briefId": "brief.lmz.l3_harpoon",
-          "objectiveId": "text.obj.lmz.l3_harpoon"
+          "objectiveId": "text.obj.lmz.l3_harpoon",
+          "keyStage": "R2"
         },
         {
           "id": "beat.lmz.l4_reunion",
@@ -31550,9 +31504,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.s05b_06_breakout_and_reunion"
-              },
-              {
-                "canonChapterAtLeast": 101
               }
             ]
           },
@@ -32118,7 +32069,8 @@
           ],
           "canonChapter": 99,
           "briefId": "brief.lmz.l4_reunion",
-          "objectiveId": "text.obj.lmz.l4_reunion"
+          "objectiveId": "text.obj.lmz.l4_reunion",
+          "keyStage": "R2"
         },
         {
           "id": "beat.lmz.l5_redlight",
@@ -32142,9 +32094,6 @@
             "any": [
               {
                 "eventDone": "lcq.event.ghost_king_swallowed"
-              },
-              {
-                "canonChapterAtLeast": 115
               }
             ]
           },
@@ -32176,6 +32125,11 @@
                 "kind": "setState",
                 "stateId": "branch.lmz.phoenix_change",
                 "value": "seen"
+              },
+              {
+                "kind": "affinityGrant",
+                "actorId": "liuchao.character.le_mingzhu",
+                "weightId": "aff.w.lmz.redlight_witness"
               }
             ]
           },
@@ -32305,28 +32259,31 @@
       }
     },
     "affinityWeights": {
-      "aff.w.ningyu.regicide_agree": 1,
+      "aff.w.ningyu.regicide_agree": 3,
       "aff.w.ningyu.regicide_refuse": -1,
-      "aff.w.ningyu.regicide_ask_why": 3,
-      "aff.w.ningyu.care_public_thanks": 1,
-      "aff.w.ningyu.care_warm": 4,
+      "aff.w.ningyu.regicide_ask_why": 5,
+      "aff.w.ningyu.care_public_thanks": 3,
+      "aff.w.ningyu.care_warm": 6,
       "aff.w.ningyu.care_none": 0,
-      "aff.w.ningyu.enter_bring": 1,
+      "aff.w.ningyu.enter_bring": 3,
       "aff.w.ningyu.enter_stay": -2,
-      "aff.w.ningyu.enter_ask": 2,
-      "aff.w.ningyu.farewell_word": 6,
-      "aff.w.ningyu.farewell_token": 6,
+      "aff.w.ningyu.enter_ask": 4,
+      "aff.w.ningyu.farewell_word": 8,
+      "aff.w.ningyu.farewell_token": 8,
       "aff.w.bonus_active": 1,
-      "aff.w.lmz.crow_rush": 2,
+      "aff.w.lmz.crow_rush": 3,
       "aff.w.lmz.crow_wait": 0,
-      "aff.w.lmz.crow_shield": 3,
+      "aff.w.lmz.crow_shield": 5,
       "aff.w.lmz.tease_penalty": -3,
-      "aff.w.lmz.share_mushroom": 2,
-      "aff.w.lmz.reunion_laugh": 3,
+      "aff.w.lmz.share_mushroom": 3,
+      "aff.w.lmz.reunion_laugh": 5,
       "aff.w.lmz.reunion_scold": -1,
-      "aff.w.lmz.reunion_run": 2,
-      "aff.w.lmz.harpoon_pull": 2,
-      "aff.w.lmz.harpoon_bandage": 3
+      "aff.w.lmz.reunion_run": 4,
+      "aff.w.lmz.harpoon_pull": 4,
+      "aff.w.lmz.harpoon_bandage": 5,
+      "aff.w.lmz.pan_promise": 5,
+      "aff.w.lmz.pan_hard_truth": 1,
+      "aff.w.lmz.redlight_witness": 2
     },
     "salience": {
       "sal.notable": 30

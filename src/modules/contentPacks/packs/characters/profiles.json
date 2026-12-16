@@ -1151,18 +1151,6 @@
   ],
   "affinityCaps": [
     {
-      "note": "—— 立场先于情感：忠诚有明确排序，感情排在后面 ——",
-      "entities": [
-        {
-          "kind": "character",
-          "id": "liuchao.character.lv_zhi"
-        }
-      ],
-      "capTier": "acquainted",
-      "reason": "她的唯一动机锚是飞羽族存续；在你被确认为对族群有实质价值之前，一切亲近都只是权衡中的选项。",
-      "liftedBy": "飞羽族存续获得实质保障（非口头承诺）后，由剧情裁定解除。"
-    },
-    {
       "entities": [
         {
           "kind": "character",
@@ -1246,17 +1234,6 @@
       "capTier": "trusted",
       "reason": "你撕毁卖身契还了她自由，她因此敬重你——但她的路在自己族人那边，正典中她其后离开去寻家园。",
       "liftedBy": "不解除；她不是留下侍奉的角色。"
-    },
-    {
-      "entities": [
-        {
-          "kind": "character",
-          "id": "lcq.character.yue_shuang"
-        }
-      ],
-      "capTier": "trusted",
-      "reason": "正典明写关系不因次数增加而缓和，事后仍动杀心；僵持是这段关系的稳定态。",
-      "liftedBy": "不解除——软化即 OOC。"
     },
     {
       "entities": [
