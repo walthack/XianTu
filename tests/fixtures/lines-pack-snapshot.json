@@ -11827,7 +11827,13 @@
     ],
     "requireDeadlinesCleared": [
      "liuchao.deadline.ice_gu"
-    ]
+    ],
+    "deadlineEvidenceEventIds": {
+     "liuchao.deadline.ice_gu": [
+      "lcq.event.shanghou_cures_ice_gu",
+      "lcq.event.s05b_shanghou_reads_letter"
+     ]
+    }
    },
    "taiyi": null,
    "xingyuehu": null,
@@ -11848,7 +11854,8 @@
     "entered": false,
     "missing": [
      "realm",
-     "lines"
+     "lines",
+     "deadline"
     ],
     "realm": {
      "level": null,
@@ -11862,7 +11869,7 @@
     "deadlines": [
      {
       "id": "liuchao.deadline.ice_gu",
-      "pass": true
+      "pass": false
      }
     ]
    },
@@ -11901,7 +11908,8 @@
     "entered": false,
     "missing": [
      "realm",
-     "lines"
+     "lines",
+     "deadline"
     ],
     "realm": {
      "level": null,
@@ -11915,7 +11923,7 @@
     "deadlines": [
      {
       "id": "liuchao.deadline.ice_gu",
-      "pass": true
+      "pass": false
      }
     ]
    },

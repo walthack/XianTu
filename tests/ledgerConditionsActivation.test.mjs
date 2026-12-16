@@ -180,12 +180,15 @@ test('deadline eq due 才激活，到期后锁存进 flags', async () => {
 // 整线解锁 T5（太泉解锁设计稿 2026-10-27 §4 / §10-5；方案 A：用户 2026-10-27 08:17 批 runtime.ts 1 行传 saveData）：
 // unlock.taiquan 读存档境界＋收束档＋期限；门在「选下一章／选事件」时求值，条件满足的同一次 advance 里激活。
 const UNLOCK = { path: 'unlock.taiquan', operator: 'eq', value: true };
+// PR-04：夹具带上解蛊证据（completedEventIds；冰蛊项只看证据事件），专测境界门
+const cure = save => { (rt(save).completedEventIds ||= []).push('lcq.event.shanghou_cures_ice_gu'); };
 const realmOf = (save, name) => { save.角色.属性 = { ...(save.角色.属性 || {}), 境界: { 名称: name, 阶段: '初期' } }; };
 
 test('unlock.taiquan 门：事件 conditions 不满足不激活，境界够了同一次 advance 激活；没境界按未达', async () => {
   const quiet = console.warn; console.warn = () => {};
   try {
     let save = await buildSave([UNLOCK]);
+    cure(save);
     rt(save).flags['line.song.outcome'] = 'resolved';
     save = advance(save);
     assert.equal(rt(save).activeEventIds.includes(EVENT), false, '存档没有境界：按未达锁住');
@@ -213,6 +216,7 @@ test('unlock.taiquan 门挂在章节 activation：门关着上一章完成后停
     buildStrictScenarioInitialization(parseScenarioMod(raw), '2026-06-22T00:00:00.000Z'),
   );
   let save = build();
+  cure(save);
   rt(save).flags['line.song.outcome'] = 'resolved';
   rt(save).flags['chapter.started'] = true;
   save = advance(save);
@@ -223,6 +227,7 @@ test('unlock.taiquan 门挂在章节 activation：门关着上一章完成后停
   assert.equal(rt(save).currentChapterId, 'chapter.gated', '练到坐照后下一次 advance 开章');
   // 门本来就开：上一章完成的同一次 advance 里直接开章
   let open = build();
+  cure(open);
   realmOf(open, '坐照');
   rt(open).flags['line.song.outcome'] = 'resolved';
   rt(open).flags['chapter.started'] = true;
