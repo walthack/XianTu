@@ -1,3 +1,4 @@
+import { backfillAbsenceActionMounts } from './absenceVariants';
 import promptLayers from '../../../mod-kit/prompt-layers.json';
 import sacredFruit from './builtins/data/lyl.taiquan_sacred_fruit.json';
 import { normalizeLocationCountry } from './locationCountry';
@@ -379,6 +380,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   const itemReceiptsBackfilled = backfillItemReceipts(save, rt);
   noteChronicleGap(rt);
   repairPartyPresence(save);
+  // PR-02：放在最后，等并步等修补把合同改完，再给还没结算、也没有进度的拍补挂缺席版动作；已结算的拍不动。
+  backfillAbsenceActionMounts(save?.世界?.状态?.剧本模组);
   repairMaguDescription(save);
   return { injuriesMigrated: !!rt.sceneLedger, storyStatuses, identitiesBackfilled, itemReceiptsBackfilled };
 }

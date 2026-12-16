@@ -1,3 +1,4 @@
+import { mountAbsenceActionsOnMod } from '../absenceVariants';
 import {CONTENT_PACKS,applyContentPackOverlays} from '../../contentPacks';
 import { resolveScenarioContent } from '../entityCatalog';
 // 内置剧情模板：构建时由 scripts/sync-builtin-mods.mjs 写入 data/ 与 manifest.json。
@@ -14,7 +15,7 @@ export const BUILTIN_VERSION: string = `${manifest.version}.${CONTENT_PACKS.vers
 export const BUILTIN_SCENARIO_MODS: ScenarioMod[] = [...context.keys().map(key=>context(key)),...CONTENT_PACKS.stages]
   .map(raw => {
     // 全量 P4：内置 stage 里角色只存动态字段，静态档案在此按 registry 还原为完整角色。
-    const mod = resolveScenarioContent(applyContentPackOverlays(raw as ScenarioMod));
+    const mod = mountAbsenceActionsOnMod(resolveScenarioContent(applyContentPackOverlays(raw as ScenarioMod)));
     resolveScenarioCharacters(mod.canon?.characters as unknown as any[], mod.manifest.id);
     return mod;
   })
