@@ -142,3 +142,25 @@ test('被拒期间，自由行动好感照常写入（不受共历好感拦截�
   }
   assert.equal(tried, 1, '被拒期间应遇到凝羽本人在场的拍');
 }));
+
+test('separate 情形：被拒的凝羽在「找她的拍」进行中，入队拍的共历好感也不发给她', () => withFixedHost(async () => {
+  const PRESET = mods.find(m => m.manifest.id === 'lcq.stage_01').scenario.opening.creationPreset;
+  const mod = mods.find(m => m.manifest.id === 'lcq.stage_01'), opening = mod.scenario.opening;
+  let save = formalNewSave({ ...mod, scenario: { ...mod.scenario, opening: { ...opening, creationPreset: opening.creationPreset ?? PRESET } } });
+  for (let n = 0; !acts(save, JOIN).length; n++) { assert.ok(n < 3000, '步数超限'); save = step(save, mods, n).save; }
+  rt(save).flags['character.ning_yu.status'] = 'departed';
+  I.syncPlayerLedgers(rt(save));
+  const before = aff(save, NY);
+  rt(save).worldTurn++;
+  assert.ok(R.recordStoryEventStructuredAction(save, pick(save, JOIN, LEAVE)).completed);
+  save = R.advanceScenarioRuntime(save).saveData;
+  delete rt(save).flags['character.ning_yu.status'];
+  // 推进到入队拍 s02_06 的共历好感结算完成为止。
+  for (let n = 0; !(rt(save).affinityGrantedEventIds || []).includes(JOIN); n++) { assert.ok(n < 20, '共历结算未发生'); save = step(save, mods, n).save; }
+  const r = rt(save);
+  assert.ok(P.refusedCompanions(r).has(NY), '凝羽仍处于被拒期间');
+  const separate = (r.activeEventIds || []).filter(id => F.refusalMode(r, r.events.find(e => e.id === id), NY) === 'separate');
+  assert.ok(separate.length, '结算时有「找她的拍」在进行：' + JSON.stringify(r.activeEventIds));
+  assert.ok(!F.refusedAbsentIds(r).includes(NY), '#270 的 refusedAbsentIds 在 separate 拍把她算作例外');
+  assert.equal(aff(save, NY), before, 'separate 拍期间被拒的凝羽也不拿共历好感');
+}));
