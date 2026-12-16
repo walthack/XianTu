@@ -54,7 +54,7 @@
           ],
           "replacesCanonRail": true,
           "name": "拜祭岳鹏举",
-          "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。没有确认谢艺已死，不出现谢艺墓。",
+          "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。谢艺下落未明，风波亭后不出现谢艺墓。",
           "axisBeat": "出城迎接月霜等人，到风波亭后拜祭岳鹏举。",
           "objective": "出城迎接月霜等人，到风波亭后拜祭岳鹏举"
         }
@@ -162,7 +162,7 @@
           {
             "id": "worship_yue_unconfirmed",
             "label": "到风波亭后拜祭岳鹏举",
-            "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。谢艺是否已死没有确认，不拜谢艺墓。",
+            "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。",
             "timeCost": 1,
             "visibleWhen": [
               {
@@ -187,7 +187,7 @@
               ]
             },
             "outcomeText": {
-              "success": "你已到风波亭后拜祭岳鹏举。谢艺是否已死没有确认，这里不拜谢艺墓。",
+              "success": "你已到风波亭后拜祭岳鹏举。",
               "partial": "该动作不产生 partial。",
               "failure": "该动作不产生 failure。"
             },
