@@ -204,7 +204,7 @@ test('B4：07 生产入口在 s07_05 之后激活星月开库', async () => {
     await loadTs('../src/modules/scenarioMods/runtime.ts');
   const stage = await loadStage(STAGE_IDS.stage07);
   const rail = getCanonRailProfile({ modId: stage.manifest.id }).orderedEventIds;
-  let save = await productionSave(stage); 
+  let save = await productionSave(stage, r => { r.flags['character.xie_yi.status'] = 'dead'; }); 
   save = await walkRailUntil(save, 'lcq.event.xiaoyaoyi_arrives', rail);
   const first = getCurrentStoryEventActions(save).find(item => item.actionId === 'deliver_ashes');
   assert.ok(first, '死亡线应先见到交骨灰');
@@ -232,7 +232,7 @@ test('B5：临安生产入口能走到墓祭；dead 可见谢艺墓，longrest �
   const stage = await loadStage(STAGE_IDS.linAn);
   const rail = getCanonRailProfile({ modId: stage.manifest.id }).orderedEventIds;
 
-  const dead = await walkRailUntil(await productionSave(stage), TOMB, rail);
+  const dead = await walkRailUntil(await productionSave(stage, r => { r.flags['character.xie_yi.status'] = 'dead'; }), TOMB, rail);
   assert.ok(runtimeOf(dead).activeEventIds.includes(TOMB));
   const greet = getCurrentStoryEventActions(dead);
   assert.deepEqual(greet.map(item => item.actionId), ['meet_yueshuang_outside_linan']);
@@ -264,7 +264,7 @@ test('B6：07 登场回执跨关继承后，08 不再二次死亡登场', async 
   const stage08 = await loadStage(STAGE_IDS.stage08);
   const rail = getCanonRailProfile({ modId: stage07.manifest.id }).orderedEventIds;
 
-  let save = await productionSave(stage07); 
+  let save = await productionSave(stage07, r => { r.flags['character.xie_yi.status'] = 'dead'; }); 
   save = await walkRailUntil(save, 'lcq.event.xiaoyaoyi_arrives', rail);
   const debut = getCurrentStoryEventActions(save).find(item => item.actionId === 'deliver_ashes');
   assert.equal(recordStoryEventStructuredAction(save, debut).completed, true);
@@ -360,8 +360,9 @@ test('B7：report_death 对 future absence fail-closed；无 absence 时死亡�
     },
   };
 
+  const deadBase = () => { const d = structuredClone(base); runtimeOf(d).flags['character.xie_yi.status'] = 'dead'; return d; };
   assert.deepEqual(
-    getCurrentStoryEventActions(structuredClone(base)).map(item => item.actionId),
+    getCurrentStoryEventActions(deadBase()).map(item => item.actionId),
     ['report_death'],
   );
 
