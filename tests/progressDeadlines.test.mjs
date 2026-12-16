@@ -14,7 +14,8 @@ const loaded = (async () => {
   const ledger = await loadTs('../src/modules/scenarioMods/ledgerConditions.ts');
   const identity = await loadTs('../src/modules/scenarioMods/identityLedger.ts');
   const store = await loadTs('../src/modules/diagnostics/store.ts');
-  return { rules, numbers, deadlines, ledger, identity, store };
+  const absence = await loadTs('../src/modules/scenarioMods/partyAbsenceRules.ts');
+  return { rules, numbers, deadlines, ledger, identity, absence, store };
 })();
 
 const STAGE = 'lcq.stage_01';
@@ -246,6 +247,9 @@ test('凝羽夹具：离队后过 N 个非南荒刻度为 due，接回事件可�
     progressTicks: ticksOf([[nh, 'nanhuang'], [jin, 'jin'], [song, 'song']]),
     progressDeadlines: [{ id: RETURN_DEADLINE, name: '凝羽归队', startEventIds: [PARTING], clearEventIds: [], excludeLineIds: ['nanhuang'] }],
   });
+  // PR-01：夹具接回事件放进白名单，验证接回仍能归队。
+  const { absence } = await loaded;
+  absence.setPartyAbsenceRulesForTest({ version: 1, partyRejoinAllowlist: [{ eventId: RETURN, characterId: NING_YU }] });
   await withDeadlines(rulesTable, { [RETURN_DEADLINE]: { due: 2, urgentAt: 1 } }, () => {
     const canReturn = runtime => ledger.evaluateLedgerCondition({ path: `deadline.${RETURN_DEADLINE}`, operator: 'eq', value: 'due' }, runtime);
     const inParty = runtime => ledger.evaluateLedgerCondition({ path: `party.${NING_YU}`, operator: 'eq', value: true }, runtime);
@@ -258,6 +262,7 @@ test('凝羽夹具：离队后过 N 个非南荒刻度为 due，接回事件可�
     assert.equal(canReturn(at([jin, song, PARTING, nh])), false, '离队前的刻度不计');
     assert.equal(inParty(at([PARTING, jin, song, RETURN])), true, '接回后在队');
   });
+  absence.setPartyAbsenceRulesForTest(undefined);
 });
 
 test('同步抛错不阻断，SAV-023 不被占用', async () => {
