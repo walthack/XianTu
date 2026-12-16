@@ -74,7 +74,7 @@ export const REQUIRED_TOP: ReadonlyArray<{ key: string; kind: 'int' | 'object'; 
 export const NATION_LINE_IDS: readonly string[] = PACK_NATION_LINE_IDS;
 
 /** story.lineUnlock.<lineId> 每线允许的键（太泉解锁设计稿 2026-10-27 §2；不设 enforce 开关，总策划 2026-10-27 定）。 */
-export const LINE_UNLOCK_KEYS: readonly string[] = ['note', 'minRealmLevel', 'minClosedLines', 'countTiers', 'requireDeadlinesCleared'];
+export const LINE_UNLOCK_KEYS: readonly string[] = ['note', 'minRealmLevel', 'minClosedLines', 'countTiers', 'requireDeadlinesCleared', 'deadlineEvidenceEventIds'];
 
 /** 推理档取值（MiniMax 官方 reasoning_effort；off＝不发送）。主叙事 mainNarrative.effort 与双模型后端 mod-kit/dual-model.json backend.reasoningEffort 共用。 */
 export const REASONING_EFFORT_LEVELS: readonly string[] = ['off', 'low', 'medium', 'high', 'xhigh', 'max'];
@@ -405,6 +405,19 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
         if (typeof id !== 'string' || !id) errors.push(`字段类型无效：${at}.requireDeadlinesCleared[${i}] 须为非空字符串`);
         else if (requireDeadlinesCleared.indexOf(id) !== i) errors.push(`期限重复：${at}.requireDeadlinesCleared[${i}]=${id}`);
       });
+      // PR-04：deadlineEvidenceEventIds 可选；{ 期限 id: 事件 id 数组 }，事件 id 非空不重复；期限 id 不在 requireDeadlinesCleared 里时该项不起作用（requireDeadlinesCleared=[] 仍＝不读期限）
+      const evidence = table.deadlineEvidenceEventIds;
+      if (evidence !== undefined) {
+        if (!kindOk(evidence, 'object')) errors.push(`字段类型无效：${at}.deadlineEvidenceEventIds 须为 object`);
+        else for (const [deadlineId, list] of Object.entries(evidence as Record<string, unknown>)) {
+          const where = `${at}.deadlineEvidenceEventIds.${deadlineId}`;
+          if (!Array.isArray(list)) { errors.push(`字段类型无效：${where} 须为 array`); continue; }
+          list.forEach((e, i) => {
+            if (typeof e !== 'string' || !e) errors.push(`字段类型无效：${where}[${i}] 须为非空字符串`);
+            else if (list.indexOf(e) !== i) errors.push(`事件重复：${where}[${i}]=${e}`);
+          });
+        }
+      }
     }
   }
 
