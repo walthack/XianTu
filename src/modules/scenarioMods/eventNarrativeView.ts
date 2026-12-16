@@ -1,5 +1,6 @@
 import { projectNamingText } from './ledger/naming';
 import { applyAbsenceVariantNarrative, applyDisplayRewrites, applySourceReplacements, withoutSuppressedNarrativeVariants } from './absenceVariants';
+import { applyRefusalNarrative } from './partyRefusal';
 import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { ScenarioDivergence } from './divergenceLedger';
 import { locationWithin } from './travel/locationIds';
@@ -119,7 +120,7 @@ export function variantQuestObjective(event: ScenarioModEvent, save: unknown): s
 /** save（可选末位）：手上有存档的调用方传进来，变体条件才读得到 item.*.held / attr.* / favor.*。 */
 export function resolveScenarioEventNarrative(event: ScenarioModEvent, flags: Record<string, unknown>, divergences?: ScenarioDivergence[], runtime?: Parameters<typeof projectNamingText>[1], save?: unknown): ScenarioModEvent {
   const rwRuntime = runtime ?? (Object.keys(flags || {}).length ? { flags } : undefined);
-  const view = applyDisplayRewrites(applyAbsenceVariantNarrative(resolveScenarioEventNarrativeRaw(event, flags, divergences, runtime, save), rwRuntime, save), rwRuntime, save);
+  const view = applyRefusalNarrative(applyDisplayRewrites(applyAbsenceVariantNarrative(resolveScenarioEventNarrativeRaw(event, flags, divergences, runtime, save), rwRuntime, save), rwRuntime, save), rwRuntime);
   if (!runtime) return view;
   return { ...view, name: projectNamingText(view.name, runtime), description: projectNamingText(view.description || '', runtime, 'narration'), objective: projectNamingText(view.objective || '', runtime), axisBeat: projectNamingText(view.axisBeat || '', runtime, 'narration') };
 }

@@ -27,6 +27,11 @@ const EVENT = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return';
 const EVENT_TAIQUAN = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
 const TAIQUAN_STAGE = 'lyl.taiquan_sacred_fruit';
 const LABEL = '去接凝羽';
+const choices = ['带上他【临时文本·待剧情核】', '不带【临时文本·待剧情核】'];
+function checkChoices(actions, eventId) {
+  assert.deepEqual(actions.map(a => a.eventId), [eventId, eventId]);
+  choices.forEach((text, i) => assert.ok(actions[i].label.endsWith(text), actions[i].label));
+}
 
 const done = save => L.orderedDoneEventIds(rt(save));
 const clone = save => structuredClone(save);
@@ -75,7 +80,7 @@ test('① 没走南荒（相识账里没有凝羽）：纸钞问完也不出', (
 test('② 进小瀛洲关就出（2026-12-15 起不等问清纸钞）；凝羽在队时不出', () => withFixedHost(async () => {
   const save = clone(W.beforePlan);
   assert.equal(rt(save).acquaintances[NING_YU].kind, 'encountered', '默认路线见过凝羽（五原入队那一拍记下）');
-  assert.deepEqual(offered(save).map(a => a.eventId), [EVENT]);
+  checkChoices(offered(save), EVENT);
   // 凝羽在队：把解蛊离队那一拍从编年史摘掉（只为构造条件），在队账读成在队，这一拍不出
   const still = clone(W.beforePlan);
   const LEAVE = 'lcq.event.shanghou_cures_ice_gu';
@@ -84,10 +89,10 @@ test('② 进小瀛洲关就出（2026-12-15 起不等问清纸钞）；凝羽�
   assert.deepEqual(offered(still), []);
 }));
 
-/** 执行当前出的那一个「去接凝羽」，返回执行后的存档。 */
+/** 明确选择「带上他」，返回执行后的存档。 */
 function fetchNingyu(from) {
   const save = clone(from);
-  const [action] = offered(save);
+  const action = offered(save).find(a => a.label.endsWith(choices[0]));
   rt(save).worldTurn++;
   const receipt = R.recordStoryEventStructuredAction(save, action);
   assert.ok(receipt.attempted && receipt.completed, JSON.stringify(receipt));
@@ -97,22 +102,21 @@ function fetchNingyu(from) {
 test('③ 不限地点：默认路线纸钞问完时人在临安，出；人不在临安（走去洛都）同样出', () => withFixedHost(async () => {
   const save = clone(W.afterPlan);
   assert.ok(here(save).includes(LIN_AN), '默认路线纸钞问完时玩家在临安');
-  assert.deepEqual(offered(save).map(a => a.eventId), [EVENT]);
+  checkChoices(offered(save), EVENT);
   const away = travelTo(save, ELSEWHERE);
   assert.ok(!here(away).includes(LIN_AN), '走地图后不在临安');
-  assert.deepEqual(offered(away).map(a => a.eventId), [EVENT]);
+  checkChoices(offered(away), EVENT);
 }));
 
-test('④a 小瀛洲关：人物线出「去接凝羽」，执行后玩家留在原地、这一拍收场不再出', () => withFixedHost(async () => {
+test('④a 小瀛洲关：人物线出两种选择，带上后玩家留在原地、这一拍收场不再出', () => withFixedHost(async () => {
   const save = clone(W.afterPlan);
   const actions = offered(save);
-  // 按钮＝引擎统一的「动词 · 对象 · 文案」（runtime.ts deriveInteraction），文案部分即「去接凝羽」。
-  assert.equal(actions.length, 1);
-  assert.match(actions[0].label, new RegExp(`· ${LABEL}$`));
+  checkChoices(actions, EVENT);
+  // 原动作保留作合同依据，实际只展示归队选择。
   assert.equal(rt(save).events.find(e => e.id === EVENT).playerCompletionContract.actions[0].label, LABEL);
   const entry = V.questLineView(save).character.find(c => c.eventId === EVENT);
   assert.ok(entry, '人物日志里有这一拍');
-  assert.deepEqual(entry.actions.map(a => a.actionId), [actions[0].actionId]);
+  assert.deepEqual(entry.actions.map(a => a.actionId), actions.map(a => a.actionId));
   const after = fetchNingyu(save);
   assert.ok(rt(after).questLineState.receipts['beat.ningyu.song_village_return'], '人物线回执已落');
   assert.deepEqual(here(after), here(save), '玩家留在原地');
@@ -159,8 +163,7 @@ test('⑥ 太泉圣果关：小瀛洲关没接的，这里还能接；接完不�
   assert.ok(!done(save).includes(SONG_CLOSED) && rt(save).modId === TAIQUAN_STAGE);
   assert.ok(!rt(save).questLineState?.receipts?.['beat.ningyu.song_village_return'], '只走主线不会自己去接');
   const actions = offered(save);
-  assert.deepEqual(actions.map(a => a.eventId), [EVENT_TAIQUAN]);
-  assert.match(actions[0].label, new RegExp(`· ${LABEL}$`));
+  checkChoices(actions, EVENT_TAIQUAN);
   const after = fetchNingyu(save);
   assert.ok(rt(after).questLineState.receipts['beat.ningyu.song_village_return_taiquan']);
   assert.deepEqual(here(after), here(save), '玩家留在原地');
@@ -188,7 +191,7 @@ test('⑤ PR-05 验收 1：送凝羽回村 → 太泉大会之后，接回拍仍
     assert.notEqual(C.questLineOffer(save, eventId), null);
   }
   assert.equal(rt(save).questLineState?.expired?.['beat.ningyu.song_village_return_taiquan'], undefined);
-  assert.equal(offered(save).length, 1);
+  checkChoices(offered(save), EVENT_TAIQUAN);
   const after = fetchNingyu(save);
   assert.equal(PL.isInParty(rt(after), NING_YU), true, '接回后凝羽在队');
   assert.equal(rt(after).flags['branch.ningyu.song_village_returned'], true);
@@ -246,7 +249,7 @@ test('PR-05 验收 4：接回拍被标 expired 的老档，读档修补后 expir
   const before = clone(old);
   LR.applyLoadRepairs(old);
   for (const b of BEATS) assert.equal(rt(old).questLineState.expired?.[b], undefined, b + ' 的 expired 已清');
-  assert.equal(offered(old).length, 1, '读档后接回拍可再触发');
+  checkChoices(offered(old), EVENT_TAIQUAN);
   assert.deepEqual(rt(old).questLineState.receipts, rt(before).questLineState.receipts, '回执不变');
   assert.deepEqual(rt(old).completedEventIds, rt(before).completedEventIds, '已完成事件不变');
   assert.equal(PL.isInParty(rt(old), NING_YU), PL.isInParty(rt(before), NING_YU), '在队账不变');
@@ -302,5 +305,5 @@ test('PR-05 收窄：走过太泉大会、凝羽没留村、不在队，看不�
   for (const b of BEATS) assert.equal(rt(away).questLineState.expired?.[b], undefined, b + ' 的 expired 已清');
   assert.deepEqual(offered(away), [], 'expired 清掉后，没留村的仍不出现接回拍');
   // 对照：留村并解蛊确认过的，大会后照样能接
-  assert.equal(offered(clone(W.songClosed)).length, 1);
+  checkChoices(offered(clone(W.songClosed)), EVENT_TAIQUAN);
 }));

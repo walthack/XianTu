@@ -22,6 +22,10 @@
     "line.side.baihu｜beat.baihu.o3_report｜otherEvent｜lcq.event.s04b_lingfei_baiyi_crisis_07",
     "line.side.baihu｜beat.baihu.o5_deadline｜otherEvent｜lcq.event.s05b_ice_gu_detour"
   ],
+  "reasons": {
+    "line.char.ning_yu｜beat.ningyu.song_village_return｜otherEvent｜lcq.event.shanghou_cures_ice_gu": "2026-12-16 总策划确认接受：lcq.event.shanghou_cures_ice_gu 就是玩家亲眼看着凝羽留村的那一拍，不算隐藏条件（PR-05 #268 凝羽接回只对留过村的存档开）。",
+    "line.char.ning_yu｜beat.ningyu.song_village_return_taiquan｜otherEvent｜lcq.event.shanghou_cures_ice_gu": "2026-12-16 总策划确认接受：lcq.event.shanghou_cures_ice_gu 就是玩家亲眼看着凝羽留村的那一拍，不算隐藏条件（PR-05 #268 凝羽接回只对留过村的存档开）。"
+  },
   "retainedNote": "总策划 2026-12-15 13:45 代定（可推翻）：下面各条算有意保留，不改检查器口径。检查器只读 violations，这一段只是说明。",
   "retained": [
     {

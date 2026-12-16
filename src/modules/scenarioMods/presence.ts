@@ -6,6 +6,7 @@ import {entityAliases} from './namedEntities';
 import {isNamedEntityLabel} from './namedEntities';
 import { runtimeEntityId, runtimeEntityName } from './ledger/affinityIdentity';
 import { partyRoster } from './partyLedger';
+import { refusedAbsentIds } from './partyRefusal';
 /**
  * 在场判定（2026-08-15）——"此刻谁真的在你面前"的单一判据。
  *
@@ -208,6 +209,8 @@ function castGateRuleHits(runtime: DepartedRuntime | null | undefined, permanent
     if (!holds(rule.when)) continue;
     refs.push(...rule.exclude);
   }
+  // 玩家选「不带」的人：同权威暂留，只算临时缺席，不进持久的离场名单。
+  if (!permanentOnly) refs.push(...refusedAbsentIds(runtime).map(id => 'character:' + id));
   return refs;
 }
 

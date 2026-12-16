@@ -1,10 +1,43 @@
 {
   "version": 1,
-  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin＝哪些状态算「离队/死亡/失踪」，出现后该角色的后续入队规则不再把他加回队伍，除非该入队规则在 partyRejoinAllowlist 里（同一事件先离后入照旧）。③ partyRejoinAllowlist＝允许覆盖离队/死亡/失踪的归队入口，只放凝羽山村接回两拍；接回本身的修法在 PR-05。",
+  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin 中仅 partyRejoinChoice.states 允许玩家决定是否归队，其余状态优先硬拦截。③ partyRejoinAllowlist 仅供已完成且无选择回执的旧档默认带上，保留凝羽山村接回两拍；新选择优先。④ partyLeaveVariants＝选「不带」时这一拍单独改写的部分：skipStateIds 是不写的旗标（凝羽两拍不写 song_village_returned，另一拍仍可接回），outcome 整段替换结算正文，chronicleTitle／chronicleDetail 替换编年史；没写的字段用 partyRejoinChoice.leaveNote 接在原文后面。拒绝后往后各拍的缺席文本在 absence-variants.json 的 companionRefusals。",
   "characterStatusWrites": [
     { "eventId": "lyg.event.buddhist_conspiracy_02_beat", "characterId": "liuchao.character.xiao_zi", "status": "missing", "note": "唐线渭水被掳，小紫失踪（解法 1）" }
   ],
   "partyStateBlocksJoin": ["dead", "missing", "departed"],
+  "partyRejoinChoice": {
+    "states": ["departed"],
+    "take": "带上他【临时文本·待剧情核】",
+    "leave": "不带【临时文本·待剧情核】",
+    "blocked": "未能同行",
+    "named": "{name} · {choice}",
+    "separator": "，",
+    "prepareTimeCost": 1,
+    "leaveNote": "你没有带上{name}，{name}没有随你同行。【临时文本·待剧情核】"
+  },
+  "partyLeaveVariants": [
+    {
+      "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+      "characterId": "liuchao.character.ning_yu",
+      "skipStateIds": ["branch.ningyu.song_village_returned"],
+      "outcome": "你想了想，这一趟没有动身南下。凝羽仍留在南荒山村调理，往后还能再去接她。【临时文本·待剧情核】",
+      "chronicleTitle": "暂不接凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没有去南荒山村，凝羽仍留在村里调理。【临时文本·待剧情核】"
+    },
+    {
+      "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+      "characterId": "liuchao.character.ning_yu",
+      "skipStateIds": ["branch.ningyu.song_village_returned"],
+      "outcome": "你想了想，这一趟没有动身南下。凝羽仍留在南荒山村调理。【临时文本·待剧情核】",
+      "chronicleTitle": "暂不接凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没有去南荒山村，凝羽仍留在村里调理。【临时文本·待剧情核】"
+    },
+    {
+      "eventId": "lcq.event.wuerlang_joins",
+      "characterId": "liuchao.character.wu_er_lang",
+      "chronicleTitle": "武二郎未入队【临时文本·待剧情核】"
+    }
+  ],
   "partyRejoinAllowlist": [
     { "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" },
     { "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" }

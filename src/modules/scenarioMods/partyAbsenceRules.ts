@@ -1,6 +1,6 @@
 /**
  * 离队/死亡/失踪不被入队覆盖（多线并行 PR-01，总策划 2026-12-16 16:15 定的角色生死通用解法）。
- * 规则只读 mod-kit/party-absence-rules.json：事件写 status、哪些状态挡住后续入队、允许归队的白名单。代码里不写角色名与状态值。
+ * 规则只读 mod-kit/party-absence-rules.json：事件写 status、哪些状态挡住后续入队、老档无选择回执时默认带上的白名单。代码里不写角色名与状态值。
  * 状态来源（任一处明确写出即算）：flags['character.<slug>.status']、sceneLedger.actors 里同 characterId 的记录、分歧账 characterStates。
  * 缺值不算：没写状态就按存活/在场处理。
  */
@@ -9,10 +9,27 @@ import { orderedDoneEventIds } from './playerLedgerRules';
 
 export interface CharacterStatusWrite { eventId: string; characterId: string; status: string; note?: string }
 export interface PartyRejoinRule { eventId: string; characterId: string }
+/** 选「不带」时，这一拍单独改写的部分；没写的字段用 partyRejoinChoice 的通用句式。 */
+export interface PartyLeaveVariant {
+  eventId: string; characterId: string;
+  /** 选「不带」时不写的旗标（人物线 byAction / onComplete 的 setState）。 */
+  skipStateIds?: string[];
+  /** 整段替换结算正文与固定正文；原场面的出场名单、地点一并去掉。 */
+  outcome?: string;
+  chronicleTitle?: string; chronicleDetail?: string;
+}
 export interface PartyAbsenceRules {
   version: 1;
   characterStatusWrites?: CharacterStatusWrite[];
   partyStateBlocksJoin?: string[];
+  partyRejoinChoice?: {
+    states: string[]; take: string; leave: string; blocked: string;
+    named: string; separator: string; prepareTimeCost: 1;
+    /** 没有单独改写的拍，选「不带」后接在原结算正文与编年史后面的一句；{name}＝角色名。 */
+    leaveNote: string;
+  };
+  partyLeaveVariants?: PartyLeaveVariant[];
+  /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口。 */
   partyRejoinAllowlist?: PartyRejoinRule[];
 }
 
@@ -58,14 +75,40 @@ export function recordedCharacterStatuses(runtime: unknown, characterId: string,
   return out;
 }
 
-/** 该角色是否有明确写出的「挡住入队」状态。 */
-export function characterBlockedByStatus(runtime: unknown, characterId: string, rules: PartyAbsenceRules = partyAbsenceRules()): boolean {
+/** 多个来源冲突时，任何不可选择的阻挡状态都优先。 */
+export function partyAbsence(runtime: unknown, characterId: string, rules = partyAbsenceRules()): 'hard' | 'choice' | undefined {
   const blocks = new Set((rules.partyStateBlocksJoin ?? []).map(s => s.toLowerCase()));
-  return recordedCharacterStatuses(runtime, characterId).some(s => blocks.has(s));
+  const optional = new Set(rules.partyRejoinChoice?.states.map(s => s.toLowerCase()));
+  const statuses = recordedCharacterStatuses(runtime, characterId).filter(s => blocks.has(s));
+  return statuses.some(s => !optional.has(s)) ? 'hard' : statuses.length ? 'choice' : undefined;
+}
+
+export const characterBlockedByStatus = (runtime: unknown, characterId: string, rules = partyAbsenceRules()): boolean =>
+  partyAbsence(runtime, characterId, rules) !== undefined;
+
+export type RejoinDecision = 'take' | 'leave' | 'blocked';
+export const rejoinGroup = (eventId: string, characterId: string): string => `${eventId}.mutex.rejoin.${characterId}`;
+export const REJOIN_RECEIPT_MARK = '.path.rejoin.';
+export const rejoinReceipt = (eventId: string, characterId: string, decision: RejoinDecision): string =>
+  `${eventId}${REJOIN_RECEIPT_MARK}${characterId}.${decision}`;
+export function rejoinDecision(receipts: Record<string, unknown>, eventId: string, characterId: string): RejoinDecision | undefined {
+  const group = rejoinGroup(eventId, characterId);
+  for (const decision of ['blocked', 'leave', 'take'] as const) {
+    const id = rejoinReceipt(eventId, characterId, decision);
+    const key = receipts[id] ? id : Object.keys(receipts).find(k => k.startsWith(id + '.via.'));
+    if (!key) continue;
+    const receipt = receipts[key] as { sourceEventId?: string; receiptId?: string; mutexGroupId?: string; choiceId?: string } | undefined;
+    if (receipt?.sourceEventId === eventId && receipt.receiptId === key && receipt.mutexGroupId === group
+      && (key === id || key === id + '.via.' + receipt.choiceId)) return decision;
+  }
+  return undefined;
 }
 
 export const isRejoinAllowed = (eventId: string, characterId: string, rules: PartyAbsenceRules = partyAbsenceRules()): boolean =>
   (rules.partyRejoinAllowlist ?? []).some(rule => rule.eventId === eventId && rule.characterId === characterId);
+
+export const partyLeaveVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
+  partyAbsenceRules().partyLeaveVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
 
 /**
  * 通用「事件写入 status」：按编年史完成顺序套用 characterStatusWrites，只在目标键尚无值时写（不覆盖已写结果，#261 口径）。
