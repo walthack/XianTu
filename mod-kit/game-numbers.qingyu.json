@@ -2275,7 +2275,13 @@
         ],
         "requireDeadlinesCleared": [
           "liuchao.deadline.ice_gu"
-        ]
+        ],
+        "deadlineEvidenceEventIds": {
+          "liuchao.deadline.ice_gu": [
+            "lcq.event.shanghou_cures_ice_gu",
+            "lcq.event.s05b_shanghou_reads_letter"
+          ]
+        }
       }
     },
     "qin": {
