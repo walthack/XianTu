@@ -97,9 +97,11 @@ test('白名单：凝羽留村后，宋/太泉接回仍能归队', () => {
   assert.equal(inParty([NY_JOIN, NY_LEAVE, NY_RETURN_TQ], NY), true);
 });
 
-test('②-6 凝羽：接回后晚做解蛊确认又移出——现状记录，修法在 PR-05', () => {
-  // 本 PR 不改这一顺序的结果（PR-05 处理）。
-  assert.equal(inParty([NY_JOIN, NY_RETURN_TQ, NY_LEAVE], NY), false);
+test('②-6 凝羽：接回后晚做解蛊确认不再移出（PR-05 已修）', () => {
+  assert.equal(inParty([NY_JOIN, NY_RETURN_TQ, NY_LEAVE], NY), true);
+  assert.equal(inParty([NY_JOIN, NY_RETURN_SONG, NY_LEAVE], NY), true);
+  // 没接回过：解蛊确认照旧让凝羽离队
+  assert.equal(inParty([NY_JOIN, NY_LEAVE], NY), false);
 });
 
 test('萧遥逸：离队后不进白名单，晚做救萧或太泉强制同行都不加回', () => {

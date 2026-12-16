@@ -1136,13 +1136,6 @@
             }
           ]
         },
-        "closeWhen": {
-          "any": [
-            {
-              "eventDone": "lyl.event.taiquan_sacred_fruit_06"
-            }
-          ]
-        },
         "completedBy": {
           "eventActionReceipt": {
             "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
@@ -1210,13 +1203,6 @@
                   "value": true
                 }
               }
-            }
-          ]
-        },
-        "closeWhen": {
-          "any": [
-            {
-              "eventDone": "lyl.event.taiquan_sacred_fruit_06"
             }
           ]
         },
