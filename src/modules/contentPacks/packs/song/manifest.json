@@ -32,7 +32,6 @@
     "secondary-lines.json"
   ],
   "overlays": [
-    "grain-yunzhou.json",
-    "xieyi-fate-overlays.json"
+    "grain-yunzhou.json"
   ]
 }

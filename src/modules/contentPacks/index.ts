@@ -29,11 +29,6 @@ export function contentPackPersistentFlagIds(): ReadonlySet<string> {
   return new Set(CONTENT_PACKS.contracts.flatMap(c => [c.meta.hook.requiredFlag, c.meta.hook.escapeFlag, c.meta.hook.consumedFlag].filter((id): id is string => !!id)));
 }
 
-/** IF 后果登记的旗标（ifBranches.consequences[].flagKey，如失踪后果）是跨关的世界线事实，切关时一并保留。 */
-export function contentPackConsequenceFlagIds(): ReadonlySet<string> {
-  return new Set((CONTENT_PACKS.ifBranches?.consequences ?? []).map(c => c.flagKey).filter((id): id is string => !!id));
-}
-
 /** 国家线注册与地区映射（秦线 PR C），见 nationLines.ts；sceneModule 只许引用本模块（tests/sceneModuleIsolation.test.mjs），numbersRegistry.ts 经这里取。 */
 export { NATION_LINES, PACK_NATION_LINE_IDS, NATION_LINE_OF_REGION, CLOSURE_TALLY_LINE_IDS, FAILURE_CLOSURE_EVENTS, JUDGED_LINE_IDS, FAIL_ENDS_GAME, COMPASS_CONDITIONS } from './nationLines';
 export type { NationLine, CompassCondition } from './nationLines';

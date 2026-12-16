@@ -23,8 +23,5 @@
   ],
   "secondaryLines": [
     "secondary-lines.json"
-  ],
-  "overlays": [
-    "xieyi-fate-overlays.json"
   ]
 }

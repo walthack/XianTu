@@ -2,7 +2,7 @@ import { enableLifespanCache } from '@/utils/lifespanCalculator';
 import { canonicalLocationCountry } from './locationCountry';
 import { mapEntryReady, type MapEntry } from './mapEntries';
 import { mapEntryReturnTarget, mapEntryReturnText } from './mapEntryReturn';
-import {overlayPackPlaytestOpening, contentPackPersistentFlagIds, contentPackConsequenceFlagIds} from '../contentPacks';
+import {overlayPackPlaytestOpening, contentPackPersistentFlagIds} from '../contentPacks';
 import { syncStoryStatuses } from './freeAction/bingGu';
 import {levelOf} from '../../utils/realmUtils';
 import {initializeLevel} from './levelProgression';
@@ -352,7 +352,6 @@ function loadBuiltinMods(): ScenarioMod[] | undefined {
 /** 跨关携带的世界线 flag（切关与地图入口返回同一口径）。 */
 function isWorldlineFlagKey(key: string, persistentContractFlags: ReadonlySet<string>): boolean {
   return persistentContractFlags.has(key)
-    || contentPackConsequenceFlagIds().has(key)
     || key.startsWith('branch.')
     || key.startsWith('scene.')
     || key.startsWith('character.')

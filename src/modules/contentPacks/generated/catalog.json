@@ -1,5 +1,5 @@
 {
-  "version": "2b9af68f0f93d94a",
+  "version": "49439cf807096c26",
   "contracts": [
     {
       "meta": {
@@ -25293,6 +25293,89 @@
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
+              },
+              {
+                "id": "receive_xiao_missing",
+                "label": "接待萧遥逸",
+                "actionText": "【临时文本·待剧情核】我接待上门的萧遥逸。没有骨灰可交，谢艺下落未明。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "eq",
+                    "value": "missing"
+                  },
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "neq",
+                    "value": "dead"
+                  },
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "接待萧遥逸",
+                    "迎接萧遥逸"
+                  ],
+                  "rejectIf": [
+                    "交骨灰",
+                    "他已经死了",
+                    "发丧"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "【临时文本·待剧情核】萧遥逸登门玉鸡巷。没有骨灰，谢艺下落未明。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                }
+              },
+              {
+                "id": "receive_xiao_missing_absence",
+                "label": "接待萧遥逸",
+                "actionText": "【临时文本·待剧情核】我接待上门的萧遥逸。没有骨灰可交，谢艺下落未明。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.world.xieyi_absence.active",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "neq",
+                    "value": "missing"
+                  },
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "neq",
+                    "value": "dead"
+                  },
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "接待萧遥逸",
+                    "迎接萧遥逸"
+                  ],
+                  "rejectIf": [
+                    "交骨灰",
+                    "他已经死了",
+                    "发丧"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "【临时文本·待剧情核】萧遥逸登门玉鸡巷。没有骨灰，谢艺下落未明。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                }
               }
             ]
           }
@@ -25631,6 +25714,91 @@
                 },
                 "outcomeText": {
                   "success": "孟非卿得知谢艺下落尚无确认的消息，不为他发丧，分出人手打听谢艺下落，并护住联络线。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                }
+              },
+              {
+                "id": "report_missing",
+                "label": "说明下落未明",
+                "actionText": "【临时文本·待剧情核】我向孟非卿说明：萧遥逸登门时没有骨灰，谢艺下落未明。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "eq",
+                    "value": "missing"
+                  },
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "neq",
+                    "value": "dead"
+                  },
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "下落未明",
+                    "没有骨灰",
+                    "谢艺下落不明"
+                  ],
+                  "rejectIf": [
+                    "交骨灰",
+                    "他已经死了",
+                    "发丧"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "【临时文本·待剧情核】孟非卿得知萧遥逸登门时没有骨灰，谢艺下落未明，不为他发丧。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                }
+              },
+              {
+                "id": "report_missing_absence",
+                "label": "说明下落未明",
+                "actionText": "【临时文本·待剧情核】我向孟非卿说明：萧遥逸登门时没有骨灰，谢艺下落未明。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.world.xieyi_absence.active",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "neq",
+                    "value": "missing"
+                  },
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "neq",
+                    "value": "dead"
+                  },
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "下落未明",
+                    "没有骨灰",
+                    "谢艺下落不明"
+                  ],
+                  "rejectIf": [
+                    "交骨灰",
+                    "他已经死了",
+                    "发丧"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "【临时文本·待剧情核】孟非卿得知萧遥逸登门时没有骨灰，谢艺下落未明，不为他发丧。",
                   "partial": "该动作不产生 partial。",
                   "failure": "该动作不产生 failure。"
                 }
