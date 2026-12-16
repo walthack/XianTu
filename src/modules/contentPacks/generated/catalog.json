@@ -1,5 +1,5 @@
 {
-  "version": "132f3e729cf425ef",
+  "version": "2a8331e69a0d5399",
   "contracts": [
     {
       "meta": {
@@ -29274,6 +29274,7 @@
         }
       },
       "loadBearing": false,
+      "romance": true,
       "beats": [
         {
           "id": "beat.ningyu.o2_regicide",
@@ -30982,6 +30983,7 @@
         }
       },
       "loadBearing": false,
+      "romance": true,
       "beats": [
         {
           "id": "beat.lmz.l1_crow",

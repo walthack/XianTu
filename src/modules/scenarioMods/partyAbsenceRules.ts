@@ -29,6 +29,8 @@ export interface PartyAbsenceRules {
     leaveNote: string;
   };
   partyLeaveVariants?: PartyLeaveVariant[];
+  /** 白名单拍被硬拦截（回执「未能同行」）时换掉的正文与编年史；只改文字，不用 skipStateIds。 */
+  partyBlockedVariants?: Omit<PartyLeaveVariant, 'skipStateIds'>[];
   /** 选「不带」时这一拍不结算此人的人物线进度与好感（配置驱动）。 */
   partyLeaveSettlement?: { skipOwnerLineProgress?: boolean; skipEffectKinds?: string[]; skipSharedExperienceAffinity?: boolean };
   /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口。 */
@@ -111,6 +113,8 @@ export const isRejoinAllowed = (eventId: string, characterId: string, rules: Par
 
 export const partyLeaveVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
   partyAbsenceRules().partyLeaveVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
+export const partyBlockedVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
+  partyAbsenceRules().partyBlockedVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
 
 /**
  * 通用「事件写入 status」：按编年史完成顺序套用 characterStatusWrites，只在目标键尚无值时写（不覆盖已写结果，#261 口径）。

@@ -12,6 +12,7 @@
       }
     },
     "loadBearing": false,
+    "romance": true,
     "beats": [
       {
         "id": "beat.lmz.l1_crow",

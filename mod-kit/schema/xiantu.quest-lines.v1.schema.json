@@ -44,6 +44,9 @@
           "loadBearing": {
             "type": "boolean"
           },
+          "romance": {
+            "type": "boolean"
+          },
           "resolution": {
             "type": "object",
             "properties": {

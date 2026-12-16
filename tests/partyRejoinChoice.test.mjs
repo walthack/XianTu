@@ -1,5 +1,6 @@
 // 按实装关卡组装合同；只构造入拍前的历史与位置，选择、落账、推进都走正式引擎。
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
 import { loadMainlineMods, rt, withFixedHost } from './mainlineWalker.mjs';
@@ -203,6 +204,27 @@ test('白名单新拍硬拦截，既有无回执旧档仍按原规则', () => {
     const r = rt(finish(save, list[0]));
     assert.ok(!P.isInParty(r, NY));
     assert.ok(P.isInParty({ ...r, pathReceipts: {} }, NY));
+  }
+});
+
+test('白名单拍被硬拦截时，正文、编年史和「未能同行」回执一致，不演接回场面', () => {
+  const { partyRejoinAllowlist, partyBlockedVariants } = JSON.parse(readFileSync(new URL('../mod-kit/party-absence-rules.json', import.meta.url), 'utf8'));
+  for (const { eventId: id, characterId } of partyRejoinAllowlist) for (const status of ['dead', 'missing']) {
+    const own = partyBlockedVariants.find(v => v.eventId === id && v.characterId === characterId);
+    assert.ok(own, id + ' 白名单拍都要有受阻正文');
+    const save = village(id);
+    rt(save).flags['character.ning_yu.status'] = status;
+    const [offer] = offers(save, id);
+    const action = rt(save).events.find(e => e.id === id).playerCompletionContract.actions.find(a => a.id === offer.actionId);
+    assert.deepEqual(Object.values(action.outcomeText), [own.outcome, own.outcome, own.outcome]);
+    assert.equal(action.fallbackText, own.outcome);
+    assert.equal(action.cast, undefined);
+    assert.doesNotMatch(JSON.stringify(action), /随你同行|凝羽走出/);
+    const r = rt(finish(save, offer));
+    assert.equal(r.pathReceipts[id + '.path.rejoin.' + NY + '.blocked'].label, '未能同行');
+    const entry = r.chronicle.find(e => e.id.endsWith('.' + id));
+    assert.equal(entry.title, own.chronicleTitle);
+    assert.doesNotMatch(JSON.stringify(entry), /伤势已可同行|"接回凝羽"/);
   }
 });
 

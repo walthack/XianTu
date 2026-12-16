@@ -55,11 +55,13 @@ export function mergeAffinityCaps(ts: readonly AffinityCap[], pack: readonly Pac
 export const AFFINITY_CAPS: readonly AffinityCap[] = mergeAffinityCaps(TS_AFFINITY_CAPS, CONTENT_PACKS.characterProfiles?.affinityCaps || []);
 
 // 只读两份线数据，不引入 questLines 的求值／结算依赖链，避免与好感命令门产生循环。
-const CHARACTER_LINE_OWNER_NAMES = new Set(
-  [...lineSource.lines, ...(CONTENT_PACKS.questLines || [])]
-    .filter(line => line.kind === 'character')
-    .flatMap(line => packEntityNames({ entities: line.ownerCharacterIds.map((id: string) => ({ kind: 'character' as const, id })) })),
-);
+/** 感情线（线数据写 romance: true）的主人名单。普通人物线不算：kind 为 character 不等于有感情线（规则库 R-063）。 */
+export function romanceLineOwnerNames(lines: readonly { romance?: boolean; ownerCharacterIds: string[] }[]): Set<string> {
+  return new Set(lines
+    .filter(line => line.romance === true)
+    .flatMap(line => packEntityNames({ entities: line.ownerCharacterIds.map(id => ({ kind: 'character' as const, id })) })));
+}
+const ROMANCE_LINE_OWNER_NAMES = romanceLineOwnerNames([...lineSource.lines, ...(CONTENT_PACKS.questLines || [])]);
 
 /**
  * 取该角色当前的好感上限。返回 `null` 表示无上限。
@@ -69,7 +71,7 @@ const CHARACTER_LINE_OWNER_NAMES = new Set(
  */
 export function affinityCapFor(name: string, relationLabel?: string, displayName?: string): AffinityCap | null {
   const identityName = canonicalIdentityName(name) || displayName || name;
-  if (GAME_NUMBERS.affinity.caps.liftForCharacterLineOwners && CHARACTER_LINE_OWNER_NAMES.has(identityName)) return null;
+  if (GAME_NUMBERS.affinity.caps.liftForRomanceLineOwners && ROMANCE_LINE_OWNER_NAMES.has(identityName)) return null;
   const entry = AFFINITY_CAPS.find(item => item.names.includes(identityName));
   if (!entry) return null;
   if (relationLabel && SETTLED_RELATION_RE.test(relationLabel)) return null;

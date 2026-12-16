@@ -240,7 +240,7 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'story.lineCompass.hint.bannedWords', kind: 'array', required: true, section: 'progress' },
   { path: 'story.lineCompass.qinEntry.minClosedLines', kind: 'int', required: true, min: 1, section: 'progress' },
   { path: 'diagnostics.debug.categories', kind: 'object', required: true, section: 'runtime' },
-  { path: 'affinity.caps.liftForCharacterLineOwners', kind: 'bool', required: true, section: 'progress' },
+  { path: 'affinity.caps.liftForRomanceLineOwners', kind: 'bool', required: true, section: 'progress' },
   { path: 'affinity.range.min', kind: 'number', required: true, section: 'progress' },
   { path: 'affinity.range.max', kind: 'number', required: true, section: 'progress' },
   { path: 'affinity.tiers.nemesis', kind: 'tuple2', required: true, section: 'progress' },

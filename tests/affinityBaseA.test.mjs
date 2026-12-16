@@ -78,30 +78,41 @@ test('d: 吕雉和月霜上限条目移除，其余十一条仍生效', () => {
   }
 });
 
-test('d: 人物线主人通用豁免读取配置开关，支持 id、名字和 displayName', () => {
+test('d: 感情线主人通用豁免读取配置开关，支持 id、名字和 displayName', () => {
   const config = GAME_NUMBERS.affinity.caps;
-  assert.equal(config.liftForCharacterLineOwners, true);
-  assert.equal(read('mod-kit/numbers-progress.json').affinity.caps.liftForCharacterLineOwners, true);
-  assert.equal(read('mod-kit/game-numbers.qingyu.json').affinity.caps.liftForCharacterLineOwners, true);
+  assert.equal(config.liftForRomanceLineOwners, true);
+  assert.equal(read('mod-kit/numbers-progress.json').affinity.caps.liftForRomanceLineOwners, true);
+  assert.equal(read('mod-kit/game-numbers.qingyu.json').affinity.caps.liftForRomanceLineOwners, true);
   // 合成“已有上限又拥有人物线”的情况；同一入口开关两态必须行为不同。
   const synthetic = { names: ['凝羽', '乐明珠'], cap: 19, reason: 'test', liftedBy: 'test' };
-  const previous = config.liftForCharacterLineOwners;
+  const previous = config.liftForRomanceLineOwners;
   A.AFFINITY_CAPS.push(synthetic);
   try {
     for (const [id, name] of [[NY, '凝羽'], [LMZ, '乐明珠']]) {
-      config.liftForCharacterLineOwners = false;
+      config.liftForRomanceLineOwners = false;
       assert.equal(A.affinityCapFor(name, '陌生人'), synthetic);
       assert.equal(A.affinityCapFor(id, '陌生人'), synthetic);
-      config.liftForCharacterLineOwners = true;
+      config.liftForRomanceLineOwners = true;
       assert.equal(A.affinityCapFor(name, '陌生人'), null);
       assert.equal(A.affinityCapFor(id, '陌生人'), null);
       assert.equal(A.affinityCapFor('test.unknown', '陌生人', name), null);
     }
     assert.equal(A.affinityCapFor('蛇夫人', '陌生人')?.cap, 19, '没有人物线的上限仍在');
   } finally {
-    config.liftForCharacterLineOwners = previous;
+    config.liftForRomanceLineOwners = previous;
     A.AFFINITY_CAPS.splice(A.AFFINITY_CAPS.indexOf(synthetic), 1);
   }
+});
+
+test('d: 豁免只认线数据的 romance，普通人物线的主人照旧受上限', () => {
+  const marked = Q.QUEST_LINES.filter(l => l.romance).map(l => l.id).sort();
+  assert.deepEqual(marked, ['line.char.le_mingzhu.bond', 'line.char.ning_yu']);
+  const plain = { kind: 'character', ownerCharacterIds: [NY] };
+  assert.deepEqual([...A.romanceLineOwnerNames([plain])], [], '只有 kind=character 不豁免');
+  assert.ok(A.romanceLineOwnerNames([{ ...plain, romance: true }]).has('凝羽'));
+  const table = read('mod-kit/quest-lines/lines.json'), side = table.lines.find(l => l.kind === 'side');
+  side.romance = true;
+  assert.throws(() => Q.parseQuestLines(table), /invalid romance/);
 });
 
 function maxGrant(beat) {
@@ -142,5 +153,75 @@ test('f: 五个关键拍不阶段自锁、不因章节关窗，只凭相识记�
     assert.equal(Q.lineConditionMet(line.entry, context), true, `${beat.id}: 只相识、无事件或章节进度`);
     runtime.acquaintances = {};
     assert.equal(Q.lineConditionMet(line.entry, context), false, `${beat.id}: 未相识不开线`);
+  }
+});
+
+// g／h：旧档错过的关键拍补做，只补阶段、不补好感（规则库 R-063）；从读档修补走到正式结算和下一次推进。
+const init = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
+const repair = await loadTs('../src/utils/dataRepair.ts');
+const packs = await loadTs('../src/modules/contentPacks/index.ts');
+const rt = await loadTs('../src/modules/scenarioMods/runtime.ts');
+const rail = await loadTs('../src/modules/scenarioMods/canonRail.ts');
+const loadRepairs = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
+const HARPOON = 'beat.lmz.l3_harpoon';
+const runtimeOf = save => save.世界.状态.剧本模组;
+const affinityOf = save => save.社交.关系[LMZ].好感度;
+function harpoonSave(questLineState) {
+  const beat = bond.beats.find(b => b.id === HARPOON);
+  const mod = packs.applyContentPackOverlays(read(`src/modules/scenarioMods/builtins/data/${beat.stageId}.json`));
+  const save = init.applyStrictScenarioInitializationToSave(repair.createMinimalSaveDataV3(), init.buildStrictScenarioInitialization(mod));
+  const r = runtimeOf(save), loc = r.canon.locations.find(l => l.id === beat.locationId);
+  r.currentChapterId = rail.getCanonRailProfile(r)?.chapterId ?? r.chapters[0].id;
+  r.activeEventIds = ['lcq.event.pull_harpoon_lemingzhu'];
+  r.completedEventIds = []; r.affinityGrantedEventIds = []; r.worldTurn = 10;
+  save.角色.位置 = { 描述: loc.name, 地点ID: loc.id, x: loc.coordinates?.x ?? 0, y: loc.coordinates?.y ?? 0 };
+  save.社交.关系[LMZ] = { ...save.社交.关系[LMZ], 角色ID: LMZ, 名字: '乐明珠', 好感度: 55 };
+  (r.acquaintances ||= {})[LMZ] = { characterId: LMZ, kind: 'encountered' };
+  r.questLineState = { version: 1, receipts: { 'beat.lmz.l1_crow': { receiptId: 'old', turn: 1, outcome: 'success' } }, ...questLineState };
+  loadRepairs.applyLoadRepairs(save);
+  return save;
+}
+const harpoonActions = save => rt.getCurrentStoryExplorationActions(save)
+  .filter(a => a.eventId === 'lcq.event.pull_harpoon_lemingzhu_ins_lmz_harpoon');
+const harpoonWeights = [['act.lmz.l3.pull', 'aff.w.lmz.harpoon_pull'], ['act.lmz.l3.bandage', 'aff.w.lmz.harpoon_bandage']];
+for (const hostDelta of [undefined, 12]) {
+  test(`g: 旧档错过的拔叉拍读档后可补做，记关键拍、好感不变（模型评估 ${hostDelta ?? '无'}）`, () => {
+    for (const [actionId] of harpoonWeights) {
+      const save = harpoonSave({ expired: { [HARPOON]: 7 } });
+      const state = runtimeOf(save).questLineState;
+      assert.equal(state.expired[HARPOON], undefined, '过期已清，可以补做');
+      assert.equal(state.missed[HARPOON], 7, '留下曾错过标记');
+      loadRepairs.applyLoadRepairs(save);
+      assert.equal(runtimeOf(save).questLineState.missed[HARPOON], 7, '再读一次档，标记不变');
+      const selection = harpoonActions(save).find(a => a.actionId === actionId);
+      assert.ok(selection, actionId);
+      const before = affinityOf(save);
+      runtimeOf(save).worldTurn++;
+      const result = rt.recordStoryEventStructuredAction(save, { ...selection, ...(hostDelta === undefined ? {} : { lineAffinityDelta: hostDelta }) });
+      assert.equal(result.completed, true);
+      const next = rt.advanceScenarioRuntime(save).saveData, after = runtimeOf(next).questLineState;
+      assert.equal(affinityOf(next), before, '补做和随后的推进都不加好感');
+      assert.equal(after.receipts[HARPOON].outcome, 'success', '记入关键拍');
+      assert.deepEqual(after.affinityChanges || [], []);
+      assert.equal(after.missed[HARPOON], 7);
+      const context = ctx(LMZ, before, Object.keys(after.receipts));
+      assert.equal(Q.relationStageOf(bond, context), 'R1', '重逢拍没做，还到不了 R2');
+      context.doneBeatIds.push('beat.lmz.l4_reunion');
+      assert.equal(Q.relationStageOf(bond, context), 'R2', '补做的拔叉拍算数');
+      assert.equal(Q.relationStageOf(bond, { ...context, doneBeatIds: context.doneBeatIds.filter(id => id !== HARPOON) }), 'R1');
+    }
+  });
+}
+test('h: 没错过的拔叉拍正常首次完成，照配置加好感', () => {
+  for (const [actionId, weightId] of harpoonWeights) {
+    const save = harpoonSave({}), selection = harpoonActions(save).find(a => a.actionId === actionId);
+    assert.equal(runtimeOf(save).questLineState.missed, undefined);
+    assert.ok(selection, actionId);
+    const before = affinityOf(save);
+    runtimeOf(save).worldTurn++;
+    assert.equal(rt.recordStoryEventStructuredAction(save, selection).completed, true);
+    const next = rt.advanceScenarioRuntime(save).saveData;
+    assert.equal(affinityOf(next), before + Q.LINE_RESOURCES.affinityWeights[weightId]);
+    assert.ok(runtimeOf(next).questLineState.receipts[HARPOON]);
   }
 });

@@ -693,7 +693,7 @@
       "max": 100
     },
     "caps": {
-      "liftForCharacterLineOwners": true
+      "liftForRomanceLineOwners": true
     }
   },
   "reputation": {
