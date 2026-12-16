@@ -9,6 +9,7 @@ import { orderedDoneEventIds, playerLedgerRules, type IdentityGrantRule, type Pl
 import { syncLineOutcomes } from './lineOutcomes';
 import { syncProgressDeadlines } from './progressDeadlines';
 import { logError } from '../diagnostics/log';
+import { syncPartyRejoinActions } from './partyRejoinActions';
 import { syncCharacterStatusWrites } from './partyAbsenceRules';
 
 export const PLAYER_IDENTITY_STATUSES = ['active', 'revoked'] as const;
@@ -157,6 +158,11 @@ export function syncPlayerLedgers(runtime: unknown, opts: SyncPlayerLedgerOption
     if (!opts.backfilled) changed += syncCharacterStatusWrites(runtime);
   } catch (error) {
     logError('LCQ-SAV-023', error, { detail: { stageId: (runtime as { modId?: unknown } | null)?.modId, reason: 'character_status_writes' } });
+  }
+  try {
+    syncPartyRejoinActions(runtime, opts.rules);
+  } catch (error) {
+    logError('LCQ-SAV-023', error, { detail: { reason: 'party_rejoin_actions' } });
   }
   return changed + syncProgressDeadlines(runtime, { rules: opts.rules });
 }

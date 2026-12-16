@@ -4,7 +4,7 @@
  *   whenReceiptId 用路径回执区分玩家选择，如凝羽离队/留队；同一事件先离后入）→ 去掉场景账里记为死亡的人（sceneLedger.actors 的 status＝dead）。
  *   不读 runtime.departedCast：那份名单切关时会把只是暂时不在场的人也记进去（小紫、凝羽都在里面），拿它剔人会把还在队的人剔掉。
  *   没记进场景账的死亡或永久离场，要在规则表里写离队规则。
- * - 不加存档字段：每次读取从编年史推导（orderedDoneEventIds），任何先后顺序都得到确定结果；规则只读 mod-kit/player-ledger-rules.json，首版为空。
+ * - 不加存档字段：每次读取从编年史推导（orderedDoneEventIds），任何先后顺序都得到确定结果；入离队规则与离队状态分别读 player-ledger-rules.json、party-absence-rules.json。
  * - 启发式同行名单（travelLedger 的 currentTravelCompanions、locationLoot 的 presentCompanionIds）只用于演出，这里不读。
  * - 人数上限（用户 2026-11-28 定，story.party.maxSize，不算主角）：队满时新入队的人排进候补，有人离队或离场后按入队先后补上；
  *   候补读成「不在队」。进线时由玩家换人的界面尚未做（等第 4 个同伴进在队名单时再做）。做的时候按用户已定的三条：
@@ -18,7 +18,7 @@
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
-import { characterBlockedByStatus, isRejoinAllowed, partyAbsenceRules, type PartyAbsenceRules } from './partyAbsenceRules';
+import { partyAbsence, rejoinDecision, isRejoinAllowed, partyAbsenceRules, type PartyAbsenceRules } from './partyAbsenceRules';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { logEventOnce } from '../diagnostics/log';
 import { debugLog } from '../diagnostics/debugLog';
@@ -41,7 +41,7 @@ export function partyOpeningStage(runtime: unknown): string | undefined {
   return first?.stageId || rt.modId || undefined;
 }
 
-function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules): Set<string> {
+function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>): Set<string> {
   const joins = rules.partyJoins ?? [];
   const leaves = rules.partyLeaves ?? [];
   const openings = rules.partyOpenings ?? [];
@@ -64,19 +64,24 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   const stageBound = new Map<string, string[]>();
   const remove = (id: string): void => { roster.delete(id); forced.delete(id); stageBound.delete(id); waiting = waiting.filter(w => w !== id); };
   const fill = (): void => { while (roster.size - forced.size < cap && waiting.length) roster.add(waiting.shift()!); };
-  // PR-01：离队/死亡/失踪后，该角色后来的入队规则不再把他加回队伍（白名单 partyRejoinAllowlist 与同一事件先离后入除外）。
   const left = new Map<string, string>();
-  const blockedByStatus = new Map<string, boolean>();
-  const statusBlocks = (id: string): boolean => {
-    if (!blockedByStatus.has(id)) blockedByStatus.set(id, characterBlockedByStatus(runtime, id, absence));
-    return blockedByStatus.get(id)!;
-  };
+  const statuses = new Map<string, ReturnType<typeof partyAbsence>>();
+  function status(id: string) {
+    if (!statuses.has(id)) statuses.set(id, partyAbsence(runtime, id, absence));
+    return statuses.get(id);
+  }
   for (const eventId of orderedDoneEventIds(runtime)) {
     seen.add(eventId);
     for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); left.set(rule.characterId, eventId); applied.push(`leave ${rule.characterId}@${eventId}`); }
     for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
       const leftAt = left.get(rule.characterId);
-      if (((leftAt !== undefined && leftAt !== eventId) || statusBlocks(rule.characterId)) && !isRejoinAllowed(eventId, rule.characterId, absence)) {
+      const decision = rejoinDecision(receipts, eventId, rule.characterId);
+      const absent = leftAt === eventId ? status(rule.characterId) === 'hard' : leftAt !== undefined || status(rule.characterId);
+      // 只在没有选择回执时重放旧规则（包括白名单默认带上）。拒绝即使在离队状态消失后也有效。
+      const blocked = decision === undefined
+        ? absent && !isRejoinAllowed(eventId, rule.characterId, absence)
+        : decision !== 'take' || status(rule.characterId) === 'hard';
+      if (blocked) {
         applied.push('blocked join ' + rule.characterId + '@' + eventId);
         continue;
       }
@@ -87,6 +92,19 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
     }
     fill();
   }
+  // 用同一份离队历史和规则前置预演未完成拍。不同待选事件互不影响，同拍先离后入不询问。
+  if (pending) for (const rule of joins) {
+    const { eventId, characterId } = rule;
+    if (!pending.has(eventId) || seen.has(eventId)) continue;
+    seen.add(eventId);
+    const eligible = applies(rule) && !leaves.some(l => l.eventId === eventId && l.characterId === characterId && applies(l));
+    seen.delete(eventId);
+    if (!eligible || roster.has(characterId) || waiting.includes(characterId)) continue;
+    if (status(characterId) === 'hard' || (!left.has(characterId) && !status(characterId))) continue;
+    if (rejoinDecision(receipts, eventId, characterId)) continue;
+    const ids = pending.get(eventId)!;
+    if (!ids.includes(characterId)) ids.push(characterId);
+  }
   // 限定了关的剧情强制同行：不在那几关时读成不在队（不占名额，去掉不影响别人）。
   for (const [id, stages] of stageBound) if (!stages.includes(String(rt.modId || ''))) roster.delete(id);
   const actors = rt.sceneLedger?.actors && typeof rt.sceneLedger.actors === 'object' ? rt.sceneLedger.actors : {};
@@ -95,6 +113,13 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   fill();
   debugLog('identity', `[在队账] 开局关=${stageId} 名单=${opened.join('、') || '无'} 应用 ${applied.join('、') || '无'} 去掉已死亡 ${dead.join('、') || '无'} 上限=${cap} 剧情强制=${[...forced].join('、') || '无'} 候补=${waiting.join('、') || '无'} → ${[...roster].join('、') || '无'}`);
   return roster;
+}
+
+/** 合同组装与点击时的可见性复核共用。 */
+export function pendingPartyRejoins(runtime: unknown, eventIds: string[], rules = playerLedgerRules()): Map<string, string[]> {
+  const pending = new Map(eventIds.map(id => [id, [] as string[]]));
+  deriveRoster(runtime, rules, partyAbsenceRules(), pending);
+  return pending;
 }
 
 /** 在队角色 id 集合（纯推导，不写存档）。规则表为空且无开局名单时为空集；规则表或推导出错时为空集并记 LCQ-SAV-026。 */

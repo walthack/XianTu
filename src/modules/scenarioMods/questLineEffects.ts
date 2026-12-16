@@ -16,6 +16,7 @@ import type { ScenarioModEvent, ScenarioPlayerCompletionEffects } from './schema
 import type { ScenarioInventorySettlement } from './inventoryTransactions';
 import type { RuntimeState } from './runtime';
 import { LINE_RESOURCES, lineText, settleLineInsertion, type ActorResolution, type LineEffect, type LineState, type QuestLine } from './questLines';
+import { originalPartyActionId } from './partyRejoinId';
 import { questLineOffer } from './questLineContext';
 import { relationshipOf, runtimeEntityName } from './ledger/affinityIdentity';
 import { affinityCapFor } from './affinityCaps';
@@ -131,6 +132,8 @@ export function settleQuestLineEffects(
   for (const key of ['affinityGrantedEventIds', 'reputationGrantedEventIds']) { const ids = (r as any)[key]; if (Array.isArray(ids) && !ids.includes(event.id)) ids.push(event.id); }
   const offer = questLineOffer(save, event.id); if (!offer) return [];
   const anyR = r as any, state = anyR.questLineState ||= { version: 1, receipts: {} };
+  // 归队回执已按实际按钮写入；人物线 completedBy、byAction 和奖励幂等键仍认原动作。
+  actionId = originalPartyActionId(actionId);
   const receiptId = `line.${event.id}.${actionId}`;
   const plan = settleLineInsertion(offer.line, offer.beat.id, { id: receiptId, eventId: event.id, actionId, outcome, turn: Number(r.worldTurn) || 0 }, offer.ctx, state); if (!plan) return [];
   const ctx: EffectContext = {

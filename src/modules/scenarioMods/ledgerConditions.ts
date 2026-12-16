@@ -19,7 +19,8 @@ import { firstItemReceipt, itemHeldNow } from './itemProvenance';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { assistLevelOf } from '../sceneModule/assist';
 import { levelOf } from '../../utils/realmUtils';
-import { isInParty } from './partyLedger';
+import { partyAbsence } from './partyAbsenceRules';
+import { isInParty, pendingPartyRejoins } from './partyLedger';
 import { deadlineState } from './progressDeadlines';
 import { lineUnlockLedgerValue } from './lineUnlock';
 import { SECONDARY_LINES, secondaryLineUnlockOptions } from './secondaryLines';
@@ -27,7 +28,7 @@ import { GAME_NUMBERS, resolveNumberRef } from '../sceneModule/numbers';
 import { CLOSURE_TALLY_LINE_IDS, COMPASS_CONDITIONS, NATION_LINE_OF_REGION } from '../contentPacks';
 import { STAGE_REGION } from './reputationLedger';
 
-export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor';
+export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor';
 
 /**
  * attr.<key> 只许这五项（用户 2026-11-28 只批了这几项；灵性、气运等不开）：四项六司读 角色.身份.先天六司 + 角色.身份.后天六司 的同名项之和
@@ -72,6 +73,7 @@ export const LEDGER_OPERATORS: Record<LedgerPathKind, readonly ScenarioCondition
   knows: ['eq', 'neq'],
   item: ['eq', 'neq', 'exists'],
   party: ['eq', 'neq'],
+  partyRejoin: ['eq', 'neq'],
   deadline: ['eq', 'neq', 'exists'],
   unlock: ['eq', 'neq'],
   compass: ['eq', 'neq'],
@@ -129,6 +131,10 @@ export function parseLedgerPath(path: string): ParsedLedgerPath | undefined {
   if (path.startsWith('favor.')) {
     const tail = rest('favor.');
     return tail.endsWith('.tier') ? { kind: 'favor', id: tail.slice(0, -'.tier'.length), field: 'tier' } : { kind: 'favor', id: tail };
+  }
+  if (path.startsWith('partyRejoin.')) {
+    const id = rest('partyRejoin.');
+    return { kind: 'partyRejoin', id, invalid: !/^[^:]+:[^:]+$/.test(id) };
   }
   if (path.startsWith('party.')) return { kind: 'party', id: rest('party.') };
   if (path.startsWith('deadline.')) {
@@ -226,6 +232,11 @@ function readPath(parsed: ParsedLedgerPath, runtime: unknown, save?: unknown): u
       if (parsed.field === 'held') return itemHeldNow(save, parsed.id);
       const receipt = firstItemReceipt(runtime, parsed.id);
       return parsed.field === 'from' ? receipt?.sourceEventId : receipt !== undefined;
+    }
+    case 'partyRejoin': {
+      const [eventId, characterId] = parsed.id.split(':');
+      if (partyAbsence(runtime, characterId) === 'hard') return 'blocked';
+      return pendingPartyRejoins(runtime, [eventId]).get(eventId)?.includes(characterId) ? 'choice' : 'normal';
     }
     case 'party':
       // 显式在队账（开局名单 → 编年史顺序入/离队 → 去掉场景账里记为死亡的人）；不在队为 false

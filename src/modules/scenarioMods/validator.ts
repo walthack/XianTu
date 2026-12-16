@@ -2399,7 +2399,8 @@ function validateLedgerCondition(condition: ScenarioCondition, itemPath: string,
   }
   if (condition.operator !== 'exists') {
     const value = condition.value;
-    const ok = parsed.kind === 'acq' ? isAcquaintanceKind(value)
+    const ok = parsed.kind === 'partyRejoin' ? ['normal', 'choice', 'blocked'].includes(String(value))
+      : parsed.kind === 'acq' ? isAcquaintanceKind(value)
       : parsed.kind === 'line' ? lineOutcomeTiers().includes(value as string)
         : parsed.kind === 'identity' && parsed.field === 'status' ? (PLAYER_IDENTITY_STATUSES as readonly unknown[]).includes(value)
           : parsed.kind === 'deadline' ? (DEADLINE_STATES as readonly unknown[]).includes(value)
@@ -2433,6 +2434,9 @@ function checkLedgerRefs(refs: LedgerConditionRef[], eventIds: Set<string>, char
     if (kind === 'line' && !lineIds.has(id)) add(path, 'missing_reference', `Unknown line id "${id}".`);
     if ((kind === 'acq' || kind === 'favor') && !characterIds.has(id) && getRegistryNamesById(id).length === 0) add(path, 'missing_reference', `Unknown character id "${id}".`);
     if (kind === 'item' && !itemGroupIds.has(id) && !itemIds.has(id) && !indexItemIds.has(id)) add(path, 'missing_reference', `Unknown item or item group id "${id}".`);
+    if (kind === 'partyRejoin' && !playerLedgerRules().partyJoins?.some(rule => id === `${rule.eventId}:${rule.characterId}`)) {
+      add(path, 'missing_reference', `Unknown party join "${id}".`);
+    }
     if (kind === 'party' && !indexCharacterIds.has(id)) add(path, 'missing_reference', `Unknown character id "${id}" (party.* needs entity index kind=character).`);
     if (kind === 'deadline' && !deadlineIds.has(id)) add(path, 'missing_reference', `Unknown progress deadline id "${id}" (deadline.* needs player-ledger-rules progressDeadlines).`);
     if (kind === 'unlock' && !lineUnlockConfig(id)) add(path, 'missing_reference', `Unknown line unlock id "${id}" (unlock.* needs story.lineUnlock.<lineId>).`);

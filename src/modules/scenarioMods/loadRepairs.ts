@@ -15,6 +15,7 @@ import jiangzhouRetreat from './builtins/data/lyl.jiangzhou_retreat.json';
  */
 import { injuryStore } from '@/modules/sceneModule/host/injuries';
 import { syncStoryStatuses } from './freeAction/bingGu';
+import { syncPartyRejoinActions } from './partyRejoinActions';
 import { syncPlayerLedgers } from './identityLedger';
 import { backfillItemReceipts, noteChronicleGap } from './itemProvenance';
 import { logError, logEvent } from '../diagnostics/log';
@@ -374,6 +375,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   // 身份账：有进度就同步一次。旧档缺 playerIdentities 时整份回填；字段已在时只追加规则表后来新增的条目，已有记录不覆盖。
   // 新写的记录与 history 条目标 backfilled；返回身份＋收束档的改动条数。
   const hasProgress = (rt.completedEventIds?.length ?? 0) > 0 || (rt.chronicle?.length ?? 0) > 0;
+  if (!hasProgress) syncPartyRejoinActions(rt);
   const identitiesBackfilled = hasProgress ? syncPlayerLedgers(rt, { backfilled: true }) : 0;
   // 道具来路：背包现存的唯一道具组成员没有回执的补回填回执（幂等，规则表为空不动）；done.* 不推断回填，编年史缺口只打调试日志。
   const itemReceiptsBackfilled = backfillItemReceipts(save, rt);
