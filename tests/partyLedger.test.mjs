@@ -65,7 +65,8 @@ test('仓库规则表：凝羽、小紫、萧遥逸按现有时点入队离队�
     { eventId: 'lyl.event.taiquan_sacred_fruit_06', characterId: XIAO, plotForced: true, whenDoneEventId: 'lcq.event.s12_10_rescue_xiao', onlyInStageIds: ['lyl.taiquan_sacred_fruit', 'lyl.taiquan_core_conflict', 'lyl.taiquan_afterfall'] },
   ]);
   assert.deepEqual(repo.partyLeaves, [
-    { eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU },
+    // PR-05：凝羽已被山村接回（两拍任一在此前完成）时，解蛊确认不再移出她。
+    { eventId: 'lcq.event.shanghou_cures_ice_gu', characterId: NING_YU, unlessDoneEventIds: ['lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return'] },
     { eventId: 'lcq.event.xieyi_entrustment', characterId: XIE_YI },
     { eventId: 'lcq.event.s05b_wuer_suli_depart', characterId: WU_ER },
     { eventId: 'lcq.event.s05b_wuer_suli_depart', characterId: YUN },
