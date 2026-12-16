@@ -41,7 +41,7 @@ export function partyOpeningStage(runtime: unknown): string | undefined {
   return first?.stageId || rt.modId || undefined;
 }
 
-function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>, refused?: Map<string, string>): Set<string> {
+function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>, refused?: Map<string, string>, forcedOut?: Set<string>): Set<string> {
   const joins = rules.partyJoins ?? [];
   const leaves = rules.partyLeaves ?? [];
   const openings = rules.partyOpenings ?? [];
@@ -89,6 +89,9 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       }
       if (leftAt !== undefined) left.delete(rule.characterId);
       refused?.delete(rule.characterId);
+      // 附加输出只看最近一次生效的入队。独立于旧候补计算，普通入队也能覆盖此前的强制标记。
+      if (rule.plotForced) forcedOut?.add(rule.characterId);
+      else forcedOut?.delete(rule.characterId);
       if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
       applied.push(`join ${rule.characterId}@${eventId}`);
@@ -114,8 +117,26 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   const dead = [...roster, ...waiting].filter(id => actors[id]?.status === 'dead');
   for (const id of dead) remove(id);
   fill();
+  // 离队、死亡和超出 onlyInStageIds 的同伴都不再计入。
+  if (forcedOut) for (const id of forcedOut) if (!roster.has(id)) forcedOut.delete(id);
   debugLog('identity', `[在队账] 开局关=${stageId} 名单=${opened.join('、') || '无'} 应用 ${applied.join('、') || '无'} 去掉已死亡 ${dead.join('、') || '无'} 上限=${cap} 剧情强制=${[...forced].join('、') || '无'} 候补=${waiting.join('、') || '无'} → ${[...roster].join('、') || '无'}`);
   return roster;
+}
+
+/** 一次推导取同一时刻的在队与强制名单。出错与空队分开，避免误放行接回。 */
+export function partyRosterWithForced(runtime: unknown): { roster: Set<string>; forced: Set<string> } | undefined {
+  try {
+    const forced = new Set<string>();
+    const roster = deriveRoster(runtime, playerLedgerRules(), partyAbsenceRules(), undefined, undefined, forced);
+    return { roster, forced };
+  } catch (error) {
+    logEventOnce('LCQ-SAV-026:swap_roster_failed', { code: 'LCQ-SAV-026', cause: error, detail: { reason: 'swap_roster_failed' } });
+    return undefined;
+  }
+}
+
+export function partyForcedMembers(runtime: unknown): Set<string> {
+  return partyRosterWithForced(runtime)?.forced ?? new Set();
 }
 
 /** 合同组装与点击时的可见性复核共用。 */
