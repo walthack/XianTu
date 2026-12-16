@@ -1,0 +1,1198 @@
+{
+ "version": 1,
+ "enabled": true,
+ "note": "PR-02 缺席版/措辞版挂载表。whenAny：外层 OR、内层 AND；absence.<id> 为该条是否触发。placeholder 为占位文字，正式文本到位后替换。第 36 条石刚只备查，不挂。",
+ "entries": [
+  {
+   "no": 1,
+   "id": "pr02_01",
+   "eventId": "lyg.event.han_succession_04_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.01",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.01"
+  },
+  {
+   "no": 2,
+   "id": "pr02_02",
+   "eventId": "lyl.event.han_palace_endgame_07_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.02",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.02"
+  },
+  {
+   "no": 3,
+   "id": "pr02_03",
+   "eventId": "lyg.event.yangwuhou_rumor",
+   "character": "小紫",
+   "solution": "1",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.03",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.03"
+  },
+  {
+   "no": 4,
+   "id": "pr02_04",
+   "eventId": "lyl.event.taiquan_sacred_fruit_04",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.04",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.04"
+  },
+  {
+   "no": 5,
+   "id": "pr02_05",
+   "eventId": "lyl.event.char_he_yilian_canglan_alley",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.05",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.05"
+  },
+  {
+   "no": 6,
+   "id": "pr02_06",
+   "eventId": "lyl.event.xingyin_beast_traps",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.06",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.06"
+  },
+  {
+   "no": 7,
+   "id": "pr02_07",
+   "eventId": "lyl.event.xiaozi_binds_yu_sisters",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.07",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.07"
+  },
+  {
+   "no": 8,
+   "id": "pr02_08",
+   "eventId": "lyl.event.taiquan_afterfall_02_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.08",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.08"
+  },
+  {
+   "no": 9,
+   "id": "pr02_09",
+   "eventId": "lyl.event.taiquan_afterfall_04_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.09",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.09"
+  },
+  {
+   "no": 10,
+   "id": "pr02_10",
+   "eventId": "lyl.event.char_he_yilian_submit",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.10",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.10"
+  },
+  {
+   "no": 11,
+   "id": "pr02_11",
+   "eventId": "lyl.event.taiquan_afterfall_05_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.11",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.11"
+  },
+  {
+   "no": 12,
+   "id": "pr02_12",
+   "eventId": "lyl.event.taiquan_portal_exit",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.12",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.12"
+  },
+  {
+   "no": 13,
+   "id": "pr02_13",
+   "eventId": "lyl.event.han_shouyang_gaoyanei",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.13",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.13"
+  },
+  {
+   "no": 14,
+   "id": "pr02_14",
+   "eventId": "lyl.event.taiquan_afterfall_06_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.14",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.14"
+  },
+  {
+   "no": 15,
+   "id": "pr02_15",
+   "eventId": "lyl.event.han_case_with_lujing",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.15",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.15"
+  },
+  {
+   "no": 16,
+   "id": "pr02_16",
+   "eventId": "lyl.event.taiquan_afterfall_10_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.16",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.16"
+  },
+  {
+   "no": 17,
+   "id": "pr02_17",
+   "eventId": "lcq.event.s07_03_xiaozi_appears",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.17",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.17"
+  },
+  {
+   "no": 18,
+   "id": "pr02_18",
+   "eventId": "lcq.event.s07_04_zhuo_subdued",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.18",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.18"
+  },
+  {
+   "no": 19,
+   "id": "pr02_19",
+   "eventId": "lcq.event.s07_09_hengtang_ambush",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.19",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.19"
+  },
+  {
+   "no": 20,
+   "id": "pr02_20",
+   "eventId": "lcq.event.s08_06_pursuit_repelled",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.20",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.20"
+  },
+  {
+   "no": 21,
+   "id": "pr02_21",
+   "eventId": "lcq.event.s08_debut_xiaoyaoyi",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.21",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.21"
+  },
+  {
+   "no": 22,
+   "id": "pr02_22",
+   "eventId": "lcq.event.s09_03_xiaozi_wounded",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.22",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.22"
+  },
+  {
+   "no": 23,
+   "id": "pr02_23",
+   "eventId": "lcq.event.s09_04_weaving_trade",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.23",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.23"
+  },
+  {
+   "no": 24,
+   "id": "pr02_24",
+   "eventId": "lcq.event.s09_05_drain_escape",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.24",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.24"
+  },
+  {
+   "no": 25,
+   "id": "pr02_25",
+   "eventId": "lcq.event.s09_10_separation",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.25",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.25"
+  },
+  {
+   "no": 26,
+   "id": "pr02_26",
+   "eventId": "lcq.event.s10_04_left_army_review",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.26",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.26"
+  },
+  {
+   "no": 27,
+   "id": "pr02_27",
+   "eventId": "lcq.event.s10_10_xiaozi_crisis",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.27",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.27"
+  },
+  {
+   "no": 28,
+   "id": "pr02_28",
+   "eventId": "lcq.event.s12_03_xiaozi_controls_zhuo",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.28",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.28"
+  },
+  {
+   "no": 29,
+   "id": "pr02_29",
+   "eventId": "lcq.event.s12_14_chenxing_appears",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.29",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.29"
+  },
+  {
+   "no": 30,
+   "id": "pr02_30",
+   "eventId": "lcq.event.s12_15_capture_jingli",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.30",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.30"
+  },
+  {
+   "no": 31,
+   "id": "pr02_31",
+   "eventId": "lyl.event.blacksea_iron_puppet",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.31",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.31",
+   "note": "清单第 31 条另有 liuchao.event.black_sea_approach（lin_an_black_sea），未单独挂"
+  },
+  {
+   "no": 32,
+   "id": "pr02_32",
+   "eventId": "lcq.event.s10_02_yeying_pass",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.32",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.32"
+  },
+  {
+   "no": 33,
+   "id": "pr02_33",
+   "eventId": "lyl.event.taiquan_afterfall_04_beat",
+   "character": "碧姬",
+   "solution": "2",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.bi_ji.status",
+      "operator": "exists"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.33",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.33",
+   "note": "触发条件暂用「该角色 status 有值」占位；碧姬、卓云君目前没有写入 status 的地方，所以暂不触发，待剧情策划定"
+  },
+  {
+   "no": 34,
+   "id": "pr02_34",
+   "eventId": "lcq.event.s07_00b_return_north",
+   "character": "祁远",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04b_lingfei_baiyi_crisis_19",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.biling_bay_stance",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.34",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.34"
+  },
+  {
+   "no": 35,
+   "id": "pr02_35",
+   "eventId": "lyg.event.s03_02",
+   "character": "祁远",
+   "solution": "2",
+   "line": "唐",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04b_lingfei_baiyi_crisis_19",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.biling_bay_stance",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.35",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.35"
+  },
+  {
+   "no": 37,
+   "id": "pr02_37",
+   "eventId": "lcq.event.s08_03_beifu_rescue",
+   "character": "易虎",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04_05",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.37",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.37"
+  },
+  {
+   "no": 38,
+   "id": "pr02_38",
+   "eventId": "lcq.event.qiushaojun_breaks_with_linzhilan",
+   "character": "卓云君",
+   "solution": "2",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.zhuo_yunjun.status",
+      "operator": "exists"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.38",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.38",
+   "note": "触发条件暂用「该角色 status 有值」占位；碧姬、卓云君目前没有写入 status 的地方，所以暂不触发，待剧情策划定"
+  },
+  {
+   "no": 39,
+   "id": "pr02_39",
+   "eventId": "lyl.event.char_he_yilian_canglan_alley",
+   "character": "武二郎",
+   "solution": "2",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.wu_er_lang",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.39",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.39",
+   "mountActions": false,
+   "replaceNarrative": false,
+   "note": "清单写「沿用已有分版，只需核对措辞」：保留原有分版正文与动作，不挂动作、不换正文；占位 key 只作挂载位标记（absenceVariantTextKey）。"
+  },
+  {
+   "no": 40,
+   "id": "pr02_40",
+   "eventId": "lcq.event.s07_00c_arrive_jiankang",
+   "character": "云苍峰",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.yun_cang_feng",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.40",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.40"
+  },
+  {
+   "no": 41,
+   "id": "pr02_41",
+   "eventId": "lcq.event.s11_09_grain_plan",
+   "character": "云苍峰",
+   "solution": "2",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.yun_cang_feng",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.41",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.41",
+   "mountActions": false,
+   "replaceNarrative": false,
+   "note": "清单写「沿用已有分版，只需核对措辞」：保留原有分版正文与动作，不挂动作、不换正文；占位 key 只作挂载位标记（absenceVariantTextKey）。"
+  },
+  {
+   "no": 42,
+   "id": "pr02_42",
+   "eventId": "lyg.event.s02_05",
+   "character": "云苍峰",
+   "solution": "2",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.yun_cang_feng",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.42",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.42"
+  },
+  {
+   "no": 43,
+   "id": "pr02_43",
+   "eventId": "lcq.event.s07_qinhui_join",
+   "character": "秦桧",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.43",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.43"
+  },
+  {
+   "no": 44,
+   "id": "pr02_44",
+   "eventId": "lcq.event.s08_02_wood_fort",
+   "character": "吴三桂",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.44",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.44"
+  },
+  {
+   "no": 45,
+   "id": "pr02_45",
+   "eventId": "lyl.event.han_beiyuan_council",
+   "character": "吴三桂",
+   "solution": "2",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.45",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.45"
+  },
+  {
+   "no": 46,
+   "id": "pr02_46",
+   "eventId": "lcq.event.xiaoyaoyi_arrives",
+   "character": "萧遥逸/谢艺",
+   "solution": "跨线前提",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.xieyi_entrustment",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.46",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.46",
+   "note": "谢艺分版已由 #262/#263 做；本条只在昭南托付未完成时挂缺席版"
+  },
+  {
+   "no": 47,
+   "id": "pr02_47",
+   "eventId": "lcq.event.s07_00a_shanghou_trading_house",
+   "character": "殇侯/谢艺",
+   "solution": "跨线前提",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.xieyi_entrustment",
+      "operator": "neq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "done.lcq.event.shanghou_cures_ice_gu",
+      "operator": "neq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.s05b_shanghou_reads_letter",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.47",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.47"
+  },
+  {
+   "no": 48,
+   "id": "pr02_48",
+   "eventId": "lcq.event.s07_00b_return_north",
+   "character": "祁远/谢艺",
+   "solution": "2+跨线前提",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04b_lingfei_baiyi_crisis_19",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.biling_bay_stance",
+      "operator": "neq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "done.lcq.event.xieyi_entrustment",
+      "operator": "neq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "done.lcq.event.shanghou_cures_ice_gu",
+      "operator": "neq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.s05b_shanghou_reads_letter",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.48",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.48"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import { projectNamingText } from './ledger/naming';
+import { applyAbsenceVariantNarrative } from './absenceVariants';
 import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { ScenarioDivergence } from './divergenceLedger';
 import { locationWithin } from './travel/locationIds';
@@ -115,7 +116,7 @@ export function variantQuestObjective(event: ScenarioModEvent, save: unknown): s
 /** 页面与叙事共享称呼出口；投影副本，不改合同哈希或存档里的事件真值。 */
 /** save（可选末位）：手上有存档的调用方传进来，变体条件才读得到 item.*.held / attr.* / favor.*。 */
 export function resolveScenarioEventNarrative(event: ScenarioModEvent, flags: Record<string, unknown>, divergences?: ScenarioDivergence[], runtime?: Parameters<typeof projectNamingText>[1], save?: unknown): ScenarioModEvent {
-  const view = resolveScenarioEventNarrativeRaw(event, flags, divergences, runtime, save);
+  const view = applyAbsenceVariantNarrative(resolveScenarioEventNarrativeRaw(event, flags, divergences, runtime, save), runtime ?? (Object.keys(flags || {}).length ? { flags } : undefined), save);
   if (!runtime) return view;
   return { ...view, name: projectNamingText(view.name, runtime), description: projectNamingText(view.description || '', runtime, 'narration'), objective: projectNamingText(view.objective || '', runtime), axisBeat: projectNamingText(view.axisBeat || '', runtime, 'narration') };
 }
