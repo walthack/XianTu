@@ -11960,9 +11960,7 @@
                   "beat.ningyu.y6_door": 9,
                   "beat.ningyu.y6.knock": 9,
                   "beat.ningyu.y6.call": 9,
-                  "beat.ningyu.y6.recall": 9,
-                  "beat.ningyu.song_village_return": 9,
-                  "beat.ningyu.song_village_return_taiquan": 9
+                  "beat.ningyu.y6.recall": 9
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_afterfall_taquan",
@@ -22764,7 +22762,7 @@
                   "type": "event",
                   "stageId": "lcq.stage_11_lieshan_battle",
                   "title": "三川口败局",
-                  "detail": "在三川口抵御西夏军围攻",
+                  "detail": "在三川口抵御星月湖大营围攻",
                   "sequence": 173
                 },
                 {

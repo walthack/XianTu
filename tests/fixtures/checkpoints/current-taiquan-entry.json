@@ -11410,9 +11410,7 @@
                   "beat.ningyu.y6_door": 8,
                   "beat.ningyu.y6.knock": 8,
                   "beat.ningyu.y6.call": 8,
-                  "beat.ningyu.y6.recall": 8,
-                  "beat.ningyu.song_village_return": 8,
-                  "beat.ningyu.song_village_return_taiquan": 8
+                  "beat.ningyu.y6.recall": 8
                 }
               },
               "currentChapterId": "lyl.chapter.taiquan_sacred_fruit_linan_close",
@@ -21277,7 +21275,7 @@
                   "type": "event",
                   "stageId": "lcq.stage_11_lieshan_battle",
                   "title": "三川口败局",
-                  "detail": "在三川口抵御西夏军围攻",
+                  "detail": "在三川口抵御星月湖大营围攻",
                   "sequence": 173
                 },
                 {
