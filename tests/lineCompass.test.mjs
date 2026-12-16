@@ -25,6 +25,8 @@ const OLD_CASE = 'lcq.event.s07_01_old_case', KILL_WU = 'lcq.event.s07_02_kill_w
 const chronicleEntry = (stageId, eventId, sequence) => ({ id: `chronicle.${stageId}.${eventId}`, type: 'event', stageId, title: '', sequence });
 
 /** 只有跨关账的存档：done＝编年史 [stageId, eventId]，本关 completedEventIds 为空（切关后的样子）。 */
+// PR-04：解蛊证据事件（05b）
+const CURED = ['lcq.stage_05b', 'lcq.event.shanghou_cures_ice_gu'];
 const saveOf = ({ modId = S07, done = [[S02, WANGZHE], [S07, JIN_ANCHOR]], flags = {}, realm = { 名称: '坐照', 阶段: '初期' } } = {}) => ({
   角色: { 属性: { 境界: realm } },
   世界: { 状态: { 剧本模组: {
@@ -186,7 +188,8 @@ test('下一步：按顺序取第一条 when 满足、未过的一步；正好�
     { id: 'b', eventId: KILL_WU, hintKey: 'k.b' },
   ] }] };
   const tx = { 'n.jin': '晋', 'k.z': '【待剧情策划】占位', 'k.f': '不该出', 'k.u': '去苍澜看看', 'k.a': '去清远看看', 'k.b': '去问问这件事' };
-  const at = (done, focus, extra = {}) => view(saveOf({ done: [[S02, WANGZHE], [S07, JIN_ANCHOR], ...done], ...extra }), focus, { table, texts: tx }).current.step;
+  // PR-04：带上解蛊证据（冰蛊项只看证据事件）
+  const at = (done, focus, extra = {}) => view(saveOf({ done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, ...done], ...extra }), focus, { table, texts: tx }).current.step;
   const flags = { 'line.song.outcome': 'resolved' };
   assert.equal(at([], XIAOZI, { flags: { ...flags, anything: true } }), '去苍澜看看', '太泉已解锁（坐照＋一条收束）：unlock.* 读得到存档');
   assert.equal(at([], XIAOZI, { realm: { 名称: '入微' } }), '去清远看看', '没解锁 → 跳过 u；flags.* 不是账本路径 → 跳过 f');
@@ -366,18 +369,18 @@ test('fix5939-2 validator：travelHint 只能是 true、须有 eventId 与 hintK
 test('太泉入口（支线钥匙样板 H8 的「人」那一把）：萧遥逸在队走宋版入口并标可用，不在队走王哲版并标还差', () => {
   const S12 = 'lcq.stage_12_jiangzhou_counterwar', RESCUE = 'lcq.event.s12_10_rescue_xiao', ENTERED = 'lyl.event.taiquan_sacred_fruit_05';
   const flags = { 'line.song.outcome': 'resolved' };
-  const cardOf = done => view(saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], ...done, [TQ, ENTERED]], flags }), 'lyl.event.taiquan_sacred_fruit_06').current;
+  const cardOf = done => view(saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, ...done, [TQ, ENTERED]], flags }), 'lyl.event.taiquan_sacred_fruit_06').current;
   const withXiao = cardOf([[S12, RESCUE]]);
   assert.equal(withXiao.lineId, 'taiquan');
   assert.equal(withXiao.step, texts['lineCompass.taiquan.step.tq_entry_fruit']);
   assert.deepEqual(withXiao.keys, [{ id: 'xiao_in_party', label: '萧遥逸带伤随队', held: true }, { id: 'xionggu_key', label: '岳鹏举留下的钥匙', held: false }]);
-  const withBoth = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], [S12, RESCUE], [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
+  const withBoth = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, [S12, RESCUE], [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
   assert.deepEqual(withBoth.keys.map(k => k.held), [true, true], '钥匙读背包现存');
   const without = cardOf([]);
   assert.equal(without.step, texts['lineCompass.taiquan.step.tq_entry_wangzhe']);
   assert.deepEqual(without.keys, [{ id: 'xiao_in_party', label: '萧遥逸带伤随队', held: false }, { id: 'xionggu_key', label: '岳鹏举留下的钥匙', held: false }]);
   // 只有钥匙、萧遥逸不在队（剧情策划 2026-11-30 核定稿乙）：提示跟着钥匙走，不出王哲版
-  const keyOnly = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
+  const keyOnly = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
   assert.equal(keyOnly.step, texts['lineCompass.taiquan.step.tq_entry_key']);
   assert.equal(keyOnly.step, '去苍澜，按钥匙去找熊谷');
   assert.deepEqual(keyOnly.keys.map(k => k.held), [false, true]);
