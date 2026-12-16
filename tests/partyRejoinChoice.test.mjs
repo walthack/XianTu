@@ -19,7 +19,7 @@ const JOIN = 'lcq.event.s02_06', CURE = 'lcq.event.shanghou_cures_ice_gu', YEYIN
 const WUER = 'lcq.event.wuerlang_joins', DEPART = 'lcq.event.s05b_wuer_suli_depart', SHOAL = 'lcq.event.rainforest_black_shoal';
 const RESCUE = 'lcq.event.s12_10_rescue_xiao', MEET = 'lyl.event.taiquan_sacred_fruit_06', EXIT = 'lyl.event.taiquan_portal_exit';
 const SONG = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', TQ = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
-const TAKE = '带上他【临时文本·待剧情核】', LEAVE = '不带【临时文本·待剧情核】';
+const TAKE = '带上【临时文本·待剧情核】', LEAVE = '不带【临时文本·待剧情核】';
 const actions = save => R.getCurrentStoryEventActions(save);
 const offers = (save, id) => R.getCurrentStoryExplorationActions(save).filter(a => a.eventId === id);
 function past(r, ...ids) {
@@ -173,7 +173,7 @@ function village(id) {
   I.syncPlayerLedgers(r);
   return save;
 }
-test('凝羽两拍 requires 原样，两选都落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
+test('凝羽两拍 requires 原样，只有带上才落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
   for (const id of [SONG, TQ]) {
     const beat = Q.QUEST_LINES.flatMap(l => l.beats).find(b => b.eventId === id);
     assert.deepEqual(beat.requires, { all: [
@@ -185,7 +185,7 @@ test('凝羽两拍 requires 原样，两选都落人物线回执，只有带上�
     for (const a of [take, leave]) assert.equal(a.label.split('凝羽').length, 2, '引擎只投影一次对象名');
     for (const action of [take, leave]) {
       const after = finish(structuredClone(save), action), r = rt(after);
-      assert.ok(r.questLineState.receipts[beat.id]);
+      assert.equal(Boolean(r.questLineState.receipts[beat.id]), action === take, '选「不带」不记凝羽人物线拍进度（总策划 2026-12-16 定）');
       assert.equal(r.flags['branch.ningyu.song_village_returned'], action === take ? true : undefined);
       assert.equal(P.isInParty(r, NY), action === take);
       assert.deepEqual(offers(after, id), []);

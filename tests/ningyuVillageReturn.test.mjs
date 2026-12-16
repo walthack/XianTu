@@ -27,7 +27,7 @@ const EVENT = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return';
 const EVENT_TAIQUAN = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
 const TAIQUAN_STAGE = 'lyl.taiquan_sacred_fruit';
 const LABEL = '去接凝羽';
-const choices = ['带上他【临时文本·待剧情核】', '不带【临时文本·待剧情核】'];
+const choices = ['带上【临时文本·待剧情核】', '不带【临时文本·待剧情核】'];
 function checkChoices(actions, eventId) {
   assert.deepEqual(actions.map(a => a.eventId), [eventId, eventId]);
   choices.forEach((text, i) => assert.ok(actions[i].label.endsWith(text), actions[i].label));
