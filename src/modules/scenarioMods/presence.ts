@@ -7,6 +7,8 @@ import {isNamedEntityLabel} from './namedEntities';
 import { runtimeEntityId, runtimeEntityName } from './ledger/affinityIdentity';
 import { partyRoster } from './partyLedger';
 import { refusedAbsentIds } from './partyRefusal';
+import { refusedCompanions } from './partyLedger';
+import { partyAbsenceRules } from './partyAbsenceRules';
 /**
  * 在场判定（2026-08-15）——"此刻谁真的在你面前"的单一判据。
  *
@@ -176,8 +178,23 @@ type CastGateCondition = {
 type CastGateRule = { permanent?: boolean; authoritative?: boolean; stages?: string[]; when?: CastGateCondition; exclude: string[] };
 
 /** 权威暂留规则（authoritative）排除的人物 id：场景账写成 present 也不采信，在队身份不受影响。 */
-export function authoritativeAbsentCharacterIds(runtime: DepartedRuntime | null | undefined): string[] {
+export function authoritativeAbsentBase(runtime: DepartedRuntime | null | undefined): string[] {
   return [...new Set(castGateRuleHits(runtime, false, true).filter(ref => ref.startsWith('character:')).map(ref => ref.slice('character:'.length)))];
+}
+
+/** 玩家选了「不带」且此刻仍被拒绝的人（配置 partyLeaveSettlement.skipSharedExperienceAffinity 关掉时为空）。 */
+function refusedForSharedExperience(runtime: unknown): string[] {
+  if (!partyAbsenceRules().partyLeaveSettlement?.skipSharedExperienceAffinity) return [];
+  return [...refusedCompanions(runtime).keys()];
+}
+
+/**
+ * 权威暂留规则（authoritative）排除的人物 id：场景账写成 present 也不采信，在队身份不受影响。
+ * 另加上被拒绝的人：冻结 runtime 的共历事件好感（runtime.ts settleSharedExperienceAffinity）读这份名单，据此不给他发共历好感。
+ * 其他读这份名单的在场判定改读 authoritativeAbsentBase，保持原样。
+ */
+export function authoritativeAbsentCharacterIds(runtime: DepartedRuntime | null | undefined): string[] {
+  return [...new Set([...authoritativeAbsentBase(runtime), ...refusedForSharedExperience(runtime)])];
 }
 
 function castGateRuleHits(runtime: DepartedRuntime | null | undefined, permanentOnly: boolean, authoritativeOnly: boolean): string[] {
@@ -234,7 +251,7 @@ export function nanhuangCastExclusions(runtime: DepartedRuntime | null | undefin
  */
 export function partyPresentCharacterIds(runtime: DepartedRuntime | null | undefined): string[] {
   if (!runtime) return [];
-  const held = new Set(authoritativeAbsentCharacterIds(runtime));
+  const held = new Set(authoritativeAbsentBase(runtime));
   const recorded = runtime.sceneLedger?.actors || {};
   return [...partyRoster(runtime)].filter(id => !held.has(id) && (!recorded[id] || recorded[id].status === 'present'));
 }
@@ -257,7 +274,7 @@ export function departedPresentNames(runtime: DepartedRuntime | null | undefined
   const recorded = runtime?.sceneLedger?.actors || {};
   const inferred = nanhuangCastExclusions(runtime).filter(name => recorded[runtimeEntityId(runtime,name)]?.status !== 'present');
   const out = Object.entries(recorded).filter(([, actor]) => actor.status !== 'present').map(([id]) => runtimeEntityName(runtime,id));
-  const held = authoritativeAbsentCharacterIds(runtime).flatMap(id => entityAliases('character', id));
+  const held = authoritativeAbsentBase(runtime).flatMap(id => entityAliases('character', id));
   // 在队的人默认在场：按登场窗口推出来的、切关时记进 departedCast 的，都不再把在队的人算成离场。
   const inParty = new Set(partyPresentCharacterIds(runtime).flatMap(id => [id, ...entityAliases('character', id)]));
   return [...new Set([...names.filter(name => recorded[runtimeEntityId(runtime,name)]?.status !== 'present'), ...inferred, ...out, ...held])].filter(name => !inParty.has(name));

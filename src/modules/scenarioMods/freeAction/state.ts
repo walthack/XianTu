@@ -9,8 +9,6 @@
  */
 import type { SaveData } from '@/types/game';
 import { freeActionConfig } from './config';
-import { partyAbsenceRules } from '../partyAbsenceRules';
-import { refusedCompanions } from '../partyLedger';
 
 export interface FreeActionLogRow {
   key: string; turn: number; actionClass: string; variant: string; targetId: string | null;
@@ -65,7 +63,6 @@ export function writableFreeActionState(save: SaveData): FreeActionState {
 /** 这一拍这个人的好感是否已被动过：自由行动本拍写过，或有待取走的作者回执。共历事件通道若要纳入“同一拍只结算一次”，就查它。 */
 export function affinityBeatTaken(save: SaveData, targetId: string, turn: number): boolean {
   return readFreeActionState(save).affinityTurn[targetId] === turn
-    || refusedSharedAffinitySkip(save, targetId)
     || ((runtimeOf(save)?.pendingLineAffinityGrants as Array<{ characterId?: string }> | undefined) || []).some(grant => grant.characterId === targetId);
 }
 
@@ -75,15 +72,4 @@ export function noteSettled(state: FreeActionState, key: string, entry: { facts:
   const cfg = freeActionConfig().state;
   const keys = Object.keys(state.settled);
   for (const old of keys.slice(0, Math.max(0, keys.length - cfg.settledKeep))) delete state.settled[old];
-}
-
-/**
- * 玩家在入队拍选了「不带」、且此刻仍被拒绝的人：冻结的 runtime 结算共历事件好感前会查 affinityBeatTaken，
- * 这里按「本拍已结算」处理，不给他发共历好感（配置 party-absence-rules.json 的 partyLeaveSettlement.skipSharedExperienceAffinity）。
- * 同一人同一回合的自由行动好感也走这里，被拒绝期间同样不改他的好感。
- */
-function refusedSharedAffinitySkip(save: SaveData, targetId: string): boolean {
-  if (!partyAbsenceRules().partyLeaveSettlement?.skipSharedExperienceAffinity) return false;
-  const runtime = runtimeOf(save);
-  return Boolean(runtime) && refusedCompanions(runtime).has(targetId);
 }

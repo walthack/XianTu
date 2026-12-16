@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
-import { loadMainlineMods, rt, withFixedHost } from './mainlineWalker.mjs';
+import { formalNewSave, loadMainlineMods, rt, step, withFixedHost } from './mainlineWalker.mjs';
 
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const P = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
@@ -11,7 +11,9 @@ const Q = await loadTs('../src/modules/scenarioMods/questLines.ts');
 const A = await loadTs('../src/modules/scenarioMods/partyAbsenceRules.ts');
 const init = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
 const repair = await loadTs('../src/utils/dataRepair.ts');
-const mods = await loadMainlineMods();
+const ABS = await loadTs('../src/modules/scenarioMods/absenceVariants.ts');
+const F = await loadTs('../src/modules/scenarioMods/partyRefusal.ts');
+const mods = (await loadMainlineMods()).map(mod => ABS.mountAbsenceActionsOnMod(mod));
 const NY = 'liuchao.character.ning_yu', ZI = 'liuchao.character.xiao_zi', DAJI = 'liuchao.character.su_daji';
 const JOIN = 'lcq.event.s02_06', CURE = 'lcq.event.shanghou_cures_ice_gu';
 const SONG = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', TQ = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
@@ -108,4 +110,35 @@ test('老档：读档修补不回算已结算的好感与人物线进度', () =>
   const before = snap(leave);
   LR.applyLoadRepairs(leave);
   assert.deepEqual(snap(leave), before);
+}));
+
+
+test('被拒期间，自由行动好感照常写入（不受共历好感拦截影响）', () => withFixedHost(async () => {
+  const FA = await loadTs('../src/modules/scenarioMods/freeAction/settle.ts');
+  const PRESET = mods.find(m => m.manifest.id === 'lcq.stage_01').scenario.opening.creationPreset;
+  const mod = mods.find(m => m.manifest.id === 'lcq.stage_01'), opening = mod.scenario.opening;
+  let save = formalNewSave({ ...mod, scenario: { ...mod.scenario, opening: { ...opening, creationPreset: opening.creationPreset ?? PRESET } } });
+  for (let n = 0; !acts(save, JOIN).length; n++) { assert.ok(n < 3000, '步数超限'); save = step(save, mods, n).save; }
+  rt(save).flags['character.ning_yu.status'] = 'departed';
+  I.syncPlayerLedgers(rt(save));
+  rt(save).worldTurn++;
+  assert.ok(R.recordStoryEventStructuredAction(save, pick(save, JOIN, LEAVE)).completed);
+  save = R.advanceScenarioRuntime(save).saveData;
+  delete rt(save).flags['character.ning_yu.status'];
+  let tried = 0;
+  for (let n = 0; n < 1500 && P.refusedCompanions(rt(save)).has(NY) && !tried; n++) {
+    const focus = R.getScenarioFocusEvent(rt(save));
+    if (focus && F.refusalMode(rt(save), focus, NY) === 'separate') {
+      const GIFT = 'test.item.gift';
+      save.角色.背包 ??= {}; save.角色.背包.物品 ??= {};
+      save.角色.背包.物品[GIFT] = { 物品ID: GIFT, 名称: GIFT, 类型: '丹药', 数量: 3 };
+      const before = aff(save, NY);
+      const res = FA.settleFreeAction(save, { actionClass: 'give', variant: 'gift', targetId: NY, degree: 'normal', performed: 'yes', evidence: '…', itemId: GIFT });
+      assert.ok(res.ok, JSON.stringify(res));
+      assert.ok(aff(save, NY) > before, focus.id + ' 被拒期间自由行动送礼后凝羽好感照常增加');
+      tried++;
+    }
+    if (!tried) save = step(save, mods, n).save;
+  }
+  assert.equal(tried, 1, '被拒期间应遇到凝羽本人在场的拍');
 }));
