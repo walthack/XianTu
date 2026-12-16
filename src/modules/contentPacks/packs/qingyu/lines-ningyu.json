@@ -1133,6 +1133,9 @@
                   "value": true
                 }
               }
+            },
+            {
+              "eventDone": "lcq.event.shanghou_cures_ice_gu"
             }
           ]
         },
@@ -1203,6 +1206,9 @@
                   "value": true
                 }
               }
+            },
+            {
+              "eventDone": "lcq.event.shanghou_cures_ice_gu"
             }
           ]
         },

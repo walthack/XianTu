@@ -1,5 +1,5 @@
 {
-  "version": "d4cd717c4bf7e234",
+  "version": "7e964c819ca07f28",
   "contracts": [
     {
       "meta": {
@@ -30882,6 +30882,9 @@
                     "value": true
                   }
                 }
+              },
+              {
+                "eventDone": "lcq.event.shanghou_cures_ice_gu"
               }
             ]
           },
@@ -30952,6 +30955,9 @@
                     "value": true
                   }
                 }
+              },
+              {
+                "eventDone": "lcq.event.shanghou_cures_ice_gu"
               }
             ]
           },

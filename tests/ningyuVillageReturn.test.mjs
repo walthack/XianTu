@@ -262,3 +262,45 @@ test('PR-05 验收 4：接回拍被标 expired 的老档，读档修补后 expir
   assert.deepEqual(offered(doneOld), [], '已接回的不重开');
   console.log('[验收4] 已接回老档 expired 保留情况', JSON.stringify(BEATS.map(b => rt(doneOld).questLineState.expired?.[b])));
 }));
+
+const STAYS_EVENT = 'lcq.event.s05b_yeao_palm_ningyu_stays';
+const JOIN = 'lcq.event.s02_06';
+/** 构造「没留村」：摘掉留村正文拍和解蛊确认（离队规则挂在解蛊确认上）。 */
+function withoutVillageStay(from, extraRemove = []) {
+  const rm = [STAYS_EVENT, CURE, ...extraRemove];
+  const save = clone(from);
+  rt(save).chronicle = rt(save).chronicle.filter(e => !rm.some(x => e.id.endsWith('.' + x)));
+  rt(save).completedEventIds = (rt(save).completedEventIds || []).filter(id => !rm.includes(id));
+  // 线条件的已完成事件还并入 travelLedger.doneEventIds，一并摘掉
+  if (rt(save).travelLedger?.doneEventIds) rt(save).travelLedger.doneEventIds = rt(save).travelLedger.doneEventIds.filter(id => !rm.includes(id));
+  return save;
+}
+
+test('PR-05 收窄：走过太泉大会、凝羽没留村、不在队，看不到接回拍；没留村的老档 expired 被清掉后也不出现接回拍', () => withFixedHost(async () => {
+  const LR = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
+  for (const eventId of [EVENT, EVENT_TAIQUAN]) {
+    const line = Q.QUEST_LINES.find(l => l.beats.some(b => b.eventId === eventId)), beat = line.beats.find(b => b.eventId === eventId);
+    assert.ok(beat.requires.all.some(c => c.eventDone === CURE), eventId + ' 的 requires 读解蛊确认（凝羽离队规则所在事件）');
+  }
+  const base = clone(W.songClosed);
+  assert.ok(done(base).includes(SONG_CLOSED), '太泉大会已开');
+  const stayed = withoutVillageStay(base);
+  assert.equal(PL.isInParty(rt(stayed), NING_YU), true, '没做过解蛊确认，凝羽仍在队');
+  assert.deepEqual(offered(stayed), []);
+  // 没留村、凝羽不在队（构造：再摘掉五原入队那一拍，相识账仍记着见过她）：不出
+  const away = withoutVillageStay(base, [JOIN]);
+  assert.ok(!done(away).includes(CURE) && !done(away).includes(STAYS_EVENT));
+  assert.equal(PL.isInParty(rt(away), NING_YU), false, '构造：凝羽不在队');
+  assert.equal(rt(away).acquaintances[NING_YU].kind, 'encountered', '相识账里见过凝羽');
+  for (const eventId of [EVENT, EVENT_TAIQUAN]) assert.equal(C.questLineOffer(away, eventId), null);
+  assert.deepEqual(offered(away), [], '没留村的不出现「去接凝羽」');
+  // 老档：同样的存档带 expired，读档修补清掉 expired 后仍不出
+  const st = rt(away).questLineState ||= { version: 1, receipts: {} };
+  (st.expired ||= {});
+  for (const b of BEATS) st.expired[b] = 8;
+  LR.applyLoadRepairs(away);
+  for (const b of BEATS) assert.equal(rt(away).questLineState.expired?.[b], undefined, b + ' 的 expired 已清');
+  assert.deepEqual(offered(away), [], 'expired 清掉后，没留村的仍不出现接回拍');
+  // 对照：留村并解蛊确认过的，大会后照样能接
+  assert.equal(offered(clone(W.songClosed)).length, 1);
+}));
