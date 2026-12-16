@@ -77,7 +77,8 @@ test('太泉门的「≥1 线收束」只靠宋线满足：宋战胜并做到水
   ledger.syncPlayerLedgers(rt(save));
   const st = unlock.lineUnlockStatus(save, 'taiquan');
   assert.ok(!st.missing.includes('lines'), JSON.stringify(st));
-  assert.deepEqual(st.missing, [], '境界坐照、期限读不到按通过：只剩的缺项为空');
+  // PR-04：冰蛊项只看解蛊证据，这个夹具没解蛊，所以缺 deadline；线数一项仍只靠宋线满足
+  assert.deepEqual(st.missing, ['deadline'], '境界坐照、宋已收束，没解蛊：只缺冰蛊一项');
 });
 
 test('缺胜负记录：做到水泥换休战不猜档、不写 line.song.outcome；按 closedWhen 兜底算收束，不永久锁死', async () => {

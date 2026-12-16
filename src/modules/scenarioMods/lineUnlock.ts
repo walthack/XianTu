@@ -2,7 +2,8 @@
  * 整线解锁（太泉解锁设计稿 2026-10-27 §3；用户 2026-10-27 01:12／01:28 定）：三条同时满足才解锁，阈值只读配置 story.lineUnlock.<lineId>。
  * - 境界：levelOf(角色.属性.境界) ≥ minRealmLevel（只看九级，小阶段不看）；境界名不认识＝未达，记 LCQ-SAV-029 realm_unreadable。
  * - 线数：closedLineIds(runtime, countTiers) 条数 ≥ minClosedLines（逐条读唯一读取点 lineClosed；只数判档线，太泉不在其中；没去、半路走掉不算）。
- * - 期限：requireDeadlinesCleared 每项 deadlineState 为 cleared；读不到（未上线、未起算）按通过（总策划 01:28）。
+ * - 期限：requireDeadlinesCleared 每项：该期限在 deadlineEvidenceEventIds 里配了证据事件列表时，只看证据——列表里任一事件已完成才算过，读不到不算过（PR-04，冰蛊须有已解的明确证据）；
+ *   没配证据列表的期限仍按旧口径：deadlineState 为 cleared，读不到（未上线、未起算）按通过（总策划 01:28）。
  * - 已走进本线（调用方传入的本线节点事件任一已完成）一律视为已解锁（总策划 2026-10-27 定 §14-4）：兼容旧档、冗余门与入口门判法一致。
  * 三项都单调（境界只升、收束档 writeOnce、期限 cleared 锁存），故解锁结果不锁存、不加存档字段；配置每次调用现读，热改即时生效。
  * 不设 enforce 开关（总策划 2026-10-27 定 §14-3）。不反向依赖 secondaryLines（避免成环），本线节点事件 id 由调用方传入。
@@ -25,6 +26,8 @@ export interface LineUnlockConfig {
   minClosedLines: number;
   countTiers: readonly string[];
   requireDeadlinesCleared: readonly string[];
+  /** 期限 id → 视为该期限已了结的证据事件 id 列表（PR-04）。配了的期限只看列表里任一事件是否已完成；以后新增的解法只往列表里加事件。 */
+  deadlineEvidenceEventIds?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface LineUnlockStatus {
@@ -90,6 +93,14 @@ function debugOnChange(scope: string, msg: string, data: () => unknown): void {
   debugLog('story', msg, data);
 }
 
+/** 期限 id 配置的证据事件列表；没配或不是数组 → undefined（走旧口径）。 */
+function evidenceOf(conf: LineUnlockConfig, id: string): readonly string[] | undefined {
+  const map = conf.deadlineEvidenceEventIds;
+  if (!map || typeof map !== 'object' || Array.isArray(map) || !Object.prototype.hasOwnProperty.call(map, id)) return undefined;
+  const list = (map as Record<string, unknown>)[id];
+  return Array.isArray(list) ? list.filter((e): e is string => typeof e === 'string' && !!e) : [];
+}
+
 const shortDeadlineId = (id: string): string => id.split('.').pop() || id;
 
 /**
@@ -121,11 +132,19 @@ export function lineUnlockStatus(save: unknown, lineId: string, opts: LineUnlock
       sav029('realm_unreadable', lineId, `整线解锁 ${lineId} 读不出主角境界（${String(typeof realmName === 'string' ? realmName : realmName?.名称)}），按未达处理`, { lineId, realm: typeof realmName === 'string' ? realmName : realmName?.名称 });
     }
     const defs = playerLedgerRules().progressDeadlines ?? [];
+    let doneIds: Set<string> | undefined;
     const deadlines = conf.requireDeadlinesCleared.map(id => {
       const defined = defs.some(d => d.id === id);
       // 规则表里已有期限却找不到这个 id，多半是拼错：与「读不到按通过」同口径放行，但留痕
       if (!defined && defs.length) sav029('deadline_unknown', id, `整线解锁 ${lineId} 要求的期限 ${id} 不在规则表 progressDeadlines，按通过处理`, { lineId, deadlineId: id });
       const state = defined ? deadlineState(runtime, id) : undefined;
+      const evidence = evidenceOf(conf, id);
+      if (evidence) {
+        // 配了证据列表：只看证据，不再「缺值即通过」，也不看期限状态
+        const done = doneIds ?? new Set(orderedDoneEventIds(runtime));
+        doneIds = done;
+        return { id, state, pass: evidence.some(e => done.has(e)), defined };
+      }
       return { id, state, pass: state === undefined || state === 'cleared', defined };
     });
     const pass: Record<LineUnlockGap, boolean> = {

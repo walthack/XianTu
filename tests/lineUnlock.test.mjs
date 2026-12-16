@@ -32,10 +32,12 @@ const TICK2 = 'test.event.tick2';
 const SONG_HURT = 'lcq.event.s12_10_rescue_xiao';
 const entry = (stageId, eventId, sequence) => ({ id: `chronicle.${stageId}.${eventId}`, type: 'event', stageId, title: '', sequence });
 const CLOSED = { 'line.song.outcome': 'resolved' };
+// PR-04：冰蛊一项只看配置 deadlineEvidenceEventIds 里的证据事件。默认夹具带上解蛊证据，专测境界、线数、追认等其它项；测冰蛊本身的用例显式传 doneIds 覆盖掉。
+const CURED = ['lcq.event.shanghou_cures_ice_gu'];
 const ZUOZHAO = { 名称: '坐照', 阶段: '初期' };
 
 /** 存档夹具：境界、flags、本关按序完成的事件（夹具事件挂进本关 events），另可追加跨关编年史条目。 */
-const saveOf = ({ realm = ZUOZHAO, flags = CLOSED, doneIds = [], crossStage = [] } = {}) => ({
+const saveOf = ({ realm = ZUOZHAO, flags = CLOSED, doneIds = CURED, crossStage = [] } = {}) => ({
   角色: { 属性: { 境界: realm } },
   世界: { 状态: { 剧本模组: {
     modId: STAGE,
@@ -83,7 +85,7 @@ test('配置即设计稿 §2 的四值；没配置的线不设锁', async () => 
   const { numbers, unlock } = await loaded;
   const conf = unlock.lineUnlockConfig('taiquan');
   assert.equal(conf, numbers.GAME_NUMBERS.story.lineUnlock.taiquan, '每次现读 GAME_NUMBERS');
-  assert.deepEqual({ ...conf }, { minRealmLevel: 5, minClosedLines: 1, countTiers: ['resolved', 'unresolved'], requireDeadlinesCleared: ['liuchao.deadline.ice_gu'] });
+  assert.deepEqual({ ...conf }, { minRealmLevel: 5, minClosedLines: 1, countTiers: ['resolved', 'unresolved'], requireDeadlinesCleared: ['liuchao.deadline.ice_gu'], deadlineEvidenceEventIds: { 'liuchao.deadline.ice_gu': ['lcq.event.shanghou_cures_ice_gu', 'lcq.event.s05b_shanghou_reads_letter'] } });
   assert.equal(unlock.lineUnlockConfig('jin'), undefined);
   assert.equal(unlock.lineUnlockConfig('note'), undefined, 'note 不是线');
   assert.equal(unlock.lineUnlockStatus(saveOf(), 'jin'), undefined);
@@ -96,7 +98,7 @@ test('三条都满足 → 解锁；缺项顺序固定 realm → lines → deadli
   assert.deepEqual({ unlocked: ok.unlocked, entered: ok.entered, missing: ok.missing, failure: ok.failure }, { unlocked: true, entered: false, missing: [], failure: undefined });
   assert.deepEqual(ok.realm, { level: 5, need: 5 });
   assert.deepEqual(ok.lines, { closedIds: ['song'], need: 1, short: 0 });
-  assert.deepEqual(ok.deadlines, [{ id: 'liuchao.deadline.ice_gu', state: undefined, pass: true }], '期限未上线按通过');
+  assert.deepEqual(ok.deadlines, [{ id: 'liuchao.deadline.ice_gu', state: undefined, pass: true }], '默认夹具带解蛊证据：冰蛊项通过');
   assert.equal(unlock.isLineUnlocked(saveOf(), 'taiquan'), true);
   await withIceGu(async () => {
     const running = [START];
@@ -157,37 +159,41 @@ test('线数：resolved / unresolved 都算，没有记录不算，太泉与非�
   });
 });
 
-test('期限：未上线 / 未起算按通过；running、urgent 不过；cleared 过（现算与锁存）；[] 恒过；规则表非空但 id 拼错按通过并记 deadline_unknown', async () => {
+test('冰蛊项（PR-04）：只看证据事件，未上线 / 未起算 / cleared 都不再算通过；期限状态照记；[] 恒过；配了证据的期限 id 拼错也不放行', async () => {
   const { numbers } = await loaded;
-  assert.deepEqual((await status(saveOf())).deadlines.map(d => d.pass), [true], '仓库规则表为空＝未上线');
-  await withIceGu(async (iceId) => {
+  const iceId = numbers.GAME_NUMBERS.story.lineUnlock.taiquan.requireDeadlinesCleared[0];
+  assert.deepEqual((await status(saveOf({ doneIds: [] }))).deadlines, [{ id: iceId, state: undefined, pass: false }], '仓库规则表为空＝未上线，没有证据不过');
+  assert.deepEqual((await status(saveOf())).deadlines, [{ id: iceId, state: undefined, pass: true }], '有解蛊证据过');
+  await withIceGu(async () => {
     const state = async (doneIds, flags = CLOSED) => (await status(saveOf({ doneIds, flags }))).deadlines[0];
-    assert.deepEqual(await state([]), { id: iceId, state: undefined, pass: true }, '未起算');
+    assert.deepEqual(await state([]), { id: iceId, state: undefined, pass: false }, '未起算、无证据');
     assert.deepEqual(await state([START]), { id: iceId, state: 'running', pass: false });
     assert.deepEqual(await state([START, TICK1, TICK2]), { id: iceId, state: 'urgent', pass: false });
-    assert.deepEqual(await state([START, TICK1, CLEAR]), { id: iceId, state: 'cleared', pass: true }, '现算 cleared');
+    assert.deepEqual(await state([START, TICK1, CLEAR]), { id: iceId, state: 'cleared', pass: false }, '期限 cleared 但没有解蛊证据：不过');
     await quiet(async () => {
-      assert.deepEqual(await state([START], { ...CLOSED, [`deadline.${iceId}.state`]: 'cleared' }), { id: iceId, state: 'cleared', pass: true }, '锁存 cleared');
+      assert.deepEqual(await state([START], { ...CLOSED, ['deadline.' + iceId + '.state']: 'cleared' }), { id: iceId, state: 'cleared', pass: false }, '锁存 cleared 但没有解蛊证据：不过');
     });
+    assert.deepEqual(await state([START, ...CURED]), { id: iceId, state: 'running', pass: true }, '期限 running 但有解蛊证据：过');
     await withConfig({ requireDeadlinesCleared: [] }, async () => {
       const s = await status(saveOf({ doneIds: [START] }));
       assert.deepEqual([s.unlocked, s.deadlines], [true, []]);
     });
   });
-  // 规则表已有期限，但要求的 id 拼错：按通过，留痕一次
+  // 规则表已有期限，但要求的 id 拼错：该 id 仍配着证据列表，按证据判，不再放行；留痕一次
   await resetLog();
   await withIceGu(async () => {
     await quiet(async () => {
       for (let i = 0; i < 2; i++) {
         const s = await status(saveOf({ doneIds: [START] }));
-        assert.equal(s.unlocked, true);
-        assert.deepEqual(s.deadlines, [{ id: numbers.GAME_NUMBERS.story.lineUnlock.taiquan.requireDeadlinesCleared[0], state: undefined, pass: true }]);
+        assert.equal(s.unlocked, false);
+        assert.deepEqual(s.deadlines, [{ id: iceId, state: undefined, pass: false }]);
+        assert.equal((await status(saveOf({ doneIds: [START, ...CURED] }))).unlocked, true, '有证据仍过');
       }
     });
   }, { id: 'liuchao.deadline.ice_gu_typo' });
   const hits = await logged('deadline_unknown');
   assert.equal(hits.length, 1);
-  assert.equal(hits[0].detail.deadlineId, 'liuchao.deadline.ice_gu');
+  assert.equal(hits[0].detail.deadlineId, iceId);
   await resetLog();
 });
 
