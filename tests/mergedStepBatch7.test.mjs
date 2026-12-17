@@ -140,9 +140,9 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
   assert.deepEqual({ ...overlayNow, ops: overlayNow.ops.filter(op => op.path !== HE_OP) }, overlayOld, '封侯关补丁表除何漪莲那条外原样');
   // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：孪生关只多了 scenario.opening.locationId 一项，抹掉这一项后整份和并步前逐字比
   const sansOpeningLocation = text => { const doc = JSON.parse(text); delete doc.scenario.opening.locationId;
-    // N2（用户 2026-12-15）：孪生临安关仅未识正文获准修改，三态由 songLineFill 覆盖。
+    // 2026-12-17 南荒必须走完：孪生临安关撤掉「未识谢艺」分版，只剩长养那一版。
     const fengbo = doc.scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo');
-    if (fengbo) fengbo.narrativeVariants[1].description = '';
+    if (fengbo) fengbo.narrativeVariants = fengbo.narrativeVariants.slice(0, 1);
     return doc; };
   for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 除开场地点外一个字不动`);
   assert.equal(execSync(`git diff --stat ${BASE} -- ${overlays.filter(f => f !== heOverlay).join(' ')}`).toString(), '', '补丁表一个字不动');

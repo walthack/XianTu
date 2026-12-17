@@ -48,7 +48,7 @@ const here = save => C.questLineContext(save).locationIds;
 const ELSEWHERE = 'lyl.location.luoyang';
 const inLinAn = save => (here(save).includes(LIN_AN) ? save : travelTo(save, LIN_AN));
 
-// 一次真实推进，取五个时点的存档：进小瀛洲关时（纸钞未问）、纸钞问完、进太泉圣果关、宋线收束；另从云龙吟江州入口开一局（没走南荒）走到纸钞问完。
+// 一次真实推进，取五个时点的存档：进小瀛洲关时（纸钞未问）、纸钞问完、进太泉圣果关、宋线收束。
 const W = await withFixedHost(async () => {
   const mods = await loadMainlineMods();
   const walk = (save, stop, from = 0) => { let n = from; for (; !stop(save); n++) { assert.ok(n < from + 4000, '走链步数超限'); save = step(save, mods, n).save; } return { save, n }; };
@@ -60,22 +60,14 @@ const W = await withFixedHost(async () => {
   const inTaiquan = clone(save);
   ({ save } = walk(save, s => done(s).includes(SONG_CLOSED), n));
   const songClosed = save;
-  const noNanhuang = walk(formalNewSave(mods.find(m => m.manifest.id === 'lyl.jiangzhou_retreat')), s => done(s).includes(PAPER_PLAN), 10000).save;
-  return { beforePlan, afterPlan, inTaiquan, songClosed, noNanhuang, mods };
+  return { beforePlan, afterPlan, inTaiquan, songClosed, mods };
 });
 
 test('走链前提：默认路线走过凝羽留村、凝羽此时不在队；进小瀛洲关时纸钞未问', () => {
   assert.ok(done(W.afterPlan).includes(STAYS));
   assert.equal(PL.isInParty(rt(W.afterPlan), NING_YU), false);
   assert.ok(!done(W.beforePlan).includes(PAPER_PLAN));
-  assert.ok(!done(W.noNanhuang).includes(STAYS), '江州入口开局没走南荒');
 });
-
-test('① 没走南荒（相识账里没有凝羽）：纸钞问完也不出', () => withFixedHost(async () => {
-  assert.equal(rt(W.noNanhuang).acquaintances?.[NING_YU], undefined, '江州入口开局没见过凝羽');
-  assert.deepEqual(offered(clone(W.noNanhuang)), []);
-  assert.deepEqual(offered(inLinAn(clone(W.noNanhuang))), []);
-}));
 
 test('② 进小瀛洲关就出（2026-12-15 起不等问清纸钞）；凝羽在队时不出', () => withFixedHost(async () => {
   const save = clone(W.beforePlan);
@@ -230,9 +222,7 @@ test('PR-05 验收 2：接回后晚做解蛊确认，凝羽仍在队；没接回
   assert.equal(PL.isInParty(rt(W.afterPlan), NING_YU), false, '默认路线解蛊后凝羽不在队');
 }));
 
-test('PR-05 验收 3：没送回村的路线不受影响——没见过凝羽的不出；凝羽在队的大会后也不出；接过后不再出', () => withFixedHost(async () => {
-  assert.equal(rt(W.noNanhuang).acquaintances?.[NING_YU], undefined);
-  assert.deepEqual(offered(clone(W.noNanhuang)), []);
+test('PR-05 验收 3：没送回村的路线不受影响——凝羽在队的大会后也不出；接过后不再出', () => withFixedHost(async () => {
   const still = withoutEarlyCure(W.songClosed);
   assert.equal(PL.isInParty(rt(still), NING_YU), true, '构造：凝羽一直在队');
   assert.deepEqual(offered(still), [], '凝羽在队时大会后也不出');

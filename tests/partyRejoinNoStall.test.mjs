@@ -2,8 +2,8 @@
 // 覆盖范围：遍历 partyJoins，按角色分组（不手列）。每人各走一遍整链，遇到他的每个入队拍都选「不带」；另走一遍「所有人都不带」。
 // 起点是正式新档，推进循环沿用 mainlineWalker.step（真实合同动作、推进、切关），一直走到大祭终关 rail 走完，逐关核对 rail 全结算、
 // 完成的 rail 拍与不拒绝时一致，并核对此后每个牵涉他的拍都有可执行动作、正文已换成缺席文本。
-// 唯一手工构造：入队拍轮到时补一个 departed 状态，让「离过队才出选择」的前提成立；选完就清掉，只靠选择回执往下走。
-// 有 unlessDoneEventIds 的入队规则（小紫夜影关兜底）在默认主链上不生效，改从该拍所在关的新档出发。
+// 唯一手工构造：入队拍轮到时补一个 departed 状态，让「离过队才出选择」的前提成立；选完就清掉自己补的 departed（剧情写的 dead 不动），只靠选择回执往下走。
+// 有 unlessDoneEventIds 的入队规则在默认主链上不生效，改从该拍所在关的新档出发（规则表里目前没有这种）。
 // 不覆盖：模型写出来的正文；跨国地图自由行程的任意顺序；场面战斗内部（救萧拍的战斗另由 partyRejoinChoice 测）。
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -69,7 +69,7 @@ function walk(startId, rules) {
           const receipt = R.recordStoryEventStructuredAction(save, leave);
           assert.ok(receipt.attempted, JSON.stringify([leave.label, receipt]));
           save = R.advanceScenarioRuntime(save).saveData;
-          for (const item of rules) if (A.rejoinDecision(rt(save).pathReceipts, item.eventId, item.characterId) === 'leave') { refused.add(key(item)); delete rt(save).flags[statusFlag(item.characterId)]; }
+          for (const item of rules) if (A.rejoinDecision(rt(save).pathReceipts, item.eventId, item.characterId) === 'leave') { refused.add(key(item)); if (rt(save).flags[statusFlag(item.characterId)] === 'departed') delete rt(save).flags[statusFlag(item.characterId)]; }
           assert.ok(refused.has(key(rule)));
           continue;
         }
@@ -145,6 +145,7 @@ const past = (r, id) => (r.chronicle ||= []).push({ id: 'chronicle.prev.' + id, 
 test('萧遥逸没带：只是不在队，不写生死或离队状态；走到下一个入队拍仍出选择并能带上', () => withFixedHost(async () => {
   const [rescue, meet] = partyJoins.filter(rule => rule.characterId === XIAO);
   let save = newSave(stageOf(rescue.eventId));
+  rt(save).flags[statusFlag(XIE)] = 'dead'; // 中途关开局没走南荒，补上南荒必写的谢艺状态
   past(rt(save), L.playerLedgerRules().partyLeaves.find(rule => rule.characterId === XIAO).eventId);
   I.syncPlayerLedgers(rt(save));
   save = walkUntil(save, s => offersFor(s, rescue.eventId).length);

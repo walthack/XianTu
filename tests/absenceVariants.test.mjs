@@ -36,20 +36,17 @@ const T = {
   qiyuan: [mk(['lcq.event.s04b_lingfei_baiyi_crisis_19', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu']), mk(['lcq.event.s04b_lingfei_baiyi_crisis_19', 'lcq.event.biling_bay_stance', 'lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu'])],
   yihu: [mk(['lcq.event.s04_05']), mk([])],
   wuer: [mk(['lcq.event.s05b_wuer_suli_depart']), mk([])],
-  notZhaonan: [mk([]), mk(['lcq.event.s03b_yinzhu_xiongerpu'])],
-  noEntrust: [mk([]), mk(['lcq.event.xieyi_entrustment'])],
-  premise2: [mk([]), mk(['lcq.event.xieyi_entrustment', 'lcq.event.shanghou_cures_ice_gu'])],
 };
 const kindOf = no => no <= 32 ? 'xiaozi' : no === 34 || no === 35 ? 'qiyuan' : no === 37 ? 'yihu'
-  : no === 39 || no >= 40 && no <= 42 ? 'wuer' : no >= 43 && no <= 45 ? 'notZhaonan' : no === 46 ? 'noEntrust' : 'premise2';
+  : 'wuer';
 const idsOf = e => [e.eventId, ...(e.extraEventIds ?? [])];
 
-test('配置：45 条挂载（清单 48 条去掉只备查的第 36 条，以及改为原文替换的第 33、38 条），编号、key 唯一，事件都存在', () => {
+test('配置：37 条挂载（清单 48 条去掉只备查的第 36 条、改为原文替换的第 33、38 条，以及南荒必须走完后撤掉的第 21、32、43–48 条），编号、key 唯一，事件都存在', () => {
   const nos = CFG.entries.map(e => e.no);
-  assert.equal(CFG.entries.length, 45);
-  assert.equal(new Set(nos).size, 45);
-  for (const n of [33, 36, 38]) assert.equal(nos.includes(n), false, n + ' 不在挂载条目里');
-  assert.equal(new Set(CFG.entries.map(e => e.id)).size, 45);
+  assert.equal(CFG.entries.length, 37);
+  assert.equal(new Set(nos).size, 37);
+  for (const n of [21, 32, 33, 36, 38, 43, 44, 45, 46, 47, 48]) assert.equal(nos.includes(n), false, n + ' 不在挂载条目里');
+  assert.equal(new Set(CFG.entries.map(e => e.id)).size, 37);
   for (const e of CFG.entries) {
     for (const id of idsOf(e)) assert.ok(findEvent(id), id + ' 不存在');
     assert.ok(e.placeholder.includes(e.textKey), e.id + ' 占位文字应带 key');
@@ -69,16 +66,14 @@ for (const entry of CFG.entries) {
       const base = view(ev, off);
       assert.equal(base.absenceVariantId, undefined, eventId + ' 不触发时正文照旧');
       const v = view(ev, on);
-      const noReplace = entry.replaceNarrative === false || entry.suppressNarrativeVariants?.length;
-      if (noReplace) {
-        if (!entry.suppressNarrativeVariants?.length) assert.equal(v.description, base.description, eventId + ' 不换正文');
-        else assert.equal(v.description, ev.description, eventId + ' 屏蔽分版后显示主正文');
+      if (entry.replaceNarrative === false) {
+        assert.equal(v.description, base.description, eventId + ' 不换正文');
         continue;
       }
       // 同拍多条时，取配置顺序里第一条触发的
       const winner = CFG.entries.filter(e => idsOf(e).includes(eventId)).find(e => LEDGER.resolveLedgerPath('absence.' + e.id, on).value === true);
       assert.equal(v.absenceVariantId, winner.id, eventId + ' 命中的条目');
-      if (winner.replaceNarrative === false || winner.suppressNarrativeVariants?.length) continue;
+      if (winner.replaceNarrative === false) continue;
       const texts = (winner.textsWhen ?? []).find(a => holds(a.whenAny, on))?.texts ?? winner.textsByEvent?.[eventId] ?? winner.texts;
       if (!texts) {
         assert.equal(v.description, winner.placeholder, eventId + ' 没写正文时显示占位');
@@ -90,7 +85,7 @@ for (const entry of CFG.entries) {
     }
     const ev = findEvent(entry.eventId);
     const actions = ev.playerCompletionContract?.actions || [];
-    if (actions.length && !isLinear(actions) && entry.mountActions !== false && !entry.suppressNarrativeVariants?.length) {
+    if (actions.length && !isLinear(actions) && entry.mountActions !== false) {
       const originals = actions.filter(a => !String(a.id).startsWith('absence_'));
       for (const a of originals) {
         const id = originals.length === 1 ? 'absence_' + entry.id : 'absence_' + entry.id + '__' + a.id;
@@ -175,20 +170,13 @@ test('老档补挂：补挂不改奖励、完成记录与进度', () => {
   assert.equal(JSON.stringify({ c: rt.completedEventIds, ch: rt.chronicle, f: rt.flags, s: rt.eventActionStates }), snap);
 });
 
-test('#31 同义拍 liuchao.event.black_sea_approach 与 #44 的 lcq.event.s07_qinhui_join 都挂上', () => {
+test('#31 同义拍 liuchao.event.black_sea_approach 也挂上', () => {
   const on = mk([KIDNAP]);
   const a = findEvent('liuchao.event.black_sea_approach');
   assert.ok(a, 'black_sea_approach 存在');
   assert.equal(view(a, on).absenceVariantId, 'pr02_31');
   assert.equal(view(a, on).description, CFG.entries.find(e => e.no === 31).textsByEvent['liuchao.event.black_sea_approach'].description);
   assert.equal(view(a, mk([])).absenceVariantId, undefined);
-  const q = findEvent('lcq.event.s07_qinhui_join');
-  const acts = q.playerCompletionContract?.actions || [];
-  if (acts.length && !isLinear(acts)) assert.ok(acts.some(x => String(x.id).startsWith('absence_pr02_4')), 'qinhui_join 有缺席版动作');
-  const noZ = mk([]);
-  const vq = view(q, noZ);
-  assert.ok(['pr02_43', 'pr02_44'].includes(vq.absenceVariantId), '没走过昭南时 qinhui_join 走初次结识版');
-  assert.ok(String(vq.description).includes('初次结识'));
 });
 
 test('#33、#38 原文替换：任何状态下显示通用措辞，不挂动作', () => {
@@ -206,42 +194,6 @@ test('#33、#38 原文替换：任何状态下显示通用措辞，不挂动作'
     assert.equal((ev.playerCompletionContract?.actions || []).some(a => /pr02_(33|38|src)/.test(String(a.id))), false);
   }
   assert.ok(CFG.sourceReplacements[1].texts.description.includes('在教中久无音讯'));
-});
-
-test('#32 夜影关：小紫失踪时 narrativeVariants[0] 不出现，主正文不改', () => {
-  const ev = findEvent('lcq.event.s10_02_yeying_pass');
-  const kept = ABS.withoutSuppressedNarrativeVariants(ev, mk([]));
-  assert.equal(kept.narrativeVariants.length, ev.narrativeVariants.length);
-  const cut = ABS.withoutSuppressedNarrativeVariants(ev, mk([KIDNAP]));
-  assert.equal(cut.narrativeVariants.length, ev.narrativeVariants.length - 1);
-  assert.deepEqual(cut.narrativeVariants, ev.narrativeVariants.slice(1));
-  assert.equal(view(ev, mk([KIDNAP])).description === ev.narrativeVariants[0].description, false);
-});
-
-test('#21 萧遥逸：谢艺已死才写告知死讯；未死按 #262 措辞；「谢艺之弟」改为「八骏兄弟」', () => {
-  const ev = findEvent('lcq.event.s08_debut_xiaoyaoyi');
-  const dead = '程宗扬告知谢艺死讯并交出骨灰与佩刀';
-  for (const missing of [false, true]) {
-    const f = missing ? { 'character.xiao_zi.status': 'missing' } : {};
-    const d = view(ev, mk([], { ...f, 'character.xie_yi.status': 'dead' }));
-    assert.ok(d.description.includes(dead), 'dead 时保留死讯句 missing=' + missing);
-    assert.ok(!d.description.includes('谢艺之弟'));
-    assert.ok(d.description.includes('谢艺的八骏兄弟'));
-    for (const st of ['alive', 'missing', undefined]) {
-      const v = view(ev, mk([], { ...f, ...(st ? { 'character.xie_yi.status': st } : {}) }));
-      assert.ok(!v.description.includes(dead), '非 dead 不出现死讯句 ' + st + ' missing=' + missing);
-      assert.ok(!v.description.includes('谢艺之弟'));
-    }
-  }
-});
-
-test('#43、#46 开放条件：没走过昭南 / 未托付时也能开', () => {
-  assert.equal(LEDGER.resolveLedgerPath('absenceOpen.pr02_43', mk([])).value, true);
-  assert.equal(LEDGER.resolveLedgerPath('absenceOpen.pr02_46', mk([])).value, true);
-  assert.equal(findEvent('lcq.event.s07_qinhui_join').conditions[0].path, 'absenceOpen.pr02_43');
-  assert.equal(findEvent('lcq.event.xiaoyaoyi_arrives').conditions[0].path, 'absenceOpen.pr02_46');
-  const orig = mk(['lcq.event.s03b_yinzhu_xiongerpu']);
-  assert.equal(LEDGER.resolveLedgerPath('absenceOpen.pr02_43', orig).value, false, '走过昭南且原条件不成立时不开');
 });
 
 test('#34、#35 祁远：只在大潮失散且还没归来时挂逃脱句', () => {
@@ -269,4 +221,44 @@ test('反向验证开关：关掉机制后不触发、不换正文、不补挂',
     const baked = strip(ev);
     assert.equal(ABS.backfillAbsenceActionMounts({ events: [baked], completedEventIds: [], flags: {} }), 0);
   } finally { ABS.setAbsenceVariantsDisabledForTest(false); }
+});
+
+const condsOf = e => [...(e.conditions || []), ...(e.playerCompletionContract?.actions || []).flatMap(a => a.visibleWhen || [])].map(c => String(c.path));
+test('没走南荒的缺席版都撤了：各关没有撤掉条目的动作和条件，原开放条件在位，萧遥逸替代登场那一拍不在', () => {
+  for (const { e } of allEvents()) {
+    for (const { id } of CFG.retired) {
+      assert.ok(!condsOf(e).some(p => p === 'absence.' + id || p === 'absenceOpen.' + id), e.id);
+      assert.ok(!(e.playerCompletionContract?.actions || []).some(a => String(a.id).startsWith('absence_' + id)), e.id);
+    }
+  }
+  assert.deepEqual(findEvent('lcq.event.s07_qinhui_join').conditions, CFG.retired.find(r => r.id === 'pr02_43').originalConditions);
+  assert.deepEqual(findEvent('lcq.event.xiaoyaoyi_arrives').conditions, CFG.retired.find(r => r.id === 'pr02_46').originalConditions);
+  assert.equal(findEvent('lcq.event.s08_debut_xiaoyaoyi'), undefined);
+  assert.ok(!JSON.stringify(CFG.entries).includes('s10_02_yeying_pass'), '不再读夜影关的选择回执');
+});
+
+/** 照旧版挂载的样子，把撤掉的条目烘焙进一拍。 */
+const bakeOld = (id, retired, open) => {
+  const ev = structuredClone(findEvent(id)), actions = ev.playerCompletionContract.actions;
+  if (open) ev.conditions = [{ path: 'absenceOpen.' + retired, operator: 'eq', value: true }];
+  const extra = actions.map(a => ({ ...structuredClone(a), id: actions.length === 1 ? 'absence_' + retired : 'absence_' + retired + '__' + a.id, visibleWhen: [...(a.visibleWhen || []), { path: 'absence.' + retired, operator: 'eq', value: true }] }));
+  for (const a of actions) a.visibleWhen = [...(a.visibleWhen || []), { path: 'absence.' + retired, operator: 'neq', value: true }];
+  actions.push(...extra);
+  return ev;
+};
+test('旧档烘焙过撤掉的条目：读档清掉动作和条件、换回原开放条件，有进度的拍也清；已结算的拍不动；幂等', () => {
+  for (const [id, retired, open] of [['lcq.event.s07_qinhui_join', 'pr02_43', true], ['lcq.event.xiaoyaoyi_arrives', 'pr02_46', true], ['lcq.event.s07_00b_return_north', 'pr02_48', false]]) {
+    const want = findEvent(id);
+    for (const progress of [false, true]) {
+      const ev = bakeOld(id, retired, open);
+      assert.notDeepEqual(ev, want);
+      const rt = { modId: 'lcq.stage_07', events: [ev], completedEventIds: [], flags: {}, eventActionStates: progress ? { [id]: { attemptCount: 1, preparations: [], attempts: [{}] } } : {} };
+      ABS.backfillAbsenceActionMounts(rt);
+      assert.deepEqual(rt.events[0], want, id + ' 进度=' + progress);
+      assert.equal(ABS.backfillAbsenceActionMounts(rt), 0, '幂等');
+    }
+    const done = bakeOld(id, retired, open), before = structuredClone(done);
+    ABS.backfillAbsenceActionMounts({ modId: 'lcq.stage_07', events: [done], completedEventIds: [id], flags: {} });
+    assert.deepEqual(done, before, '已结算的拍不动');
+  }
 });

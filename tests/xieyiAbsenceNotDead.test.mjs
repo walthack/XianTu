@@ -1,5 +1,6 @@
-// 谢艺未死 / 下落未确认时，不按已死写（逻辑通顺性审查 ① 的复现用例 repro01 转正式测试；总策划 2026-12-16 14:27 定先修）。
+// 谢艺未死时，不按已死写（逻辑通顺性审查 ① 的复现用例 repro01 转正式测试；总策划 2026-12-16 14:27 定先修）。
 // 规则：晋 xiaoyaoyi_arrives 的「交骨灰」、晋 s07_05 的「说明已死」、宋 lin_an_bridge_xieyi_tomb 的「拜谢艺墓」，只有 flags.character.xie_yi.status eq dead 才出现；
+// 南荒必须走完（用户 2026-12-17）：谢艺状态一定有值，「下落未确认」的替代动作和分版已撤，状态缺值时这几拍不给涉及他生死的动作。
 // 失踪后果旗标 world.xieyi_absence.active 属于内容包 ifBranches.consequences 登记的旗标，切关时保留。
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -42,24 +43,19 @@ test('①-a 晋 xiaoyaoyi_arrives：昭南托付没做、谢艺状态缺值 → 
   const unknown = fixture(s07, { chapter: RETURN, active: ['lcq.event.xiaoyaoyi_arrives'] });
   const a = ids(unknown);
   assert.ok(!a.includes('deliver_ashes'), '状态缺值不能按已死：' + JSON.stringify(a));
-  assert.deepEqual(a, ['receive_xiao_unconfirmed'], '下落未确认时给不涉及死亡的接待动作，避免卡住');
+  assert.ok(!a.some(id => /unconfirmed|unknown/.test(id)), '「下落未确认」的替代动作已撤：' + JSON.stringify(a));
   const dead = fixture(s07, { chapter: RETURN, active: ['lcq.event.xiaoyaoyi_arrives'], flags: { 'character.xie_yi.status': 'dead' } });
   assert.deepEqual(ids(dead), ['deliver_ashes']);
   const live = fixture(s07, { chapter: RETURN, active: ['lcq.event.xiaoyaoyi_arrives'], flags: { 'branch.lcq.if_xieyi_longrest.active': true, 'character.xie_yi.status': 'longrest' } });
   assert.deepEqual(ids(live), ['escort_wounded']);
 });
 
-test('①-b 晋 s07_05：长养、失踪键都不存在、谢艺状态缺值 → 不出「说明已死」，不登记死讯；明确 dead 才出', async () => {
+test('①-b 晋 s07_05：长养、失踪键都不存在、谢艺状态缺值 → 不出「说明已死」；明确 dead 才出', async () => {
   const s07 = await read('lcq.stage_07_qingyuan_jiankang');
   const unknown = fixture(s07, { chapter: JIANKANG, active: ['lcq.event.s07_05_eight_steeds_informed'], completed: S0705_DONE });
   const a = ids(unknown);
   assert.ok(!a.includes('report_death'), '状态缺值不能按已死：' + JSON.stringify(a));
-  assert.deepEqual(a, ['report_unknown']);
-  const v = view(unknown, 'lcq.event.s07_05_eight_steeds_informed');
-  assert.equal(v.name, '谢艺下落未确认', '正文不按已死写：' + v.name);
-  const act = R.getCurrentStoryEventActions(unknown)[0];
-  R.recordStoryEventStructuredAction(unknown, act);
-  assert.equal(rt(unknown).playerKnowledge?.['knowledge.s07_05.death_reported'], undefined);
+  assert.ok(!a.some(id => /unconfirmed|unknown/.test(id)), '「下落未确认」的替代动作已撤：' + JSON.stringify(a));
 
   const dead = fixture(s07, { chapter: JIANKANG, active: ['lcq.event.s07_05_eight_steeds_informed'], completed: S0705_DONE, flags: { 'character.xie_yi.status': 'dead' } });
   const d = R.getCurrentStoryEventActions(dead);
@@ -100,7 +96,7 @@ test('①-e 切关后进入晋 s07_05：只剩 character.xie_yi.status=missing�
   assert.equal(view(save, 'lcq.event.s07_05_eight_steeds_informed').name, '谢艺失踪的后果');
 });
 
-test('①-f 宋 lin_an_bridge_xieyi_tomb：长养键不存在、谢艺状态缺值 → 不拜谢艺墓，正文不出现谢艺墓；明确 dead 才拜谢艺墓', async () => {
+test('①-f 宋 lin_an_bridge_xieyi_tomb：长养键不存在、谢艺状态缺值 → 不拜谢艺墓；明确 dead 才拜谢艺墓；失踪照旧只拜岳鹏举，不卡住', async () => {
   const lin = await read('lyl.lin_an_bridge');
   const ev = lin.scenario.events.find(e => e.id === 'lyl.event.lin_an_bridge_xieyi_tomb');
   const chapter = lin.scenario.chapters.find(c => (c.eventIds || []).includes(ev.id));
@@ -113,10 +109,18 @@ test('①-f 宋 lin_an_bridge_xieyi_tomb：长养键不存在、谢艺状态缺�
   const unknown = afterMeet(fixture(lin, { chapter: chapter.id, active: [ev.id] }));
   const a = ids(unknown);
   assert.ok(!a.includes('worship_yue_and_xieyi_tomb'), '状态缺值不能按已死：' + JSON.stringify(a));
-  assert.deepEqual(a, ['worship_yue_unconfirmed']);
-  const v = view(unknown, ev.id);
-  assert.equal(v.axisBeat, '出城迎接月霜等人，到风波亭后拜祭岳鹏举。');
-  assert.ok(!/谢艺的?墓/.test(v.description) || /不出现谢艺墓/.test(v.description), v.description);
+  assert.ok(!a.some(id => id.startsWith('worship_yue')), '「下落未确认」的替代动作已撤：' + JSON.stringify(a));
+  for (const [flags, action] of [
+    [{ 'character.xie_yi.status': 'missing' }, 'worship_yue_missing'],
+    [{ 'character.xie_yi.status': 'missing', 'world.xieyi_absence.active': true }, 'worship_yue_missing'],
+    [{ 'world.xieyi_absence.active': true }, 'worship_yue_missing_absence'],
+  ]) {
+    const missing = afterMeet(fixture(lin, { chapter: chapter.id, active: [ev.id], flags }));
+    assert.deepEqual(ids(missing), [action]);
+    const v = view(missing, ev.id);
+    assert.equal(v.axisBeat, '出城迎接月霜等人，到风波亭后拜祭岳鹏举。');
+    assert.ok(!/谢艺的?墓/.test(v.description) || /不出现谢艺墓/.test(v.description), v.description);
+  }
 
   const dead = afterMeet(fixture(lin, { chapter: chapter.id, active: [ev.id], flags: { 'character.xie_yi.status': 'dead' } }));
   assert.deepEqual(ids(dead), ['worship_yue_and_xieyi_tomb']);
