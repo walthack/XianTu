@@ -76,7 +76,7 @@ for (const party of [false, true]) {
 }
 
 test('筠州购粮：没有「初识云苍峰」一版；相识账缺记录时用本拍原文', () => {
-  assert.doesNotMatch(JSON.stringify(event), /初识/);
+  assert.doesNotMatch(JSON.stringify(event), /初识|结识/);
   const save = atWindow();
   assert.equal(rt(save).acquaintances?.[YUN], undefined);
   assert.equal(V.resolveScenarioEventNarrative(event, rt(save).flags, undefined, rt(save)).description, event.description);

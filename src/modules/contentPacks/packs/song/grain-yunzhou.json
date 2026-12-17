@@ -85,7 +85,7 @@
                 "$num": "story.optionalObjective.timeCost"
               },
               "outcomeText": {
-                "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪，与云氏结识。",
+                "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪。",
                 "partial": "本动作不产生 partial。",
                 "failure": "本动作不产生 failure。"
               }

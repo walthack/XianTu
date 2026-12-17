@@ -1,5 +1,5 @@
 {
-  "version": "6bd8bd300e357669",
+  "version": "febf505c1b468a1d",
   "contracts": [
     {
       "meta": {
@@ -25554,7 +25554,7 @@
                 "actionText": "我经云家牵线赴筠州购粮、施粥，并探访荆溪。",
                 "timeCost": 1,
                 "outcomeText": {
-                  "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪，与云氏结识。",
+                  "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪。",
                   "partial": "本动作不产生 partial。",
                   "failure": "本动作不产生 failure。"
                 }
