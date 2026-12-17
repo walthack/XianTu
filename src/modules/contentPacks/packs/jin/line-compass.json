@@ -82,12 +82,6 @@
           "note": "走了南荒、冰蛊没解（lcq:17700）；分路线 anyOf：到过蛇彝村：s03_12 或 03b 首拍"
         },
         {
-          "id": "jin_arrive_skip_nh",
-          "eventId": "lcq.event.s07_00c_arrive_jiankang",
-          "hintKey": "lineCompass.jin.step.jin_arrive_skip_nh",
-          "note": "兜底：没走南荒"
-        },
-        {
           "id": "jin_xiaoyaoyi_meet",
           "eventId": "lcq.event.xiaoyaoyi_arrives"
         },

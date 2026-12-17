@@ -1,7 +1,7 @@
 {
  "version": 1,
  "enabled": true,
- "note": "PR-02 缺席版/措辞版挂载表。whenAny：外层 OR、内层 AND；absence.<id> 为该条是否触发。texts 为剧情策划复核过的正式文本；没有 texts 的条目显示 placeholder。sourceReplacements 为原文替换类。第 36 条石刚只备查，不挂。",
+ "note": "PR-02 缺席版/措辞版挂载表。whenAny：外层 OR、内层 AND；absence.<id> 为该条是否触发。texts 为剧情策划复核过的正式文本；没有 texts 的条目显示 placeholder。sourceReplacements 为原文替换类。第 36 条石刚只备查，不挂。 南荒必须走完（用户 2026-12-17 定）：没走南荒专用的第 21、32、43–48 条已撤。retired＝撤掉的条目，只给读档用：旧档里烘焙的 absence.<id>／absenceOpen.<id> 条件和缺席版动作按它清掉，originalConditions 是该拍原来的开放条件。",
  "companionRefusals": {
   "note": "玩家在入队拍选「不带」后，牵涉此人的拍前面加的一句（partyRefusal.ts 按内容自动分两种：separate＝这拍就是找他或由他来办；absent＝他只是顺带在场，写到他的分句一并去掉）。某拍要正式稿时在 entries 加一条，whenAny 写 partyRejoin.<入队拍>:<角色> eq leave，命中后不再加这句。",
   "separate": "【临时文本·待剧情核】{name}没有随你同行，这一拍里{name}是自行到场，事毕也不跟着你的队伍。",
@@ -134,13 +134,6 @@
       "operator": "eq",
       "value": "leave"
      }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
     ]
    ],
    "textKey": "pr02.absence.04",
@@ -175,13 +168,6 @@
     [
      {
       "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
       "operator": "eq",
       "value": "leave"
      }
@@ -257,13 +243,6 @@
       "operator": "eq",
       "value": "leave"
      }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
     ]
    ],
    "textKey": "pr02.absence.06",
@@ -324,13 +303,6 @@
     [
      {
       "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
       "operator": "eq",
       "value": "leave"
      }
@@ -428,13 +400,6 @@
       "operator": "eq",
       "value": "leave"
      }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
     ]
    ],
    "textKey": "pr02.absence.11",
@@ -469,13 +434,6 @@
     [
      {
       "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
       "operator": "eq",
       "value": "leave"
      }
@@ -518,13 +476,6 @@
     [
      {
       "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
       "operator": "eq",
       "value": "leave"
      }
@@ -612,13 +563,6 @@
     [
      {
       "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
       "operator": "eq",
       "value": "leave"
      }
@@ -766,13 +710,6 @@
       "operator": "eq",
       "value": "leave"
      }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
     ]
    ],
    "textKey": "pr02.absence.20",
@@ -781,87 +718,6 @@
     "description": "苏妲己追杀程宗扬，萧遥逸与秦桧及时救援，联手击伤苏妲己，使追杀暂时中断。",
     "axisBeat": "程宗扬遭苏妲己追杀，萧遥逸和秦桧及时救援，联手将苏妲己击伤退走。"
    }
-  },
-  {
-   "no": 21,
-   "id": "pr02_21",
-   "eventId": "lcq.event.s08_debut_xiaoyaoyi",
-   "character": "小紫",
-   "solution": "1",
-   "line": "晋",
-   "whenAny": [
-    [
-     {
-      "path": "flags.character.xiao_zi.status",
-      "operator": "eq",
-      "value": "missing"
-     }
-    ],
-    [
-     {
-      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
-      "operator": "eq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.21",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.21",
-   "textsWhen": [
-    {
-     "whenAny": [
-      [
-       {
-        "path": "flags.character.xie_yi.status",
-        "operator": "eq",
-        "value": "dead"
-       }
-      ]
-     ],
-     "texts": {
-      "description": "少陵侯嫡子萧遥逸上门拜访，自报名号。程宗扬告知谢艺死讯并交出骨灰与佩刀——萧遥逸抱匣恸哭，继而暴怒痛骂黑魔海足足半个时辰，最终取走三哥骨灰离去（星月湖八骏·玄骐，谢艺的八骏兄弟）。"
-     }
-    },
-    {
-     "whenAny": [
-      [
-       {
-        "path": "flags.branch.lcq.if_xieyi_longrest.active",
-        "operator": "eq",
-        "value": true
-       }
-      ]
-     ],
-     "texts": {
-      "description": "少陵侯嫡子萧遥逸上门拜访，自报名号。萧遥逸悄悄接走昏睡的谢艺，安排秘密转移，不发丧、不交出骨灰（星月湖八骏·玄骐，谢艺的八骏兄弟）。"
-     }
-    },
-    {
-     "whenAny": [
-      [
-       {
-        "path": "flags.character.xie_yi.status",
-        "operator": "eq",
-        "value": "missing"
-       }
-      ],
-      [
-       {
-        "path": "flags.world.xieyi_absence.active",
-        "operator": "eq",
-        "value": true
-       }
-      ]
-     ],
-     "texts": {
-      "description": "少陵侯嫡子萧遥逸上门拜访，自报名号。谢艺下落未明，两人先说眼下的安排（星月湖八骏·玄骐，谢艺的八骏兄弟）。"
-     }
-    }
-   ],
-   "texts": {
-    "description": "少陵侯嫡子萧遥逸上门拜访，自报名号。谢艺的下落还没有确认的消息，两人先说眼下的安排（星月湖八骏·玄骐，谢艺的八骏兄弟）。"
-   },
-   "note": "「告知死讯、交出骨灰和佩刀」只在 xie_yi.status=dead 时出现；其余按 #262 的分版措辞（长养／失踪／下落未确认）。「谢艺之弟」改为「谢艺的八骏兄弟」。"
   },
   {
    "no": 22,
@@ -1094,13 +950,6 @@
       "operator": "eq",
       "value": "leave"
      }
-    ],
-    [
-     {
-      "path": "partyRejoin.lcq.event.s10_02_yeying_pass:liuchao.character.xiao_zi",
-      "operator": "eq",
-      "value": "leave"
-     }
     ]
    ],
    "textKey": "pr02.absence.29",
@@ -1190,38 +1039,6 @@
      }
     }
    }
-  },
-  {
-   "no": 32,
-   "id": "pr02_32",
-   "eventId": "lcq.event.s10_02_yeying_pass",
-   "character": "小紫",
-   "solution": "1",
-   "line": "宋",
-   "whenAny": [
-    [
-     {
-      "path": "flags.character.xiao_zi.status",
-      "operator": "eq",
-      "value": "missing"
-     }
-    ],
-    [
-     {
-      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
-      "operator": "eq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.32",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.32",
-   "suppressNarrativeVariants": [
-    0
-   ],
-   "mountActions": false,
-   "replaceNarrative": false,
-   "note": "主正文不改；小紫失踪时 narrativeVariants[0]（臧修引荐小紫随行）不出现。"
   },
   {
    "no": 34,
@@ -1425,221 +1242,6 @@
     "description": "程宗扬在洛都初次迎见云如瑶之兄、云氏商号主事云苍峰，借议定婚事结交云氏，并商议纸钞推行与财政亏空问题。云苍峰见大局可为，承诺支援十万金铢。",
     "axisBeat": "程宗扬在洛都迎候云氏主事云苍峰，商议婚礼筹备、纸钞推行与财政亏空，云苍峰承诺支援十万金铢。"
    }
-  },
-  {
-   "no": 43,
-   "id": "pr02_43",
-   "eventId": "lcq.event.s07_qinhui_join",
-   "character": "秦桧",
-   "solution": "2",
-   "line": "晋",
-   "whenAny": [
-    [
-     {
-      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.43",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.43",
-   "texts": {
-    "description": "殇侯把门下秦桧、吴三桂等手下引荐给程宗扬差遣。初次结识，吴三桂沉声领命、愿凭差遣，秦桧举止温文，恭敬称程宗扬\"主公\"：\"能协助主公行事，是我等的福分。\"两人自此归入麾下，秦桧成为程宗扬身边第一智囊。"
-   },
-   "openWhenAny": [
-    [
-     {
-      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "originalConditions": [
-    {
-     "path": "done.lcq.event.shanghou_cures_ice_gu",
-     "operator": "eq",
-     "value": true
-    },
-    {
-     "path": "flags.event.s07_00a_shanghou_trading_house.done",
-     "operator": "eq",
-     "value": true
-    },
-    {
-     "path": "flags.event.s07_debut_qinhui.done",
-     "operator": "eq",
-     "value": true
-    }
-   ],
-   "note": "没走过昭南（熊耳铺未完成）时，原 conditions 不成立、本拍不会开；改为 absenceOpen.pr02_43：原条件成立或没走过昭南即开放，走初次结识版。草稿 [flag]：本拍原文写殇侯交出秦桧，没走过昭南时殇侯是否在场待定。"
-  },
-  {
-   "no": 44,
-   "id": "pr02_44",
-   "eventId": "lcq.event.s08_02_wood_fort",
-   "character": "吴三桂",
-   "solution": "2",
-   "line": "晋",
-   "whenAny": [
-    [
-     {
-      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.44",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.44",
-   "extraEventIds": [
-    "lcq.event.s07_qinhui_join"
-   ],
-   "texts": {
-    "description": "同行的蓟州武人吴三桂挺身率护卫冲阵，初次并肩便显悍勇；程宗扬重伤仍击退敌军，伏击战进入死守阶段。"
-   },
-   "textsByEvent": {
-    "lcq.event.s07_qinhui_join": {
-     "description": "殇侯把门下秦桧、吴三桂等手下引荐给程宗扬差遣。初次结识，吴三桂沉声领命、愿凭差遣，秦桧举止温文，恭敬称程宗扬\"主公\"：\"能协助主公行事，是我等的福分。\"两人自此归入麾下，秦桧成为程宗扬身边第一智囊。"
-    }
-   },
-   "note": "s07_qinhui_join 一并挂上（extraEventIds），开放条件由第 43 条改写。"
-  },
-  {
-   "no": 45,
-   "id": "pr02_45",
-   "eventId": "lyl.event.han_beiyuan_council",
-   "character": "吴三桂",
-   "solution": "2",
-   "line": "汉",
-   "whenAny": [
-    [
-     {
-      "path": "done.lcq.event.s03b_yinzhu_xiongerpu",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.45",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.45",
-   "texts": {
-    "description": "洛帮帮主何漪莲向程宗扬讲明洛水的情形：洛水本身极少封冻，但今年入冬早，最迟到冬至上游就该封冻，再有一个月便要停航，程宗扬这才知道原先慢慢提价的打算赶不上；她还说起香山顶上的眺洛亭原名出云台。随后北院厅议，云苍峰、班超、高智商等人在座，何漪莲起身陈述：借口水浅，停下千料以上的货船，改用小船和竹筏运送，洛水减两成运量、提一成转运费用。席间相助的武人吴三桂问起有人抢生意怎么办，程宗扬顺势把替她镇场的事相托，吴三桂爽快应下，替洛帮压住场面。",
-    "axisBeat": "何漪莲点出洛水最迟冬至上游封冻、一个月后停航，说起香山眺洛亭旧称出云台；北院厅议上她提出借口水浅停下千料以上货船、改用小船竹筏，减两成运量、提一成运费；吴三桂应下替她镇场。",
-    "actions": {
-     "settle_luoshui_shipping_control": {
-      "actionText": "我先听何漪莲把洛水封冻停航的时日讲清，再在北院厅议上请她当众说出控运的办法，把替她镇场的事托付给吴三桂。"
-     }
-    }
-   }
-  },
-  {
-   "no": 46,
-   "id": "pr02_46",
-   "eventId": "lcq.event.xiaoyaoyi_arrives",
-   "character": "萧遥逸/谢艺",
-   "solution": "跨线前提",
-   "line": "晋",
-   "whenAny": [
-    [
-     {
-      "path": "done.lcq.event.xieyi_entrustment",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.46",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.46",
-   "note": "草稿指出顶层 conditions 锁 xieyi_entrustment.done，未走昭南时本拍不开；本次一并改为 absenceOpen.pr02_46，未托付时也开放，走未走昭南过渡稿。",
-   "texts": {
-    "description": "少陵侯嫡子萧遥逸登门玉鸡巷。此处没有谢艺托付或骨灰之约，他按名士率性作派与程宗扬结交，左武旧案尚未开口。",
-    "axisBeat": "萧遥逸登门玉鸡巷结交程宗扬，不涉及谢艺死讯、骨灰或密送伤员。",
-    "objective": "接待上门的萧遥逸"
-   },
-   "openWhenAny": [
-    [
-     {
-      "path": "done.lcq.event.xieyi_entrustment",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "originalConditions": [
-    {
-     "path": "flags.event.xieyi_entrustment.done",
-     "operator": "eq",
-     "value": true
-    }
-   ]
-  },
-  {
-   "no": 47,
-   "id": "pr02_47",
-   "eventId": "lcq.event.s07_00a_shanghou_trading_house",
-   "character": "殇侯/谢艺",
-   "solution": "跨线前提",
-   "line": "晋",
-   "whenAny": [
-    [
-     {
-      "path": "done.lcq.event.xieyi_entrustment",
-      "operator": "neq",
-      "value": true
-     }
-    ],
-    [
-     {
-      "path": "done.lcq.event.shanghou_cures_ice_gu",
-      "operator": "neq",
-      "value": true
-     },
-     {
-      "path": "done.lcq.event.s05b_shanghou_reads_letter",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.47",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.47",
-   "note": "总策划定：#47（见过殇侯但冰蛊没解）留到 PR-11 解蛊拍处理，本次不动，保持占位。"
-  },
-  {
-   "no": 48,
-   "id": "pr02_48",
-   "eventId": "lcq.event.s07_00b_return_north",
-   "character": "祁远/谢艺",
-   "solution": "2+跨线前提",
-   "line": "晋",
-   "whenAny": [
-    [
-     {
-      "path": "done.lcq.event.xieyi_entrustment",
-      "operator": "neq",
-      "value": true
-     }
-    ]
-   ],
-   "textKey": "pr02.absence.48",
-   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.48",
-   "texts": {
-    "description": "一行人改道东行，沿水陆商路赶往晋都建康。此行没有南荒返程的旧账，也不涉谢艺托付，先到建康安顿下来再作打算。",
-    "axisBeat": "未走南荒，程宗扬沿商路赶往晋都建康，不涉及出南荒、交骨灰或星月湖托付。",
-    "objective": "动身前往建康",
-    "actions": {
-     "leave_nanhuang_north": {
-      "label": "动身前往建康",
-      "actionText": "我收拾行装，动身赶往建康。",
-      "outcomeText": {
-       "success": "一行人沿商路赶往晋都建康。路上水陆通畅，眼下先到建康落脚，再寻门路打理生意。"
-      }
-     }
-    }
-   },
-   "note": "谢艺托付未完成时走「赴建康途中」替代版，不跳过本拍。"
   }
  ],
  "sourceReplacements": [
@@ -1669,84 +1271,54 @@
    "note": "原文替换类：不设触发条件、不挂动作。按剧情策划复核用「在教中久无音讯」。"
   }
  ],
- "displayRewrites": [
+ "retired": [
   {
-   "id": "pr02_21_brother",
-   "eventId": "lcq.event.s08_debut_xiaoyaoyi",
-   "replace": {
-    "谢艺之弟": "谢艺的八骏兄弟"
-   },
-   "note": "任何状态下把「谢艺之弟」改为「谢艺的八骏兄弟」（lcq 18926、19080）"
+   "id": "pr02_21"
   },
   {
-   "id": "pr02_21_not_dead",
-   "eventId": "lcq.event.s08_debut_xiaoyaoyi",
-   "whenAny": [
-    [
-     {
-      "path": "flags.character.xie_yi.status",
-      "operator": "neq",
-      "value": "dead"
-     }
-    ]
-   ],
-   "whenNone": [
-    [
-     {
-      "path": "flags.character.xiao_zi.status",
-      "operator": "eq",
-      "value": "missing"
-     }
-    ],
-    [
-     {
-      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
-      "operator": "eq",
-      "value": true
-     }
-    ]
-   ],
-   "replace": {
-    "程宗扬告知谢艺死讯并交出骨灰与佩刀——萧遥逸抱匣恸哭，继而暴怒痛骂黑魔海足足半个时辰，最终取走三哥骨灰离去": "谢艺的下落还没有确认的消息，两人先说眼下的安排"
-   },
-   "replaceWhen": [
+   "id": "pr02_32"
+  },
+  {
+   "id": "pr02_43",
+   "originalConditions": [
     {
-     "whenAny": [
-      [
-       {
-        "path": "flags.branch.lcq.if_xieyi_longrest.active",
-        "operator": "eq",
-        "value": true
-       }
-      ]
-     ],
-     "replace": {
-      "程宗扬告知谢艺死讯并交出骨灰与佩刀——萧遥逸抱匣恸哭，继而暴怒痛骂黑魔海足足半个时辰，最终取走三哥骨灰离去": "萧遥逸悄悄接走昏睡的谢艺，安排秘密转移，不发丧、不交出骨灰"
-     }
+     "path": "done.lcq.event.shanghou_cures_ice_gu",
+     "operator": "eq",
+     "value": true
     },
     {
-     "whenAny": [
-      [
-       {
-        "path": "flags.character.xie_yi.status",
-        "operator": "eq",
-        "value": "missing"
-       }
-      ],
-      [
-       {
-        "path": "flags.world.xieyi_absence.active",
-        "operator": "eq",
-        "value": true
-       }
-      ]
-     ],
-     "replace": {
-      "程宗扬告知谢艺死讯并交出骨灰与佩刀——萧遥逸抱匣恸哭，继而暴怒痛骂黑魔海足足半个时辰，最终取走三哥骨灰离去": "谢艺下落未明，两人先说眼下的安排"
-     }
+     "path": "flags.event.s07_00a_shanghou_trading_house.done",
+     "operator": "eq",
+     "value": true
+    },
+    {
+     "path": "flags.event.s07_debut_qinhui.done",
+     "operator": "eq",
+     "value": true
     }
-   ],
-   "note": "小紫在场时，非 dead 不出现「告知死讯、交出骨灰和佩刀」，按 #262 分版措辞"
+   ]
+  },
+  {
+   "id": "pr02_44"
+  },
+  {
+   "id": "pr02_45"
+  },
+  {
+   "id": "pr02_46",
+   "originalConditions": [
+    {
+     "path": "flags.event.xieyi_entrustment.done",
+     "operator": "eq",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "pr02_47"
+  },
+  {
+   "id": "pr02_48"
   }
  ]
 }

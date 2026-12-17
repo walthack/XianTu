@@ -43,6 +43,35 @@
           "when": [
             {
               "path": "flags.character.xie_yi.status",
+              "operator": "eq",
+              "value": "missing"
+            },
+            {
+              "path": "flags.branch.lcq.if_xieyi_longrest.active",
+              "operator": "neq",
+              "value": true
+            }
+          ],
+          "replacesCanonRail": true,
+          "name": "拜祭岳鹏举",
+          "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。谢艺下落未明，风波亭后不出现谢艺墓。",
+          "axisBeat": "出城迎接月霜等人，到风波亭后拜祭岳鹏举。",
+          "objective": "出城迎接月霜等人，到风波亭后拜祭岳鹏举"
+        },
+        {
+          "when": [
+            {
+              "path": "flags.world.xieyi_absence.active",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "flags.character.xie_yi.status",
+              "operator": "neq",
+              "value": "missing"
+            },
+            {
+              "path": "flags.character.xie_yi.status",
               "operator": "neq",
               "value": "dead"
             },
@@ -160,11 +189,57 @@
             }
           },
           {
-            "id": "worship_yue_unconfirmed",
+            "id": "worship_yue_missing",
             "label": "到风波亭后拜祭岳鹏举",
             "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。",
             "timeCost": 1,
             "visibleWhen": [
+              {
+                "path": "flags.character.xie_yi.status",
+                "operator": "eq",
+                "value": "missing"
+              },
+              {
+                "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "intentMatch": {
+              "matchAny": [
+                "拜祭岳鹏举",
+                "祭岳鹏举"
+              ],
+              "rejectIf": [
+                "谢艺墓",
+                "已葬"
+              ]
+            },
+            "outcomeText": {
+              "success": "你已到风波亭后拜祭岳鹏举。",
+              "partial": "该动作不产生 partial。",
+              "failure": "该动作不产生 failure。"
+            },
+            "requiresPreparation": [
+              "sequence_step_1"
+            ]
+          },
+          {
+            "id": "worship_yue_missing_absence",
+            "label": "到风波亭后拜祭岳鹏举",
+            "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。",
+            "timeCost": 1,
+            "visibleWhen": [
+              {
+                "path": "flags.world.xieyi_absence.active",
+                "operator": "eq",
+                "value": true
+              },
+              {
+                "path": "flags.character.xie_yi.status",
+                "operator": "neq",
+                "value": "missing"
+              },
               {
                 "path": "flags.character.xie_yi.status",
                 "operator": "neq",
