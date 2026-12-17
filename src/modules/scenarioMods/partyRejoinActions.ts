@@ -2,7 +2,7 @@
 import type { ScenarioPlayerCompletionContract } from './schema';
 import type { RuntimeState } from './runtime';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
-import { isRejoinAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, partyLeftHere, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
+import { isRejoinAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
 import { pendingPartyRejoins } from './partyLedger';
 import { partyActionId, originalPartyActionId } from './partyRejoinId';
 import { entityName } from './namedEntities';
@@ -47,9 +47,9 @@ export function applyPartyLeaveRecord(runtime: unknown, event: { id: string; nam
 
 /** 这次结算里因没接回（「不带」或「未能同行」）而不写的旗标。 */
 export function partyLeaveSkippedStates(runtime: unknown, eventId: string): Set<string> {
-  const leftHere = partyLeftHere(runtime, eventId);
+  const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
   return new Set((partyAbsenceRules().partyLeaveVariants ?? [])
-    .filter(item => item.eventId === eventId && leftHere.includes(item.characterId))
+    .filter(item => item.eventId === eventId && ['leave', 'blocked'].includes(rejoinDecision(receipts, eventId, item.characterId) ?? ''))
     .flatMap(item => item.skipStateIds ?? []));
 }
 
