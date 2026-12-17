@@ -82,9 +82,12 @@ export function recordedCharacterStatuses(runtime: unknown, characterId: string,
   for (const write of includeWrites ? partyAbsenceRules().characterStatusWrites ?? [] : []) {
     if (write.characterId === characterId && new Set(orderedDoneEventIds(runtime)).has(write.eventId)) push(write.status);
   }
-  const ignored = (partyAbsenceRules().ignoredStatuses ?? []).filter(item => item.characterId === characterId).map(item => item.status);
-  return ignored.length ? out.filter(status => !ignored.includes(status)) : out;
+  return out.filter(status => !isIgnoredStatus(characterId, status));
 }
+
+/** 此人不存在的状态（配置 ignoredStatuses），读到当没写。 */
+export const isIgnoredStatus = (characterId: string, status: unknown): boolean =>
+  (partyAbsenceRules().ignoredStatuses ?? []).some(item => item.characterId === characterId && item.status === norm(status));
 
 /** 多个来源冲突时，任何不可选择的阻挡状态都优先。 */
 export function partyAbsence(runtime: unknown, characterId: string, rules = partyAbsenceRules()): 'hard' | 'choice' | undefined {

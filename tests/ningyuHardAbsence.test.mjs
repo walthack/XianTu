@@ -219,3 +219,17 @@ test('死亡后人物线断掉：除驿馆会合拍外，她的拍都不再出',
     assert.ok(!C.questLineContext(save).presentActorIds.includes(NY), source);
   }
 }));
+
+test('人物线在场判定：她写成 missing 当没写，仍算在场；其他人写成 missing 照旧不算在场', () => withFixedHost(async () => {
+  const other = 'liuchao.character.su_da_ji', present = (id, status) => {
+    const save = village(VILLAGES[0]), r = rt(save);
+    ((r.sceneLedger ||= {}).actors ||= {})[id] = { characterId: id, status: 'present' };
+    assert.ok(C.questLineContext(save).presentActorIds.includes(id), id + ' 构造：原本在场');
+    r.flags[`character.${id.split('.').at(-1)}.status`] = status;
+    return C.questLineContext(save).presentActorIds.includes(id);
+  };
+  assert.equal(present(NY, 'missing'), true);
+  assert.equal(present(NY, 'departed'), false);
+  assert.equal(present(NY, 'dead'), false);
+  assert.equal(present(other, 'missing'), false);
+}));
