@@ -53,7 +53,7 @@ export interface AutoConsequenceRule {
 }
 
 /**
- * 数据（B5 起）：IF 自动分支 5 条、自动后果 1 条、按分歧记录 id 的后果提示 1 条在人物包
+ * 数据（B5 起）：IF 自动分支 5 条、自动后果 0 条（「谢艺失踪」已撤，裁定簿 #254）、按分歧记录 id 的后果提示 1 条在人物包
  * `contentPacks/packs/characters/if-branches.json`，权威来源是那份 JSON（原来源注释在其 `note`）；
  * 三张 `TS_*` 为空表，导出名与查询函数不变。
  */
@@ -85,6 +85,8 @@ export function mergeIfBranches(
 const IF_RULES = mergeIfBranches({ branches: TS_AUTO_BRANCH_RULES, consequences: TS_AUTO_CONSEQUENCE_RULES, prompts: TS_DIVERGENCE_PROMPTS }, CONTENT_PACKS.ifBranches);
 const AUTO_BRANCH_RULES = IF_RULES.branches;
 const AUTO_CONSEQUENCE_RULES = IF_RULES.consequences;
+/** 合并后的 IF 自动分支表（只读）。 */
+export const contentPackIfBranches = (): readonly AutoBranchRule[] => AUTO_BRANCH_RULES;
 const DIVERGENCE_PROMPTS = IF_RULES.prompts;
 
 /**

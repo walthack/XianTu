@@ -8,6 +8,8 @@ import rulesJson from '../../../mod-kit/party-absence-rules.json';
 import { orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
 export interface CharacterStatusWrite { eventId: string; characterId: string; status: string; note?: string }
+/** 某拍完成后此人只剩两种状态：branchFlag 为真取 whenBranch，否则取 otherwise。 */
+export interface FateStatusRule { eventId: string; characterId: string; branchFlag: string; whenBranch: string; otherwise: string; clearFlags?: string[]; note?: string }
 export interface PartyRejoinRule { eventId: string; characterId: string }
 /** 选「不带」时，这一拍单独改写的部分；没写的字段用 partyRejoinChoice 的通用句式。 */
 export interface PartyLeaveVariant {
@@ -27,6 +29,7 @@ export interface PartyAbsenceRules {
   characterStatusWrites?: CharacterStatusWrite[];
   /** 此人不存在的状态：读到也当没写。 */
   ignoredStatuses?: Array<{ characterId: string; status: string; note?: string }>;
+  fateStatuses?: FateStatusRule[];
   partyStateBlocksJoin?: string[];
   partyRejoinChoice?: {
     states: string[]; take: string; leave: string; blocked: string;
@@ -160,6 +163,39 @@ export function syncCharacterStatusWrites(runtime: unknown, rules: PartyAbsenceR
     changed += 1;
   }
   return changed;
+}
+
+/**
+ * 读档改正生死状态（配置 fateStatuses）：那一拍已完成、旗标却写着两种状态以外的值（旧档的失踪、被模型改回的活着）时改回来。
+ * 状态缺值不动。幂等，返回改了几人。
+ */
+export function repairFateStatuses(runtime: unknown): number {
+  const flags = (runtime as StatusRuntime | null)?.flags;
+  if (!flags || typeof flags !== 'object') return 0;
+  const done = new Set(orderedDoneEventIds(runtime));
+  let fixed = 0;
+  for (const rule of partyAbsenceRules().fateStatuses ?? []) {
+    if (!done.has(rule.eventId)) continue;
+    for (const key of rule.clearFlags ?? []) delete flags[key];
+    const key = characterStatusFlag(rule.characterId);
+    const current = norm(flags[key]);
+    if (!current || current === rule.whenBranch || current === rule.otherwise) continue;
+    flags[key] = flags[rule.branchFlag] === true ? rule.whenBranch : rule.otherwise;
+    fixed += 1;
+  }
+  return fixed;
+}
+
+/** 已记为死亡的人（旗标、场景账、分歧账、配置写入任一处），按 id 末段对人：旗标键里只有末段。 */
+export function recordedDead(runtime: unknown, slug: string): boolean {
+  const rt = (runtime || {}) as StatusRuntime;
+  const ids = [
+    slug,
+    ...Object.entries(rt.sceneLedger?.actors ?? {}).flatMap(([key, actor]) => [key, actor?.characterId]),
+    ...[rt.divergences, rt.divergenceLedger].flatMap(ledger => (Array.isArray(ledger) ? ledger : []).flatMap(item => (item?.characterStates ?? []).map(st => st?.characterId))),
+    ...(partyAbsenceRules().characterStatusWrites ?? []).map(write => write.characterId),
+  ].filter((id): id is string => typeof id === 'string' && characterSlug(id) === slug);
+  return [...new Set(ids)].some(id => recordedCharacterStatuses(runtime, id).includes('dead'));
 }
 
 /**

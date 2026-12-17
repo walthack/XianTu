@@ -30,7 +30,7 @@
               "value": "encountered"
             }
           ],
-          "note": "条件必经；排在三版入口之前（原著顺序 227＜229；剧情策划稿 §14.3-4，总策划定）：00a 一完成兜底只算过本步，返程（00b）期间照常显示「去建康…」"
+          "note": "条件必经；排在「去建康」入口之前（原著顺序 227＜229；剧情策划稿 §14.3-4，总策划定）：00a 一完成兜底只算过本步，返程（00b）期间照常显示「去建康…」"
         },
         {
           "id": "jin_arrive_from_nanhuang",
@@ -53,33 +53,6 @@
           ],
           "hintKey": "lineCompass.jin.step.jin_arrive_from_nanhuang",
           "note": "殇侯托付赴建康（lcq:18075）；分路线 anyOf：解蛊 06 那套 s06_06 也算"
-        },
-        {
-          "id": "jin_arrive_icegu",
-          "eventId": "lcq.event.s07_00c_arrive_jiankang",
-          "when": [
-            {
-              "anyOf": [
-                {
-                  "path": "done.lcq.event.s03_12",
-                  "operator": "eq",
-                  "value": true
-                },
-                {
-                  "path": "done.lcq.event.s03b_snake_flower_bridge_01",
-                  "operator": "eq",
-                  "value": true
-                }
-              ]
-            },
-            {
-              "path": "acq.liuchao.character.yun_cang_feng",
-              "operator": "gte",
-              "value": "encountered"
-            }
-          ],
-          "hintKey": "lineCompass.jin.step.jin_arrive_icegu",
-          "note": "走了南荒、冰蛊没解（lcq:17700）；分路线 anyOf：到过蛇彝村：s03_12 或 03b 首拍"
         },
         {
           "id": "jin_xiaoyaoyi_meet",

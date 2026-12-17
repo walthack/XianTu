@@ -9,6 +9,8 @@ import { getNarrativeAnchorEvent } from './runtime';
 import { expandPrivateKnowledgeAssociations } from './privateKnowledgeGuard';
 import { LINE_FLAG_PREFIX } from './lineOutcomes';
 import { DEADLINE_FLAG_PREFIX } from './progressDeadlines';
+import { recordedDead } from './partyAbsenceRules';
+import { contentPackIfBranches } from './divergenceLedger';
 
 import type {
   ScenarioContentAccessRule,
@@ -349,6 +351,23 @@ function findScenarioEventForCompletionFlag(
   return { event: matches[0] };
 }
 
+/** 旗标写入展开到叶子：值是对象时（嵌套写法）逐层拼出点号路径。 */
+function flagLeaves(path: string, value: unknown): Array<[string, unknown]> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return [[path, value]];
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, item]) => flagLeaves(`${path}.${key}`, item));
+}
+
+/** 死亡不复活（规则库 R-018）：已记为死亡的人，模型指令不能改成别的状态，也不能打开他活着才有的分支。引擎自己的结算不走这里。 */
+function revivesDeadCharacter(runtime: ScenarioRuntimeState, flagPath: string, value: unknown): string | null {
+  for (const [path, leaf] of flagLeaves(flagPath, value)) {
+    const slug = /^character\.([^.]+)\.status$/.exec(path)?.[1];
+    if (slug && String(leaf ?? '').trim().toLowerCase() !== 'dead' && recordedDead(runtime, slug)) return slug;
+    const branch = contentPackIfBranches().find(rule => path === `branch.${rule.branchId}.active` || path === `branch.${rule.branchId}.unlocked`);
+    if (branch && branch.normalizedStatus !== 'dead' && (leaf === true || leaf === 'true') && recordedDead(runtime, branch.flagCharacterSlug)) return branch.flagCharacterSlug;
+  }
+  return null;
+}
+
 function findScenarioFlagViolation(runtime: ScenarioRuntimeState, command: CommandLike, key: string): string | null {
   if (!key.startsWith('世界.状态.剧本模组.flags.')) return null;
   if (command.action !== 'set') return '剧本进度 flags 只能用 set 写入';
@@ -362,6 +381,8 @@ function findScenarioFlagViolation(runtime: ScenarioRuntimeState, command: Comma
   if (`${flagPath}.`.startsWith(LINE_FLAG_PREFIX)) return '国家线收束档 line.* 只能由本地引擎按规则表写入';
   // 进度期限锁存 deadline.<id>.state：只由 progressDeadlines.ts 写（补充设计稿 2026-10-26 §4.2），嵌套写法同样拦。
   if (`${flagPath}.`.startsWith(DEADLINE_FLAG_PREFIX)) return '进度期限 deadline.* 只能由本地引擎锁存';
+  const revived = revivesDeadCharacter(runtime, flagPath, command.value);
+  if (revived) return `人物 ${revived} 已死，不能改回活着`;
   const parts = flagPath.split('.');
   const namespace = parts[0];
   if (namespace !== 'event' && namespace !== 'chapter') return null;

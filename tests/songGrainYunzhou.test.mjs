@@ -64,21 +64,22 @@ test('筠州购粮：不提前开放、可跳过不阻塞 stage_ready，关末�
   assert.ok(!R.getCurrentStoryExplorationActions(save).some(a => a.eventId === ID));
 });
 
-for (const party of [false, true]) for (const met of [false, true]) {
-  test(`筠州购粮：小紫${party ? '在队' : '不在队'}／云氏${met ? '已熟识' : '现结'}变体`, () => {
-    const runtime = { modId: STAGE, completedEventIds: party ? ['lcq.event.xieyi_entrustment'] : [], acquaintances: met ? { [YUN]: { kind: 'encountered' } } : {} };
+for (const party of [false, true]) {
+  test(`筠州购粮：小紫${party ? '在队' : '不在队'}，云苍峰在南荒已熟识`, () => {
+    const runtime = { modId: STAGE, completedEventIds: party ? ['lcq.event.xieyi_entrustment'] : [], acquaintances: { [YUN]: { kind: 'encountered' } } };
     const view = V.resolveScenarioEventNarrative(event, {}, undefined, runtime);
     assert.equal(view.id, ID);
-    assert.match(view.description, met ? /已熟识/ : /初识.*现与云氏结交/);
+    assert.match(view.description, /已熟识/);
     if (party) assert.match(view.description, /小紫同行.*美貌/);
     else assert.doesNotMatch(view.description, /小紫|美貌/);
   });
 }
 
-test('筠州购粮：初识变体在真实开放窗口可选，不依赖晋完成记录', () => {
+test('筠州购粮：没有「初识云苍峰」一版；相识账缺记录时用本拍原文', () => {
+  assert.doesNotMatch(JSON.stringify(event), /初识/);
   const save = atWindow();
   assert.equal(rt(save).acquaintances?.[YUN], undefined);
-  assert.match(V.resolveScenarioEventNarrative(event, rt(save).flags, undefined, rt(save)).description, /初识/);
+  assert.equal(V.resolveScenarioEventNarrative(event, rt(save).flags, undefined, rt(save)).description, event.description);
   const paths = [...event.conditions, ...event.narrativeVariants.flatMap(v => v.when)].map(c => c.path);
   assert.ok(paths.every(p => p.startsWith('party.') || p.startsWith('acq.') || /^done\.lcq\.event\.s11_/.test(p)));
 });

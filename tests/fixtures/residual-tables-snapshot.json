@@ -2351,8 +2351,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.xie_yi.status": "missing",
-     "world.xieyi_absence.active": true
+     "character.xie_yi.status": "missing"
     }
    },
    "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|done": {
@@ -2433,8 +2432,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.xie_yi.status": "missing",
-     "world.xieyi_absence.active": true
+     "character.xie_yi.status": "missing"
     }
    },
    "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|done": {
@@ -4106,13 +4104,13 @@
    "lcq.event.s06_03|liuchao.character.xie_yi|\"incapacitated\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"dead\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=dead）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"dead\"|done": "",
-   "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=missing）；谢艺下落不明，既不得确认其死亡或安全，也不得启动长养 IF。星月湖须分出人手搜寻，并防备黑魔海借断线渗透；玩家可介入搜寻、护送或调查余波。\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
+   "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=missing）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"ALIVE\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=ALIVE）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"ALIVE\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\" Dead \"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi= Dead ）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\" Dead \"|done": "",
-   "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=MISSING）；谢艺下落不明，既不得确认其死亡或安全，也不得启动长养 IF。星月湖须分出人手搜寻，并防备黑魔海借断线渗透；玩家可介入搜寻、护送或调查余波。\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
+   "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=MISSING）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"unknown\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=unknown）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"unknown\"|done": "",
@@ -4273,7 +4271,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1297,
+  "probeCount": 1291,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",

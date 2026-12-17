@@ -1,5 +1,5 @@
 {
-  "version": "033d2af675c3ab38",
+  "version": "6bd8bd300e357669",
   "contracts": [
     {
       "meta": {
@@ -23457,18 +23457,7 @@
         "prompt": "董卓重伤未死且不得回京争权；贾文和必须收束凉州旧部、交代边地军情或其退场安排，定陶王登基不变。"
       }
     ],
-    "consequences": [
-      {
-        "eventId": "lcq.event.s06_03",
-        "requiredCharacterId": "liuchao.character.xie_yi",
-        "acceptedStatuses": [
-          "missing"
-        ],
-        "flagKey": "world.xieyi_absence.active",
-        "flagValue": true,
-        "prompt": "谢艺下落不明，既不得确认其死亡或安全，也不得启动长养 IF。星月湖须分出人手搜寻，并防备黑魔海借断线渗透；玩家可介入搜寻、护送或调查余波。"
-      }
-    ],
+    "consequences": [],
     "prompts": {
       "offscreen.lcq.xingyuehu_war": "这是玩家缺席时世界自行结算的战争后果：不得让战争倒带或写成玩家亲自参战；应以战报、伤员、戒严和粮线压力持续承接，玩家仍可选择介入余波或继续置身事外。"
     }
@@ -25225,89 +25214,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "id": "receive_xiao_missing",
-                "label": "接待萧遥逸",
-                "actionText": "我接待上门的萧遥逸，如实告诉他谢艺下落未明。",
-                "timeCost": 1,
-                "visibleWhen": [
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "eq",
-                    "value": "missing"
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "dead"
-                  },
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  }
-                ],
-                "intentMatch": {
-                  "matchAny": [
-                    "接待萧遥逸",
-                    "迎接萧遥逸"
-                  ],
-                  "rejectIf": [
-                    "交骨灰",
-                    "他已经死了",
-                    "发丧"
-                  ]
-                },
-                "outcomeText": {
-                  "success": "萧遥逸登门玉鸡巷，开口便问谢艺。谢艺下落未明，两人先说眼下的安排。",
-                  "partial": "该动作不产生 partial。",
-                  "failure": "该动作不产生 failure。"
-                }
-              },
-              {
-                "id": "receive_xiao_missing_absence",
-                "label": "接待萧遥逸",
-                "actionText": "我接待上门的萧遥逸，如实告诉他谢艺下落未明。",
-                "timeCost": 1,
-                "visibleWhen": [
-                  {
-                    "path": "flags.world.xieyi_absence.active",
-                    "operator": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "missing"
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "dead"
-                  },
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  }
-                ],
-                "intentMatch": {
-                  "matchAny": [
-                    "接待萧遥逸",
-                    "迎接萧遥逸"
-                  ],
-                  "rejectIf": [
-                    "交骨灰",
-                    "他已经死了",
-                    "发丧"
-                  ]
-                },
-                "outcomeText": {
-                  "success": "萧遥逸登门玉鸡巷，开口便问谢艺。谢艺下落未明，两人先说眼下的安排。",
-                  "partial": "该动作不产生 partial。",
-                  "failure": "该动作不产生 failure。"
-                }
               }
             ]
           }
@@ -25349,34 +25255,6 @@
               "description": "孟非卿得知谢艺在鬼王峒重伤却生还；他必须据此调度星月湖人手，而非只确认消息。",
               "axisBeat": "孟非卿确认谢艺仍然生还，当场至少作出一项具体安排：派人接应或探望谢艺，或命人调查黑魔海与鬼王峒线索。",
               "objective": "说明谢艺生还与鬼王峒变故，并见证孟非卿作出具体安排"
-            },
-            {
-              "when": [
-                {
-                  "path": "flags.world.xieyi_absence.active",
-                  "operator": "eq",
-                  "value": true
-                }
-              ],
-              "replacesCanonRail": true,
-              "name": "谢艺失踪的后果",
-              "description": "谢艺在鬼王峒战后下落不明。孟非卿不能为他发丧，也不能把他当作已安然脱险；星月湖必须同时派人搜寻、守住被黑魔海盯上的联络线。",
-              "axisBeat": "不得确认谢艺死亡或安全，不得把他写成已生还。孟非卿须当场作出两项彼此牵制的具体安排：分出人手追查谢艺下落，并护住或改换星月湖与鬼王峒之间可能泄露的联络线；玩家可选择参与其中一项，另一项仍作为持续压力存在。",
-              "objective": "协助搜寻谢艺踪迹，或守住星月湖被黑魔海窥伺的联络线"
-            },
-            {
-              "when": [
-                {
-                  "path": "flags.character.xie_yi.status",
-                  "operator": "eq",
-                  "value": "missing"
-                }
-              ],
-              "replacesCanonRail": true,
-              "name": "谢艺失踪的后果",
-              "description": "谢艺在鬼王峒战后下落不明。孟非卿不能为他发丧，也不能把他当作已安然脱险；星月湖必须同时派人搜寻、守住被黑魔海盯上的联络线。",
-              "axisBeat": "不得确认谢艺死亡或安全，不得把他写成已生还。孟非卿须当场作出两项彼此牵制的具体安排：分出人手追查谢艺下落，并护住或改换星月湖与鬼王峒之间可能泄露的联络线；玩家可选择参与其中一项，另一项仍作为持续压力存在。",
-              "objective": "协助搜寻谢艺踪迹，或守住星月湖被黑魔海窥伺的联络线"
             }
           ],
           "playerCompletionContract": {
@@ -25586,91 +25464,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "id": "report_missing",
-                "label": "说明下落未明",
-                "actionText": "我向孟非卿说明谢艺下落未明。",
-                "timeCost": 1,
-                "visibleWhen": [
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "eq",
-                    "value": "missing"
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "dead"
-                  },
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  }
-                ],
-                "intentMatch": {
-                  "matchAny": [
-                    "下落未明",
-                    "没有骨灰",
-                    "谢艺下落不明"
-                  ],
-                  "rejectIf": [
-                    "交骨灰",
-                    "他已经死了",
-                    "发丧"
-                  ]
-                },
-                "outcomeText": {
-                  "success": "孟非卿得知谢艺下落未明，分出人手打听他的下落。",
-                  "partial": "该动作不产生 partial。",
-                  "failure": "该动作不产生 failure。"
-                }
-              },
-              {
-                "id": "report_missing_absence",
-                "label": "说明下落未明",
-                "actionText": "我向孟非卿说明谢艺下落未明。",
-                "timeCost": 1,
-                "visibleWhen": [
-                  {
-                    "path": "flags.world.xieyi_absence.active",
-                    "operator": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "missing"
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "dead"
-                  },
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  }
-                ],
-                "intentMatch": {
-                  "matchAny": [
-                    "下落未明",
-                    "没有骨灰",
-                    "谢艺下落不明"
-                  ],
-                  "rejectIf": [
-                    "交骨灰",
-                    "他已经死了",
-                    "发丧"
-                  ]
-                },
-                "outcomeText": {
-                  "success": "孟非卿得知谢艺下落未明，分出人手打听他的下落。",
-                  "partial": "该动作不产生 partial。",
-                  "failure": "该动作不产生 failure。"
-                }
               }
             ]
           }
@@ -25736,22 +25529,6 @@
                 {
                   "path": "party.liuchao.character.xiao_zi",
                   "operator": "eq",
-                  "value": true
-                },
-                {
-                  "path": "acq.liuchao.character.yun_cang_feng",
-                  "operator": "lt",
-                  "value": "encountered"
-                }
-              ],
-              "description": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。",
-              "axisBeat": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。"
-            },
-            {
-              "when": [
-                {
-                  "path": "party.liuchao.character.xiao_zi",
-                  "operator": "eq",
                   "value": false
                 },
                 {
@@ -25762,22 +25539,6 @@
               ],
               "description": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
               "axisBeat": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
-            },
-            {
-              "when": [
-                {
-                  "path": "party.liuchao.character.xiao_zi",
-                  "operator": "eq",
-                  "value": false
-                },
-                {
-                  "path": "acq.liuchao.character.yun_cang_feng",
-                  "operator": "lt",
-                  "value": "encountered"
-                }
-              ],
-              "description": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
-              "axisBeat": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
             }
           ],
           "playerCompletionContract": {
@@ -25849,54 +25610,6 @@
               "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后只祭岳鹏举。谢艺仍在长养，不得出现谢艺墓，不得空墓冒充已葬。",
               "axisBeat": "出城迎接月霜等人，到风波亭后只祭岳鹏举。",
               "objective": "出城迎接月霜等人，到风波亭后只祭岳鹏举"
-            },
-            {
-              "when": [
-                {
-                  "path": "flags.character.xie_yi.status",
-                  "operator": "eq",
-                  "value": "missing"
-                },
-                {
-                  "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                  "operator": "neq",
-                  "value": true
-                }
-              ],
-              "replacesCanonRail": true,
-              "name": "拜祭岳鹏举",
-              "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。谢艺下落未明，风波亭后不出现谢艺墓。",
-              "axisBeat": "出城迎接月霜等人，到风波亭后拜祭岳鹏举。",
-              "objective": "出城迎接月霜等人，到风波亭后拜祭岳鹏举"
-            },
-            {
-              "when": [
-                {
-                  "path": "flags.world.xieyi_absence.active",
-                  "operator": "eq",
-                  "value": true
-                },
-                {
-                  "path": "flags.character.xie_yi.status",
-                  "operator": "neq",
-                  "value": "missing"
-                },
-                {
-                  "path": "flags.character.xie_yi.status",
-                  "operator": "neq",
-                  "value": "dead"
-                },
-                {
-                  "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                  "operator": "neq",
-                  "value": true
-                }
-              ],
-              "replacesCanonRail": true,
-              "name": "拜祭岳鹏举",
-              "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举。谢艺下落未明，风波亭后不出现谢艺墓。",
-              "axisBeat": "出城迎接月霜等人，到风波亭后拜祭岳鹏举。",
-              "objective": "出城迎接月霜等人，到风波亭后拜祭岳鹏举"
             }
           ],
           "playerCompletionContract": {
@@ -25998,88 +25711,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "id": "worship_yue_missing",
-                "label": "到风波亭后拜祭岳鹏举",
-                "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。",
-                "timeCost": 1,
-                "visibleWhen": [
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "eq",
-                    "value": "missing"
-                  },
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  }
-                ],
-                "intentMatch": {
-                  "matchAny": [
-                    "拜祭岳鹏举",
-                    "祭岳鹏举"
-                  ],
-                  "rejectIf": [
-                    "谢艺墓",
-                    "已葬"
-                  ]
-                },
-                "outcomeText": {
-                  "success": "你已到风波亭后拜祭岳鹏举。",
-                  "partial": "该动作不产生 partial。",
-                  "failure": "该动作不产生 failure。"
-                },
-                "requiresPreparation": [
-                  "sequence_step_1"
-                ]
-              },
-              {
-                "id": "worship_yue_missing_absence",
-                "label": "到风波亭后拜祭岳鹏举",
-                "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举。",
-                "timeCost": 1,
-                "visibleWhen": [
-                  {
-                    "path": "flags.world.xieyi_absence.active",
-                    "operator": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "missing"
-                  },
-                  {
-                    "path": "flags.character.xie_yi.status",
-                    "operator": "neq",
-                    "value": "dead"
-                  },
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  }
-                ],
-                "intentMatch": {
-                  "matchAny": [
-                    "拜祭岳鹏举",
-                    "祭岳鹏举"
-                  ],
-                  "rejectIf": [
-                    "谢艺墓",
-                    "已葬"
-                  ]
-                },
-                "outcomeText": {
-                  "success": "你已到风波亭后拜祭岳鹏举。",
-                  "partial": "该动作不产生 partial。",
-                  "failure": "该动作不产生 failure。"
-                },
-                "requiresPreparation": [
-                  "sequence_step_1"
-                ]
               }
             ]
           }
@@ -33420,7 +33051,6 @@
     "questBoard.stageTitle.lcq.stage_06": "唤龙至授艺",
     "lineCompass.jin.name": "晋国",
     "lineCompass.jin.step.jin_arrive_from_nanhuang": "去建康，把商号开起来",
-    "lineCompass.jin.step.jin_arrive_icegu": "去建康，托人想想办法",
     "lineCompass.jin.step.jin_qingyuan_case": "去清远玄真观，拆开锦囊",
     "lineCompass.jin.step.jin_back_jiankang": "回建康，看看商号",
     "lineCompass.jin.step.palace_ask": "在建康打听宫里最近有什么事",
@@ -34259,7 +33889,7 @@
                 "value": "encountered"
               }
             ],
-            "note": "条件必经；排在三版入口之前（原著顺序 227＜229；剧情策划稿 §14.3-4，总策划定）：00a 一完成兜底只算过本步，返程（00b）期间照常显示「去建康…」"
+            "note": "条件必经；排在「去建康」入口之前（原著顺序 227＜229；剧情策划稿 §14.3-4，总策划定）：00a 一完成兜底只算过本步，返程（00b）期间照常显示「去建康…」"
           },
           {
             "id": "jin_arrive_from_nanhuang",
@@ -34282,33 +33912,6 @@
             ],
             "hintKey": "lineCompass.jin.step.jin_arrive_from_nanhuang",
             "note": "殇侯托付赴建康（lcq:18075）；分路线 anyOf：解蛊 06 那套 s06_06 也算"
-          },
-          {
-            "id": "jin_arrive_icegu",
-            "eventId": "lcq.event.s07_00c_arrive_jiankang",
-            "when": [
-              {
-                "anyOf": [
-                  {
-                    "path": "done.lcq.event.s03_12",
-                    "operator": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "done.lcq.event.s03b_snake_flower_bridge_01",
-                    "operator": "eq",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "path": "acq.liuchao.character.yun_cang_feng",
-                "operator": "gte",
-                "value": "encountered"
-              }
-            ],
-            "hintKey": "lineCompass.jin.step.jin_arrive_icegu",
-            "note": "走了南荒、冰蛊没解（lcq:17700）；分路线 anyOf：到过蛇彝村：s03_12 或 03b 首拍"
           },
           {
             "id": "jin_xiaoyaoyi_meet",
