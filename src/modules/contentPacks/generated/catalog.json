@@ -1,5 +1,5 @@
 {
-  "version": "24bf6aaca1c584ee",
+  "version": "9f319f72afe7cd5f",
   "contracts": [
     {
       "meta": {
@@ -30130,20 +30130,10 @@
                 "value": true,
                 "when": {
                   "not": {
-                    "any": [
-                      {
-                        "actorStatus": {
-                          "actorId": "liuchao.character.ning_yu",
-                          "status": "dead"
-                        }
-                      },
-                      {
-                        "actorStatus": {
-                          "actorId": "liuchao.character.ning_yu",
-                          "status": "missing"
-                        }
-                      }
-                    ]
+                    "actorStatus": {
+                      "actorId": "liuchao.character.ning_yu",
+                      "status": "dead"
+                    }
                   }
                 }
               },
@@ -30154,20 +30144,10 @@
                 "consumeAtEventIds": [],
                 "when": {
                   "not": {
-                    "any": [
-                      {
-                        "actorStatus": {
-                          "actorId": "liuchao.character.ning_yu",
-                          "status": "dead"
-                        }
-                      },
-                      {
-                        "actorStatus": {
-                          "actorId": "liuchao.character.ning_yu",
-                          "status": "missing"
-                        }
-                      }
-                    ]
+                    "actorStatus": {
+                      "actorId": "liuchao.character.ning_yu",
+                      "status": "dead"
+                    }
                   }
                 }
               }

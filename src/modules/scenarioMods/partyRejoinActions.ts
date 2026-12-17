@@ -144,19 +144,6 @@ function contractHash(contract: ScenarioPlayerCompletionContract): string {
   return seedHash(stable(copy)).toString(16).padStart(8, '0');
 }
 
-/** 已存进存档的「未能同行」动作仍是旧的接回正文时，换成受阻正文。动作 id、效果不变；幂等。 */
-function refreshBlockedText(rt: Partial<RuntimeState>, eventId: string, contract: ScenarioPlayerCompletionContract, characterIds: string[], text: Text): void {
-  for (const characterId of characterIds) {
-    const own = partyBlockedVariant(eventId, characterId)?.outcome;
-    const stale = own ? contract.actions.filter(a => a.id.endsWith('.party_rejoin.' + characterId + '.blocked') && a.outcomeText.success !== own) : [];
-    if (!stale.length) continue;
-    const state = rt.eventActionStates?.[eventId];
-    const migrate = state && state.contractHash === contractHash(contract);
-    for (const action of stale) applyAbsentText(action, eventId, characterId, 'blocked', text);
-    if (migrate) state.contractHash = contractHash(contract);
-  }
-}
-
 /** 建档、切关、回合推进和读档共用。无离队的普通拍不改合同（保留线性步骤、单动作输入等行为）。 */
 export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRules = playerLedgerRules()): void {
   const rt = runtime as Partial<RuntimeState>;
@@ -164,9 +151,6 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
   if (!text || !Array.isArray(rt?.events) || !rules.partyJoins?.length) return;
   const joins = absenceBeats(rules.partyJoins);
   const ids = new Set(joins.map(r => r.eventId));
-  for (const e of rt.events) if (ids.has(e.id) && e.playerCompletionContract) {
-    refreshBlockedText(rt, e.id, e.playerCompletionContract, joins.filter(r => r.eventId === e.id).map(r => r.characterId), text);
-  }
   const events = rt.events.filter(e => ids.has(e.id) && e.playerCompletionContract
     && (joins.filter(r => r.eventId === e.id).length > 1
       || !e.playerCompletionContract.actions.some(a => originalPartyActionId(a.id) !== a.id))

@@ -30,7 +30,8 @@ export function questLineContext(save:any,focusId?:string):LineContext {
  const r=save.世界.状态.剧本模组,locationId=currentLocation(save).canonicalLocationId||canonicalLocationId(save.角色?.位置?.地点ID||'');
  const containing=(id:string)=>id?[id,...locationAncestors(id)]:[],zoneWorld=locationId?String(namedEntity('location',locationId)?.worldLocationId||''):'',locationIds=[...new Set([...containing(locationId),...containing(canonicalLocationId(zoneWorld))])];
  const held=new Set(authoritativeAbsentBase(r));
- const departed=(id:string)=>held.has(id)||['dead','missing','departed'].includes(r.sceneLedger?.actors?.[id]?.status)||['dead','missing','departed'].includes(r.flags?.[`character.${id.split('.').at(-1)}.status`]);
+ // 已死的人不算在场，认全部三个来源（含分歧账）：人物线要她在场的拍随之断掉。
+ const departed=(id:string)=>held.has(id)||recordedCharacterStatuses(r,id).includes('dead')||['dead','missing','departed'].includes(r.sceneLedger?.actors?.[id]?.status)||['dead','missing','departed'].includes(r.flags?.[`character.${id.split('.').at(-1)}.status`]);
  const candidates=new Set<string>();
  for(const id of [focusId,r.sceneLedger?.lastBeat?.eventId].filter(Boolean))for(const ref of stepScene(r,id)?.cast?.present||[])candidates.add(runtimeEntityId(r,ref));
  for(const [id,a]of Object.entries(r.sceneLedger?.actors||{}))if((a as any).status==='present')candidates.add(id);

@@ -194,18 +194,12 @@ test('凝羽两拍 requires 逐条核对（含死亡时不出），只有带上�
   }
 }));
 
-test('白名单新拍：死亡时不出按钮，失踪时硬拦截；既有无回执旧档也不绕过', () => {
-  for (const status of ['dead', 'missing']) {
-    const save = village(SONG);
-    rt(save).flags['character.ning_yu.status'] = status;
-    const list = offers(save, SONG);
-    assert.equal(list.length, status === 'dead' ? 0 : 1);
-    if (status === 'dead') continue;
-    assert.ok(!list[0].label.includes(TAKE) && !list[0].label.includes(LEAVE));
-    const r = rt(finish(save, list[0]));
-    assert.ok(!P.isInParty(r, NY));
-    assert.ok(!P.isInParty({ ...r, pathReceipts: {} }, NY));
-  }
+test('白名单拍：死亡时不出按钮，既有无回执旧档也不绕过', () => {
+  const save = village(SONG);
+  rt(save).flags['character.ning_yu.status'] = 'dead';
+  assert.equal(offers(save, SONG).length, 0);
+  past(rt(save), SONG);
+  assert.ok(!P.isInParty(rt(save), NY));
 });
 
 test('救萧拍两种选择都不能跳过战斗，场面按实际选择结算', async () => {

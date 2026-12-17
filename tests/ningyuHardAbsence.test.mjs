@@ -1,6 +1,5 @@
-// 凝羽死亡／失踪时两处山村接回（总策划 2026-12-17 17:31 交办；用户 20:54 定）：死亡时两处按钮都不出；
-// 失踪时照常出，点了不在队、不写已接回旗标、不记人物线进度，正文与编年史是「未能同行」版。
-// 南荒驿馆会合：死亡、失踪都不拦，用「未能同行」文案、不写已会合；拆信不等它。
+// 凝羽死亡后（总策划 2026-12-17 17:31 交办；用户 20:54、21:37 定）：两处山村接回按钮都不出，不在队，人物线断掉；
+// 南荒驿馆会合不拦，用「未能同行」文案、不写已会合；拆信不等它。她没有「失踪」状态，读到 missing 当没写。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -18,6 +17,7 @@ const init = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
 const repair = await loadTs('../src/utils/dataRepair.ts');
 const V = await loadTs('../src/modules/scenarioMods/validator.ts');
 const QV = await loadTs('../src/modules/scenarioMods/questLineView.ts');
+const C = await loadTs('../src/modules/scenarioMods/questLineContext.ts');
 const PR = await loadTs('../src/modules/scenarioMods/partyRejoinActions.ts');
 const mods = await loadMainlineMods();
 const NY = 'liuchao.character.ning_yu', FLAG = 'branch.ningyu.song_village_returned';
@@ -29,8 +29,7 @@ const SOURCES = {
   sceneLedger: (r, status) => { ((r.sceneLedger ||= {}).actors ||= {})[NY] = { characterId: NY, status }; },
   divergences: (r, status) => { r.divergences = [{ characterStates: [{ characterId: NY, status }] }]; },
 };
-const CASES = VILLAGES.flatMap(id => ['dead', 'missing'].flatMap(status => Object.keys(SOURCES).map(source => ({ id, status, source }))));
-const MISSING = CASES.filter(c => c.status === 'missing'), DEAD = CASES.filter(c => c.status === 'dead');
+const DEAD = VILLAGES.flatMap(id => Object.keys(SOURCES).map(source => ({ id, status: 'dead', source })));
 const offers = (save, id) => R.getCurrentStoryExplorationActions(save).filter(a => a.eventId === id);
 const beatOf = id => Q.QUEST_LINES.flatMap(l => l.beats).find(b => b.eventId === id);
 const contractOf = (save, id) => rt(save).events.find(e => e.id === id).playerCompletionContract;
@@ -74,40 +73,8 @@ test('死亡：两处接回按钮都不出，已经摆出来的也点不动；�
   }
 }));
 
-test('失踪时走接回拍：不在队、不写已接回旗标、不记人物线进度，拍照常完成', () => withFixedHost(async () => {
-  assert.equal(VILLAGES.length, 2);
-  for (const { id, status, source } of MISSING) {
-    const tag = [id, status, source].join(' ');
-    const save = village(id);
-    SOURCES[source](rt(save), status);
-    const list = offers(save, id);
-    assert.equal(list.length, 1, tag);
-    const r = rt(finish(save, list[0]));
-    assert.ok(r.pathReceipts[A.rejoinReceipt(id, NY, 'blocked')], tag);
-    assert.equal(P.isInParty(r, NY), false, tag);
-    assert.equal(r.flags[FLAG], undefined, tag + ' 不写已接回旗标');
-    assert.equal(r.questLineState?.receipts?.[beatOf(id).id], undefined, tag + ' 不记人物线进度');
-    assert.ok(r.completedEventIds.includes(id), tag);
-  }
-}));
-
-test('失踪时走接回拍：正文与编年史都是「未能同行」版，不演接回', () => withFixedHost(async () => {
-  for (const { id, status, source } of MISSING) {
-    const tag = [id, status, source].join(' '), own = A.partyBlockedVariant(id, NY);
-    assert.ok(own, tag);
-    const save = village(id);
-    SOURCES[source](rt(save), status);
-    const [offer] = offers(save, id);
-    const action = contractOf(save, id).actions.find(a => a.id === offer.actionId);
-    assert.deepEqual([...Object.values(action.outcomeText), action.fallbackText], Array(4).fill(own.outcome), tag);
-    assert.equal(action.cast, undefined, tag);
-    const entry = rt(finish(save, offer)).chronicle.find(e => e.id.endsWith('.' + id));
-    assert.deepEqual([entry.title, entry.detail], [own.chronicleTitle, own.chronicleDetail], tag);
-  }
-}));
-
-test('旧档：接回拍已完成、没有选择回执，死亡／失踪也不再推导为在队；状态正常的旧档照旧在队', () => {
-  for (const { id, status, source } of CASES) {
+test('旧档：接回拍已完成、没有选择回执，死亡后不再推导为在队；状态正常的旧档照旧在队', () => {
+  for (const { id, status, source } of DEAD) {
     const save = village(id), r = rt(save);
     past(r, id);
     r.flags[FLAG] = true;
@@ -118,8 +85,8 @@ test('旧档：接回拍已完成、没有选择回执，死亡／失踪也不�
   }
 });
 
-test('带上之后才死亡／失踪：不再推导为在队', () => withFixedHost(async () => {
-  for (const { id, status, source } of CASES) {
+test('带上之后才死亡：不再推导为在队', () => withFixedHost(async () => {
+  for (const { id, status, source } of DEAD) {
     const save = village(id);
     const r = rt(finish(save, offers(save, id).find(a => a.actionId.endsWith('.take'))));
     assert.equal(P.isInParty(r, NY), true, id);
@@ -128,32 +95,11 @@ test('带上之后才死亡／失踪：不再推导为在队', () => withFixedHo
   }
 }));
 
-test('旧档里已生成的受阻动作还是接回正文：读档后换成「未能同行」版，动作 id 与准备进度不变，重复读档不再改', () => withFixedHost(async () => {
-  for (const id of VILLAGES) {
-    const fresh = village(id), own = A.partyBlockedVariant(id, NY);
-    const pristine = mods.flatMap(m => m.scenario.events).find(e => e.id === id).playerCompletionContract.actions[0];
-    const blocked = contractOf(fresh, id).actions.find(a => a.id.endsWith('.blocked'));
-    for (const key of ['outcomeText', 'fallbackText', 'sceneObjective', 'cast', 'sceneLocation']) {
-      if (pristine[key] === undefined) delete blocked[key]; else blocked[key] = structuredClone(pristine[key]);
-    }
-    rt(fresh).flags['character.ning_yu.status'] = 'missing';
-    const ids = contractOf(fresh, id).actions.map(a => a.id);
-    LR.applyLoadRepairs(fresh);
-    const after = contractOf(fresh, id);
-    assert.deepEqual(after.actions.map(a => a.id), ids);
-    assert.equal(after.actions.find(a => a.id.endsWith('.blocked')).outcomeText.success, own.outcome, id);
-    const snapshot = structuredClone(after);
-    LR.applyLoadRepairs(fresh);
-    assert.deepEqual(contractOf(fresh, id), snapshot);
-    assert.equal(rt(finish(fresh, offers(fresh, id)[0])).flags[FLAG], undefined);
-  }
-}));
-
 // ── 南荒驿馆会合（Y5 选「留下」之后）──
 const REJOIN = 'lcq.event.blank_letter_and_dagu_ins_ningyu_rejoin', REJOIN_BEAT = 'beat.ningyu.y5_rejoin', REJOINED = 'branch.ningyu.y5_rejoined';
 const LETTER = 'lcq.event.blank_letter_and_dagu', OPEN = 'open_blank_letter_in_person', OPENED = 'blank_letter_confirmed';
 const inn = () => structuredClone(JSON.parse(readFileSync(new URL('./fixtures/checkpoints/nanhuang-05b-inn-stay-before-rejoin.json', import.meta.url), 'utf8')).saves[0].存档数据);
-const INN_CASES = ['dead', 'missing'].flatMap(status => Object.keys(SOURCES).map(source => ({ status, source })));
+const INN_CASES = Object.keys(SOURCES).map(source => ({ status: 'dead', source }));
 const letterOffer = save => R.getCurrentStoryEventActions(save).find(a => a.actionId === OPEN);
 function openLetter(save) {
   const action = letterOffer(save);
@@ -180,7 +126,7 @@ test('南荒会合拍，状态正常：会合之前拆信照旧暂扣，会合�
   assert.ok(r.questLineState.receipts[REJOIN_BEAT]);
 }));
 
-test('南荒会合拍，死亡／失踪：照常可点，用「未能同行」文案，不写已会合、不记人物线进度；之后能拆信，找回来也不再扣', () => withFixedHost(async () => {
+test('南荒会合拍，死亡：照常可点，用「未能同行」文案，不写已会合、不记人物线进度；之后能拆信', () => withFixedHost(async () => {
   for (const { status, source } of INN_CASES) {
     const tag = [status, source].join(' '), own = A.partyBlockedVariant(REJOIN, NY);
     const save = innWith(status, source), list = offers(save, REJOIN);
@@ -195,17 +141,11 @@ test('南荒会合拍，死亡／失踪：照常可点，用「未能同行」�
     const entry = r.chronicle.find(e => e.id.endsWith('.' + REJOIN));
     assert.deepEqual([entry.title, entry.detail], [own.chronicleTitle, own.chronicleDetail], tag);
     assert.equal(offers(after, REJOIN).length, 0, tag + ' 不重复出');
-    if (source === 'flags') {
-      const found = structuredClone(after);
-      delete rt(found).flags['character.ning_yu.status'];
-      assert.equal(offers(found, REJOIN).length, 0);
-      openLetter(found);
-    }
     openLetter(after);
   }
 }));
 
-test('南荒会合拍，死亡／失踪：不点会合也能直接拆信，拆完会合拍收起，主线这一拍走得完', () => withFixedHost(async () => {
+test('南荒会合拍，死亡：不点会合也能直接拆信，拆完会合拍收起，主线这一拍走得完', () => withFixedHost(async () => {
   for (const { status, source } of INN_CASES) {
     const tag = [status, source].join(' ');
     let save = innWith(status, source);
@@ -234,7 +174,7 @@ test('会合拍展开出「未能同行」动作后，关文件照样过校验',
   assert.deepEqual(V.validateScenarioMod(mod).issues, []);
 });
 
-test('受阻时的按钮与任务提示换成中性句，状态恢复后用回原文；原来的手打说法仍然认', () => withFixedHost(async () => {
+test('死亡时驿馆会合拍的按钮与任务提示换成中性句；原来的手打说法仍然认', () => withFixedHost(async () => {
   const hint = (save, id) => QV.questLineView(save).character.find(row => row.eventId === id)?.objective;
   for (const { status, source } of INN_CASES) {
     const tag = [status, source].join(' '), own = A.partyBlockedVariant(REJOIN, NY), save = innWith(status, source);
@@ -243,15 +183,39 @@ test('受阻时的按钮与任务提示换成中性句，状态恢复后用回�
     assert.deepEqual([action.label, action.actionText, offer.playerLine, hint(save, REJOIN)], [own.label, own.label, own.label, own.objective], tag);
     assert.ok(action.intentMatch.matchAny.includes('等小魏带凝羽'), tag);
   }
-  const back = innWith('missing', 'flags');
-  delete rt(back).flags['character.ning_yu.status'];
-  const next = R.advanceScenarioRuntime(back).saveData;
-  assert.equal(hint(next, REJOIN), beatOf(REJOIN).objective);
-  assert.match(offers(next, REJOIN)[0].label, /小魏带凝羽到驿馆会合$/);
-  for (const { id, status, source } of MISSING) {
-    const save = village(id);
-    assert.equal(hint(save, id), beatOf(id).objective, id);
-    SOURCES[source](rt(save), status);
-    assert.equal(hint(save, id), A.partyBlockedVariant(id, NY).objective, id);
+}));
+
+test('她没有失踪状态：任一来源写出 missing 都当没写，接回、会合照常', () => withFixedHost(async () => {
+  for (const source of Object.keys(SOURCES)) {
+    for (const id of VILLAGES) {
+      const plain = village(id), save = village(id);
+      SOURCES[source](rt(save), 'missing');
+      assert.deepEqual(offers(save, id).map(a => a.label), offers(plain, id).map(a => a.label), [id, source].join(' '));
+      const r = rt(finish(save, offers(save, id).find(a => a.actionId.endsWith('.take')) || offers(save, id)[0]));
+      assert.equal(P.isInParty(r, NY), true, [id, source].join(' '));
+      assert.equal(r.flags[FLAG], true, [id, source].join(' '));
+    }
+  }
+  for (const source of ['flags', 'divergences']) {
+    const save = innWith('missing', source), [offer] = offers(save, REJOIN);
+    assert.match(offer.label, /小魏带凝羽到驿馆会合$/, source);
+    assert.equal(letterOffer(save), undefined, source + ' 会合之前照旧不能拆信');
+    assert.equal(rt(finish(save, offer)).flags[REJOINED], true, source);
+  }
+}));
+
+test('死亡后人物线断掉：除驿馆会合拍外，她的拍都不再出', () => withFixedHost(async () => {
+  const line = Q.QUEST_LINES.find(l => l.beats.some(b => b.id === REJOIN_BEAT));
+  const others = line.beats.filter(b => b.id !== REJOIN_BEAT);
+  for (const beat of others) {
+    const text = JSON.stringify(beat.requires);
+    assert.ok(text.includes(`"presentActor":"${NY}"`) || text.includes('"status":"dead"'), beat.id);
+  }
+  for (const source of Object.keys(SOURCES)) {
+    const save = village(VILLAGES[0]), r = rt(save);
+    ((r.sceneLedger ||= {}).actors ||= {})[NY] = { characterId: NY, status: 'present' };
+    assert.ok(C.questLineContext(save).presentActorIds.includes(NY), source);
+    SOURCES[source](r, 'dead');
+    assert.ok(!C.questLineContext(save).presentActorIds.includes(NY), source);
   }
 }));
