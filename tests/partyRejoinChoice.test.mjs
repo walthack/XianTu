@@ -173,12 +173,13 @@ function village(id) {
   I.syncPlayerLedgers(r);
   return save;
 }
-test('凝羽两拍 requires 原样，只有带上才落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
+test('凝羽两拍 requires 逐条核对（含死亡时不出），只有带上才落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
   for (const id of [SONG, TQ]) {
     const beat = Q.QUEST_LINES.flatMap(l => l.beats).find(b => b.eventId === id);
     assert.deepEqual(beat.requires, { all: [
       { not: { partyMember: NY } }, { acquaintedAtLeast: { actorId: NY, kind: 'encountered' } },
       { not: { flag: { id: 'branch.ningyu.song_village_returned', value: true } } }, { eventDone: CURE },
+      { not: { actorStatus: { actorId: NY, status: 'dead' } } },
     ] });
     const save = village(id);
     const [take, leave] = pair(offers(save, id));
@@ -193,17 +194,12 @@ test('凝羽两拍 requires 原样，只有带上才落人物线回执，只有�
   }
 }));
 
-test('白名单新拍硬拦截，既有无回执旧档仍按原规则', () => {
-  for (const status of ['dead', 'missing']) {
-    const save = village(SONG);
-    rt(save).flags['character.ning_yu.status'] = status;
-    const list = offers(save, SONG);
-    assert.equal(list.length, 1);
-    assert.ok(!list[0].label.includes(TAKE) && !list[0].label.includes(LEAVE));
-    const r = rt(finish(save, list[0]));
-    assert.ok(!P.isInParty(r, NY));
-    assert.ok(P.isInParty({ ...r, pathReceipts: {} }, NY));
-  }
+test('白名单拍：死亡时不出按钮，既有无回执旧档也不绕过', () => {
+  const save = village(SONG);
+  rt(save).flags['character.ning_yu.status'] = 'dead';
+  assert.equal(offers(save, SONG).length, 0);
+  past(rt(save), SONG);
+  assert.ok(!P.isInParty(rt(save), NY));
 });
 
 test('救萧拍两种选择都不能跳过战斗，场面按实际选择结算', async () => {

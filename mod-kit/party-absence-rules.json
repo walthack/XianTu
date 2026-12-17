@@ -1,8 +1,11 @@
 {
   "version": 1,
-  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin 中仅 partyRejoinChoice.states 允许玩家决定是否归队，其余状态优先硬拦截。③ partyRejoinAllowlist 仅供已完成且无选择回执的旧档默认带上，保留凝羽山村接回两拍；新选择优先。④ partyLeaveVariants＝选「不带」时这一拍单独改写的部分：skipStateIds 是不写的旗标（凝羽两拍不写 song_village_returned，另一拍仍可接回），outcome 整段替换结算正文，chronicleTitle／chronicleDetail 替换编年史；没写的字段用 partyRejoinChoice.leaveNote 接在原文后面。拒绝后往后各拍的缺席文本在 absence-variants.json 的 companionRefusals。",
+  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin 中仅 partyRejoinChoice.states 允许玩家决定是否归队，其余状态优先硬拦截。③ partyRejoinAllowlist 仅供已完成且无选择回执的旧档默认带上，保留凝羽山村接回两拍；新选择优先。④ partyLeaveVariants＝选「不带」时这一拍单独改写的部分：skipStateIds 是不写的旗标（凝羽两拍不写 song_village_returned，另一拍仍可接回），outcome 整段替换结算正文，chronicleTitle／chronicleDetail 替换编年史；没写的字段用 partyRejoinChoice.leaveNote 接在原文后面。partyReunionBeats＝会合拍（不是入队拍）：此人死亡时照常可点，outcome、编年史、label（按钮）、objective（任务提示）换成写在这里的文字。ignoredStatuses＝此人不存在的状态，读到也当没写。拒绝后往后各拍的缺席文本在 absence-variants.json 的 companionRefusals。",
   "characterStatusWrites": [
     { "eventId": "lyg.event.buddhist_conspiracy_02_beat", "characterId": "liuchao.character.xiao_zi", "status": "missing", "note": "唐线渭水被掳，小紫失踪（解法 1）" }
+  ],
+  "ignoredStatuses": [
+    { "characterId": "liuchao.character.ning_yu", "status": "missing", "note": "凝羽只有在队、留在南荒养伤、已死三种，没有失踪（用户 2026-12-17 21:37 定）；模型对账可能写出 missing，当没写" }
   ],
   "partyStateBlocksJoin": ["dead", "missing", "departed"],
   "partyRejoinChoice": {
@@ -36,6 +39,18 @@
       "eventId": "lcq.event.wuerlang_joins",
       "characterId": "liuchao.character.wu_er_lang",
       "chronicleTitle": "武二郎未入队【临时文本·待剧情核】"
+    }
+  ],
+  "partyReunionBeats": [
+    {
+      "note": "不是入队拍：凝羽留在峒外，到驿馆会合。死亡时照常可点，改用「未能同行」文案，不写「已会合」；当面拆信不再等这一拍（用户 2026-12-17 20:54 定）。",
+      "eventId": "lcq.event.blank_letter_and_dagu_ins_ningyu_rejoin",
+      "characterId": "liuchao.character.ning_yu",
+      "label": "小魏独自到驿馆",
+      "objective": "驿馆安顿下来了，小魏独自来了。",
+      "outcome": "这一趟你没能接回凝羽，凝羽未能与你同行。【临时文本·待剧情核】",
+      "chronicleTitle": "未能接回凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没能接回凝羽，凝羽未能同行。【临时文本·待剧情核】"
     }
   ],
   "partyLeaveSettlement": {

@@ -1,5 +1,5 @@
 {
-  "version": "204f510f2e62c91a",
+  "version": "9f319f72afe7cd5f",
   "contracts": [
     {
       "meta": {
@@ -30127,13 +30127,29 @@
               {
                 "kind": "setState",
                 "stateId": "branch.ningyu.y5_rejoined",
-                "value": true
+                "value": true,
+                "when": {
+                  "not": {
+                    "actorStatus": {
+                      "actorId": "liuchao.character.ning_yu",
+                      "status": "dead"
+                    }
+                  }
+                }
               },
               {
                 "kind": "setReceipt",
                 "receiptId": "rcpt.ningyu.y5_rejoin",
                 "mutexGroupId": "mutex.ningyu.y5_rejoin",
-                "consumeAtEventIds": []
+                "consumeAtEventIds": [],
+                "when": {
+                  "not": {
+                    "actorStatus": {
+                      "actorId": "liuchao.character.ning_yu",
+                      "status": "dead"
+                    }
+                  }
+                }
               }
             ]
           },
@@ -30885,6 +30901,14 @@
               },
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
+              },
+              {
+                "not": {
+                  "actorStatus": {
+                    "actorId": "liuchao.character.ning_yu",
+                    "status": "dead"
+                  }
+                }
               }
             ]
           },
@@ -30958,6 +30982,14 @@
               },
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
+              },
+              {
+                "not": {
+                  "actorStatus": {
+                    "actorId": "liuchao.character.ning_yu",
+                    "status": "dead"
+                  }
+                }
               }
             ]
           },
