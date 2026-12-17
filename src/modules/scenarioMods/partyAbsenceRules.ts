@@ -29,9 +29,11 @@ export interface PartyAbsenceRules {
     leaveNote: string;
   };
   partyLeaveVariants?: PartyLeaveVariant[];
+  /** 白名单拍被硬拦截（回执「未能同行」）时换掉的正文与编年史；只改文字，不用 skipStateIds。 */
+  partyBlockedVariants?: Omit<PartyLeaveVariant, 'skipStateIds'>[];
   /** 选「不带」时这一拍不结算此人的人物线进度与好感（配置驱动）。 */
   partyLeaveSettlement?: { skipOwnerLineProgress?: boolean; skipEffectKinds?: string[]; skipSharedExperienceAffinity?: boolean };
-  /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口。 */
+  /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口；只豁免离队，死亡、失踪不豁免。 */
   partyRejoinAllowlist?: PartyRejoinRule[];
 }
 
@@ -111,6 +113,8 @@ export const isRejoinAllowed = (eventId: string, characterId: string, rules: Par
 
 export const partyLeaveVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
   partyAbsenceRules().partyLeaveVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
+export const partyBlockedVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
+  partyAbsenceRules().partyBlockedVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
 
 /**
  * 通用「事件写入 status」：按编年史完成顺序套用 characterStatusWrites，只在目标键尚无值时写（不覆盖已写结果，#261 口径）。
@@ -137,10 +141,11 @@ export function syncCharacterStatusWrites(runtime: unknown, rules: PartyAbsenceR
 }
 
 /**
- * 这一拍选了「不带」的人（按本拍 partyJoins 规则与本拍的选择回执）。只看本拍：老档没有选择回执时为空，读档不回算。
+ * 这一拍没有接回的人：选了「不带」，或死亡、失踪等硬拦截（回执「未能同行」）。
+ * 按本拍 partyJoins 规则与本拍的选择回执。只看本拍：老档没有选择回执时为空，读档不回算。
  */
 export function partyLeftHere(runtime: unknown, eventId: string): string[] {
   const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
   const ids = (playerLedgerRules().partyJoins ?? []).filter(rule => rule.eventId === eventId).map(rule => rule.characterId);
-  return [...new Set(ids)].filter(id => rejoinDecision(receipts, eventId, id) === 'leave');
+  return [...new Set(ids)].filter(id => ['leave', 'blocked'].includes(rejoinDecision(receipts, eventId, id) ?? ''));
 }

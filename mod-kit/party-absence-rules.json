@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin 中仅 partyRejoinChoice.states 允许玩家决定是否归队，其余状态优先硬拦截。③ partyRejoinAllowlist 仅供已完成且无选择回执的旧档默认带上，保留凝羽山村接回两拍；新选择优先。④ partyLeaveVariants＝选「不带」时这一拍单独改写的部分：skipStateIds 是不写的旗标（凝羽两拍不写 song_village_returned，另一拍仍可接回），outcome 整段替换结算正文，chronicleTitle／chronicleDetail 替换编年史；没写的字段用 partyRejoinChoice.leaveNote 接在原文后面。拒绝后往后各拍的缺席文本在 absence-variants.json 的 companionRefusals。",
+  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin 中仅 partyRejoinChoice.states 允许玩家决定是否归队，其余状态优先硬拦截。③ partyRejoinAllowlist 仅供已完成且无选择回执的旧档默认带上，保留凝羽山村接回两拍；新选择优先。④ partyLeaveVariants＝选「不带」时这一拍单独改写的部分：skipStateIds 是不写的旗标（凝羽两拍不写 song_village_returned，另一拍仍可接回），outcome 整段替换结算正文，chronicleTitle／chronicleDetail 替换编年史；没写的字段用 partyRejoinChoice.leaveNote 接在原文后面。partyBlockedVariants＝白名单拍遇到死亡／失踪等硬拦截（回执「未能同行」）时换掉的结算正文与编年史，只改文字。拒绝后往后各拍的缺席文本在 absence-variants.json 的 companionRefusals。",
   "characterStatusWrites": [
     { "eventId": "lyg.event.buddhist_conspiracy_02_beat", "characterId": "liuchao.character.xiao_zi", "status": "missing", "note": "唐线渭水被掳，小紫失踪（解法 1）" }
   ],
@@ -36,6 +36,22 @@
       "eventId": "lcq.event.wuerlang_joins",
       "characterId": "liuchao.character.wu_er_lang",
       "chronicleTitle": "武二郎未入队【临时文本·待剧情核】"
+    }
+  ],
+  "partyBlockedVariants": [
+    {
+      "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+      "characterId": "liuchao.character.ning_yu",
+      "outcome": "这一趟你没能接回凝羽，凝羽未能与你同行。【临时文本·待剧情核】",
+      "chronicleTitle": "未能接回凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没能接回凝羽，凝羽未能同行。【临时文本·待剧情核】"
+    },
+    {
+      "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+      "characterId": "liuchao.character.ning_yu",
+      "outcome": "这一趟你没能接回凝羽，凝羽未能与你同行。【临时文本·待剧情核】",
+      "chronicleTitle": "未能接回凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没能接回凝羽，凝羽未能同行。【临时文本·待剧情核】"
     }
   ],
   "partyLeaveSettlement": {

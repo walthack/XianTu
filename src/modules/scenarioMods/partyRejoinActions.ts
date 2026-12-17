@@ -2,7 +2,7 @@
 import type { ScenarioPlayerCompletionContract } from './schema';
 import type { RuntimeState } from './runtime';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
-import { isRejoinAllowed, partyAbsence, partyAbsenceRules, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
+import { isRejoinAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, partyLeftHere, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
 import { pendingPartyRejoins } from './partyLedger';
 import { partyActionId, originalPartyActionId } from './partyRejoinId';
 import { entityName } from './namedEntities';
@@ -14,9 +14,9 @@ type Decision = { characterId: string; decision: RejoinDecision };
 
 const leaveNote = (text: Text, characterId: string): string => text.leaveNote.replaceAll('{name}', entityName('character', characterId));
 
-/** 选「不带」的正文：配置里单独写了就整段换（不演原场面），否则原文后面接一句。只改文字，动作效果不变。 */
-function applyLeaveText(action: Action, eventId: string, characterId: string, text: Text): void {
-  const own = partyLeaveVariant(eventId, characterId)?.outcome;
+/** 选「不带」或被硬拦截的正文：配置里单独写了就整段换（不演原场面），否则原文后面接一句。只改文字，动作效果不变。 */
+function applyAbsentText(action: Action, eventId: string, characterId: string, decision: 'leave' | 'blocked', text: Text): void {
+  const own = (decision === 'leave' ? partyLeaveVariant : partyBlockedVariant)(eventId, characterId)?.outcome;
   const note = leaveNote(text, characterId);
   const rewrite = (value: string): string => own ?? value + note;
   action.outcomeText = { success: rewrite(action.outcomeText.success), partial: rewrite(action.outcomeText.partial), failure: rewrite(action.outcomeText.failure) };
@@ -28,14 +28,16 @@ function applyLeaveText(action: Action, eventId: string, characterId: string, te
   } else if (action.fixedFacts?.length) action.fixedFacts = [...action.fixedFacts, note];
 }
 
-/** 一拍完成时把拒绝写进编年史用的事件名与概要（runtime 按事件副本落编年史）。幂等。 */
+/** 一拍完成时把拒绝、硬拦截写进编年史用的事件名与概要（runtime 按事件副本落编年史）。幂等。 */
 export function applyPartyLeaveRecord(runtime: unknown, event: { id: string; name?: string; objective?: string; axisBeat?: string; description?: string }): void {
   const text = partyAbsenceRules().partyRejoinChoice;
   const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts;
   if (!text || !receipts) return;
   for (const { eventId, characterId } of playerLedgerRules().partyJoins ?? []) {
-    if (eventId !== event.id || rejoinDecision(receipts, eventId, characterId) !== 'leave') continue;
-    const own = partyLeaveVariant(eventId, characterId), note = leaveNote(text, characterId);
+    if (eventId !== event.id) continue;
+    const decision = rejoinDecision(receipts, eventId, characterId);
+    if (decision !== 'leave' && decision !== 'blocked') continue;
+    const own = (decision === 'leave' ? partyLeaveVariant : partyBlockedVariant)(eventId, characterId), note = leaveNote(text, characterId);
     if (own?.chronicleTitle) event.name = own.chronicleTitle;
     const detail = event.objective || event.axisBeat || event.description || '';
     if (own?.chronicleDetail) event.objective = own.chronicleDetail;
@@ -43,11 +45,11 @@ export function applyPartyLeaveRecord(runtime: unknown, event: { id: string; nam
   }
 }
 
-/** 这次结算里因「不带」而不写的旗标。 */
+/** 这次结算里因没接回（「不带」或「未能同行」）而不写的旗标。 */
 export function partyLeaveSkippedStates(runtime: unknown, eventId: string): Set<string> {
-  const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
+  const leftHere = partyLeftHere(runtime, eventId);
   return new Set((partyAbsenceRules().partyLeaveVariants ?? [])
-    .filter(item => item.eventId === eventId && rejoinDecision(receipts, eventId, item.characterId) === 'leave')
+    .filter(item => item.eventId === eventId && leftHere.includes(item.characterId))
     .flatMap(item => item.skipStateIds ?? []));
 }
 
@@ -63,7 +65,7 @@ function withDecision(action: Action, eventId: string, decisions: Decision[], te
     next.intentMatch = { matchAny: [label] };
   }
   // 准备步（独立判定拍）只记选择，正文仍由后面的原动作给。
-  if (action.kind !== 'prepare') for (const d of decisions) if (d.decision === 'leave') applyLeaveText(next, eventId, d.characterId, text);
+  if (action.kind !== 'prepare') for (const d of decisions) if (d.decision !== 'take') applyAbsentText(next, eventId, d.characterId, d.decision, text);
   for (const outcome of outcomes) {
     const effects = action.outcomeEffects?.[outcome];
     next.outcomeEffects![outcome] = { ...effects, pathReceipts: [
@@ -135,6 +137,19 @@ function contractHash(contract: ScenarioPlayerCompletionContract): string {
   return seedHash(stable(copy)).toString(16).padStart(8, '0');
 }
 
+/** 已存进存档的「未能同行」动作仍是旧的接回正文时，换成受阻正文。动作 id、效果不变；幂等。 */
+function refreshBlockedText(rt: Partial<RuntimeState>, eventId: string, contract: ScenarioPlayerCompletionContract, characterIds: string[], text: Text): void {
+  for (const characterId of characterIds) {
+    const own = partyBlockedVariant(eventId, characterId)?.outcome;
+    const stale = own ? contract.actions.filter(a => a.id.endsWith('.party_rejoin.' + characterId + '.blocked') && a.outcomeText.success !== own) : [];
+    if (!stale.length) continue;
+    const state = rt.eventActionStates?.[eventId];
+    const migrate = state && state.contractHash === contractHash(contract);
+    for (const action of stale) applyAbsentText(action, eventId, characterId, 'blocked', text);
+    if (migrate) state.contractHash = contractHash(contract);
+  }
+}
+
 /** 建档、切关、回合推进和读档共用。无离队的普通拍不改合同（保留线性步骤、单动作输入等行为）。 */
 export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRules = playerLedgerRules()): void {
   const rt = runtime as Partial<RuntimeState>;
@@ -142,6 +157,9 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
   if (!text || !Array.isArray(rt?.events) || !rules.partyJoins?.length) return;
   const joins = rules.partyJoins;
   const ids = new Set(joins.map(r => r.eventId));
+  for (const e of rt.events) if (ids.has(e.id) && e.playerCompletionContract) {
+    refreshBlockedText(rt, e.id, e.playerCompletionContract, joins.filter(r => r.eventId === e.id).map(r => r.characterId), text);
+  }
   const events = rt.events.filter(e => ids.has(e.id) && e.playerCompletionContract
     && (joins.filter(r => r.eventId === e.id).length > 1
       || !e.playerCompletionContract.actions.some(a => originalPartyActionId(a.id) !== a.id))

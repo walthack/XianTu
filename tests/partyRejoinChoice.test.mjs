@@ -193,7 +193,7 @@ test('凝羽两拍 requires 原样，只有带上才落人物线回执，只有�
   }
 }));
 
-test('白名单新拍硬拦截，既有无回执旧档仍按原规则', () => {
+test('白名单新拍硬拦截，既有无回执旧档也不绕过死亡、失踪', () => {
   for (const status of ['dead', 'missing']) {
     const save = village(SONG);
     rt(save).flags['character.ning_yu.status'] = status;
@@ -202,7 +202,7 @@ test('白名单新拍硬拦截，既有无回执旧档仍按原规则', () => {
     assert.ok(!list[0].label.includes(TAKE) && !list[0].label.includes(LEAVE));
     const r = rt(finish(save, list[0]));
     assert.ok(!P.isInParty(r, NY));
-    assert.ok(P.isInParty({ ...r, pathReceipts: {} }, NY));
+    assert.ok(!P.isInParty({ ...r, pathReceipts: {} }, NY));
   }
 });
 
