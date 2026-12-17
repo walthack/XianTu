@@ -44,7 +44,9 @@ const KEPT = {
 const EXIT = { [SB]: 'lyl.lin_an_bridge', [SE]: 'lyl.xiaoyingzhou_blacksea_trap', [SL]: 'lyl.han_palace_endgame' };
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
-const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
+// 「飞羽族」统一改成「羽族」（裁定 #252，2026-12-17）：比对前把旧版里的这个词换掉，别的仍逐字比。
+const RENAMED = text => text.replaceAll('飞羽族', '羽族');
+const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(RENAMED(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString()))]));
 const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, JSON.parse(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
 const OLD_EVENT = Object.fromEntries(STAGES.flatMap(s => BEFORE[s].scenario.events.map(e => [e.id, e])));
 const OLD = Object.fromEntries(Object.entries(OLD_EVENT).map(([id, e]) => [id, e.playerCompletionContract]));
@@ -142,7 +144,7 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
     const fengbo = doc.scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo');
     if (fengbo) fengbo.narrativeVariants[1].description = '';
     return doc; };
-  for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()), `${f} 除开场地点外一个字不动`);
+  for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 除开场地点外一个字不动`);
   assert.equal(execSync(`git diff --stat ${BASE} -- ${overlays.filter(f => f !== heOverlay).join(' ')}`).toString(), '', '补丁表一个字不动');
 });
 

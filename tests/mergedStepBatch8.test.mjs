@@ -57,7 +57,9 @@ const EXIT = { [SA]: 'lyg.changgan_interlude', [SG]: 'lyg.liangzhou_league' };
 const MASKED = { [Y('xiao_zi_departure')]: ['小紫', '紫衣少女'] };
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
-const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
+// 「飞羽族」统一改成「羽族」（裁定 #252，2026-12-17）：比对前把旧版里的这个词换掉，别的仍逐字比。
+const RENAMED = text => text.replaceAll('飞羽族', '羽族');
+const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(RENAMED(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString()))]));
 const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, JSON.parse(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
 const OLD_EVENT = Object.fromEntries(STAGES.flatMap(s => BEFORE[s].scenario.events.map(e => [e.id, e])));
 const OLD = Object.fromEntries(Object.entries(OLD_EVENT).map(([id, e]) => [id, e.playerCompletionContract]));
@@ -142,7 +144,7 @@ test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和�
   // 只钉现行版孪生关的数据没动。原先连整个补丁表目录、内容包目录一起比，此后任何内容改动都会让它红（2026-12-02 两次），收窄到孪生关。
   // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：孪生关只多了 scenario.opening.locationId 一项，抹掉这一项后整份和并步前逐字比
   const sansOpeningLocation = text => { const doc = JSON.parse(text); delete doc.scenario.opening.locationId; return doc; };
-  for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()), `${f} 除开场地点外一个字不动`);
+  for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 除开场地点外一个字不动`);
 });
 
 test('第八批账本效果：22 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {
