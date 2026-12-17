@@ -18,6 +18,10 @@ export interface PartyLeaveVariant {
   outcome?: string;
   chronicleTitle?: string; chronicleDetail?: string;
 }
+export interface PartyBlockedVariant extends Omit<PartyLeaveVariant, 'skipStateIds'> {
+  /** 受阻时的按钮文字、人物日志里的任务提示；没写就用原文。 */
+  label?: string; objective?: string;
+}
 export interface PartyAbsenceRules {
   version: 1;
   characterStatusWrites?: CharacterStatusWrite[];
@@ -30,9 +34,9 @@ export interface PartyAbsenceRules {
   };
   partyLeaveVariants?: PartyLeaveVariant[];
   /** 白名单拍被硬拦截（回执「未能同行」）时换掉的正文与编年史；只改文字，不用 skipStateIds。 */
-  partyBlockedVariants?: Omit<PartyLeaveVariant, 'skipStateIds'>[];
+  partyBlockedVariants?: PartyBlockedVariant[];
   /** 会合拍（不是入队拍，不改在队账，也不问带不带）：此人死亡、失踪时照常可点，按「未能同行」结算。文案随条目写。 */
-  partyReunionBeats?: Omit<PartyLeaveVariant, 'skipStateIds'>[];
+  partyReunionBeats?: PartyBlockedVariant[];
   /** 选「不带」时这一拍不结算此人的人物线进度与好感（配置驱动）。 */
   partyLeaveSettlement?: { skipOwnerLineProgress?: boolean; skipEffectKinds?: string[]; skipSharedExperienceAffinity?: boolean };
   /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口；只豁免离队，死亡、失踪不豁免。 */
@@ -115,8 +119,11 @@ export const isRejoinAllowed = (eventId: string, characterId: string, rules: Par
 
 export const partyLeaveVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
   partyAbsenceRules().partyLeaveVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
-export const partyBlockedVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
+export const partyBlockedVariant = (eventId: string, characterId: string): PartyBlockedVariant | undefined =>
   [...partyAbsenceRules().partyBlockedVariants ?? [], ...partyAbsenceRules().partyReunionBeats ?? []].find(item => item.eventId === eventId && item.characterId === characterId);
+/** 此人死亡、失踪时，这一拍在人物日志里的任务提示；没写或没受阻就返回 undefined，用原文。 */
+export const blockedObjective = (runtime: unknown, eventId: string, characterIds: readonly string[]): string | undefined =>
+  characterIds.filter(id => partyAbsence(runtime, id) === 'hard').map(id => partyBlockedVariant(eventId, id)?.objective).find(Boolean);
 /** 可能没接回人的拍：入队拍，加上会合拍。 */
 export const absenceBeats = (joins: readonly PartyRejoinRule[] = playerLedgerRules().partyJoins ?? []): PartyRejoinRule[] =>
   [...joins, ...partyAbsenceRules().partyReunionBeats ?? []];

@@ -64,6 +64,13 @@ function withDecision(action: Action, eventId: string, decisions: Decision[], te
     next.actionText = label;
     next.intentMatch = { matchAny: [label] };
   }
+  // 受阻动作自己的按钮文字；原来的说法照样认，手打会合的话仍走这一拍。
+  const blockedLabel = decisions.length === 1 && decisions[0].decision === 'blocked' ? partyBlockedVariant(eventId, decisions[0].characterId)?.label : undefined;
+  if (blockedLabel) {
+    next.label = blockedLabel;
+    next.actionText = blockedLabel;
+    next.intentMatch = { ...action.intentMatch, matchAny: [blockedLabel, ...(action.intentMatch?.matchAny ?? [])] };
+  }
   // 准备步（独立判定拍）只记选择，正文仍由后面的原动作给。
   if (action.kind !== 'prepare') for (const d of decisions) if (d.decision !== 'take') applyAbsentText(next, eventId, d.characterId, d.decision, text);
   for (const outcome of outcomes) {

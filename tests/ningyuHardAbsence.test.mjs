@@ -17,6 +17,7 @@ const Q = await loadTs('../src/modules/scenarioMods/questLines.ts');
 const init = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
 const repair = await loadTs('../src/utils/dataRepair.ts');
 const V = await loadTs('../src/modules/scenarioMods/validator.ts');
+const QV = await loadTs('../src/modules/scenarioMods/questLineView.ts');
 const PR = await loadTs('../src/modules/scenarioMods/partyRejoinActions.ts');
 const mods = await loadMainlineMods();
 const NY = 'liuchao.character.ning_yu', FLAG = 'branch.ningyu.song_village_returned';
@@ -232,3 +233,25 @@ test('会合拍展开出「未能同行」动作后，关文件照样过校验',
   assert.ok(contract.actions.some(a => a.id.endsWith('.blocked')));
   assert.deepEqual(V.validateScenarioMod(mod).issues, []);
 });
+
+test('受阻时的按钮与任务提示换成中性句，状态恢复后用回原文；原来的手打说法仍然认', () => withFixedHost(async () => {
+  const hint = (save, id) => QV.questLineView(save).character.find(row => row.eventId === id)?.objective;
+  for (const { status, source } of INN_CASES) {
+    const tag = [status, source].join(' '), own = A.partyBlockedVariant(REJOIN, NY), save = innWith(status, source);
+    const [offer] = offers(save, REJOIN), action = contractOf(save, REJOIN).actions.find(a => a.id === offer.actionId);
+    assert.ok(own.label && own.objective, tag);
+    assert.deepEqual([action.label, action.actionText, offer.playerLine, hint(save, REJOIN)], [own.label, own.label, own.label, own.objective], tag);
+    assert.ok(action.intentMatch.matchAny.includes('等小魏带凝羽'), tag);
+  }
+  const back = innWith('missing', 'flags');
+  delete rt(back).flags['character.ning_yu.status'];
+  const next = R.advanceScenarioRuntime(back).saveData;
+  assert.equal(hint(next, REJOIN), beatOf(REJOIN).objective);
+  assert.match(offers(next, REJOIN)[0].label, /小魏带凝羽到驿馆会合$/);
+  for (const { id, status, source } of MISSING) {
+    const save = village(id);
+    assert.equal(hint(save, id), beatOf(id).objective, id);
+    SOURCES[source](rt(save), status);
+    assert.equal(hint(save, id), A.partyBlockedVariant(id, NY).objective, id);
+  }
+}));
