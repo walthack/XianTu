@@ -19,6 +19,7 @@ import { lineUnlockConfig } from './lineUnlock';
 import { isAcquaintanceKind } from './acquaintanceLedger';
 import { checkBeatConsequence } from './beatConsequences';
 import { indexIds, knownEventIds, playerIdentityDefs, playerLedgerRules } from './playerLedgerRules';
+import { absenceBeats } from './partyAbsenceRules';
 import { SECONDARY_LINES } from './secondaryLines';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { NATION_LINE_IDS } from '../sceneModule/numbersRegistry';
@@ -2434,7 +2435,7 @@ function checkLedgerRefs(refs: LedgerConditionRef[], eventIds: Set<string>, char
     if (kind === 'line' && !lineIds.has(id)) add(path, 'missing_reference', `Unknown line id "${id}".`);
     if ((kind === 'acq' || kind === 'favor') && !characterIds.has(id) && getRegistryNamesById(id).length === 0) add(path, 'missing_reference', `Unknown character id "${id}".`);
     if (kind === 'item' && !itemGroupIds.has(id) && !itemIds.has(id) && !indexItemIds.has(id)) add(path, 'missing_reference', `Unknown item or item group id "${id}".`);
-    if (kind === 'partyRejoin' && !playerLedgerRules().partyJoins?.some(rule => id === `${rule.eventId}:${rule.characterId}`)) {
+    if (kind === 'partyRejoin' && !absenceBeats().some(rule => id === `${rule.eventId}:${rule.characterId}`)) {
       add(path, 'missing_reference', `Unknown party join "${id}".`);
     }
     if (kind === 'party' && !indexCharacterIds.has(id)) add(path, 'missing_reference', `Unknown character id "${id}" (party.* needs entity index kind=character).`);

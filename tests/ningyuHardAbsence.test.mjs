@@ -16,6 +16,8 @@ const H = await loadTs('../src/modules/scenarioMods/stayRejoin.ts');
 const Q = await loadTs('../src/modules/scenarioMods/questLines.ts');
 const init = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
 const repair = await loadTs('../src/utils/dataRepair.ts');
+const V = await loadTs('../src/modules/scenarioMods/validator.ts');
+const PR = await loadTs('../src/modules/scenarioMods/partyRejoinActions.ts');
 const mods = await loadMainlineMods();
 const NY = 'liuchao.character.ning_yu', FLAG = 'branch.ningyu.song_village_returned';
 const JOIN = 'lcq.event.s02_06', CURE = 'lcq.event.shanghou_cures_ice_gu';
@@ -221,3 +223,12 @@ test('南荒会合拍，死亡／失踪：不点会合也能直接拆信，拆�
     assert.equal(rt(save).flags[REJOINED], undefined, tag);
   }
 }));
+
+test('会合拍展开出「未能同行」动作后，关文件照样过校验', () => {
+  const mod = structuredClone(mods.find(m => m.scenario.events.some(e => e.id === REJOIN)));
+  assert.deepEqual(V.validateScenarioMod(mod).issues, []);
+  PR.syncPartyRejoinActions({ events: mod.scenario.events, flags: { 'character.ning_yu.status': 'dead' } });
+  const contract = mod.scenario.events.find(e => e.id === REJOIN).playerCompletionContract;
+  assert.ok(contract.actions.some(a => a.id.endsWith('.blocked')));
+  assert.deepEqual(V.validateScenarioMod(mod).issues, []);
+});
