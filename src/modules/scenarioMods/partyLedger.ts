@@ -78,7 +78,7 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       const decision = rejoinDecision(receipts, eventId, rule.characterId);
       const absent = leftAt !== eventId && (leftAt !== undefined || status(rule.characterId));
       // 只在没有选择回执时重放旧规则（包括白名单默认带上）。拒绝即使在离队状态消失后也有效。
-      // 死亡、失踪一律不入队，白名单只豁免离队（用户 2026-12-17）。
+      // 死亡、失踪一律不入队，白名单只豁免离队（总策划 2026-12-17 17:31 交办口径；死亡不复活见规则库 R-018）。
       const blocked = status(rule.characterId) === 'hard' || (decision === undefined
         ? Boolean(absent) && !isRejoinAllowed(eventId, rule.characterId, absence)
         : decision !== 'take');

@@ -1,4 +1,4 @@
-// 凝羽死亡／失踪时两处山村接回（用户 2026-12-17 点名先修）：不在队、不写已接回旗标、不记人物线进度，正文与编年史是「未能同行」版。
+// 凝羽死亡／失踪时两处山村接回（总策划 2026-12-17 17:31 交办）：不在队、不写已接回旗标、不记人物线进度，正文与编年史是「未能同行」版。
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadTs } from './loadTs.mjs';

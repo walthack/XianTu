@@ -141,7 +141,7 @@ export function settleQuestLineEffects(
   // 没接回（选「不带」，或死亡、失踪受阻）：配置点名的旗标不写，别的接回入口才不会跟着关。
   const skipped = partyLeaveSkippedStates(r, event.id);
   if (skipped.size) plan.effects = plan.effects.filter((e: LineEffect) => !(e.kind === 'setState' && skipped.has(e.stateId)));
-  // 没接回的人：这一拍不结算他的人物线进度与好感，其他奖励照常（配置 partyLeaveSettlement，总策划 2026-12-16 定；受阻同样处理，用户 2026-12-17）。
+  // 没接回的人：这一拍不结算他的人物线进度与好感，其他奖励照常（配置 partyLeaveSettlement，总策划 2026-12-16 定；受阻同样处理）。
   const leftHere = new Set(partyLeftHere(r, event.id));
   const settle = partyAbsenceRules().partyLeaveSettlement;
   if (leftHere.size && settle) {
