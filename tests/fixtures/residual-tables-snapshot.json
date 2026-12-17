@@ -1,7 +1,7 @@
 {
  "baseline": "048ca74a",
  "stageCount": 38,
- "eventCount": 590,
+ "eventCount": 589,
  "stanceProfiles": {
   "STANCE_PROFILES": [
    {
@@ -4240,7 +4240,7 @@
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"\"|done": ""
   },
   "noDeltaAdded": 0,
-  "bookEventBranchProbeCount": 590,
+  "bookEventBranchProbeCount": 589,
   "bookEventBranches": {},
   "offscreen": {
    "ledger": [
@@ -4273,7 +4273,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1300,
+  "probeCount": 1297,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",
@@ -4423,7 +4423,7 @@
    "lcq.event.xieyi_entrustment",
    "lyl.event.char_he_yilian_canglan_alley"
   ],
-  "probeCount": 2350,
+  "probeCount": 2346,
   "detect": {
    "lcq.stage_02|lcq.event.sudaji_south_pact|all": {
     "options": [
@@ -4790,25 +4790,6 @@
       "path": "flags.world.baihu.gamble_refusal_phase",
       "operator": "eq",
       "value": "capture_ordered"
-     }
-    ],
-    "replacesCanonRail": true
-   },
-   {
-    "name": "谢艺下落未确认",
-    "description": "孟非卿需要知道谢艺的下落，但眼下没有确认谢艺已死、生还或失踪的消息。星月湖不能为他发丧，也不能当作他已安然脱险；先分出人手打听谢艺的下落，同时护住被黑魔海盯上的联络线。",
-    "axisBeat": "不得确认谢艺死亡、生还或失踪。孟非卿须当场作出具体安排：分出人手打听谢艺下落，并护住或改换星月湖与鬼王峒之间可能泄露的联络线。",
-    "objective": "向孟非卿说明谢艺下落尚无确认的消息，并协助打听谢艺踪迹或护住联络线",
-    "when": [
-     {
-      "path": "flags.character.xie_yi.status",
-      "operator": "neq",
-      "value": "dead"
-     },
-     {
-      "path": "flags.branch.lcq.if_xieyi_longrest.active",
-      "operator": "neq",
-      "value": true
      }
     ],
     "replacesCanonRail": true
@@ -6390,388 +6371,388 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 5,
-    "replacesCanonRail": true
+    "view": 0,
+    "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{}": {
     "view": 0,
@@ -6790,19 +6771,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
@@ -6822,19 +6803,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\"}": {
@@ -6854,19 +6835,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true}": {
@@ -6886,19 +6867,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
@@ -6918,19 +6899,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
@@ -6950,19 +6931,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true}": {
@@ -6982,19 +6963,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
@@ -7014,19 +6995,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
@@ -7046,19 +7027,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true}": {
@@ -7078,19 +7059,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
@@ -7110,19 +7091,19 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
@@ -7142,23 +7123,23 @@
     "replacesCanonRail": false
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.s07_05_eight_steeds_informed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.done\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
-    "view": 6,
+    "view": 5,
     "replacesCanonRail": true
    },
    "lcq.event.shanghou_revealed|current|{}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7174,7 +7155,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7190,7 +7171,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7206,7 +7187,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7222,7 +7203,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7238,7 +7219,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7254,7 +7235,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7270,7 +7251,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7286,7 +7267,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7302,7 +7283,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7318,7 +7299,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7334,7 +7315,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7350,7 +7331,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7366,7 +7347,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7382,7 +7363,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7398,7 +7379,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7414,7 +7395,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7430,7 +7411,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7446,7 +7427,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7462,7 +7443,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7478,7 +7459,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7494,7 +7475,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7510,7 +7491,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7526,7 +7507,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|current|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7542,7 +7523,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7558,7 +7539,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7574,7 +7555,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7590,7 +7571,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7606,7 +7587,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7622,7 +7603,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7638,7 +7619,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7654,7 +7635,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7670,7 +7651,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7686,7 +7667,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7702,7 +7683,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7718,7 +7699,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7734,7 +7715,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7750,7 +7731,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7766,7 +7747,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7782,7 +7763,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7798,7 +7779,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7814,7 +7795,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7830,7 +7811,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7846,7 +7827,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7862,7 +7843,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7878,7 +7859,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"capture_ordered\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7894,7 +7875,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\"}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7910,7 +7891,7 @@
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true}": {
-    "view": 7,
+    "view": 6,
     "replacesCanonRail": false
    },
    "lcq.event.shanghou_revealed|legacySnapshot|{\"event.gamble_bond_signed.refused_capture\":true,\"world.baihu.hall_controlled\":true,\"world.baihu.gamble_refusal_phase\":\"other\",\"event.s06_03.void\":true,\"event.shanghou_revealed.relic_test_refused\":true}": {
@@ -7931,7 +7912,7 @@
     "nestedRefused": 2,
     "nestedPhase": 1,
     "divergence": {
-     "view": 8,
+     "view": 7,
      "replacesCanonRail": true
     }
    },
@@ -7939,7 +7920,7 @@
     "nestedRefused": 0,
     "nestedPhase": 4,
     "divergence": {
-     "view": 9,
+     "view": 8,
      "replacesCanonRail": true
     }
    },
@@ -7947,15 +7928,15 @@
     "nestedRefused": 0,
     "nestedPhase": 0,
     "divergence": {
-     "view": 10,
+     "view": 9,
      "replacesCanonRail": true
     }
    },
    "lcq.event.shanghou_revealed": {
-    "nestedRefused": 7,
-    "nestedPhase": 7,
+    "nestedRefused": 6,
+    "nestedPhase": 6,
     "divergence": {
-     "view": 7,
+     "view": 6,
      "replacesCanonRail": true
     }
    }
@@ -10724,7 +10705,7 @@
     "lcq.event.ningyu_regicide_offer_ins_ningyu_reply": "f27676f0",
     "lcq.event.guiwangdong_coop_pact_ins_ningyu_enter": "aff4748f"
    },
-   "probeCount": 1170,
+   "probeCount": 1168,
    "hits": {
     "lcq.event.wuerlang_joins": {
      "withFromHash": {

@@ -3953,7 +3953,6 @@
       "chapter.lcq.stage_08_jiankang_coup.coup.started": false,
       "chapter.lcq.stage_08_jiankang_coup.coup.done": false,
       "event.xiaoyaoyi_arrives.done": false,
-      "event.s08_debut_xiaoyaoyi.done": false,
       "event.debut_panjinlian.done": false,
       "event.palm_oath_shanghou.done": false
     },
@@ -3973,7 +3972,6 @@
           "lcq.event.s08_01_eagle_valley",
           "lcq.event.s08_02_wood_fort",
           "lcq.event.s08_03_beifu_rescue",
-          "lcq.event.s08_debut_xiaoyaoyi",
           "lcq.event.debut_panjinlian"
         ]
       },
@@ -4787,56 +4785,6 @@
                 "success": "你已亲自执行“在玄武湖保护晋帝”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "lcq.event.s08_debut_xiaoyaoyi",
-        "name": "萧遥逸接骨灰",
-        "description": "少陵侯嫡子萧遥逸上门拜访，先为小紫美貌所惊、赞叹失态，才自报名号。程宗扬告知谢艺死讯并交出骨灰与佩刀——萧遥逸抱匣恸哭，继而暴怒痛骂黑魔海足足半个时辰，最终取走三哥骨灰离去（星月湖八骏·玄骐，谢艺之弟）。",
-        "conditions": [
-          {
-            "path": "pathReceipts.lcq.event.xiaoyaoyi_arrives.path.ashes_delivered",
-            "operator": "neq",
-            "value": true
-          },
-          {
-            "path": "pathReceipts.lcq.event.xiaoyaoyi_arrives.path.wounded_escorted",
-            "operator": "neq",
-            "value": true
-          }
-        ],
-        "completion": [
-          {
-            "path": "flags.event.s08_debut_xiaoyaoyi.done",
-            "operator": "eq",
-            "value": true
-          }
-        ],
-        "relatedCharacterIds": [
-          "liuchao.character.xiao_yao_yi",
-          "liuchao.character.cheng_zongyang",
-          "liuchao.character.xiao_zi"
-        ],
-        "critical": false,
-        "objective": "留在现场完成“萧遥逸接骨灰”的首次接触",
-        "playerCompletionContract": {
-          "kind": "objective_action",
-          "settleOn": [
-            "success"
-          ],
-          "actions": [
-            {
-              "id": "advance_curated_event",
-              "label": "留在现场完成“萧遥逸接骨灰”的首次接触",
-              "actionText": "我留在现场观察并回应，完成“萧遥逸接骨灰”的首次接触。",
-              "timeCost": 1,
-              "outcomeText": {
-                "success": "你已完成“留在现场完成“萧遥逸接骨灰”的首次接触”的当前结构化步骤；最终完成真值由本地引擎落账。",
-                "partial": "该展示动作不产生 partial；需要分歧时必须另建本地判定合同。",
-                "failure": "该展示动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
               }
             }
           ]

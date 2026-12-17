@@ -20,6 +20,9 @@ const WUER = 'lcq.event.wuerlang_joins', DEPART = 'lcq.event.s05b_wuer_suli_depa
 const RESCUE = 'lcq.event.s12_10_rescue_xiao', MEET = 'lyl.event.taiquan_sacred_fruit_06', EXIT = 'lyl.event.taiquan_portal_exit';
 const SONG = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', TQ = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
 const TAKE = '带上【临时文本·待剧情核】', LEAVE = '不带【临时文本·待剧情核】';
+/** 夹具规则：夜影关这一拍让小紫入队（正式规则表里没有，2026-12-17 撤掉兜底后只在这里用来测选择机制）。 */
+const REPO = L.playerLedgerRules(), WITH_YEYING = { ...REPO, partyJoins: [...REPO.partyJoins, { eventId: YEYING, characterId: ZI }] };
+L.setPlayerLedgerRulesForTest(WITH_YEYING);
 const actions = save => R.getCurrentStoryEventActions(save);
 const offers = (save, id) => R.getCurrentStoryExplorationActions(save).filter(a => a.eventId === id);
 function past(r, ...ids) {
@@ -111,7 +114,7 @@ test('同拍先离后入不出选择，直接入队', () => {
     I.syncPlayerLedgers(rt(save));
     assert.deepEqual(actions(save).map(a => a.actionId), ['advance_declared_objective']);
     assert.ok(P.isInParty(rt(finish(save, actions(save)[0])), ZI));
-  } finally { L.setPlayerLedgerRulesForTest(undefined); }
+  } finally { L.setPlayerLedgerRulesForTest(WITH_YEYING); }
 });
 
 test('老档无回执按旧规则，不补发奖励，后续 plotForced 入队拍仍可选', () => {
