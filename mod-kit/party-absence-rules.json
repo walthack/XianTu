@@ -54,6 +54,16 @@
       "chronicleDetail": "这一趟没能接回凝羽，凝羽未能同行。【临时文本·待剧情核】"
     }
   ],
+  "partyReunionBeats": [
+    {
+      "note": "不是入队拍：凝羽留在峒外，到驿馆会合。死亡、失踪时照常可点，改用「未能同行」文案，不写「已会合」；当面拆信不再等这一拍（用户 2026-12-17 20:54 定）。",
+      "eventId": "lcq.event.blank_letter_and_dagu_ins_ningyu_rejoin",
+      "characterId": "liuchao.character.ning_yu",
+      "outcome": "这一趟你没能接回凝羽，凝羽未能与你同行。【临时文本·待剧情核】",
+      "chronicleTitle": "未能接回凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没能接回凝羽，凝羽未能同行。【临时文本·待剧情核】"
+    }
+  ],
   "partyLeaveSettlement": {
     "note": "总策划 2026-12-16 19:55 定（#270 跟进）：入队拍选「不带」的人，这一拍不结算他的人物线进度（人物线拍回执不记、他的人物线结局不触发）与好感（他的 affinityGrant、memoryTicket 记忆，以及共历事件好感）。同一拍其他人的好感与其他奖励（物品、身份、状态、回执、知识、旗标）照常。只在选「不带」的那一拍生效；老档读档不回算。",
     "skipOwnerLineProgress": true,

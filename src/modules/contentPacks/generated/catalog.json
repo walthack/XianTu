@@ -1,5 +1,5 @@
 {
-  "version": "2466e43e653cd616",
+  "version": "25c3e9b2418d39c9",
   "contracts": [
     {
       "meta": {
@@ -30127,13 +30127,49 @@
               {
                 "kind": "setState",
                 "stateId": "branch.ningyu.y5_rejoined",
-                "value": true
+                "value": true,
+                "when": {
+                  "not": {
+                    "any": [
+                      {
+                        "actorStatus": {
+                          "actorId": "liuchao.character.ning_yu",
+                          "status": "dead"
+                        }
+                      },
+                      {
+                        "actorStatus": {
+                          "actorId": "liuchao.character.ning_yu",
+                          "status": "missing"
+                        }
+                      }
+                    ]
+                  }
+                }
               },
               {
                 "kind": "setReceipt",
                 "receiptId": "rcpt.ningyu.y5_rejoin",
                 "mutexGroupId": "mutex.ningyu.y5_rejoin",
-                "consumeAtEventIds": []
+                "consumeAtEventIds": [],
+                "when": {
+                  "not": {
+                    "any": [
+                      {
+                        "actorStatus": {
+                          "actorId": "liuchao.character.ning_yu",
+                          "status": "dead"
+                        }
+                      },
+                      {
+                        "actorStatus": {
+                          "actorId": "liuchao.character.ning_yu",
+                          "status": "missing"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           },
@@ -30885,6 +30921,14 @@
               },
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
+              },
+              {
+                "not": {
+                  "actorStatus": {
+                    "actorId": "liuchao.character.ning_yu",
+                    "status": "dead"
+                  }
+                }
               }
             ]
           },
@@ -30958,6 +31002,14 @@
               },
               {
                 "eventDone": "lcq.event.shanghou_cures_ice_gu"
+              },
+              {
+                "not": {
+                  "actorStatus": {
+                    "actorId": "liuchao.character.ning_yu",
+                    "status": "dead"
+                  }
+                }
               }
             ]
           },

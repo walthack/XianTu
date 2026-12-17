@@ -31,6 +31,8 @@ export interface PartyAbsenceRules {
   partyLeaveVariants?: PartyLeaveVariant[];
   /** 白名单拍被硬拦截（回执「未能同行」）时换掉的正文与编年史；只改文字，不用 skipStateIds。 */
   partyBlockedVariants?: Omit<PartyLeaveVariant, 'skipStateIds'>[];
+  /** 会合拍（不是入队拍，不改在队账，也不问带不带）：此人死亡、失踪时照常可点，按「未能同行」结算。文案随条目写。 */
+  partyReunionBeats?: Omit<PartyLeaveVariant, 'skipStateIds'>[];
   /** 选「不带」时这一拍不结算此人的人物线进度与好感（配置驱动）。 */
   partyLeaveSettlement?: { skipOwnerLineProgress?: boolean; skipEffectKinds?: string[]; skipSharedExperienceAffinity?: boolean };
   /** 只给已完成且无选择回执的老档默认带上，不是新拍免选入口；只豁免离队，死亡、失踪不豁免。 */
@@ -114,7 +116,16 @@ export const isRejoinAllowed = (eventId: string, characterId: string, rules: Par
 export const partyLeaveVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
   partyAbsenceRules().partyLeaveVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
 export const partyBlockedVariant = (eventId: string, characterId: string): PartyLeaveVariant | undefined =>
-  partyAbsenceRules().partyBlockedVariants?.find(item => item.eventId === eventId && item.characterId === characterId);
+  [...partyAbsenceRules().partyBlockedVariants ?? [], ...partyAbsenceRules().partyReunionBeats ?? []].find(item => item.eventId === eventId && item.characterId === characterId);
+/** 可能没接回人的拍：入队拍，加上会合拍。 */
+export const absenceBeats = (joins: readonly PartyRejoinRule[] = playerLedgerRules().partyJoins ?? []): PartyRejoinRule[] =>
+  [...joins, ...partyAbsenceRules().partyReunionBeats ?? []];
+/** 死亡、失踪时要出「未能同行」动作的拍。 */
+export const blockedActionAllowed = (eventId: string, characterId: string): boolean => isRejoinAllowed(eventId, characterId)
+  || Boolean(partyAbsenceRules().partyReunionBeats?.some(item => item.eventId === eventId && item.characterId === characterId));
+/** 会合拍要等的人死亡或失踪：等不到，不再拿这一拍挡别的动作。 */
+export const reunionImpossible = (runtime: unknown, eventId: string): boolean =>
+  Boolean(partyAbsenceRules().partyReunionBeats?.some(item => item.eventId === eventId && partyAbsence(runtime, item.characterId) === 'hard'));
 
 /**
  * 通用「事件写入 status」：按编年史完成顺序套用 characterStatusWrites，只在目标键尚无值时写（不覆盖已写结果，#261 口径）。
@@ -142,10 +153,10 @@ export function syncCharacterStatusWrites(runtime: unknown, rules: PartyAbsenceR
 
 /**
  * 这一拍没有接回的人：选了「不带」，或死亡、失踪等硬拦截（回执「未能同行」）。
- * 按本拍 partyJoins 规则与本拍的选择回执。只看本拍：老档没有选择回执时为空，读档不回算。
+ * 按本拍的入队、会合规则与本拍的选择回执。只看本拍：老档没有选择回执时为空，读档不回算。
  */
 export function partyLeftHere(runtime: unknown, eventId: string): string[] {
   const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
-  const ids = (playerLedgerRules().partyJoins ?? []).filter(rule => rule.eventId === eventId).map(rule => rule.characterId);
+  const ids = absenceBeats().filter(rule => rule.eventId === eventId).map(rule => rule.characterId);
   return [...new Set(ids)].filter(id => ['leave', 'blocked'].includes(rejoinDecision(receipts, eventId, id) ?? ''));
 }

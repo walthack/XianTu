@@ -4,10 +4,11 @@ import { eventEverCompleted, inventoryItemEntries, type EventCompletionFacts } f
 import type { SaveData } from '@/types/game';
 import { getStageDepartureOffer } from './runtime';
 import { locationName, questConfig } from './questLog';
+import { reunionImpossible } from './partyAbsenceRules';
 /**
  * Y5 选「留下」的两名同伴暂留峒外与驿馆会合（交接 2026-11-09 需求三）。
  * Y5 选「留下」写 branch.ningyu.enter_dong=stay；05b 会合拍成功提交写 branch.ningyu.y5_rejoined=true。
- * 两者之间不能当面拆信：暂扣规则是内容包数据（heldActions），列表和执行入口同一处判定；各国线照同形加规则即可复用。
+ * 两者之间不能当面拆信（凝羽死亡、失踪时不扣，见 prerequisiteReleased）：暂扣规则是内容包数据（heldActions），列表和执行入口同一处判定；各国线照同形加规则即可复用。
  */
 export const STAY_FLAG = 'branch.ningyu.enter_dong';
 export const REJOINED_FLAG = 'branch.ningyu.y5_rejoined';
@@ -39,7 +40,14 @@ export function awaitingRejoin(runtime: RuntimeLike | null | undefined): boolean
   return flags[STAY_FLAG] === 'stay' && flags[REJOINED_FLAG] !== true;
 }
 
+/** 前置拍已经做完（含「未能同行」，它不写会合 flag），或要等的人死亡、失踪：不再暂扣，否则主线卡住。 */
+function prerequisiteReleased(rule: HeldActionRule, runtime: RuntimeLike | null | undefined): boolean {
+  const eventId = QUEST_LINES.flatMap(line => line.beats).find(beat => beat.id === rule.prerequisiteBeatId)?.eventId;
+  return Boolean(eventId && (eventEverCompleted(runtime, eventId) || reunionImpossible(runtime, eventId)));
+}
+
 function ruleActive(rule: HeldActionRule, runtime: RuntimeLike | null | undefined): boolean {
+  if (prerequisiteReleased(rule, runtime)) return false;
   const flags = runtime?.flags || {};
   return rule.while.every(c => {
     const value = flags[c.path.slice('flags.'.length)];
