@@ -9,7 +9,7 @@ import {orderedDoneEventIds} from './playerLedgerRules';
 import {storyRouteLocation} from './eventNarrativeView';
 import {authoritativeAbsentBase} from './presence';
 import {evaluateLedgerCondition} from './ledgerConditions';
-import {recordedCharacterStatuses} from './partyAbsenceRules';
+import {isIgnoredStatus,recordedCharacterStatuses} from './partyAbsenceRules';
 /** 作者写死的商路/押送主线拍（storyRouteLocation）已开始行动（动作落账或本拍已演）：被推迟的强制路线不再等支线，先把人送到这拍的地点。 */
 export function mainRouteBeatUnderway(save:any):boolean {
  const r=save?.世界?.状态?.剧本模组;if(!r)return false;
@@ -31,7 +31,7 @@ export function questLineContext(save:any,focusId?:string):LineContext {
  const containing=(id:string)=>id?[id,...locationAncestors(id)]:[],zoneWorld=locationId?String(namedEntity('location',locationId)?.worldLocationId||''):'',locationIds=[...new Set([...containing(locationId),...containing(canonicalLocationId(zoneWorld))])];
  const held=new Set(authoritativeAbsentBase(r));
  // 已死的人不算在场，认全部三个来源（含分歧账）：人物线要她在场的拍随之断掉。
- const departed=(id:string)=>held.has(id)||recordedCharacterStatuses(r,id).includes('dead')||['dead','missing','departed'].includes(r.sceneLedger?.actors?.[id]?.status)||['dead','missing','departed'].includes(r.flags?.[`character.${id.split('.').at(-1)}.status`]);
+ const departed=(id:string)=>held.has(id)||recordedCharacterStatuses(r,id).includes('dead')||[r.sceneLedger?.actors?.[id]?.status,r.flags?.[`character.${id.split('.').at(-1)}.status`]].some(status=>['dead','missing','departed'].includes(status)&&!isIgnoredStatus(id,status));
  const candidates=new Set<string>();
  for(const id of [focusId,r.sceneLedger?.lastBeat?.eventId].filter(Boolean))for(const ref of stepScene(r,id)?.cast?.present||[])candidates.add(runtimeEntityId(r,ref));
  for(const [id,a]of Object.entries(r.sceneLedger?.actors||{}))if((a as any).status==='present')candidates.add(id);
