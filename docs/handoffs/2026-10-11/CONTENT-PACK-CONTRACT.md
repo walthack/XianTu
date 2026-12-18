@@ -566,3 +566,17 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
   - CG `resolveCg`：这个事件的全部 CG，按序号排好；没有就是空列表，照常走文字，不挡剧情。
   - 图片加载失败（比如文件不存在）时，`nextPortraitFallback`／`nextSceneFallback` 给出回落链上的下一张，没有就返回空。
 - 测试：`tests/packAssets.test.mjs`。
+
+## 2026-12-15 N5 · 地图入口章拍起点
+
+`mapEntries` 仍用一条线一个包的 JSON 资产。旧的秦口信入口（`eventId`）不变；新入口可指向内置关，用 `start: { chapterId, eventId }` 代替口信 `eventId`。章须属于目标关，首拍须同时属于该章及目标关的 canon rail；两种入口不可混写。新增 `notAfterEventIds` 为已有事件 ID 数组：完成过其中任一拍就退出跳线入口，继续使用原地图路线，不写历史完成记录。
+
+`readyPath` 支持旧 `compass.*`、玩家可见的布尔账本路径 `unlock.*`／`party.*`／`identity.*`／`item.*.held`，以及 `step.<lineId>.<stepId>.active`。后者与线卡共用知情、收束、解锁和下一步顺序，指该线可见且指定步正待进行，不要求该线当前获得焦点；不新增 `knows.*` 或别线 `done.*` 条件。宋配置引用现有跳晋入口步，太泉配置引用 `unlock.taiquan`，排除事件仅用于本次已批的历史路线限制。
+
+章拍入口只初始化可达后缀：前章及起点前事件不投影到新 runtime（挂在前章的可选拍例外：`conditions` 里要求完成的拍都在起点之后的，改挂起始章保留；要求被跳过的拍的照旧略去），不填 done、章完成 flag 或场外结算；`runtime.mapEntryStart` 只选择对应 rail 的章与后缀，省略时完全沿用旧 rail。已有 _07 四组合变体原样保留。离开源关记一条「暂离」编年史（`chronicle.mapEntry.<entryId>`），不占用源关正常完成的条目。
+
+章拍入口只在就绪时接管该地点；未就绪（未解锁、已越过、已用过、另一入口进行中）一律照走该地点原有的地图路线，不拦也不提示。秦口信入口沿用旧规则：未就绪时也占住咸阳。章拍入口的地点只在入口就绪时加入地图标记（本就是跨国代表点的照常显示），就绪的章拍入口可作为跨国落点；坐标取地点总表，不另计路程天数（同秦）。
+
+成功进入后，`系统.扩展.mapEntryVisits[entryId]` 防重复，`mapEntryResume` 保存源 runtime 与位置；它未清掉前不能再进别的地图入口（含秦）。有 `returnLabelTextId` 时，章拍入口可在目标关或继续启程后的任一关尾返回源续点，按钮与「继续启程」并列，不提供中途返回。队伍、身份和背包沿用现有跨关／返回继承。新字段均可选，10-30 以后存档无需格式迁移；秦旧档的口信修复跳过章拍入口，避免自动完成真实首拍。
+
+验证：`tests/lineEntryDispatch.test.mjs`（入口、拒绝、无伪造历史、生产首拍行动、续关/返回、读档、四组合与继承）、`tests/lineEntryContract.test.mjs`（合同正反例）；秦与地图既有回归继续运行。未做浏览器/真人/真实模型验证。

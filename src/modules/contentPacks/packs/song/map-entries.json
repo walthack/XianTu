@@ -1,0 +1,16 @@
+[
+  {
+    "id": "song_skip_jin",
+    "stageId": "lcq.stage_09_trade_and_escape",
+    "locationId": "liuchao.location.guangyang",
+    "readyPath": "step.song.song_guangyang_skip_jin.active",
+    "start": {
+      "chapterId": "lcq.chapter.stage_09_trade_and_escape_guangyang",
+      "eventId": "lcq.event.s09_07_feiniao_infiltration"
+    },
+    "notAfterEventIds": [
+      "lcq.event.s09_05_drain_escape"
+    ],
+    "returnLabelTextId": "mapEntry.song_skip_jin.return.label"
+  }
+]

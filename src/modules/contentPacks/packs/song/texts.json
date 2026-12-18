@@ -17,5 +17,6 @@
   "questBoard.stageTitle.lyl.lin_an_black_sea": "临安血誓",
   "questBoard.stageTitle.lyl.lin_an_bridge": "瓦棚与明庆寺",
   "questBoard.stageTitle.lyl.taiquan_expedition": "镖局与宝刀",
-  "questBoard.stageTitle.lyl.xiaoyingzhou_blacksea_trap": "小瀛洲与黑魔海杀局"
+  "questBoard.stageTitle.lyl.xiaoyingzhou_blacksea_trap": "小瀛洲与黑魔海杀局",
+  "mapEntry.song_skip_jin.return.label": "返回{stage}"
 }

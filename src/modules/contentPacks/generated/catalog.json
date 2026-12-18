@@ -1,5 +1,5 @@
 {
-  "version": "febf505c1b468a1d",
+  "version": "3a8b15455e1d7d76",
   "contracts": [
     {
       "meta": {
@@ -11913,6 +11913,35 @@
       "returnLabelTextId": "mapEntry.qin.return.label",
       "returnTextId": "mapEntry.qin.return.narrative",
       "returnChronicleTextId": "mapEntry.qin.return.chronicle"
+    },
+    {
+      "id": "song_skip_jin",
+      "stageId": "lcq.stage_09_trade_and_escape",
+      "locationId": "liuchao.location.guangyang",
+      "readyPath": "step.song.song_guangyang_skip_jin.active",
+      "start": {
+        "chapterId": "lcq.chapter.stage_09_trade_and_escape_guangyang",
+        "eventId": "lcq.event.s09_07_feiniao_infiltration"
+      },
+      "notAfterEventIds": [
+        "lcq.event.s09_05_drain_escape"
+      ],
+      "returnLabelTextId": "mapEntry.song_skip_jin.return.label"
+    },
+    {
+      "id": "taiquan_skip_song",
+      "stageId": "lyl.taiquan_sacred_fruit",
+      "locationId": "liuchao.location.canglan",
+      "readyPath": "unlock.taiquan",
+      "start": {
+        "chapterId": "lyl.chapter.taiquan_sacred_fruit_canglan",
+        "eventId": "lyl.event.taiquan_sacred_fruit_07"
+      },
+      "notAfterEventIds": [
+        "lyl.event.taiquan_sacred_fruit_06",
+        "lyl.event.taiquan_portal_exit"
+      ],
+      "returnLabelTextId": "mapEntry.taiquan_skip_song.return.label"
     }
   ],
   "heldActions": [
@@ -33078,6 +33107,7 @@
     "questBoard.stageTitle.lyl.lin_an_bridge": "瓦棚与明庆寺",
     "questBoard.stageTitle.lyl.taiquan_expedition": "镖局与宝刀",
     "questBoard.stageTitle.lyl.xiaoyingzhou_blacksea_trap": "小瀛洲与黑魔海杀局",
+    "mapEntry.song_skip_jin.return.label": "返回{stage}",
     "lineCompass.han.name": "汉国",
     "lineCompass.han.step.han_enter_from_taiquan_wudu": "下首阳山，去舞都看看",
     "lineCompass.han.step.han_enter_from_taiquan": "下首阳山，找个镇子落脚",
@@ -33107,6 +33137,7 @@
     "questBoard.stageTitle.lyl.taiquan_sacred_fruit": "临安收束与赤阳圣果",
     "questBoard.stageTitle.lyl.taiquan_core_conflict": "蚁丘迷窟",
     "questBoard.stageTitle.lyl.taiquan_afterfall": "太泉余波与洛都入局",
+    "mapEntry.taiquan_skip_song.return.label": "返回{stage}",
     "lineCompass.tang.name": "唐国",
     "lineCompass.tang.step.tang_entry_from_han": "从舞都动身，往长安去",
     "lineCompass.tang.step.tang_entry": "去唐国看看",

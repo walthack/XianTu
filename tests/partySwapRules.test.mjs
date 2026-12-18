@@ -35,12 +35,20 @@ test('真实配置校验与八条线入口（含塞外、太泉和秦地图）',
     assert.ok(line, stageId);
     if (!firstStages.has(line)) firstStages.set(line, stageId);
   }
-  for (const { stageId, eventId } of packs.mapEntries) {
+  // 从关中间进的地图入口（带 start）可以跨线：登记到哪条线由配置表定，不要求等于所在关的地区线。
+  const midStageEntryLines = { song_skip_jin: 'song', taiquan_skip_song: 'taiquan' };
+  for (const { id, stageId, eventId, start } of packs.mapEntries) {
     const line = S.lineOfStage(stageId);
     assert.ok(line, stageId);
+    if (start) {
+      assert.ok(midStageEntryLines[id], id);
+      assert.equal(S.lineEntryOf(start.eventId), midStageEntryLines[id], id);
+      continue;
+    }
     assert.equal(S.lineEntryOf(eventId), line);
     if (!firstStages.has(line)) firstStages.set(line, stageId);
   }
+  assert.equal(S.lineOfStage('lcq.stage_09_trade_and_escape'), 'jin');
   assert.equal(firstStages.size, 8);
   for (const [line, stage] of firstStages) {
     const first = packs.rails.find(rail => rail.modId === stage).orderedEventIds[0];

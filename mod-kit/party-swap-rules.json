@@ -9,8 +9,8 @@
     { "lineId": "saiwai", "eventIds": ["lcq.event.s01_01"] },
     { "lineId": "nanhuang", "eventIds": ["lcq.event.s03b_snake_flower_bridge_01"] },
     { "lineId": "jin", "eventIds": ["lcq.event.s07_00a_shanghou_trading_house"] },
-    { "lineId": "song", "eventIds": ["lcq.event.s10_01_jiangzhou_order"] },
-    { "lineId": "taiquan", "eventIds": ["lyl.event.taiquan_sacred_fruit_01"] },
+    { "lineId": "song", "eventIds": ["lcq.event.s10_01_jiangzhou_order", "lcq.event.s09_07_feiniao_infiltration"], "note": "s09_07 是「跳晋入宋」地图入口的首拍，所在关按地区算晋，入口算宋线进线点（总策划 2026-12-18 16:46 定）。" },
+    { "lineId": "taiquan", "eventIds": ["lyl.event.taiquan_sacred_fruit_01", "lyl.event.taiquan_sacred_fruit_07"], "note": "_07 是苍澜地图入口的首拍。" },
     { "lineId": "han", "eventIds": ["lyl.event.s05_01"] },
     { "lineId": "tang", "eventIds": ["lyg.event.tang_liuxianping_arrive"], "note": "唐线 rail-extra-beats 在 s03_01 前插入留仙坪三拍，取合并后的实际首拍。" },
     { "lineId": "qin", "eventIds": ["liuchao.event.qin_hook_fangshi_rumor"], "note": "秦关在主轴之外，地图入口和首拍相同，只列一次。" }

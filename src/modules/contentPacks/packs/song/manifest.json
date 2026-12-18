@@ -31,6 +31,9 @@
   "secondaryLines": [
     "secondary-lines.json"
   ],
+  "mapEntries": [
+    "map-entries.json"
+  ],
   "overlays": [
     "grain-yunzhou.json",
     "xieyi-fate-overlays.json"
