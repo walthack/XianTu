@@ -2,6 +2,7 @@ import {entityAliases,entityNamePattern,type NamedEntityKind} from '@/modules/sc
 import {contentName} from '@/modules/scenarioMods/entityCatalog';
 // 本场合同注册表：事件 id → 合同。合同是纯 JSON（剧情策划维护），共用的本书临时状态定义在 statuses.json。
 // 这里不写任何人名；合同里的角色一律是角色库 id 或字面标签。
+import { originalPartyActionId } from '../../scenarioMods/partyRejoinId';
 import { CONTENT_PACKS } from '../../contentPacks';
 import { BUILTIN_STATUSES, STATUS_CATALOG } from '../statuses';
 import { GAME_NUMBERS, applyGameNumbers } from '../numbers';
@@ -158,4 +159,7 @@ export function applyTuning(tuning: unknown): { ok: boolean; errors: string[]; c
   return { ok: true, errors: [], contracts: [...next.values()].map(contract => contract.meta.id) };
 }
 
-export function sceneContractSupportsAction(contract:Contract,actionId:string):boolean {return actionId===contract.meta.hook.actionId || (contract.meta.hook.compatibleActionIds||[]).includes(actionId);}
+export function sceneContractSupportsAction(contract:Contract,actionId:string):boolean {
+  const original = originalPartyActionId(actionId);
+  return original === contract.meta.hook.actionId || (contract.meta.hook.compatibleActionIds || []).includes(original);
+}

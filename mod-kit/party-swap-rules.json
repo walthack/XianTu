@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "note": "总策划定稿 2026-12-16 22:53（满员换人 §12）。version 为格式版本。enabled 为总开关，S-1～S-4 合入且防卡死通过后由总策划开启。extraLines 用 lineId 和 regions 补足 nation-lines 未登记的地区。lineEntries 按 lineId 列出入口 eventIds，取 story-axis.stageOrder 各线首关 canon rail 首拍及地图入口，插入拍按宿主判定。inLineFullPolicy 只管线内满员入队，swapAtJoin 允许当场换人或不要新人，waitlist 回退到候补。entrySwapWithoutJoin 允许进线无人入队时调整同行。recall 在待命地点接回，anytimeWhenNotFull 允许未满随时接，swapOnlyAtLineEntry 允许满员仅在线入口换。standby 的 absenceText 让待命者后续用缺席文本，skipAffinity 按 #271 跳过好感结算。standbyLocations 为 partyJoins 每位 characterId 配置据点或商号 locationId 和显示名 label，暂用占位。legacy 的 waitlistAsStandby 将老档候补视为可接回的待命者，overCapacityForceSwapAtNextEntry 让超员老档读档不改队，到下个入口再强制选择。texts 中 swap、decline、recall、entrySwap 是换人、拒绝、接回、进线调整按钮，standbyNote、forceSwapNote 是待命及老档超员提示，{name} 为同伴，{new} 为新人，{place} 为待命地点。",
+  "enabled": false,
+  "extraLines": [
+    { "lineId": "saiwai", "regions": ["塞外"] }
+  ],
+  "lineEntries": [
+    { "lineId": "saiwai", "eventIds": ["lcq.event.s01_01"] },
+    { "lineId": "nanhuang", "eventIds": ["lcq.event.s03b_snake_flower_bridge_01"] },
+    { "lineId": "jin", "eventIds": ["lcq.event.s07_00a_shanghou_trading_house"] },
+    { "lineId": "song", "eventIds": ["lcq.event.s10_01_jiangzhou_order", "lcq.event.s09_07_feiniao_infiltration"], "note": "s09_07 是「跳晋入宋」地图入口的首拍，所在关按地区算晋，入口算宋线进线点（总策划 2026-12-18 16:46 定）。" },
+    { "lineId": "taiquan", "eventIds": ["lyl.event.taiquan_sacred_fruit_01", "lyl.event.taiquan_sacred_fruit_07"], "note": "_07 是苍澜地图入口的首拍。" },
+    { "lineId": "han", "eventIds": ["lyl.event.s05_01"] },
+    { "lineId": "tang", "eventIds": ["lyg.event.tang_liuxianping_arrive"], "note": "唐线 rail-extra-beats 在 s03_01 前插入留仙坪三拍，取合并后的实际首拍。" },
+    { "lineId": "qin", "eventIds": ["liuchao.event.qin_hook_fangshi_rumor"], "note": "秦关在主轴之外，地图入口和首拍相同，只列一次。" }
+  ],
+  "inLineFullPolicy": "swapAtJoin",
+  "entrySwapWithoutJoin": true,
+  "recall": { "anytimeWhenNotFull": true, "swapOnlyAtLineEntry": true },
+  "standby": { "absenceText": true, "skipAffinity": true },
+  "standbyLocations": [
+    { "characterId": "liuchao.character.ning_yu", "locationId": "placeholder.standby.ning_yu", "label": "【待剧情给地点】" },
+    { "characterId": "liuchao.character.xiao_zi", "locationId": "placeholder.standby.xiao_zi", "label": "【待剧情给地点】" },
+    { "characterId": "liuchao.character.xiao_yao_yi", "locationId": "placeholder.standby.xiao_yao_yi", "label": "【待剧情给地点】" },
+    { "characterId": "liuchao.character.wu_er_lang", "locationId": "placeholder.standby.wu_er_lang", "label": "【待剧情给地点】" },
+    { "characterId": "liuchao.character.yun_cang_feng", "locationId": "placeholder.standby.yun_cang_feng", "label": "【待剧情给地点】" },
+    { "characterId": "liuchao.character.xie_yi", "locationId": "placeholder.standby.xie_yi", "label": "【待剧情给地点】" }
+  ],
+  "legacy": { "waitlistAsStandby": true, "overCapacityForceSwapAtNextEntry": true },
+  "texts": {
+    "swap": "换下{name}，带上{new}【临时文本·待剧情核】",
+    "decline": "不带{new}【临时文本·待剧情核】",
+    "recall": "接回{name}【临时文本·待剧情核】",
+    "entrySwap": "调整同行【临时文本·待剧情核】",
+    "standbyNote": "{name}回{place}等你。【临时文本·待剧情核】",
+    "forceSwapNote": "同行人数已超上限，请选出要回去待命的同伴。【临时文本·待剧情核】"
+  }
+}

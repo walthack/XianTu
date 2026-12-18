@@ -16,6 +16,9 @@ import type { ScenarioModEvent, ScenarioPlayerCompletionEffects } from './schema
 import type { ScenarioInventorySettlement } from './inventoryTransactions';
 import type { RuntimeState } from './runtime';
 import { LINE_RESOURCES, lineText, settleLineInsertion, type ActorResolution, type LineEffect, type LineState, type QuestLine } from './questLines';
+import { originalPartyActionId } from './partyRejoinId';
+import { partyLeaveSkippedStates } from './partyRejoinActions';
+import { partyAbsenceRules, partyLeftHere } from './partyAbsenceRules';
 import { questLineOffer } from './questLineContext';
 import { relationshipOf, runtimeEntityName } from './ledger/affinityIdentity';
 import { affinityCapFor } from './affinityCaps';
@@ -131,8 +134,25 @@ export function settleQuestLineEffects(
   for (const key of ['affinityGrantedEventIds', 'reputationGrantedEventIds']) { const ids = (r as any)[key]; if (Array.isArray(ids) && !ids.includes(event.id)) ids.push(event.id); }
   const offer = questLineOffer(save, event.id); if (!offer) return [];
   const anyR = r as any, state = anyR.questLineState ||= { version: 1, receipts: {} };
+  // 归队回执已按实际按钮写入；人物线 completedBy、byAction 和奖励幂等键仍认原动作。
+  actionId = originalPartyActionId(actionId);
   const receiptId = `line.${event.id}.${actionId}`;
   const plan = settleLineInsertion(offer.line, offer.beat.id, { id: receiptId, eventId: event.id, actionId, outcome, turn: Number(r.worldTurn) || 0 }, offer.ctx, state); if (!plan) return [];
+  // 没接回（选「不带」，或死亡、失踪受阻）：配置点名的旗标不写，别的接回入口才不会跟着关。
+  const skipped = partyLeaveSkippedStates(r, event.id);
+  if (skipped.size) plan.effects = plan.effects.filter((e: LineEffect) => !(e.kind === 'setState' && skipped.has(e.stateId)));
+  // 没接回的人：这一拍不结算他的人物线进度与好感，其他奖励照常（配置 partyLeaveSettlement，总策划 2026-12-16 定；受阻同样处理）。
+  const leftHere = new Set(partyLeftHere(r, event.id));
+  const settle = partyAbsenceRules().partyLeaveSettlement;
+  if (leftHere.size && settle) {
+    const owners = offer.line.ownerCharacterIds ?? [];
+    if (settle.skipOwnerLineProgress && owners.some(id => leftHere.has(id))) {
+      delete plan.state.receipts[offer.beat.id];
+      plan.effects = plan.effects.filter((e: LineEffect) => e.kind !== 'ending' || Boolean((e as { actorId?: string }).actorId && !leftHere.has((e as { actorId?: string }).actorId!)));
+    }
+    const kinds = new Set(settle.skipEffectKinds ?? []);
+    plan.effects = plan.effects.filter((e: LineEffect) => !(kinds.has(e.kind) && 'actorId' in e && leftHere.has(String((e as { actorId?: string }).actorId))));
+  }
   const ctx: EffectContext = {
     save, r, event, actionId, receiptId, line: offer.line, beatObjective: offer.beat.objective, hostDelta,
     majorResponse: hostDelta !== undefined && Math.abs(clampLineAffinityDelta(hostDelta)) >= Number(numbers().lineBonds.majorResponse.delta),

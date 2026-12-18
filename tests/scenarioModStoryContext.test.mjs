@@ -253,34 +253,6 @@ test('谢艺生还 variant 替代旧死亡 Rail 合同，并要求孟非卿采�
   assert.doesNotMatch(prompt, /谢艺之死与黑魔海有关后/);
 });
 
-test('谢艺缺席失败以搜寻与联络线防卫替代死亡 Rail，并保留玩家分工', async () => {
-  const { buildScenarioStoryPrompt } = await loadTs('../src/modules/scenarioMods/storyContext.ts');
-  const save = await buildStorySave();
-  const runtime = save.世界.状态.剧本模组;
-  runtime.modId = 'lcq.stage_07_qingyuan_jiankang';
-  runtime.flags['world.xieyi_absence.active'] = true;
-  runtime.events[0] = {
-    ...runtime.events[0],
-    id: 'lcq.event.s07_05_eight_steeds_informed', name: '八骏得讯',
-    description: '孟非卿得知谢艺死因与黑魔海相关。',
-    axisBeat: '孟非卿得知谢艺之死与黑魔海有关后决定报复。',
-    narrativeVariants: [{
-      when: [{ path: 'flags.world.xieyi_absence.active', operator: 'eq', value: true }],
-      replacesCanonRail: true, name: '谢艺失踪的后果',
-      axisBeat: '不得确认谢艺死亡或安全。孟非卿须分出人手追查谢艺下落，并护住或改换可能泄露的联络线；玩家可选择参与其中一项，另一项仍作为持续压力存在。',
-      objective: '协助搜寻谢艺踪迹，或守住星月湖被黑魔海窥伺的联络线',
-    }],
-  };
-  runtime.activeEventIds = ['lcq.event.s07_05_eight_steeds_informed'];
-
-  const prompt = buildScenarioStoryPrompt(save);
-
-  assert.match(prompt, /不得确认谢艺死亡或安全/);
-  assert.match(prompt, /分出人手追查谢艺下落/);
-  assert.match(prompt, /玩家可选择参与其中一项/);
-  assert.doesNotMatch(prompt, /谢艺之死与黑魔海有关后决定报复/);
-});
-
 test('谢艺正典路线保留死亡 Rail，且不混入生还或失踪合同', async () => {
   const { buildScenarioStoryPrompt } = await loadTs('../src/modules/scenarioMods/storyContext.ts');
   const save = await buildStorySave();
@@ -301,22 +273,15 @@ test('谢艺正典路线保留死亡 Rail，且不混入生还或失踪合同', 
   assert.doesNotMatch(prompt, /谢艺下落不明/);
 });
 
-test('内置 stage_07 将谢艺生还与失踪后果绑定到互斥状态，而非裸 void', async () => {
+test('内置 stage_07 将谢艺生还绑定到明确状态，而非裸 void；没有失踪一版', async () => {
   const stage = JSON.parse(await readFile(stage07Url, 'utf8'));
   const event = stage.scenario.events.find(item => item.id === 'lcq.event.s07_05_eight_steeds_informed');
-  const survival = event?.narrativeVariants?.find(item => item.name === '谢艺生还的后果');
-  const absence = event?.narrativeVariants?.find(item => item.name === '谢艺失踪的后果');
-
-  assert.deepEqual(survival?.when, [{
+  assert.deepEqual(event?.narrativeVariants?.map(item => item.name), ['谢艺生还的后果']);
+  const survival = event.narrativeVariants[0];
+  assert.deepEqual(survival.when, [{
     path: 'flags.branch.lcq.if_xieyi_longrest.active', operator: 'eq', value: true,
   }]);
-  assert.equal(survival?.replacesCanonRail, true);
-  assert.deepEqual(absence?.when, [{
-    path: 'flags.world.xieyi_absence.active', operator: 'eq', value: true,
-  }]);
-  assert.equal(absence?.replacesCanonRail, true);
-  assert.match(absence?.axisBeat ?? '', /不得确认谢艺死亡或安全/);
-  assert.match(absence?.axisBeat ?? '', /联络线/);
+  assert.equal(survival.replacesCanonRail, true);
 });
 
 test('小紫未弑母 variant 在后续关要求处置碧姬，且替代原 Rail', async () => {

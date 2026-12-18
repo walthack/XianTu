@@ -662,6 +662,36 @@
         {
           "type": "object",
           "properties": {
+            "actorStatus": {
+              "type": "object",
+              "properties": {
+                "actorId": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_.:-]+$"
+                },
+                "status": {
+                  "enum": [
+                    "dead",
+                    "missing",
+                    "departed"
+                  ]
+                }
+              },
+              "required": [
+                "actorId",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "actorStatus"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "stageAtLeast": {
               "enum": [
                 "R1",

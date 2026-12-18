@@ -1,5 +1,5 @@
 {
-  "version": "a49fac16722da103",
+  "version": "3a8b15455e1d7d76",
   "contracts": [
     {
       "meta": {
@@ -14145,7 +14145,7 @@
         },
         {
           "eventId": "lcq.event.s11_10_sanchuankou_defeat",
-          "mustReach": "宋军在三川口遭遇西夏军十倍兵力围攻，主将刘平重伤后因后军都监黄德和临阵脱逃导致溃败，最终被俘。",
+          "mustReach": "捧日军左厢三军在烈山三川口一带被星月湖大营连番夜袭。中军大纛遭雷击折断后，侯玄直属营攻灭营寨，主将刘平力战身亡；殊后阵都监黄德和先已擅退，事后反诬刘平投敌。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -17604,9 +17604,6 @@
           "lcq.event.debut_panjinlian": {
             "objective": "应对突然闯进来找乐明珠的人"
           },
-          "lcq.event.s08_debut_xiaoyaoyi": {
-            "objective": "接待上门来访的少陵侯嫡子"
-          },
           "lcq.event.palm_oath_shanghou": {
             "objective": "与萧遥逸谈清对殇侯应持什么立场"
           }
@@ -17642,8 +17639,14 @@
         "events": {
           "lcq.event.s11_04_xingyue_appears": {
             "mood": "aspire"
+          },
+          "lcq.event.song_grain_yunzhou": {
+            "uiChapterId": "lcq.chapter.stage_11_lieshan_battle_grain"
           }
         }
+      },
+      "chapterTitles": {
+        "lcq.chapter.stage_11_lieshan_battle_grain": "粮战开局"
       }
     },
     {
@@ -17729,28 +17732,7 @@
         },
         "events": {
           "lyl.event.linan_arrive_fengbo": {
-            "uiChapterId": "lyl.chapter.lin_an_bridge_arrival",
-            "compatNarrativeVariants": [
-              {
-                "when": [
-                  {
-                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
-                    "operator": "neq",
-                    "value": true
-                  },
-                  {
-                    "path": "acq.liuchao.character.xie_yi",
-                    "operator": "lt",
-                    "value": "encountered"
-                  }
-                ],
-                "name": "入钱塘门，风波亭",
-                "description": "程宗扬一行由钱塘门进入临安，车过城内的风波亭，亭后只有岳鹏举的一座空坟。程宗扬在亭前稍作停留，没有拜祭，随后随众人赶往保和坊落脚。",
-                "axisBeat": "程宗扬一行由钱塘门进入临安，途经风波亭，随后赶往落脚处。",
-                "objective": "由钱塘门进临安，经过风波亭，再去落脚处安顿",
-                "priority": "before-event-variants"
-              }
-            ]
+            "uiChapterId": "lyl.chapter.lin_an_bridge_arrival"
           },
           "lyl.event.tail_li_shishi": {
             "uiChapterId": "lyl.chapter.lin_an_bridge_arrival"
@@ -19608,7 +19590,7 @@
           "eventId": "lcq.event.s11_08_jiangzhou_lockdown"
         },
         {
-          "reviewSummary": "在三川口抵御西夏围攻，后军黄德和脱逃改写前线",
+          "reviewSummary": "在三川口抵御星月湖大营围攻，殿后阵都监黄德和擅退改写前线",
           "status": "ready",
           "stageId": "lcq.stage_11_lieshan_battle",
           "eventId": "lcq.event.s11_10_sanchuankou_defeat"
@@ -22223,13 +22205,13 @@
         ],
         "constant": [
           "权力意识与政治判断始终在线；人前太后仪态不可破。",
-          "唯一动机锚是飞羽族存续——所有顺从与合作都是交易与守护，不是情欲，也不是爱。",
+          "唯一动机锚是羽族存续——所有顺从与合作都是交易与守护，不是情欲，也不是爱。",
           "语域是关系深度计：「哀家／我」（威严）↔「奴婢」（柔媚卑微）。"
         ],
         "bands": {
           "high": [
             "语域可向「奴婢」滑动，姿态可低到尘埃里——**但那是筹码的姿态，不是动情**。",
-            "交底带条件：她告诉你多少，取决于这对飞羽族有没有好处。",
+            "交底带条件：她告诉你多少，取决于这对羽族有没有好处。",
             "仍然会拒绝，且拒绝时会把利害算给你听。"
           ],
           "low": [
@@ -23504,18 +23486,7 @@
         "prompt": "董卓重伤未死且不得回京争权；贾文和必须收束凉州旧部、交代边地军情或其退场安排，定陶王登基不变。"
       }
     ],
-    "consequences": [
-      {
-        "eventId": "lcq.event.s06_03",
-        "requiredCharacterId": "liuchao.character.xie_yi",
-        "acceptedStatuses": [
-          "missing"
-        ],
-        "flagKey": "world.xieyi_absence.active",
-        "flagValue": true,
-        "prompt": "谢艺下落不明，既不得确认其死亡或安全，也不得启动长养 IF。星月湖须分出人手搜寻，并防备黑魔海借断线渗透；玩家可介入搜寻、护送或调查余波。"
-      }
-    ],
+    "consequences": [],
     "prompts": {
       "offscreen.lcq.xingyuehu_war": "这是玩家缺席时世界自行结算的战争后果：不得让战争倒带或写成玩家亲自参战；应以战报、伤员、戒严和粮线压力持续承接，玩家仍可选择介入余波或继续置身事外。"
     }
@@ -25128,6 +25099,646 @@
                     "lcq.event.s01_06::advance_declared_objective"
                   ],
                   "interludeTextKey": "qingyu.prologue.fourYears"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stageId": "lcq.stage_07_qingyuan_jiankang",
+      "events": [
+        {
+          "id": "lcq.event.xiaoyaoyi_arrives",
+          "name": "萧遥逸上门",
+          "description": "萧遥逸登门玉鸡巷。谢艺已死则接骨灰、痛哭；谢艺长养则接走伤员、秘密转移，不发丧。",
+          "locationId": "liuchao.location.jiankang",
+          "axisId": null,
+          "axisMethod": "moved-to-ch126-jiankang",
+          "axisAnchor": "六朝清羽记·#128·第126章·名士",
+          "axisSeq": 230,
+          "axisBeat": "萧遥逸登门：死则接骨灰，生还则秘密接走伤员。",
+          "critical": true,
+          "conditions": [
+            {
+              "path": "flags.event.xieyi_entrustment.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "completion": [
+            {
+              "path": "flags.event.xiaoyaoyi_arrives.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.cheng_zongyang",
+            "liuchao.character.xiao_yao_yi",
+            "liuchao.character.xie_yi",
+            "liuchao.character.xiao_zi"
+          ],
+          "relatedFactionIds": [
+            "liuchao.faction.xing_yue_hu"
+          ],
+          "objective": "接待上门的萧遥逸：交骨灰，或协助密送伤员",
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "actions": [
+              {
+                "id": "deliver_ashes",
+                "label": "交骨灰",
+                "actionText": "我把谢艺的骨灰交给上门的萧遥逸，不隐瞒死讯。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "eq",
+                    "value": "dead"
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "交骨灰",
+                    "交出骨灰",
+                    "接骨灰"
+                  ],
+                  "rejectIf": [
+                    "他还活着",
+                    "密送",
+                    "不发丧"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "萧遥逸登门玉鸡巷，接过谢艺的骨灰，失声痛哭。这是他的首次登场，左武旧案还没开口。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "outcomeEffects": {
+                  "success": {
+                    "pathReceipts": [
+                      {
+                        "receiptId": "lcq.event.xiaoyaoyi_arrives.path.ashes_delivered",
+                        "sourceEventId": "lcq.event.xiaoyaoyi_arrives",
+                        "choiceId": "deliver_ashes",
+                        "mutexGroupId": "lcq.event.xiaoyaoyi_arrives.mutex.fate",
+                        "dimension": "method",
+                        "label": "萧遥逸接走谢艺骨灰",
+                        "consumeAtEventIds": [
+                          "lcq.event.s07_05_eight_steeds_informed"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "escort_wounded",
+                "label": "协助密送",
+                "actionText": "我协助萧遥逸接走重伤的谢艺，安排秘密转移，不发丧、不交出骨灰。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "密送",
+                    "接伤员",
+                    "秘密转移"
+                  ],
+                  "rejectIf": [
+                    "交骨灰",
+                    "发丧",
+                    "他已经死了"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "萧遥逸登门玉鸡巷，悄悄接走昏睡的谢艺，安排秘密转移。不得发丧，不得把谢艺写成已死。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "outcomeEffects": {
+                  "success": {
+                    "pathReceipts": [
+                      {
+                        "receiptId": "lcq.event.xiaoyaoyi_arrives.path.wounded_escorted",
+                        "sourceEventId": "lcq.event.xiaoyaoyi_arrives",
+                        "choiceId": "escort_wounded",
+                        "mutexGroupId": "lcq.event.xiaoyaoyi_arrives.mutex.fate",
+                        "dimension": "method",
+                        "label": "萧遥逸接走长养的谢艺",
+                        "consumeAtEventIds": [
+                          "lcq.event.s07_05_eight_steeds_informed"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "lcq.event.s07_05_eight_steeds_informed",
+          "name": "八骏得讯",
+          "description": "孟非卿得知谢艺死因与黑魔海相关，星月湖开始转入复仇与调查。",
+          "locationId": "liuchao.location.jiankang",
+          "axisId": "qingyu.140.2",
+          "axisAnchor": "六朝清羽记·#140·第138章·八骥",
+          "axisSeq": 251,
+          "axisBeat": "孟非卿得知谢艺之死与黑魔海有关后，命令老四老五调查生药铺，并决心报复，展现了权谋与兄弟情深的转折。",
+          "critical": true,
+          "completion": [
+            {
+              "path": "flags.event.s07_05.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.cheng_zongyang",
+            "liuchao.character.xiao_zi",
+            "liuchao.character.meng_fei_qing"
+          ],
+          "objective": "向孟非卿说明谢艺的下场，并留下实质安排",
+          "narrativeVariants": [
+            {
+              "when": [
+                {
+                  "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "replacesCanonRail": true,
+              "name": "谢艺生还的后果",
+              "description": "孟非卿得知谢艺在鬼王峒重伤却生还；他必须据此调度星月湖人手，而非只确认消息。",
+              "axisBeat": "孟非卿确认谢艺仍然生还，当场至少作出一项具体安排：派人接应或探望谢艺，或命人调查黑魔海与鬼王峒线索。",
+              "objective": "说明谢艺生还与鬼王峒变故，并见证孟非卿作出具体安排"
+            }
+          ],
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "actions": [
+              {
+                "id": "report_death",
+                "label": "说明已死",
+                "actionText": "我向孟非卿说明谢艺已死，以及生药铺可能成为诱引。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "eq",
+                    "value": "dead"
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "说明谢艺已死",
+                    "报告谢艺之死",
+                    "生药铺诱引"
+                  ],
+                  "rejectIf": [
+                    "他还活着",
+                    "密送",
+                    "长养"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "孟非卿受死讯，安排葬事，并令查生药铺。只听完不算完成；这项安排已经落账。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "outcomeEffects": {
+                  "success": {
+                    "playerKnowledge": [
+                      {
+                        "factId": "knowledge.s07_05.death_reported",
+                        "subjectId": "liuchao.character.xie_yi",
+                        "predicate": "reported_dead",
+                        "claim": "孟非卿已得知谢艺之死，并令查生药铺。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "claim_escort",
+                "label": "认领护送",
+                "actionText": "我向孟非卿说明谢艺还活着，并认领护送／看护这一边。秘密转移和调查都由他当场开启。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "认领护送",
+                    "看护",
+                    "护送伤员"
+                  ],
+                  "rejectIf": [
+                    "他已经死了",
+                    "发丧",
+                    "交骨灰"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "孟非卿确定秘密转移方案，并开启生药铺／联络泄漏调查。你认领护送；调查由星月湖承担。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "outcomeEffects": {
+                  "success": {
+                    "playerKnowledge": [
+                      {
+                        "factId": "knowledge.s07_05.meng_secret_transfer",
+                        "subjectId": "liuchao.character.meng_fei_qing",
+                        "predicate": "secret_transfer_planned",
+                        "objectId": "liuchao.character.xie_yi",
+                        "claim": "孟非卿当场确定把谢艺秘密转移的方案。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      },
+                      {
+                        "factId": "knowledge.s07_05.meng_investigation_open",
+                        "subjectId": "liuchao.character.meng_fei_qing",
+                        "predicate": "investigation_opened",
+                        "claim": "孟非卿同时开启生药铺／联络泄漏调查。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      }
+                    ],
+                    "pathReceipts": [
+                      {
+                        "receiptId": "lcq.event.s07_05_eight_steeds_informed.path.player_escort",
+                        "sourceEventId": "lcq.event.s07_05_eight_steeds_informed",
+                        "choiceId": "claim_escort",
+                        "mutexGroupId": "lcq.event.s07_05_eight_steeds_informed.mutex.player_claim",
+                        "dimension": "participation",
+                        "label": "玩家认领护送／看护",
+                        "consumeAtEventIds": [
+                          "lcq.event.xiao_opens_resources"
+                        ]
+                      }
+                    ],
+                    "memories": [
+                      {
+                        "actorIds": [
+                          "liuchao.character.meng_fei_qing"
+                        ],
+                        "summary": "玩家认领护送；调查由星月湖承担并已开启。",
+                        "tags": [
+                          "xieyi_longrest",
+                          "investigation"
+                        ],
+                        "salience": 80
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "claim_investigate",
+                "label": "认领调查",
+                "actionText": "我向孟非卿说明谢艺还活着，并认领生药铺／联络泄漏调查这一边。秘密转移仍由他安排。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "认领调查",
+                    "查生药铺",
+                    "调查泄漏"
+                  ],
+                  "rejectIf": [
+                    "他已经死了",
+                    "发丧",
+                    "交骨灰"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "孟非卿确定秘密转移方案，并开启调查。你认领调查；护送由星月湖承担。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "outcomeEffects": {
+                  "success": {
+                    "playerKnowledge": [
+                      {
+                        "factId": "knowledge.s07_05.meng_secret_transfer",
+                        "subjectId": "liuchao.character.meng_fei_qing",
+                        "predicate": "secret_transfer_planned",
+                        "objectId": "liuchao.character.xie_yi",
+                        "claim": "孟非卿当场确定把谢艺秘密转移的方案。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      },
+                      {
+                        "factId": "knowledge.s07_05.meng_investigation_open",
+                        "subjectId": "liuchao.character.meng_fei_qing",
+                        "predicate": "investigation_opened",
+                        "claim": "孟非卿同时开启生药铺／联络泄漏调查。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      }
+                    ],
+                    "pathReceipts": [
+                      {
+                        "receiptId": "lcq.event.s07_05_eight_steeds_informed.path.player_investigate",
+                        "sourceEventId": "lcq.event.s07_05_eight_steeds_informed",
+                        "choiceId": "claim_investigate",
+                        "mutexGroupId": "lcq.event.s07_05_eight_steeds_informed.mutex.player_claim",
+                        "dimension": "participation",
+                        "label": "玩家认领调查",
+                        "consumeAtEventIds": [
+                          "lcq.event.xiao_opens_resources"
+                        ]
+                      }
+                    ],
+                    "memories": [
+                      {
+                        "actorIds": [
+                          "liuchao.character.meng_fei_qing"
+                        ],
+                        "summary": "玩家认领调查；秘密转移由星月湖承担并已确定方案。",
+                        "tags": [
+                          "xieyi_longrest",
+                          "escort"
+                        ],
+                        "salience": 80
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stageId": "lcq.stage_11_lieshan_battle",
+      "events": [
+        {
+          "id": "lcq.event.song_grain_yunzhou",
+          "name": "筠州购粮",
+          "description": "云家牵线，在筠州购粮、施粥，并探访荆溪。",
+          "axisAnchor": "六朝清羽记·第249–252章（第27集简介38147–38149）",
+          "axisSeq": 466,
+          "axisBeat": "云家牵线，在筠州购粮、施粥，并探访荆溪。",
+          "critical": false,
+          "conditions": [
+            {
+              "path": "done.lcq.event.s11_08_jiangzhou_lockdown",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "done.lcq.event.s11_10_sanchuankou_defeat",
+              "operator": "eq",
+              "value": false
+            }
+          ],
+          "completion": [
+            {
+              "path": "flags.event.song_grain_yunzhou.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.yun_cang_feng"
+          ],
+          "objective": "经云家牵线赴筠州购粮、施粥，探访荆溪",
+          "exploration": {
+            "role": "payoff"
+          },
+          "narrativeVariants": [
+            {
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_zi",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "acq.liuchao.character.yun_cang_feng",
+                  "operator": "gte",
+                  "value": "encountered"
+                }
+              ],
+              "description": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。",
+              "axisBeat": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。"
+            },
+            {
+              "when": [
+                {
+                  "path": "party.liuchao.character.xiao_zi",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "acq.liuchao.character.yun_cang_feng",
+                  "operator": "gte",
+                  "value": "encountered"
+                }
+              ],
+              "description": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
+              "axisBeat": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
+            }
+          ],
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "settleBy": "outcome",
+            "actions": [
+              {
+                "id": "buy_grain_yunzhou",
+                "label": "赴筠州购粮、施粥，探访荆溪",
+                "actionText": "我经云家牵线赴筠州购粮、施粥，并探访荆溪。",
+                "timeCost": 1,
+                "outcomeText": {
+                  "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              }
+            ]
+          },
+          "locationId": "liuchao.location.junzhou"
+        }
+      ],
+      "chapterBindings": {
+        "lcq.chapter.stage_11_lieshan_battle_fortress": [
+          "lcq.event.song_grain_yunzhou"
+        ]
+      }
+    },
+    {
+      "stageId": "lyl.lin_an_bridge",
+      "events": [
+        {
+          "id": "lyl.event.lin_an_bridge_xieyi_tomb",
+          "name": "拜祭岳鹏举与谢艺墓",
+          "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后拜祭岳鹏举与谢艺的墓。",
+          "axisId": "yunlong.71.2",
+          "axisAnchor": "六朝云龙吟·#71·叵密",
+          "axisSeq": 626,
+          "axisBeat": "星月湖大营股东月霜等人抵达临安，程宗扬出城迎接并祭拜岳鹏举和谢艺墓。",
+          "critical": true,
+          "completion": [
+            {
+              "path": "flags.event.lin_an_bridge_xieyi_tomb.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.cheng_zongyang"
+          ],
+          "relatedFactionIds": [
+            "liuchao.faction.xing_yue_hu"
+          ],
+          "objective": "出城迎接月霜等人，到风波亭后拜祭岳鹏举；谢艺墓只在死亡线出现",
+          "narrativeVariants": [
+            {
+              "when": [
+                {
+                  "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "replacesCanonRail": true,
+              "name": "拜祭岳鹏举",
+              "description": "月霜等股东抵临安后，程宗扬出城迎接，到风波亭后只祭岳鹏举。谢艺仍在长养，不得出现谢艺墓，不得空墓冒充已葬。",
+              "axisBeat": "出城迎接月霜等人，到风波亭后只祭岳鹏举。",
+              "objective": "出城迎接月霜等人，到风波亭后只祭岳鹏举"
+            }
+          ],
+          "playerCompletionContract": {
+            "kind": "objective_action",
+            "settleOn": [
+              "success"
+            ],
+            "actions": [
+              {
+                "id": "meet_yueshuang_outside_linan",
+                "label": "出城迎接月霜等股东",
+                "actionText": "我出临安城去接星月湖大营股东月霜等人。",
+                "timeCost": 1,
+                "outcomeText": {
+                  "success": "你已出城接到月霜等人；最终完成真值由本地引擎落账。",
+                  "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                  "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                },
+                "kind": "prepare",
+                "grantsPreparation": "sequence_step_1"
+              },
+              {
+                "id": "worship_yue_and_xieyi_tomb",
+                "label": "到风波亭后拜祭岳鹏举与谢艺墓",
+                "actionText": "我把人接到后，转到风波亭后，拜祭岳鹏举与谢艺的墓。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.character.xie_yi.status",
+                    "operator": "eq",
+                    "value": "dead"
+                  }
+                ],
+                "outcomeText": {
+                  "success": "你已到风波亭后拜祭岳鹏举与谢艺墓；事件完成真值将由本地引擎落账。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "requiresPreparation": [
+                  "sequence_step_1"
+                ],
+                "outcomeEffects": {
+                  "success": {
+                    "playerKnowledge": [
+                      {
+                        "factId": "knowledge.lin_an.xieyi_tomb_visited",
+                        "subjectId": "lyl.event.lin_an_bridge_xieyi_tomb",
+                        "predicate": "tomb_visited",
+                        "claim": "在风波亭后拜祭了岳鹏举与谢艺墓。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "worship_yue_only",
+                "label": "到风波亭后只祭岳鹏举",
+                "actionText": "我把人接到后，转到风波亭后，只祭岳鹏举。这里没有谢艺墓。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.lcq.if_xieyi_longrest.active",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "intentMatch": {
+                  "matchAny": [
+                    "只祭岳鹏举",
+                    "没有谢艺墓"
+                  ],
+                  "rejectIf": [
+                    "谢艺墓",
+                    "空墓",
+                    "已葬"
+                  ]
+                },
+                "outcomeText": {
+                  "success": "你已到风波亭后只祭岳鹏举。谢艺仍在长养，不得出现谢艺墓。",
+                  "partial": "该动作不产生 partial。",
+                  "failure": "该动作不产生 failure。"
+                },
+                "requiresPreparation": [
+                  "sequence_step_1"
+                ],
+                "outcomeEffects": {
+                  "success": {
+                    "playerKnowledge": [
+                      {
+                        "factId": "knowledge.lin_an.no_xieyi_tomb",
+                        "subjectId": "lyl.event.lin_an_bridge_xieyi_tomb",
+                        "predicate": "no_tomb",
+                        "claim": "谢艺仍在长养，风波亭后没有谢艺墓。",
+                        "status": "confirmed",
+                        "disclosureScope": "player"
+                      }
+                    ]
+                  }
                 }
               }
             ]
@@ -29120,13 +29731,29 @@
               {
                 "kind": "setState",
                 "stateId": "branch.ningyu.y5_rejoined",
-                "value": true
+                "value": true,
+                "when": {
+                  "not": {
+                    "actorStatus": {
+                      "actorId": "liuchao.character.ning_yu",
+                      "status": "dead"
+                    }
+                  }
+                }
               },
               {
                 "kind": "setReceipt",
                 "receiptId": "rcpt.ningyu.y5_rejoin",
                 "mutexGroupId": "mutex.ningyu.y5_rejoin",
-                "consumeAtEventIds": []
+                "consumeAtEventIds": [],
+                "when": {
+                  "not": {
+                    "actorStatus": {
+                      "actorId": "liuchao.character.ning_yu",
+                      "status": "dead"
+                    }
+                  }
+                }
               }
             ]
           },
@@ -29875,13 +30502,17 @@
                     "value": true
                   }
                 }
-              }
-            ]
-          },
-          "closeWhen": {
-            "any": [
+              },
               {
-                "eventDone": "lyl.event.taiquan_sacred_fruit_06"
+                "eventDone": "lcq.event.shanghou_cures_ice_gu"
+              },
+              {
+                "not": {
+                  "actorStatus": {
+                    "actorId": "liuchao.character.ning_yu",
+                    "status": "dead"
+                  }
+                }
               }
             ]
           },
@@ -29952,13 +30583,17 @@
                     "value": true
                   }
                 }
-              }
-            ]
-          },
-          "closeWhen": {
-            "any": [
+              },
               {
-                "eventDone": "lyl.event.taiquan_sacred_fruit_06"
+                "eventDone": "lcq.event.shanghou_cures_ice_gu"
+              },
+              {
+                "not": {
+                  "actorStatus": {
+                    "actorId": "liuchao.character.ning_yu",
+                    "status": "dead"
+                  }
+                }
               }
             ]
           },
@@ -32445,8 +33080,6 @@
     "questBoard.stageTitle.lcq.stage_06": "唤龙至授艺",
     "lineCompass.jin.name": "晋国",
     "lineCompass.jin.step.jin_arrive_from_nanhuang": "去建康，把商号开起来",
-    "lineCompass.jin.step.jin_arrive_icegu": "去建康，托人想想办法",
-    "lineCompass.jin.step.jin_arrive_skip_nh": "去建康，找门路做生意",
     "lineCompass.jin.step.jin_qingyuan_case": "去清远玄真观，拆开锦囊",
     "lineCompass.jin.step.jin_back_jiankang": "回建康，看看商号",
     "lineCompass.jin.step.palace_ask": "在建康打听宫里最近有什么事",
@@ -33287,7 +33920,7 @@
                 "value": "encountered"
               }
             ],
-            "note": "条件必经；排在三版入口之前（原著顺序 227＜229；剧情策划稿 §14.3-4，总策划定）：00a 一完成兜底只算过本步，返程（00b）期间照常显示「去建康…」"
+            "note": "条件必经；排在「去建康」入口之前（原著顺序 227＜229；剧情策划稿 §14.3-4，总策划定）：00a 一完成兜底只算过本步，返程（00b）期间照常显示「去建康…」"
           },
           {
             "id": "jin_arrive_from_nanhuang",
@@ -33310,39 +33943,6 @@
             ],
             "hintKey": "lineCompass.jin.step.jin_arrive_from_nanhuang",
             "note": "殇侯托付赴建康（lcq:18075）；分路线 anyOf：解蛊 06 那套 s06_06 也算"
-          },
-          {
-            "id": "jin_arrive_icegu",
-            "eventId": "lcq.event.s07_00c_arrive_jiankang",
-            "when": [
-              {
-                "anyOf": [
-                  {
-                    "path": "done.lcq.event.s03_12",
-                    "operator": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "done.lcq.event.s03b_snake_flower_bridge_01",
-                    "operator": "eq",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "path": "acq.liuchao.character.yun_cang_feng",
-                "operator": "gte",
-                "value": "encountered"
-              }
-            ],
-            "hintKey": "lineCompass.jin.step.jin_arrive_icegu",
-            "note": "走了南荒、冰蛊没解（lcq:17700）；分路线 anyOf：到过蛇彝村：s03_12 或 03b 首拍"
-          },
-          {
-            "id": "jin_arrive_skip_nh",
-            "eventId": "lcq.event.s07_00c_arrive_jiankang",
-            "hintKey": "lineCompass.jin.step.jin_arrive_skip_nh",
-            "note": "兜底：没走南荒"
           },
           {
             "id": "jin_xiaoyaoyi_meet",
@@ -33492,7 +34092,7 @@
         ],
         "closedWhen": [
           {
-            "path": "done.lyl.event.taiquan_sacred_fruit_06",
+            "path": "done.lyl.event.xiaoyingzhou_cement_truce",
             "operator": "eq",
             "value": true
           }

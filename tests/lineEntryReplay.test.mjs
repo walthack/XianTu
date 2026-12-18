@@ -18,6 +18,8 @@ const mods = [
   ...P.CONTENT_PACKS.stages,
 ];
 const source = mods.find(m => m.manifest.id === 'lcq.stage_07_qingyuan_jiankang');
+// 太泉解锁的冰蛊一项只看证据事件（PR-04，story.lineUnlock.taiquan.deadlineEvidenceEventIds）：夹具带上默认路线的解蛊拍（殇侯读信）。
+const ICE_GU_CURED = 'lcq.event.s05b_shanghou_reads_letter';
 const rt = s => s.世界.状态.剧本模组;
 const clone = value => JSON.parse(JSON.stringify(value));
 
@@ -28,7 +30,7 @@ function save() {
     角色: { 身份: {}, 属性: { 声望: 137, 境界: { 名称: '坐照', 阶段: '初期' } }, 位置: init.initialLocation, 背包: { 金钱: {}, 物品: {} } },
     社交: { 关系: {} }, 系统: { 扩展: {} }, 世界: { 状态: { 剧本模组: init.runtimeState } },
   };
-  rt(s).completedEventIds.push('lcq.event.sudaji_south_pact');
+  rt(s).completedEventIds.push('lcq.event.sudaji_south_pact', ICE_GU_CURED);
   rt(s).flags['line.nanhuang.outcome'] = 'resolved';
   Timeline.applyTimelineInserts(s);
   return s;
@@ -169,10 +171,13 @@ function settleTurn(s, id) {
 }
 function departure(entry, prefixCount = 0, settlePrefix = true) {
   let s = save();
-  const knownEvent = 'lcq.event.sudaji_south_pact';
-  const knownStage = mods.find(m => m.scenario.events.some(e => e.id === knownEvent)).manifest.id;
-  (rt(s).chronicle ||= []).push({ type: 'event', stageId: knownStage,
-    id: `chronicle.${knownStage}.${knownEvent}`, sequence: rt(s).chronicle.length + 1 });
+  // 旧档跨关保留南荒已收束的亲历记录，宋入口才能按生产线卡判定就绪。
+  // 太泉入口同理：解蛊证据也要在编年史里，正常切关后才读得到。
+  for (const knownEvent of ['lcq.event.sudaji_south_pact', ICE_GU_CURED]) {
+    const knownStage = mods.find(m => m.scenario.events.some(e => e.id === knownEvent)).manifest.id;
+    (rt(s).chronicle ||= []).push({ type: 'event', stageId: knownStage,
+      id: `chronicle.${knownStage}.${knownEvent}`, sequence: rt(s).chronicle.length + 1 });
+  }
   s = normalEntry(s, entry.stageId);
   // 两关后缀的 relatedCharacterIds 只有程宗扬，夹具显式补该角色的关系记录来覆盖真实共历发分。
   // 其余相关角色也保留独立初值，逐角色比较；不改事件/角色正典数据。

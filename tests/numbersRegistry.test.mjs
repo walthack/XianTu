@@ -229,7 +229,7 @@ test('story.lineUnlock.taiquan 四键取值、FIELD_SPECS 三条、交叉校验�
   const registry = await loadTs('../src/modules/sceneModule/numbersRegistry.ts');
   const numbers = await loadTs('../src/modules/sceneModule/numbers.ts');
   const fresh = () => structuredClone(readJson('mod-kit/game-numbers.qingyu.json'));
-  const expected = { minRealmLevel: 5, minClosedLines: 1, countTiers: ['resolved', 'unresolved'], requireDeadlinesCleared: ['liuchao.deadline.ice_gu'] };
+  const expected = { minRealmLevel: 5, minClosedLines: 1, countTiers: ['resolved', 'unresolved'], requireDeadlinesCleared: ['liuchao.deadline.ice_gu'], deadlineEvidenceEventIds: { 'liuchao.deadline.ice_gu': ['lcq.event.shanghou_cures_ice_gu', 'lcq.event.s05b_shanghou_reads_letter'] } };
   const { note, ...taiquan } = numbers.GAME_NUMBERS.story.lineUnlock.taiquan;
   assert.equal(note, undefined, '线内不放 note，说明写在 story.lineUnlock.note');
   assert.deepEqual(structuredClone(taiquan), expected, 'GAME_NUMBERS 四值等于设计稿 §2');
@@ -270,9 +270,18 @@ test('story.lineUnlock.taiquan 四键取值、FIELD_SPECS 三条、交叉校验�
   assert.deepEqual(errorsOf(u => { u.taiquan.requireDeadlinesCleared = ['liuchao.deadline.ice_gu', 3, '']; }),
     [`字段类型无效：${at}.requireDeadlinesCleared[1] 须为非空字符串`, `字段类型无效：${at}.requireDeadlinesCleared[2] 须为非空字符串`]);
   assert.deepEqual(errorsOf(u => { u.taiquan.requireDeadlinesCleared.push('liuchao.deadline.ice_gu'); }), [`期限重复：${at}.requireDeadlinesCleared[1]=liuchao.deadline.ice_gu`]);
+  // PR-04 deadlineEvidenceEventIds：可选；object；每项为事件 id 数组，非空字符串、不重复
+  const ev = 'liuchao.deadline.ice_gu';
+  assert.deepEqual(errorsOf(u => { delete u.taiquan.deadlineEvidenceEventIds; }), [], '可选');
+  assert.deepEqual(errorsOf(u => { u.taiquan.deadlineEvidenceEventIds = []; }), ['字段类型无效：' + at + '.deadlineEvidenceEventIds 须为 object']);
+  assert.deepEqual(errorsOf(u => { u.taiquan.deadlineEvidenceEventIds = { [ev]: 'x' }; }), ['字段类型无效：' + at + '.deadlineEvidenceEventIds.' + ev + ' 须为 array']);
+  assert.deepEqual(errorsOf(u => { u.taiquan.deadlineEvidenceEventIds = { [ev]: ['a', '', 3] }; }),
+    ['字段类型无效：' + at + '.deadlineEvidenceEventIds.' + ev + '[1] 须为非空字符串', '字段类型无效：' + at + '.deadlineEvidenceEventIds.' + ev + '[2] 须为非空字符串']);
+  assert.deepEqual(errorsOf(u => { u.taiquan.deadlineEvidenceEventIds = { [ev]: ['a', 'a'] }; }), ['事件重复：' + at + '.deadlineEvidenceEventIds.' + ev + '[1]=a']);
+  assert.deepEqual(errorsOf(u => { u.taiquan.requireDeadlinesCleared = []; }), [], 'requireDeadlinesCleared=[] 时证据表里的期限不起作用，仍合法');
   // 未知线、未知字段、整段类型
   assert.deepEqual(errorsOf(u => { u.chu = structuredClone(u.taiquan); }), ['未知国家线：story.lineUnlock.chu']);
-  assert.deepEqual(errorsOf(u => { u.taiquan.enforce = false; }), [`未知字段：${at}.enforce（只有 note / minRealmLevel / minClosedLines / countTiers / requireDeadlinesCleared）`]);
+  assert.deepEqual(errorsOf(u => { u.taiquan.enforce = false; }), [`未知字段：${at}.enforce（只有 note / minRealmLevel / minClosedLines / countTiers / requireDeadlinesCleared / deadlineEvidenceEventIds）`]);
   assert.deepEqual(errorsOf(u => { u.note = 1; }), ['字段类型无效：story.lineUnlock.note 须为 string']);
   assert.deepEqual(errorsOf((u, t) => { t.story.lineUnlock = []; }).filter(e => e.startsWith('字段类型无效：story.lineUnlock ')), ['字段类型无效：story.lineUnlock 须为 object']);
   // 其它国家线也可配（不在 FIELD_SPECS 的线由交叉校验补形状）

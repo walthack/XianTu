@@ -204,7 +204,7 @@ test('B4：07 生产入口在 s07_05 之后激活星月开库', async () => {
     await loadTs('../src/modules/scenarioMods/runtime.ts');
   const stage = await loadStage(STAGE_IDS.stage07);
   const rail = getCanonRailProfile({ modId: stage.manifest.id }).orderedEventIds;
-  let save = await productionSave(stage); 
+  let save = await productionSave(stage, r => { r.flags['character.xie_yi.status'] = 'dead'; }); 
   save = await walkRailUntil(save, 'lcq.event.xiaoyaoyi_arrives', rail);
   const first = getCurrentStoryEventActions(save).find(item => item.actionId === 'deliver_ashes');
   assert.ok(first, '死亡线应先见到交骨灰');
@@ -232,7 +232,7 @@ test('B5：临安生产入口能走到墓祭；dead 可见谢艺墓，longrest �
   const stage = await loadStage(STAGE_IDS.linAn);
   const rail = getCanonRailProfile({ modId: stage.manifest.id }).orderedEventIds;
 
-  const dead = await walkRailUntil(await productionSave(stage), TOMB, rail);
+  const dead = await walkRailUntil(await productionSave(stage, r => { r.flags['character.xie_yi.status'] = 'dead'; }), TOMB, rail);
   assert.ok(runtimeOf(dead).activeEventIds.includes(TOMB));
   const greet = getCurrentStoryEventActions(dead);
   assert.deepEqual(greet.map(item => item.actionId), ['meet_yueshuang_outside_linan']);
@@ -255,7 +255,7 @@ test('B5：临安生产入口能走到墓祭；dead 可见谢艺墓，longrest �
   assert.equal(/谢艺的墓/.test(liveWorship[0].actionText), false);
 });
 
-test('B6：07 登场回执跨关继承后，08 不再二次死亡登场', async () => {
+test('B6：萧遥逸只在 07 登场：回执跨关继承，08 没有第二次登场', async () => {
   const { getCanonRailProfile } = await loadTs('../src/modules/scenarioMods/canonRail.ts');
   const { getCurrentStoryEventActions, recordStoryEventStructuredAction } =
     await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -264,7 +264,7 @@ test('B6：07 登场回执跨关继承后，08 不再二次死亡登场', async 
   const stage08 = await loadStage(STAGE_IDS.stage08);
   const rail = getCanonRailProfile({ modId: stage07.manifest.id }).orderedEventIds;
 
-  let save = await productionSave(stage07); 
+  let save = await productionSave(stage07, r => { r.flags['character.xie_yi.status'] = 'dead'; }); 
   save = await walkRailUntil(save, 'lcq.event.xiaoyaoyi_arrives', rail);
   const debut = getCurrentStoryEventActions(save).find(item => item.actionId === 'deliver_ashes');
   assert.equal(recordStoryEventStructuredAction(save, debut).completed, true);
@@ -277,57 +277,8 @@ test('B6：07 登场回执跨关继承后，08 不再二次死亡登场', async 
   const dest = runtimeOf(jumped.saveData);
   assert.ok(dest.pathReceipts[ASHES_RECEIPT]);
   assert.equal(dest.pathReceipts[WOUNDED_RECEIPT], undefined);
-  assert.equal(dest.activeEventIds.includes(S08_DEBUT), false);
-
-  const fresh08 = await productionSave(stage08);
-  assert.ok(
-    runtimeOf(fresh08).activeEventIds.includes(S08_DEBUT),
-    '无继承回执时 08 仍保留旧登场入口',
-  );
-});
-
-test('B6b：两条唯一登场回执均可跨关 suppress 08；event.done 单独不能', async () => {
-  const stage07 = await loadStage(STAGE_IDS.stage07);
-  const stage08 = await loadStage(STAGE_IDS.stage08);
-  const debut = stage07.scenario.events.find(event => event.id === 'lcq.event.xiaoyaoyi_arrives');
-  const receiptIds = debut.playerCompletionContract.actions.flatMap(action =>
-    (action.outcomeEffects?.success?.pathReceipts || []).map(receipt => receipt.receiptId),
-  );
-  assert.deepEqual(receiptIds, [ASHES_RECEIPT, WOUNDED_RECEIPT]);
-  assert.equal(new Set(receiptIds).size, receiptIds.length);
-
-  const conditions = stage08.scenario.events.find(event => event.id === S08_DEBUT).conditions;
-  assert.deepEqual(conditions, [
-    { path: `pathReceipts.${ASHES_RECEIPT}`, operator: 'neq', value: true },
-    { path: `pathReceipts.${WOUNDED_RECEIPT}`, operator: 'neq', value: true },
-  ]);
-
-  const plant = (receiptId, choiceId) => runtime => {
-    runtime.pathReceipts[receiptId] = {
-      receiptId,
-      sourceEventId: 'lcq.event.xiaoyaoyi_arrives',
-      choiceId,
-      mutexGroupId: 'lcq.event.xiaoyaoyi_arrives.mutex.fate',
-      dimension: 'method',
-      label: 'planted',
-      consumeAtEventIds: ['lcq.event.s07_05_eight_steeds_informed'],
-      selectedAtTurn: 1,
-    };
-  };
-
-  const ashes08 = await productionSave(stage08, plant(ASHES_RECEIPT, 'deliver_ashes'));
-  assert.equal(runtimeOf(ashes08).activeEventIds.includes(S08_DEBUT), false);
-
-  const wounded08 = await productionSave(stage08, plant(WOUNDED_RECEIPT, 'escort_wounded'));
-  assert.equal(runtimeOf(wounded08).activeEventIds.includes(S08_DEBUT), false);
-
-  const doneOnly = await productionSave(stage08, runtime => {
-    runtime.flags['event.xiaoyaoyi_arrives.done'] = true;
-  });
-  assert.ok(
-    runtimeOf(doneOnly).activeEventIds.includes(S08_DEBUT),
-    '不得靠 event.done 跨关 suppress 08 死亡登场',
-  );
+  assert.ok(!dest.events.some(event => event.id === S08_DEBUT));
+  assert.ok(!stage08.scenario.events.some(event => event.id === S08_DEBUT), '08 的替代登场已撤（南荒必须走完）');
 });
 
 test('B7：report_death 对 future absence fail-closed；无 absence 时死亡线仍可见', async () => {
@@ -360,16 +311,16 @@ test('B7：report_death 对 future absence fail-closed；无 absence 时死亡�
     },
   };
 
+  const deadBase = () => { const d = structuredClone(base); runtimeOf(d).flags['character.xie_yi.status'] = 'dead'; return d; };
   assert.deepEqual(
-    getCurrentStoryEventActions(structuredClone(base)).map(item => item.actionId),
+    getCurrentStoryEventActions(deadBase()).map(item => item.actionId),
     ['report_death'],
   );
 
   const missing = structuredClone(base);
-  runtimeOf(missing).flags['world.xieyi_absence.active'] = true;
   assert.deepEqual(
     getCurrentStoryEventActions(missing).map(item => item.actionId),
     ['idle:lcq.event.s07_05_eight_steeds_informed'],
-    'absence 不得落到死亡按钮；到场无可用动作时只给固定提示',
+    '状态缺值不得落到死亡按钮；到场无可用动作时只给固定提示',
   );
 });

@@ -4241,7 +4241,6 @@
    "lcq.event.s08_08_gumingyin_plot": "<<FALLBACK>>",
    "lcq.event.s08_09_zhaoming_night": "<<FALLBACK>>",
    "lcq.event.s08_10_xuanwu_rescue": "<<FALLBACK>>",
-   "lcq.event.s08_debut_xiaoyaoyi": "<<FALLBACK>>",
    "lcq.event.debut_panjinlian": "<<FALLBACK>>",
    "lcq.event.palm_oath_shanghou": "<<FALLBACK>>",
    "lcq.event.__lines_s0_not_in_catalog__": "<<FALLBACK>>",
@@ -5784,12 +5783,6 @@
    "chapterId": "lcq.chapter.stage_08_jiankang_coup_coup",
    "idOnly": "battle",
    "full": "climax",
-   "anchorOnly": "theme"
-  },
-  "lcq.event.s08_debut_xiaoyaoyi": {
-   "chapterId": "lcq.chapter.stage_08_jiankang_coup_ambush",
-   "idOnly": "battle",
-   "full": "battle",
    "anchorOnly": "theme"
   },
   "lcq.event.debut_panjinlian": {
@@ -8099,10 +8092,6 @@
   "lcq.event.s08_10_xuanwu_rescue": {
    "idOnly": "",
    "full": "在玄武湖保护晋帝"
-  },
-  "lcq.event.s08_debut_xiaoyaoyi": {
-   "idOnly": "接待上门来访的少陵侯嫡子",
-   "full": "接待上门来访的少陵侯嫡子"
   },
   "lcq.event.debut_panjinlian": {
    "idOnly": "应对突然闯进来找乐明珠的人",
@@ -11827,7 +11816,13 @@
     ],
     "requireDeadlinesCleared": [
      "liuchao.deadline.ice_gu"
-    ]
+    ],
+    "deadlineEvidenceEventIds": {
+     "liuchao.deadline.ice_gu": [
+      "lcq.event.shanghou_cures_ice_gu",
+      "lcq.event.s05b_shanghou_reads_letter"
+     ]
+    }
    },
    "taiyi": null,
    "xingyuehu": null,
@@ -11848,7 +11843,8 @@
     "entered": false,
     "missing": [
      "realm",
-     "lines"
+     "lines",
+     "deadline"
     ],
     "realm": {
      "level": null,
@@ -11862,7 +11858,7 @@
     "deadlines": [
      {
       "id": "liuchao.deadline.ice_gu",
-      "pass": true
+      "pass": false
      }
     ]
    },
@@ -11901,7 +11897,8 @@
     "entered": false,
     "missing": [
      "realm",
-     "lines"
+     "lines",
+     "deadline"
     ],
     "realm": {
      "level": null,
@@ -11915,7 +11912,7 @@
     "deadlines": [
      {
       "id": "liuchao.deadline.ice_gu",
-      "pass": true
+      "pass": false
      }
     ]
    },

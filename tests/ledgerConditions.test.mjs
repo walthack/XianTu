@@ -220,7 +220,8 @@ test('unlock.taiquan：三条满足为 true、缺项为 false；没传存档读�
   assert.deepEqual(parseLedgerPath('unlock.taiquan'), { kind: 'unlock', id: 'taiquan' });
   assert.deepEqual(LEDGER_OPERATORS.unlock, ['eq', 'neq']);
   assert.deepEqual(resolveLedgerPath('unlock.', {}, {}), { handled: true, value: undefined });
-  const runtimeOf = ({ flags = { 'line.song.outcome': 'resolved' }, done = [] } = {}) => ({
+  // PR-04：默认夹具带上解蛊证据（冰蛊项只看证据事件），专测境界、线数、追认
+  const runtimeOf = ({ flags = { 'line.song.outcome': 'resolved' }, done = ['lcq.event.shanghou_cures_ice_gu'] } = {}) => ({
     modId: 'lyl.taiquan_sacred_fruit', events: [], completedEventIds: [], flags,
     chronicle: done.map((id, i) => entry('lyl.taiquan_sacred_fruit', id, i + 1)),
   });

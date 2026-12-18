@@ -22,6 +22,8 @@ const source = mods.find(m => m.manifest.id === 'lcq.stage_07_qingyuan_jiankang'
 const travel = JSON.parse(readFileSync(new URL('../mod-kit/numbers-runtime.json', import.meta.url))).crossCountryTravel;
 /** 南荒（源关开场所在）→太泉的原有普通路程天数。 */
 const plainDays = Math.min(travel.rawDays.南荒?.太泉 ?? travel.rawDays.太泉.南荒, travel.dayCap);
+// 太泉解锁的冰蛊一项只看证据事件（PR-04，story.lineUnlock.taiquan.deadlineEvidenceEventIds）：夹具带上默认路线的解蛊拍（殇侯读信）。
+const ICE_GU_CURED = 'lcq.event.s05b_shanghou_reads_letter';
 const rt = s => s.世界.状态.剧本模组;
 const copy = s => JSON.parse(JSON.stringify(s));
 const done = s => PL.orderedDoneEventIds(rt(s));
@@ -35,7 +37,7 @@ function save(mod = source) {
  const s = { 元数据: { 时间: { 年: 224, 月: 1, 日: 1, 小时: 12, 分钟: 0 } },
   角色: { 身份: {}, 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 位置: init.initialLocation, 背包: { 金钱: {}, 物品: {} } },
   社交: { 关系: {} }, 系统: { 扩展: {} }, 世界: { 状态: { 剧本模组: init.runtimeState } } };
- rt(s).completedEventIds.push('lcq.event.sudaji_south_pact');
+ rt(s).completedEventIds.push('lcq.event.sudaji_south_pact', ICE_GU_CURED);
  rt(s).flags['line.nanhuang.outcome'] = 'resolved';
  return s;
 }
@@ -128,6 +130,10 @@ test('未解锁苍澜不触发入口（只剩原有普通行程）、不接受�
  assert.ok(view.others.some(l => l.lineId === 'taiquan' && l.locked && /时机未到/.test(l.name)));
  const noLine = save(); delete rt(noLine).flags['line.nanhuang.outcome']; // 修为够、没有收束线
  assert.equal(E.mapEntryReady(noLine, taiquan), false);
+ // 修为、线数都够，但没有冰蛊已解的证据事件：不解锁，苍澜只剩原有普通行程。
+ const noCure = save(); rt(noCure).completedEventIds = rt(noCure).completedEventIds.filter(id => id !== ICE_GU_CURED);
+ assert.equal(E.mapEntryReady(noCure, taiquan), false);
+ assert.equal(M.selectMapTravel(noCure, taiquan.locationId)?.routeId, 'xc:南荒:太泉');
  const closed = save(); rt(closed).completedEventIds.push(taiquan.notAfterEventIds[0]);
  assert.equal(E.mapEntryReady(closed, taiquan), false);
  assert.notEqual(M.selectMapTravel(closed, taiquan.locationId)?.routeId, taiquan.id);
@@ -235,7 +241,7 @@ test('生产存档结构经 JSON/整链 loadRepairs 仍保留起点、续点及�
  const DR = await loadTs('../src/utils/dataRepair.ts');
  for (const entry of [song, taiquan]) {
   let s = I.applyStrictScenarioInitializationToSave(DR.createMinimalSaveDataV3(), I.buildStrictScenarioInitialization(source));
-  rt(s).completedEventIds.push('lcq.event.sudaji_south_pact');
+  rt(s).completedEventIds.push('lcq.event.sudaji_south_pact', ICE_GU_CURED);
   rt(s).flags['line.nanhuang.outcome'] = 'resolved';
   s.角色.属性.境界 = { 名称: '坐照', 阶段: '初期' };
   s = enter(s, entry);
@@ -377,4 +383,27 @@ test('广阳标记只在宋入口就绪时出现；苍澜是跨国代表点，�
  assert.match(panel, /withMapCapitalMarkers\(stageLocations, markerSave\)/);
  // 地图页常驻不重挂：回到页面时标记有变要重载。
  assert.match(panel, /onActivated\(\(\) => \{[\s\S]*?if \(ids !== loadedCapitalIds\) loadMapData\(/);
+});
+
+test('跨入口进关、走完后缀、返回：谢艺两态（#278）与凝羽已死（#275）的标记原样保留，读档改正无事可做', async () => {
+ const Absence = await loadTs('../src/modules/scenarioMods/partyAbsenceRules.ts');
+ const keys = ['character.xie_yi.status', 'branch.lcq.if_xieyi_longrest.active', 'character.ning_yu.status'];
+ const pick = s => Object.fromEntries(keys.map(k => [k, rt(s).flags[k]]));
+ for (const entry of [song, taiquan]) for (const xie of ['dead', 'longrest']) for (const ning of [undefined, 'dead']) {
+  let s = save();
+  history(s, 'lcq.event.xieyi_entrustment');
+  rt(s).flags['character.xie_yi.status'] = xie;
+  if (xie === 'longrest') rt(s).flags['branch.lcq.if_xieyi_longrest.active'] = true;
+  if (ning) rt(s).flags['character.ning_yu.status'] = ning;
+  const want = pick(s), label = `${entry.id} ${xie} ${ning}`;
+  s = enter(s, entry);
+  assert.deepEqual(pick(s), want, label + ' 进关');
+  assert.equal(Absence.repairFateStatuses(rt(s)), 0, label + ' 进关');
+  s = finishSuffix(s, entry);
+  assert.deepEqual(pick(s), want, label + ' 后缀');
+  const returned = I.transitionFromMapEntryStage(s, mods);
+  assert.equal(returned.ok, true, returned.reason);
+  assert.deepEqual(pick(returned.saveData), want, label + ' 返回');
+  assert.equal(Absence.repairFateStatuses(rt(returned.saveData)), 0, label + ' 返回');
+ }
 });

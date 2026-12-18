@@ -141,7 +141,9 @@ test('baseStats：总表里全部条目的基础属性都合法；种类基础�
 test('mustSurvive：缺省 false；只有明确标 true 的才是 true；总表里只允许布尔；未知 id 与实例 id 的读法', () => {
   for (const c of registry.characters) assert.ok(c.mustSurvive === undefined || typeof c.mustSurvive === 'boolean', c.id);
   const tagged = registry.characters.filter(c => c.mustSurvive === true).map(c => c.id).sort();
-  assert.deepEqual(tagged, ['liuchao.character.xie_yi', 'lcq.character.wang_zhe'].sort(), '打标名单（王哲、谢艺）；其余没有打标');
+  // 2026-12-16 定的不能死名单：小紫（用户 23:04），萧遥逸、殇侯、剑玉姬、秦桧（总策划暂定）；王哲、谢艺原有保留（裁定 #251）。
+  assert.deepEqual(tagged, ['liuchao.character.xie_yi', 'lcq.character.wang_zhe', 'liuchao.character.xiao_zi', 'liuchao.character.xiao_yao_yi',
+    'liuchao.character.shang_zhen_yu', 'liuchao.character.jian_yu_ji', 'liuchao.character.qin_hui'].sort(), '打标名单；其余没有打标');
   assert.equal(resolver.getRegistryMustSurvive('lcq.character.wang_zhe'), true);
   assert.equal(resolver.getRegistryMustSurvive('liuchao.character.xie_yi'), true);
   assert.equal(resolver.getRegistryMustSurvive('lcq.character.duan_qiang'), false, '没打标 = false');

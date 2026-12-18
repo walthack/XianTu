@@ -109,15 +109,13 @@ const card = (modId, done, focusEventId, acq, atLocationId) =>
   compass.lineCompassView(saveOf(modId, done, acq), { focusEventId, compassPointer: () => pointer(modId, focusEventId, atLocationId) }).current;
 const returnTo = eventId => texts[compass.LINE_COMPASS_RETURN_KEY].split(compass.LINE_COMPASS_PLACE_SLOT).join(places[eventId]);
 
-test('晋（总策划定）：jin_shanghou_cure_and_trade 排在三版入口之前；00a 完成后返程期间显示对应那版「去建康…」，抵建康后不再显示', () => {
+test('晋（总策划定）：jin_shanghou_cure_and_trade 排在「去建康」入口之前；00a 完成后返程期间显示「去建康…」，抵建康后不再显示', () => {
   const S07 = 'lcq.stage_07_qingyuan_jiankang';
   const [A, B, C] = ['lcq.event.s07_00a_shanghou_trading_house', 'lcq.event.s07_00b_return_north', 'lcq.event.s07_00c_arrive_jiankang'];
   const acq = { 'liuchao.character.shang_zhen_yu': { kind: 'encountered' }, 'liuchao.character.yun_cang_feng': { kind: 'encountered' } };
-  const ARRIVE = ['jin_arrive_from_nanhuang', 'jin_arrive_icegu', 'jin_arrive_skip_nh'].map(id => texts[`lineCompass.jin.step.${id}`]);
+  const ARRIVE = [texts['lineCompass.jin.step.jin_arrive_from_nanhuang']];
   const cases = [
     { name: '走南荒、解了冰蛊（默认路线）', before: routeTo(S07), hint: ARRIVE[0] },
-    { name: '走南荒、冰蛊没解（没走 05b）', before: routeTo('lcq.stage_05b'), hint: ARRIVE[1] },
-    { name: '没走南荒（只到铁索桥）', before: routeTo('lcq.stage_03b_snake_flower_bridge'), hint: ARRIVE[2] },
   ];
   for (const { name, before, hint } of cases) {
     const at = (done, focus) => card(S07, [...before, ...done], focus, acq);
@@ -343,7 +341,7 @@ test('宋 五线补全 S1–S30（2026-10-28）：默认路线从晋收束起，
   const table = compass.lineCompassTable().lines.find(l => l.lineId === 'song');
   const HINTS = Object.fromEntries(table.steps.filter(s => s.hintKey).map(s => [s.id, texts[s.hintKey]]));
   const at = id => song.findIndex(x => x.id === id);
-  const CLOSE = at(lyl('taiquan_sacred_fruit_06'));
+  const CLOSE = at(lyl('xiaoyingzhou_cement_truce')); // PR-03：宋收束末拍移回宋线内部（水泥换休战）
   const ownLine = x => compass.lineOfEvent(x.id, x.stageId) === 'song';
   const upTo = id => [...before, ...song.slice(0, at(id)).map(x => x.id)];
   const seen = [];
@@ -362,10 +360,12 @@ test('宋 五线补全 S1–S30（2026-10-28）：默认路线从晋收束起，
   '带文案的步按表顺序依次出现，不回跳；song_xuezhun_takeover「去约好的地方看看」不再是死步');
   // 临安收束关按地区归太泉线（lineOfStage），无焦点时不归宋；云涛观迷楼当焦点照常是宋的本步（挂章前后同）
   assert.equal(compass.lineOfStage(SF), 'taiquan');
+  // PR-03：宋在小瀛洲「水泥换休战」已收束，进太泉后宋线卡已撤；云涛观、股东大会两步按总策划 12-16 16:12 定仍留在宋步表里（数据不搬），但收束后不再显示。
   const yt = card(SF, upTo(lyl('taiquan_sacred_fruit_04')), lyl('taiquan_sacred_fruit_04'), acq);
-  assert.equal(yt?.lineId, 'song');
+  assert.notEqual(yt?.lineId, 'song', '宋已在水泥换休战收束，云涛观当焦点不再出宋线卡');
   assert.equal(pointer(SF, lyl('taiquan_sacred_fruit_04')), '', '迷楼没有地点：指南针为空，用本步文案');
-  assert.equal(yt.step, HINTS.song_yuntao_niaoren, '对付蔺采泉、晋旱收粮两拍插在 _03 与 _04 之间，不吞云涛观这一步');
+  assert.deepEqual(table.steps.filter(s => ['song_yuntao_niaoren', 'song_shareholder_meet'].includes(s.id)).map(s => s.eventId),
+    [lyl('taiquan_sacred_fruit_04'), lyl('taiquan_sacred_fruit_06')], '两步仍挂太泉事件，本次不搬');
   // 抵达步：江州上船（s01_02）后显示「回到临安看看」直到风波亭；风波亭当焦点出主线指南针；之后不再显示
   const ARRIVE = returnTo(lyl('linan_arrive_fengbo'));
   assert.equal(places[lyl('linan_arrive_fengbo')], '临安');

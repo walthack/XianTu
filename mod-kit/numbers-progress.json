@@ -1082,6 +1082,7 @@
     "maxPresentActorsDefault": 3
   },
   "story": {
+    "optionalObjective": { "timeCost": 1 },
     "shiweimo": {
       "note": "F02 诗薇莫（10-20 用户定）：制服/化解后到天亮为救治窗口；珍品及以上疗伤/解毒药或治疗技能达门槛可救；凡品无效；朱箓蛇丹不可用；救活收为侍从，好感按收场方式；得知蛇丹真相降到 -10 并可能离队",
       "rescueWindowHours": 6,
@@ -1147,7 +1148,13 @@
         ],
         "requireDeadlinesCleared": [
           "liuchao.deadline.ice_gu"
-        ]
+        ],
+        "deadlineEvidenceEventIds": {
+          "liuchao.deadline.ice_gu": [
+            "lcq.event.shanghou_cures_ice_gu",
+            "lcq.event.s05b_shanghou_reads_letter"
+          ]
+        }
       }
     },
     "qin": {
