@@ -166,7 +166,7 @@ export function syncCharacterStatusWrites(runtime: unknown, rules: PartyAbsenceR
 }
 
 /**
- * 读档改正生死状态（配置 fateStatuses）：那一拍已完成、旗标却写着两种状态以外的值（旧档的失踪、被模型改回的活着）时改回来。
+ * 读档改正生死状态（配置 fateStatuses）：那一拍已完成、状态旗标和分支旗标定下的不一样（旧档的失踪、被模型改回的活着、和分支对不上的已死／养伤）时改回来。
  * 状态缺值时，只有带着 clearFlags 旧标记的档按分支补上；两样都没有的不动。幂等，返回改了几人。
  */
 export function repairFateStatuses(runtime: unknown): number {
@@ -182,9 +182,13 @@ export function repairFateStatuses(runtime: unknown): number {
     const key = characterStatusFlag(rule.characterId);
     const current = norm(flags[key]);
     if (!current && !marked) continue;
-    // 值对、写法不标准（' Dead '）的也改成标准写法：剧情条件按 eq 逐字比。
-    const fixedStatus = current === rule.whenBranch || current === rule.otherwise ? current : flags[rule.branchFlag] === true ? rule.whenBranch : rule.otherwise;
-    if (flags[key] === fixedStatus) continue;
+    // 和 lockedFate 同一个依据：只看分支旗标。状态写着两种之一、却和旗标对不上的旧档（longrest 配缺旗标、dead 配 true）也按旗标改，
+    // 否则读档后状态和生死锁各说各的。写法不标准（' Dead '）的一并改成标准写法：剧情条件按 eq 逐字比。
+    const fixedStatus = fateByBranchFlag(rule, flags);
+    // 旧档里落成字符串 'true' 的分支旗标改成布尔值：之后守卫只认布尔值的原样重写。
+    const flagFixed = branchFlagOn(rule, flags) && flags[rule.branchFlag] !== true;
+    if (flagFixed) flags[rule.branchFlag] = true;
+    if (flags[key] === fixedStatus && !flagFixed) continue;
     flags[key] = fixedStatus;
     fixed += 1;
   }
@@ -195,8 +199,20 @@ export function repairFateStatuses(runtime: unknown): number {
 export function lockedFate(runtime: unknown, slug: string): { status: string; branchFlag: string; branchOn: boolean } | undefined {
   const rule = (partyAbsenceRules().fateStatuses ?? []).find(item => characterSlug(item.characterId) === slug);
   if (!rule || !new Set(orderedDoneEventIds(runtime)).has(rule.eventId)) return undefined;
-  const branchOn = (runtime as StatusRuntime | null)?.flags?.[rule.branchFlag] === true;
-  return { status: branchOn ? rule.whenBranch : rule.otherwise, branchFlag: rule.branchFlag, branchOn };
+  const flags = (runtime as StatusRuntime | null)?.flags;
+  return { status: fateByBranchFlag(rule, flags), branchFlag: rule.branchFlag, branchOn: branchFlagOn(rule, flags) };
+}
+
+/**
+ * 分支旗标算不算开：和剧情条件的读法一致（runtime.ts 的 coerceScalar 把字符串 'true' 当 true），
+ * 所以旧档里落成 'true' 的一直走的是 whenBranch 那条线。读档改正和生死锁都只用这一个判断。
+ */
+function branchFlagOn(rule: FateStatusRule, flags: Record<string, unknown> | null | undefined): boolean {
+  return flags?.[rule.branchFlag] === true || flags?.[rule.branchFlag] === 'true';
+}
+
+function fateByBranchFlag(rule: FateStatusRule, flags: Record<string, unknown> | null | undefined): string {
+  return branchFlagOn(rule, flags) ? rule.whenBranch : rule.otherwise;
 }
 
 /** 已记为死亡的人（旗标、场景账、分歧账、配置写入任一处），按 id 末段对人：旗标键里只有末段。 */

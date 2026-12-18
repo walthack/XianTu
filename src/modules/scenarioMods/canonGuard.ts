@@ -380,7 +380,7 @@ function fateViolation(runtime: ScenarioRuntimeState, flagPath: string, value: u
       if (path !== rule.branchFlag && !path.startsWith(`${rule.branchFlag}.`)) continue;
       const fate = lockedFate(runtime, characterSlug(rule.characterId));
       if (!fate) continue;
-      // 只认布尔值：读档改正和生死锁都按 === true 读，字符串 'true' 落盘会把养伤线判成已死线。
+      // 新写入只认布尔值；旧档里已落成字符串 'true' 的，读档时改成布尔值（repairFateStatuses）。
       if (path !== rule.branchFlag || leaf !== fate.branchOn) return `人物 ${characterSlug(rule.characterId)} 的生死已定，不能再改`;
     }
   }

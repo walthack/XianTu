@@ -33,6 +33,10 @@ for (const [name, flags, want, removed] of [
   ['养伤线上只有失踪标记、没有状态', { [STATUS]: undefined, [ABSENCE]: true, [LONGREST]: true }, 'longrest'],
   ['已死写成不标准的 Dead（带空格、大写）', { [STATUS]: ' Dead ' }, 'dead'],
   ['养伤写成不标准的 LongRest', { [STATUS]: 'LongRest', [LONGREST]: true }, 'longrest'],
+  ["状态写养伤、养伤旗标是字符串 'true'（Codex 第三轮）", { [STATUS]: 'longrest', [LONGREST]: 'true' }, 'longrest'],
+  ["状态写已死、养伤旗标是字符串 'true'", { [STATUS]: 'dead', [LONGREST]: 'true' }, 'longrest'],
+  ['状态写养伤、没有养伤旗标', { [STATUS]: 'longrest' }, 'dead'],
+  ['养伤线上状态写成已死', { [STATUS]: 'dead', [LONGREST]: true }, 'longrest'],
 ]) {
   test(`② 读档改正：${name} → ${want}，晋、宋三拍都有对应按钮`, () => {
     const save = checkpoint('formal-jin-entry');
@@ -114,11 +118,51 @@ test('④ 谢艺的生死只由托付那一拍决定：养伤线上模型指令�
   assert.equal(await send(dead, LONGREST, 'false'), false);
 });
 
-test("④ 养伤旗标落成字符串 'true' 的档：按已死线算，三处读法一致", () => {
+test("④ 养伤旗标落成字符串 'true' 的档：和剧情条件一样当它开着，按养伤线算，读档时旗标改成布尔值", () => {
   const runtime = { flags: { [STATUS]: 'missing', [LONGREST]: 'true' }, completedEventIds: ['lcq.event.xieyi_entrustment'] };
-  assert.equal(A.lockedFate(runtime, 'xie_yi').status, 'dead');
+  assert.equal(A.lockedFate(runtime, 'xie_yi').status, 'longrest');
   assert.equal(A.repairFateStatuses(runtime), 1);
-  assert.equal(runtime.flags[STATUS], 'dead');
+  assert.deepEqual(runtime.flags, { [STATUS]: 'longrest', [LONGREST]: true });
+  const falsy = { flags: { [STATUS]: 'longrest', [LONGREST]: 'false' }, completedEventIds: ['lcq.event.xieyi_entrustment'] };
+  assert.equal(A.lockedFate(falsy, 'xie_yi').status, 'dead');
+  assert.equal(A.repairFateStatuses(falsy), 1);
+  assert.equal(falsy.flags[STATUS], 'dead');
+});
+
+test('④ 旧档状态和养伤旗标对不上：读档改正和生死锁给同一个结论，两个方向都按旗标', async () => {
+  const done = ['lcq.event.xieyi_entrustment'];
+  for (const [status, flag, want] of [
+    ['longrest', 'true', 'longrest'], ['longrest', undefined, 'dead'], ['longrest', false, 'dead'], [' LongRest ', 'false', 'dead'],
+    ['dead', true, 'longrest'], ['dead', 'true', 'longrest'], [' Dead ', true, 'longrest'],
+  ]) {
+    const runtime = { flags: { [STATUS]: status, ...(flag === undefined ? {} : { [LONGREST]: flag }) }, completedEventIds: done };
+    const label = `${JSON.stringify(status)} 配 ${JSON.stringify(flag)}`;
+    assert.equal(A.lockedFate(runtime, 'xie_yi').status, want, label);
+    assert.equal(A.repairFateStatuses(runtime), 1, label);
+    assert.equal(runtime.flags[STATUS], want, label);
+    assert.equal(A.lockedFate(runtime, 'xie_yi').status, runtime.flags[STATUS], `${label}：改正后状态和生死锁一致`);
+    if (want === 'longrest') assert.equal(runtime.flags[LONGREST], true, `${label}：开着的旗标是布尔值`);
+    assert.equal(A.repairFateStatuses(runtime), 0, `${label}：再读一次不动`);
+  }
+  // 走真实读档：改正后模型指令原样重写放行、写反被拒（按钮见上面 ② 的同名三组）。
+  for (const [status, flag, dead] of [['longrest', undefined, true], ['longrest', 'true', false], ['dead', true, false]]) {
+    const save = checkpoint('formal-jin-entry');
+    Object.assign(rt(save).flags, { [STATUS]: status, [LONGREST]: flag });
+    L.applyLoadRepairs(save);
+    assert.equal(rt(save).flags[STATUS], dead ? 'dead' : 'longrest');
+    assert.equal(await send(save, STATUS, dead ? 'dead' : 'longrest'), true);
+    assert.equal(await send(save, STATUS, dead ? 'longrest' : 'dead'), false);
+    assert.equal(await send(save, LONGREST, !dead), true);
+    assert.equal(await send(save, LONGREST, dead), false);
+  }
+});
+
+test("④ 还没经过读档改正、旗标是字符串 'true' 的运行中存档：守卫也按养伤线锁", async () => {
+  const save = checkpoint('formal-jin-entry');
+  Object.assign(rt(save).flags, { [STATUS]: 'longrest', [LONGREST]: 'true' });
+  assert.equal(await send(save, LONGREST, false), false);
+  assert.equal(await send(save, STATUS, 'dead'), false);
+  assert.equal(await send(save, LONGREST, true), true);
 });
 
 test('④ 分歧对账也守生死锁：托付完成后两个方向都写不反，不开养伤分支、不落账', async () => {
