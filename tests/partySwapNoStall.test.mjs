@@ -1,4 +1,4 @@
-// S-1 不接动作。开关各走一遍真实主线，只读当拍状态，不注入完成记录或改变选择。
+// 判定层不接动作。开关各走一遍真实主线，只读当拍状态，不注入完成记录或改变选择。
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
@@ -19,35 +19,31 @@ async function walk(enabled, t) {
   const expected = expectedMainline(mods, START).visited;
   return withFixedHost(async () => {
     let save = formalNewSave(mods.find(m => m.manifest.id === START));
-    const stages = [], lines = new Set(), rail = new Set(), checked = new Set();
+    const stages = [], rail = new Set(), checked = new Set(), reasons = new Set();
     let stall = 0, last = '';
     for (let n = 0; n < 6000; n++) {
       const state = rt(save);
       assert.ok(!state.gameOver, state.modId);
       const profile = CR.getCanonRailProfile(state);
-      const assertEntry = eventId => {
-        assert.equal(S.swapAllowed(state, { kind: 'entry', eventId }).allowed, true, eventId);
-      };
-      if (stages.at(-1) !== state.modId) {
-        stages.push(state.modId);
-        const line = S.lineOfStage(state.modId);
-        assert.ok(line, state.modId);
-        if (!lines.has(line)) {
-          // 独立取运行时 rail 首拍，防止配置漏行导致断言也被跳过。
-          const first = profile.orderedEventIds[0];
-          assert.equal(S.lineEntryOf(first), line, first);
-          assertEntry(first);
-          lines.add(line);
-        }
+      if (stages.at(-1) !== state.modId) stages.push(state.modId);
+      // 每一步都问一遍解散：占名额的可解散，剧情强制的不可；锁定段表为空，不应读出锁定。
+      assert.equal(S.storyLockOf(state), undefined);
+      for (const id of S.occupyingMembers(state)) {
+        assert.deepEqual(S.swapAllowed(state, { kind: 'dismiss', characterId: id }), { allowed: true, reason: 'dismiss_to_standby' }, id);
+        reasons.add('dismiss_to_standby');
+      }
+      for (const id of S.partyForcedMembers(state)) {
+        assert.deepEqual(S.swapAllowed(state, { kind: 'dismiss', characterId: id }), { allowed: false, reason: 'forced_member' }, id);
+        reasons.add('forced_member');
       }
       const visible = new Set([R.getScenarioFocusEvent(state)?.id, ...state.activeEventIds,
         ...R.getCurrentStoryEventActions(save).map(a => a.eventId), ...R.getCurrentStoryExplorationActions(save).map(a => a.eventId)]);
       for (const eventId of visible) {
         if (!eventId) continue;
-        if (S.isLineEntry(eventId)) assertEntry(eventId);
         if (joins.has(eventId)) {
           assert.ok(S.occupiedCount(state) <= S.partyCapacity(), eventId);
-          assert.doesNotThrow(() => S.swapAllowed(state, { kind: 'join', eventId }), eventId);
+          const full = S.isPartyFull(state);
+          assert.deepEqual(S.swapAllowed(state, { kind: 'join' }), full ? { allowed: true, reason: 'swap_at_join' } : { allowed: false, reason: 'not_full' }, eventId);
           checked.add(eventId);
         }
       }
@@ -61,7 +57,8 @@ async function walk(enabled, t) {
         assert.deepEqual(stages, expected);
         assert.deepEqual(checked, joins, '所有入队拍（含插入拍和同拍多人）须在出现时查过');
         assert.ok(rail.size > 0);
-        t.diagnostic(`enabled=${enabled}，${stages.length} 关，${lines.size} 条线，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
+        assert.deepEqual([...reasons].sort(), ['dismiss_to_standby', 'forced_member']);
+        t.diagnostic(`enabled=${enabled}，${stages.length} 关，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
         return rail;
       }
       const key = [state.modId, state.completedEventIds.length, state.offscreenResolvedEventIds?.length, pending?.length, state.nextStageReadyId].join('/');

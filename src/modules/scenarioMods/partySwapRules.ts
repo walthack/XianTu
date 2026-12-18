@@ -1,29 +1,30 @@
-/** 满员换人 S-1。这里只回答规则问题，后续接入动作时由调用方先检查 partySwapEnabled。 */
+/**
+ * 队伍换人规则（用户 2026-12-18 19:49 定稿，规则库 R-025、R-026）：随时可解散、到待命地点接回或现场替换、两层锁。
+ * 这里只回答规则问题，后续接入动作时由调用方先检查 partySwapEnabled。
+ */
 import rulesJson from '../../../mod-kit/party-swap-rules.json';
-import ledgerOverrides from '../../../mod-kit/entity-ledger/overrides.json';
-import { NATION_LINES } from '../contentPacks/nationLines';
 import { logEventOnce } from '../diagnostics/log';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { characterBlockedByStatus } from './partyAbsenceRules';
 import { partyRosterWithForced } from './partyLedger';
-import { indexIds, playerLedgerRules } from './playerLedgerRules';
-import { STAGE_REGION } from './reputationLedger';
+import { indexIds, orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
 export { partyForcedMembers } from './partyLedger';
 
-const textKeys = ['swap', 'decline', 'recall', 'entrySwap', 'standbyNote', 'forceSwapNote'] as const;
+const textKeys = ['swap', 'decline', 'recall', 'dismiss', 'standbyNote', 'forceSwapNote', 'lockedNote'] as const;
 export interface StandbyLocation { characterId: string; locationId: string; label: string }
+/** 剧情锁定段：startEventId 完成后锁定，endEventIds 任一完成后解除。 */
+export interface StoryLock { id: string; startEventId: string; endEventIds: string[]; note?: string }
 export interface PartySwapRules {
-  version: 1;
+  version: 2;
   note: string;
   enabled: boolean;
-  extraLines: Array<{ lineId: string; regions: string[] }>;
-  lineEntries: Array<{ lineId: string; eventIds: string[]; note?: string }>;
   inLineFullPolicy: 'swapAtJoin' | 'waitlist';
-  entrySwapWithoutJoin: boolean;
-  recall: { anytimeWhenNotFull: boolean; swapOnlyAtLineEntry: boolean };
+  recall: { anytimeWhenNotFull: boolean; swapOnSiteWhenFull: boolean };
+  storyLocks: StoryLock[];
   standby: { absenceText: boolean; skipAffinity: boolean };
   standbyLocations: StandbyLocation[];
-  legacy: { waitlistAsStandby: boolean; overCapacityForceSwapAtNextEntry: boolean };
+  legacy: { waitlistAsStandby: boolean; overCapacityForceSwap: boolean };
   texts: Record<typeof textKeys[number], string>;
 }
 
@@ -37,49 +38,29 @@ export function setPartySwapRulesForTest(rules?: PartySwapRules): void {
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 export function validatePartySwapRules(rules: PartySwapRules): string[] {
   const errors: string[] = [];
-  if (rules?.version !== 1) errors.push('version 必须为 1');
+  if (rules?.version !== 2) errors.push('version 必须为 2');
   if (!nonempty(rules?.note)) errors.push('缺少 note');
-  for (const key of ['extraLines', 'lineEntries', 'standbyLocations'] as const) {
+  for (const key of ['storyLocks', 'standbyLocations'] as const) {
     if (!Array.isArray(rules?.[key])) errors.push(key + ' 必须是数组');
   }
   if (errors.length) return errors;
   if (rules.inLineFullPolicy !== 'swapAtJoin' && rules.inLineFullPolicy !== 'waitlist') errors.push('inLineFullPolicy 只允许 swapAtJoin 或 waitlist');
   for (const [key, value] of Object.entries({
-    enabled: rules.enabled, entrySwapWithoutJoin: rules.entrySwapWithoutJoin,
-    'recall.anytimeWhenNotFull': rules.recall?.anytimeWhenNotFull, 'recall.swapOnlyAtLineEntry': rules.recall?.swapOnlyAtLineEntry,
+    enabled: rules.enabled,
+    'recall.anytimeWhenNotFull': rules.recall?.anytimeWhenNotFull, 'recall.swapOnSiteWhenFull': rules.recall?.swapOnSiteWhenFull,
     'standby.absenceText': rules.standby?.absenceText, 'standby.skipAffinity': rules.standby?.skipAffinity,
-    'legacy.waitlistAsStandby': rules.legacy?.waitlistAsStandby, 'legacy.overCapacityForceSwapAtNextEntry': rules.legacy?.overCapacityForceSwapAtNextEntry,
+    'legacy.waitlistAsStandby': rules.legacy?.waitlistAsStandby, 'legacy.overCapacityForceSwap': rules.legacy?.overCapacityForceSwap,
   })) if (typeof value !== 'boolean') errors.push(key + ' 必须是布尔值');
   for (const key of textKeys) if (!nonempty(rules.texts?.[key])) errors.push('缺少 texts.' + key);
 
-  const lineIds = new Set(NATION_LINES.map(line => line.lineId));
-  const regions = new Set(NATION_LINES.flatMap(line => line.regions));
-  const stageRegions = new Set<string>(Object.values(ledgerOverrides.stageRegions));
-  for (const line of rules.extraLines) {
-    if (!nonempty(line?.lineId) || lineIds.has(line.lineId)) errors.push('extraLines.lineId 缺失或重复 ' + line?.lineId);
-    else lineIds.add(line.lineId);
-    if (!Array.isArray(line?.regions) || !line.regions.length) errors.push('extraLines 缺少 regions');
-    else for (const region of line.regions) {
-      if (!stageRegions.has(region) || regions.has(region)) errors.push('extraLines.regions 未知或重复 ' + region);
-      regions.add(region);
-    }
-  }
-  for (const region of stageRegions) if (!regions.has(region)) errors.push('缺少地区对应的 lineId ' + region);
-
-  const events = indexIds('event'), seenLines = new Set<string>(), seenEvents = new Set<string>();
-  for (const entry of rules.lineEntries) {
-    if (!lineIds.has(entry?.lineId) || seenLines.has(entry.lineId)) errors.push('lineEntries.lineId 未知或重复 ' + entry?.lineId);
-    else seenLines.add(entry.lineId);
-    if (!Array.isArray(entry?.eventIds) || !entry.eventIds.length) errors.push('缺少 eventIds ' + entry?.lineId);
-    else for (const id of entry.eventIds) {
-      if (!events.has(id) || seenEvents.has(id)) errors.push('入口 eventId 未知或重复 ' + id);
-      seenEvents.add(id);
-    }
-  }
-  // 必填范围取在册的 stageRegions。新包可先注册线或交付尚未进入实体索引的关卡。
-  for (const line of [...NATION_LINES, ...rules.extraLines]) {
-    if (Array.isArray(line?.regions) && line.regions.some(region => stageRegions.has(region)) && !seenLines.has(line.lineId)) {
-      errors.push('lineEntries 缺少入口 ' + line.lineId);
+  const events = indexIds('event'), lockIds = new Set<string>();
+  for (const lock of rules.storyLocks) {
+    if (!nonempty(lock?.id) || lockIds.has(lock.id)) errors.push('storyLocks.id 缺失或重复 ' + lock?.id);
+    else lockIds.add(lock.id);
+    if (!events.has(lock?.startEventId)) errors.push('storyLocks 起点 eventId 未知 ' + lock?.startEventId);
+    if (!Array.isArray(lock?.endEventIds) || !lock.endEventIds.length) errors.push('storyLocks 缺少 endEventIds ' + lock?.id);
+    else for (const id of lock.endEventIds) {
+      if (!events.has(id) || id === lock.startEventId) errors.push('storyLocks 终点 eventId 未知或与起点相同 ' + id);
     }
   }
 
@@ -113,21 +94,6 @@ function checkedRules(): PartySwapRules | null {
 }
 
 export const partySwapEnabled = (): boolean => checkedRules()?.enabled === true;
-export const hostEventId = (eventId: string): string => eventId.split('_ins_')[0];
-
-export function lineEntryOf(eventId: string): string | undefined {
-  if (!eventId) return undefined;
-  const host = hostEventId(eventId);
-  return checkedRules()?.lineEntries.find(entry => entry.eventIds.includes(host))?.lineId;
-}
-export const isLineEntry = (eventId: string): boolean => lineEntryOf(eventId) !== undefined;
-
-export function lineOfStage(stageId: string): string | undefined {
-  const rules = checkedRules(), region = STAGE_REGION[stageId];
-  if (!rules || !region) return undefined;
-  return [...NATION_LINES, ...rules.extraLines].find(line => line.regions.includes(region))?.lineId;
-}
-
 export function standbyLocationOf(characterId: string): StandbyLocation | undefined {
   return checkedRules()?.standbyLocations.find(item => item.characterId === characterId);
 }
@@ -144,28 +110,45 @@ export const occupiedCount = (runtime: unknown): number => occupyingMembers(runt
 export const partyCapacity = (): number => GAME_NUMBERS.story.party.maxSize;
 export const isPartyFull = (runtime: unknown): boolean => occupiedCount(runtime) >= partyCapacity();
 
-export interface SwapContext { kind: 'join' | 'entry' | 'recall'; eventId?: string }
+/** 当前所处的剧情锁定段。起点已完成且终点一个都没完成才算锁定。配置无效时不锁，此时 swapAllowed 一律拒绝。 */
+export function storyLockOf(runtime: unknown): StoryLock | undefined {
+  const locks = checkedRules()?.storyLocks;
+  if (!locks?.length) return undefined;
+  const done = new Set(orderedDoneEventIds(runtime));
+  return locks.find(lock => done.has(lock.startEventId) && !lock.endEventIds.some(id => done.has(id)));
+}
+
+/**
+ * join＝入队拍上新人入队；dismiss＝解散 characterId；recall＝在 locationId 接回 characterId。
+ * 战斗状态由调用方传入。recall 不判此人是否真在待命，待命记录接入后由调用方先查。
+ */
+export interface SwapContext { kind: 'join' | 'dismiss' | 'recall'; characterId?: string; locationId?: string; inCombat?: boolean }
 export function swapAllowed(runtime: unknown, ctx: SwapContext): { allowed: boolean; reason: string } {
   const rules = checkedRules();
   if (!rules) return { allowed: false, reason: 'invalid_rules' };
-  const entry = isLineEntry(ctx.eventId ?? '');
-  if (ctx.kind === 'entry') {
-    if (!entry) return { allowed: false, reason: 'not_entry' };
-    return rules.entrySwapWithoutJoin ? { allowed: true, reason: 'swap_at_entry' } : { allowed: false, reason: 'entry_disabled' };
-  }
-  const members = readOccupants(runtime);
-  if (!members) return { allowed: false, reason: 'roster_unavailable' };
-  const full = members.size >= partyCapacity();
+  const party = partyRosterWithForced(runtime);
+  if (!party) return { allowed: false, reason: 'roster_unavailable' };
+  const occupants = [...party.roster].filter(id => !party.forced.has(id));
+  const full = occupants.length >= partyCapacity();
   if (ctx.kind === 'join') {
     if (!full) return { allowed: false, reason: 'not_full' };
-    if (entry) return { allowed: true, reason: 'swap_at_entry' };
     return rules.inLineFullPolicy === 'swapAtJoin'
-      ? { allowed: true, reason: 'in_line_exception' }
+      ? { allowed: true, reason: 'swap_at_join' }
       : { allowed: false, reason: 'waitlist' };
   }
-  if (ctx.kind === 'recall') {
-    if (!full && rules.recall.anytimeWhenNotFull) return { allowed: true, reason: 'not_full_direct' };
-    if (full && entry && rules.recall.swapOnlyAtLineEntry) return { allowed: true, reason: 'swap_at_entry' };
+  if (ctx.inCombat) return { allowed: false, reason: 'in_combat' };
+  if (storyLockOf(runtime)) return { allowed: false, reason: 'story_locked' };
+  const id = ctx.characterId ?? '';
+  if (ctx.kind === 'dismiss') {
+    if (party.forced.has(id)) return { allowed: false, reason: 'forced_member' };
+    if (!party.roster.has(id)) return { allowed: false, reason: 'not_in_party' };
+    return { allowed: true, reason: 'dismiss_to_standby' };
   }
+  if (characterBlockedByStatus(runtime, id)) return { allowed: false, reason: 'dead_or_recovering' };
+  if (party.roster.has(id)) return { allowed: false, reason: 'already_in_party' };
+  const standby = standbyLocationOf(id);
+  if (!standby || standby.locationId !== ctx.locationId) return { allowed: false, reason: 'not_at_standby_location' };
+  if (!full && rules.recall.anytimeWhenNotFull) return { allowed: true, reason: 'not_full_direct' };
+  if (full && rules.recall.swapOnSiteWhenFull) return { allowed: true, reason: 'swap_on_site' };
   return { allowed: false, reason: 'recall_unavailable' };
 }
