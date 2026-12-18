@@ -109,15 +109,13 @@ const card = (modId, done, focusEventId, acq, atLocationId) =>
   compass.lineCompassView(saveOf(modId, done, acq), { focusEventId, compassPointer: () => pointer(modId, focusEventId, atLocationId) }).current;
 const returnTo = eventId => texts[compass.LINE_COMPASS_RETURN_KEY].split(compass.LINE_COMPASS_PLACE_SLOT).join(places[eventId]);
 
-test('晋（总策划定）：jin_shanghou_cure_and_trade 排在三版入口之前；00a 完成后返程期间显示对应那版「去建康…」，抵建康后不再显示', () => {
+test('晋（总策划定）：jin_shanghou_cure_and_trade 排在「去建康」入口之前；00a 完成后返程期间显示「去建康…」，抵建康后不再显示', () => {
   const S07 = 'lcq.stage_07_qingyuan_jiankang';
   const [A, B, C] = ['lcq.event.s07_00a_shanghou_trading_house', 'lcq.event.s07_00b_return_north', 'lcq.event.s07_00c_arrive_jiankang'];
   const acq = { 'liuchao.character.shang_zhen_yu': { kind: 'encountered' }, 'liuchao.character.yun_cang_feng': { kind: 'encountered' } };
-  const ARRIVE = ['jin_arrive_from_nanhuang', 'jin_arrive_icegu', 'jin_arrive_skip_nh'].map(id => texts[`lineCompass.jin.step.${id}`]);
+  const ARRIVE = [texts['lineCompass.jin.step.jin_arrive_from_nanhuang']];
   const cases = [
     { name: '走南荒、解了冰蛊（默认路线）', before: routeTo(S07), hint: ARRIVE[0] },
-    { name: '走南荒、冰蛊没解（没走 05b）', before: routeTo('lcq.stage_05b'), hint: ARRIVE[1] },
-    { name: '没走南荒（只到铁索桥）', before: routeTo('lcq.stage_03b_snake_flower_bridge'), hint: ARRIVE[2] },
   ];
   for (const { name, before, hint } of cases) {
     const at = (done, focus) => card(S07, [...before, ...done], focus, acq);

@@ -18,6 +18,7 @@ import { injuryStore } from '@/modules/sceneModule/host/injuries';
 import { syncStoryStatuses } from './freeAction/bingGu';
 import { syncPartyRejoinActions } from './partyRejoinActions';
 import { syncPlayerLedgers } from './identityLedger';
+import { repairFateStatuses } from './partyAbsenceRules';
 import { backfillItemReceipts, noteChronicleGap } from './itemProvenance';
 import { logError, logEvent } from '../diagnostics/log';
 import { applyTimelineInserts, timelineAppliedYears, timelineConfig } from './timelineInserts';
@@ -172,6 +173,7 @@ export function repairLingeringMapEntryMessage(save: any): number {
   if (!rt || !ext?.mapEntryResume || !Array.isArray(rt.completedEventIds)) return 0;
   let fixed = 0;
   for (const entry of CONTENT_PACKS.mapEntries || []) {
+    if (!entry.eventId) continue;
     if (rt.modId !== entry.stageId || ext.mapEntryResume.entryId !== entry.id) continue;
     const position = save.角色?.位置, country = countryOf(entry.locationId);
     const name = locations.entries.find(e => e.id === entry.locationId)?.definition?.name;
@@ -347,6 +349,9 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairProtagonistBirthShift(save);
   enableLifespanCache(save);
   updateLifespanFromGameTime(save);
+  // 生死状态写成了不存在的值（谢艺「失踪」等）的旧档先改正，后面的修补都按改正后的状态走。
+  const fates = repairFateStatuses(rt);
+  if (fates) debugLog('save', `读档改正生死状态：${fates} 人`, { modId: rt.modId, fixed: fates });
   // 旧档缺作者后补的自由输入短语（s01_01）：只补缺失或已被取代的旧快照，见 backfillMissingIntentMatch。
   repairReport8091Route(rt);
   repairHanLuoduRoute(rt);

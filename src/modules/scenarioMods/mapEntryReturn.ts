@@ -6,7 +6,8 @@ import type { MapEntry } from './mapEntries';
 
 /**
  * 地图入口关走完后回出发关：判定沿用 stage_ready 的条件（无当前章、无激活事件、无待完成关键事件），只去掉对 nextStageId 的要求。
- * 入口关自带下一关的走正常启程链；条目没声明 returnLabelTextId 的入口不提供返回。
+ * 章拍入口允许在本关或后续关的关尾返回，也可沿正常启程链继续；秦入口沿用终关返回。
+ * 条目没声明 returnLabelTextId 的入口不提供返回。
  * 不能并进 mapEntries.ts：runtime.ts 已导入 mapEntries，反向导入 runtime 会成环。
  */
 export function mapEntryReturnTarget(save: SaveData): { entry: MapEntry; base: any } | null {
@@ -14,7 +15,7 @@ export function mapEntryReturnTarget(save: SaveData): { entry: MapEntry; base: a
   const resume = (save as any)?.系统?.扩展?.mapEntryResume;
   const entry = (CONTENT_PACKS.mapEntries || []).find(e => e.id === resume?.entryId);
   if (!rt || !entry?.returnLabelTextId || !resume?.runtime?.modId) return null;
-  if (rt.modId !== entry.stageId || rt.nextStageId || rt.gameOver || activeScene(save)) return null;
+  if ((!entry.start && (rt.modId !== entry.stageId || rt.nextStageId)) || rt.gameOver || activeScene(save)) return null;
   if (rt.currentChapterId || (rt.activeEventIds || []).length || hasPendingProductionCriticalEvent(rt)) return null;
   return { entry, base: resume.runtime };
 }

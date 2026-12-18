@@ -412,7 +412,7 @@
 <script setup lang="ts">
 import {LEVELS} from '@/utils/realmUtils';
 import {resolveNamedEntityId} from '@/modules/scenarioMods/namedEntities';
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+import { ref, onActivated, onMounted, onUnmounted, computed, watch } from 'vue';
 import { Mountain, Building2, Store, Sparkles, Gem, AlertTriangle, Zap, User, Users, ChevronUp, ChevronDown, Plus, Menu } from 'lucide-vue-next';
 import { GameMapManager } from '@/utils/gameMapManager';
 import { normalizeLocationsData, normalizeContinentBounds } from '@/utils/coordinateConverter';
@@ -1466,6 +1466,14 @@ onMounted(async () => {
   document.addEventListener('fullscreenchange', handleFullscreenChange);
 });
 
+// 本页常驻（keep-alive）：章拍入口就绪与否会改跨国落点标记，回到地图页时有变才重载。
+let loadedCapitalIds = '';
+onActivated(() => {
+  if (!mapManager.value || !scenarioMapLocked.value) return;
+  const ids = withMapCapitalMarkers([], gameStateStore.toSaveData() ?? undefined).map(marker => marker.id).join();
+  if (ids !== loadedCapitalIds) loadMapData({ silent: true, reset: true });
+});
+
 onUnmounted(() => {
   skipTravelPlayback?.();
   window.removeEventListener('resize', handleResize);
@@ -2078,9 +2086,11 @@ const loadMapData = async (options?: { silent?: boolean; reset?: boolean }) => {
     // 它们住在城内区域图里，世界图上一点摞十几个标签正是"标注重叠阅读困难"的主源。
     if (scenarioMapLocked.value || Array.isArray(worldInfo.地点信息)) {
       const stageLocations = normalizeLocationsData(worldInfo.地点信息 || [], mapConfig);
-      const capitalIds = new Set(scenarioMapLocked.value ? withMapCapitalMarkers([]).map(marker => marker.id) : []);
+      const markerSave = gameStateStore.toSaveData() ?? undefined;
+      const capitalIds = new Set(scenarioMapLocked.value ? withMapCapitalMarkers([], markerSave).map(marker => marker.id) : []);
+      loadedCapitalIds = [...capitalIds].join();
       const locations = withoutMapHiddenLocations(scenarioMapLocked.value
-        ? normalizeLocationsData(withMapCapitalMarkers(stageLocations), mapConfig)
+        ? normalizeLocationsData(withMapCapitalMarkers(stageLocations, markerSave), mapConfig)
         : stageLocations);
       let skippedSub = 0;
       mapLocationsLoaded.value = locations;

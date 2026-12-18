@@ -48,9 +48,9 @@ test('②-3 谢艺：托付离队、死亡后晚做黑石滩不再把他加回�
   assert.equal(inParty([ENTRUST, 'lcq.event.s06_03', SHOAL], XIE, { flags: { 'character.xie_yi.status': 'dead' }, sceneLedger: { actors: { [XIE]: { status: 'dead' } } } }), false);
 });
 
-test('②-3b 谢艺：只有 character.xie_yi.status=dead、没有离队记录时，入队拍也不加回；缺值或 missing 不按死亡处理', () => {
+test('②-3b 谢艺：只有 character.xie_yi.status=dead、没有离队记录时，入队拍也不加回；缺值不按死亡处理；missing 不是他的状态，当没写', () => {
   assert.equal(inParty([SHOAL], XIE, { flags: { 'character.xie_yi.status': 'dead' } }), false);
-  assert.equal(inParty([SHOAL], XIE, { flags: { 'character.xie_yi.status': 'missing' } }), false);
+  assert.equal(inParty([SHOAL], XIE, { flags: { 'character.xie_yi.status': 'missing' } }), true);
   assert.equal(inParty([SHOAL], XIE), true, '缺值：照常入队');
 });
 
@@ -59,10 +59,10 @@ test('②-4 小紫：唐被掳后晚做托付不再把她加回', () => {
   assert.equal(inParty([TANG_KIDNAP, ENTRUST], ZI), false);
 });
 
-test('②-5 / 范围③ 小紫：唐被掳后宋线夜影关 s10_02 不再补入', () => {
+test('②-5 / 范围③ 小紫：唐被掳后宋线夜影关 s10_02 不补入（兜底已撤，南荒必走 2026-12-17）', () => {
   assert.equal(inParty([TANG_KIDNAP, YEYING], ZI), false);
   assert.equal(inParty([ENTRUST, TANG_KIDNAP, YEYING], ZI), false);
-  assert.equal(inParty([YEYING], ZI), true, '没遇见过也没被掳：兜底照常入队');
+  assert.equal(inParty([YEYING], ZI), false, '夜影关不再是小紫的入队拍');
 });
 
 test('范围① 事件写入 status：唐被掳完成后写 character.xiao_zi.status=missing，幂等，不覆盖已写值', () => {

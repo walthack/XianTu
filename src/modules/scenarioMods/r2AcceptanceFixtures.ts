@@ -83,7 +83,6 @@ export function buildR20VBranchpointSave(mod: ScenarioMod, slotName: string, gen
   delete runtime.flags['branch.lcq.if_xieyi_longrest.unlocked'];
   delete runtime.flags['branch.lcq.if_xieyi_longrest.active'];
   delete runtime.flags['character.xie_yi.status'];
-  delete runtime.flags['world.xieyi_absence.active'];
 
   initialized.社交.记忆.短期记忆 = [
     '【DEV-only 验收起点】鬼巫王已败，商队正在围猎龙神；谢艺仍在战场，最终生死尚未发生。',

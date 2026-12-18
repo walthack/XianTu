@@ -12,8 +12,8 @@
  *   被换下的人回各自据点或商号待命，之后能接回来（2026-11-30 01:03）。
  * - 剧情强制同行（用户 2026-11-30 01:20 提出）：入队规则带 plotForced: true 的人不占上限名额、不排候补，入队即在队，
  *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的武二郎、谢艺、云苍峰）。
- * - 规则可带 whenDoneEventId（此前已完成某事件才生效）、unlessDoneEventIds（此前完成过任一事件就不生效）。用户 2026-12-01 09:38 定的两处在用：
- *   萧遥逸在宋线收束拍转成剧情强制同行进太泉（只在救下过他时），小紫星月湖兜底入队（只在没遇见过、没入过队时）。
+ * - 规则可带 whenDoneEventId（此前已完成某事件才生效）、unlessDoneEventIds（此前完成过任一事件就不生效）。在用的两处：
+ *   萧遥逸在宋线收束拍转成剧情强制同行进太泉（只在救下过他时，用户 2026-12-01 09:38 定），凝羽已接回后解蛊确认不再移出她。
  *   剧情强制的入队规则可带 onlyInStageIds：只在这几关里算在队。萧遥逸限在太泉三关，收束后改去别的线时不跟着。
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
@@ -76,11 +76,12 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
     for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
       const leftAt = left.get(rule.characterId);
       const decision = rejoinDecision(receipts, eventId, rule.characterId);
-      const absent = leftAt === eventId ? status(rule.characterId) === 'hard' : leftAt !== undefined || status(rule.characterId);
+      const absent = leftAt !== eventId && (leftAt !== undefined || status(rule.characterId));
       // 只在没有选择回执时重放旧规则（包括白名单默认带上）。拒绝即使在离队状态消失后也有效。
-      const blocked = decision === undefined
-        ? absent && !isRejoinAllowed(eventId, rule.characterId, absence)
-        : decision !== 'take' || status(rule.characterId) === 'hard';
+      // 死亡、失踪一律不入队，白名单只豁免离队（总策划 2026-12-17 17:31 交办口径；死亡不复活见规则库 R-018）。
+      const blocked = status(rule.characterId) === 'hard' || (decision === undefined
+        ? Boolean(absent) && !isRejoinAllowed(eventId, rule.characterId, absence)
+        : decision !== 'take');
       if (blocked) {
         // 玩家选了「不带」：只是不在队，往后遇到他的入队拍照样再问一次。
         if (decision === 'leave') { left.set(rule.characterId, eventId); refused?.set(rule.characterId, eventId); }

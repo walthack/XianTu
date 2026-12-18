@@ -138,10 +138,10 @@ export function settleQuestLineEffects(
   actionId = originalPartyActionId(actionId);
   const receiptId = `line.${event.id}.${actionId}`;
   const plan = settleLineInsertion(offer.line, offer.beat.id, { id: receiptId, eventId: event.id, actionId, outcome, turn: Number(r.worldTurn) || 0 }, offer.ctx, state); if (!plan) return [];
-  // 归队选了「不带」：配置点名的旗标不写，别的接回入口才不会跟着关。
+  // 没接回（选「不带」，或死亡、失踪受阻）：配置点名的旗标不写，别的接回入口才不会跟着关。
   const skipped = partyLeaveSkippedStates(r, event.id);
   if (skipped.size) plan.effects = plan.effects.filter((e: LineEffect) => !(e.kind === 'setState' && skipped.has(e.stateId)));
-  // 选「不带」的人：这一拍不结算他的人物线进度与好感，其他奖励照常（配置 partyLeaveSettlement，总策划 2026-12-16 定）。
+  // 没接回的人：这一拍不结算他的人物线进度与好感，其他奖励照常（配置 partyLeaveSettlement，总策划 2026-12-16 定；受阻同样处理）。
   const leftHere = new Set(partyLeftHere(r, event.id));
   const settle = partyAbsenceRules().partyLeaveSettlement;
   if (leftHere.size && settle) {

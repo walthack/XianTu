@@ -34,7 +34,9 @@ const SHOWN = `观察 · ${LABEL}`;
 const MUST = ['在汉廷朝会上听完', '御史王温舒攻击丞相韦玄成', '左武军粮草因此接不上', '当场追问', '究竟是谁的责任'];
 
 const file = `src/modules/scenarioMods/builtins/data/${AF}.json`;
-const BEFORE = JSON.parse(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString());
+// 「飞羽族」统一改成「羽族」（裁定 #252，2026-12-17）：比对前把旧版里的这个词换掉，别的仍逐字比。
+const RENAMED = text => text.replaceAll('飞羽族', '羽族');
+const BEFORE = JSON.parse(RENAMED(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString()));
 const NOW = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
 const OLD_EVENT = BEFORE.scenario.events.find(e => e.id === GRAIN);
 const OLD = OLD_EVENT.playerCompletionContract;

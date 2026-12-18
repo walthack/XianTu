@@ -31,23 +31,17 @@ export interface AbsenceVariantEntry {
   texts?: AbsenceVariantTexts;
   /** 同一条在不同状态下用不同正文：按顺序取第一条成立的。 */
   textsWhen?: Array<{ whenAny: ScenarioCondition[][]; texts: AbsenceVariantTexts }>;
-  /** 触发时屏蔽该拍 narrativeVariants 里的这几条（下标），主正文不改。 */
-  suppressNarrativeVariants?: number[];
-  /** 原拍 conditions 在某些路线上不成立、拍被跳过时：改成 absenceOpen.<id>，原条件成立或本组任一组成立即开放。 */
-  openWhenAny?: ScenarioCondition[][];
-  /** 原拍 conditions（openWhenAny 用）。 */
-  originalConditions?: ScenarioCondition[];
   note?: string;
 }
 export interface AbsenceActionTexts { label?: string; actionText?: string; outcomeText?: Record<string, string> }
 export interface AbsenceVariantTexts { description?: string; axisBeat?: string; objective?: string; actions?: Record<string, AbsenceActionTexts> }
 /** 原文替换类（解法 2，#33 碧姬、#38 卓云君）：不设触发条件、不挂动作，任何状态下都把原正文换成死活通用的措辞。 */
 export interface SourceReplacement { no: number; id: string; eventId: string; character: string; textKey: string; texts: AbsenceVariantTexts; canonAnchor?: string; note?: string }
-/** 显示时的字句替换（#21）：whenAny 成立且 whenNone 都不成立时，按 replaceWhen 第一条成立的替换表（否则 replace）替换 description / axisBeat 里的字句。 */
-export interface DisplayRewrite { id: string; eventId: string; whenAny?: ScenarioCondition[][]; whenNone?: ScenarioCondition[][]; replace: Record<string, string>; replaceWhen?: Array<{ whenAny: ScenarioCondition[][]; replace: Record<string, string> }>; note?: string }
+/** 撤掉的条目：只给读档清理旧档里的挂载痕迹用。originalConditions＝该拍原来的开放条件（原先被换成 absenceOpen.<id> 的才有）。 */
+export interface RetiredAbsenceEntry { id: string; originalConditions?: ScenarioCondition[] }
 /** 玩家选「不带」后，牵涉此人的拍前面加的一句（partyRefusal.ts）；{name}＝角色名。 */
 export interface CompanionRefusalTexts { note?: string; separate: string; absent: string }
-export interface AbsenceVariantsConfig { version: 1; enabled?: boolean; entries: AbsenceVariantEntry[]; sourceReplacements?: SourceReplacement[]; displayRewrites?: DisplayRewrite[]; companionRefusals?: CompanionRefusalTexts }
+export interface AbsenceVariantsConfig { version: 1; enabled?: boolean; entries: AbsenceVariantEntry[]; sourceReplacements?: SourceReplacement[]; retired?: RetiredAbsenceEntry[]; companionRefusals?: CompanionRefusalTexts }
 
 let override: AbsenceVariantsConfig | undefined;
 let disabledForTest = false;
@@ -119,51 +113,6 @@ export function applySourceReplacements<T>(event: T): T {
   return next as unknown as T;
 }
 
-/** 显示字句替换。机制关闭时不动。在缺席版正文之后套用。 */
-export function applyDisplayRewrites<T>(view: T, runtime: unknown, save?: unknown): T {
-  const e = view as unknown as AnyEvent;
-  if (!active() || !e || typeof e.id !== 'string') return view;
-  const rules = (absenceVariantsConfig().displayRewrites ?? []).filter(rule => rule.eventId === e.id);
-  if (!rules.length) return view;
-  let next: AnyEvent | undefined;
-  for (const rule of rules) {
-    if (rule.whenAny?.length && !holdsAny(rule.whenAny, runtime, save)) continue;
-    if (holdsAny(rule.whenNone, runtime, save)) continue;
-    const table = (rule.replaceWhen ?? []).find(alt => holdsAny(alt.whenAny, runtime, save))?.replace ?? rule.replace;
-    for (const key of ['description', 'axisBeat', 'objective'] as const) {
-      const value = (next ?? e)[key];
-      if (typeof value !== 'string') continue;
-      let out = value;
-      for (const [from, to] of Object.entries(table ?? {})) out = out.split(from).join(to);
-      if (out !== value) { next ??= { ...(view as object) } as AnyEvent; next[key] = out; }
-    }
-  }
-  return (next ?? view) as T;
-}
-
-/** #32 等：触发时屏蔽指定的 narrativeVariants，返回事件副本；不触发时原样返回。 */
-export function withoutSuppressedNarrativeVariants<T>(event: T, runtime: unknown, save?: unknown): T {
-  const e = event as unknown as AnyEvent;
-  if (!active() || !e || typeof e.id !== 'string' || !Array.isArray(e.narrativeVariants) || !e.narrativeVariants.length) return event;
-  const drop = new Set<number>();
-  for (const entry of entriesForEvent(e.id)) if (entry.suppressNarrativeVariants?.length && absenceVariantActive(entry.id, runtime, save)) for (const i of entry.suppressNarrativeVariants) drop.add(i);
-  if (!drop.size) return event;
-  return { ...(event as object), narrativeVariants: e.narrativeVariants.filter((_, i) => !drop.has(i)) } as T;
-}
-
-/** absenceOpen.<id>：原拍 conditions 全部成立，或 openWhenAny 任一组成立。机制关闭时只看原条件。 */
-export function absenceOpenActive(id: string, runtime: unknown, save?: unknown): boolean {
-  const entry = absenceEntryById(id);
-  if (!entry || !runtime) return false;
-  const original = entry.originalConditions ?? originalConditions.get(id) ?? [];
-  if (original.every(condition => conditionHolds(condition, runtime, save))) return true;
-  if (!active()) return false;
-  return holdsAny(entry.openWhenAny, runtime, save);
-}
-const originalConditions = new Map<string, ScenarioCondition[]>();
-export const ABSENCE_OPEN_PREFIX = 'absenceOpen.';
-export const absenceOpenIds = (): string[] => absenceVariantsConfig().entries.filter(entry => entry.openWhenAny?.length).map(entry => entry.id);
-
 type AnyEvent = { id?: string; description?: string; objective?: string; axisBeat?: string; narrativeVariants?: unknown[]; playerCompletionContract?: { actions?: AnyAction[] } } & Record<string, unknown>;
 type AnyAction = { id?: string; kind?: string; label?: string; actionText?: string; visibleWhen?: ScenarioCondition[]; outcomeText?: Record<string, string>; requiresPreparation?: string[]; grantsPreparation?: string } & Record<string, unknown>;
 
@@ -174,7 +123,7 @@ export function applyAbsenceVariantNarrative<T>(view: T, runtime: unknown, save?
   const hit = entriesForEvent(event.id).find(entry => absenceVariantActive(entry.id, runtime, save));
   if (!hit) return view;
   const marked = { ...(view as object), absenceVariantId: hit.id, absenceVariantTextKey: hit.textKey } as T;
-  if (hit.replaceNarrative === false || hit.suppressNarrativeVariants?.length) return marked;
+  if (hit.replaceNarrative === false) return marked;
   const texts = textsFor(hit, event.id, runtime, save);
   if (!texts) return { ...(marked as object), description: hit.placeholder, objective: hit.placeholder, axisBeat: hit.placeholder } as T;
   const next = { ...(marked as object) } as Record<string, unknown>;
@@ -196,7 +145,7 @@ const absenceActionIdFor = (entry: AbsenceVariantEntry, action: AnyAction, count
  */
 export function mountAbsenceActionsOnEvent(event: AnyEvent): boolean {
   const eventId = String(event?.id ?? '');
-  const entries = entriesForEvent(eventId).filter(entry => entry.mountActions !== false && !entry.suppressNarrativeVariants?.length);
+  const entries = entriesForEvent(eventId).filter(entry => entry.mountActions !== false);
   const contract = event?.playerCompletionContract;
   if (!entries.length || !contract || !Array.isArray(contract.actions) || !contract.actions.length) return false;
   if (isLinearStep(contract.actions)) return false;
@@ -231,23 +180,10 @@ export function mountAbsenceActionsOnEvent(event: AnyEvent): boolean {
   return changed;
 }
 
-/** 开放条件改写：有 openWhenAny 的条目，把该拍 conditions 换成单条 absenceOpen.<id> eq true（记住原条件）。幂等。 */
-export function relaxEventConditions(event: AnyEvent & { conditions?: ScenarioCondition[] }): boolean {
-  if (!active()) return false;
-  const entry = entriesForEvent(String(event?.id ?? '')).find(item => item.openWhenAny?.length);
-  if (!entry) return false;
-  const path = ABSENCE_OPEN_PREFIX + entry.id;
-  const current = Array.isArray(event.conditions) ? event.conditions : [];
-  if (current.length === 1 && current[0]?.path === path) return false;
-  if (!originalConditions.has(entry.id)) originalConditions.set(entry.id, JSON.parse(JSON.stringify(current)));
-  event.conditions = [{ path, operator: 'eq', value: true } as ScenarioCondition];
-  return true;
-}
-
 /** 内置关加载时挂载。 */
 export function mountAbsenceActionsOnMod<T>(mod: T): T {
   const events = (mod as { scenario?: { events?: AnyEvent[] } } | null)?.scenario?.events;
-  if (Array.isArray(events)) for (const event of events) { mountAbsenceActionsOnEvent(event); relaxEventConditions(event); }
+  if (Array.isArray(events)) for (const event of events) mountAbsenceActionsOnEvent(event);
   return mod;
 }
 
@@ -266,6 +202,33 @@ function eventHasProgress(rt: LoadRuntime, eventId: string): boolean {
 }
 
 /**
+ * 已撤条目（配置 retired）烘焙在旧档里的痕迹：缺席版动作删掉，原动作上的 absence.<id> 条件摘掉，
+ * absenceOpen.<id> 开放条件换回该拍原来的条件。幂等，返回是否改动。
+ */
+function dropRetiredMounts(event: AnyEvent & { conditions?: ScenarioCondition[] }): boolean {
+  let changed = false;
+  for (const { id, originalConditions } of absenceVariantsConfig().retired ?? []) {
+    const contract = event.playerCompletionContract;
+    if (Array.isArray(contract?.actions)) {
+      const kept = contract.actions.filter(action => action?.id !== 'absence_' + id && !String(action?.id ?? '').startsWith('absence_' + id + '__'));
+      if (kept.length !== contract.actions.length) { contract.actions = kept; changed = true; }
+      for (const action of kept) {
+        const list = action.visibleWhen;
+        if (!Array.isArray(list) || !list.some(c => c?.path === ABSENCE_PATH_PREFIX + id)) continue;
+        const rest = list.filter(c => c?.path !== ABSENCE_PATH_PREFIX + id);
+        if (rest.length) action.visibleWhen = rest; else delete action.visibleWhen;
+        changed = true;
+      }
+    }
+    if (originalConditions && event.conditions?.some(c => c?.path === 'absenceOpen.' + id)) {
+      event.conditions = structuredClone(originalConditions);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/**
  * 读档补挂（总策划 2026-12-16 定）：老档把事件烘焙进了存档，读档时只给还没结算、也还没有进度的拍补挂缺席版动作。
  * 已结算的拍、已有进度的拍不动；不改已完成结果、不发奖励。返回补了几拍。
  */
@@ -277,10 +240,10 @@ export function backfillAbsenceActionMounts(rt: unknown): number {
   let fixed = 0;
   for (const event of events) {
     const id = String(event?.id ?? '');
+    // 撤掉的条目先清：留着会让原动作永远不可见、该拍永远不开放，有进度的拍也要清。
+    if (id && !eventSettled(runtime, id) && dropRetiredMounts(event)) fixed += 1;
     if (!id || eventSettled(runtime, id) || eventHasProgress(runtime, id)) continue;
-    const mounted = mountAbsenceActionsOnEvent(event);
-    const relaxed = relaxEventConditions(event as AnyEvent & { conditions?: ScenarioCondition[] });
-    if (mounted || relaxed) fixed += 1;
+    if (mountAbsenceActionsOnEvent(event)) fixed += 1;
   }
   return fixed;
 }

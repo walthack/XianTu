@@ -6,27 +6,10 @@
       "op": "insertKeys",
       "path": "scenario.initialFlags",
       "afterKey": "chapter.lcq.stage_08_jiankang_coup.coup.done",
-      "beforeKey": "event.s08_debut_xiaoyaoyi.done",
+      "beforeKey": "event.debut_panjinlian.done",
       "entries": {
         "event.xiaoyaoyi_arrives.done": false
       }
-    },
-    {
-      "op": "set",
-      "path": "scenario.events[id=lcq.event.s08_debut_xiaoyaoyi].conditions",
-      "from": [],
-      "to": [
-        {
-          "path": "pathReceipts.lcq.event.xiaoyaoyi_arrives.path.ashes_delivered",
-          "operator": "neq",
-          "value": true
-        },
-        {
-          "path": "pathReceipts.lcq.event.xiaoyaoyi_arrives.path.wounded_escorted",
-          "operator": "neq",
-          "value": true
-        }
-      ]
     },
     {
       "op": "set",

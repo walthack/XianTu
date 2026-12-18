@@ -653,7 +653,7 @@
               {{ stageDeparturePending ? t('启程中…') : stageDepartureOffer.label }}
             </button>
           </div>
-          <div v-else-if="mapEntryReturnOffer" class="action-options opportunity-action-options">
+          <div v-if="mapEntryReturnOffer" class="action-options opportunity-action-options">
             <button
               class="action-option-btn opportunity-action-btn"
               :disabled="isAIProcessing || stageDeparturePending"
@@ -4192,7 +4192,7 @@ const unGoExtras = computed<UnMenuItem[]>(() => {
   if (!currentNarrative.value || currentScene.value || branchDecision.value || scenarioGameOver.value) return [];
   const items: UnMenuItem[] = [];
   if (stageDepartureOffer.value) items.push({ label: stageDeparturePending.value ? t('启程中…') : stageDepartureOffer.value.label, disabled: stageDeparturePending.value, run: () => { void departToNextStage(); } });
-  else if (mapEntryReturnOffer.value) items.push({ label: stageDeparturePending.value ? t('启程中…') : stripNarrativeMetaWords(mapEntryReturnOffer.value.label), disabled: stageDeparturePending.value, run: () => { void returnFromMapEntry(); } });
+  if (mapEntryReturnOffer.value) items.push({ label: stageDeparturePending.value ? t('启程中…') : stripNarrativeMetaWords(mapEntryReturnOffer.value.label), disabled: stageDeparturePending.value, run: () => { void returnFromMapEntry(); } });
   items.push({ label: t('打开地图'), run: () => { void router.push('/game/world-map'); } });
   return items;
 });

@@ -29,7 +29,7 @@ fields.push('assets');
 fields.push('worldEvents');
 // 世界事件 startedExtensionKey 不得占用的 系统.扩展 键：src 里读写过的键（tests/contentPackValidation.test.mjs 扫描 src 核对，新加的键没登记会红）；
 // 另在编译时并上试玩 extensionKey（catalog.playtests）与 mod-kit/dual-model.json 的后端 extensionKey。只有 ^[A-Za-z][A-Za-z0-9]*$ 的键会真撞上，其余照登记
-export const RESERVED_EXTENSION_KEYS=['mapEntryResume','mapEntryMessages','读档迁移','actionTime','questLog','stageDepartureMap','stageDepartureIdle','specialNpcId','linePrompted','combatHeadline','c01ProtagonistBirth','c01LifespanCacheVersion','beatActionIdle','lcq_shiweimo','_reconcileDebug','任务追踪','判定','剧本模组','回合模块试玩','场面模块','开发验收','战斗检查点来源','战斗试玩','星月湖任务线试玩','行动门控','离线初始化'];
+export const RESERVED_EXTENSION_KEYS=['mapEntryResume','mapEntryMessages','mapEntryVisits','读档迁移','actionTime','questLog','stageDepartureMap','stageDepartureIdle','specialNpcId','linePrompted','combatHeadline','c01ProtagonistBirth','c01LifespanCacheVersion','beatActionIdle','lcq_shiweimo','_reconcileDebug','任务追踪','判定','剧本模组','回合模块试玩','场面模块','开发验收','战斗检查点来源','战斗试玩','星月湖任务线试玩','行动门控','离线初始化'];
 const resourceKinds=['memories','facts','affinityWeights','salience','intentMatches'];
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const fail=s=>{throw new Error(`Content Pack: ${s}`);};
@@ -340,9 +340,21 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
  // 2026-11-12：字段白名单＝运行时读取的字段（mapEntries.ts MapEntry）；locationId 须是规范地点 id（locations.json 主 id，且不是包 locationAliases.canonical 的键——运行时按 canonicalLocationId 比对，别名永远对不上），且不与别的入口共用（运行时 find 只取第一条）
  {const mainLocationIds=new Set(JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-catalog/locations.json'),'utf8')).entries.map(e=>e.id)),entryOfLocation=new Map();
  for(const e of catalog.mapEntries){
-  const stage=catalog.stages.find(s=>s.manifest.id===e.stageId);
-  for(const k of Object.keys(object(e)?e:{}))if(!['id','stageId','eventId','locationId','readyPath','previewTextId','returnLabelTextId','returnTextId','returnChronicleTextId'].includes(k))fail(`map entry ${e.id}: unknown field ${k}`);
-  if(!stage?.scenario.events.some(event=>event.id===e.eventId)||typeof e.locationId!=='string'||!['compass.anyLineClosed',...catalog.compassConditions.map(x=>`compass.${x.id}`)].includes(e.readyPath)||[e.previewTextId,e.returnLabelTextId,e.returnTextId,e.returnChronicleTextId].some(id=>id!==undefined&&!(id in catalog.texts)))fail(`invalid map entry ${e.id}`);
+  const stage=stages.get(e.stageId);
+  for(const k of Object.keys(object(e)?e:{}))if(!['id','stageId','eventId','start','notAfterEventIds','locationId','readyPath','previewTextId','returnLabelTextId','returnTextId','returnChronicleTextId'].includes(k))fail(`map entry ${e.id}: unknown field ${k}`);
+  const step=/^step\.([^.]+)\.([^.]+)\.active$/.exec(e.readyPath);
+  const ready=['compass.anyLineClosed',...catalog.compassConditions.map(x=>`compass.${x.id}`)].includes(e.readyPath)
+    || (step && catalog.lineCompass.lines.some(l=>l.lineId===step[1]&&l.steps.some(s=>s.id===step[2]&&!s.draft&&!s.pending)))
+    || (typeof e.readyPath==='string' && (/^unlock\.[^.]+$/.test(e.readyPath) && numbers.story.lineUnlock?.[e.readyPath.slice(7)]
+      || /^party\..+/.test(e.readyPath) || /^identity\..+/.test(e.readyPath) || /^item\..+\.held$/.test(e.readyPath)));
+  const start=e.start;
+  const validStart=object(start)&&Object.keys(start).every(k=>['chapterId','eventId'].includes(k))
+    && stage?.scenario.chapters?.some(c=>c.id===start.chapterId&&c.eventIds.includes(start.eventId))
+    && stage?.scenario.events?.some(event=>event.id===start.eventId);
+  if(!stage || !(start ? validStart && e.eventId===undefined : stage.scenario.events.some(event=>event.id===e.eventId))
+    || typeof e.locationId!=='string'||!ready
+    || (e.notAfterEventIds!==undefined&&(!Array.isArray(e.notAfterEventIds)||e.notAfterEventIds.some(id=>!events.has(id))||new Set(e.notAfterEventIds).size!==e.notAfterEventIds.length))
+    || [e.previewTextId,e.returnLabelTextId,e.returnTextId,e.returnChronicleTextId].some(id=>id!==undefined&&!(id in catalog.texts)))fail(`invalid map entry ${e.id}`);
   if(!mainLocationIds.has(e.locationId)||e.locationId in catalog.locationAliases.canonical)fail(`map entry ${e.id}: locationId ${e.locationId} is not a canonical location id (mod-kit/entity-catalog/locations.json entry id; aliases do not match at runtime)`);
   if(entryOfLocation.has(e.locationId))fail(`map entry ${e.id}: locationId ${e.locationId} also used by map entry ${entryOfLocation.get(e.locationId)}`);entryOfLocation.set(e.locationId,e.id);
  }}
@@ -396,6 +408,11 @@ async function checkEntityTemplates(label,value){
 async function validateWithTs(catalog,{stages,events,baseEvents,sourceRoot},{validateContracts=true}={}){
  // G1：done.* 与下一步表 eventId 的已知事件＝这次编译出的事件表（内置关套 overlay、含人物线投影，加包内关），不经运行时 knownEventIds()（它读磁盘上的 catalog 与 mod-kit 实体索引，M2）；新线的包单次编译即可通过
  const knownEventIds=new Set(events.keys());
+ if(catalog.mapEntries.some(e=>e.start)){
+  const {GENERATED_CANON_RAIL_PROFILES}=await tsLoader().import(join(root,'src/modules/scenarioMods/canonRailProfiles.generated.ts'));
+  const rails=[...catalog.rails,...GENERATED_CANON_RAIL_PROFILES];
+  for(const e of catalog.mapEntries.filter(e=>e.start))if(!rails.find(r=>r.modId===e.stageId)?.orderedEventIds.includes(e.start.eventId))fail(`map entry ${e.id}: start event is not on target canon rail`);
+ }
  for(const x of catalog.compassConditions)if(x.kind==='noOtherLineEventsSince'&&!knownEventIds.has(x.sinceEventId))fail(`compass condition ${x.id}: sinceEventId: unknown event ${x.sinceEventId}`);
  if(validateContracts){const jiti=tsLoader();const {lintContract}=await jiti.import(join(root,'src/modules/sceneModule/lint.ts'));const {validateScenarioMod}=await jiti.import(join(root,'src/modules/scenarioMods/validator.ts'));for(const stage of [...catalog.stages,...catalog.overlays.map(o=>stages.get(o.stageId))]){const v=validateScenarioMod(stage,{knownEventIds});if(!v.valid)fail(`invalid stage/overlay ${stage.manifest?.id}: ${JSON.stringify(v.issues)}`);}
  for(const c of catalog.contracts)for(const patch of Object.values(c.meta.hook.completionSceneByOutcome||{}))for(const actionId of [c.meta.hook.actionId,...(c.meta.hook.compatibleActionIds||[])]){const stage=structuredClone([...stages.values()].find(s=>s.scenario.events.some(e=>e.id===c.meta.hook.eventId)));let event=stage.scenario.events.find(e=>e.id===c.meta.hook.eventId);if(actionId!==c.meta.hook.actionId){const base=structuredClone(baseEvents.get(event.id));stage.scenario.events[stage.scenario.events.findIndex(e=>e.id===event.id)]=base;event=base;}const action=event.playerCompletionContract.actions.find(a=>a.id===actionId);Object.assign(action,patch);const v=validateScenarioMod(stage,{knownEventIds});if(!v.valid)fail(`invalid completion override ${c.meta.id}/${actionId}: ${JSON.stringify(v.issues)}`);}

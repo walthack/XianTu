@@ -1,6 +1,5 @@
 // 按实装关卡组装合同；只构造入拍前的历史与位置，选择、落账、推进都走正式引擎。
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
 import { loadMainlineMods, rt, withFixedHost } from './mainlineWalker.mjs';
@@ -21,6 +20,9 @@ const WUER = 'lcq.event.wuerlang_joins', DEPART = 'lcq.event.s05b_wuer_suli_depa
 const RESCUE = 'lcq.event.s12_10_rescue_xiao', MEET = 'lyl.event.taiquan_sacred_fruit_06', EXIT = 'lyl.event.taiquan_portal_exit';
 const SONG = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', TQ = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
 const TAKE = '带上【临时文本·待剧情核】', LEAVE = '不带【临时文本·待剧情核】';
+/** 夹具规则：夜影关这一拍让小紫入队（正式规则表里没有，2026-12-17 撤掉兜底后只在这里用来测选择机制）。 */
+const REPO = L.playerLedgerRules(), WITH_YEYING = { ...REPO, partyJoins: [...REPO.partyJoins, { eventId: YEYING, characterId: ZI }] };
+L.setPlayerLedgerRulesForTest(WITH_YEYING);
 const actions = save => R.getCurrentStoryEventActions(save);
 const offers = (save, id) => R.getCurrentStoryExplorationActions(save).filter(a => a.eventId === id);
 function past(r, ...ids) {
@@ -112,7 +114,7 @@ test('同拍先离后入不出选择，直接入队', () => {
     I.syncPlayerLedgers(rt(save));
     assert.deepEqual(actions(save).map(a => a.actionId), ['advance_declared_objective']);
     assert.ok(P.isInParty(rt(finish(save, actions(save)[0])), ZI));
-  } finally { L.setPlayerLedgerRulesForTest(undefined); }
+  } finally { L.setPlayerLedgerRulesForTest(WITH_YEYING); }
 });
 
 test('老档无回执按旧规则，不补发奖励，后续 plotForced 入队拍仍可选', () => {
@@ -174,12 +176,13 @@ function village(id) {
   I.syncPlayerLedgers(r);
   return save;
 }
-test('凝羽两拍 requires 原样，只有带上才落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
+test('凝羽两拍 requires 逐条核对（含死亡时不出），只有带上才落人物线回执，只有带上才写接回旗标，拒绝压过白名单', () => withFixedHost(async () => {
   for (const id of [SONG, TQ]) {
     const beat = Q.QUEST_LINES.flatMap(l => l.beats).find(b => b.eventId === id);
     assert.deepEqual(beat.requires, { all: [
       { not: { partyMember: NY } }, { acquaintedAtLeast: { actorId: NY, kind: 'encountered' } },
       { not: { flag: { id: 'branch.ningyu.song_village_returned', value: true } } }, { eventDone: CURE },
+      { not: { actorStatus: { actorId: NY, status: 'dead' } } },
     ] });
     const save = village(id);
     const [take, leave] = pair(offers(save, id));
@@ -194,37 +197,40 @@ test('凝羽两拍 requires 原样，只有带上才落人物线回执，只有�
   }
 }));
 
-test('白名单新拍硬拦截，既有无回执旧档仍按原规则', () => {
-  for (const status of ['dead', 'missing']) {
-    const save = village(SONG);
-    rt(save).flags['character.ning_yu.status'] = status;
-    const list = offers(save, SONG);
-    assert.equal(list.length, 1);
-    assert.ok(!list[0].label.includes(TAKE) && !list[0].label.includes(LEAVE));
-    const r = rt(finish(save, list[0]));
-    assert.ok(!P.isInParty(r, NY));
-    assert.ok(P.isInParty({ ...r, pathReceipts: {} }, NY));
-  }
+test('白名单拍：死亡时不出按钮，既有无回执旧档也不绕过', () => {
+  const save = village(SONG);
+  rt(save).flags['character.ning_yu.status'] = 'dead';
+  assert.equal(offers(save, SONG).length, 0);
+  past(rt(save), SONG);
+  assert.ok(!P.isInParty(rt(save), NY));
 });
 
-test('白名单拍被硬拦截时，正文、编年史和「未能同行」回执一致，不演接回场面', () => {
-  const { partyRejoinAllowlist, partyBlockedVariants } = JSON.parse(readFileSync(new URL('../mod-kit/party-absence-rules.json', import.meta.url), 'utf8'));
-  for (const { eventId: id, characterId } of partyRejoinAllowlist) for (const status of ['dead', 'missing']) {
-    const own = partyBlockedVariants.find(v => v.eventId === id && v.characterId === characterId);
-    assert.ok(own, id + ' 白名单拍都要有受阻正文');
+test('旧档已存三选项合同（含「未能同行」动作、正文还是接回场面）：凝羽已死时三个动作都点不了、不落编年史；写成失踪当没写，照常两项', () => {
+  for (const id of [SONG, TQ]) {
+    const blockedId = a => a.id.endsWith('.party_rejoin.' + NY + '.blocked');
+    const stored = save => rt(save).events.find(e => e.id === id).playerCompletionContract.actions;
     const save = village(id);
-    rt(save).flags['character.ning_yu.status'] = status;
-    const [offer] = offers(save, id);
-    const action = rt(save).events.find(e => e.id === id).playerCompletionContract.actions.find(a => a.id === offer.actionId);
-    assert.deepEqual(Object.values(action.outcomeText), [own.outcome, own.outcome, own.outcome]);
-    assert.equal(action.fallbackText, own.outcome);
-    assert.equal(action.cast, undefined);
-    assert.doesNotMatch(JSON.stringify(action), /随你同行|凝羽走出/);
-    const r = rt(finish(save, offer));
-    assert.equal(r.pathReceipts[id + '.path.rejoin.' + NY + '.blocked'].label, '未能同行');
-    const entry = r.chronicle.find(e => e.id.endsWith('.' + id));
-    assert.equal(entry.title, own.chronicleTitle);
-    assert.doesNotMatch(JSON.stringify(entry), /伤势已可同行|"接回凝羽"/);
+    const [take] = pair(offers(save, id));
+    // 旧档形状：合同里存着三选项，「未能同行」那一项的正文仍是接回成功的场面。
+    assert.match(stored(save).find(blockedId).outcomeText.success, /凝羽随你同行/);
+    rt(save).flags['character.ning_yu.status'] = 'dead';
+    LR.applyLoadRepairs(save);
+    assert.deepEqual(offers(save, id), []);
+    for (const action of stored(save)) {
+      const tried = structuredClone(save);
+      rt(tried).worldTurn++;
+      const receipt = R.recordStoryEventStructuredAction(tried, { ...take, actionId: action.id });
+      assert.ok(!receipt.attempted && !receipt.completed, action.id + ' ' + JSON.stringify(receipt));
+      const r = rt(R.advanceScenarioRuntime(tried).saveData);
+      assert.ok(!L.orderedDoneEventIds(r).includes(id));
+      assert.ok(!r.chronicle.some(e => e.id.endsWith('.' + id)), '没接回就不该有这一拍的编年史');
+      assert.ok(!P.isInParty(r, NY));
+      assert.equal(r.flags['branch.ningyu.song_village_returned'], undefined);
+    }
+    const missing = village(id);
+    rt(missing).flags['character.ning_yu.status'] = 'missing';
+    pair(offers(missing, id));
+    assert.ok(!actions(missing).some(a => a.actionId.endsWith('.blocked')));
   }
 });
 

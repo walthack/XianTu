@@ -34,6 +34,7 @@ const saveOf = ({ modId = S07, done = [[S02, WANGZHE], [S07, JIN_ANCHOR]], flags
     chronicle: done.map(([stageId, eventId], i) => chronicleEntry(stageId, eventId, i + 1)),
   } } },
 });
+const CURE = 'lcq.event.shanghou_cures_ice_gu';
 const POINTER = '去建康 · 见某人';
 const view = (save, focusEventId, extra = {}) => compass.lineCompassView(save, { focusEventId, compassPointer: () => POINTER, ...extra });
 const quiet = fn => { const saved = { warn: console.warn, error: console.error, info: console.info }; console.warn = console.error = console.info = () => {}; try { return fn(); } finally { Object.assign(console, saved); } };
@@ -64,9 +65,9 @@ test('下一步表：7 条国家线、写入剧情策划定稿 63 条（R-8 合�
   const steps = table.lines.flatMap(l => l.steps.map(step => ({ lineId: l.lineId, ...step })));
   assert.ok(!steps.some(step => step.draft), '定稿后不留【待剧情策划】占位');
   const hinted = steps.filter(step => step.hintKey);
-  assert.equal(hinted.length, 61, '太泉加 tq_entry_key「去苍澜，按钥匙去找熊谷」（剧情策划 2026-11-30 核定稿乙，总策划 19:32 代定）；此前 60：入场四档给唐线加 tang_envoys_reunion_outside「元日去大明宫外看看」（2026-11-27）；此前 59：定稿 63 条，R-8 删掉 5 行同文的「见过」版，R-15 删掉南荒 nh_leave_for_jin，唐 T20 补 tang_d7_publish「在长安城里留意朝廷动静」，fix86-1 给 nh_yun_guide_road 补「跟着商队往前走」');
+  assert.equal(hinted.length, 59, '2026-12-18 删晋线 jin_arrive_icegu（南荒走完冰蛊必解）；此前 60：2026-12-17 删晋线 jin_arrive_skip_nh（南荒必须走完）；此前 61：太泉加 tq_entry_key「去苍澜，按钥匙去找熊谷」（剧情策划 2026-11-30 核定稿乙，总策划 19:32 代定）；此前 60：入场四档给唐线加 tang_envoys_reunion_outside「元日去大明宫外看看」（2026-11-27）；此前 59：定稿 63 条，R-8 删掉 5 行同文的「见过」版，R-15 删掉南荒 nh_leave_for_jin，唐 T20 补 tang_d7_publish「在长安城里留意朝廷动静」，fix86-1 给 nh_yun_guide_road 补「跟着商队往前走」');
   const perLine = Object.fromEntries(table.lines.map(l => [l.lineId, l.steps.filter(step => step.hintKey).length]));
-  assert.deepEqual(perLine, { nanhuang: 11, jin: 8, song: 10, han: 9, tang: 8, qin: 8, taiquan: 7 });
+  assert.deepEqual(perLine, { nanhuang: 11, jin: 6, song: 10, han: 9, tang: 8, qin: 8, taiquan: 7 });
   for (const step of hinted) {
     assert.equal(step.hintKey, `lineCompass.${step.lineId}.step.${step.id}`);
     assert.ok([...texts[step.hintKey]].length <= numbers.GAME_NUMBERS.story.lineCompass.hint.maxChars, step.hintKey);
@@ -124,23 +125,23 @@ test('validator：只许账本路径、国家线、文案在 texts、正式文�
   assert.ok(codes(anchor).includes('missing_reference'));
 });
 
-test('当前线＝焦点事件所在国家线；下一步按表取（没走南荒的存档：入口兜底句），占位文案永不出现', () => {
-  const v = view(saveOf(), KILL_WU);
+test('当前线＝焦点事件所在国家线；下一步按表取（走完南荒的存档：入晋那一句），占位文案永不出现', () => {
+  const v = view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), KILL_WU);
   assert.equal(v.current.lineId, 'jin');
   assert.equal(v.current.source, 'focus');
   assert.equal(v.current.name, texts['lineCompass.jin.name']);
-  assert.equal(v.current.step, '去建康，找门路做生意');
+  assert.equal(v.current.step, '去建康，把商号开起来');
   // 焦点正好是入口那一拍 → 主线指南针
-  assert.equal(view(saveOf(), 'lcq.event.s07_00c_arrive_jiankang').current.step, POINTER);
+  assert.equal(view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), 'lcq.event.s07_00c_arrive_jiankang').current.step, POINTER);
   assert.ok(!JSON.stringify(v).includes(compass.LINE_COMPASS_DRAFT_MARK));
   assert.ok(!JSON.stringify(v).includes(secondary.SECONDARY_LINES.find(l => l.id === 'jin').entryHint), '不回退旧 entryHint');
 });
 
 test('焦点不在国家线上（塞外）：取编年史最近推进过、未收束的线；都没有返回 null（右栏退回原指南针）', () => {
-  const recent = view(saveOf({ modId: S02 }), 'lcq.event.s02_05');
+  const recent = view(saveOf({ modId: S02, done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), 'lcq.event.s02_05');
   assert.equal(recent.current.lineId, 'jin');
   assert.equal(recent.current.source, 'recent');
-  assert.equal(recent.current.step, '去建康，找门路做生意', '不是焦点所在的线，不借焦点事件的指南针，按表出入口句');
+  assert.equal(recent.current.step, '去建康，把商号开起来', '不是焦点所在的线，不借焦点事件的指南针，按表出入口句');
   // 晋还没知道（王哲锦囊 s02_01 之前，用户定 P-02）：焦点在晋地也不认晋（线是被知道打开的）→ 没有当前线
   const none = view(saveOf({ done: [] }), KILL_WU);
   assert.equal(none.current, null);

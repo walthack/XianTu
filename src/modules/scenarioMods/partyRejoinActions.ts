@@ -2,7 +2,7 @@
 import type { ScenarioPlayerCompletionContract } from './schema';
 import type { RuntimeState } from './runtime';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
-import { isRejoinAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
+import { absenceBeats, blockedActionAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
 import { pendingPartyRejoins } from './partyLedger';
 import { partyActionId, originalPartyActionId } from './partyRejoinId';
 import { entityName } from './namedEntities';
@@ -33,7 +33,7 @@ export function applyPartyLeaveRecord(runtime: unknown, event: { id: string; nam
   const text = partyAbsenceRules().partyRejoinChoice;
   const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts;
   if (!text || !receipts) return;
-  for (const { eventId, characterId } of playerLedgerRules().partyJoins ?? []) {
+  for (const { eventId, characterId } of absenceBeats()) {
     if (eventId !== event.id) continue;
     const decision = rejoinDecision(receipts, eventId, characterId);
     if (decision !== 'leave' && decision !== 'blocked') continue;
@@ -45,11 +45,11 @@ export function applyPartyLeaveRecord(runtime: unknown, event: { id: string; nam
   }
 }
 
-/** 这次结算里因「不带」而不写的旗标。 */
+/** 这次结算里因没接回（「不带」或「未能同行」）而不写的旗标。 */
 export function partyLeaveSkippedStates(runtime: unknown, eventId: string): Set<string> {
   const receipts = (runtime as { pathReceipts?: Record<string, unknown> } | undefined)?.pathReceipts ?? {};
   return new Set((partyAbsenceRules().partyLeaveVariants ?? [])
-    .filter(item => item.eventId === eventId && rejoinDecision(receipts, eventId, item.characterId) === 'leave')
+    .filter(item => item.eventId === eventId && ['leave', 'blocked'].includes(rejoinDecision(receipts, eventId, item.characterId) ?? ''))
     .flatMap(item => item.skipStateIds ?? []));
 }
 
@@ -63,6 +63,13 @@ function withDecision(action: Action, eventId: string, decisions: Decision[], te
     next.label = label;
     next.actionText = label;
     next.intentMatch = { matchAny: [label] };
+  }
+  // 受阻动作自己的按钮文字；原来的说法照样认，手打会合的话仍走这一拍。
+  const blockedLabel = decisions.length === 1 && decisions[0].decision === 'blocked' ? partyBlockedVariant(eventId, decisions[0].characterId)?.label : undefined;
+  if (blockedLabel) {
+    next.label = blockedLabel;
+    next.actionText = blockedLabel;
+    next.intentMatch = { ...action.intentMatch, matchAny: [blockedLabel, ...(action.intentMatch?.matchAny ?? [])] };
   }
   // 准备步（独立判定拍）只记选择，正文仍由后面的原动作给。
   if (action.kind !== 'prepare') for (const d of decisions) if (d.decision !== 'take') applyAbsentText(next, eventId, d.characterId, d.decision, text);
@@ -96,13 +103,13 @@ function expand(contract: ScenarioPlayerCompletionContract, eventId: string, ids
       ({ path: `partyRejoin.${eventId}:${id}`, operator, value });
     const when = (conditions: NonNullable<Action['visibleWhen']>): Action =>
       ({ ...action, visibleWhen: [...(action.visibleWhen ?? []), ...conditions] });
-    result.push(when(ids.map(id => isRejoinAllowed(eventId, id) ? gate(id, 'normal') : gate(id, 'choice', 'neq'))));
+    result.push(when(ids.map(id => blockedActionAllowed(eventId, id) ? gate(id, 'normal') : gate(id, 'choice', 'neq'))));
     // 同拍多人只展开本轮需决定的组合，不把未离队的人也排列一遍。
     let combinations: Decision[][] = [[]];
     for (const characterId of ids) {
       const options: RejoinDecision[] = ['take', 'leave'];
       // 新拍硬拦截也要留下依据，以免重放时误走老档白名单。
-      if (isRejoinAllowed(eventId, characterId)) options.push('blocked');
+      if (blockedActionAllowed(eventId, characterId)) options.push('blocked');
       combinations = combinations.flatMap(list => options.map(decision => [...list, { characterId, decision }]));
     }
     for (const decisions of combinations) {
@@ -142,7 +149,7 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
   const rt = runtime as Partial<RuntimeState>;
   const text = partyAbsenceRules().partyRejoinChoice;
   if (!text || !Array.isArray(rt?.events) || !rules.partyJoins?.length) return;
-  const joins = rules.partyJoins;
+  const joins = absenceBeats(rules.partyJoins);
   const ids = new Set(joins.map(r => r.eventId));
   const events = rt.events.filter(e => ids.has(e.id) && e.playerCompletionContract
     && (joins.filter(r => r.eventId === e.id).length > 1
@@ -156,7 +163,7 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
   for (const event of todo) {
     const people = pending.get(event.id)!;
     for (const rule of joins) {
-      if (rule.eventId === event.id && isRejoinAllowed(event.id, rule.characterId) && partyAbsence(rt, rule.characterId) === 'hard') {
+      if (rule.eventId === event.id && blockedActionAllowed(event.id, rule.characterId) && partyAbsence(rt, rule.characterId) === 'hard') {
         people.push(rule.characterId);
       }
     }

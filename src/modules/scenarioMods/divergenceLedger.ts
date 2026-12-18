@@ -1,5 +1,6 @@
 import { CONTENT_PACKS } from '../contentPacks';
 import type { PackIfBranches } from '../contentPacks/coreFormats';
+import { isIgnoredStatus, lockedFate } from './partyAbsenceRules';
 
 export interface ScenarioDivergenceCharacterState {
   characterId: string;
@@ -53,7 +54,7 @@ export interface AutoConsequenceRule {
 }
 
 /**
- * 数据（B5 起）：IF 自动分支 5 条、自动后果 1 条、按分歧记录 id 的后果提示 1 条在人物包
+ * 数据（B5 起）：IF 自动分支 5 条、自动后果 0 条（「谢艺失踪」已撤，裁定簿 #254）、按分歧记录 id 的后果提示 1 条在人物包
  * `contentPacks/packs/characters/if-branches.json`，权威来源是那份 JSON（原来源注释在其 `note`）；
  * 三张 `TS_*` 为空表，导出名与查询函数不变。
  */
@@ -85,6 +86,8 @@ export function mergeIfBranches(
 const IF_RULES = mergeIfBranches({ branches: TS_AUTO_BRANCH_RULES, consequences: TS_AUTO_CONSEQUENCE_RULES, prompts: TS_DIVERGENCE_PROMPTS }, CONTENT_PACKS.ifBranches);
 const AUTO_BRANCH_RULES = IF_RULES.branches;
 const AUTO_CONSEQUENCE_RULES = IF_RULES.consequences;
+/** 合并后的 IF 自动分支表（只读）。 */
+export const contentPackIfBranches = (): readonly AutoBranchRule[] => AUTO_BRANCH_RULES;
 const DIVERGENCE_PROMPTS = IF_RULES.prompts;
 
 /**
@@ -140,10 +143,14 @@ export function recordReconcileDivergences(
 
   for (const input of accepted) {
     if (input.verdict !== 'void' || !input.worldDelta) continue;
+    // 此人不存在的状态（配置 ignoredStatuses，如谢艺、凝羽的 missing）不落账、不写旗标。
+    const states = Object.entries(input.characterStates || {})
+      .filter(([characterId, status]) => !isIgnoredStatus(characterId, status))
+      .map(([characterId, status]) => ({ characterId, status }));
+    // 生死已定的人（配置 fateStatuses，谢艺托付完成后）：写的状态和定下的不一样，整条不落账、不写旗标、不开分支（分支只认它要求的那个人的状态）。
+    if (states.some(state => { const fate = lockedFate(runtime, characterFlagSlug(state.characterId)); return fate && state.status.trim().toLowerCase() !== fate.status; })) continue;
     const branch = matchingBranch(input);
     const consequence = matchingConsequence(input);
-    const states = Object.entries(input.characterStates || {})
-      .map(([characterId, status]) => ({ characterId, status }));
     const duplicate = ledger.some(item => item.eventId === input.id
       && item.worldDelta === input.worldDelta
       && item.branchId === branch?.branchId);
@@ -164,7 +171,7 @@ export function recordReconcileDivergences(
     // 所有人物分歧都写入统一状态路径；IF 只是高光承接包，不能垄断人物状态语义。
     // 这样下游任意关卡都能按 relatedCharacterIds 识别 dead/missing/longrest 等现实。
     for (const state of states) {
-      setFlag(runtime.flags, `character.${characterFlagSlug(state.characterId)}.status`, state.status.toLowerCase());
+      setFlag(runtime.flags, `character.${characterFlagSlug(state.characterId)}.status`, state.status.trim().toLowerCase());
     }
 
     if (branch) {
@@ -194,7 +201,8 @@ export function formatDivergencePrompt(divergences: ScenarioDivergence[] | undef
   const recent = divergences.filter(item => item.revealed !== false).slice(-5);
   if (!recent.length) return '';
   return `【本世界线分歧·已经发生的事实】\n${recent.map(item => {
-    const states = item.characterStates.map(s => `${s.characterId}=${s.status}`).join('、');
+    // 旧档账里已经记下的不存在状态同样不当事实发给模型。
+    const states = item.characterStates.filter(s => !isIgnoredStatus(s.characterId, s.status)).map(s => `${s.characterId}=${s.status}`).join('、');
     const consequence = divergenceConsequence(item);
     return `- ${item.worldDelta}${states ? `（人物状态：${states}）` : ''}${consequence ? `；${consequence}` : ''}`;
   }).join('\n')}\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。`;

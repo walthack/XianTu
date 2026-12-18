@@ -94,3 +94,16 @@ test('schema 里有这六种；已入库的拍只有凝羽「回山村接回」�
   assert.ok(!JSON.stringify(Q.QUEST_LINES.map(line => line.entry)).includes('"partyMember"'), '整线入口没用 partyMember');
   assert.deepEqual(Q.QUEST_LINES.filter(line => JSON.stringify(line.entry || null).includes('"acquaintedAtLeast"')).map(line => line.id).sort(), ['line.char.le_mingzhu', 'line.char.le_mingzhu.bond', 'line.char.ning_yu'], '整线入口只有三条人物线用相识');
 });
+
+test('actorStatus：读角色写出的状态（死亡、失踪、离队）；没写出不成立；没接时不成立；写错的拒收', () => {
+  const save = fixture(), dead = { actorStatus: { actorId: YUN, status: 'dead' } }, missing = { actorStatus: { actorId: YUN, status: 'missing' } };
+  assert.equal(Q.lineConditionMet(dead, C.questLineContext(save)), false);
+  rt(save).flags['character.yun_cang_feng.status'] = 'dead';
+  const ctx = C.questLineContext(save);
+  assert.equal(Q.lineConditionMet(dead, ctx), true);
+  assert.equal(Q.lineConditionMet(missing, ctx), false);
+  assert.equal(Q.lineConditionMet(dead, { ...ctx, actorStatuses: undefined }), false);
+  assert.ok(parse(line({}, [beat('test.b1', { requires: { not: dead } })])));
+  for (const bad of [{ actorId: YUN, status: 'asleep' }, { actorId: YUN }, { actorId: YUN, status: 'dead', extra: 1 }])
+    assert.throws(() => parse(line({}, [beat('test.b1', { requires: { actorStatus: bad } })])));
+});

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "taiquan_skip_song",
+    "stageId": "lyl.taiquan_sacred_fruit",
+    "locationId": "liuchao.location.canglan",
+    "readyPath": "unlock.taiquan",
+    "start": {
+      "chapterId": "lyl.chapter.taiquan_sacred_fruit_canglan",
+      "eventId": "lyl.event.taiquan_sacred_fruit_07"
+    },
+    "notAfterEventIds": [
+      "lyl.event.taiquan_sacred_fruit_06",
+      "lyl.event.taiquan_portal_exit"
+    ],
+    "returnLabelTextId": "mapEntry.taiquan_skip_song.return.label"
+  }
+]
