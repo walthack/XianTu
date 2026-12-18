@@ -2399,7 +2399,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.xie_yi.status": " dead "
+     "character.xie_yi.status": "dead"
     }
    },
    "lcq.event.s06_03|liuchao.character.xie_yi|\" Dead \"|done": {
@@ -2664,7 +2664,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.bi_ji.status": " dead "
+     "character.bi_ji.status": "dead"
     }
    },
    "lcq.event.s06_04|liuchao.character.bi_ji|\" Dead \"|done": {
@@ -3202,7 +3202,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.guo_jie.status": " dead "
+     "character.guo_jie.status": "dead"
     }
    },
    "lyg.event.s01_06|liuchao.character.guo_jie|\" Dead \"|done": {
@@ -3474,7 +3474,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.dong_zhuo.status": " dead "
+     "character.dong_zhuo.status": "dead"
     }
    },
    "lyg.event.s01_07|liuchao.character.dong_zhuo|\" Dead \"|done": {
@@ -3734,7 +3734,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.bi_ji.status": " dead "
+     "character.bi_ji.status": "dead"
     }
    },
    "lcq.event.s06_03|liuchao.character.bi_ji|\" Dead \"|done": {
@@ -3987,7 +3987,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.xie_yi.status": " dead "
+     "character.xie_yi.status": "dead"
     }
    },
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\" Dead \"|done": {

@@ -181,8 +181,11 @@ export function repairFateStatuses(runtime: unknown): number {
     for (const key of rule.clearFlags ?? []) delete flags[key];
     const key = characterStatusFlag(rule.characterId);
     const current = norm(flags[key]);
-    if (current ? current === rule.whenBranch || current === rule.otherwise : !marked) continue;
-    flags[key] = flags[rule.branchFlag] === true ? rule.whenBranch : rule.otherwise;
+    if (!current && !marked) continue;
+    // 值对、写法不标准（' Dead '）的也改成标准写法：剧情条件按 eq 逐字比。
+    const fixedStatus = current === rule.whenBranch || current === rule.otherwise ? current : flags[rule.branchFlag] === true ? rule.whenBranch : rule.otherwise;
+    if (flags[key] === fixedStatus) continue;
+    flags[key] = fixedStatus;
     fixed += 1;
   }
   return fixed;

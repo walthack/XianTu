@@ -31,6 +31,8 @@ for (const [name, flags, want, removed] of [
   ['养伤线上写成活着', { [STATUS]: 'alive', [LONGREST]: true }, 'longrest'],
   ['只有失踪标记、没有状态', { [STATUS]: undefined, [ABSENCE]: true }, 'dead'],
   ['养伤线上只有失踪标记、没有状态', { [STATUS]: undefined, [ABSENCE]: true, [LONGREST]: true }, 'longrest'],
+  ['已死写成不标准的 Dead（带空格、大写）', { [STATUS]: ' Dead ' }, 'dead'],
+  ['养伤写成不标准的 LongRest', { [STATUS]: 'LongRest', [LONGREST]: true }, 'longrest'],
 ]) {
   test(`② 读档改正：${name} → ${want}，晋、宋三拍都有对应按钮`, () => {
     const save = checkpoint('formal-jin-entry');
@@ -90,7 +92,10 @@ test('③ 已死的人，状态键下的异常值一律拒（对象、数组、�
     [STATUS, {}], [STATUS, []], [STATUS, ['dead']], [STATUS, { value: 'dead' }], [STATUS + '.value', 'dead'], [STATUS, true], [STATUS, 0],
     ['character.xie_yi', { status: {} }], ['character', { xie_yi: { status: ['dead'] } }],
   ]) assert.equal(await send(save, key, value), false, `${key} = ${JSON.stringify(value)} 应被拒`);
-  assert.equal(await send(save, STATUS, ' Dead '), true);
+  for (const value of [' Dead ', 'Dead', 'dead ', 'DEAD']) assert.equal(await send(save, STATUS, value), false, `不标准写法 ${JSON.stringify(value)} 应被拒`);
+  const living = 'character.ning_yu.status';
+  assert.equal(await send(save, living, ' Dead '), false, '没死的人也只收标准写法');
+  assert.equal(await send(save, living, 'dead'), true);
 });
 
 test('④ 谢艺的生死只由托付那一拍决定：养伤线上模型指令改不成已死，也关不掉养伤分支', async () => {
@@ -102,8 +107,48 @@ test('④ 谢艺的生死只由托付那一拍决定：养伤线上模型指令�
   ]) assert.equal(await send(save, key, value), false, `${key} = ${JSON.stringify(value)} 应被拒`);
   assert.equal(await send(save, STATUS, 'longrest'), true, '原样重写照常放行');
   assert.equal(await send(save, LONGREST, true), true);
+  assert.equal(await send(save, LONGREST, 'true'), false, "字符串 'true' 不算原样重写：落盘后读档改正和生死锁都不认它");
+  assert.equal(await send(save, STATUS, 'LongRest'), false);
   const dead = checkpoint('formal-jin-entry');
   assert.equal(await send(dead, LONGREST, false), true, '已死线上原样写 false 放行');
+  assert.equal(await send(dead, LONGREST, 'false'), false);
+});
+
+test("④ 养伤旗标落成字符串 'true' 的档：按已死线算，三处读法一致", () => {
+  const runtime = { flags: { [STATUS]: 'missing', [LONGREST]: 'true' }, completedEventIds: ['lcq.event.xieyi_entrustment'] };
+  assert.equal(A.lockedFate(runtime, 'xie_yi').status, 'dead');
+  assert.equal(A.repairFateStatuses(runtime), 1);
+  assert.equal(runtime.flags[STATUS], 'dead');
+});
+
+test('④ 分歧对账也守生死锁：托付完成后两个方向都写不反，不开养伤分支、不落账', async () => {
+  const D = await loadTs('../src/modules/scenarioMods/divergenceLedger.ts');
+  const input = status => [{ id: 'lcq.event.s06_03', verdict: 'void', evidence: 'e', worldDelta: `对账说谢艺 ${status}`, characterStates: { 'liuchao.character.xie_yi': status, 'liuchao.character.xiao_zi': 'missing' } }];
+  const done = ['lcq.event.xieyi_entrustment'];
+  for (const status of ['longrest', 'alive', 'incapacitated', ' LongRest ']) {
+    const flags = { [STATUS]: 'dead' };
+    const runtime = { flags: { ...flags }, completedEventIds: done };
+    assert.deepEqual(D.recordReconcileDivergences(runtime, input(status)), [], `已死线上对账写 ${status}`);
+    assert.deepEqual(runtime.flags, flags);
+    assert.deepEqual(runtime.divergences, []);
+  }
+  for (const status of ['dead', 'alive', 'DEAD']) {
+    const flags = { [STATUS]: 'longrest', [LONGREST]: true };
+    const runtime = { flags: { ...flags }, completedEventIds: done };
+    assert.deepEqual(D.recordReconcileDivergences(runtime, input(status)), [], `养伤线上对账写 ${status}`);
+    assert.deepEqual(runtime.flags, flags);
+  }
+  const same = { flags: { [STATUS]: 'longrest', [LONGREST]: true }, completedEventIds: done };
+  assert.equal(D.recordReconcileDivergences(same, input('longrest')).length, 1, '和定下的一样照常落账');
+  assert.equal(same.flags[STATUS], 'longrest');
+  const sameDead = { flags: { [STATUS]: 'dead' }, completedEventIds: done };
+  assert.equal(D.recordReconcileDivergences(sameDead, input(' Dead ')).length, 1);
+  assert.equal(sameDead.flags[STATUS], 'dead', '落盘是标准写法');
+  assert.equal(sameDead.flags[LONGREST], undefined);
+  const before = { flags: {}, completedEventIds: [] };
+  assert.equal(D.recordReconcileDivergences(before, input('longrest')).length, 1, '托付完成前（引擎救治成功就走这里）照常写');
+  assert.equal(before.flags[STATUS], 'longrest');
+  assert.equal(before.flags[LONGREST], true);
 });
 
 test('④ 托付还没做完时不锁：状态照常可写', async () => {

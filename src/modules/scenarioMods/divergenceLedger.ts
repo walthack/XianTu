@@ -1,6 +1,6 @@
 import { CONTENT_PACKS } from '../contentPacks';
 import type { PackIfBranches } from '../contentPacks/coreFormats';
-import { isIgnoredStatus } from './partyAbsenceRules';
+import { isIgnoredStatus, lockedFate } from './partyAbsenceRules';
 
 export interface ScenarioDivergenceCharacterState {
   characterId: string;
@@ -143,12 +143,14 @@ export function recordReconcileDivergences(
 
   for (const input of accepted) {
     if (input.verdict !== 'void' || !input.worldDelta) continue;
-    const branch = matchingBranch(input);
-    const consequence = matchingConsequence(input);
     // 此人不存在的状态（配置 ignoredStatuses，如谢艺、凝羽的 missing）不落账、不写旗标。
     const states = Object.entries(input.characterStates || {})
       .filter(([characterId, status]) => !isIgnoredStatus(characterId, status))
       .map(([characterId, status]) => ({ characterId, status }));
+    // 生死已定的人（配置 fateStatuses，谢艺托付完成后）：写的状态和定下的不一样，整条不落账、不写旗标、不开分支（分支只认它要求的那个人的状态）。
+    if (states.some(state => { const fate = lockedFate(runtime, characterFlagSlug(state.characterId)); return fate && state.status.trim().toLowerCase() !== fate.status; })) continue;
+    const branch = matchingBranch(input);
+    const consequence = matchingConsequence(input);
     const duplicate = ledger.some(item => item.eventId === input.id
       && item.worldDelta === input.worldDelta
       && item.branchId === branch?.branchId);
@@ -169,7 +171,7 @@ export function recordReconcileDivergences(
     // 所有人物分歧都写入统一状态路径；IF 只是高光承接包，不能垄断人物状态语义。
     // 这样下游任意关卡都能按 relatedCharacterIds 识别 dead/missing/longrest 等现实。
     for (const state of states) {
-      setFlag(runtime.flags, `character.${characterFlagSlug(state.characterId)}.status`, state.status.toLowerCase());
+      setFlag(runtime.flags, `character.${characterFlagSlug(state.characterId)}.status`, state.status.trim().toLowerCase());
     }
 
     if (branch) {

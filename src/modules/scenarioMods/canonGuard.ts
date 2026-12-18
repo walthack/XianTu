@@ -361,13 +361,15 @@ function flagLeaves(path: string, value: unknown): Array<[string, unknown]> {
  * 模型指令不能改人物生死。引擎自己的结算不走这里。
  * - 死亡不复活（规则库 R-018）：已记为死亡的人，状态只能原样写字符串 dead，也不能打开他活着才有的分支。
  * - 生死已定（配置 fateStatuses，谢艺见 R-081、用户 2026-12-18）：那一拍完成后，状态和分支旗标只能原样重写。
- * 状态键下的任何异常值（对象、数组、空值、更深一层的键）一律按「改了」算。
+ * 状态键下的任何异常值（对象、数组、空值、更深一层的键）一律按「改了」算；状态只认小写标准值，分支旗标只认布尔值。
  */
 function fateViolation(runtime: ScenarioRuntimeState, flagPath: string, value: unknown): string | null {
   for (const [path, leaf] of flagLeaves(flagPath, value)) {
     const slug = /^character\.([^.]+)\.status(?:\.|$)/.exec(path)?.[1];
     if (slug) {
-      const written = path === `character.${slug}.status` && typeof leaf === 'string' ? leaf.trim().toLowerCase() : undefined;
+      // 只认标准写法（小写、不带空格）：剧情条件按 eq 逐字比，' Dead ' 落盘后主线按钮会消失。
+      const written = path === `character.${slug}.status` && typeof leaf === 'string' ? leaf : undefined;
+      if (written !== undefined && written !== written.trim().toLowerCase()) return `人物 ${slug} 的状态要写小写、不带空格的标准值`;
       if (written !== 'dead' && recordedDead(runtime, slug)) return `人物 ${slug} 已死，不能改回活着`;
       const fate = lockedFate(runtime, slug);
       if (fate && written !== fate.status) return `人物 ${slug} 的生死已定，不能再改`;
@@ -378,8 +380,8 @@ function fateViolation(runtime: ScenarioRuntimeState, flagPath: string, value: u
       if (path !== rule.branchFlag && !path.startsWith(`${rule.branchFlag}.`)) continue;
       const fate = lockedFate(runtime, characterSlug(rule.characterId));
       if (!fate) continue;
-      const on = leaf === true || leaf === 'true', off = leaf === false || leaf === 'false';
-      if (path !== rule.branchFlag || !(fate.branchOn ? on : off)) return `人物 ${characterSlug(rule.characterId)} 的生死已定，不能再改`;
+      // 只认布尔值：读档改正和生死锁都按 === true 读，字符串 'true' 落盘会把养伤线判成已死线。
+      if (path !== rule.branchFlag || leaf !== fate.branchOn) return `人物 ${characterSlug(rule.characterId)} 的生死已定，不能再改`;
     }
   }
   return null;
