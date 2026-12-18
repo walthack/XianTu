@@ -382,14 +382,13 @@ function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
 }, pendingSources: EventRewardState[]): PendingEventGrants {
   // 必须在写回 completed/granted 前计算（返回路径的 runtime 本身也是来源之一）。
   // 声望、好感各算各的；已结算记录优先：任一来源记为已结算（或场外结算）的事件，别的来源即使还挂着待结算也不再发。
-  const pending = Object.fromEntries(eventGrantFields.map(field => {
-    const settled = new Set(pendingSources.flatMap(source => [
-      // 缺字段的旧档来源：其全部完成事件视为已结算，只登记，不反推补发。
-      ...(Array.isArray(source[field]) ? source[field] : source.completedEventIds || []),
-      ...(source.offscreenResolvedEventIds || []),
-    ]));
-    return [field, new Set(pendingSources.flatMap(source => source.completedEventIds || []).filter(id => !settled.has(id)))];
-  })) as PendingEventGrants;
+  const settled = Object.fromEntries(eventGrantFields.map(field => [field, new Set(pendingSources.flatMap(source => [
+    // 缺字段的旧档来源：其全部完成事件视为已结算，只登记，不反推补发。
+    ...(Array.isArray(source[field]) ? source[field] : source.completedEventIds || []),
+    ...(source.offscreenResolvedEventIds || []),
+  ]))])) as PendingEventGrants;
+  const pending = Object.fromEntries(eventGrantFields.map(field => [field,
+    new Set(pendingSources.flatMap(source => source.completedEventIds || []).filter(id => !settled[field].has(id)))])) as PendingEventGrants;
   const recorded = new Set((runtime.chronicle || [])
     .filter(entry => entry.type === 'event' && entry.stageId === runtime.modId)
     .map(entry => entry.id));
@@ -399,7 +398,9 @@ function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
     // 缺字段的旧档须登记全部既有完成事件，不能因创建了部分数组而意外补发。
     const granted = runtime[field] === undefined ? runtime.completedEventIds : runtime[field];
     pending[field] = new Set(ids.filter(id => pending[field].has(id)));
-    runtime[field] = [...new Set([...granted, ...ids])].filter(id => !pending[field].has(id));
+    // 已结算优先覆盖 runtime 全部已完成事件：编年史里没有的拍，别的来源已结算时也要补上标记，否则内部推进会再发一次。
+    const settledElsewhere = (runtime.completedEventIds || []).filter(id => settled[field].has(id));
+    runtime[field] = [...new Set([...granted, ...ids, ...settledElsewhere])].filter(id => !pending[field].has(id));
   }
   runtime.completedEventIds = [...new Set([...runtime.completedEventIds, ...ids])];
   runtime.activeEventIds = runtime.activeEventIds.filter(id => !ids.includes(id));

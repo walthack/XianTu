@@ -367,10 +367,55 @@ for (const settledField of grantFields) for (const settledSide of ['入口关', 
     const [settledGrants, otherGrants] = settledField === 'reputationGrantedEventIds'
       ? [paid.reputationGrants, paid.affinityGrants] : [paid.affinityGrants, paid.reputationGrants];
     assert.deepEqual(settledGrants.filter(g => g.eventId === conflictId), [], '已结算的一类不再发');
-    assert.equal(new Set(otherGrants.filter(g => g.eventId === conflictId).map(g => g.eventId)).size, 1, '另一类照发');
+    // 直接数未去重的发放记录：声望恰好一条；好感每个相关角色恰好一条。同一事件发两次会多出记录。
+    const other = otherGrants.filter(g => g.eventId === conflictId);
+    const conflictEvent = rt(start).events.find(e => e.id === conflictId);
+    const tier = conflictEvent.critical ? 'critical' : 'normal';
+    if (pendingField === 'reputationGrantedEventIds') {
+      assert.equal(other.length, 1, '声望照发，恰好一条');
+      assert.equal(rewardValues(paid.saveData).reputation - before.reputation, REPUTATION_EVENT_GRANT[tier], '声望只加一次的量');
+    } else {
+      assert.deepEqual(other.map(g => g.characterId).sort(), [...conflictEvent.relatedCharacterIds].sort(), '好感照发，每个相关角色恰好一条');
+      for (const g of other) assert.equal(rewardValues(paid.saveData).affinity[g.characterId] - before.affinity[g.characterId], AFFINITY_EVENT_GRANT[tier], '好感只加一次的量');
+    }
     for (const id of suffix) for (const g of [...paid.reputationGrants, ...paid.affinityGrants]) assert.notEqual(g.eventId, id);
     const after = rewardValues(paid.saveData);
     assert.deepEqual(rewardValues(advanceTurn(paid.saveData).saveData), after, '再推进不再发');
+  });
+}
+
+// Codex 第二轮复核 #261（2026-12-18）：编年史里没有这一拍时，已结算优先也要覆盖到快照里全部已完成事件。
+for (const settledField of grantFields) {
+  test(`来源冲突且编年史缺这一拍：快照已完成待结算、入口关 ${settledField} 已结算，返回和之后的推进都不再发这一类`, () => {
+    const entry = P.CONTENT_PACKS.mapEntries.find(e => e.id === 'song_skip_jin');
+    const start = departure(entry, 4, false);
+    const conflictId = CR.getCanonRailProfile(rt(start)).orderedEventIds[3];
+    let { s } = enterSuffix(start, entry);
+    s = advanceTurn(s).saveData;
+    const snapshot = s.系统.扩展.mapEntryResume.runtime;
+    for (const side of [rt(s), snapshot]) {
+      if (!side.completedEventIds.includes(conflictId)) side.completedEventIds.push(conflictId);
+      for (const field of grantFields) side[field] = side[field].filter(id => id !== conflictId);
+    }
+    rt(s)[settledField].push(conflictId);
+    const chronicleId = `chronicle.${entry.stageId}.${conflictId}`;
+    assert.ok(rt(s).chronicle.some(c => c.id === chronicleId), '夹具前提：编年史原本有这一拍');
+    rt(s).chronicle = rt(s).chronicle.filter(c => c.id !== chronicleId);
+    const kind = settledField === 'reputationGrantedEventIds' ? 'reputationGrants' : 'affinityGrants';
+    const settledValue = v => settledField === 'reputationGrantedEventIds' ? v.reputation : v.affinity;
+    const before = rewardValues(s);
+    const returned = I.transitionFromMapEntryStage(clone(s), mods);
+    assert.equal(returned.ok, true, returned.reason);
+    assert.ok(rt(returned.saveData).completedEventIds.includes(conflictId), '快照的完成记录保留');
+    assert.ok(rt(returned.saveData)[settledField].includes(conflictId), `${settledField} 补上已结算标记`);
+    assert.deepEqual(settledValue(rewardValues(returned.saveData)), settledValue(before), '返回时的内部推进不发已结算的一类');
+    let cursor = returned.saveData;
+    for (let i = 0; i < 2; i++) {
+      const paid = advanceTurn(cursor);
+      assert.deepEqual(paid[kind].filter(g => g.eventId === conflictId), [], '后续推进不发已结算的一类');
+      cursor = paid.saveData;
+    }
+    assert.deepEqual(settledValue(rewardValues(cursor)), settledValue(before), '已结算的一类数值始终不变');
   });
 }
 
