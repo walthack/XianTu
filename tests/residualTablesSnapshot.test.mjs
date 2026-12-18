@@ -36,11 +36,10 @@ test('affinityCaps：AFFINITY_CAPS 深快照（cap 已解析成数值）＋每�
   assert.equal(snap.affinityCaps.capFor['liuchao.character.__b0_none__|<undefined>'], null, '表外实体无上限');
 });
 
-test('divergenceLedger：五条分支规则＋一条后果规则的命中／不命中、落账 flags、幂等、提示词各分支', () => {
+test('divergenceLedger：五条分支规则（后果规则为空）的命中／不命中、落账 flags、幂等、提示词各分支', () => {
   assert.deepStrictEqual(now.divergenceLedger, snap.divergenceLedger);
   const hits = Object.values(snap.divergenceLedger.branch).filter(Boolean);
   assert.deepEqual([...new Set(hits)].sort(), ['lcq.if_sudaji_slain_mochou', 'lcq.if_xiaozi_spares_mother', 'lcq.if_xieyi_longrest', 'lyg.if_dongzhuo_longrest', 'lyg.if_guojie_longrest']);
-  assert.equal(snap.divergenceLedger.record['lcq.event.s06_03|liuchao.character.xie_yi|"missing"|void'].flags['world.xieyi_absence.active'], true, '谢艺失踪后果');
 });
 
 test('playerActionPresentation：全书事件 × 全部动作＋表外动作的 resolveScopedPlayerLine／playerActionDisplayOverride（只记非空）', () => {

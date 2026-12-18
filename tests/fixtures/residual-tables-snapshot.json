@@ -2339,21 +2339,13 @@
       "id": "divergence.lcq.event.s06_03.1",
       "eventId": "lcq.event.s06_03",
       "worldDelta": "b0-world-delta",
-      "characterStates": [
-       {
-        "characterId": "liuchao.character.xie_yi",
-        "status": "missing"
-       }
-      ],
+      "characterStates": [],
       "evidence": "b0-evidence",
       "sequence": 1
      }
     ],
     "againAdded": 0,
-    "flags": {
-     "character.xie_yi.status": "missing",
-     "world.xieyi_absence.active": true
-    }
+    "flags": {}
    },
    "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|done": {
     "added": [],
@@ -2407,7 +2399,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.xie_yi.status": " dead "
+     "character.xie_yi.status": "dead"
     }
    },
    "lcq.event.s06_03|liuchao.character.xie_yi|\" Dead \"|done": {
@@ -2421,21 +2413,13 @@
       "id": "divergence.lcq.event.s06_03.1",
       "eventId": "lcq.event.s06_03",
       "worldDelta": "b0-world-delta",
-      "characterStates": [
-       {
-        "characterId": "liuchao.character.xie_yi",
-        "status": "MISSING"
-       }
-      ],
+      "characterStates": [],
       "evidence": "b0-evidence",
       "sequence": 1
      }
     ],
     "againAdded": 0,
-    "flags": {
-     "character.xie_yi.status": "missing",
-     "world.xieyi_absence.active": true
-    }
+    "flags": {}
    },
    "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|done": {
     "added": [],
@@ -2680,7 +2664,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.bi_ji.status": " dead "
+     "character.bi_ji.status": "dead"
     }
    },
    "lcq.event.s06_04|liuchao.character.bi_ji|\" Dead \"|done": {
@@ -3218,7 +3202,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.guo_jie.status": " dead "
+     "character.guo_jie.status": "dead"
     }
    },
    "lyg.event.s01_06|liuchao.character.guo_jie|\" Dead \"|done": {
@@ -3490,7 +3474,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.dong_zhuo.status": " dead "
+     "character.dong_zhuo.status": "dead"
     }
    },
    "lyg.event.s01_07|liuchao.character.dong_zhuo|\" Dead \"|done": {
@@ -3750,7 +3734,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.bi_ji.status": " dead "
+     "character.bi_ji.status": "dead"
     }
    },
    "lcq.event.s06_03|liuchao.character.bi_ji|\" Dead \"|done": {
@@ -3946,20 +3930,13 @@
       "id": "divergence.lcq.event.__b0_not_in_catalog__.1",
       "eventId": "lcq.event.__b0_not_in_catalog__",
       "worldDelta": "b0-world-delta",
-      "characterStates": [
-       {
-        "characterId": "liuchao.character.xie_yi",
-        "status": "missing"
-       }
-      ],
+      "characterStates": [],
       "evidence": "b0-evidence",
       "sequence": 1
      }
     ],
     "againAdded": 0,
-    "flags": {
-     "character.xie_yi.status": "missing"
-    }
+    "flags": {}
    },
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"missing\"|done": {
     "added": [],
@@ -4010,7 +3987,7 @@
     ],
     "againAdded": 0,
     "flags": {
-     "character.xie_yi.status": " dead "
+     "character.xie_yi.status": "dead"
     }
    },
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\" Dead \"|done": {
@@ -4024,20 +4001,13 @@
       "id": "divergence.lcq.event.__b0_not_in_catalog__.1",
       "eventId": "lcq.event.__b0_not_in_catalog__",
       "worldDelta": "b0-world-delta",
-      "characterStates": [
-       {
-        "characterId": "liuchao.character.xie_yi",
-        "status": "MISSING"
-       }
-      ],
+      "characterStates": [],
       "evidence": "b0-evidence",
       "sequence": 1
      }
     ],
     "againAdded": 0,
-    "flags": {
-     "character.xie_yi.status": "missing"
-    }
+    "flags": {}
    },
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"MISSING\"|done": {
     "added": [],
@@ -4106,13 +4076,13 @@
    "lcq.event.s06_03|liuchao.character.xie_yi|\"incapacitated\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"dead\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=dead）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"dead\"|done": "",
-   "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=missing）；谢艺下落不明，既不得确认其死亡或安全，也不得启动长养 IF。星月湖须分出人手搜寻，并防备黑魔海借断线渗透；玩家可介入搜寻、护送或调查余波。\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
+   "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"missing\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"ALIVE\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=ALIVE）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"ALIVE\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\" Dead \"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi= Dead ）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\" Dead \"|done": "",
-   "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=MISSING）；谢艺下落不明，既不得确认其死亡或安全，也不得启动长养 IF。星月湖须分出人手搜寻，并防备黑魔海借断线渗透；玩家可介入搜寻、护送或调查余波。\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
+   "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"MISSING\"|done": "",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"unknown\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=unknown）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.s06_03|liuchao.character.xie_yi|\"unknown\"|done": "",
@@ -4226,13 +4196,13 @@
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"incapacitated\"|done": "",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"dead\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=dead）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"dead\"|done": "",
-   "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"missing\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=missing）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
+   "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"missing\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"missing\"|done": "",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"ALIVE\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=ALIVE）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"ALIVE\"|done": "",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\" Dead \"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi= Dead ）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\" Dead \"|done": "",
-   "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"MISSING\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=MISSING）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
+   "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"MISSING\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"MISSING\"|done": "",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"unknown\"|void": "【本世界线分歧·已经发生的事实】\n- b0-world-delta（人物状态：liuchao.character.xie_yi=unknown）\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。",
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"unknown\"|done": "",
@@ -4273,7 +4243,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1297,
+  "probeCount": 1291,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",

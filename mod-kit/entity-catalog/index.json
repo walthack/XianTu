@@ -1395,18 +1395,6 @@
     },
     {
       "kind": "action",
-      "id": "lcq.event.s07_05_eight_steeds_informed:report_missing",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.s07_05_eight_steeds_informed:report_missing_absence",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
       "id": "lcq.event.s07_06_water_assassins:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_07_qingyuan_jiankang.json",
       "aliases": []
@@ -1961,18 +1949,6 @@
       "kind": "action",
       "id": "lcq.event.xiaoyaoyi_arrives:escort_wounded",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_07_qingyuan_jiankang.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.xiaoyaoyi_arrives:receive_xiao_missing",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lcq.event.xiaoyaoyi_arrives:receive_xiao_missing_absence",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
@@ -3617,18 +3593,6 @@
       "kind": "action",
       "id": "lyl.event.lin_an_bridge_xieyi_tomb:worship_yue_and_xieyi_tomb",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.lin_an_bridge_xieyi_tomb:worship_yue_missing",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "action",
-      "id": "lyl.event.lin_an_bridge_xieyi_tomb:worship_yue_missing_absence",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
@@ -13225,6 +13189,12 @@
     },
     {
       "kind": "flag",
+      "id": "character.xie_yi.status",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_07_qingyuan_jiankang.json",
+      "aliases": []
+    },
+    {
+      "kind": "flag",
       "id": "event.ambush_at_shuixiang.triggered",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json",
       "aliases": []
@@ -16257,12 +16227,6 @@
       "kind": "flag",
       "id": "scene.song_s12_10.result",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_12_jiangzhou_counterwar.json",
-      "aliases": []
-    },
-    {
-      "kind": "flag",
-      "id": "world.xieyi_absence.active",
-      "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_07_qingyuan_jiankang.json",
       "aliases": []
     },
     {
@@ -23556,12 +23520,6 @@
     {
       "kind": "text",
       "id": "lineCompass.jin.step.jin_arrive_from_nanhuang",
-      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
-      "aliases": []
-    },
-    {
-      "kind": "text",
-      "id": "lineCompass.jin.step.jin_arrive_icegu",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

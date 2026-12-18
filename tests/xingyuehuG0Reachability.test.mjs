@@ -318,10 +318,9 @@ test('B7：report_death 对 future absence fail-closed；无 absence 时死亡�
   );
 
   const missing = structuredClone(base);
-  runtimeOf(missing).flags['world.xieyi_absence.active'] = true;
   assert.deepEqual(
     getCurrentStoryEventActions(missing).map(item => item.actionId),
     ['idle:lcq.event.s07_05_eight_steeds_informed'],
-    'absence 不得落到死亡按钮；到场无可用动作时只给固定提示',
+    '状态缺值不得落到死亡按钮；到场无可用动作时只给固定提示',
   );
 });

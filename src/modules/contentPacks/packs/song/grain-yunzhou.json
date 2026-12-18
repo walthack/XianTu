@@ -58,22 +58,6 @@
               {
                 "path": "party.liuchao.character.xiao_zi",
                 "operator": "eq",
-                "value": true
-              },
-              {
-                "path": "acq.liuchao.character.yun_cang_feng",
-                "operator": "lt",
-                "value": "encountered"
-              }
-            ],
-            "description": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。",
-            "axisBeat": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。小紫同行，保留与她美貌有关的桥段。"
-          },
-          {
-            "when": [
-              {
-                "path": "party.liuchao.character.xiao_zi",
-                "operator": "eq",
                 "value": false
               },
               {
@@ -84,22 +68,6 @@
             ],
             "description": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
             "axisBeat": "与已熟识的云苍峰接洽，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
-          },
-          {
-            "when": [
-              {
-                "path": "party.liuchao.character.xiao_zi",
-                "operator": "eq",
-                "value": false
-              },
-              {
-                "path": "acq.liuchao.character.yun_cang_feng",
-                "operator": "lt",
-                "value": "encountered"
-              }
-            ],
-            "description": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。",
-            "axisBeat": "此行初识云苍峰，现与云氏结交，由云家牵线，在筠州购粮、施粥，并探访荆溪。此行只叙购粮、施粥与探访。"
           }
         ],
         "playerCompletionContract": {
@@ -117,7 +85,7 @@
                 "$num": "story.optionalObjective.timeCost"
               },
               "outcomeText": {
-                "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪，与云氏结识。",
+                "success": "你经云家牵线办妥筠州购粮、施粥并探访荆溪。",
                 "partial": "本动作不产生 partial。",
                 "failure": "本动作不产生 failure。"
               }

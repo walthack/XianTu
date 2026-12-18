@@ -1,6 +1,6 @@
 // 右栏「当前线」卡·21:00 防剧透通审（剧情策划稿 2026-10-27-线的下一步提示文案.md §13.1，起因真机 1f9f24127b4e 报告第 179–186 行）。
 // 口径（用户 21:00）：只写中性的地点和动作；不定性、不剧透；不点玩家没见过的人或物；`when` 保证不了的一律改，拿不准就不点名。
-// 改 25 条，其余 38 条不动。
+// 改 25 条，其余 38 条不动（2026-12-18 撤掉其中的 jin_arrive_icegu，剩 24 条）。
 // R-8（总策划定）：改完后 5 对「见过／没见过」两版同文，删掉「见过」那一行，只留兜底那行（去掉 acq 条件），表现不变。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +17,6 @@ const texts = packs.CONTENT_PACKS.texts;
 const AUDIT = [
   ['nanhuang', 'nh_f03_huamiao_mist', '跟送亲队伍一道走', '从熊耳铺跟大伙上路'],
   ['nanhuang', 'nh_shanghou_ice_gu', '回叶媪那个山村看看', '回来时住过的山村看看'],
-  ['jin', 'jin_arrive_icegu', '去建康，找云苍峰问冰蛊', '去建康，托人想想办法'],
   ['jin', 'jin_eagle_beifu', '随萧遥逸出城去鹰愁峪', '出建康城走走'],
   ['song', 'song_guangyang_from_jin', '进广阳城看看', '上岸，进附近的城看看'],
   ['song', 'song_escort_yue_girls', '护送两位岳家姑娘去晴州', '离开广阳，接着上路'],
@@ -49,8 +48,8 @@ const CLEARED = ['摄像机', '赤阳圣果', '一四七五', '取回', '供词'
 
 const stepTexts = () => Object.entries(texts).filter(([key]) => /^lineCompass\.[a-z]+\.step\./.test(key));
 
-test('防剧透通审 §13.1：25 条按步 id 换成新文案，旧文案不再出现；都在 20 字内、validator 对仓库表无问题', () => {
-  assert.equal(AUDIT.length, 25);
+test('防剧透通审 §13.1：24 条按步 id 换成新文案，旧文案不再出现；都在 20 字内、validator 对仓库表无问题', () => {
+  assert.equal(AUDIT.length, 24);
   const table = compass.lineCompassTable();
   const maxChars = numbers.GAME_NUMBERS.story.lineCompass.hint.maxChars;
   assert.equal(maxChars, 20);
@@ -107,7 +106,7 @@ test('R-8：5 对同文变体已合并——「见过」那一行连同文案键
       seen.add(sig);
     }
   }
-  assert.equal(table.lines.flatMap(l => l.steps).filter(s => s.hintKey).length, 60, '2026-12-17 删晋线 jin_arrive_skip_nh（南荒必须走完）；此前 61：太泉加 tq_entry_key 一步（2026-11-30）；此前 60：入场四档给唐线加「元日去大明宫外看看」一步（2026-11-27）；此前 59：R-8 后 58，R-15 再删南荒 nh_leave_for_jin 一条，五线补全·唐 T20 给 tang_d7_publish 补一条（剧情策划唐稿定文案），fix86-1 给 nh_yun_guide_road 补「跟着商队往前走」');
+  assert.equal(table.lines.flatMap(l => l.steps).filter(s => s.hintKey).length, 59, '2026-12-18 删晋线 jin_arrive_icegu；此前 60：2026-12-17 删晋线 jin_arrive_skip_nh（南荒必须走完）；此前 61：太泉加 tq_entry_key 一步（2026-11-30）；此前 60：入场四档给唐线加「元日去大明宫外看看」一步（2026-11-27）；此前 59：R-8 后 58，R-15 再删南荒 nh_leave_for_jin 一条，五线补全·唐 T20 给 tang_d7_publish 补一条（剧情策划唐稿定文案），fix86-1 给 nh_yun_guide_road 补「跟着商队往前走」');
   const road = texts['lineCompass.nanhuang.step.nh_yun_guide_road'];
   assert.equal(road, '跟着商队往前走');
   assert.equal([...road].length, 7);

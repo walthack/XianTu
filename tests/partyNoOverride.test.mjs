@@ -48,9 +48,9 @@ test('②-3 谢艺：托付离队、死亡后晚做黑石滩不再把他加回�
   assert.equal(inParty([ENTRUST, 'lcq.event.s06_03', SHOAL], XIE, { flags: { 'character.xie_yi.status': 'dead' }, sceneLedger: { actors: { [XIE]: { status: 'dead' } } } }), false);
 });
 
-test('②-3b 谢艺：只有 character.xie_yi.status=dead、没有离队记录时，入队拍也不加回；缺值或 missing 不按死亡处理', () => {
+test('②-3b 谢艺：只有 character.xie_yi.status=dead、没有离队记录时，入队拍也不加回；缺值不按死亡处理；missing 不是他的状态，当没写', () => {
   assert.equal(inParty([SHOAL], XIE, { flags: { 'character.xie_yi.status': 'dead' } }), false);
-  assert.equal(inParty([SHOAL], XIE, { flags: { 'character.xie_yi.status': 'missing' } }), false);
+  assert.equal(inParty([SHOAL], XIE, { flags: { 'character.xie_yi.status': 'missing' } }), true);
   assert.equal(inParty([SHOAL], XIE), true, '缺值：照常入队');
 });
 

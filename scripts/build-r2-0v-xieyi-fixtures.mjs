@@ -40,29 +40,12 @@ const canonical = seed('R2-0V-谢艺-正典', (data, rt) => {
   delete rt.flags['branch.lcq.if_xieyi_longrest.unlocked'];
   delete rt.flags['branch.lcq.if_xieyi_longrest.active'];
   delete rt.flags['character.xie_yi.status'];
-  delete rt.flags['world.xieyi_absence.active'];
   rt.divergences = (rt.divergences || []).filter(item => item.eventId !== 'lcq.event.s06_03');
   data.社交.记忆.短期记忆 = ['【验收种子】谢艺已按原著战死；不得出现生还、失踪或接应叙事。'];
 });
 
 const survival = seed('R2-0V-谢艺-生还', () => {});
 
-const missing = seed('R2-0V-谢艺-失踪失败', (data, rt) => {
-  delete rt.flags['branch.lcq.if_xieyi_longrest.unlocked'];
-  delete rt.flags['branch.lcq.if_xieyi_longrest.active'];
-  rt.flags['event.s06_03.void'] = true;
-  rt.flags['character.xie_yi.status'] = 'missing';
-  rt.flags['world.xieyi_absence.active'] = true;
-  rt.divergences = (rt.divergences || []).filter(item => item.eventId !== 'lcq.event.s06_03');
-  rt.divergences.push({
-    id: 'divergence.lcq.event.s06_03.fixture-missing', eventId: 'lcq.event.s06_03',
-    worldDelta: '围猎后的水道被毁，谢艺下落不明，星月湖须同时展开搜寻并守住联络线。',
-    characterStates: [{ characterId: 'liuchao.character.xie_yi', status: 'missing' }],
-    evidence: '洪水冲毁水道，谢艺去向不明。', sequence: rt.divergences.length + 1,
-  });
-  data.社交.记忆.短期记忆 = ['【验收种子】谢艺下落不明；不得确认其死亡、获救或安全。'];
-});
-
 await mkdir(dirname(resolve(out)), { recursive: true });
-await writeFile(resolve(out), `${JSON.stringify({ type: 'saves', saves: [canonical, survival, missing] }, null, 2)}\n`);
-console.log(`已生成 3 条 R2-0V 谢艺验收存档：${resolve(out)}`);
+await writeFile(resolve(out), `${JSON.stringify({ type: 'saves', saves: [canonical, survival] }, null, 2)}\n`);
+console.log(`已生成 2 条 R2-0V 谢艺验收存档：${resolve(out)}`);
