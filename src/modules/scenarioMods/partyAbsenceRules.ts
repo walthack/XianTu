@@ -167,7 +167,7 @@ export function syncCharacterStatusWrites(runtime: unknown, rules: PartyAbsenceR
 
 /**
  * 读档改正生死状态（配置 fateStatuses）：那一拍已完成、旗标却写着两种状态以外的值（旧档的失踪、被模型改回的活着）时改回来。
- * 状态缺值不动。幂等，返回改了几人。
+ * 状态缺值时，只有带着 clearFlags 旧标记的档按分支补上；两样都没有的不动。幂等，返回改了几人。
  */
 export function repairFateStatuses(runtime: unknown): number {
   const flags = (runtime as StatusRuntime | null)?.flags;
@@ -176,14 +176,24 @@ export function repairFateStatuses(runtime: unknown): number {
   let fixed = 0;
   for (const rule of partyAbsenceRules().fateStatuses ?? []) {
     if (!done.has(rule.eventId)) continue;
+    // 只有旧标记、没有状态的旧档（原来靠标记出按钮）：清标记前记下，按分支补状态。两样都没有的档不动。
+    const marked = (rule.clearFlags ?? []).some(key => flags[key] === true);
     for (const key of rule.clearFlags ?? []) delete flags[key];
     const key = characterStatusFlag(rule.characterId);
     const current = norm(flags[key]);
-    if (!current || current === rule.whenBranch || current === rule.otherwise) continue;
+    if (current ? current === rule.whenBranch || current === rule.otherwise : !marked) continue;
     flags[key] = flags[rule.branchFlag] === true ? rule.whenBranch : rule.otherwise;
     fixed += 1;
   }
   return fixed;
+}
+
+/** 生死已定的人（配置 fateStatuses 那一拍已完成）：返回定下的状态和分支旗标；没定返回 undefined。 */
+export function lockedFate(runtime: unknown, slug: string): { status: string; branchFlag: string; branchOn: boolean } | undefined {
+  const rule = (partyAbsenceRules().fateStatuses ?? []).find(item => characterSlug(item.characterId) === slug);
+  if (!rule || !new Set(orderedDoneEventIds(runtime)).has(rule.eventId)) return undefined;
+  const branchOn = (runtime as StatusRuntime | null)?.flags?.[rule.branchFlag] === true;
+  return { status: branchOn ? rule.whenBranch : rule.otherwise, branchFlag: rule.branchFlag, branchOn };
 }
 
 /** 已记为死亡的人（旗标、场景账、分歧账、配置写入任一处），按 id 末段对人：旗标键里只有末段。 */

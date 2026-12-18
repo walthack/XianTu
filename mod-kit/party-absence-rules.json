@@ -10,7 +10,7 @@
   ],
   "fateStatuses": [
     {
-      "note": "这一拍完成后，此人只剩两种状态：branchFlag 为真＝whenBranch，否则＝otherwise。旧档里写成别的值（失踪、被模型改回活着），读档时按此改正，并清掉 clearFlags；状态缺值的档不动。",
+      "note": "这一拍完成后，此人只剩两种状态：branchFlag 为真＝whenBranch，否则＝otherwise。旧档里写成别的值（失踪、被模型改回活着），读档时按此改正，并清掉 clearFlags；状态缺值的档，带着 clearFlags 旧标记的按此补上，两样都没有的不动。这一拍完成后，模型指令不能再改此人的状态和 branchFlag（用户 2026-12-18 定：谢艺的生死只由托付这一拍决定）。",
       "eventId": "lcq.event.xieyi_entrustment",
       "characterId": "liuchao.character.xie_yi",
       "branchFlag": "branch.lcq.if_xieyi_longrest.active",

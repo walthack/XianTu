@@ -1,5 +1,6 @@
 // 谢艺只有已死、养伤中两种状态（规则库 R-081；总策划 2026-12-17 22:58）：
-// ① 失踪的动作和分版全部撤掉；② 旧档里写成失踪、或被模型改回「活着」的，读档改正，晋宋三拍有主线按钮；③ 模型指令不能把已死的人改回活着。
+// ① 失踪的动作和分版全部撤掉；② 旧档里写成失踪、只剩失踪标记、或被模型改回「活着」的，读档改正，晋宋三拍有主线按钮；③ 模型指令不能把已死的人改回活着；
+// ④ 生死只由南荒托付那一拍决定，养伤线上也改不成已死（用户 2026-12-18）；⑤ 分歧落账不再写出失踪。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -28,6 +29,8 @@ for (const [name, flags, want, removed] of [
   ['被模型改回活着', { [STATUS]: 'alive' }, 'dead'],
   ['养伤线上写成失踪', { [STATUS]: 'missing', [LONGREST]: true }, 'longrest'],
   ['养伤线上写成活着', { [STATUS]: 'alive', [LONGREST]: true }, 'longrest'],
+  ['只有失踪标记、没有状态', { [STATUS]: undefined, [ABSENCE]: true }, 'dead'],
+  ['养伤线上只有失踪标记、没有状态', { [STATUS]: undefined, [ABSENCE]: true, [LONGREST]: true }, 'longrest'],
 ]) {
   test(`② 读档改正：${name} → ${want}，晋、宋三拍都有对应按钮`, () => {
     const save = checkpoint('formal-jin-entry');
@@ -79,6 +82,49 @@ test('③ 已死的人，模型指令改不回活着（含嵌套写法、养伤�
     [LONGREST, true], ['branch.lcq', { if_xieyi_longrest: { active: true } }],
   ]) assert.equal(await send(save, key, value), false, `${key} = ${JSON.stringify(value)} 应被拒`);
   assert.equal(await send(save, STATUS, 'dead'), true, '重复写已死照常放行');
+});
+
+test('③ 已死的人，状态键下的异常值一律拒（对象、数组、更深一层的键）', async () => {
+  const save = checkpoint('formal-jin-entry');
+  for (const [key, value] of [
+    [STATUS, {}], [STATUS, []], [STATUS, ['dead']], [STATUS, { value: 'dead' }], [STATUS + '.value', 'dead'], [STATUS, true], [STATUS, 0],
+    ['character.xie_yi', { status: {} }], ['character', { xie_yi: { status: ['dead'] } }],
+  ]) assert.equal(await send(save, key, value), false, `${key} = ${JSON.stringify(value)} 应被拒`);
+  assert.equal(await send(save, STATUS, ' Dead '), true);
+});
+
+test('④ 谢艺的生死只由托付那一拍决定：养伤线上模型指令改不成已死，也关不掉养伤分支', async () => {
+  const save = checkpoint('formal-jin-entry');
+  Object.assign(rt(save).flags, { [STATUS]: 'longrest', [LONGREST]: true });
+  for (const [key, value] of [
+    [STATUS, 'dead'], [STATUS, 'alive'], [STATUS, 'missing'], [STATUS, null], [STATUS, {}], ['character.xie_yi', { status: 'dead' }],
+    [LONGREST, false], [LONGREST, 'false'], [LONGREST, null], [LONGREST, {}], [LONGREST + '.x', true], ['branch.lcq', { if_xieyi_longrest: { active: false } }],
+  ]) assert.equal(await send(save, key, value), false, `${key} = ${JSON.stringify(value)} 应被拒`);
+  assert.equal(await send(save, STATUS, 'longrest'), true, '原样重写照常放行');
+  assert.equal(await send(save, LONGREST, true), true);
+  const dead = checkpoint('formal-jin-entry');
+  assert.equal(await send(dead, LONGREST, false), true, '已死线上原样写 false 放行');
+});
+
+test('④ 托付还没做完时不锁：状态照常可写', async () => {
+  const save = checkpoint('formal-jin-entry');
+  const r = rt(save);
+  delete r.flags[STATUS];
+  A.setPartyAbsenceRulesForTest({ ...A.partyAbsenceRules(), fateStatuses: A.partyAbsenceRules().fateStatuses.map(rule => ({ ...rule, eventId: 'no.such.event' })) });
+  try { assert.equal(await send(save, STATUS, 'longrest'), true); } finally { A.setPartyAbsenceRulesForTest(); }
+});
+
+test('⑤ 分歧落账：谢艺、凝羽的 missing 不写旗标、不进账、不进提示词；别人的 missing 照写', async () => {
+  const D = await loadTs('../src/modules/scenarioMods/divergenceLedger.ts');
+  const runtime = { flags: {} };
+  const added = D.recordReconcileDivergences(runtime, [{ id: 'lcq.event.s06_03', verdict: 'void', evidence: 'e', worldDelta: '战场被洪水冲毁',
+    characterStates: { 'liuchao.character.xie_yi': 'MISSING', 'liuchao.character.ning_yu': 'missing', 'liuchao.character.xiao_zi': 'missing' } }]);
+  assert.deepEqual(added[0].characterStates, [{ characterId: 'liuchao.character.xiao_zi', status: 'missing' }]);
+  assert.deepEqual(runtime.flags, { 'character.xiao_zi.status': 'missing' });
+  const old = [{ id: 'd', eventId: 'lcq.event.s06_03', worldDelta: '旧档里的一条', evidence: '', sequence: 1, characterStates: [{ characterId: 'liuchao.character.xie_yi', status: 'missing' }, { characterId: 'liuchao.character.xiao_zi', status: 'missing' }] }];
+  const prompt = D.formatDivergencePrompt(old);
+  assert.doesNotMatch(prompt, /xie_yi/);
+  assert.match(prompt, /xiao_zi=missing/);
 });
 
 test('③ 通用：凝羽记为已死后同样改不回；没死的人照常可写', async () => {

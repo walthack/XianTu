@@ -9,7 +9,7 @@ import { getNarrativeAnchorEvent } from './runtime';
 import { expandPrivateKnowledgeAssociations } from './privateKnowledgeGuard';
 import { LINE_FLAG_PREFIX } from './lineOutcomes';
 import { DEADLINE_FLAG_PREFIX } from './progressDeadlines';
-import { recordedDead } from './partyAbsenceRules';
+import { characterSlug, lockedFate, partyAbsenceRules, recordedDead } from './partyAbsenceRules';
 import { contentPackIfBranches } from './divergenceLedger';
 
 import type {
@@ -351,19 +351,36 @@ function findScenarioEventForCompletionFlag(
   return { event: matches[0] };
 }
 
-/** 旗标写入展开到叶子：值是对象时（嵌套写法）逐层拼出点号路径。 */
+/** 旗标写入展开到叶子：值是对象时（嵌套写法）逐层拼出点号路径；空对象自己算一个叶子。 */
 function flagLeaves(path: string, value: unknown): Array<[string, unknown]> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return [[path, value]];
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length) return [[path, value]];
   return Object.entries(value as Record<string, unknown>).flatMap(([key, item]) => flagLeaves(`${path}.${key}`, item));
 }
 
-/** 死亡不复活（规则库 R-018）：已记为死亡的人，模型指令不能改成别的状态，也不能打开他活着才有的分支。引擎自己的结算不走这里。 */
-function revivesDeadCharacter(runtime: ScenarioRuntimeState, flagPath: string, value: unknown): string | null {
+/**
+ * 模型指令不能改人物生死。引擎自己的结算不走这里。
+ * - 死亡不复活（规则库 R-018）：已记为死亡的人，状态只能原样写字符串 dead，也不能打开他活着才有的分支。
+ * - 生死已定（配置 fateStatuses，谢艺见 R-081、用户 2026-12-18）：那一拍完成后，状态和分支旗标只能原样重写。
+ * 状态键下的任何异常值（对象、数组、空值、更深一层的键）一律按「改了」算。
+ */
+function fateViolation(runtime: ScenarioRuntimeState, flagPath: string, value: unknown): string | null {
   for (const [path, leaf] of flagLeaves(flagPath, value)) {
-    const slug = /^character\.([^.]+)\.status$/.exec(path)?.[1];
-    if (slug && String(leaf ?? '').trim().toLowerCase() !== 'dead' && recordedDead(runtime, slug)) return slug;
+    const slug = /^character\.([^.]+)\.status(?:\.|$)/.exec(path)?.[1];
+    if (slug) {
+      const written = path === `character.${slug}.status` && typeof leaf === 'string' ? leaf.trim().toLowerCase() : undefined;
+      if (written !== 'dead' && recordedDead(runtime, slug)) return `人物 ${slug} 已死，不能改回活着`;
+      const fate = lockedFate(runtime, slug);
+      if (fate && written !== fate.status) return `人物 ${slug} 的生死已定，不能再改`;
+    }
     const branch = contentPackIfBranches().find(rule => path === `branch.${rule.branchId}.active` || path === `branch.${rule.branchId}.unlocked`);
-    if (branch && branch.normalizedStatus !== 'dead' && (leaf === true || leaf === 'true') && recordedDead(runtime, branch.flagCharacterSlug)) return branch.flagCharacterSlug;
+    if (branch && branch.normalizedStatus !== 'dead' && (leaf === true || leaf === 'true') && recordedDead(runtime, branch.flagCharacterSlug)) return `人物 ${branch.flagCharacterSlug} 已死，不能改回活着`;
+    for (const rule of partyAbsenceRules().fateStatuses ?? []) {
+      if (path !== rule.branchFlag && !path.startsWith(`${rule.branchFlag}.`)) continue;
+      const fate = lockedFate(runtime, characterSlug(rule.characterId));
+      if (!fate) continue;
+      const on = leaf === true || leaf === 'true', off = leaf === false || leaf === 'false';
+      if (path !== rule.branchFlag || !(fate.branchOn ? on : off)) return `人物 ${characterSlug(rule.characterId)} 的生死已定，不能再改`;
+    }
   }
   return null;
 }
@@ -381,8 +398,8 @@ function findScenarioFlagViolation(runtime: ScenarioRuntimeState, command: Comma
   if (`${flagPath}.`.startsWith(LINE_FLAG_PREFIX)) return '国家线收束档 line.* 只能由本地引擎按规则表写入';
   // 进度期限锁存 deadline.<id>.state：只由 progressDeadlines.ts 写（补充设计稿 2026-10-26 §4.2），嵌套写法同样拦。
   if (`${flagPath}.`.startsWith(DEADLINE_FLAG_PREFIX)) return '进度期限 deadline.* 只能由本地引擎锁存';
-  const revived = revivesDeadCharacter(runtime, flagPath, command.value);
-  if (revived) return `人物 ${revived} 已死，不能改回活着`;
+  const fate = fateViolation(runtime, flagPath, command.value);
+  if (fate) return fate;
   const parts = flagPath.split('.');
   const namespace = parts[0];
   if (namespace !== 'event' && namespace !== 'chapter') return null;

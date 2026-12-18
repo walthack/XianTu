@@ -1,5 +1,6 @@
 import { CONTENT_PACKS } from '../contentPacks';
 import type { PackIfBranches } from '../contentPacks/coreFormats';
+import { isIgnoredStatus } from './partyAbsenceRules';
 
 export interface ScenarioDivergenceCharacterState {
   characterId: string;
@@ -144,7 +145,9 @@ export function recordReconcileDivergences(
     if (input.verdict !== 'void' || !input.worldDelta) continue;
     const branch = matchingBranch(input);
     const consequence = matchingConsequence(input);
+    // 此人不存在的状态（配置 ignoredStatuses，如谢艺、凝羽的 missing）不落账、不写旗标。
     const states = Object.entries(input.characterStates || {})
+      .filter(([characterId, status]) => !isIgnoredStatus(characterId, status))
       .map(([characterId, status]) => ({ characterId, status }));
     const duplicate = ledger.some(item => item.eventId === input.id
       && item.worldDelta === input.worldDelta
@@ -196,7 +199,8 @@ export function formatDivergencePrompt(divergences: ScenarioDivergence[] | undef
   const recent = divergences.filter(item => item.revealed !== false).slice(-5);
   if (!recent.length) return '';
   return `【本世界线分歧·已经发生的事实】\n${recent.map(item => {
-    const states = item.characterStates.map(s => `${s.characterId}=${s.status}`).join('、');
+    // 旧档账里已经记下的不存在状态同样不当事实发给模型。
+    const states = item.characterStates.filter(s => !isIgnoredStatus(s.characterId, s.status)).map(s => `${s.characterId}=${s.status}`).join('、');
     const consequence = divergenceConsequence(item);
     return `- ${item.worldDelta}${states ? `（人物状态：${states}）` : ''}${consequence ? `；${consequence}` : ''}`;
   }).join('\n')}\n叙事必须承认这些变化，并让相关人物据此采取行动；不得把原著旧结果重新写回。优先用世界内后果表现，再用简短回执说明变化。`;
