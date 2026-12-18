@@ -381,12 +381,15 @@ function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
   reputationGrantedEventIds?: string[];
 }, pendingSources: EventRewardState[]): PendingEventGrants {
   // 必须在写回 completed/granted 前计算（返回路径的 runtime 本身也是来源之一）。
-  const pending = Object.fromEntries(eventGrantFields.map(field => [field, new Set(pendingSources.flatMap(source => {
-    if (!Array.isArray(source[field])) return []; // 旧档首次只登记，不反推补发。
-    const granted = new Set(source[field]);
-    const offscreen = new Set(source.offscreenResolvedEventIds || []);
-    return source.completedEventIds.filter(id => !granted.has(id) && !offscreen.has(id));
-  }))])) as PendingEventGrants;
+  // 声望、好感各算各的；已结算记录优先：任一来源记为已结算（或场外结算）的事件，别的来源即使还挂着待结算也不再发。
+  const pending = Object.fromEntries(eventGrantFields.map(field => {
+    const settled = new Set(pendingSources.flatMap(source => [
+      // 缺字段的旧档来源：其全部完成事件视为已结算，只登记，不反推补发。
+      ...(Array.isArray(source[field]) ? source[field] : source.completedEventIds || []),
+      ...(source.offscreenResolvedEventIds || []),
+    ]));
+    return [field, new Set(pendingSources.flatMap(source => source.completedEventIds || []).filter(id => !settled.has(id)))];
+  })) as PendingEventGrants;
   const recorded = new Set((runtime.chronicle || [])
     .filter(entry => entry.type === 'event' && entry.stageId === runtime.modId)
     .map(entry => entry.id));
