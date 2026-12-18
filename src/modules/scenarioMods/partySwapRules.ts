@@ -5,7 +5,7 @@
 import rulesJson from '../../../mod-kit/party-swap-rules.json';
 import { logEventOnce } from '../diagnostics/log';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
-import { characterBlockedByStatus } from './partyAbsenceRules';
+import { characterBlockedByStatus, partyAbsenceRules } from './partyAbsenceRules';
 import { partyRosterWithForced } from './partyLedger';
 import { indexIds, orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
@@ -20,7 +20,7 @@ export interface PartySwapRules {
   note: string;
   enabled: boolean;
   inLineFullPolicy: 'swapAtJoin' | 'waitlist';
-  recall: { anytimeWhenNotFull: boolean; swapOnSiteWhenFull: boolean };
+  recall: { anytimeWhenNotFull: boolean; swapOnSiteWhenFull: boolean; blockedStatuses: string[] };
   storyLocks: StoryLock[];
   standby: { absenceText: boolean; skipAffinity: boolean };
   standbyLocations: StandbyLocation[];
@@ -52,6 +52,7 @@ export function validatePartySwapRules(rules: PartySwapRules): string[] {
     'legacy.waitlistAsStandby': rules.legacy?.waitlistAsStandby, 'legacy.overCapacityForceSwap': rules.legacy?.overCapacityForceSwap,
   })) if (typeof value !== 'boolean') errors.push(key + ' 必须是布尔值');
   for (const key of textKeys) if (!nonempty(rules.texts?.[key])) errors.push('缺少 texts.' + key);
+  if (!Array.isArray(rules.recall?.blockedStatuses) || !rules.recall.blockedStatuses.every(nonempty)) errors.push('recall.blockedStatuses 必须是非空字符串数组');
 
   const events = indexIds('event'), lockIds = new Set<string>();
   for (const lock of rules.storyLocks) {
@@ -132,6 +133,7 @@ export function swapAllowed(runtime: unknown, ctx: SwapContext): { allowed: bool
   const full = occupants.length >= partyCapacity();
   if (ctx.kind === 'join') {
     if (!full) return { allowed: false, reason: 'not_full' };
+    if (ctx.inCombat) return { allowed: false, reason: 'in_combat' };
     return rules.inLineFullPolicy === 'swapAtJoin'
       ? { allowed: true, reason: 'swap_at_join' }
       : { allowed: false, reason: 'waitlist' };
@@ -144,7 +146,9 @@ export function swapAllowed(runtime: unknown, ctx: SwapContext): { allowed: bool
     if (!party.roster.has(id)) return { allowed: false, reason: 'not_in_party' };
     return { allowed: true, reason: 'dismiss_to_standby' };
   }
-  if (characterBlockedByStatus(runtime, id)) return { allowed: false, reason: 'dead_or_recovering' };
+  const absence = partyAbsenceRules();
+  const blocks = [...absence.partyStateBlocksJoin ?? [], ...rules.recall.blockedStatuses];
+  if (characterBlockedByStatus(runtime, id, { ...absence, partyStateBlocksJoin: blocks })) return { allowed: false, reason: 'dead_or_recovering' };
   if (party.roster.has(id)) return { allowed: false, reason: 'already_in_party' };
   const standby = standbyLocationOf(id);
   if (!standby || standby.locationId !== ctx.locationId) return { allowed: false, reason: 'not_at_standby_location' };

@@ -6,6 +6,7 @@ import { formalNewSave, loadMainlineMods, rt, step, withFixedHost } from './main
 const S = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
 const P = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
 const L = await loadTs('../src/modules/scenarioMods/playerLedgerRules.ts');
+const A = await loadTs('../src/modules/scenarioMods/partyAbsenceRules.ts');
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const rules = S.partySwapRules();
 const START = 'lcq.stage_01', ENTRY = 'lyl.event.taiquan_sacred_fruit_01';
@@ -21,7 +22,7 @@ test('真实配置校验：新规则口径、开关关闭、旧的进线换人�
   assert.equal(S.partySwapEnabled(), false);
   assert.equal(rules.version, 2);
   assert.equal(rules.inLineFullPolicy, 'swapAtJoin');
-  assert.deepEqual(rules.recall, { anytimeWhenNotFull: true, swapOnSiteWhenFull: true });
+  assert.deepEqual(rules.recall, { anytimeWhenNotFull: true, swapOnSiteWhenFull: true, blockedStatuses: ['longrest'] });
   assert.deepEqual(rules.standby, { absenceText: true, skipAffinity: true });
   assert.deepEqual(rules.legacy, { waitlistAsStandby: true, overCapacityForceSwap: true });
   assert.deepEqual(rules.storyLocks, []);
@@ -57,6 +58,8 @@ test('坏引用、缺项、重复、错误类型与枚举分别报错', () => {
     [/inLineFullPolicy/, r => r.inLineFullPolicy = 'unknown'],
     [/recall.anytimeWhenNotFull/, r => r.recall.anytimeWhenNotFull = 'true'],
     [/recall.swapOnSiteWhenFull/, r => delete r.recall.swapOnSiteWhenFull],
+    [/recall.blockedStatuses/, r => delete r.recall.blockedStatuses],
+    [/recall.blockedStatuses/, r => r.recall.blockedStatuses = ['']],
     [/legacy.overCapacityForceSwap/, r => r.legacy = { waitlistAsStandby: true, overCapacityForceSwapAtNextEntry: true }],
     ...Object.keys(rules.texts).map(key => [new RegExp('texts[.]' + key), r => delete r.texts[key]]),
   ]) {
@@ -81,6 +84,9 @@ test('入队判定：未满直接入队不问，满员按 inLineFullPolicy，在
     assert.deepEqual(S.swapAllowed(partial, { kind: 'join' }), { allowed: false, reason: 'not_full' });
     assert.deepEqual(S.swapAllowed(full, { kind: 'join' }), inLineFullPolicy === 'swapAtJoin'
       ? { allowed: true, reason: 'swap_at_join' } : { allowed: false, reason: 'waitlist' });
+    // 战斗中一律不换人（R-026），不看满员入队走哪种办法；未满时本来就不问。
+    assert.deepEqual(S.swapAllowed(full, { kind: 'join', inCombat: true }), { allowed: false, reason: 'in_combat' });
+    assert.deepEqual(S.swapAllowed(partial, { kind: 'join', inCombat: true }), { allowed: false, reason: 'not_full' });
   }
 });
 
@@ -118,6 +124,14 @@ test('接回判定：须在待命地点，未满直接入队、满员现场替�
   assert.deepEqual(ask(dead, {}), { allowed: false, reason: 'dead_or_recovering' });
   const departed = { ...partial, flags: { 'character.xiao_yao_yi.status': 'departed' } };
   assert.deepEqual(ask(departed, {}), { allowed: false, reason: 'dead_or_recovering' });
+  // 养伤（longrest）不在入队用的状态表里，由 recall.blockedStatuses 补上，只管接回。
+  const resting = { ...partial, flags: { 'character.xiao_yao_yi.status': 'longrest' } };
+  assert.deepEqual(ask(resting, {}), { allowed: false, reason: 'dead_or_recovering' });
+  assert.equal(A.characterBlockedByStatus(resting, XIAO), false, '入队用的状态表不变');
+  S.setPartySwapRulesForTest({ ...rules, recall: { ...rules.recall, blockedStatuses: [] } });
+  assert.deepEqual(ask(resting, {}), { allowed: true, reason: 'not_full_direct' });
+  assert.deepEqual(ask(dead, {}), { allowed: false, reason: 'dead_or_recovering' });
+  S.setPartySwapRulesForTest();
 
   // 满员夹具里萧遥逸已在队；把他的入队规则换给别人，造出「三人满、萧遥逸不在队」来测现场替换。
   const original = L.playerLedgerRules();
@@ -134,7 +148,7 @@ test('接回判定：须在待命地点，未满直接入队、满员现场替�
     [{ anytimeWhenNotFull: false, swapOnSiteWhenFull: true }, true, 'swap_on_site'],
     [{ anytimeWhenNotFull: true, swapOnSiteWhenFull: false }, false, 'not_full_direct'],
   ]) {
-    S.setPartySwapRulesForTest({ ...rules, recall });
+    S.setPartySwapRulesForTest({ ...rules, recall: { ...rules.recall, ...recall } });
     assert.equal(ask(isFull ? full : partial, {}).reason, expected, JSON.stringify({ recall, isFull }));
   }
   S.setPartySwapRulesForTest({ ...rules, storyLocks: [{ id: 'lock.a', startEventId: JOIN, endEventIds: ['lcq.event.s01_01'] }] });
