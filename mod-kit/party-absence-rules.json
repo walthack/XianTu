@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "note": "PR-01（多线并行，总策划 2026-12-16 16:15 定）：① characterStatusWrites＝事件完成后写入 flags['character.<slug>.status']，只在该键尚无值时写，不覆盖已写的值（谢艺仍由 runtime 原逻辑写，不在此表）；同时读 sceneLedger.actors 与分歧账 characterStates 里同名角色的状态。② partyStateBlocksJoin 中仅 partyRejoinChoice.states 允许玩家决定是否归队，其余状态优先硬拦截。③ partyRejoinAllowlist 仅供已完成且无选择回执的旧档默认带上，保留凝羽山村接回两拍；新选择优先。④ partyLeaveVariants＝选「不带」时这一拍单独改写的部分：skipStateIds 是不写的旗标（凝羽两拍不写 song_village_returned，另一拍仍可接回），outcome 整段替换结算正文，chronicleTitle／chronicleDetail 替换编年史；没写的字段用 partyRejoinChoice.leaveNote 接在原文后面。partyReunionBeats＝会合拍（不是入队拍）：此人死亡时照常可点，outcome、编年史、label（按钮）、objective（任务提示）换成写在这里的文字。ignoredStatuses＝此人不存在的状态，读到也当没写。拒绝后往后各拍的缺席文本在 absence-variants.json 的 companionRefusals。",
+  "characterStatusWrites": [
+    { "eventId": "lyg.event.buddhist_conspiracy_02_beat", "characterId": "liuchao.character.xiao_zi", "status": "missing", "note": "唐线渭水被掳，小紫失踪（解法 1）" }
+  ],
+  "ignoredStatuses": [
+    { "characterId": "liuchao.character.ning_yu", "status": "missing", "note": "凝羽只有在队、留在南荒养伤、已死三种，没有失踪（用户 2026-12-17 21:37 定）；模型对账可能写出 missing，当没写" },
+    { "characterId": "liuchao.character.xie_yi", "status": "missing", "note": "谢艺只有已死、养伤中两种，没有失踪（规则库 R-081，用户 2026-12-17 定）" }
+  ],
+  "fateStatuses": [
+    {
+      "note": "这一拍完成后，此人只剩两种状态：branchFlag 为真＝whenBranch，否则＝otherwise。旧档里写成别的值（失踪、被模型改回活着），读档时按此改正，并清掉 clearFlags；状态缺值的档，带着 clearFlags 旧标记的按此补上，两样都没有的不动。这一拍完成后，模型指令不能再改此人的状态和 branchFlag（用户 2026-12-18 定：谢艺的生死只由托付这一拍决定）。",
+      "eventId": "lcq.event.xieyi_entrustment",
+      "characterId": "liuchao.character.xie_yi",
+      "branchFlag": "branch.lcq.if_xieyi_longrest.active",
+      "whenBranch": "longrest",
+      "otherwise": "dead",
+      "clearFlags": ["world.xieyi_absence.active"]
+    }
+  ],
+  "partyStateBlocksJoin": ["dead", "missing", "departed"],
+  "partyRejoinChoice": {
+    "states": ["departed"],
+    "take": "带上【临时文本·待剧情核】",
+    "leave": "不带【临时文本·待剧情核】",
+    "blocked": "未能同行",
+    "named": "{name} · {choice}",
+    "separator": "，",
+    "prepareTimeCost": 1,
+    "leaveNote": "你没有带上{name}，{name}没有随你同行。【临时文本·待剧情核】"
+  },
+  "partyLeaveVariants": [
+    {
+      "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return",
+      "characterId": "liuchao.character.ning_yu",
+      "skipStateIds": ["branch.ningyu.song_village_returned"],
+      "outcome": "你想了想，这一趟没有动身南下。凝羽仍留在南荒山村调理，往后还能再去接她。【临时文本·待剧情核】",
+      "chronicleTitle": "暂不接凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没有去南荒山村，凝羽仍留在村里调理。【临时文本·待剧情核】"
+    },
+    {
+      "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return",
+      "characterId": "liuchao.character.ning_yu",
+      "skipStateIds": ["branch.ningyu.song_village_returned"],
+      "outcome": "你想了想，这一趟没有动身南下。凝羽仍留在南荒山村调理。【临时文本·待剧情核】",
+      "chronicleTitle": "暂不接凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没有去南荒山村，凝羽仍留在村里调理。【临时文本·待剧情核】"
+    },
+    {
+      "eventId": "lcq.event.wuerlang_joins",
+      "characterId": "liuchao.character.wu_er_lang",
+      "chronicleTitle": "武二郎未入队【临时文本·待剧情核】"
+    }
+  ],
+  "partyReunionBeats": [
+    {
+      "note": "不是入队拍：凝羽留在峒外，到驿馆会合。死亡时照常可点，改用「未能同行」文案，不写「已会合」；当面拆信不再等这一拍（用户 2026-12-17 20:54 定）。",
+      "eventId": "lcq.event.blank_letter_and_dagu_ins_ningyu_rejoin",
+      "characterId": "liuchao.character.ning_yu",
+      "label": "小魏独自到驿馆",
+      "objective": "驿馆安顿下来了，小魏独自来了。",
+      "outcome": "这一趟你没能接回凝羽，凝羽未能与你同行。【临时文本·待剧情核】",
+      "chronicleTitle": "未能接回凝羽【临时文本·待剧情核】",
+      "chronicleDetail": "这一趟没能接回凝羽，凝羽未能同行。【临时文本·待剧情核】"
+    }
+  ],
+  "partyLeaveSettlement": {
+    "note": "总策划 2026-12-16 19:55 定（#270 跟进）：入队拍选「不带」的人，这一拍不结算他的人物线进度（人物线拍回执不记、他的人物线结局不触发）与好感（他的 affinityGrant、memoryTicket 记忆，以及共历事件好感）。同一拍其他人的好感与其他奖励（物品、身份、状态、回执、知识、旗标）照常。只在选「不带」的那一拍生效；老档读档不回算。",
+    "skipOwnerLineProgress": true,
+    "skipEffectKinds": ["affinityGrant", "memoryTicket"],
+    "skipSharedExperienceAffinity": true
+  },
+  "partyRejoinAllowlist": [
+    { "eventId": "lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" },
+    { "eventId": "lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return", "characterId": "liuchao.character.ning_yu" }
+  ]
+}

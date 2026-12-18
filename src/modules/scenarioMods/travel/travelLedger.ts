@@ -10,7 +10,7 @@ import {containsEntityLabel} from '../namedEntities';
 import {canonicalEntityId} from '../namedEntities';
 import {entityAliases} from '../namedEntities';
 import type { GameTime, SaveData } from '@/types/game';
-import { authoritativeAbsentCharacterIds, computePresentNames, departedPresentNames, partyPresentCharacterIds, partyPresentNames } from '../presence';
+import { authoritativeAbsentBase, computePresentNames, departedPresentNames, partyPresentCharacterIds, partyPresentNames } from '../presence';
 import { orderedDoneEventIds, playerLedgerRules } from '../playerLedgerRules';
 import { partyRoster } from '../partyLedger';
 import { normalizeGameTime } from '@/utils/time';
@@ -531,7 +531,7 @@ export function getTravelCard(saveData: SaveData | null | undefined): TravelCard
   if (!isNanhuangTravelStage(runtime?.modId)) return undefined;
   const card = runtime?.travelLedger?.lastCard;
   if (!card) return card;
-  const absent = new Set(authoritativeAbsentCharacterIds(runtime as never).flatMap(id => entityAliases('character', id)));
+  const absent = new Set(authoritativeAbsentBase(runtime as never).flatMap(id => entityAliases('character', id)));
   const kept = (card.companions || []).filter(name => !absent.has(name));
   // 在队的人默认同行（用户 2026-12-01 09:38）：出发快照里没有的在队者补在后面。
   const companions = [...kept, ...partyPresentNames(runtime as never).filter(name => !kept.includes(name))];

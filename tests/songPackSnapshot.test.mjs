@@ -65,7 +65,7 @@ test('宋 8 关全部事件的界面章名（fallback 哨兵）＋表外事件',
   // 临安特判：首章 10 拍「初抵临安」，同关其余（含表外）一律「临安疑线」；其余宋关全回退。
   assert.equal(snap.chapterTitles['lyl.lin_an_bridge'][OFF_TABLE], '临安疑线');
   assert.equal(Object.values(snap.chapterTitles['lyl.lin_an_bridge']).filter(t => t === '初抵临安').length, 10);
-  for (const id of SONG.filter(x => x !== 'lyl.lin_an_bridge')) assert.ok(Object.values(snap.chapterTitles[id]).every(t => t === FALLBACK), id);
+  for (const id of SONG.filter(x => x !== 'lyl.lin_an_bridge')) assert.ok(Object.entries(snap.chapterTitles[id]).every(([eventId, t]) => eventId === 'lcq.event.song_grain_yunzhou' ? t === '粮战开局' : t === FALLBACK), id);
 });
 
 test('宋全部章与事件的配乐解析（章解析、事件锚点、带事件全文）', () => {
@@ -82,7 +82,7 @@ test('宋全部章与事件的配乐解析（章解析、事件锚点、带事�
   assert.deepEqual(chapterMusic, snap.chapterMusic);
   assert.deepEqual(eventMusic, snap.eventMusic);
   assert.equal(Object.keys(snap.chapterMusic).length, 25);
-  assert.equal(Object.keys(snap.eventMusic).length, 122); // 2026-11-30 凝羽山村接回一拍（小瀛洲关）+1；2026-12-01 云家断援一拍 +1
+  assert.equal(Object.keys(snap.eventMusic).length, 123); // 2026-12-15 筠州可选购粮拍 +1 // 2026-11-30 凝羽山村接回一拍（小瀛洲关）+1；2026-12-01 云家断援一拍 +1
   // 13 个宋事件有人工锚点（anchorOnly 不是空章默认的 theme）
   assert.equal(Object.values(snap.eventMusic).filter(m => m.anchorOnly !== 'theme').length, 13);
 });

@@ -9,6 +9,8 @@ import { orderedDoneEventIds, playerLedgerRules, type IdentityGrantRule, type Pl
 import { syncLineOutcomes } from './lineOutcomes';
 import { syncProgressDeadlines } from './progressDeadlines';
 import { logError } from '../diagnostics/log';
+import { syncPartyRejoinActions } from './partyRejoinActions';
+import { syncCharacterStatusWrites } from './partyAbsenceRules';
 
 export const PLAYER_IDENTITY_STATUSES = ['active', 'revoked'] as const;
 export type PlayerIdentityStatus = typeof PLAYER_IDENTITY_STATUSES[number];
@@ -149,6 +151,18 @@ export function syncPlayerLedgers(runtime: unknown, opts: SyncPlayerLedgerOption
   } catch (error) {
     // 账本同步失败不阻断回合，带码写持久日志；同步幂等，下回合或读档补记
     logError('LCQ-SAV-023', error, { detail: { stageId: (runtime as { modId?: unknown } | null)?.modId, backfilled: Boolean(opts.backfilled) } });
+  }
+  // PR-01：通用「事件写入 status」（mod-kit/party-absence-rules.json），回合推进与读档（loadRepairs 回填）都经过这里；失败不阻断。
+  // 只在回合推进 / 建档时写；读档回填（backfilled）不写，保证读档前后进度不变，老档在下一次推进时补写。
+  try {
+    if (!opts.backfilled) changed += syncCharacterStatusWrites(runtime);
+  } catch (error) {
+    logError('LCQ-SAV-023', error, { detail: { stageId: (runtime as { modId?: unknown } | null)?.modId, reason: 'character_status_writes' } });
+  }
+  try {
+    syncPartyRejoinActions(runtime, opts.rules);
+  } catch (error) {
+    logError('LCQ-SAV-023', error, { detail: { reason: 'party_rejoin_actions' } });
   }
   return changed + syncProgressDeadlines(runtime, { rules: opts.rules });
 }

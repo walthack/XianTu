@@ -1,3 +1,4 @@
+import { backfillAbsenceActionMounts } from './absenceVariants';
 import promptLayers from '../../../mod-kit/prompt-layers.json';
 import sacredFruit from './builtins/data/lyl.taiquan_sacred_fruit.json';
 import { normalizeLocationCountry } from './locationCountry';
@@ -15,7 +16,9 @@ import jiangzhouRetreat from './builtins/data/lyl.jiangzhou_retreat.json';
  */
 import { injuryStore } from '@/modules/sceneModule/host/injuries';
 import { syncStoryStatuses } from './freeAction/bingGu';
+import { syncPartyRejoinActions } from './partyRejoinActions';
 import { syncPlayerLedgers } from './identityLedger';
+import { repairFateStatuses } from './partyAbsenceRules';
 import { backfillItemReceipts, noteChronicleGap } from './itemProvenance';
 import { logError, logEvent } from '../diagnostics/log';
 import { applyTimelineInserts, timelineAppliedYears, timelineConfig } from './timelineInserts';
@@ -346,6 +349,9 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairProtagonistBirthShift(save);
   enableLifespanCache(save);
   updateLifespanFromGameTime(save);
+  // 生死状态写成了不存在的值（谢艺「失踪」等）的旧档先改正，后面的修补都按改正后的状态走。
+  const fates = repairFateStatuses(rt);
+  if (fates) debugLog('save', `读档改正生死状态：${fates} 人`, { modId: rt.modId, fixed: fates });
   // 旧档缺作者后补的自由输入短语（s01_01）：只补缺失或已被取代的旧快照，见 backfillMissingIntentMatch。
   repairReport8091Route(rt);
   repairHanLuoduRoute(rt);
@@ -375,11 +381,14 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   // 身份账：有进度就同步一次。旧档缺 playerIdentities 时整份回填；字段已在时只追加规则表后来新增的条目，已有记录不覆盖。
   // 新写的记录与 history 条目标 backfilled；返回身份＋收束档的改动条数。
   const hasProgress = (rt.completedEventIds?.length ?? 0) > 0 || (rt.chronicle?.length ?? 0) > 0;
+  if (!hasProgress) syncPartyRejoinActions(rt);
   const identitiesBackfilled = hasProgress ? syncPlayerLedgers(rt, { backfilled: true }) : 0;
   // 道具来路：背包现存的唯一道具组成员没有回执的补回填回执（幂等，规则表为空不动）；done.* 不推断回填，编年史缺口只打调试日志。
   const itemReceiptsBackfilled = backfillItemReceipts(save, rt);
   noteChronicleGap(rt);
   repairPartyPresence(save);
+  // PR-02：放在最后，等并步等修补把合同改完，再给还没结算、也没有进度的拍补挂缺席版动作；已结算的拍不动。
+  backfillAbsenceActionMounts(save?.世界?.状态?.剧本模组);
   repairMaguDescription(save);
   return { injuriesMigrated: !!rt.sceneLedger, storyStatuses, identitiesBackfilled, itemReceiptsBackfilled };
 }

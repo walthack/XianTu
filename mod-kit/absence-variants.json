@@ -1,0 +1,1324 @@
+{
+ "version": 1,
+ "enabled": true,
+ "note": "PR-02 缺席版/措辞版挂载表。whenAny：外层 OR、内层 AND；absence.<id> 为该条是否触发。texts 为剧情策划复核过的正式文本；没有 texts 的条目显示 placeholder。sourceReplacements 为原文替换类。第 36 条石刚只备查，不挂。 南荒必须走完（用户 2026-12-17 定）：没走南荒专用的第 21、32、43–48 条已撤。retired＝撤掉的条目，只给读档用：旧档里烘焙的 absence.<id>／absenceOpen.<id> 条件和缺席版动作按它清掉，originalConditions 是该拍原来的开放条件。",
+ "companionRefusals": {
+  "note": "玩家在入队拍选「不带」后，牵涉此人的拍前面加的一句（partyRefusal.ts 按内容自动分两种：separate＝这拍就是找他或由他来办；absent＝他只是顺带在场，写到他的分句一并去掉）。某拍要正式稿时在 entries 加一条，whenAny 写 partyRejoin.<入队拍>:<角色> eq leave，命中后不再加这句。",
+  "separate": "【临时文本·待剧情核】{name}没有随你同行，这一拍里{name}是自行到场，事毕也不跟着你的队伍。",
+  "absent": "【临时文本·待剧情核】{name}没有随你同行，这一拍{name}不在场。"
+ },
+ "entries": [
+  {
+   "no": 1,
+   "id": "pr02_01",
+   "eventId": "lyg.event.han_succession_04_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.01",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.01",
+   "texts": {
+    "description": "蔡敬仲转述中行说拥立程宗扬为帝的阴谋；小紫仍下落不明，朱老头听罢令其如实转告程宗扬。",
+    "axisBeat": "小紫下落不明，蔡敬仲向朱老头报告中行说提议贾文和一起害死皇后和天子以拥立程宗扬为帝的计谋，朱老头令其转告程宗扬。"
+   }
+  },
+  {
+   "no": 2,
+   "id": "pr02_02",
+   "eventId": "lyl.event.han_palace_endgame_07_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.02",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.02",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 3,
+   "id": "pr02_03",
+   "eventId": "lyg.event.yangwuhou_rumor",
+   "character": "小紫",
+   "solution": "1",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.03",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.03",
+   "texts": {
+    "description": "洛都街巷疯传程宗扬乃阳武侯嫡子、继承武皇帝光荣血统，此番拨乱反正驱除伪帝使帝位还归正统，甚至有人考证其辈分比吕太后还高一辈、伪太后当尊称皇叔。程宗扬黑着脸听得哭笑不得——往常遇到这种鬼话头一个便要疑心小紫在背后捣鬼，可她如今下落不明；几经打听，才摸出源头竟是王蕙（秦桧之妻）撰《阳武侯小史》被人牵强附会。舆论炮制正统化，程宗扬啼笑皆非：皇叔都出来了，死老头那该叫皇大爷了。（汉国篇第2集第8章·血脉）",
+    "actions": {
+     "trace_rumor_privately": {
+      "label": "私下顺藤摸瓜追查小史来源",
+      "actionText": "我避开街上耳目，暗中顺着传抄的源头追查《阳武侯小史》究竟是谁写的，“皇叔”之说又从何而来。",
+      "outcomeText": {
+       "success": "你顺藤摸瓜查清《阳武侯小史》出自秦桧之妻王蕙手笔；所谓“皇叔”是街巷牵强附会，不是程宗扬的真实身份。"
+      }
+     },
+     "listen_to_street_rumor": {
+      "actionText": "我先不声张，混入洛都街巷，听听百姓如何传讲《阳武侯小史》和“皇叔”血统。"
+     }
+    }
+   }
+  },
+  {
+   "no": 4,
+   "id": "pr02_04",
+   "eventId": "lyl.event.taiquan_sacred_fruit_04",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.04",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.04",
+   "texts": {
+    "description": "程宗扬随陈琳进入云涛观迷楼，发现楼内机关以及早先入观的梁夫人、刘娥等人。",
+    "axisBeat": "程宗扬随陈琳进入云涛观迷楼，发现楼内机关及梁夫人、刘娥等人。"
+   }
+  },
+  {
+   "no": 5,
+   "id": "pr02_05",
+   "eventId": "lyl.event.char_he_yilian_canglan_alley",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.05",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.05",
+   "texts": {
+    "description": "苍澜镇背巷幽深杂乱、不见天日，几名衣着单薄的女子坐在高木凳上卖水果。程宗扬藏身巷中破旧阁楼，从剥落的泥墙缝里看见高凳上神情木然、任由摊主菊姐摆布的，竟是昔日青叶教教主夫人尹馥兰。洛帮大当家何漪莲由本地向导引路、带两名帮中好手款步而来，认出宿敌，先是狐疑，随即压不住快意与讥嘲，甩出银铢让向导买果，冷笑奚落尹馥兰沦落至此。菊姐看似热情圆滑，实则目光游移，暗中打量何漪莲与她身后的人；何漪莲为独享快意，把两名好手远远打发到巷口外候着，独自随菊姐走进背巷拐角。何漪莲仗着帮主之威与宿怨，在斗笠掩护下当街捉弄羞辱已失神智的尹馥兰，以此立住她落难前骄横得意、浑然不知大祸临头的反差。菊姐退到何漪莲身后半步，袖中指节微收，只等时机。蓦地一声巨吼，武二郎挥舞工字钢破墙冲出，身后大批苍澜外姓人喊杀着围追而来，半幢小楼轰然坍塌，烟尘碎木漫天；洛帮两名好手被四散逃窜的人群冲隔在外。何漪莲愕然抬头之际，菊姐趁乱抬掌直切她颈侧，程宗扬必须在阁楼上立刻决断。",
+    "axisBeat": "苍澜背巷，何漪莲撞见沦落卖果的宿敌尹馥兰，打发走帮中好手、独自随菊姐进了背巷；武二郎破墙冲出、外姓人围追，半幢小楼坍塌，菊姐趁乱抬掌切向何漪莲颈侧；程宗扬决断：旁观顾住乱局，或出手格开菊姐。",
+    "actions": {
+     "act.hyl.canglan.stand_by": {
+      "label": "旁观，先顾住乱局",
+      "actionText": "我不去格菊姐那一掌，先顾住巷里的乱局。",
+      "outcomeText": {
+       "success": "你没有去格菊姐那一掌，先顾住巷中乱局；回头时何漪莲已被菊姐切晕，趁着烟尘连同尹馥兰一并被劫走。"
+      }
+     }
+    }
+   },
+   "textsWhen": [
+    {
+     "whenAny": [
+      [
+       {
+        "path": "party.liuchao.character.wu_er_lang",
+        "operator": "eq",
+        "value": false
+       }
+      ]
+     ],
+     "texts": {
+      "description": "苍澜镇背巷幽深杂乱、不见天日，几名衣着单薄的女子坐在高木凳上卖水果。程宗扬藏身巷中破旧阁楼，从剥落的泥墙缝里看见高凳上神情木然、任由摊主菊姐摆布的，竟是昔日青叶教教主夫人尹馥兰。洛帮大当家何漪莲由本地向导引路、带两名帮中好手款步而来，认出宿敌，先是狐疑，随即压不住快意与讥嘲，甩出银铢让向导买果，冷笑奚落尹馥兰沦落至此。菊姐看似热情圆滑，实则目光游移，暗中打量何漪莲与她身后的人；何漪莲为独享快意，把两名好手远远打发到巷口外候着，独自随菊姐走进背巷拐角。何漪莲仗着帮主之威与宿怨，在斗笠掩护下当街捉弄羞辱已失神智的尹馥兰，以此立住她落难前骄横得意、浑然不知大祸临头的反差。菊姐退到何漪莲身后半步，袖中指节微收，只等时机。蓦地巷外杀声大作：外姓人围攻徐君房老屋、宋三带人全城报复，火并波及背巷，墙体轰然震塌，烟尘碎木漫天，喊杀声涌进巷中；洛帮两名好手被四散逃窜的人群冲隔在外。何漪莲愕然抬头之际，菊姐趁乱抬掌直切她颈侧，程宗扬必须在阁楼上立刻决断。",
+      "axisBeat": "苍澜背巷，何漪莲撞见沦落卖果的宿敌尹馥兰，打发走帮中好手、独自随菊姐进了背巷；外姓人围攻徐君房老屋、宋三全城报复的火并波及背巷、震塌墙体，菊姐趁乱抬掌切向何漪莲颈侧；程宗扬决断：旁观顾住乱局，或出手格开菊姐。",
+      "actions": {
+       "act.hyl.canglan.stand_by": {
+        "label": "旁观，先顾住乱局",
+        "actionText": "我不去格菊姐那一掌，先顾住巷里的乱局。",
+        "outcomeText": {
+         "success": "你没有去格菊姐那一掌，先顾住巷中乱局；回头时何漪莲已被菊姐切晕，趁着烟尘连同尹馥兰一并被劫走。"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "id": "pr02_06",
+   "eventId": "lyl.event.xingyin_beast_traps",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.06",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.06",
+   "texts": {
+    "description": "程宗扬发现天井密封玻璃破损，赤阳藤外侵，内有行淫兽盘踞；青叶教尹馥兰被触肢缠困于玻璃幕内。"
+   }
+  },
+  {
+   "no": 7,
+   "id": "pr02_07",
+   "eventId": "lyl.event.xiaozi_binds_yu_sisters",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.07",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.07",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 8,
+   "id": "pr02_08",
+   "eventId": "lyl.event.taiquan_afterfall_02_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.08",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.08",
+   "texts": {
+    "description": "何漪莲先前在苍澜背巷被菊姐切晕，与尹馥兰一并被劫走、弃入下水道。何漪莲的旧部受广源行庞白鸿指使，带毒水到下水道灭口何漪莲与尹馥兰；程宗扬跃下斩杀叛徒、点破毒水，救下二人，途中遇鼠妖截路，一同脱险。何漪莲报上洛帮帮主身份，向他道谢。",
+    "axisBeat": "何漪莲先前在苍澜背巷被菊姐切晕，与尹馥兰一并落入下水道。何漪莲旧部受庞白鸿指使投毒灭口，程宗扬跃下救下何漪莲与尹馥兰，遇鼠妖脱险后，何漪莲报上洛帮帮主身份并道谢。"
+   }
+  },
+  {
+   "no": 9,
+   "id": "pr02_09",
+   "eventId": "lyl.event.taiquan_afterfall_04_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.09",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.09",
+   "texts": {
+    "description": "小紫下落不明，程宗扬独自与莫如霖对质碧姬旧事和珠宝失踪，身世疑团与黑魔海旧怨进一步压近。",
+    "axisBeat": "小紫下落不明，程宗扬与莫如霖对质碧姬旧事和珠宝丢失之事，莫如霖承认曾与碧姬有染。"
+   }
+  },
+  {
+   "no": 10,
+   "id": "pr02_10",
+   "eventId": "lyl.event.char_he_yilian_submit",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.10",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.10",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 11,
+   "id": "pr02_11",
+   "eventId": "lyl.event.taiquan_afterfall_05_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.11",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.11",
+   "texts": {
+    "description": "程宗扬深入探索人类居住区，推测太泉古阵本质为避难所。",
+    "axisBeat": "程宗扬探索人类居住区发现KTV卖场，推测太泉古阵为避难所。"
+   }
+  },
+  {
+   "no": 12,
+   "id": "pr02_12",
+   "eventId": "lyl.event.taiquan_portal_exit",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.12",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.12",
+   "texts": {
+    "description": "程宗扬根据居住区遗迹判断太泉古阵是人类豢养之地。他与朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫不可传送，阵需约十年才能再充能。",
+    "axisBeat": "程宗扬与朱老头经传送阵离开太泉，抵达首阳山一带；机械守卫导致传送阵约需十年充能。",
+    "actions": {
+     "leave_taiquan_by_portal": {
+      "actionText": "我找到太泉里还能启动的传送阵，确认朱老头在场；机械守卫不可传送，我经传送阵离开太泉古阵。"
+     }
+    }
+   }
+  },
+  {
+   "no": 13,
+   "id": "pr02_13",
+   "eventId": "lyl.event.han_shouyang_gaoyanei",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.13",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.13",
+   "texts": {
+    "description": "程宗扬与朱老头出了太泉古阵，翻山到首阳山脚，在邳家家奴的山棚撞见冯源、哈迷蚩、青面兽一行，被哈迷蚩管得服服帖帖的高智商瘦了一大圈。冯源说起此地正是汉国首阳山，铜矿的事正与平亭侯邳家扯皮；程宗扬想起云如瑶就被送到首阳山下的舞都，便讨了冯源的马匹，带着朱老头赶往舞都。"
+   },
+   "textsWhen": [
+    {
+     "whenAny": [
+      [
+       {
+        "path": "done.lyl.event.taiquan_portal_exit",
+        "operator": "eq",
+        "value": true
+       },
+       {
+        "path": "done.lyl.event.xiaoyingzhou_cement_truce",
+        "operator": "neq",
+        "value": true
+       }
+      ]
+     ],
+     "texts": {
+      "description": "程宗扬与朱老头出了太泉古阵，翻山到首阳山脚，在邳家家奴的山棚撞见冯源、哈迷蚩、青面兽一行，被哈迷蚩管得服服帖帖的高智商瘦了一大圈。冯源说起此地正是汉国首阳山，铜矿的事正与平亭侯邳家扯皮。程宗扬讨了冯源的马匹，随他们先找个镇子落脚。"
+     }
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "id": "pr02_14",
+   "eventId": "lyl.event.taiquan_afterfall_06_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.14",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.14",
+   "texts": {
+    "description": "小紫虽下落不明，程宗扬登门提亲时仍执意为其留着正室名分，屡遭云家拒绝，最终带云如瑶私奔。",
+    "axisBeat": "程宗扬多次登门提亲，因执意为下落不明的小紫保留正室名分与云家门规相抵而遭拒，最终私奔带走云如瑶。"
+   }
+  },
+  {
+   "no": 15,
+   "id": "pr02_15",
+   "eventId": "lyl.event.han_case_with_lujing",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.15",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.15",
+   "texts": {
+    "description": "朱老头撇下程宗扬，独自去同黑魔海巫宗谈事。程宗扬去找卢景打发时间——卢景顶着「阳泉暴氏」的招牌在洛都接生意。夜里一个自称姓唐的中年人上门，要找出初九那晚在城西上汤镇一家客栈落脚的所有客人：不知男女、不知来历，而那间客栈昨日已被一把火烧光，店主也葬身火场；十日内每找到一人酬五百金铢。卢景从来人避讳「不疑」二字，听出事主是颍阳侯吕不疑，接下了生意，半夜拖着程宗扬出城去上汤走访，到镇上才问出那间客栈叫长兴脚店。两人抽丝剥茧找出其中几人，被找到的人却接连死于「意外」。"
+   }
+  },
+  {
+   "no": 16,
+   "id": "pr02_16",
+   "eventId": "lyl.event.taiquan_afterfall_10_beat",
+   "character": "小紫",
+   "solution": "1",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.16",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.16",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 17,
+   "id": "pr02_17",
+   "eventId": "lcq.event.s07_03_xiaozi_appears",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.17",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.17",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 18,
+   "id": "pr02_18",
+   "eventId": "lcq.event.s07_04_zhuo_subdued",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.18",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.18",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 19,
+   "id": "pr02_19",
+   "eventId": "lcq.event.s07_09_hengtang_ambush",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.19",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.19",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 20,
+   "id": "pr02_20",
+   "eventId": "lcq.event.s08_06_pursuit_repelled",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.20",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.20",
+   "texts": {
+    "description": "苏妲己追杀程宗扬，萧遥逸与秦桧及时救援，联手击伤苏妲己，使追杀暂时中断。",
+    "axisBeat": "程宗扬遭苏妲己追杀，萧遥逸和秦桧及时救援，联手将苏妲己击伤退走。"
+   }
+  },
+  {
+   "no": 22,
+   "id": "pr02_22",
+   "eventId": "lcq.event.s09_03_xiaozi_wounded",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.22",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.22",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 23,
+   "id": "pr02_23",
+   "eventId": "lcq.event.s09_04_weaving_trade",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.23",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.23",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 24,
+   "id": "pr02_24",
+   "eventId": "lcq.event.s09_05_drain_escape",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.24",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.24",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 25,
+   "id": "pr02_25",
+   "eventId": "lcq.event.s09_10_separation",
+   "character": "小紫",
+   "solution": "1",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.25",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.25",
+   "texts": {
+    "axisBeat": "卢景警告程宗扬若与月霜有染将被卸腿，并追问小紫下落；得知小紫仍下落不明后气氛骤紧，程宗扬主动提出交换任务，双方定下江州与月霜分工。",
+    "objective": "与卢景商定交换任务，回应他对月霜与小紫下落的追问",
+    "actions": {
+     "advance_declared_objective": {
+      "label": "与卢景商定交换任务并交代小紫下落不明",
+      "actionText": "我按当前主线目标行动：与卢景商定交换任务，如实告知小紫仍下落不明",
+      "outcomeText": {
+       "success": "你已亲自执行“与卢景商定交换任务并交代小紫下落不明”；事件完成真值将由本地引擎落账。"
+      }
+     }
+    }
+   }
+  },
+  {
+   "no": 26,
+   "id": "pr02_26",
+   "eventId": "lcq.event.s10_04_left_army_review",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.26",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.26",
+   "replaceNarrative": false,
+   "mountActions": false,
+   "note": "草稿只改 worldActor（把小紫换成孟非卿），主正文不提小紫；本次不换正文、不挂动作，worldActor 缺席版未做，仍待处理。"
+  },
+  {
+   "no": 27,
+   "id": "pr02_27",
+   "eventId": "lcq.event.s10_10_xiaozi_crisis",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.27",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.27",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 28,
+   "id": "pr02_28",
+   "eventId": "lcq.event.s12_03_xiaozi_controls_zhuo",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.28",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.28",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 29,
+   "id": "pr02_29",
+   "eventId": "lcq.event.s12_14_chenxing_appears",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    [
+     {
+      "path": "partyRejoin.lcq.event.xieyi_entrustment:liuchao.character.xiao_zi",
+      "operator": "eq",
+      "value": "leave"
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.29",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.29",
+   "texts": {
+    "description": "数名黑衣刺客夜袭江州院落，程宗扬与吴战威苦战御敌，吴战威认出并点破对方正是凶名昭著的辰星七妖。",
+    "axisBeat": "黑衣刺客夜袭院落，程宗扬与吴战威奋力迎敌，吴战威当场点破刺客为辰星七妖。"
+   }
+  },
+  {
+   "no": 30,
+   "id": "pr02_30",
+   "eventId": "lcq.event.s12_15_capture_jingli",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.30",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.30",
+   "note": "草稿未写正文（找不到有原著依据的替代者），保留「临时文本」占位；缺席版动作照常能推进主线。"
+  },
+  {
+   "no": 31,
+   "id": "pr02_31",
+   "eventId": "lyl.event.blacksea_iron_puppet",
+   "character": "小紫",
+   "solution": "1",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "flags.character.xiao_zi.status",
+      "operator": "eq",
+      "value": "missing"
+     }
+    ],
+    [
+     {
+      "path": "done.lyg.event.buddhist_conspiracy_02_beat",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.31",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.31",
+   "note": "同义拍 liuchao.event.black_sea_approach 一并挂上（extraEventIds），文字按拍分别给。",
+   "extraEventIds": [
+    "liuchao.event.black_sea_approach"
+   ],
+   "texts": {
+    "description": "程宗扬人在临安，经林清浦水镜看见江州城外场外一幕：一名身份未明的老者以黑魔海傀儡术和龙睛玉驱使铁傀儡重创虎翼军，战后收回龙睛玉离去。",
+    "axisBeat": "程宗扬经水镜看见江州场外一名身份未明的老者驱使铁傀儡重创虎翼军，并收回龙睛玉。",
+    "objective": "用水镜看清江州铁傀儡重创虎翼军，以及身份未明的老者驱傀儡、收龙睛玉",
+    "actions": {
+     "mirror_xiaozi_yin_soul": {
+      "actionText": "我让林清浦打开水镜，对准江州城外，看清一名身份未明的老者以龙睛玉驱使铁傀儡重创虎翼军，事毕收回龙睛玉；人不离临安，只把这场外拍看完。",
+      "outcomeText": {
+       "success": "你已用水镜看清江州铁傀儡重创虎翼军及那名身份未明的老者收回龙睛玉；事件完成真值将由本地引擎落账。"
+      }
+     }
+    }
+   },
+   "textsByEvent": {
+    "liuchao.event.black_sea_approach": {
+     "description": "场外插叙：一名身份未明的老者在江州城外以黑魔海傀儡术和龙睛玉试验铁傀儡。铁傀儡重创虎翼军，老者事毕收回龙睛玉。",
+     "axisBeat": "虎翼军遭铁傀儡重创，身份未明的老者以龙睛玉试验傀儡后收回离去。",
+     "actions": {
+      "acknowledge_offscreen_interlude": {
+       "actionText": "【场外插叙】镜头停在江州城外：身份未明的老者以龙睛玉驱使铁傀儡重创虎翼军，事毕收回龙睛玉；程宗扬对此尚不知情。"
+      }
+     }
+    }
+   }
+  },
+  {
+   "no": 34,
+   "id": "pr02_34",
+   "eventId": "lcq.event.s07_00b_return_north",
+   "character": "祁远",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04b_lingfei_baiyi_crisis_19",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.biling_bay_stance",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.34",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.34",
+   "texts": {
+    "description": "夜行出南荒，经天藤、白龙江口离开南荒；此前在碧鲮大潮中被海浪卷走的祁远幸得返程的碧鲮人救起脱险，如今带着白湖商馆的货沿江北上。到了建康要先想办法找到星月湖的人。",
+    "axisBeat": "夜行出南荒，经天藤、白龙江口离开南荒；此前在碧鲮大潮中被海浪卷走的祁远幸得返程的碧鲮人救起脱险，如今带着白湖商馆的货沿江北上。到了建康要先想办法找到星月湖的人。",
+    "actions": {
+     "leave_nanhuang_north": {
+      "outcomeText": {
+       "success": "一行人连夜出了南荒，过天藤、白龙江口，此前在碧鲮大潮里幸被碧鲮人救起脱险的祁远，押着白湖商馆的货沿江北上。到了建康，要先想办法找到星月湖的人，把谢艺的骨灰交给他们。"
+      }
+     }
+    }
+   },
+   "note": "只挂在「大潮失散（crisis_19 已完成）且还没归来（biling_bay_stance 未完成）」这一支。"
+  },
+  {
+   "no": 35,
+   "id": "pr02_35",
+   "eventId": "lyg.event.s03_02",
+   "character": "祁远",
+   "solution": "2",
+   "line": "唐",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04b_lingfei_baiyi_crisis_19",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "done.lcq.event.biling_bay_stance",
+      "operator": "neq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.35",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.35",
+   "texts": {
+    "description": "程宗扬在长安宅邸与故交祁远会面，祁远笑谈起当日南荒碧鲮大潮把他卷进海里、幸得返程的碧鲮人救起的旧事，随后二人谈及江州、星月湖大营、月霜、萧遥逸、武二、秋少君、苏妖妇、凝羽、临江楼工程等近况。祁远转达江州兄弟们的消息，二人饮酒卧谈至清晨。",
+    "axisBeat": "程宗扬在长安宅邸与故交祁远重逢，祁远一语带过当日南荒大潮中被碧鲮人救起脱险的经过，随后谈及江州近况并饮酒卧谈至清晨。"
+   },
+   "note": "按剧情策划复核：删去「北上」，改为「……被返程的碧鲮人救起的旧事」。只挂在「祁远失踪且还没归来」这一支。"
+  },
+  {
+   "no": 37,
+   "id": "pr02_37",
+   "eventId": "lcq.event.s08_03_beifu_rescue",
+   "character": "易虎",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s04_05",
+      "operator": "eq",
+      "value": true
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.37",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.37",
+   "replaceNarrative": false,
+   "note": "草稿推荐方案 A：原拍正文不提易虎，不动正文，只建议在 rails 的 allowedElaboration 补约束；本次不换正文。"
+  },
+  {
+   "no": 39,
+   "id": "pr02_39",
+   "eventId": "lyl.event.char_he_yilian_canglan_alley",
+   "character": "武二郎",
+   "solution": "2",
+   "line": "太泉",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.wu_er_lang",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.39",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.39",
+   "mountActions": false,
+   "replaceNarrative": false,
+   "note": "沿用已有分版：不换正文、不挂动作，触发时只标出 key。"
+  },
+  {
+   "no": 40,
+   "id": "pr02_40",
+   "eventId": "lcq.event.s07_00c_arrive_jiankang",
+   "character": "云苍峰",
+   "solution": "2",
+   "line": "晋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.yun_cang_feng",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.40",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.40",
+   "texts": {
+    "description": "程宗扬抵达晋都建康，云苍峰已先着云氏商号在玉鸡巷置好宅子，众人就此安顿下来。",
+    "axisBeat": "程宗扬抵达晋都建康，云苍峰已先着云氏商号在玉鸡巷置好宅子，众人就此安顿下来。",
+    "actions": {
+     "settle_in_yuji_lane": {
+      "outcomeText": {
+       "success": "晋都，建康。你抵达城中，在云苍峰着云氏商号置办妥当的玉鸡巷宅子安顿下来。"
+      }
+     }
+    }
+   }
+  },
+  {
+   "no": 41,
+   "id": "pr02_41",
+   "eventId": "lcq.event.s11_09_grain_plan",
+   "character": "云苍峰",
+   "solution": "2",
+   "line": "宋",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.yun_cang_feng",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.41",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.41",
+   "mountActions": false,
+   "replaceNarrative": false,
+   "note": "沿用已有分版：不换正文、不挂动作，触发时只标出 key。"
+  },
+  {
+   "no": 42,
+   "id": "pr02_42",
+   "eventId": "lyg.event.s02_05",
+   "character": "云苍峰",
+   "solution": "2",
+   "line": "汉",
+   "whenAny": [
+    [
+     {
+      "path": "done.lcq.event.s05b_wuer_suli_depart",
+      "operator": "eq",
+      "value": true
+     },
+     {
+      "path": "party.liuchao.character.yun_cang_feng",
+      "operator": "eq",
+      "value": false
+     }
+    ]
+   ],
+   "textKey": "pr02.absence.42",
+   "placeholder": "【临时文本·待剧情核】占位 pr02.absence.42",
+   "texts": {
+    "description": "程宗扬在洛都初次迎见云如瑶之兄、云氏商号主事云苍峰，借议定婚事结交云氏，并商议纸钞推行与财政亏空问题。云苍峰见大局可为，承诺支援十万金铢。",
+    "axisBeat": "程宗扬在洛都迎候云氏主事云苍峰，商议婚礼筹备、纸钞推行与财政亏空，云苍峰承诺支援十万金铢。"
+   }
+  }
+ ],
+ "sourceReplacements": [
+  {
+   "no": 33,
+   "id": "pr02_src_33",
+   "eventId": "lyl.event.taiquan_afterfall_04_beat",
+   "character": "碧姬",
+   "textKey": "pr02.absence.33",
+   "texts": {
+    "description": "小紫与莫如霖对质当年安置碧姬的旧事和珠宝失踪，只追当年旧账而不谈碧姬近况，身世线继续压向黑魔海旧怨。",
+    "axisBeat": "小紫与莫如霖对质当年安置其母碧姬及珠宝丢失的旧账，莫如霖承认与碧姬有过私情，双方只论当年旧事，不涉碧姬眼下生死。"
+   },
+   "note": "原文替换类：不设触发条件、不挂动作，任何状态下显示通用措辞。"
+  },
+  {
+   "no": 38,
+   "id": "pr02_src_38",
+   "eventId": "lcq.event.qiushaojun_breaks_with_linzhilan",
+   "character": "卓云君",
+   "textKey": "pr02.absence.38",
+   "texts": {
+    "description": "秋少君向程宗扬透露，因元行健之死与师兄林之澜反目分手；林之澜见卓云君在教中久无音讯、失了行踪，竟疑心此事与秋少君有关，不再认他为师弟。",
+    "axisBeat": "秋少君向程宗扬透露，因元行健之死与师兄林之澜反目分手，林之澜因卓云君在教中久无音讯而疑心秋少君牵涉其中，不再认他为师弟。"
+   },
+   "canonAnchor": "lcq 37673",
+   "note": "原文替换类：不设触发条件、不挂动作。按剧情策划复核用「在教中久无音讯」。"
+  }
+ ],
+ "retired": [
+  {
+   "id": "pr02_21"
+  },
+  {
+   "id": "pr02_32"
+  },
+  {
+   "id": "pr02_43",
+   "originalConditions": [
+    {
+     "path": "done.lcq.event.shanghou_cures_ice_gu",
+     "operator": "eq",
+     "value": true
+    },
+    {
+     "path": "flags.event.s07_00a_shanghou_trading_house.done",
+     "operator": "eq",
+     "value": true
+    },
+    {
+     "path": "flags.event.s07_debut_qinhui.done",
+     "operator": "eq",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "pr02_44"
+  },
+  {
+   "id": "pr02_45"
+  },
+  {
+   "id": "pr02_46",
+   "originalConditions": [
+    {
+     "path": "flags.event.xieyi_entrustment.done",
+     "operator": "eq",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "pr02_47"
+  },
+  {
+   "id": "pr02_48"
+  }
+ ]
+}

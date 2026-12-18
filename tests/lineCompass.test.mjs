@@ -25,6 +25,8 @@ const OLD_CASE = 'lcq.event.s07_01_old_case', KILL_WU = 'lcq.event.s07_02_kill_w
 const chronicleEntry = (stageId, eventId, sequence) => ({ id: `chronicle.${stageId}.${eventId}`, type: 'event', stageId, title: '', sequence });
 
 /** 只有跨关账的存档：done＝编年史 [stageId, eventId]，本关 completedEventIds 为空（切关后的样子）。 */
+// PR-04：解蛊证据事件（05b）
+const CURED = ['lcq.stage_05b', 'lcq.event.shanghou_cures_ice_gu'];
 const saveOf = ({ modId = S07, done = [[S02, WANGZHE], [S07, JIN_ANCHOR]], flags = {}, realm = { 名称: '坐照', 阶段: '初期' } } = {}) => ({
   角色: { 属性: { 境界: realm } },
   世界: { 状态: { 剧本模组: {
@@ -32,6 +34,7 @@ const saveOf = ({ modId = S07, done = [[S02, WANGZHE], [S07, JIN_ANCHOR]], flags
     chronicle: done.map(([stageId, eventId], i) => chronicleEntry(stageId, eventId, i + 1)),
   } } },
 });
+const CURE = 'lcq.event.shanghou_cures_ice_gu';
 const POINTER = '去建康 · 见某人';
 const view = (save, focusEventId, extra = {}) => compass.lineCompassView(save, { focusEventId, compassPointer: () => POINTER, ...extra });
 const quiet = fn => { const saved = { warn: console.warn, error: console.error, info: console.info }; console.warn = console.error = console.info = () => {}; try { return fn(); } finally { Object.assign(console, saved); } };
@@ -62,9 +65,9 @@ test('下一步表：7 条国家线、写入剧情策划定稿 63 条（R-8 合�
   const steps = table.lines.flatMap(l => l.steps.map(step => ({ lineId: l.lineId, ...step })));
   assert.ok(!steps.some(step => step.draft), '定稿后不留【待剧情策划】占位');
   const hinted = steps.filter(step => step.hintKey);
-  assert.equal(hinted.length, 61, '太泉加 tq_entry_key「去苍澜，按钥匙去找熊谷」（剧情策划 2026-11-30 核定稿乙，总策划 19:32 代定）；此前 60：入场四档给唐线加 tang_envoys_reunion_outside「元日去大明宫外看看」（2026-11-27）；此前 59：定稿 63 条，R-8 删掉 5 行同文的「见过」版，R-15 删掉南荒 nh_leave_for_jin，唐 T20 补 tang_d7_publish「在长安城里留意朝廷动静」，fix86-1 给 nh_yun_guide_road 补「跟着商队往前走」');
+  assert.equal(hinted.length, 59, '2026-12-18 删晋线 jin_arrive_icegu（南荒走完冰蛊必解）；此前 60：2026-12-17 删晋线 jin_arrive_skip_nh（南荒必须走完）；此前 61：太泉加 tq_entry_key「去苍澜，按钥匙去找熊谷」（剧情策划 2026-11-30 核定稿乙，总策划 19:32 代定）；此前 60：入场四档给唐线加 tang_envoys_reunion_outside「元日去大明宫外看看」（2026-11-27）；此前 59：定稿 63 条，R-8 删掉 5 行同文的「见过」版，R-15 删掉南荒 nh_leave_for_jin，唐 T20 补 tang_d7_publish「在长安城里留意朝廷动静」，fix86-1 给 nh_yun_guide_road 补「跟着商队往前走」');
   const perLine = Object.fromEntries(table.lines.map(l => [l.lineId, l.steps.filter(step => step.hintKey).length]));
-  assert.deepEqual(perLine, { nanhuang: 11, jin: 8, song: 10, han: 9, tang: 8, qin: 8, taiquan: 7 });
+  assert.deepEqual(perLine, { nanhuang: 11, jin: 6, song: 10, han: 9, tang: 8, qin: 8, taiquan: 7 });
   for (const step of hinted) {
     assert.equal(step.hintKey, `lineCompass.${step.lineId}.step.${step.id}`);
     assert.ok([...texts[step.hintKey]].length <= numbers.GAME_NUMBERS.story.lineCompass.hint.maxChars, step.hintKey);
@@ -122,23 +125,23 @@ test('validator：只许账本路径、国家线、文案在 texts、正式文�
   assert.ok(codes(anchor).includes('missing_reference'));
 });
 
-test('当前线＝焦点事件所在国家线；下一步按表取（没走南荒的存档：入口兜底句），占位文案永不出现', () => {
-  const v = view(saveOf(), KILL_WU);
+test('当前线＝焦点事件所在国家线；下一步按表取（走完南荒的存档：入晋那一句），占位文案永不出现', () => {
+  const v = view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), KILL_WU);
   assert.equal(v.current.lineId, 'jin');
   assert.equal(v.current.source, 'focus');
   assert.equal(v.current.name, texts['lineCompass.jin.name']);
-  assert.equal(v.current.step, '去建康，找门路做生意');
+  assert.equal(v.current.step, '去建康，把商号开起来');
   // 焦点正好是入口那一拍 → 主线指南针
-  assert.equal(view(saveOf(), 'lcq.event.s07_00c_arrive_jiankang').current.step, POINTER);
+  assert.equal(view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), 'lcq.event.s07_00c_arrive_jiankang').current.step, POINTER);
   assert.ok(!JSON.stringify(v).includes(compass.LINE_COMPASS_DRAFT_MARK));
   assert.ok(!JSON.stringify(v).includes(secondary.SECONDARY_LINES.find(l => l.id === 'jin').entryHint), '不回退旧 entryHint');
 });
 
 test('焦点不在国家线上（塞外）：取编年史最近推进过、未收束的线；都没有返回 null（右栏退回原指南针）', () => {
-  const recent = view(saveOf({ modId: S02 }), 'lcq.event.s02_05');
+  const recent = view(saveOf({ modId: S02, done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), 'lcq.event.s02_05');
   assert.equal(recent.current.lineId, 'jin');
   assert.equal(recent.current.source, 'recent');
-  assert.equal(recent.current.step, '去建康，找门路做生意', '不是焦点所在的线，不借焦点事件的指南针，按表出入口句');
+  assert.equal(recent.current.step, '去建康，把商号开起来', '不是焦点所在的线，不借焦点事件的指南针，按表出入口句');
   // 晋还没知道（王哲锦囊 s02_01 之前，用户定 P-02）：焦点在晋地也不认晋（线是被知道打开的）→ 没有当前线
   const none = view(saveOf({ done: [] }), KILL_WU);
   assert.equal(none.current, null);
@@ -186,7 +189,8 @@ test('下一步：按顺序取第一条 when 满足、未过的一步；正好�
     { id: 'b', eventId: KILL_WU, hintKey: 'k.b' },
   ] }] };
   const tx = { 'n.jin': '晋', 'k.z': '【待剧情策划】占位', 'k.f': '不该出', 'k.u': '去苍澜看看', 'k.a': '去清远看看', 'k.b': '去问问这件事' };
-  const at = (done, focus, extra = {}) => view(saveOf({ done: [[S02, WANGZHE], [S07, JIN_ANCHOR], ...done], ...extra }), focus, { table, texts: tx }).current.step;
+  // PR-04：带上解蛊证据（冰蛊项只看证据事件）
+  const at = (done, focus, extra = {}) => view(saveOf({ done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, ...done], ...extra }), focus, { table, texts: tx }).current.step;
   const flags = { 'line.song.outcome': 'resolved' };
   assert.equal(at([], XIAOZI, { flags: { ...flags, anything: true } }), '去苍澜看看', '太泉已解锁（坐照＋一条收束）：unlock.* 读得到存档');
   assert.equal(at([], XIAOZI, { realm: { 名称: '入微' } }), '去清远看看', '没解锁 → 跳过 u；flags.* 不是账本路径 → 跳过 f');
@@ -213,7 +217,7 @@ test('缺键记 LCQ-PCK-005 并不出这一步（同一键只记一次），绝�
 const ledger = await loadTs('../src/modules/scenarioMods/ledgerConditions.ts');
 const dbg = await loadTs('../src/modules/diagnostics/debugLog.ts');
 const PACT = 'lcq.event.sudaji_south_pact';
-const CLOSERS = { nanhuang: ['lcq.stage_05b', 'lcq.event.s05b_wuer_suli_depart'], jin: ['lcq.stage_09_trade_and_escape', 'lcq.event.s09_10_separation'], song: [TQ, 'lyl.event.taiquan_sacred_fruit_06'], han: ['lyg.mijing_rumen', 'lyg.event.s02_09'], tang: ['lyg.buddhist_conspiracy', 'lyg.event.buddhist_conspiracy_11_beat'] };
+const CLOSERS = { nanhuang: ['lcq.stage_05b', 'lcq.event.s05b_wuer_suli_depart'], jin: ['lcq.stage_09_trade_and_escape', 'lcq.event.s09_10_separation'], song: ['lyl.xiaoyingzhou_blacksea_trap', 'lyl.event.xiaoyingzhou_cement_truce'], han: ['lyg.mijing_rumen', 'lyg.event.s02_09'], tang: ['lyg.buddhist_conspiracy', 'lyg.event.buddhist_conspiracy_11_beat'] };
 const ANY_CLOSED = { path: 'compass.anyLineClosed', operator: 'eq', value: true };
 const rtOf = save => save.世界.状态.剧本模组;
 
@@ -366,18 +370,18 @@ test('fix5939-2 validator：travelHint 只能是 true、须有 eventId 与 hintK
 test('太泉入口（支线钥匙样板 H8 的「人」那一把）：萧遥逸在队走宋版入口并标可用，不在队走王哲版并标还差', () => {
   const S12 = 'lcq.stage_12_jiangzhou_counterwar', RESCUE = 'lcq.event.s12_10_rescue_xiao', ENTERED = 'lyl.event.taiquan_sacred_fruit_05';
   const flags = { 'line.song.outcome': 'resolved' };
-  const cardOf = done => view(saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], ...done, [TQ, ENTERED]], flags }), 'lyl.event.taiquan_sacred_fruit_06').current;
+  const cardOf = done => view(saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, ...done, [TQ, ENTERED]], flags }), 'lyl.event.taiquan_sacred_fruit_06').current;
   const withXiao = cardOf([[S12, RESCUE]]);
   assert.equal(withXiao.lineId, 'taiquan');
   assert.equal(withXiao.step, texts['lineCompass.taiquan.step.tq_entry_fruit']);
   assert.deepEqual(withXiao.keys, [{ id: 'xiao_in_party', label: '萧遥逸带伤随队', held: true }, { id: 'xionggu_key', label: '岳鹏举留下的钥匙', held: false }]);
-  const withBoth = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], [S12, RESCUE], [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
+  const withBoth = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, [S12, RESCUE], [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
   assert.deepEqual(withBoth.keys.map(k => k.held), [true, true], '钥匙读背包现存');
   const without = cardOf([]);
   assert.equal(without.step, texts['lineCompass.taiquan.step.tq_entry_wangzhe']);
   assert.deepEqual(without.keys, [{ id: 'xiao_in_party', label: '萧遥逸带伤随队', held: false }, { id: 'xionggu_key', label: '岳鹏举留下的钥匙', held: false }]);
   // 只有钥匙、萧遥逸不在队（剧情策划 2026-11-30 核定稿乙）：提示跟着钥匙走，不出王哲版
-  const keyOnly = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
+  const keyOnly = view({ ...saveOf({ modId: TQ, done: [[S02, WANGZHE], [S07, JIN_ANCHOR], CURED, [TQ, ENTERED]], flags }), 角色: { 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 背包: { 物品: { 'lyl.item.np025': { 数量: 1 } } } } }, 'lyl.event.taiquan_sacred_fruit_06').current;
   assert.equal(keyOnly.step, texts['lineCompass.taiquan.step.tq_entry_key']);
   assert.equal(keyOnly.step, '去苍澜，按钥匙去找熊谷');
   assert.deepEqual(keyOnly.keys.map(k => k.held), [false, true]);

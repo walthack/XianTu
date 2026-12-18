@@ -48,7 +48,9 @@ const PINNED = {
   // 关卡 rail 已走完、没有当前拍按钮。
   'lines-replay/jin-end.json': { noButton: true }, 'lines-replay/saiwai-end.json': { noButton: true },
   'lines-replay/zhaonan-end.json': { noButton: true }, 'qin-replay/qin-rail-end.json': { noButton: true },
-  'song-replay/song-before-entry.json': { noButton: true }, 'song-replay/song-line-end.json': { noButton: true },
+  'song-replay/song-before-entry.json': { noButton: true },
+  // PR-03：song-line-end 旧档在小瀛洲「水泥换休战」已完成，宋按 closedWhen 兜底算收束，南荒、晋、宋三线收束，秦线口信按钮出现（原钉子 noButton 去掉）。
+  'song-replay/song-line-end.json': { firstClick: 'stale_event' },
   'playtest-5e8f/cp04-phase2-end.json.gz': { noButton: true },
   // 10-19 的旧档：存的是进关后从没 advance 过的 runtime（activeEventIds 为空、无 reconciledRegistryVersion）。
   // 按钮从副本（advance 后激活了 xiaozi_kills_mother）生成，live 上还没有当前拍 → 第一次点击 stale_event、不落账；

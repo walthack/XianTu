@@ -113,7 +113,7 @@ test('临安墓：死亡线可祭谢艺；生还线只祭岳鹏举且不得出�
     await loadTs('../src/modules/scenarioMods/runtime.ts');
   const stage = JSON.parse(await readFile(linAnUrl, 'utf8'));
 
-  const deadSave = linAnFixture(stage);
+  const deadSave = linAnFixture(stage, { 'character.xie_yi.status': 'dead' });
   const greetDead = getCurrentStoryEventActions(deadSave);
   assert.deepEqual(greetDead.map(item => item.actionId), ['meet_yueshuang_outside_linan']);
   assert.equal(recordStoryEventStructuredAction(deadSave, greetDead[0]).completed, false);

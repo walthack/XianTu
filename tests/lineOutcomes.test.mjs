@@ -150,3 +150,90 @@ test('closedLineIds：按 judgedLines 顺序、非判档线手写也不算、tie
   closedLineIds({ flags });
   assert.deepEqual(flags, before);
 });
+
+const SONG_BOSS = 'lcq.event.s12_10_rescue_xiao';
+const SONG_CLOSE = 'lyl.event.xiaoyingzhou_cement_truce'; // PR-03：宋收束末拍移回宋线内部（总策划 12-16 16:12 定）
+const SONG_RESULT = 'scene.song_s12_10.result';
+
+for (const [result, tier] of [['win', 'resolved'], ['lose', 'unresolved']]) {
+  test(`宋线 ${result}：s12_10 完成不写档、不算收束；走到收束事件才写 ${tier}，可继续，重复及相反结果不覆盖`, async () => {
+    const O = await modPromise;
+    const runtime = { flags: { [SONG_RESULT]: result }, completedEventIds: [SONG_BOSS] };
+    assert.equal(O.syncLineOutcomes(runtime), 0, '战斗打完还没到收束事件');
+    assert.equal(O.readLineOutcome(runtime.flags, 'song'), undefined);
+    assert.equal(O.lineClosed('song', runtime), false);
+    assert.equal(O.nationClosedLineCount(runtime), 0);
+    runtime.completedEventIds.push(SONG_CLOSE);
+    assert.equal(O.syncLineOutcomes(runtime), 1);
+    assert.equal(O.readLineOutcome(runtime.flags, 'song'), tier);
+    assert.equal(O.lineClosed('song', runtime), true);
+    assert.equal(O.lineClosed('song', runtime, { tiers: [tier] }), true);
+    assert.equal(O.lineClosed('song', runtime, { tiers: [tier === 'resolved' ? 'unresolved' : 'resolved'] }), false);
+    assert.equal(O.nationClosedLineCount(runtime), 1);
+    assert.equal(O.lineFailEndsGame('song'), false);
+    assert.equal(runtime.gameOver, undefined);
+    assert.equal(O.syncLineOutcomes(runtime), 0);
+    runtime.flags[SONG_RESULT] = result === 'win' ? 'lose' : 'win';
+    await quiet(() => assert.equal(O.syncLineOutcomes(runtime), 0));
+    assert.equal(O.readLineOutcome(runtime.flags, 'song'), tier);
+  });
+}
+
+test('宋线判档规则的事件就是线卡 closedWhen 的收束事件，两处不许错开', async () => {
+  const PL = await rulesPromise;
+  const { CONTENT_PACKS } = await loadTs('../src/modules/contentPacks/index.ts');
+  const song = CONTENT_PACKS.lineCompass.lines.find(line => line.lineId === 'song');
+  assert.deepEqual(song.closedWhen, [{ path: `done.${SONG_CLOSE}`, operator: 'eq', value: true }]);
+  assert.deepEqual(PL.playerLedgerRules().lineOutcomes.filter(r => r.lineId === 'song').map(r => r.eventId), [SONG_CLOSE, SONG_CLOSE]);
+});
+
+test('旧档无战斗结果：JSON 往返后走到收束事件也不猜档，lineClosed 与计数按 closedWhen 兜底', async () => {
+  const O = await modPromise;
+  const runtime = JSON.parse(JSON.stringify({ flags: {}, completedEventIds: [SONG_BOSS] }));
+  assert.equal(O.syncLineOutcomes(runtime, { backfilled: true }), 0);
+  assert.equal(O.lineClosed('song', runtime), false);
+  assert.equal(O.nationClosedLineCount(runtime), 0);
+  runtime.completedEventIds.push(SONG_CLOSE);
+  const before = structuredClone(runtime);
+  assert.equal(O.syncLineOutcomes(runtime, { backfilled: true }), 0);
+  assert.equal(O.readLineOutcome(runtime.flags, 'song'), undefined);
+  assert.equal(O.lineClosed('song', runtime), true);
+  assert.equal(O.nationClosedLineCount(runtime), 1);
+  assert.deepEqual(runtime, before, '不修改旧档也不补猜胜负');
+  runtime.flags[SONG_RESULT] = 'unknown';
+  assert.equal(O.syncLineOutcomes(runtime), 0);
+  assert.equal(O.readLineOutcome(runtime.flags, 'song'), undefined);
+});
+
+test('无 when 的秦 qin_close_default 保持写 unresolved，重复同步不改写', async () => {
+  const O = await modPromise;
+  const runtime = { completedEventIds: ['liuchao.event.qin_close_default'] };
+  assert.equal(O.syncLineOutcomes(runtime), 1);
+  assert.equal(O.readLineOutcome(runtime.flags, 'qin'), 'unresolved');
+  assert.equal(O.syncLineOutcomes(runtime), 0);
+});
+
+test('通用 when：账本条件全满足且场景旗标兼容嵌套；不命中不创建 flags', async () => {
+  const O = await modPromise;
+  const table = rules([{ eventId: SONG_BOSS, lineId: 'song', outcome: 'resolved', when: [
+    { path: `done.${SONG_BOSS}`, operator: 'eq', value: true },
+    { path: 'identity.liuchao.identity.song.feiniao', operator: 'eq', value: true },
+    { path: `flags.${SONG_RESULT}`, operator: 'eq', value: 'win' },
+  ] }]);
+  const runtime = { completedEventIds: [SONG_BOSS] };
+  assert.equal(O.syncLineOutcomes(runtime, { rules: table }), 0);
+  assert.equal(runtime.flags, undefined);
+  runtime.flags = { scene: { song_s12_10: { result: 'win' } } };
+  assert.equal(O.syncLineOutcomes(runtime, { rules: table }), 0, 'when 条件按 AND');
+  runtime.playerIdentities = { 'liuchao.identity.song.feiniao': { status: 'active' } };
+  assert.equal(O.syncLineOutcomes(runtime, { rules: table }), 1);
+});
+
+test('when 规则表类型校验：条件数组可省略，拒绝错误结构', async () => {
+  const PL = await rulesPromise;
+  const base = { eventId: SONG_BOSS, lineId: 'song', outcome: 'resolved' };
+  for (const when of [null, {}, [null], [{ path: 1, operator: 'eq' }], [{ path: 'flags.scene.test', operator: 'bogus' }]]) {
+    assert.ok(PL.validatePlayerLedgerRules(rules([{ ...base, when }])).some(e => e.includes('when 须为账本条件数组')));
+  }
+  assert.deepEqual(PL.validatePlayerLedgerRules(PL.playerLedgerRules()), []);
+});

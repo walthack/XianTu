@@ -68,8 +68,9 @@ test('此刻可做的可选事挂在眼下这一拍下面（苍澜水果巷）�
     for (let n = 0; n < 400 && !(rt(save).completedEventIds || []).includes('lyl.event.taiquan_sacred_fruit_09'); n++) save = step(save, mods, n).save;
   });
   const beat = flat(B.questBoardView(save).active).find(n => n.kind === 'beat');
-  assert.deepEqual(beat.children.map(n => [n.kind, n.title]), [['optional', '苍澜水果巷']]);
-  assert.match(beat.children[0].text, /旁观，还是出手/);
+  // PR-05：太泉进线档里接回拍原被太泉大会标 expired，现在窗口不再关闭，任务板多出凝羽人物线的「去接凝羽」。
+  assert.deepEqual(beat.children.map(n => [n.kind, n.title]), [['person', '凝羽'], ['optional', '苍澜水果巷']]);
+  assert.match(beat.children.find(n => n.kind === 'optional').text, /旁观，还是出手/);
   const shouted = B.questBoardView(save, { text: raw => `〔${raw}〕` });
   assert.ok(flat(shouted.done).filter(n => n.kind === 'beat').every(n => n.title.startsWith('〔')));
   assert.deepEqual(B.questBoardView(null), { active: [], done: [], doneCount: 0 });

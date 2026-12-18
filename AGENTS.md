@@ -1,5 +1,7 @@
 # Agent 须知（多 agent 一致性）
 
+- 规则以《六朝仙途规则库》为准：`/Users/clawbot/Documents/Obsidian Vault/六朝仙途规则库`，动手前先读 `00-索引.md`。本仓库文档和规则库不一致时按规则库做；库里查不到不等于没有规定，先问，不要自己定。
+
 ## 开工必读：合规要求与有意偏离
 
 - 必读仓库权威版 [合规要求与有意偏离清单](docs/COMPLIANCE-REQUIREMENTS.md)：清单内条目是有意偏离原著，测试和复核只标记、不当问题报告、不要求修复；新增合规条目须用户确认。
@@ -49,5 +51,5 @@
 ## 内容包与核心文件冻结（2026-10-11 用户P1授权）
 
 - 新战斗、试玩范围/入口与固定文案先交付`src/modules/contentPacks/packs/*/manifest.json`及JSON资产，不逐个增加TS注册、事件id或角色分支；格式见`docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md`。
-- `src/modules/scenarioMods/runtime.ts`与`src/utils/AIBidirectionalSystem.ts`冻结为bugfix-only：改动必须对应可复现缺陷；不以新增内容为由追加分支。新通用规则进入sceneModule/host或合同字段，明确前置/结算/回归边界。
+- `src/modules/scenarioMods/runtime.ts`与`src/utils/AIBidirectionalSystem.ts`冻结为bugfix-only：改动要先由用户逐行批准，多改一行都要重新问；改动必须对应可复现缺陷；不以新增内容为由追加分支。新通用规则进入sceneModule/host或合同字段，明确前置/结算/回归边界。
 - `generated/catalog.json`是构建产物，只由content-packs编译器写；草稿/待裁定合同不启用。已有保护字段与canon裁定纪律仍适用。

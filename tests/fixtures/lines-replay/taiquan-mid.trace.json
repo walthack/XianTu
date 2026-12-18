@@ -2321,7 +2321,8 @@
   "active": 1,
   "closedLines": [
    "nanhuang",
-   "jin"
+   "jin",
+   "song"
   ],
   "lineOutcomes": {},
   "nextStageId": "lyl.taiquan_core_conflict",
@@ -2384,12 +2385,7 @@
     "chapters": []
    },
    "lineCompass": {
-    "current": {
-     "lineId": "song",
-     "name": "宋国",
-     "step": "<<COMPASS_POINTER>>",
-     "source": "focus"
-    },
+    "current": null,
     "others": [
      {
       "lineId": "han",

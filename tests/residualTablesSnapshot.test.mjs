@@ -19,7 +19,7 @@ test('快照覆盖面：基线、关数与全书事件数', () => {
   assert.equal(now.stageCount, snap.stageCount);
   assert.equal(now.eventCount, snap.eventCount);
   assert.equal(snap.stageCount, 38);
-  assert.equal(snap.eventCount, 589); // 2026-11-30 凝羽山村接回两拍 +2；2026-12-01 云如瑶私会、云家断援两拍 +2；2026-12-01 删太泉核心关 5 拍废稿 −5；2026-12-02 何漪莲洛都北院厅议、算缗夜谈两拍 +2；2026-12-02 何漪莲苍澜水果巷、车内归顺两拍 +2；2026-12-15 汉线上汤脚店案一拍 +1
+  assert.equal(snap.eventCount, 589); // 2026-12-17 撤晋第 8 关萧遥逸替代登场 −1； 2026-12-15 筠州可选购粮拍 +1；2026-12-15 汉线上汤脚店案一拍 +1；2026-11-30 凝羽山村接回两拍 +2；2026-12-01 云如瑶私会、云家断援两拍 +2；2026-12-01 删太泉核心关 5 拍废稿 −5；2026-12-02 何漪莲洛都北院厅议、算缗夜谈两拍 +2；2026-12-02 何漪莲苍澜水果巷、车内归顺两拍 +2
 });
 
 test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 × 三档 formatStanceProfile／hasStanceProfile', () => {
@@ -36,11 +36,10 @@ test('affinityCaps：AFFINITY_CAPS 深快照（cap 已解析成数值）＋每�
   assert.equal(snap.affinityCaps.capFor['liuchao.character.__b0_none__|<undefined>'], null, '表外实体无上限');
 });
 
-test('divergenceLedger：五条分支规则＋一条后果规则的命中／不命中、落账 flags、幂等、提示词各分支', () => {
+test('divergenceLedger：五条分支规则（后果规则为空）的命中／不命中、落账 flags、幂等、提示词各分支', () => {
   assert.deepStrictEqual(now.divergenceLedger, snap.divergenceLedger);
   const hits = Object.values(snap.divergenceLedger.branch).filter(Boolean);
   assert.deepEqual([...new Set(hits)].sort(), ['lcq.if_sudaji_slain_mochou', 'lcq.if_xiaozi_spares_mother', 'lcq.if_xieyi_longrest', 'lyg.if_dongzhuo_longrest', 'lyg.if_guojie_longrest']);
-  assert.equal(snap.divergenceLedger.record['lcq.event.s06_03|liuchao.character.xie_yi|"missing"|void'].flags['world.xieyi_absence.active'], true, '谢艺失踪后果');
 });
 
 test('playerActionPresentation：全书事件 × 全部动作＋表外动作的 resolveScopedPlayerLine／playerActionDisplayOverride（只记非空）', () => {

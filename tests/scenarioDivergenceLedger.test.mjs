@@ -21,27 +21,6 @@ test('谢艺 void 只有明确生还状态才激活长养 IF', async () => {
   assert.equal(runtime.flags['character.xie_yi.status'], 'longrest');
 });
 
-test('谢艺缺席失败不误激活长养 IF，并留下搜寻与联络线防卫的持续后果', async () => {
-  const { recordReconcileDivergences, formatDivergencePrompt } = await modPromise;
-  const runtime = { flags: {} };
-  const added = recordReconcileDivergences(runtime, [{
-    id: 'lcq.event.s06_03',
-    verdict: 'void',
-    evidence: '战场已被洪水冲毁',
-    worldDelta: '围猎战场被毁，原定桥段无法发生',
-    characterStates: { 'liuchao.character.xie_yi': 'missing' },
-  }]);
-  assert.equal(added.length, 1);
-  assert.equal(added[0].branchId, undefined);
-  assert.equal(runtime.flags['branch.lcq.if_xieyi_longrest.active'], undefined);
-  assert.equal(runtime.flags['world.xieyi_absence.active'], true);
-  assert.equal(runtime.flags['character.xie_yi.status'], 'missing');
-  const prompt = formatDivergencePrompt(runtime.divergences);
-  assert.match(prompt, /不得确认其死亡或安全/);
-  assert.match(prompt, /分出人手搜寻/);
-  assert.match(prompt, /黑魔海借断线渗透/);
-});
-
 test('碧姬明确生还才激活小紫未弑母 IF，并要求处置余波', async () => {
   const { recordReconcileDivergences, formatDivergencePrompt } = await modPromise;
   const runtime = { flags: {} };

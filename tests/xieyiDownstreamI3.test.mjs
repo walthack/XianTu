@@ -51,7 +51,7 @@ test('萧遥逸首次登场在 s07_01 之前，且按命运露出交骨灰或密
   assert.ok(rail.orderedEventIds.indexOf('lcq.event.xiaoyaoyi_arrives')
     < rail.orderedEventIds.indexOf('lcq.event.s07_01_old_case'));
 
-  const deadSave = fixture(stage);
+  const deadSave = fixture(stage, { 'character.xie_yi.status': 'dead' });
   const deadActions = getCurrentStoryEventActions(deadSave);
   assert.deepEqual(deadActions.map(item => item.actionId), ['deliver_ashes']);
   const dead = recordStoryEventStructuredAction(deadSave, deadActions[0]);
@@ -83,6 +83,7 @@ test('s07_05 死亡线说明已死；生还线两项都落账且玩家只认领�
   };
 
   const deadSave = base();
+  runtimeOf(deadSave).flags['character.xie_yi.status'] = 'dead';
   const deadActions = getCurrentStoryEventActions(deadSave);
   assert.deepEqual(deadActions.map(item => item.actionId), ['report_death']);
   assert.equal(recordStoryEventStructuredAction(deadSave, deadActions[0]).completed, true);

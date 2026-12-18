@@ -66,7 +66,7 @@ const PRE = {
   吕雉: {
     stages: stageSet(...ALL_YUNLONG, ...YANGE_THROUGH_HAN_SUCCESSION),
     role: '汉国太后与吕氏权力核心',
-    description: '汉国太后吕雉仍以吕氏与飞羽族存续为先，在朝局中与程宗扬既对立又有交易空间。',
+    description: '汉国太后吕雉仍以吕氏与羽族存续为先，在朝局中与程宗扬既对立又有交易空间。',
     personality: ['冷静', '威严', '隐忍但不卑微', '善于权谋'],
     speechStyle: '自称哀家或我，语气冷静威严',
     relation: '汉国吕氏权力核心；本关开场尚未向程宗扬委身或确立从属关系',

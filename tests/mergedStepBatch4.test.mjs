@@ -113,11 +113,8 @@ test('第四批数据：该并的拍各一个入口、入口名照清单、必�
     assert.doesNotMatch(actions[0].actionText, /去(?:秦|晋|宋|汉|唐|太泉|临安|长安|洛阳|洛都|江州|建康|五原)/, `${id} 入口的话不写去别国`);
     const { playerCompletionContract: _a, ...rest } = eventOf(id);
     const { playerCompletionContract: _b, ...oldRest } = OLD_EVENT[id];
-    // N2（用户 2026-12-15）：仅放行风波亭未识变体正文；三态文案由 songLineFill 钉住。
-    if (id === 'lyl.event.linan_arrive_fengbo') {
-      oldRest.narrativeVariants = structuredClone(oldRest.narrativeVariants);
-      oldRest.narrativeVariants[1].description = rest.narrativeVariants[1].description;
-    }
+    // 2026-12-17 南荒必须走完：风波亭「未识谢艺」分版撤掉，只剩长养那一版。
+    if (id === 'lyl.event.linan_arrive_fengbo') oldRest.narrativeVariants = oldRest.narrativeVariants.slice(0, 1);
     assert.deepEqual(rest, oldRest, `${id} 合同外字段原样（含 narrativeVariants、在场名单、地点）`);
     const { actions: _c, settleBy: _d, ...cRest } = eventOf(id).playerCompletionContract;
     const { actions: _e, ...oldCRest } = OLD[id];
@@ -130,7 +127,7 @@ test('第四批数据：该并的拍各一个入口、入口名照清单、必�
     assert.deepEqual(now.outcomeText, f.outcomeText, id);
   }
   // 风波亭拍按旗标分档的说法原样（谢艺长养线不出谢艺墓）
-  assert.equal(eventOf(E('linan_arrive_fengbo')).narrativeVariants.length, 2);
+  assert.equal(eventOf(E('linan_arrive_fengbo')).narrativeVariants.length, 1);
 });
 
 test('第四批包开（默认游戏）：并步拍的合同同内置关', () => {

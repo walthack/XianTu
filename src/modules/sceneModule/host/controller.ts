@@ -17,6 +17,7 @@ import { endingPresentation } from '@/modules/scenarioMods/endingPresentation';
 import { settleTime, actionTimeConfig } from '@/modules/scenarioMods/actionTime';
 import { applyPlayerChoice, beginScene, buildSceneBrief, closeScene, confirmAction, matchPlayerChoice, playerChoicesOf, previewAction, renderResultLines, classifyByRules, resolveInputPolicy, route, appendInput, trackInfo, type Contract } from '../index';
 import { settleDownedAfterHostSync } from '../scene';
+import { originalPartyActionId } from '../../scenarioMods/partyRejoinId';
 import { sceneContractById, sceneContractForEvent, sceneContractSupportsAction } from '../contracts/registry';
 import { instantiateRandomContract, isRandomContract, randomContractId } from '../contracts/randomContract';
 import { pendingRandomBattle, settleRandomEncounterClose } from '@/modules/scenarioMods/randomEncounter';
@@ -77,6 +78,8 @@ export function sceneCandidate(save: SaveData, selected?: { eventId?: string; ac
   const actions = getCurrentStoryEventActions(save);
   const selection = actions.find(action => {
     const c = sceneContractForEvent(action.eventId,runtimeOf(save)?.flags);
+    // 同一场战斗的归队选项必须精确匹配，不能让无选择的输入默认选第一项。
+    if (originalPartyActionId(action.actionId) !== action.actionId && selected?.actionId !== action.actionId) return false;
     return c && sceneContractSupportsAction(c,action.actionId) && (!selected?.eventId || selected.eventId === action.eventId);
   });
   const contract = selection && sceneContractForEvent(selection.eventId,runtimeOf(save)?.flags);

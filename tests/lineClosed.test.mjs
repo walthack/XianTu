@@ -87,7 +87,7 @@ test('退回读收束事件记一条 identity 调试日志（结果变了才再�
     numbers.applyGameNumbers({ diagnostics: { debug: { categories: { identity: true } } } });
     outcomes.lineClosed('song', runtimeOf());
     outcomes.lineClosed('song', runtimeOf());
-    outcomes.lineClosed('song', runtimeOf({ done: [['lyl.taiquan_sacred_fruit', 'lyl.event.taiquan_sacred_fruit_06']] }));
+    outcomes.lineClosed('song', runtimeOf({ done: [['lyl.xiaoyingzhou_blacksea_trap', 'lyl.event.xiaoyingzhou_cement_truce']] }));
     outcomes.lineClosed('song', runtimeOf({ flags: { 'line.song.outcome': 'resolved' } }));
   } finally {
     dbg.setDebugConsole(null);

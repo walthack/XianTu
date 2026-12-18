@@ -22,6 +22,8 @@ const source = mods.find(m => m.manifest.id === 'lcq.stage_07_qingyuan_jiankang'
 const travel = JSON.parse(readFileSync(new URL('../mod-kit/numbers-runtime.json', import.meta.url))).crossCountryTravel;
 /** 南荒（源关开场所在）→太泉的原有普通路程天数。 */
 const plainDays = Math.min(travel.rawDays.南荒?.太泉 ?? travel.rawDays.太泉.南荒, travel.dayCap);
+// 太泉解锁的冰蛊一项只看证据事件（PR-04，story.lineUnlock.taiquan.deadlineEvidenceEventIds）：夹具带上默认路线的解蛊拍（殇侯读信）。
+const ICE_GU_CURED = 'lcq.event.s05b_shanghou_reads_letter';
 const rt = s => s.世界.状态.剧本模组;
 const copy = s => JSON.parse(JSON.stringify(s));
 const done = s => PL.orderedDoneEventIds(rt(s));
@@ -35,7 +37,7 @@ function save(mod = source) {
  const s = { 元数据: { 时间: { 年: 224, 月: 1, 日: 1, 小时: 12, 分钟: 0 } },
   角色: { 身份: {}, 属性: { 境界: { 名称: '坐照', 阶段: '初期' } }, 位置: init.initialLocation, 背包: { 金钱: {}, 物品: {} } },
   社交: { 关系: {} }, 系统: { 扩展: {} }, 世界: { 状态: { 剧本模组: init.runtimeState } } };
- rt(s).completedEventIds.push('lcq.event.sudaji_south_pact');
+ rt(s).completedEventIds.push('lcq.event.sudaji_south_pact', ICE_GU_CURED);
  rt(s).flags['line.nanhuang.outcome'] = 'resolved';
  return s;
 }
@@ -128,6 +130,10 @@ test('未解锁苍澜不触发入口（只剩原有普通行程）、不接受�
  assert.ok(view.others.some(l => l.lineId === 'taiquan' && l.locked && /时机未到/.test(l.name)));
  const noLine = save(); delete rt(noLine).flags['line.nanhuang.outcome']; // 修为够、没有收束线
  assert.equal(E.mapEntryReady(noLine, taiquan), false);
+ // 修为、线数都够，但没有冰蛊已解的证据事件：不解锁，苍澜只剩原有普通行程。
+ const noCure = save(); rt(noCure).completedEventIds = rt(noCure).completedEventIds.filter(id => id !== ICE_GU_CURED);
+ assert.equal(E.mapEntryReady(noCure, taiquan), false);
+ assert.equal(M.selectMapTravel(noCure, taiquan.locationId)?.routeId, 'xc:南荒:太泉');
  const closed = save(); rt(closed).completedEventIds.push(taiquan.notAfterEventIds[0]);
  assert.equal(E.mapEntryReady(closed, taiquan), false);
  assert.notEqual(M.selectMapTravel(closed, taiquan.locationId)?.routeId, taiquan.id);
@@ -235,7 +241,7 @@ test('生产存档结构经 JSON/整链 loadRepairs 仍保留起点、续点及�
  const DR = await loadTs('../src/utils/dataRepair.ts');
  for (const entry of [song, taiquan]) {
   let s = I.applyStrictScenarioInitializationToSave(DR.createMinimalSaveDataV3(), I.buildStrictScenarioInitialization(source));
-  rt(s).completedEventIds.push('lcq.event.sudaji_south_pact');
+  rt(s).completedEventIds.push('lcq.event.sudaji_south_pact', ICE_GU_CURED);
   rt(s).flags['line.nanhuang.outcome'] = 'resolved';
   s.角色.属性.境界 = { 名称: '坐照', 阶段: '初期' };
   s = enter(s, entry);

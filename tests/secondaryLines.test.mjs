@@ -250,9 +250,11 @@ const SONG_HURT = 'lcq.event.s12_10_rescue_xiao';
 const KEY_EVENT = 'lyl.event.taiquan_sacred_fruit_05';
 const ICE_START = 'test.event.ice_start';
 const ICE_CLEAR = 'test.event.ice_clear';
+// PR-04：默认夹具带上解蛊证据（冰蛊项只看证据事件）；测冰蛊句的用例显式传 done 覆盖掉
+const CURED = [['lcq.stage_05b', 'lcq.event.shanghou_cures_ice_gu']];
 const chronicleEntry = (stageId, eventId, sequence) => ({ id: `chronicle.${stageId}.${eventId}`, type: 'event', stageId, title: '', sequence });
 /** 存档夹具：境界、flags、跨关编年史里已完成的事件（[stageId, eventId]）。 */
-const taiquanSave = ({ realm = { 名称: '坐照', 阶段: '初期' }, flags = { 'line.song.outcome': 'resolved' }, done = [] } = {}) => ({
+const taiquanSave = ({ realm = { 名称: '坐照', 阶段: '初期' }, flags = { 'line.song.outcome': 'resolved' }, done = CURED } = {}) => ({
   角色: { 属性: { 境界: realm } },
   世界: { 状态: { 剧本模组: {
     // 夹具期限事件不在正典里，挂进本关 events 才认得（orderedDoneEventIds 只认已知事件 id）
@@ -343,9 +345,11 @@ test('锁住时：标题＋缺项句逐字等于 texts，顺序修为 → 线数
       const view = entry.secondaryLineEntryView(line, taiquanSave(fixture));
       assert.deepEqual(view, { locked: true, title: texts['line.taiquan.locked.title'], hintLines }, JSON.stringify(fixture));
     }
-    // 冰蛊已了结、或期限未起算：不出冰蛊句
+    // PR-04：期限 cleared 不再算冰蛊已解，没有解蛊证据仍出冰蛊句；有解蛊证据（默认夹具）才不出
     const cleared = entry.secondaryLineEntryView(line, taiquanSave({ realm: { 名称: '入微' }, done: [...running, ['lcq.stage_02', ICE_CLEAR]] }));
-    assert.deepEqual(cleared.hintLines, [texts['line.taiquan.locked.realm']]);
+    assert.deepEqual(cleared.hintLines, [texts['line.taiquan.locked.realm'], iceText]);
+    const cured = entry.secondaryLineEntryView(line, taiquanSave({ realm: { 名称: '入微' } }));
+    assert.deepEqual(cured.hintLines, [texts['line.taiquan.locked.realm']]);
   });
 });
 
@@ -396,7 +400,7 @@ test('解锁后两版说法：s12_10 已完成＝宋版，否则王哲版；钥�
 
   const song = [['lcq.stage_12_jiangzhou_counterwar', SONG_HURT]];
   const key = [['lyl.taiquan_sacred_fruit', KEY_EVENT]];
-  const view = (done) => entry.secondaryLineEntryView(line, taiquanSave({ done }));
+  const view = (done) => entry.secondaryLineEntryView(line, taiquanSave({ done: [...done, ...CURED] }));
   assert.deepEqual(view([]), { locked: false, title: line.name, hintLines: [texts['line.taiquan.entry.wangzhe']] });
   assert.deepEqual(view(key).hintLines, [texts['line.taiquan.entry.wangzhe']], '王哲版不挂钥匙附句');
   assert.deepEqual(view(song).hintLines, [texts['line.taiquan.entry.song']]);
@@ -421,8 +425,8 @@ test('文案键缺失记 LCQ-PCK-005（同一键只记一次）并用兜底：�
     assert.deepEqual(locked, { locked: true, title: '太泉古阵 · 时机未到', hintLines: [texts['line.taiquan.locked.lines'].split('{X}').join(entry.lineGapCountText(1))] });
     entry.secondaryLineEntryView(line, taiquanSave({ realm: { 名称: '入微' }, flags: {} }), without('line.taiquan.locked.title', 'line.taiquan.locked.realm'));
     const song = [['lcq.stage_12_jiangzhou_counterwar', SONG_HURT], ['lyl.taiquan_sacred_fruit', KEY_EVENT]];
-    assert.deepEqual(entry.secondaryLineEntryView(line, taiquanSave({ done: song }), without('line.taiquan.entry.song')).hintLines, [line.entryHint]);
-    assert.deepEqual(entry.secondaryLineEntryView(line, taiquanSave({ done: song }), without('line.taiquan.entry.song.key')).hintLines, [texts['line.taiquan.entry.song']], '附句缺失只跳过那一句');
+    assert.deepEqual(entry.secondaryLineEntryView(line, taiquanSave({ done: [...song, ...CURED] }), without('line.taiquan.entry.song')).hintLines, [line.entryHint]);
+    assert.deepEqual(entry.secondaryLineEntryView(line, taiquanSave({ done: [...song, ...CURED] }), without('line.taiquan.entry.song.key')).hintLines, [texts['line.taiquan.entry.song']], '附句缺失只跳过那一句');
   });
   const keys = hits().map(e => e.detail.textKey).sort();
   assert.deepEqual(keys, ['line.taiquan.entry.song', 'line.taiquan.entry.song.key', 'line.taiquan.locked.realm', 'line.taiquan.locked.title']);
