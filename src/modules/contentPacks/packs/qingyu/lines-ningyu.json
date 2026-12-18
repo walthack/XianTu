@@ -6,9 +6,13 @@
       "liuchao.character.ning_yu"
     ],
     "entry": {
-      "canonChapterAtLeast": 33
+      "acquaintedAtLeast": {
+        "actorId": "liuchao.character.ning_yu",
+        "kind": "encountered"
+      }
     },
     "loadBearing": false,
+    "romance": true,
     "beats": [
       {
         "id": "beat.ningyu.o2_regicide",
@@ -35,9 +39,6 @@
           "any": [
             {
               "eventDone": "lcq.event.ningyu_regicide_offer"
-            },
-            {
-              "canonChapterAtLeast": 35
             }
           ]
         },
@@ -243,9 +244,6 @@
           "any": [
             {
               "eventDone": "lcq.event.silent_sheyi_village"
-            },
-            {
-              "canonChapterAtLeast": 37
             }
           ]
         },
@@ -390,7 +388,8 @@
         ],
         "canonChapter": 35,
         "briefId": "brief.ningyu.y3_fire",
-        "objectiveId": "text.obj.ningyu.y3_fire"
+        "objectiveId": "text.obj.ningyu.y3_fire",
+        "keyStage": "R1"
       },
       {
         "id": "beat.ningyu.y5_enter",
@@ -417,9 +416,6 @@
           "any": [
             {
               "eventDone": "lcq.event.guiwangdong_coop_pact"
-            },
-            {
-              "canonChapterAtLeast": 87
             }
           ]
         },
@@ -719,9 +715,6 @@
           "any": [
             {
               "eventDone": "lcq.event.shanghou_cures_ice_gu"
-            },
-            {
-              "canonChapterAtLeast": 125
             }
           ]
         },
@@ -891,7 +884,8 @@
         ],
         "canonChapter": 123,
         "briefId": "brief.ningyu.y6_door",
-        "objectiveId": "text.obj.ningyu.y6_door"
+        "objectiveId": "text.obj.ningyu.y6_door",
+        "keyStage": "R2"
       },
       {
         "id": "beat.ningyu.y6.knock",
@@ -915,9 +909,6 @@
           "any": [
             {
               "eventDone": "lcq.event.shanghou_cures_ice_gu"
-            },
-            {
-              "canonChapterAtLeast": 125
             }
           ]
         },
@@ -992,9 +983,6 @@
           "any": [
             {
               "eventDone": "lcq.event.shanghou_cures_ice_gu"
-            },
-            {
-              "canonChapterAtLeast": 125
             }
           ]
         },
@@ -1069,9 +1057,6 @@
           "any": [
             {
               "eventDone": "lcq.event.shanghou_cures_ice_gu"
-            },
-            {
-              "canonChapterAtLeast": 125
             }
           ]
         },

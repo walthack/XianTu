@@ -4478,6 +4478,24 @@
     },
     {
       "kind": "affinityWeight",
+      "id": "aff.w.lmz.pan_hard_truth",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "affinityWeight",
+      "id": "aff.w.lmz.pan_promise",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "affinityWeight",
+      "id": "aff.w.lmz.redlight_witness",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "affinityWeight",
       "id": "aff.w.lmz.reunion_laugh",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []

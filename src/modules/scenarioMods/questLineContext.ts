@@ -50,10 +50,10 @@ export function questLineOffer(save:any,eventId:string,focusId?:string){
  }
  return null;
 }
-/** 关窗规则改过的旧档迁移：拍的当前定义里线与拍都已无 closeWhen、又没有完成回执，旧 expired 记录作废；带 onExpire 的拍效果可能已落，不动（是否回滚待定）。 */
+/** 关窗规则改过的旧档迁移：拍的当前定义里线与拍都已无 closeWhen、又没有完成回执，旧 expired 记录作废；带 onExpire 的拍效果可能已落，不动（是否回滚待定）。关键拍（keyStage）清掉 expired 前先记进 missed，补做时不补好感（R-063）。 */
 export function clearStaleQuestLineExpiry(save:any){
  const state=save?.世界?.状态?.剧本模组?.questLineState;if(!state?.expired)return;
- for(const line of QUEST_LINES)for(const b of line.beats)if(state.expired[b.id]!==undefined&&!line.closeWhen&&!b.closeWhen&&!state.receipts?.[b.id]&&state.closedLines?.[line.id]===undefined&&!b.onExpire?.length)delete state.expired[b.id];
+ for(const line of QUEST_LINES)for(const b of line.beats)if(state.expired[b.id]!==undefined&&!line.closeWhen&&!b.closeWhen&&!state.receipts?.[b.id]&&state.closedLines?.[line.id]===undefined&&!b.onExpire?.length){if(b.keyStage)(state.missed||={})[b.id]??=state.expired[b.id];delete state.expired[b.id];}
 }
 export function expireQuestLineWindows(save:any){
  clearStaleQuestLineExpiry(save);

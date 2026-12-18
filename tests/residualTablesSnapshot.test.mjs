@@ -14,6 +14,23 @@ const snap = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
 const now = computeResidualSnapshot();
 const count = o => Object.keys(o).length;
 
+// PR-A 有意移除吕雉、月霜上限；保留原始快照，只在内存中删两条并重排探针索引。
+const affinitySnapshot = structuredClone(snap.affinityCaps);
+const removedCapIndices = affinitySnapshot.AFFINITY_CAPS.flatMap((c, i) => c.names.some(n => ['吕雉', '月霜'].includes(n)) ? [i] : []);
+const removedCapProbes = new Set([
+  ...removedCapIndices.flatMap(i => affinitySnapshot.AFFINITY_CAPS[i].names),
+  'liuchao.character.lv_zhi', 'lcq.character.yue_shuang',
+]);
+const reindexCap = index => index === null ? null : index - removedCapIndices.filter(i => i < index).length;
+affinitySnapshot.AFFINITY_CAPS = affinitySnapshot.AFFINITY_CAPS.filter((_, i) => !removedCapIndices.includes(i));
+affinitySnapshot.capTiers = affinitySnapshot.capTiers.filter((_, i) => !removedCapIndices.includes(i));
+for (const field of ['capFor', 'format', 'displayFallback']) {
+  affinitySnapshot[field] = Object.fromEntries(Object.entries(affinitySnapshot[field])
+    .filter(([key]) => !removedCapProbes.has(key.split('|')[0]))
+    .map(([key, value]) => [key, field === 'format' ? value : reindexCap(value)]));
+}
+affinitySnapshot.probeCount = count(affinitySnapshot.capFor);
+
 test('快照覆盖面：基线、关数与全书事件数', () => {
   assert.equal(snap.baseline, '048ca74a');
   assert.equal(now.stageCount, snap.stageCount);
@@ -30,8 +47,8 @@ test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 �
 });
 
 test('affinityCaps：AFFINITY_CAPS 深快照（cap 已解析成数值）＋每个名字／id × 关系标签的 affinityCapFor／formatAffinityCap', () => {
-  assert.deepStrictEqual(now.affinityCaps, snap.affinityCaps);
-  assert.equal(snap.affinityCaps.AFFINITY_CAPS.length, 13);
+  assert.deepStrictEqual(now.affinityCaps, affinitySnapshot);
+  assert.equal(now.affinityCaps.AFFINITY_CAPS.length, 11);
   assert.ok(snap.affinityCaps.AFFINITY_CAPS.every(c => typeof c.cap === 'number'));
   assert.equal(snap.affinityCaps.capFor['liuchao.character.__b0_none__|<undefined>'], null, '表外实体无上限');
 });
@@ -107,7 +124,7 @@ test('persistentLineEntries 缺口：algaeCollected 各依据（拍回执／路�
 test('反例：改动一条姿态档案文案／好感上限数值／一条锁文案，比对必须红', () => {
   const mutate = fn => { const copy = structuredClone(now); fn(copy); return copy; };
   assert.throws(() => assert.deepStrictEqual(mutate(c => { c.stanceProfiles.STANCE_PROFILES[0].constant[0] += '·'; }).stanceProfiles, snap.stanceProfiles));
-  assert.throws(() => assert.deepStrictEqual(mutate(c => { c.affinityCaps.AFFINITY_CAPS[0].cap += 1; }).affinityCaps, snap.affinityCaps));
+  assert.throws(() => assert.deepStrictEqual(mutate(c => { c.affinityCaps.AFFINITY_CAPS[0].cap += 1; }).affinityCaps, affinitySnapshot));
   assert.throws(() => assert.deepStrictEqual(mutate(c => { const k = c.branchDecision.lockedOrder[0]; c.branchDecision.LOCKED_DECISIONS[k][0][1] = '改过'; }).branchDecision, snap.branchDecision));
 });
 

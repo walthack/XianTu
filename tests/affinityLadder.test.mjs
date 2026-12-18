@@ -557,7 +557,7 @@ test('上限在命令层生效：达到上限后正向 add 被丢弃', async () 
     lookup: () => ({ favorability: 39, relationLabel: '政治盟友' }),
     capOf: affinityCapFor,
   });
-  const r = gate({ action: 'add', key: '社交.关系.吕雉.好感度', value: 10 });
+  const r = gate({ action: 'add', key: '社交.关系.义姁.好感度', value: 10 });
   assert.equal(r.command, null, '已达上限应丢弃');
   assert.match(r.warning, /已达上限/);
 });
@@ -569,7 +569,7 @@ test('上限只削正向，不阻止关系恶化', async () => {
     lookup: () => ({ favorability: 39, relationLabel: '政治盟友' }),
     capOf: affinityCapFor,
   });
-  assert.equal(gate({ action: 'add', key: '社交.关系.吕雉.好感度', value: -10 }).command.value, -10);
+  assert.equal(gate({ action: 'add', key: '社交.关系.义姁.好感度', value: -10 }).command.value, -10);
 });
 
 test('上限会把跨越上限的增量削到刚好触顶', async () => {
@@ -579,8 +579,8 @@ test('上限会把跨越上限的增量削到刚好触顶', async () => {
     lookup: () => ({ favorability: 35, relationLabel: '政治盟友' }),
     capOf: affinityCapFor,
   });
-  // 吕雉 cap=39（相识上限），当前 35 → 只放行 4
-  const r = gate({ action: 'add', key: '社交.关系.吕雉.好感度', value: 12 });
+  // 义姁 cap=39（相识上限），当前 35 → 只放行 4
+  const r = gate({ action: 'add', key: '社交.关系.义姁.好感度', value: 12 });
   assert.equal(r.command.value, 4);
   assert.match(r.warning, /触及上限/);
 });
@@ -606,7 +606,7 @@ test('无上限的角色返回 null，且上限说明不注入', async () => {
   const { affinityCapFor, formatAffinityCap } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
   assert.equal(affinityCapFor('乐明珠', '情人'), null);
   assert.equal(formatAffinityCap('乐明珠', '情人'), '');
-  assert.match(formatAffinityCap('吕雉', '政治盟友'), /关系上限.*相识/);
+  assert.match(formatAffinityCap('义姁', '政治盟友'), /关系上限.*相识/);
 });
 
 test('无专属档案的角色回落通用五维，不报错', async () => {

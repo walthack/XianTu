@@ -126,11 +126,10 @@
         "liuchao.character.le_mingzhu"
       ],
       "entry": {
-        "all": [
-          {
-            "eventDone": "lcq.event.s04_03"
-          }
-        ]
+        "acquaintedAtLeast": {
+          "actorId": "liuchao.character.le_mingzhu",
+          "kind": "encountered"
+        }
       },
       "resolution": {
         "endingId": null,
@@ -159,9 +158,6 @@
             "any": [
               {
                 "eventActive": "lcq.event.s04_04"
-              },
-              {
-                "canonChapterAtLeast": 56
               }
             ]
           },
@@ -234,7 +230,7 @@
               {
                 "kind": "affinityGrant",
                 "actorId": "liuchao.character.le_mingzhu",
-                "weightId": "aff.w.small_pos"
+                "weightId": "aff.w.lmz.pan_promise"
               },
               {
                 "kind": "memoryTicket",
@@ -262,7 +258,7 @@
               {
                 "kind": "affinityGrant",
                 "actorId": "liuchao.character.le_mingzhu",
-                "weightId": "aff.w.none"
+                "weightId": "aff.w.lmz.pan_hard_truth"
               },
               {
                 "kind": "memoryTicket",

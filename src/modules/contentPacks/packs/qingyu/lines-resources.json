@@ -153,6 +153,15 @@
     },
     "aff.w.lmz.harpoon_bandage": {
       "$num": "lineBonds.lemingzhu.harpoonBandage"
+    },
+    "aff.w.lmz.pan_promise": {
+      "$num": "lineBonds.lemingzhu.panPromise"
+    },
+    "aff.w.lmz.pan_hard_truth": {
+      "$num": "lineBonds.lemingzhu.panHardTruth"
+    },
+    "aff.w.lmz.redlight_witness": {
+      "$num": "lineBonds.lemingzhu.redlightWitness"
     }
   },
   "salience": {

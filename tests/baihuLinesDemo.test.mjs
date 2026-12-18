@@ -17,6 +17,8 @@ function fixture(beatId,{completed=[],active=[],affinity={}}={}){
  const loc=r.canon.locations.find(l=>l.id===b.locationId);save.角色.位置={描述:loc.name,地点ID:loc.id,x:loc.coordinates?.x??0,y:loc.coordinates?.y??0};
  if(b.sceneLocationId)save.角色.位置.locationId=b.sceneLocationId; // 路上的拍：玩家实际在行旅节点，不在正典地点（真实路径见 baihuLinesRealPath.test.mjs）
  for(const [id,v] of Object.entries(affinity)){const c=r.canon.characters.find(c=>c.id===id);save.社交.关系[id]||={角色ID:id,名字:c?.name||id,好感度:v};save.社交.关系[id].好感度=v;}
+ // 人物线入口改为相识；合成现场夹具显式记下已遇见线主人。
+ for(const owner of q.QUEST_LINES.find(l=>l.beats.some(x=>x.id===beatId)).ownerCharacterIds){r.acquaintances||={};r.acquaintances[owner]={characterId:owner,kind:'encountered'};}
  return {save,r,b};
 }
 const offered=f=>rt.getCurrentStoryExplorationActions(f.save).filter(a=>a.eventId===f.b.eventId);
@@ -213,16 +215,16 @@ test('L1 scores the moment she runs out; L4 shows the card echo only after the p
  assert.match(action(g,'act.lmz.l4.run.v_promised').previousBeat,/保守过秘密/);
  act(g,'act.lmz.l4.scold.v_promised');assert.equal(g.r.flags['branch.lmz.reunion'],'scolded');assert.equal(aff(g,LMZ),40+numbers.lineBonds.lemingzhu.reunionScold);
 });
-test('L5 is witness-only: one action, a confirmed player fact, no affinity change',()=>{
+test('L5 is witness-only: one action, a confirmed player fact, configured affinity bonus',()=>{
  const f=lmzFixture('beat.lmz.l5_redlight',{completed:['s05b_10_slave_revolt_and_phoenix_change']});
  assert.deepEqual(offered(f).map(a=>a.actionId),['act.lmz.l5.witness']);
  act(f,'act.lmz.l5.witness');
- assert.equal(f.r.playerKnowledge['fact.lmz.phoenix_change'].status,'confirmed');assert.equal(f.r.flags['branch.lmz.phoenix_change'],'seen');assert.equal(aff(f,LMZ),40);
+ assert.equal(f.r.playerKnowledge['fact.lmz.phoenix_change'].status,'confirmed');assert.equal(f.r.flags['branch.lmz.phoenix_change'],'seen');assert.equal(aff(f,LMZ),40+numbers.lineBonds.lemingzhu.redlightWitness);
 });
 test('the existing 「别跟潘师姐说」 beat now records its answer, takes its penalty from config, and defaults to none',()=>{
  const base={completed:['s04_03'],active:['s04_04'].slice(0,0)};
  const mk=()=>lmzFixture('beat.le_mingzhu.s04_03.pan_secret',base);
- const a=mk();act(a,'act.lmz.promise_silence');assert.equal(a.r.flags['branch.lmz.pan_secret'],'promised');assert.equal(aff(a,LMZ),43);
+ const a=mk();act(a,'act.lmz.promise_silence');assert.equal(a.r.flags['branch.lmz.pan_secret'],'promised');assert.equal(aff(a,LMZ),40+numbers.lineBonds.lemingzhu.panPromise);
  const b=mk();act(b,'act.lmz.tease_with_pan');assert.equal(b.r.flags['branch.lmz.pan_secret'],'teased');assert.equal(aff(b,LMZ),40+numbers.lineBonds.lemingzhu.teasePenalty);
  const c=mk();act(c,'act.lmz.hard_truth');assert.equal(c.r.flags['branch.lmz.pan_secret'],'hard_truth');
  const d=mk();rt.advanceScenarioRuntime(d.save);assert.equal(d.r.flags['branch.lmz.pan_secret'],undefined);
@@ -230,9 +232,9 @@ test('the existing 「别跟潘师姐说」 beat now records its answer, takes i
  d.r.activeEventIds=[next.id];d.save.角色.位置={描述:at.name,地点ID:at.id,x:at.coordinates?.x??0,y:at.coordinates?.y??0};
  ctxmod.expireQuestLineWindows(d.save);
  assert.equal(d.r.flags['branch.lmz.pan_secret'],'none');assert.equal(aff(d,LMZ),40);assert.equal(d.r.questLineState.receipts[d.b.id],undefined);
- // the next stage (chapter floor 56) closes it even though s04_04 never exists there; an answered window is never overwritten
+ // 章节不再关窗；保留 s04_04 事件开窗后的关窗，已回应的选择不被覆盖
  const ctx={completedEventIds:[],presentActorIds:[],knownFactIds:[],chapterOrder:{},currentChapterOrder:55,affinity:{},flags:{}};
- assert.equal(q.lineConditionMet(d.b.closeWhen,ctx),false);assert.equal(q.lineConditionMet(d.b.closeWhen,{...ctx,currentChapterOrder:56}),true);
+ assert.equal(q.lineConditionMet(d.b.closeWhen,ctx),false);assert.equal(q.lineConditionMet(d.b.closeWhen,{...ctx,currentChapterOrder:56}),false);assert.equal(q.lineConditionMet(d.b.closeWhen,{...ctx,activeEventIds:[next.id]}),true);
  const g=mk();act(g,'act.lmz.promise_silence');g.r.activeEventIds=[next.id];g.save.角色.位置=d.save.角色.位置;ctxmod.expireQuestLineWindows(g.save);assert.equal(g.r.flags['branch.lmz.pan_secret'],'promised');
 });
 test('sharing the mushroom is an independent bonus that never replaces the answer',()=>{

@@ -16,7 +16,7 @@ function baseSave({ completed = [], offscreen = [], granted, events = [], relati
     社交: {
       关系: relations || {
         小紫: { 名字: '小紫', 好感度: 40, 与玩家关系: '主仆' },
-        吕雉: { 名字: '吕雉', 好感度: 38, 与玩家关系: '政治盟友' },
+        义姁: { 名字: '义姁', 好感度: 38, 与玩家关系: '政治盟友' },
       },
     },
     世界: {
@@ -36,7 +36,7 @@ function baseSave({ completed = [], offscreen = [], granted, events = [], relati
           canon: {
             characters: [
               { id: 'c.xiaozi', name: '小紫' },
-              { id: 'c.lvzhi', name: '吕雉' },
+              { id: 'c.yixu', name: '义姁' },
             ],
           },
         },
@@ -86,7 +86,7 @@ test('登记之后新完成的事件正常给分', async () => {
   });
   const { saveData } = advanceScenarioRuntime(save);
   assert.equal(favOf(saveData, '小紫'), 48, 'critical 事件应给 +8');
-  assert.equal(favOf(saveData, '吕雉'), 38, '不相关角色不变');
+  assert.equal(favOf(saveData, '义姁'), 38, '不相关角色不变');
 });
 
 test('普通事件给较小增量', async () => {
@@ -128,13 +128,13 @@ test('每个事件只结算一次（completedEventIds 是累积的）', async ()
 
 test('结算仍受 cap 约束：立场先于情感者不会被共历事件突破', async () => {
   const { advanceScenarioRuntime } = await runtimePromise;
-  // 吕雉 cap = 39（相识上限）。当前 38，critical 给 +8 应止步于 39。
+  // 义姁 cap = 39（相识上限）。当前 38，critical 给 +8 应止步于 39。
   const save = baseSave({
     completed: ['e1'],
     granted: [],
-    events: [{ id: 'e1', name: '同谋', critical: true, relatedCharacterIds: ['c.lvzhi'] }],
+    events: [{ id: 'e1', name: '同谋', critical: true, relatedCharacterIds: ['c.yixu'] }],
   });
-  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '吕雉'), 39, '应被 cap 截住');
+  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '义姁'), 39, '应被 cap 截住');
 });
 
 test('已达上限者直接跳过，不写入', async () => {
@@ -142,10 +142,10 @@ test('已达上限者直接跳过，不写入', async () => {
   const save = baseSave({
     completed: ['e1'],
     granted: [],
-    events: [{ id: 'e1', name: '同谋', critical: true, relatedCharacterIds: ['c.lvzhi'] }],
-    relations: { 吕雉: { 名字: '吕雉', 好感度: 39, 与玩家关系: '政治盟友' } },
+    events: [{ id: 'e1', name: '同谋', critical: true, relatedCharacterIds: ['c.yixu'] }],
+    relations: { 义姁: { 名字: '义姁', 好感度: 39, 与玩家关系: '政治盟友' } },
   });
-  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '吕雉'), 39);
+  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '义姁'), 39);
 });
 
 test('关系表里没有的角色不会被凭空创建', async () => {

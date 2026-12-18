@@ -35,6 +35,7 @@ test('south optional emotional input invokes host classifier after Baihu escape 
  s.系统.扩展.清羽记开局={kind:'qingyu-demo-v1'};r.completedEventIds=['lcq.event.baihu_shangguan_escape','lcq.event.s04_03'];r.activeEventIds=['lcq.event.s04_01'];r.worldTurn=10;
  const loc=r.canon.locations.find(l=>l.id===b.locationId);s.角色.位置={描述:loc.name,地点ID:loc.id,x:loc.coordinates.x,y:loc.coordinates.y};
  s.社交.关系['liuchao.character.le_mingzhu']={角色ID:'liuchao.character.le_mingzhu',名字:'乐明珠',好感度:40};
+ r.acquaintances||={};r.acquaintances['liuchao.character.le_mingzhu']={characterId:'liuchao.character.le_mingzhu',kind:'encountered'};
  let calls=0;const out=await intent.resolveNaturalIntent({saveData:s,playerText:'我保证替她保密',generate:async()=>{calls++;return JSON.stringify({actionId:'act.lmz.promise_silence',eventId:b.eventId,source:'exploration_engine',evidence:'替她保密',certainty:'high',affinityDelta:25});}});
  assert.equal(calls,1);assert.equal(out.kind,'matched');r.worldTurn++;
  assert.equal(rt.recordStoryEventStructuredAction(s,out.selection).completed,true);

@@ -153,6 +153,8 @@ export function settleQuestLineEffects(
     const kinds = new Set(settle.skipEffectKinds ?? []);
     plan.effects = plan.effects.filter((e: LineEffect) => !(kinds.has(e.kind) && 'actorId' in e && leftHere.has(String((e as { actorId?: string }).actorId))));
   }
+  // 旧档错过的关键拍补做：回执照记（补阶段），好感不补（规则库 R-063）。
+  if (offer.beat.keyStage && state.missed?.[offer.beat.id] !== undefined) plan.effects = plan.effects.filter((e: LineEffect) => e.kind !== 'affinityGrant');
   const ctx: EffectContext = {
     save, r, event, actionId, receiptId, line: offer.line, beatObjective: offer.beat.objective, hostDelta,
     majorResponse: hostDelta !== undefined && Math.abs(clampLineAffinityDelta(hostDelta)) >= Number(numbers().lineBonds.majorResponse.delta),

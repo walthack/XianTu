@@ -205,6 +205,35 @@ test('白名单拍：死亡时不出按钮，既有无回执旧档也不绕过',
   assert.ok(!P.isInParty(rt(save), NY));
 });
 
+test('旧档已存三选项合同（含「未能同行」动作、正文还是接回场面）：凝羽已死时三个动作都点不了、不落编年史；写成失踪当没写，照常两项', () => {
+  for (const id of [SONG, TQ]) {
+    const blockedId = a => a.id.endsWith('.party_rejoin.' + NY + '.blocked');
+    const stored = save => rt(save).events.find(e => e.id === id).playerCompletionContract.actions;
+    const save = village(id);
+    const [take] = pair(offers(save, id));
+    // 旧档形状：合同里存着三选项，「未能同行」那一项的正文仍是接回成功的场面。
+    assert.match(stored(save).find(blockedId).outcomeText.success, /凝羽随你同行/);
+    rt(save).flags['character.ning_yu.status'] = 'dead';
+    LR.applyLoadRepairs(save);
+    assert.deepEqual(offers(save, id), []);
+    for (const action of stored(save)) {
+      const tried = structuredClone(save);
+      rt(tried).worldTurn++;
+      const receipt = R.recordStoryEventStructuredAction(tried, { ...take, actionId: action.id });
+      assert.ok(!receipt.attempted && !receipt.completed, action.id + ' ' + JSON.stringify(receipt));
+      const r = rt(R.advanceScenarioRuntime(tried).saveData);
+      assert.ok(!L.orderedDoneEventIds(r).includes(id));
+      assert.ok(!r.chronicle.some(e => e.id.endsWith('.' + id)), '没接回就不该有这一拍的编年史');
+      assert.ok(!P.isInParty(r, NY));
+      assert.equal(r.flags['branch.ningyu.song_village_returned'], undefined);
+    }
+    const missing = village(id);
+    rt(missing).flags['character.ning_yu.status'] = 'missing';
+    pair(offers(missing, id));
+    assert.ok(!actions(missing).some(a => a.actionId.endsWith('.blocked')));
+  }
+});
+
 test('救萧拍两种选择都不能跳过战斗，场面按实际选择结算', async () => {
   const host = await loadTs('../src/modules/sceneModule/host/controller.ts');
   const ext = await loadTs('../src/modules/sceneModule/host/ext.ts');
