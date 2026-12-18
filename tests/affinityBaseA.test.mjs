@@ -225,3 +225,27 @@ test('h: 没错过的拔叉拍正常首次完成，照配置加好感', () => {
     assert.ok(runtimeOf(next).questLineState.receipts[HARPOON]);
   }
 });
+test('i: 原事件已走完的旧档——人回到海神庙、乐明珠在场可补做拔叉且不加好感；离开海神庙就不出（现状，离场后的补法留给 PR-D）', () => {
+  const HOST = 'lcq.event.pull_harpoon_lemingzhu';
+  const finished = () => {
+    const save = harpoonSave({ expired: { [HARPOON]: 7 } }), r = runtimeOf(save);
+    r.activeEventIds = [];
+    (r.chronicle ||= []).push({ id: 'chronicle.prev.' + HOST, stageId: 'prev', type: 'event', title: '', sequence: r.chronicle.length + 1 });
+    loadRepairs.applyLoadRepairs(save);
+    return save;
+  };
+  const save = finished(), [selection] = harpoonActions(save);
+  assert.ok(selection, '原事件已完成、不再激活，仍可补做');
+  const before = affinityOf(save);
+  runtimeOf(save).worldTurn++;
+  assert.equal(rt.recordStoryEventStructuredAction(save, selection).completed, true);
+  const next = rt.advanceScenarioRuntime(save).saveData;
+  assert.equal(affinityOf(next), before);
+  assert.equal(runtimeOf(next).questLineState.receipts[HARPOON].outcome, 'success');
+
+  const away = finished(), r = runtimeOf(away);
+  const elsewhere = r.canon.locations.find(l => l.id !== bond.beats.find(b => b.id === HARPOON).locationId && l.coordinates);
+  away.角色.位置 = { 描述: elsewhere.name, 地点ID: elsewhere.id, x: elsewhere.coordinates.x, y: elsewhere.coordinates.y };
+  assert.deepEqual(harpoonActions(away), []);
+  assert.equal(r.questLineState.missed[HARPOON], 7, '曾错过标记留着，回到场景仍可补');
+});
