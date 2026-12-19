@@ -1,23 +1,10 @@
 {
-  "version": 1,
-  "note": "总策划定稿 2026-12-16 22:53（满员换人 §12）。version 为格式版本。enabled 为总开关，S-1～S-4 合入且防卡死通过后由总策划开启。extraLines 用 lineId 和 regions 补足 nation-lines 未登记的地区。lineEntries 按 lineId 列出入口 eventIds，取 story-axis.stageOrder 各线首关 canon rail 首拍及地图入口，插入拍按宿主判定。inLineFullPolicy 只管线内满员入队，swapAtJoin 允许当场换人或不要新人，waitlist 回退到候补。entrySwapWithoutJoin 允许进线无人入队时调整同行。recall 在待命地点接回，anytimeWhenNotFull 允许未满随时接，swapOnlyAtLineEntry 允许满员仅在线入口换。standby 的 absenceText 让待命者后续用缺席文本，skipAffinity 按 #271 跳过好感结算。standbyLocations 为 partyJoins 每位 characterId 配置据点或商号 locationId 和显示名 label，暂用占位。legacy 的 waitlistAsStandby 将老档候补视为可接回的待命者，overCapacityForceSwapAtNextEntry 让超员老档读档不改队，到下个入口再强制选择。texts 中 swap、decline、recall、entrySwap 是换人、拒绝、接回、进线调整按钮，standbyNote、forceSwapNote 是待命及老档超员提示，{name} 为同伴，{new} 为新人，{place} 为待命地点。",
+  "version": 2,
+  "note": "用户 2026-12-18 19:49 定稿的新队伍换人规则（规则库 R-025、R-026），取代 2026-12-16 22:53 的「只在进线时换人」。version 为格式版本。enabled 为总开关，后续各 PR 合入且防卡死通过后由总策划开启。inLineFullPolicy 只管线内满员入队，swapAtJoin 在当拍问玩家换下谁或不要新人，waitlist 回退到候补；未满时直接入队，不问。解散：非战斗、非剧情锁定段随时可让非强制同伴离队，回 standbyLocations 里各自的据点或商号待命。recall 管接回，必须人在对应待命地点，anytimeWhenNotFull 允许未满时直接入队，swapOnSiteWhenFull 允许满员时在现场选一人换下，blockedStatuses 是只对接回生效的额外状态（养伤 longrest），和 party-absence-rules.json 的 partyStateBlocksJoin 合起来就是不可接回的状态表。两层锁里，战斗中不可解散、不可接回、满员入队不可换人，剧情强制同行不可解散，已死或养伤不可接回，都由判定函数直接处理，不设开关；storyLocks 是剧情锁定段表，每段 id 唯一，startEventId 完成后锁定，endEventIds 任一完成后解除，锁定期间禁止解散、接回和切地图回据点，本表暂空，待按锁定段清单对到仓库事件后填。standby 的 absenceText 让待命者后续用缺席文本，skipAffinity 按 #271 跳过好感结算。standbyLocations 为 partyJoins 每位 characterId 配置据点或商号 locationId 和显示名 label，暂用占位。legacy 的 waitlistAsStandby 将老档候补视为可接回的待命者，overCapacityForceSwap 让超员老档按现行规则强制选出换下谁。texts 中 swap、decline、recall、dismiss 是换人、不要新人、接回、解散按钮，standbyNote、forceSwapNote 是待命及老档超员提示，lockedNote 是剧情锁定期间的提示（用户定稿原句），{name} 为同伴，{new} 为新人，{place} 为待命地点。",
   "enabled": false,
-  "extraLines": [
-    { "lineId": "saiwai", "regions": ["塞外"] }
-  ],
-  "lineEntries": [
-    { "lineId": "saiwai", "eventIds": ["lcq.event.s01_01"] },
-    { "lineId": "nanhuang", "eventIds": ["lcq.event.s03b_snake_flower_bridge_01"] },
-    { "lineId": "jin", "eventIds": ["lcq.event.s07_00a_shanghou_trading_house"] },
-    { "lineId": "song", "eventIds": ["lcq.event.s10_01_jiangzhou_order", "lcq.event.s09_07_feiniao_infiltration"], "note": "s09_07 是「跳晋入宋」地图入口的首拍，所在关按地区算晋，入口算宋线进线点（总策划 2026-12-18 16:46 定）。" },
-    { "lineId": "taiquan", "eventIds": ["lyl.event.taiquan_sacred_fruit_01", "lyl.event.taiquan_sacred_fruit_07"], "note": "_07 是苍澜地图入口的首拍。" },
-    { "lineId": "han", "eventIds": ["lyl.event.s05_01"] },
-    { "lineId": "tang", "eventIds": ["lyg.event.tang_liuxianping_arrive"], "note": "唐线 rail-extra-beats 在 s03_01 前插入留仙坪三拍，取合并后的实际首拍。" },
-    { "lineId": "qin", "eventIds": ["liuchao.event.qin_hook_fangshi_rumor"], "note": "秦关在主轴之外，地图入口和首拍相同，只列一次。" }
-  ],
   "inLineFullPolicy": "swapAtJoin",
-  "entrySwapWithoutJoin": true,
-  "recall": { "anytimeWhenNotFull": true, "swapOnlyAtLineEntry": true },
+  "recall": { "anytimeWhenNotFull": true, "swapOnSiteWhenFull": true, "blockedStatuses": ["longrest"] },
+  "storyLocks": [],
   "standby": { "absenceText": true, "skipAffinity": true },
   "standbyLocations": [
     { "characterId": "liuchao.character.ning_yu", "locationId": "placeholder.standby.ning_yu", "label": "【待剧情给地点】" },
@@ -27,13 +14,14 @@
     { "characterId": "liuchao.character.yun_cang_feng", "locationId": "placeholder.standby.yun_cang_feng", "label": "【待剧情给地点】" },
     { "characterId": "liuchao.character.xie_yi", "locationId": "placeholder.standby.xie_yi", "label": "【待剧情给地点】" }
   ],
-  "legacy": { "waitlistAsStandby": true, "overCapacityForceSwapAtNextEntry": true },
+  "legacy": { "waitlistAsStandby": true, "overCapacityForceSwap": true },
   "texts": {
     "swap": "换下{name}，带上{new}【临时文本·待剧情核】",
     "decline": "不带{new}【临时文本·待剧情核】",
     "recall": "接回{name}【临时文本·待剧情核】",
-    "entrySwap": "调整同行【临时文本·待剧情核】",
+    "dismiss": "让{name}回{place}待命【临时文本·待剧情核】",
     "standbyNote": "{name}回{place}等你。【临时文本·待剧情核】",
-    "forceSwapNote": "同行人数已超上限，请选出要回去待命的同伴。【临时文本·待剧情核】"
+    "forceSwapNote": "同行人数已超上限，请选出要回去待命的同伴。【临时文本·待剧情核】",
+    "lockedNote": "眼下情势紧迫，脱身后方可调换同伴"
   }
 }
