@@ -287,6 +287,9 @@
         </div>
       </div>
 
+      <!-- 同伴：解散、接回（新换人规则；总开关关闭时整块不渲染） -->
+      <PartySwapPanel />
+
       <!-- 人物任务：这一拍因为谁而不一样；空则整块不渲染 -->
       <div v-if="characterBeats.length" class="collapsible-section quest-section">
         <div class="section-header" @click="beatsCollapsed = !beatsCollapsed">
@@ -459,6 +462,7 @@ import { LOCAL_TALENTS } from '@/data/creationData';
 import DetailModal from '@/components/common/DetailModal.vue';
 import StatusDetailCard from './components/StatusDetailCard.vue';
 import EpistemicLedgerPanel from './components/EpistemicLedgerPanel.vue';
+import PartySwapPanel from './components/PartySwapPanel.vue';
 import { useGameStateStore } from '@/stores/gameStateStore';
 import { useUIStore } from '@/stores/uiStore';
 import type { StatusEffect } from '@/types/game.d.ts';
