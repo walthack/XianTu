@@ -92,9 +92,15 @@ for (const [entryId, lineId, optionalId, triggerId, optionalAction] of [
     const entry = P.CONTENT_PACKS.mapEntries.find(e => e.id === entryId);
     let s = save();
     const time = clone(s.元数据.时间);
+    // 待命记录（存档字段 partyStandby）跟着进入口关，入口关里新写的也跟着回出发线。
+    const standby = { version: 1, records: [{ characterId: 'liuchao.character.ning_yu', source: 'dismiss' }] };
+    rt(s).partyStandby = clone(standby);
     const selection = M.selectMapTravel(s, entry.locationId);
     assert.equal(selection.routeId, entry.id);
     assert.equal(M.settleMapTravel(s, selection, mods), true);
+    assert.deepEqual(rt(s).partyStandby, standby);
+    standby.records.push({ characterId: 'liuchao.character.xiao_zi', afterEventId: triggerId, source: 'dismiss' });
+    rt(s).partyStandby = clone(standby);
     assert.deepEqual(s.元数据.时间, time, '入口转场不计天数');
     const suffix = [...CR.getCanonRailProfile(rt(s)).orderedEventIds];
     assert.equal(suffix.length, 4);
@@ -109,6 +115,7 @@ for (const [entryId, lineId, optionalId, triggerId, optionalAction] of [
     assert.equal(returned.ok, true, returned.reason);
     s = clone(returned.saveData); // 模拟存档 JSON 往返，恢复只靠跨关历史。
     assert.equal(s.系统.扩展.mapEntryResume, undefined);
+    assert.deepEqual(rt(s).partyStandby, standby);
     const bag = clone(s.角色.背包);
     const receipts = clone(rt(s).inventoryTransferReceipts || []);
     const consequences = clone(rt(s).beatConsequenceReceipts || {});
