@@ -64,7 +64,7 @@ export function partySwapView(save: unknown): PartySwapView | undefined {
   return {
     ...(locked ? { lockNote: texts.lockedNote } : {}),
     members, standby,
-    ...(excess ? { over: { excess: excess.excess, note: texts.forceSwapNote, mustChoose: !excess.locked && choosable, candidates: excess.candidates } } : {}),
+    ...(excess ? { over: { excess: excess.excess, note: choosable ? texts.forceSwapNote : texts.forceSwapEmptyNote, mustChoose: !excess.locked && choosable, candidates: excess.candidates } } : {}),
   };
 }
 

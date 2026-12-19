@@ -14,7 +14,7 @@ import { indexIds, orderedDoneEventIds, playerLedgerRules } from './playerLedger
 
 export { partyForcedMembers, partyStandbyMembers } from './partyLedger';
 
-const textKeys = ['swap', 'decline', 'recall', 'dismiss', 'standbyNote', 'forceSwapNote', 'lockedNote'] as const;
+const textKeys = ['swap', 'decline', 'recall', 'dismiss', 'standbyNote', 'forceSwapNote', 'forceSwapEmptyNote', 'lockedNote'] as const;
 export interface StandbyLocation { characterId: string; locationId: string; label: string }
 /** 剧情锁定段：startEventId 完成后锁定，endEventIds 任一完成后解除。 */
 export interface StoryLock { id: string; startEventId: string; endEventIds: string[]; note?: string }

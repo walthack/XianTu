@@ -4,6 +4,9 @@ import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
 import { formalNewSave, loadMainlineMods, rt, step, withFixedHost } from './mainlineWalker.mjs';
 
+// 新换人规则总开关已打开（用户 2026-12-19 定）：入队拍不再问「带上／不带」。本文件测的是总开关关闭时的旧流程（回退用），这里固定为关闭。
+const SWAP_RULES = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
+SWAP_RULES.setPartySwapRulesForTest({ ...SWAP_RULES.partySwapRules(), enabled: false });
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const P = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
 const I = await loadTs('../src/modules/scenarioMods/identityLedger.ts');
@@ -66,9 +69,9 @@ function village(id) {
   return save;
 }
 
-test('按钮文案统一为「带上」「不带」，仍标临时文本', () => {
-  assert.equal(TAKE, '带上【临时文本·待剧情核】');
-  assert.equal(LEAVE, '不带【临时文本·待剧情核】');
+test('按钮文案统一为「带上」「不带」', () => {
+  assert.equal(TAKE, '带上');
+  assert.equal(LEAVE, '不带');
 });
 
 test('凝羽入队拍选「不带」：她的共历好感不结算，同拍别人的共历好感照常', () => withFixedHost(async () => {

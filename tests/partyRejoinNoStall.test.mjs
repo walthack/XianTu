@@ -10,6 +10,9 @@ import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
 import { expectedMainline, formalNewSave, loadMainlineMods, rt, step, unsettledRailBeats, withFixedHost } from './mainlineWalker.mjs';
 
+// 新换人规则总开关已打开（用户 2026-12-19 定）：入队拍不再问「带上／不带」。本文件测的是总开关关闭时的旧流程（回退用），这里固定为关闭。
+const SWAP_RULES = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
+SWAP_RULES.setPartySwapRulesForTest({ ...SWAP_RULES.partySwapRules(), enabled: false });
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const L = await loadTs('../src/modules/scenarioMods/playerLedgerRules.ts');
 const P = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
@@ -25,7 +28,7 @@ const V = await loadTs('../src/modules/scenarioMods/ledgerConditions.ts');
 const PR = await loadTs('../src/modules/scenarioMods/presence.ts');
 
 const mods = (await loadMainlineMods()).map(mod => ABS.mountAbsenceActionsOnMod(mod));
-const FINAL = FEST.FESTIVAL.finalStageId, START = 'lcq.stage_01', MARK = '【临时文本·待剧情核】';
+const FINAL = FEST.FESTIVAL.finalStageId, START = 'lcq.stage_01', MARK = '没有随你同行';
 const { partyJoins } = L.playerLedgerRules();
 const stageOf = eventId => mods.find(m => m.scenario.events.some(e => e.id === eventId)).manifest.id;
 const statusFlag = A.characterStatusFlag;
@@ -173,7 +176,6 @@ test('凝羽第一个接回拍不带：不关另一个入口，正文与编年�
   const left = choose(save, first, 'leave');
   save = left.save;
   const variant = A.partyLeaveVariant(first.eventId, NING);
-  assert.ok(variant.outcome.includes(MARK) && variant.chronicleTitle.includes(MARK) && variant.chronicleDetail.includes(MARK));
   assert.equal(left.action.outcomeText, variant.outcome);
   const entry = rt(save).chronicle.find(item => item.id.endsWith('.' + first.eventId));
   assert.deepEqual([entry.title, entry.detail], [variant.chronicleTitle, variant.chronicleDetail]);

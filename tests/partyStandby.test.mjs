@@ -29,7 +29,9 @@ const fourJoins = { ...ledger, partyLeaves: [{ eventId: LATER, characterId: NING
   { eventId: JOIN, characterId: NING }, { eventId: SHOAL, characterId: ZI }, { eventId: TRUST, characterId: XIAO }, { eventId: RESCUE, characterId: WU },
 ] };
 
-test('总开关关闭：不能解散、不写存档；存档里已有的待命记录不读，在队账和没有这个字段时一样', () => {
+test('总开关关闭：不能解散、不写存档；存档里已有的待命记录不读，在队账和没有这个字段时一样', t => {
+  t.after(() => S.setPartySwapRulesForTest());
+  S.setPartySwapRulesForTest({ ...rules, enabled: false });
   assert.equal(S.partySwapEnabled(), false);
   const state = runtime(JOIN, TRUST, RESCUE), before = clone(state);
   assert.deepEqual(S.dismissToStandby(state, NING), { ok: false, reason: 'disabled' });
@@ -163,6 +165,7 @@ test('读档入口：开关关时不写待命记录、候补照旧；开关开�
   // 把四人入队的规则表配上真实新档的编年史格式，造出一个候补。
   L.setPlayerLedgerRulesForTest(fourJoins);
   t.after(() => { S.setPartySwapRulesForTest(); L.setPlayerLedgerRulesForTest(); });
+  S.setPartySwapRulesForTest({ ...rules, enabled: false });
   const state = rt(fresh);
   state.chronicle ||= [];
   for (const id of [JOIN, SHOAL, TRUST, RESCUE]) state.chronicle.push({ id: 'chronicle.prev.' + id, type: 'event', stageId: 'prev', sequence: state.chronicle.length + 1 });

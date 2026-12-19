@@ -4,8 +4,8 @@
  "note": "PR-02 缺席版/措辞版挂载表。whenAny：外层 OR、内层 AND；absence.<id> 为该条是否触发。texts 为剧情策划复核过的正式文本；没有 texts 的条目显示 placeholder。sourceReplacements 为原文替换类。第 36 条石刚只备查，不挂。 南荒必须走完（用户 2026-12-17 定）：没走南荒专用的第 21、32、43–48 条已撤。retired＝撤掉的条目，只给读档用：旧档里烘焙的 absence.<id>／absenceOpen.<id> 条件和缺席版动作按它清掉，originalConditions 是该拍原来的开放条件。",
  "companionRefusals": {
   "note": "玩家在入队拍选「不带」后，牵涉此人的拍前面加的一句（partyRefusal.ts 按内容自动分两种：separate＝这拍就是找他或由他来办；absent＝他只是顺带在场，写到他的分句一并去掉）。某拍要正式稿时在 entries 加一条，whenAny 写 partyRejoin.<入队拍>:<角色> eq leave，命中后不再加这句。",
-  "separate": "【临时文本·待剧情核】{name}没有随你同行，这一拍里{name}是自行到场，事毕也不跟着你的队伍。",
-  "absent": "【临时文本·待剧情核】{name}没有随你同行，这一拍{name}不在场。"
+  "separate": "{name}没有随你同行，这一拍里{name}是自行到场，事毕也不跟着你的队伍。",
+  "absent": "{name}没有随你同行，这一拍{name}不在场。"
  },
  "entries": [
   {

@@ -27,10 +27,10 @@ const EVENT = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return';
 const EVENT_TAIQUAN = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
 const TAIQUAN_STAGE = 'lyl.taiquan_sacred_fruit';
 const LABEL = '去接凝羽';
-const choices = ['带上【临时文本·待剧情核】', '不带【临时文本·待剧情核】'];
+// 新换人规则总开关已打开（用户 2026-12-19 定）：接回拍不再问「带上／不带」，只出原动作一项，做了就入队。
 function checkChoices(actions, eventId) {
-  assert.deepEqual(actions.map(a => a.eventId), [eventId, eventId]);
-  choices.forEach((text, i) => assert.ok(actions[i].label.endsWith(text), actions[i].label));
+  assert.deepEqual(actions.map(a => a.eventId), [eventId]);
+  assert.ok(actions[0].label.endsWith(LABEL), actions[0].label);
 }
 
 const done = save => L.orderedDoneEventIds(rt(save));
@@ -81,10 +81,10 @@ test('② 进小瀛洲关就出（2026-12-15 起不等问清纸钞）；凝羽�
   assert.deepEqual(offered(still), []);
 }));
 
-/** 明确选择「带上他」，返回执行后的存档。 */
+/** 做「去接凝羽」，返回执行后的存档。 */
 function fetchNingyu(from) {
   const save = clone(from);
-  const action = offered(save).find(a => a.label.endsWith(choices[0]));
+  const [action] = offered(save);
   rt(save).worldTurn++;
   const receipt = R.recordStoryEventStructuredAction(save, action);
   assert.ok(receipt.attempted && receipt.completed, JSON.stringify(receipt));
@@ -100,11 +100,11 @@ test('③ 不限地点：默认路线纸钞问完时人在临安，出；人不�
   checkChoices(offered(away), EVENT);
 }));
 
-test('④a 小瀛洲关：人物线出两种选择，带上后玩家留在原地、这一拍收场不再出', () => withFixedHost(async () => {
+test('④a 小瀛洲关：人物线出「去接凝羽」一项，接回后玩家留在原地、这一拍收场不再出', () => withFixedHost(async () => {
   const save = clone(W.afterPlan);
   const actions = offered(save);
   checkChoices(actions, EVENT);
-  // 原动作保留作合同依据，实际只展示归队选择。
+  // 展示的就是合同里的原动作。
   assert.equal(rt(save).events.find(e => e.id === EVENT).playerCompletionContract.actions[0].label, LABEL);
   const entry = V.questLineView(save).character.find(c => c.eventId === EVENT);
   assert.ok(entry, '人物日志里有这一拍');

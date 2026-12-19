@@ -9,6 +9,10 @@ import { loadTs } from './loadTs.mjs';
 const PL = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
 const ABS = await loadTs('../src/modules/scenarioMods/partyAbsenceRules.ts');
 const ID = await loadTs('../src/modules/scenarioMods/identityLedger.ts');
+const SW = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
+// 新换人规则总开关已打开（用户 2026-12-19 定）：入队拍不再问带不带，离队（不是死亡、失踪）的人再遇入队拍直接入队（PR #281）。
+// PR-01「离队后晚做的入队拍不加回」只在总开关关闭的旧规则下成立，用 legacy 包起来测。
+const legacy = fn => { SW.setPartySwapRulesForTest({ ...SW.partySwapRules(), enabled: false }); try { return fn(); } finally { SW.setPartySwapRulesForTest(); } };
 const RULES = (await import('../mod-kit/party-absence-rules.json', { with: { type: 'json' } })).default;
 
 const WU = 'liuchao.character.wu_er_lang', YUN = 'liuchao.character.yun_cang_feng', XIE = 'liuchao.character.xie_yi', ZI = 'liuchao.character.xiao_zi', NY = 'liuchao.character.ning_yu', XIAO = 'liuchao.character.xiao_yao_yi';
@@ -34,12 +38,14 @@ test('配置：白名单只放凝羽接回两拍；状态写入只接小紫唐�
 
 test('②-1 武二郎：正常顺序离队后不在队；晚做招募不再把他加回', () => {
   assert.equal(inParty([WUER_JOIN, DEPART], WU), false);
-  assert.equal(inParty([DEPART, WUER_JOIN], WU), false);
+  assert.equal(legacy(() => inParty([DEPART, WUER_JOIN], WU)), false);
+  assert.equal(inParty([DEPART, WUER_JOIN], WU), true, '总开关打开：晚做的入队拍直接入队');
 });
 
 test('②-2 云苍峰：分手后晚做黑石滩不再把他加回', () => {
   assert.equal(inParty([SHOAL, DEPART], YUN), false);
-  assert.equal(inParty([DEPART, SHOAL], YUN), false);
+  assert.equal(legacy(() => inParty([DEPART, SHOAL], YUN)), false);
+  assert.equal(inParty([DEPART, SHOAL], YUN), true, '总开关打开：晚做的入队拍直接入队');
 });
 
 test('②-3 谢艺：托付离队、死亡后晚做黑石滩不再把他加回（flags 记 dead，或场景账记 dead）', () => {
@@ -105,5 +111,7 @@ test('②-6 凝羽：接回后晚做解蛊确认不再移出（PR-05 已修）',
 });
 
 test('萧遥逸：离队后不进白名单，晚做救萧或太泉强制同行都不加回', () => {
-  assert.equal(inParty(['lyl.event.taiquan_portal_exit', 'lcq.event.s12_10_rescue_xiao'], XIAO), false);
+  const late = ['lyl.event.taiquan_portal_exit', 'lcq.event.s12_10_rescue_xiao'];
+  assert.equal(legacy(() => inParty(late, XIAO)), false);
+  assert.equal(inParty(late, XIAO), true, '总开关打开：晚做的入队拍直接入队');
 });

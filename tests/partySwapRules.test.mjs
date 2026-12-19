@@ -17,9 +17,9 @@ const runtime = (...ids) => ({
   chronicle: ids.map((id, sequence) => ({ id: 'chronicle.prev.' + id, type: 'event', stageId: 'prev', sequence })),
 });
 
-test('真实配置校验：新规则口径、开关关闭、旧的进线换人字段已撤', () => {
+test('真实配置校验：新规则口径、开关已打开（用户 2026-12-19 定）、旧的进线换人字段已撤', () => {
   assert.deepEqual(S.validatePartySwapRules(rules), []);
-  assert.equal(S.partySwapEnabled(), false);
+  assert.equal(S.partySwapEnabled(), true);
   assert.equal(rules.version, 2);
   assert.equal(rules.inLineFullPolicy, 'swapAtJoin');
   assert.deepEqual(rules.recall, { anytimeWhenNotFull: true, swapOnSiteWhenFull: true, blockedStatuses: ['longrest'] });
