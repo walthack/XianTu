@@ -3,6 +3,7 @@ import { randomUUID } from '@/utils/uuid';
 import runtimeNumbers from '../../../../mod-kit/numbers-runtime.json';
 import travelUi from '../../../../mod-kit/cross-country-travel-ui.json';
 import { mapEntryAt, mapEntryReady } from '../mapEntries';
+import { standbyTravelLockNote } from '../partySwapRules';
 import { syncPersistentLineEntries } from '../persistentLineEntries';
 import { transitionToMapEntryStage } from '../strictInitializer';
 import locations from '../../../../mod-kit/entity-catalog/locations.json';
@@ -71,6 +72,9 @@ const rawDays: Readonly<Record<string, Readonly<Record<string, number>>>> = cros
 export function mapTravelRestriction(save: SaveData, toId: string): string | undefined {
   if (canonicalLocationId(toId) === currentLocation(save).canonicalLocationId) return '你已在此地。';
   if (isMapHiddenLocation(toId)) return '此地不在地图上。';
+  // 剧情锁定段里不能切地图回同伴的待命地点（规则库 R-026；party-swap-rules.json 的 storyLocks，总开关关闭时不拦）。
+  const locked = standbyTravelLockNote(save, canonicalLocationId(toId));
+  if (locked) return locked;
   const from = countryOf(currentLocation(save).canonicalLocationId), to = countryOf(toId);
   if (!from || !to) return '此处国别未定，暂无主动路线。';
   if (!capitals[from] || !capitals[to]) return '此国别暂不开放主动路线。';

@@ -409,3 +409,20 @@ test('待命的人算不在场：要她在场的人物线拍不出（正式新�
   assert.deepEqual(offersOf(standby), [], '待命：这一拍不出，点原按钮也不认');
   assert.equal(R.recordStoryEventStructuredAction(standby, offers[0]).attempted, false);
 }));
+
+test('战斗中（场面没收完）碰上满员入队拍：引擎不推进这一拍，换人不生效；页面此时只收场面输入（PR-4 核查）', t => withFixedHost(async () => {
+  const X = await loadTs('../src/modules/sceneModule/host/ext.ts');
+  const H = await loadTs('../src/modules/sceneModule/host/controller.ts');
+  L.setPlayerLedgerRulesForTest(atYeying);
+  enable(t);
+  const save = start(YEYING, JOIN, TRUST, RESCUE);
+  // 别的事件起的一场还在打（比如路上遇敌）。
+  X.writeExt(save, { ...X.emptyExt(), active: { contractId: 'c', eventId: 'other', actionId: 'a', phase: 'fighting', state: { status: 'engaged' } } });
+  assert.equal(S.partyInCombat(save), true);
+  assert.equal(H.hostNeeded(save), true, '页面把输入全交给场面，不出事件按钮');
+  assert.deepEqual(S.swapAllowed(rt(save), { kind: 'join', inCombat: S.partyInCombat(save) }), { allowed: false, reason: 'in_combat' });
+  R.recordStoryEventStructuredAction(save, pick(actions(save), SWAP('小紫')));
+  const during = rt(R.advanceScenarioRuntime(save).saveData);
+  assert.equal(L.orderedDoneEventIds(during).includes(YEYING), false);
+  assert.deepEqual(party(during), [[NING, XIAO, ZI].sort(), []]);
+}));

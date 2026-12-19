@@ -237,3 +237,28 @@ test('qin-rail-mid：烘焙的秦事件 id 集合与章 id 集合', () => {
 test('序幕章配乐：lyg.chapter.qin_xianyang_prologue 解析为 court', () => {
   assert.equal(MUSIC.resolveMusicMoodForChapter('lyg.chapter.qin_xianyang_prologue'), 'court');
 });
+
+test('qin-entry-ready：换人总开关打开，入秦后沿默认 rail 走完，秦 3 段剧情锁定段各进一次、各出一次，走完不在锁里（PR-4）', async t => {
+  const S = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
+  t.after(() => S.setPartySwapRulesForTest());
+  S.setPartySwapRulesForTest({ ...S.partySwapRules(), enabled: true });
+  let save = await loadLikeGame(importBundle(read('qin-entry-ready'), FIXTURES['qin-entry-ready'].name), 'qin-entry-ready');
+  assert.equal(S.storyLockOf(rt(save)), undefined);
+  assert.equal(await quiet(async () => M.settleMapTravel(save, M.selectMapTravel(save, XIANYANG))), true);
+  const locks = [], blocked = new Set();
+  let current;
+  for (let n = 0; n < 60 && rt(save).completedEventIds.length < QIN_RAIL.length; n++) {
+    const lock = S.storyLockOf(rt(save));
+    if (lock?.id !== current) { if (lock) locks.push(lock.id); current = lock?.id; }
+    // 锁着时地图回不了待命地点（建康），出锁后不拦。
+    const note = M.mapTravelRestriction(save, 'liuchao.location.jiankang');
+    if (lock) { assert.equal(note, S.partySwapRules().texts.lockedNote, lock.id); blocked.add(lock.id); }
+    else assert.notEqual(note, S.partySwapRules().texts.lockedNote);
+    save = (await quiet(async () => advanceOneBeat(save, 'lock-' + n))).save;
+  }
+  assert.deepEqual(rt(save).completedEventIds, QIN_RAIL);
+  assert.deepEqual(locks, ['qin_new_year_sealed_palace', 'qin_purge_hunted', 'qin_xiaoling_villa']);
+  assert.deepEqual([...blocked], locks);
+  assert.equal(S.storyLockOf(rt(save)), undefined);
+  assert.ok(getMapEntryReturnOffer(save));
+});
