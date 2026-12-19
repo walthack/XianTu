@@ -6,7 +6,9 @@ import rulesJson from '../../../mod-kit/party-swap-rules.json';
 import runtimeNumbers from '../../../mod-kit/numbers-runtime.json';
 import { logEventOnce } from '../diagnostics/log';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { activeScene } from '../sceneModule/host/ext';
 import { characterBlockedByStatus, partyAbsenceRules } from './partyAbsenceRules';
+import { CANON_RAIL_PROFILES } from './canonRail';
 import { appendStandbyRecord, partyRosterWithForced } from './partyLedger';
 import { indexIds, orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
@@ -36,6 +38,16 @@ export function setPartySwapRulesForTest(rules?: PartySwapRules): void {
   checked = undefined;
 }
 
+/** 事件在主线顺序表（Canon Rail）里的位置；不在任何一关的主线顺序上（可选拍、旧关）为 undefined。 */
+let railSpots: Map<string, { rail: string; index: number }> | undefined;
+function railSpot(eventId: string): { rail: string; index: number } | undefined {
+  if (!railSpots) {
+    railSpots = new Map();
+    for (const profile of CANON_RAIL_PROFILES) profile.orderedEventIds.forEach((id, index) => { if (!railSpots!.has(id)) railSpots!.set(id, { rail: profile.modId, index }); });
+  }
+  return railSpots.get(eventId);
+}
+
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 export function validatePartySwapRules(rules: PartySwapRules): string[] {
   const errors: string[] = [];
@@ -61,8 +73,14 @@ export function validatePartySwapRules(rules: PartySwapRules): string[] {
     else lockIds.add(lock.id);
     if (!events.has(lock?.startEventId)) errors.push('storyLocks 起点 eventId 未知 ' + lock?.startEventId);
     if (!Array.isArray(lock?.endEventIds) || !lock.endEventIds.length) errors.push('storyLocks 缺少 endEventIds ' + lock?.id);
-    else for (const id of lock.endEventIds) {
-      if (!events.has(id) || id === lock.startEventId) errors.push('storyLocks 终点 eventId 未知或与起点相同 ' + id);
+    else {
+      for (const id of lock.endEventIds) {
+        if (!events.has(id) || id === lock.startEventId) errors.push('storyLocks 终点 eventId 未知或与起点相同 ' + id);
+      }
+      // 防解不开：终点里至少要有一个主线顺序上的拍（可选拍玩家可以不做）；它和起点在同一关时还得排在起点后面。
+      const start = railSpot(lock.startEventId), ends = lock.endEventIds.map(railSpot).filter(spot => spot !== undefined);
+      if (!ends.length) errors.push('storyLocks 终点没有主线顺序上的拍 ' + lock.id);
+      else if (start && ends.every(end => end.rail === start.rail && end.index <= start.index)) errors.push('storyLocks 终点都排在起点之前 ' + lock.id);
     }
   }
 
@@ -121,6 +139,30 @@ export function storyLockOf(runtime: unknown): StoryLock | undefined {
   if (!locks?.length) return undefined;
   const done = new Set(orderedDoneEventIds(runtime));
   return locks.find(lock => done.has(lock.startEventId) && !lock.endEventIds.some(id => done.has(id)));
+}
+
+/** 战斗中＝场面模块有一场还没收完的场面（存档 系统.扩展.场面模块.active）。给 swapAllowed 等函数的 inCombat 用。 */
+export const partyInCombat = (save: unknown): boolean => activeScene(save as Parameters<typeof activeScene>[0]) !== null;
+
+/**
+ * 两层锁此刻锁没锁（给界面和动作入口用）：战斗中优先，其次剧情锁定段；text 只有剧情锁定段有（规则表 lockedNote）。
+ * 总开关关闭时不算锁。
+ */
+export function partyLockOf(save: unknown): { reason: 'in_combat' | 'story_locked'; lockId?: string; text?: string } | undefined {
+  if (!partySwapEnabled()) return undefined;
+  if (partyInCombat(save)) return { reason: 'in_combat' };
+  const lock = storyLockOf((save as any)?.世界?.状态?.剧本模组);
+  return lock && { reason: 'story_locked', lockId: lock.id, text: checkedRules()!.texts.lockedNote };
+}
+
+/**
+ * 剧情锁定段里不能切地图回据点：locationId 是某位同伴的待命地点时返回提示语（规则表 lockedNote），地图界面和结算共用。
+ * 不在锁定段、目的地不是待命地点、总开关关闭时为 undefined。locationId 传规范 id。
+ */
+export function standbyTravelLockNote(save: unknown, locationId: string | undefined): string | undefined {
+  const rules = checkedRules();
+  if (!rules?.enabled || !rules.standbyLocations.some(item => item.locationId === locationId)) return undefined;
+  return storyLockOf((save as any)?.世界?.状态?.剧本模组) ? rules.texts.lockedNote : undefined;
 }
 
 /**

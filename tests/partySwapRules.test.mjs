@@ -25,7 +25,7 @@ test('真实配置校验：新规则口径、开关关闭、旧的进线换人�
   assert.deepEqual(rules.recall, { anytimeWhenNotFull: true, swapOnSiteWhenFull: true, blockedStatuses: ['longrest'] });
   assert.deepEqual(rules.standby, { absenceText: true, skipAffinity: true });
   assert.deepEqual(rules.legacy, { waitlistAsStandby: true, overCapacityForceSwap: true });
-  assert.deepEqual(rules.storyLocks, []);
+  assert.equal(rules.storyLocks.length, 23); // 逐条核对在 partyStoryLocks.test.mjs
   assert.equal(rules.texts.lockedNote, '眼下情势紧迫，脱身后方可调换同伴');
   for (const key of ['lineEntries', 'extraLines', 'entrySwapWithoutJoin']) assert.equal(key in rules, false, key);
   assert.equal('entrySwap' in rules.texts, false);
