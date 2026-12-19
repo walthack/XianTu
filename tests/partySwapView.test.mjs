@@ -172,6 +172,26 @@ test('老档超员：要先选人（mustChoose），候选是占名额的人，�
   assert.deepEqual(V.partySwapView(save).standby.map(p => p.id), [ZI]);
 });
 
+test('超员但没有一个候选人可解散（都没有待命地点）：不强制选人，只在面板上提示；有一个可选就照常强制', t => {
+  const HOMELESS = [NING, ZI, XIAO, WU];
+  const without = ids => ({ ...rules, enabled: true, standbyLocations: rules.standbyLocations.filter(item => !ids.includes(item.characterId)) });
+  t.after(() => { S.setPartySwapRulesForTest(); L.setPlayerLedgerRulesForTest(); });
+  // 开局就在队、不走入队拍的人，配置校验不要求有待命地点（只查入队拍名单）：正式校验下也造得出这种档。
+  L.setPlayerLedgerRulesForTest({ ...ledger, partyLeaves: [], partyJoins: [], partyOpenings: [{ stageId: 'lcq.stage_01', characterIds: HOMELESS }] });
+  const save = saveAt(LINAN);
+  S.setPartySwapRulesForTest(without(HOMELESS));
+  assert.equal(S.partySwapEnabled(), true);
+  const view = V.partySwapView(save);
+  assert.deepEqual(view.over, { excess: 1, note: rules.texts.forceSwapNote, mustChoose: false, candidates: HOMELESS });
+  assert.equal(view.members.some(m => m.dismissLabel), false);
+  // 只剩一人有待命地点：照常强制，弹层里有他这一个按钮；选了以后不超员。
+  S.setPartySwapRulesForTest(without([NING, ZI, XIAO]));
+  assert.equal(V.partySwapView(save).over.mustChoose, true);
+  assert.deepEqual(V.partySwapView(save).members.filter(m => m.dismissLabel).map(m => m.id), [WU]);
+  assert.equal(V.partySwapDismiss(save, WU).ok, true);
+  assert.equal(V.partySwapView(save).over, undefined);
+});
+
 test('界面文件不直接调判定层的解散、接回、判定函数，一律经 partySwapView.ts（战斗状态在那里统一传）', async () => {
   const roots = ['../src/components/', '../src/views/', '../src/composables/'];
   const hits = [];

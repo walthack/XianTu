@@ -1,7 +1,7 @@
 <template>
   <!-- 老档超员：须先选出回去待命的人，选完之前整页拦住（force 摆法，挂在 GameView）。 -->
-  <div v-if="force" v-show="view?.over?.mustChoose" class="party-over-mask" data-testid="party-over-capacity">
-    <div class="party-over-card" role="dialog" aria-modal="true">
+  <div v-if="force" v-show="masking" class="party-over-mask" data-testid="party-over-capacity">
+    <div ref="card" class="party-over-card" role="dialog" aria-modal="true" tabindex="-1">
       <p class="party-note">{{ view?.over?.note }}</p>
       <button v-for="member in overCandidates" :key="member.id" type="button" class="party-btn" data-testid="party-over-choice"
         :disabled="busy || uiStore.isAIProcessing" @click="dismiss(member.id)">{{ member.dismissLabel }}</button>
@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useGameStateStore } from '@/stores/gameStateStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useI18n } from '@/i18n';
@@ -48,7 +48,7 @@ import { logError } from '@/modules/diagnostics/log';
 import { partySwapEnabled } from '@/modules/scenarioMods/partySwapRules';
 import { partySwapDismiss, partySwapRecall, partySwapView } from '@/modules/scenarioMods/partySwapView';
 
-defineProps<{ force?: boolean }>();
+const props = defineProps<{ force?: boolean }>();
 const { t } = useI18n();
 const gameStateStore = useGameStateStore();
 const uiStore = useUIStore();
@@ -63,6 +63,29 @@ const view = computed(() => {
 // 战斗中、剧情锁定段点不了（判定函数也会拒）；模型正在写这一手时不改存档。
 const blocked = computed(() => busy.value || uiStore.isAIProcessing || !!view.value?.lockNote);
 const overCandidates = computed(() => (view.value?.members ?? []).filter(member => view.value?.over?.candidates.includes(member.id) && member.dismissLabel));
+
+// 强制选人弹层盖着时键盘也拦住：按键不传给页面上别的快捷键，弹层外的按键作废，焦点留在弹层里。
+const card = ref<HTMLElement>();
+const masking = computed(() => !!props.force && !!view.value?.over?.mustChoose);
+const KEY_EVENTS = ['keydown', 'keypress', 'keyup'] as const;
+const inCard = (event: Event) => !!card.value?.contains(event.target as Node);
+const focusCard = () => (card.value?.querySelector<HTMLElement>('button:not(:disabled)') ?? card.value)?.focus();
+function guardKey(event: Event): void {
+  event.stopImmediatePropagation();
+  if (inCard(event)) return;
+  event.preventDefault();
+  focusCard();
+}
+function guardFocus(event: Event): void {
+  if (!inCard(event)) focusCard();
+}
+function guardKeyboard(on: boolean): void {
+  for (const type of KEY_EVENTS) window[on ? 'addEventListener' : 'removeEventListener'](type, guardKey, true);
+  window[on ? 'addEventListener' : 'removeEventListener']('focusin', guardFocus, true);
+  if (on) focusCard();
+}
+watch(masking, guardKeyboard, { immediate: true, flush: 'post' });
+onBeforeUnmount(() => guardKeyboard(false));
 
 async function run(action: (save: NonNullable<ReturnType<typeof gameStateStore.toSaveData>>) => { ok: boolean; note?: string }): Promise<void> {
   if (busy.value || uiStore.isAIProcessing) return;

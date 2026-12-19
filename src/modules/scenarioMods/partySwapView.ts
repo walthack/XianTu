@@ -27,7 +27,7 @@ export interface PartySwapView {
   lockNote?: string;
   members: PartySwapMember[];
   standby: PartySwapStandby[];
-  /** 老档超员：mustChoose 为真时须先选出回去待命的人，别的动作先拦住；在锁里只提示。 */
+  /** 老档超员：mustChoose 为真时须先选出回去待命的人，别的动作先拦住；在锁里、或没有一个人可选（都没有待命地点）时只提示。 */
   over?: { excess: number; note: string; mustChoose: boolean; candidates: string[] };
 }
 
@@ -59,10 +59,12 @@ export function partySwapView(save: unknown): PartySwapView | undefined {
     }];
   });
   const excess = overCapacity(runtime, { inCombat });
+  // 弹层里的按钮只出给有解散按钮的候选人；一个都没有时不能强制选，否则弹层没有按钮、关不掉。
+  const choosable = members.some(member => member.dismissLabel !== undefined && excess?.candidates.includes(member.id));
   return {
     ...(locked ? { lockNote: texts.lockedNote } : {}),
     members, standby,
-    ...(excess ? { over: { excess: excess.excess, note: texts.forceSwapNote, mustChoose: !excess.locked, candidates: excess.candidates } } : {}),
+    ...(excess ? { over: { excess: excess.excess, note: texts.forceSwapNote, mustChoose: !excess.locked && choosable, candidates: excess.candidates } } : {}),
   };
 }
 
