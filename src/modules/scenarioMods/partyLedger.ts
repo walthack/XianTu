@@ -134,10 +134,19 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       // 只在没有选择回执时重放旧规则（包括白名单默认带上）。拒绝即使在离队状态消失后也有效。
       // 死亡、失踪一律不入队，白名单只豁免离队（总策划 2026-12-17 17:31 交办口径；死亡不复活见规则库 R-018）。
       // 总开关打开后不再问带不带：没有选择回执的一律按入队算。
-      const blocked = status(rule.characterId) === 'hard' || (decision === undefined
+      const dead = status(rule.characterId) === 'hard';
+      const blocked = dead || (decision === undefined
         ? !swapOn && Boolean(absent) && !isRejoinAllowed(eventId, rule.characterId, absence)
         : decision !== 'take');
+      // 满员时玩家在这一拍选了换下谁：那人回去待命，空出的名额在本事件末尾由新人补上。
+      // 回执只在当时满员才写得出，重放时照回执办、不再重判满员：后来有人死亡让重算的队伍变成未满，也不撤销当时的换下。
+      // 换入的新人自己后来死了（入队不算数）也一样：被换下的人仍在待命。
+      const swapOutNow = (): void => {
+        const out = askSwap ? swapOutChoice(receipts, eventId, rule.characterId) : undefined;
+        if (out && roster.has(out) && !forced.has(out)) { remove(out); standby.add(out); applied.push(`swap out ${out}@${eventId}`); }
+      };
       if (blocked) {
+        if (dead) swapOutNow();
         // 玩家选了「不带」：只是不在队，往后遇到他的入队拍照样再问一次。
         if (decision === 'leave') { left.set(rule.characterId, eventId); refused?.set(rule.characterId, eventId); }
         applied.push('blocked join ' + rule.characterId + '@' + eventId);
@@ -151,10 +160,7 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       else forcedOut?.delete(rule.characterId);
       if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) {
-        // 满员时玩家在这一拍选了换下谁：那人回去待命，空出的名额在本事件末尾由新人补上。
-        // 回执只在当时满员才写得出，重放时照回执办、不再重判满员：后来有人死亡让重算的队伍变成未满，也不撤销当时的换下。
-        const out = askSwap ? swapOutChoice(receipts, eventId, rule.characterId) : undefined;
-        if (out && roster.has(out) && !forced.has(out)) { remove(out); standby.add(out); applied.push(`swap out ${out}@${eventId}`); }
+        swapOutNow();
         waiting.push(rule.characterId);
       }
       applied.push(`join ${rule.characterId}@${eventId}`);
@@ -166,6 +172,8 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   replay(LOST);
   fill();
   // 用同一份离队历史和规则前置预演未完成拍。不同待选事件互不影响，同拍先离后入不询问。
+  // direct：同一拍里排在前面、不用问就直接入队的新人数。空位只够前几个人，轮到后面的人已满，要问换下谁。
+  const direct = new Map<string, number>();
   if (pending) for (const rule of joins) {
     const { eventId, characterId } = rule;
     if (!pending.has(eventId) || seen.has(eventId)) continue;
@@ -175,8 +183,10 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
     if (!eligible || roster.has(characterId) || waiting.includes(characterId)) continue;
     // 关着：离队过的人问带不带。开着：只有满员才问（换下谁），未满直接入队。
     if (status(characterId) === 'hard') continue;
-    if (swapOn ? rule.plotForced || !askSwap || roster.size - forced.size + waiting.length < cap : !left.has(characterId) && !status(characterId)) continue;
+    if (!swapOn ? !left.has(characterId) && !status(characterId) : rule.plotForced || !askSwap) continue;
     if (rejoinDecision(receipts, eventId, characterId)) continue;
+    const ahead = direct.get(eventId) ?? 0;
+    if (swapOn && roster.size - forced.size + waiting.length + ahead < cap) { direct.set(eventId, ahead + 1); continue; }
     const ids = pending.get(eventId)!;
     if (!ids.includes(characterId)) ids.push(characterId);
   }

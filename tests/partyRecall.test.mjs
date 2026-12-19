@@ -189,6 +189,28 @@ test('满员入队拍换下的人：后来别的队友死亡，重算队伍时�
   assert.deepEqual(party(state), [[WU, XIAO, ZI].sort(), []]);
 });
 
+test('满员入队拍换下的人：换入的新人自己后来死亡，被换下的人仍在待命、不会自动归队（Codex 2026-12-19 第二轮复核）', t => {
+  enable(t);
+  L.setPlayerLedgerRulesForTest(fourJoins);
+  const state = decide(runtime(JOIN, SHOAL, TRUST, RESCUE), RESCUE, WU, 'take', ZI);
+  assert.deepEqual(party(state), [[NING, WU, XIAO].sort(), [ZI]]);
+  // 武二郎记为死亡：重算时他的入队不算数，换下小紫的回执照样生效。
+  state.flags = { 'character.wu_er_lang.status': 'dead' };
+  assert.deepEqual(party(state), [[NING, XIAO].sort(), [ZI]]);
+  assert.deepEqual(P.partyRosterWithForced(state).waiting, []);
+  // 场景账里记死亡（走另一条读法）：同样不归队。
+  const scene = decide(runtime(JOIN, SHOAL, TRUST, RESCUE), RESCUE, WU, 'take', ZI);
+  scene.sceneLedger = { actors: { [WU]: { status: 'dead' } } };
+  assert.deepEqual(party(scene), [[NING, XIAO].sort(), [ZI]]);
+  // 新人已死、当时选的是「不带」：没有换下谁，队伍不变。
+  const declined = decide(runtime(JOIN, SHOAL, TRUST, RESCUE), RESCUE, WU, 'leave');
+  declined.flags = { 'character.wu_er_lang.status': 'dead' };
+  assert.deepEqual(party(declined), [[NING, XIAO, ZI].sort(), []]);
+  // 要到待命地点才接得回。
+  assert.equal(S.recallFromStandby(state, ZI, { locationId: JIANGZHOU }).ok, true);
+  assert.deepEqual(party(state), [[NING, XIAO, ZI].sort(), []]);
+});
+
 test('离队过的人再遇入队拍：总开关关闭时要问带不带，打开后未满直接入队、不再问', t => {
   t.after(() => { S.setPartySwapRulesForTest(); L.setPlayerLedgerRulesForTest(); });
   L.setPlayerLedgerRulesForTest({ ...ledger, partyLeaves: [{ eventId: LATER, characterId: NING }], partyJoins: [{ eventId: JOIN, characterId: NING }, { eventId: RESCUE, characterId: NING }] });
@@ -310,6 +332,35 @@ test('同一拍两个新人、满员：同一个人不能被换下两次；先�
   decide(rt(step), YEYING, WU, 'take', ZI);
   I.syncPlayerLedgers(rt(step));
   assert.deepEqual(actions(step).map(outsOf).filter(o => o.length), [[NING], [XIAO]]);
+}));
+
+test('只剩一个空位、同一拍两个新人：前一个直接入队，后一个要问换下谁（Codex 2026-12-19 第二轮复核）', t => withFixedHost(async () => {
+  // 凝羽、小紫在队（2/3），夜影关这一拍武二郎、云苍峰同时入队。
+  const two = { ...ledger, partyLeaves: [], partyJoins: [
+    { eventId: JOIN, characterId: NING }, { eventId: TRUST, characterId: ZI }, { eventId: YEYING, characterId: WU }, { eventId: YEYING, characterId: YUN },
+  ] };
+  L.setPlayerLedgerRulesForTest(two);
+  enable(t);
+  assert.deepEqual(P.pendingPartyRejoins(runtime(JOIN, TRUST), [YEYING]).get(YEYING), [YUN]);
+  // 两个空位（只有凝羽在队）：两人都不问。三个新人、一个空位：后两个都问。
+  assert.deepEqual(P.pendingPartyRejoins(runtime(JOIN), [YEYING]).get(YEYING), []);
+  L.setPlayerLedgerRulesForTest({ ...two, partyJoins: [...two.partyJoins, { eventId: YEYING, characterId: XIE }] });
+  assert.deepEqual(P.pendingPartyRejoins(runtime(JOIN, TRUST), [YEYING]).get(YEYING), [YUN, XIE]);
+  L.setPlayerLedgerRulesForTest(two);
+  const save = start(YEYING, JOIN, TRUST);
+  const list = actions(save);
+  const label = name => `换下${name}，带上云苍峰【临时文本·待剧情核】`;
+  assert.equal(list.length, 3, JSON.stringify(list.map(a => a.label)));
+  for (const text of [label('凝羽'), label('小紫'), '不带【临时文本·待剧情核】']) pick(list, text);
+  const original = rt(save).events.find(e => e.id === YEYING).playerCompletionContract.actions.find(a => !a.id.includes('.party_rejoin.'));
+  assert.equal(R.recordStoryEventStructuredAction(save, { ...list[0], actionId: original.id }).attempted, false, '原动作绕不过选择');
+  // 换下小紫：武二郎补空位，云苍峰顶小紫的名额，小紫待命，没有人排候补。
+  const swapped = rt(finish(clone(save), pick(list, label('小紫'))));
+  assert.deepEqual([party(swapped), P.partyRosterWithForced(swapped).waiting], [[[NING, WU, YUN].sort(), [ZI]], []]);
+  // 不带云苍峰：武二郎照样入队。
+  const declined = rt(finish(clone(save), pick(list, '不带【临时文本·待剧情核】')));
+  assert.deepEqual([party(declined), P.partyRosterWithForced(declined).waiting], [[[NING, WU, ZI].sort(), []], []]);
+  assert.equal(P.isInParty(declined, YUN), false);
 }));
 
 test('待命按缺席处理：不在场、牵涉他的拍前面加缺席句、不拿共历好感；配置各自可关，总开关关闭时都不动', t => {
