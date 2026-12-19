@@ -171,6 +171,24 @@ test('满员入队拍（在队账）：按回执换下选中的人；选「不�
   assert.deepEqual([ask(before), P.partyRosterWithForced(swapped).waiting, names(P.partyRoster(swapped))], [[], [WU], [NING, XIAO, ZI].sort()]);
 });
 
+test('满员入队拍换下的人：后来别的队友死亡，重算队伍时不会自动归队（Codex 2026-12-19 复核）', t => {
+  enable(t);
+  L.setPlayerLedgerRulesForTest(fourJoins);
+  const state = decide(runtime(JOIN, SHOAL, TRUST, RESCUE), RESCUE, WU, 'take', ZI);
+  assert.deepEqual(party(state), [[NING, WU, XIAO].sort(), [ZI]]);
+  // 凝羽记为死亡：重算时她的入队不算数，到换人那一拍队伍读成未满，换下小紫的回执照样生效。
+  state.flags = { 'character.ning_yu.status': 'dead' };
+  assert.deepEqual(party(state), [[WU, XIAO].sort(), [ZI]]);
+  assert.deepEqual(P.partyRosterWithForced(state).waiting, []);
+  // 场景账里记死亡（走另一条读法）：同样不归队。
+  const scene = decide(runtime(JOIN, SHOAL, TRUST, RESCUE), RESCUE, WU, 'take', ZI);
+  scene.sceneLedger = { actors: { [NING]: { status: 'dead' } } };
+  assert.deepEqual(party(scene), [[WU, XIAO].sort(), [ZI]]);
+  // 要到待命地点才接得回。
+  assert.equal(S.recallFromStandby(state, ZI, { locationId: JIANGZHOU }).ok, true);
+  assert.deepEqual(party(state), [[WU, XIAO, ZI].sort(), []]);
+});
+
 test('离队过的人再遇入队拍：总开关关闭时要问带不带，打开后未满直接入队、不再问', t => {
   t.after(() => { S.setPartySwapRulesForTest(); L.setPlayerLedgerRulesForTest(); });
   L.setPlayerLedgerRulesForTest({ ...ledger, partyLeaves: [{ eventId: LATER, characterId: NING }], partyJoins: [{ eventId: JOIN, characterId: NING }, { eventId: RESCUE, characterId: NING }] });
@@ -273,6 +291,25 @@ test('满员入队拍（页面按钮）：出「换下某人」各一项和「�
   assert.deepEqual(actions(plain).map(a => a.actionId), [original.id]);
   assert.deepEqual(clone(rt(off).events.find(e => e.id === YEYING).playerCompletionContract), clone(rt(save).events.find(e => e.id === YEYING).playerCompletionContract), '开着建的档合同相同（对照）');
   assert.deepEqual(P.partyRosterWithForced(rt(finish(plain, actions(plain)[0]))).waiting, [WU]);
+}));
+
+test('同一拍两个新人、满员：同一个人不能被换下两次；先选过的人不再出现在后一个人的候选里（Codex 2026-12-19 复核）', t => withFixedHost(async () => {
+  L.setPlayerLedgerRulesForTest({ ...atYeying, partyJoins: [...atYeying.partyJoins, { eventId: YEYING, characterId: YUN }] });
+  enable(t);
+  const save = start(YEYING, JOIN, TRUST, RESCUE);
+  const outsOf = a => [...a.actionId.matchAll(/\.out\.(liuchao\.character\.[a-z_]+)/g)].map(m => m[1]);
+  const list = actions(save);
+  // 每人「换下三人之一」或「不带」：4×4＝16 种，去掉两人换下同一个人的 3 种。
+  assert.equal(list.length, 13, JSON.stringify(list.map(a => a.actionId)));
+  for (const a of list) assert.equal(new Set(outsOf(a)).size, outsOf(a).length, a.actionId);
+  assert.equal(list.filter(a => outsOf(a).length === 2).length, 6);
+  const both = list.find(a => a.actionId.includes(`${WU}.take.out.${ZI}`) && a.actionId.includes(`${YUN}.take.out.${NING}`));
+  assert.deepEqual(party(rt(finish(clone(save), both))), [[WU, XIAO, YUN].sort(), [NING, ZI].sort()]);
+  // 武二郎已选了换下小紫（独立判定拍逐人先选时的样子）：轮到云苍峰，候选里没有小紫。
+  const step = clone(save);
+  decide(rt(step), YEYING, WU, 'take', ZI);
+  I.syncPlayerLedgers(rt(step));
+  assert.deepEqual(actions(step).map(outsOf).filter(o => o.length), [[NING], [XIAO]]);
 }));
 
 test('待命按缺席处理：不在场、牵涉他的拍前面加缺席句、不拿共历好感；配置各自可关，总开关关闭时都不动', t => {

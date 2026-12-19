@@ -152,7 +152,8 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) {
         // 满员时玩家在这一拍选了换下谁：那人回去待命，空出的名额在本事件末尾由新人补上。
-        const out = askSwap && roster.size - forced.size + waiting.length >= cap ? swapOutChoice(receipts, eventId, rule.characterId) : undefined;
+        // 回执只在当时满员才写得出，重放时照回执办、不再重判满员：后来有人死亡让重算的队伍变成未满，也不撤销当时的换下。
+        const out = askSwap ? swapOutChoice(receipts, eventId, rule.characterId) : undefined;
         if (out && roster.has(out) && !forced.has(out)) { remove(out); standby.add(out); applied.push(`swap out ${out}@${eventId}`); }
         waiting.push(rule.characterId);
       }

@@ -2,7 +2,7 @@
 import type { ScenarioPlayerCompletionContract } from './schema';
 import type { RuntimeState } from './runtime';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
-import { absenceBeats, blockedActionAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, swapOutGroup, swapOutReceipt, type RejoinDecision } from './partyAbsenceRules';
+import { absenceBeats, blockedActionAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, swapOutChoice, swapOutGroup, swapOutReceipt, type RejoinDecision } from './partyAbsenceRules';
 import { pendingPartyRejoins } from './partyLedger';
 import { occupyingMembers, partySwapEnabled, partySwapRules } from './partySwapRules';
 import { partyActionId, originalPartyActionId } from './partyRejoinId';
@@ -137,6 +137,9 @@ function expand(contract: ScenarioPlayerCompletionContract, eventId: string, ids
       combinations = combinations.flatMap(list => options.map(option => [...list, option]));
     }
     for (const decisions of combinations) {
+      // 同拍多个新人：同一个人不能被换下两次。
+      const outs = decisions.flatMap(d => d.out ?? []);
+      if (new Set(outs).size !== outs.length) continue;
       const base = when(decisions.flatMap(d => choiceGates(eventId, d)));
       result.push(withDecision(base, eventId, decisions, text, contract.settleOn, Boolean(swapOut)));
     }
@@ -209,7 +212,10 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
       a.visibleWhen = a.visibleWhen.filter(c => !c.path.startsWith('partyRejoin.'));
       if (!a.visibleWhen.length) delete a.visibleWhen;
     }
-    contract.actions = people.length ? expand({ ...contract, actions: originals }, event.id, people, text, swapOut) : originals;
+    // 这一拍已经有人选了换下谁（独立判定拍逐人先选）：那人不再出现在后面的人的候选里。
+    const taken = swapOut && new Set(joins.filter(r => r.eventId === event.id).map(r => swapOutChoice(rt.pathReceipts ?? {}, event.id, r.characterId)));
+    const candidates = taken ? swapOut!.filter(id => !taken.has(id)) : swapOut;
+    contract.actions = people.length ? expand({ ...contract, actions: originals }, event.id, people, text, candidates) : originals;
     // deriveInteraction 会从 actionText 推导对象并自动加前缀。只在它确实能显示此人时省去标签中的重名。
     if (people.length === 1) {
       const name = entityName('character', people[0]);
