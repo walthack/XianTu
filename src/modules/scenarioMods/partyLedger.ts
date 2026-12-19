@@ -4,12 +4,15 @@
  *   whenReceiptId 用路径回执区分玩家选择，如凝羽离队/留队；同一事件先离后入）→ 去掉场景账里记为死亡的人（sceneLedger.actors 的 status＝dead）。
  *   不读 runtime.departedCast：那份名单切关时会把只是暂时不在场的人也记进去（小紫、凝羽都在里面），拿它剔人会把还在队的人剔掉。
  *   没记进场景账的死亡或永久离场，要在规则表里写离队规则。
- * - 不加存档字段：每次读取从编年史推导（orderedDoneEventIds），任何先后顺序都得到确定结果；入离队规则与离队状态分别读 player-ledger-rules.json、party-absence-rules.json。
+ * - 入离队不加存档字段：每次读取从编年史推导（orderedDoneEventIds），任何先后顺序都得到确定结果；入离队规则与离队状态分别读 player-ledger-rules.json、party-absence-rules.json。
  * - 启发式同行名单（travelLedger 的 currentTravelCompanions、locationLoot 的 presentCompanionIds）只用于演出，这里不读。
  * - 人数上限（用户 2026-11-28 定，story.party.maxSize，不算主角）：队满时新入队的人排进候补，有人离队或离场后按入队先后补上；
- *   候补读成「不在队」。进线时由玩家换人的界面尚未做（等第 4 个同伴进在队名单时再做）。做的时候按用户已定的三条：
- *   只在进入一条线时换人，线里不能换（2026-11-28）；进太泉也算进一条线，可以换人（2026-11-30 00:45）；
- *   被换下的人回各自据点或商号待命，之后能接回来（2026-11-30 01:03）。
+ *   候补读成「不在队」。
+ * - 换人规则（用户 2026-12-18 19:49 定，规则库 R-025、R-026，取代「只在进线时换人」）：非战斗、非剧情锁定段随时可解散非强制同伴，
+ *   被解散或换下的人回各自据点或商号待命，要到那里才能接回；判定在 partySwapRules.ts，总开关 party-swap-rules.json 的 enabled。
+ * - 待命记录（存档字段 partyStandby）：解散不是事件，从编年史推不出来，所以落存档。每条记「谁、在哪个已完成事件之后」，
+ *   推导时在那个事件的离队、入队规则之后把人移出在队和候补、记为待命；之后此人再有入队规则生效（含剧情强制同行）或走到离队规则，待命结束；记为死亡的人入队规则本来就不生效，不会算成待命。
+ *   总开关关闭时不读这份记录，在队账和没有这个字段时一样。
  * - 剧情强制同行（用户 2026-11-30 01:20 提出）：入队规则带 plotForced: true 的人不占上限名额、不排候补，入队即在队，
  *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的武二郎、谢艺、云苍峰）。
  * - 规则可带 whenDoneEventId（此前已完成某事件才生效）、unlessDoneEventIds（此前完成过任一事件就不生效）。在用的两处：
@@ -22,12 +25,34 @@ import { partyAbsence, rejoinDecision, isRejoinAllowed, partyAbsenceRules, REJOI
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { logEventOnce } from '../diagnostics/log';
 import { debugLog } from '../diagnostics/debugLog';
+import { partySwapEnabled } from './partySwapRules';
 
 interface PartyRuntime {
   modId?: string;
   chronicle?: Array<{ stageId?: string; sequence?: number }>;
   pathReceipts?: Record<string, unknown>;
   sceneLedger?: { actors?: Record<string, { status?: string } | undefined> };
+  partyStandby?: PartyStandbyState;
+}
+
+/** 待命记录：characterId 在 afterEventId 完成之后被解散；afterEventId 缺省＝还没有完成任何事件时。source 只作排查用。 */
+export interface PartyStandbyRecord { characterId: string; afterEventId?: string; source: 'dismiss' | 'legacyWaitlist' }
+export interface PartyStandbyState { version: 1; records: PartyStandbyRecord[] }
+
+/** 存档里格式正确的待命记录；总开关关闭时为空（不读）。 */
+function standbyRecords(runtime: unknown): PartyStandbyRecord[] {
+  const records = (runtime as PartyRuntime | null)?.partyStandby?.records;
+  if (!Array.isArray(records) || !partySwapEnabled()) return [];
+  return records.filter(record => record && typeof record.characterId === 'string' && record.characterId
+    && (record.afterEventId === undefined || typeof record.afterEventId === 'string'));
+}
+
+/** 追加一条待命记录，接在当前最后一个已完成事件之后。调用方先过 partySwapRules 的判定。 */
+export function appendStandbyRecord(runtime: unknown, characterId: string, source: PartyStandbyRecord['source']): void {
+  const rt = runtime as PartyRuntime;
+  const state = rt.partyStandby && Array.isArray(rt.partyStandby.records) ? rt.partyStandby : (rt.partyStandby = { version: 1, records: [] });
+  const afterEventId = orderedDoneEventIds(runtime).at(-1);
+  state.records.push(afterEventId === undefined ? { characterId, source } : { characterId, afterEventId, source });
 }
 
 /** 开局关：编年史 sequence 最小且带 stageId 的那条；没有编年史时取当前 modId（兼顾序幕开局与各试玩入口开局）。 */
@@ -41,7 +66,7 @@ export function partyOpeningStage(runtime: unknown): string | undefined {
   return first?.stageId || rt.modId || undefined;
 }
 
-function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>, refused?: Map<string, string>, forcedOut?: Set<string>): Set<string> {
+function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: PartyAbsenceRules, pending?: Map<string, string[]>, refused?: Map<string, string>, forcedOut?: Set<string>, sideOut?: { standby: Set<string>; waiting: string[] }): Set<string> {
   const joins = rules.partyJoins ?? [];
   const leaves = rules.partyLeaves ?? [];
   const openings = rules.partyOpenings ?? [];
@@ -62,7 +87,8 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   let waiting: string[] = [];
   const forced = new Set<string>();
   const stageBound = new Map<string, string[]>();
-  const remove = (id: string): void => { roster.delete(id); forced.delete(id); stageBound.delete(id); waiting = waiting.filter(w => w !== id); };
+  const standby = new Set<string>();
+  const remove = (id: string): void => { roster.delete(id); forced.delete(id); stageBound.delete(id); standby.delete(id); waiting = waiting.filter(w => w !== id); };
   const fill = (): void => { while (roster.size - forced.size < cap && waiting.length) roster.add(waiting.shift()!); };
   const left = new Map<string, string>();
   const statuses = new Map<string, ReturnType<typeof partyAbsence>>();
@@ -70,7 +96,19 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
     if (!statuses.has(id)) statuses.set(id, partyAbsence(runtime, id, absence));
     return statuses.get(id);
   }
-  for (const eventId of orderedDoneEventIds(runtime)) {
+  // 待命记录：只对当时在队或在候补的普通同伴生效（剧情强制同行不可解散），其余记录当没写。
+  const records = standbyRecords(runtime);
+  const done = orderedDoneEventIds(runtime);
+  const anchored = new Set(done);
+  const dismiss = (at: (record: PartyStandbyRecord) => boolean): void => {
+    for (const record of records) {
+      const id = record.characterId;
+      if (!at(record) || forced.has(id) || !(roster.has(id) || waiting.includes(id))) continue;
+      remove(id); standby.add(id); applied.push(`standby ${id}@${record.afterEventId ?? '开局'}`);
+    }
+  };
+  dismiss(record => record.afterEventId === undefined);
+  for (const eventId of done) {
     seen.add(eventId);
     for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); left.set(rule.characterId, eventId); refused?.delete(rule.characterId); applied.push(`leave ${rule.characterId}@${eventId}`); }
     for (const rule of joins) if (rule.eventId === eventId && applies(rule)) {
@@ -90,6 +128,7 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       }
       if (leftAt !== undefined) left.delete(rule.characterId);
       refused?.delete(rule.characterId);
+      standby.delete(rule.characterId);
       // 附加输出只看最近一次生效的入队。独立于旧候补计算，普通入队也能覆盖此前的强制标记。
       if (rule.plotForced) forcedOut?.add(rule.characterId);
       else forcedOut?.delete(rule.characterId);
@@ -97,8 +136,12 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
       applied.push(`join ${rule.characterId}@${eventId}`);
     }
+    dismiss(record => record.afterEventId === eventId);
     fill();
   }
+  // 锚点事件不在完成记录里的（不该出现）放到最后应用：宁可读成待命，不把已解散的人放回队。
+  dismiss(record => record.afterEventId !== undefined && !anchored.has(record.afterEventId));
+  fill();
   // 用同一份离队历史和规则前置预演未完成拍。不同待选事件互不影响，同拍先离后入不询问。
   if (pending) for (const rule of joins) {
     const { eventId, characterId } = rule;
@@ -120,16 +163,17 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
   fill();
   // 离队、死亡和超出 onlyInStageIds 的同伴都不再计入。
   if (forcedOut) for (const id of forcedOut) if (!roster.has(id)) forcedOut.delete(id);
-  debugLog('identity', `[在队账] 开局关=${stageId} 名单=${opened.join('、') || '无'} 应用 ${applied.join('、') || '无'} 去掉已死亡 ${dead.join('、') || '无'} 上限=${cap} 剧情强制=${[...forced].join('、') || '无'} 候补=${waiting.join('、') || '无'} → ${[...roster].join('、') || '无'}`);
+  if (sideOut) { for (const id of standby) sideOut.standby.add(id); sideOut.waiting.push(...waiting); }
+  debugLog('identity', `[在队账] 开局关=${stageId} 名单=${opened.join('、') || '无'} 应用 ${applied.join('、') || '无'} 去掉已死亡 ${dead.join('、') || '无'} 上限=${cap} 剧情强制=${[...forced].join('、') || '无'} 候补=${waiting.join('、') || '无'} 待命=${[...standby].join('、') || '无'} → ${[...roster].join('、') || '无'}`);
   return roster;
 }
 
-/** 一次推导取同一时刻的在队与强制名单。出错与空队分开，避免误放行接回。 */
-export function partyRosterWithForced(runtime: unknown): { roster: Set<string>; forced: Set<string> } | undefined {
+/** 一次推导取同一时刻的在队、强制、待命与候补名单。出错与空队分开，避免误放行接回。 */
+export function partyRosterWithForced(runtime: unknown): { roster: Set<string>; forced: Set<string>; standby: Set<string>; waiting: string[] } | undefined {
   try {
-    const forced = new Set<string>();
-    const roster = deriveRoster(runtime, playerLedgerRules(), partyAbsenceRules(), undefined, undefined, forced);
-    return { roster, forced };
+    const forced = new Set<string>(), side = { standby: new Set<string>(), waiting: [] as string[] };
+    const roster = deriveRoster(runtime, playerLedgerRules(), partyAbsenceRules(), undefined, undefined, forced, side);
+    return { roster, forced, ...side };
   } catch (error) {
     logEventOnce('LCQ-SAV-026:swap_roster_failed', { code: 'LCQ-SAV-026', cause: error, detail: { reason: 'swap_roster_failed' } });
     return undefined;
@@ -138,6 +182,11 @@ export function partyRosterWithForced(runtime: unknown): { roster: Set<string>; 
 
 export function partyForcedMembers(runtime: unknown): Set<string> {
   return partyRosterWithForced(runtime)?.forced ?? new Set();
+}
+
+/** 正在待命的人（已解散、此后没有再入队）。总开关关闭或推导失败时为空。 */
+export function partyStandbyMembers(runtime: unknown): Set<string> {
+  return partyRosterWithForced(runtime)?.standby ?? new Set();
 }
 
 /** 合同组装与点击时的可见性复核共用。 */

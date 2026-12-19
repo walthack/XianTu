@@ -12,7 +12,7 @@ const { FESTIVAL } = await loadTs('../src/modules/scenarioMods/heimohaiFestival.
 const START = 'lcq.stage_01';
 const joins = new Set(L.playerLedgerRules().partyJoins.map(rule => rule.eventId));
 
-async function walk(enabled, t) {
+async function walk(enabled, t, dismissAll = false) {
   S.setPartySwapRulesForTest({ ...S.partySwapRules(), enabled });
   assert.equal(S.partySwapEnabled(), enabled);
   const mods = await loadMainlineMods();
@@ -20,7 +20,8 @@ async function walk(enabled, t) {
   return withFixedHost(async () => {
     let save = formalNewSave(mods.find(m => m.manifest.id === START));
     const stages = [], rail = new Set(), checked = new Set(), reasons = new Set();
-    let stall = 0, last = '';
+    let stall = 0, last = '', standbySeen = 0;
+    const dismissed = new Set();
     for (let n = 0; n < 6000; n++) {
       const state = rt(save);
       assert.ok(!state.gameOver, state.modId);
@@ -31,6 +32,16 @@ async function walk(enabled, t) {
       for (const id of S.occupyingMembers(state)) {
         assert.deepEqual(S.swapAllowed(state, { kind: 'dismiss', characterId: id }), { allowed: true, reason: 'dismiss_to_standby' }, id);
         reasons.add('dismiss_to_standby');
+        // 见一个解散一个：待命记录要随推进和切关留在存档里，主线不能因此停住。
+        if (dismissAll) {
+          assert.deepEqual(S.dismissToStandby(state, id), { ok: true, reason: 'dismiss_to_standby' }, id);
+          dismissed.add(id);
+        }
+      }
+      if (dismissAll) {
+        assert.equal(S.occupiedCount(state), 0);
+        for (const id of S.partyStandbyMembers(state)) assert.ok(dismissed.has(id), id);
+        standbySeen = Math.max(standbySeen, S.partyStandbyMembers(state).size);
       }
       for (const id of S.partyForcedMembers(state)) {
         assert.deepEqual(S.swapAllowed(state, { kind: 'dismiss', characterId: id }), { allowed: false, reason: 'forced_member' }, id);
@@ -58,7 +69,8 @@ async function walk(enabled, t) {
         assert.deepEqual(checked, joins, '所有入队拍（含插入拍和同拍多人）须在出现时查过');
         assert.ok(rail.size > 0);
         assert.deepEqual([...reasons].sort(), ['dismiss_to_standby', 'forced_member']);
-        t.diagnostic(`enabled=${enabled}，${stages.length} 关，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
+        if (dismissAll) assert.ok(dismissed.size > 0 && standbySeen > 0, '应解散过人，且待命记录在后续步里读得到');
+        t.diagnostic(`enabled=${enabled}，解散 ${dismissed.size} 人（同时待命最多 ${standbySeen} 人），${stages.length} 关，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
         return rail;
       }
       const key = [state.modId, state.completedEventIds.length, state.offscreenResolvedEventIds?.length, pending?.length, state.nextStageReadyId].join('/');
@@ -76,4 +88,9 @@ test('满员换人开关各走正式新档至终关，逐关结清且完成的 r
   const before = await walk(false, t);
   const after = await walk(true, t);
   assert.deepEqual(after, before);
+});
+
+test('开关打开、同伴一入队就解散：正式新档照样走到终关，完成的 rail 拍集合不变', async t => {
+  t.after(() => S.setPartySwapRulesForTest());
+  assert.deepEqual(await walk(true, t, true), await walk(true, t));
 });

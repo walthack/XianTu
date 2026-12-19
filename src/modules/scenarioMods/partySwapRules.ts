@@ -6,10 +6,10 @@ import rulesJson from '../../../mod-kit/party-swap-rules.json';
 import { logEventOnce } from '../diagnostics/log';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { characterBlockedByStatus, partyAbsenceRules } from './partyAbsenceRules';
-import { partyRosterWithForced } from './partyLedger';
+import { appendStandbyRecord, partyRosterWithForced } from './partyLedger';
 import { indexIds, orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
-export { partyForcedMembers } from './partyLedger';
+export { partyForcedMembers, partyStandbyMembers } from './partyLedger';
 
 const textKeys = ['swap', 'decline', 'recall', 'dismiss', 'standbyNote', 'forceSwapNote', 'lockedNote'] as const;
 export interface StandbyLocation { characterId: string; locationId: string; label: string }
@@ -121,7 +121,7 @@ export function storyLockOf(runtime: unknown): StoryLock | undefined {
 
 /**
  * join＝入队拍上新人入队；dismiss＝解散 characterId；recall＝在 locationId 接回 characterId。
- * 战斗状态由调用方传入。recall 不判此人是否真在待命，待命记录接入后由调用方先查。
+ * 战斗状态由调用方传入。recall 不判此人是否真在待命，由调用方先查 partyStandbyMembers。
  */
 export interface SwapContext { kind: 'join' | 'dismiss' | 'recall'; characterId?: string; locationId?: string; inCombat?: boolean }
 export function swapAllowed(runtime: unknown, ctx: SwapContext): { allowed: boolean; reason: string } {
@@ -155,4 +155,40 @@ export function swapAllowed(runtime: unknown, ctx: SwapContext): { allowed: bool
   if (!full && rules.recall.anytimeWhenNotFull) return { allowed: true, reason: 'not_full_direct' };
   if (full && rules.recall.swapOnSiteWhenFull) return { allowed: true, reason: 'swap_on_site' };
   return { allowed: false, reason: 'recall_unavailable' };
+}
+
+/**
+ * 解散：让在队的普通同伴回据点或商号待命，写一条待命记录（存档字段 partyStandby）。总开关关闭时不做。
+ * 判定同 swapAllowed 的 dismiss：战斗中、剧情锁定段、剧情强制同行、不在队都不行。
+ */
+export function dismissToStandby(runtime: unknown, characterId: string, ctx: { inCombat?: boolean } = {}): { ok: boolean; reason: string } {
+  if (!partySwapEnabled()) return { ok: false, reason: 'disabled' };
+  const { allowed, reason } = swapAllowed(runtime, { kind: 'dismiss', characterId, inCombat: ctx.inCombat });
+  if (!allowed) return { ok: false, reason };
+  appendStandbyRecord(runtime, characterId, 'dismiss');
+  return { ok: true, reason };
+}
+
+/**
+ * 超员（占名额的人多于上限，只会出在老档）：须由玩家选出谁回去待命，直到不超员。返回多出的人数和可选的人；不超员或没开这一项时为 undefined。
+ * 选人走 dismissToStandby，战斗中、剧情锁定段照样不能选。
+ */
+export function overCapacity(runtime: unknown): { excess: number; candidates: string[] } | undefined {
+  if (!partySwapEnabled() || !checkedRules()?.legacy.overCapacityForceSwap) return undefined;
+  const candidates = [...occupyingMembers(runtime)];
+  const excess = candidates.length - partyCapacity();
+  return excess > 0 ? { excess, candidates } : undefined;
+}
+
+/**
+ * 读档修补：老档里排在候补的人一律算待命（各补一条待命记录，此后不再自动补位）。幂等；总开关关闭时不动存档。
+ * 返回转成待命的人和超员人数（超员不在这里处理，由玩家选）。
+ */
+export function repairPartyStandby(runtime: unknown): { converted: string[]; excess: number } {
+  const converted: string[] = [];
+  if (!runtime || typeof runtime !== 'object' || !partySwapEnabled()) return { converted, excess: 0 };
+  if (checkedRules()?.legacy.waitlistAsStandby) {
+    for (const id of partyRosterWithForced(runtime)?.waiting ?? []) { appendStandbyRecord(runtime, id, 'legacyWaitlist'); converted.push(id); }
+  }
+  return { converted, excess: overCapacity(runtime)?.excess ?? 0 };
 }

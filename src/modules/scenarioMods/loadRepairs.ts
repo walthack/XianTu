@@ -19,6 +19,7 @@ import { syncStoryStatuses } from './freeAction/bingGu';
 import { syncPartyRejoinActions } from './partyRejoinActions';
 import { syncPlayerLedgers } from './identityLedger';
 import { repairFateStatuses } from './partyAbsenceRules';
+import { repairPartyStandby } from './partySwapRules';
 import { backfillItemReceipts, noteChronicleGap } from './itemProvenance';
 import { logError, logEvent } from '../diagnostics/log';
 import { applyTimelineInserts, timelineAppliedYears, timelineConfig } from './timelineInserts';
@@ -386,6 +387,9 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   // 道具来路：背包现存的唯一道具组成员没有回执的补回填回执（幂等，规则表为空不动）；done.* 不推断回填，编年史缺口只打调试日志。
   const itemReceiptsBackfilled = backfillItemReceipts(save, rt);
   noteChronicleGap(rt);
+  // 新换人规则（开关关闭时不动）：老档候补算待命。放在离场名单、同行名单对账之前，让它们按改后的在队账对。
+  const standby = repairPartyStandby(save.世界.状态.剧本模组);
+  if (standby.converted.length || standby.excess) debugLog('save', `读档待命修补：候补转待命 ${standby.converted.length} 人，超员 ${standby.excess} 人`, standby);
   repairPartyPresence(save);
   // PR-02：放在最后，等并步等修补把合同改完，再给还没结算、也没有进度的拍补挂缺席版动作；已结算的拍不动。
   backfillAbsenceActionMounts(save?.世界?.状态?.剧本模组);
