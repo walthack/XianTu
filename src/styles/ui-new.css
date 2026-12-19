@@ -604,7 +604,7 @@ body:has(.ui-new-shell) .toast-container {
 .ui-new .un-char-extra .right-sidebar > .sidebar-header,
 .ui-new .un-char-extra .right-sidebar > .no-character { display: none; }
 .ui-new .un-char-extra .right-sidebar > .sidebar-content { overflow: visible; }
-.ui-new .un-char-extra .right-sidebar > .sidebar-content > :not(.status-section):not(.epistemic-ledger):not(.quest-section:has(> .section-header .lucide-star)) { display: none; }
+.ui-new .un-char-extra .right-sidebar > .sidebar-content > :not(.status-section):not(.epistemic-ledger):not(.party-section):not(.quest-section:has(> .section-header .lucide-star)) { display: none; }
 
 /* ================= 地图页（UiNewMap.vue，照设计稿 pc-09 的摆法；大框/字框/旧版切换沿用背包页 .un-inv 那套） ================= */
 .ui-new .un-stage-slot > .un-map-box { grid-area: 2 / 1 / 3 / 3; }

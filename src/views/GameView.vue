@@ -162,6 +162,8 @@
       </div>
     </div>
   </div>
+  <!-- 新换人规则：老档超员时的强制选人弹层（总开关关闭时不出）。 -->
+  <ErrorBoundary><PartySwapPanel force /></ErrorBoundary>
 </template>
 
 <script setup lang="ts">
@@ -178,6 +180,7 @@ import LeftSidebar from '@/components/dashboard/LeftSidebar.vue'
 import RightSidebar from '@/components/dashboard/RightSidebar.vue'
 import CharacterManagement from '@/components/character-creation/CharacterManagement.vue';
 import ErrorBoundary from '@/components/common/ErrorBoundary.vue';
+import PartySwapPanel from '@/components/dashboard/components/PartySwapPanel.vue';
 import SectMigrationModal from '@/components/dashboard/components/SectMigrationModal.vue';
 import UiNewShell from '@/components/uiNew/UiNewShell.vue';
 // 新界面外壳：只在网址带 ?ui=new 且窗口 ≥1024 时启用（模板里不写注释：生产构建会把模板注释留进 DOM，老界面 DOM 须与原来一致）
