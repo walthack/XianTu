@@ -139,7 +139,13 @@ test('超员：报出多出的人数和可选的人，逐个解散到不超员�
   L.setPlayerLedgerRulesForTest({ ...ledger, partyOpenings: [{ stageId: START, characterIds: [NING, ZI, XIAO, WU] }] });
   const state = runtime();
   assert.equal(S.occupiedCount(state), 4);
-  assert.deepEqual(S.overCapacity(state), { excess: 1, candidates: [NING, ZI, XIAO, WU] });
+  assert.deepEqual(S.overCapacity(state), { excess: 1, candidates: [NING, ZI, XIAO, WU], locked: false });
+  // 战斗中或剧情锁定段：照报超员，标 locked（只提示、不拦动作，出锁后再选，总策划 2026-12-19 15:00 定）。
+  assert.equal(S.overCapacity(state, { inCombat: true }).locked, true);
+  S.setPartySwapRulesForTest({ ...rules, enabled: true, storyLocks: [{ id: 'lock.a', startEventId: JOIN, endEventIds: [TRUST] }] });
+  const inStage = (...ids) => ({ ...runtime(), chronicle: ids.map((id, sequence) => ({ id: 'chronicle.' + START + '.' + id, type: 'event', stageId: START, sequence })) });
+  assert.deepEqual([S.overCapacity(inStage(JOIN)).locked, S.overCapacity(inStage(JOIN, TRUST)).locked], [true, false]);
+  S.setPartySwapRulesForTest({ ...rules, enabled: true });
   assert.deepEqual(S.repairPartyStandby(state), { converted: [], excess: 1 });
   assert.equal(state.partyStandby, undefined, '超员由玩家选，读档不代选');
   assert.deepEqual(S.dismissToStandby(state, ZI, { inCombat: true }), { ok: false, reason: 'in_combat' });

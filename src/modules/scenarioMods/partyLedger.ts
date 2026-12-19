@@ -13,6 +13,10 @@
  * - 待命记录（存档字段 partyStandby）：解散不是事件，从编年史推不出来，所以落存档。每条记「谁、在哪个已完成事件之后」，
  *   推导时在那个事件的离队、入队规则之后把人移出在队和候补、记为待命；之后此人再有入队规则生效（含剧情强制同行）或走到离队规则，待命结束；记为死亡的人入队规则本来就不生效，不会算成待命。
  *   总开关关闭时不读这份记录，在队账和没有这个字段时一样。
+ * - 接回（source 为 recall 的记录）：把正在待命的人放回队里；满员现场替换＝先一条解散记录、再一条接回记录，同一锚点按写入先后应用。
+ * - 总开关打开后的入队拍（规则库 R-026）：未满直接入队，离队过的人也不再问带不带；满员且 inLineFullPolicy 为 swapAtJoin 时
+ *   在当拍问换下谁（选择回执见 partyAbsenceRules 的 swapOutChoice），被换下的人记为待命；选「不带」照旧只是不在队。
+ *   满员而没有选择回执的（老档）照旧排候补，读档修补再转待命。
  * - 剧情强制同行（用户 2026-11-30 01:20 提出）：入队规则带 plotForced: true 的人不占上限名额、不排候补，入队即在队，
  *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的武二郎、谢艺、云苍峰）。
  * - 规则可带 whenDoneEventId（此前已完成某事件才生效）、unlessDoneEventIds（此前完成过任一事件就不生效）。在用的两处：
@@ -21,11 +25,11 @@
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';
-import { partyAbsence, rejoinDecision, isRejoinAllowed, partyAbsenceRules, REJOIN_RECEIPT_MARK, type PartyAbsenceRules } from './partyAbsenceRules';
+import { partyAbsence, rejoinDecision, isRejoinAllowed, partyAbsenceRules, swapOutChoice, REJOIN_RECEIPT_MARK, type PartyAbsenceRules } from './partyAbsenceRules';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { logEventOnce } from '../diagnostics/log';
 import { debugLog } from '../diagnostics/debugLog';
-import { partySwapEnabled } from './partySwapRules';
+import { partySwapEnabled, partySwapRules } from './partySwapRules';
 
 interface PartyRuntime {
   modId?: string;
@@ -35,8 +39,8 @@ interface PartyRuntime {
   partyStandby?: PartyStandbyState;
 }
 
-/** 待命记录：characterId 在 afterEventId 完成之后被解散；afterEventId 缺省＝还没有完成任何事件时。source 只作排查用。 */
-export interface PartyStandbyRecord { characterId: string; afterEventId?: string; source: 'dismiss' | 'legacyWaitlist' }
+/** 待命记录：characterId 在 afterEventId 完成之后被解散（source 为 recall 时是被接回）；afterEventId 缺省＝还没有完成任何事件时。 */
+export interface PartyStandbyRecord { characterId: string; afterEventId?: string; source: 'dismiss' | 'legacyWaitlist' | 'recall' }
 export interface PartyStandbyState { version: 1; records: PartyStandbyRecord[] }
 
 /** 存档里格式正确的待命记录；总开关关闭时为空（不读）。 */
@@ -96,18 +100,30 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
     if (!statuses.has(id)) statuses.set(id, partyAbsence(runtime, id, absence));
     return statuses.get(id);
   }
-  // 待命记录：只对当时在队或在候补的普通同伴生效（剧情强制同行不可解散），其余记录当没写。
-  const records = standbyRecords(runtime);
+  // 待命记录：只对当时在队或在候补的普通同伴生效（剧情强制同行不可解散），其余记录当没写。接回记录只对当时正在待命的人生效，队满时当没写。
+  const swapOn = partySwapEnabled(), askSwap = swapOn && partySwapRules().inLineFullPolicy === 'swapAtJoin';
   const done = orderedDoneEventIds(runtime);
   const anchored = new Set(done);
-  const dismiss = (at: (record: PartyStandbyRecord) => boolean): void => {
-    for (const record of records) {
+  // 按锚点分好：解散、接回多了以后，不用每个事件把全部记录扫一遍。锚点事件不在完成记录里的（不该出现）归到 LOST。
+  const LOST = Symbol('lost'), byAnchor = new Map<string | symbol | undefined, PartyStandbyRecord[]>();
+  for (const record of standbyRecords(runtime)) {
+    const key = record.afterEventId !== undefined && !anchored.has(record.afterEventId) ? LOST : record.afterEventId;
+    if (!byAnchor.has(key)) byAnchor.set(key, []);
+    byAnchor.get(key)!.push(record);
+  }
+  const replay = (key: string | symbol | undefined): void => {
+    for (const record of byAnchor.get(key) ?? []) {
       const id = record.characterId;
-      if (!at(record) || forced.has(id) || !(roster.has(id) || waiting.includes(id))) continue;
+      if (record.source === 'recall') {
+        if (!standby.has(id) || roster.size - forced.size >= cap) continue;
+        standby.delete(id); roster.add(id); applied.push(`recall ${id}@${record.afterEventId ?? '开局'}`);
+        continue;
+      }
+      if (forced.has(id) || !(roster.has(id) || waiting.includes(id))) continue;
       remove(id); standby.add(id); applied.push(`standby ${id}@${record.afterEventId ?? '开局'}`);
     }
   };
-  dismiss(record => record.afterEventId === undefined);
+  replay(undefined);
   for (const eventId of done) {
     seen.add(eventId);
     for (const rule of leaves) if (rule.eventId === eventId && applies(rule)) { remove(rule.characterId); left.set(rule.characterId, eventId); refused?.delete(rule.characterId); applied.push(`leave ${rule.characterId}@${eventId}`); }
@@ -117,10 +133,20 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       const absent = leftAt !== eventId && (leftAt !== undefined || status(rule.characterId));
       // 只在没有选择回执时重放旧规则（包括白名单默认带上）。拒绝即使在离队状态消失后也有效。
       // 死亡、失踪一律不入队，白名单只豁免离队（总策划 2026-12-17 17:31 交办口径；死亡不复活见规则库 R-018）。
-      const blocked = status(rule.characterId) === 'hard' || (decision === undefined
-        ? Boolean(absent) && !isRejoinAllowed(eventId, rule.characterId, absence)
+      // 总开关打开后不再问带不带：没有选择回执的一律按入队算。
+      const dead = status(rule.characterId) === 'hard';
+      const blocked = dead || (decision === undefined
+        ? !swapOn && Boolean(absent) && !isRejoinAllowed(eventId, rule.characterId, absence)
         : decision !== 'take');
+      // 满员时玩家在这一拍选了换下谁：那人回去待命，空出的名额在本事件末尾由新人补上。
+      // 回执只在当时满员才写得出，重放时照回执办、不再重判满员：后来有人死亡让重算的队伍变成未满，也不撤销当时的换下。
+      // 换入的新人自己后来死了（入队不算数）也一样：被换下的人仍在待命。
+      const swapOutNow = (): void => {
+        const out = askSwap ? swapOutChoice(receipts, eventId, rule.characterId) : undefined;
+        if (out && roster.has(out) && !forced.has(out)) { remove(out); standby.add(out); applied.push(`swap out ${out}@${eventId}`); }
+      };
       if (blocked) {
+        if (dead) swapOutNow();
         // 玩家选了「不带」：只是不在队，往后遇到他的入队拍照样再问一次。
         if (decision === 'leave') { left.set(rule.characterId, eventId); refused?.set(rule.characterId, eventId); }
         applied.push('blocked join ' + rule.characterId + '@' + eventId);
@@ -133,16 +159,21 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
       if (rule.plotForced) forcedOut?.add(rule.characterId);
       else forcedOut?.delete(rule.characterId);
       if (rule.plotForced) { waiting = waiting.filter(w => w !== rule.characterId); forced.add(rule.characterId); roster.add(rule.characterId); if (rule.onlyInStageIds) stageBound.set(rule.characterId, rule.onlyInStageIds); else stageBound.delete(rule.characterId); }
-      else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) waiting.push(rule.characterId);
+      else if (!roster.has(rule.characterId) && !waiting.includes(rule.characterId)) {
+        swapOutNow();
+        waiting.push(rule.characterId);
+      }
       applied.push(`join ${rule.characterId}@${eventId}`);
     }
-    dismiss(record => record.afterEventId === eventId);
+    replay(eventId);
     fill();
   }
   // 锚点事件不在完成记录里的（不该出现）放到最后应用：宁可读成待命，不把已解散的人放回队。
-  dismiss(record => record.afterEventId !== undefined && !anchored.has(record.afterEventId));
+  replay(LOST);
   fill();
   // 用同一份离队历史和规则前置预演未完成拍。不同待选事件互不影响，同拍先离后入不询问。
+  // direct：同一拍里排在前面、不用问就直接入队的新人数。空位只够前几个人，轮到后面的人已满，要问换下谁。
+  const direct = new Map<string, number>();
   if (pending) for (const rule of joins) {
     const { eventId, characterId } = rule;
     if (!pending.has(eventId) || seen.has(eventId)) continue;
@@ -150,8 +181,12 @@ function deriveRoster(runtime: unknown, rules: PlayerLedgerRules, absence: Party
     const eligible = applies(rule) && !leaves.some(l => l.eventId === eventId && l.characterId === characterId && applies(l));
     seen.delete(eventId);
     if (!eligible || roster.has(characterId) || waiting.includes(characterId)) continue;
-    if (status(characterId) === 'hard' || (!left.has(characterId) && !status(characterId))) continue;
+    // 关着：离队过的人问带不带。开着：只有满员才问（换下谁），未满直接入队。
+    if (status(characterId) === 'hard') continue;
+    if (!swapOn ? !left.has(characterId) && !status(characterId) : rule.plotForced || !askSwap) continue;
     if (rejoinDecision(receipts, eventId, characterId)) continue;
+    const ahead = direct.get(eventId) ?? 0;
+    if (swapOn && roster.size - forced.size + waiting.length + ahead < cap) { direct.set(eventId, ahead + 1); continue; }
     const ids = pending.get(eventId)!;
     if (!ids.includes(characterId)) ids.push(characterId);
   }

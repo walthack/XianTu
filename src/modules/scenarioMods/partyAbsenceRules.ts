@@ -121,6 +121,19 @@ export function rejoinDecision(receipts: Record<string, unknown>, eventId: strin
   return undefined;
 }
 
+/** 满员入队拍上「换下谁」的回执（新换人规则，和「带上」回执同一个按钮一起写）。读法：这一拍给 characterId 让位的人。 */
+export const swapOutGroup = (eventId: string, characterId: string): string => `${eventId}.mutex.swapout.${characterId}`;
+export const swapOutReceipt = (eventId: string, characterId: string, outId: string): string => `${eventId}.path.swapout.${characterId}.out.${outId}`;
+export function swapOutChoice(receipts: Record<string, unknown>, eventId: string, characterId: string): string | undefined {
+  const prefix = swapOutReceipt(eventId, characterId, ''), group = swapOutGroup(eventId, characterId);
+  for (const key of Object.keys(receipts)) {
+    if (!key.startsWith(prefix)) continue;
+    const receipt = receipts[key] as { sourceEventId?: string; receiptId?: string; mutexGroupId?: string } | undefined;
+    if (receipt?.sourceEventId === eventId && receipt.receiptId === key && receipt.mutexGroupId === group) return key.slice(prefix.length).split('.via.')[0];
+  }
+  return undefined;
+}
+
 export const isRejoinAllowed = (eventId: string, characterId: string, rules: PartyAbsenceRules = partyAbsenceRules()): boolean =>
   (rules.partyRejoinAllowlist ?? []).some(rule => rule.eventId === eventId && rule.characterId === characterId);
 

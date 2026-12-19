@@ -11,6 +11,7 @@
 import { absenceEntryById, absenceEntryIds, absenceVariantActive, absenceVariantsConfig, absenceVariantsActive } from './absenceVariants';
 import { entityAliases, entityName } from './namedEntities';
 import { refusedCompanions } from './partyLedger';
+import { standbyTreatedAs } from './partySwapRules';
 import { playerLedgerRules } from './playerLedgerRules';
 
 type AnyAction = { label?: string; actionText?: string };
@@ -23,6 +24,9 @@ export type RefusalMode = 'separate' | 'absent' | 'authored';
 
 const aliasesOf = (characterId: string): string[] => entityAliases('character', characterId).filter(name => name.length > 1).sort((a, b) => b.length - a.length);
 const names = (text: unknown, aliases: string[]): boolean => typeof text === 'string' && aliases.some(name => text.includes(name));
+
+/** 按缺席文本处理的人：选了「不带」的，加上正在待命的（新换人规则，配置 party-swap-rules.json 的 standby.absenceText）。 */
+const absentCompanionIds = (runtime: unknown): string[] => [...new Set([...refusedCompanions(runtime).keys(), ...standbyTreatedAs(runtime, 'absenceText')])];
 
 /** 这一拍有没有剧情组写好的、按「拒绝此人」触发的缺席稿。 */
 function authored(runtime: unknown, eventId: string, characterId: string): boolean {
@@ -66,7 +70,7 @@ export function applyRefusalNarrative<T>(view: T, runtime: unknown): T {
   const config = absenceVariantsConfig().companionRefusals, shown = view as unknown as AnyEvent;
   if (!config || !absenceVariantsActive() || !shown?.id) return view;
   let next: (AnyEvent & { mustReach?: string }) | undefined;
-  for (const characterId of refusedCompanions(runtime).keys()) {
+  for (const characterId of absentCompanionIds(runtime)) {
     const mode = refusalMode(runtime, eventOf(runtime, shown.id) ?? shown, characterId);
     if (mode !== 'separate' && mode !== 'absent') continue;
     next ??= { ...shown };
@@ -87,7 +91,7 @@ export function applyRefusalNarrative<T>(view: T, runtime: unknown): T {
 export function refusedAbsentIds(runtime: unknown): string[] {
   if (!absenceVariantsActive()) return [];
   const active = ((runtime as { activeEventIds?: string[] } | undefined)?.activeEventIds ?? []);
-  return [...refusedCompanions(runtime).keys()]
+  return absentCompanionIds(runtime)
     .filter(id => !active.some(eventId => refusalMode(runtime, eventOf(runtime, eventId), id) === 'separate'));
 }
 
@@ -95,7 +99,7 @@ export function refusedAbsentIds(runtime: unknown): string[] {
 export function refusedSceneCast(runtime: unknown, eventId: string | undefined): { gone: string[]; stays: string[] } {
   const gone: string[] = [], stays: string[] = [];
   if (!absenceVariantsActive()) return { gone, stays };
-  for (const id of refusedCompanions(runtime).keys()) {
+  for (const id of absentCompanionIds(runtime)) {
     (refusalMode(runtime, eventOf(runtime, eventId), id) === 'separate' ? stays : gone).push(id);
   }
   return { gone, stays };
