@@ -32,9 +32,13 @@ test('真实配置校验：新规则口径、开关关闭、旧的进线换人�
   for (const { characterId } of L.playerLedgerRules().partyJoins) {
     const location = S.standbyLocationOf(characterId);
     assert.equal(location.characterId, characterId);
-    assert.equal(location.label, '【待剧情给地点】');
-    assert.equal(location.locationId, 'placeholder.standby.' + characterId.split('.').at(-1));
   }
+  // 六个待命地点（总策划 2026-12-19 15:00 定）。
+  assert.deepEqual(rules.standbyLocations.map(item => [item.characterId.split('.').at(-1), item.locationId, item.label]), [
+    ['ning_yu', 'liuchao.location.jiankang', '建康·玉鸡巷程宅'], ['xiao_zi', 'liuchao.location.jiangzhou', '江州·星月湖大营'],
+    ['xiao_yao_yi', 'liuchao.location.jiangzhou', '江州·刺史府'], ['wu_er_lang', 'lcq.location.huamiao_village', '南荒·花苗寨'],
+    ['yun_cang_feng', 'liuchao.location.jiankang', '建康·云氏商号'], ['xie_yi', 'liuchao.location.jiangzhou', '江州·星月湖大营'],
+  ]);
   assert.equal(S.standbyLocationOf('unknown'), undefined);
 });
 
@@ -55,6 +59,9 @@ test('坏引用、缺项、重复、错误类型与枚举分别报错', () => {
     [/characterId/, r => r.standbyLocations[0].characterId = ENTRY],
     [/重复/, r => r.standbyLocations.push(r.standbyLocations[0])],
     [/locationId/, r => r.standbyLocations[0].locationId = 'unknown'],
+    [/locationId/, r => r.standbyLocations[0].locationId = 'placeholder.standby.ning_yu'],
+    // 玉鸡巷是真地点，但从别国走不到：待命地点只认跨国可点落点。
+    [/不是跨国可点落点 liuchao.location.jiankang_yuji_xiang/, r => r.standbyLocations[0].locationId = 'liuchao.location.jiankang_yuji_xiang'],
     [/inLineFullPolicy/, r => r.inLineFullPolicy = 'unknown'],
     [/recall.anytimeWhenNotFull/, r => r.recall.anytimeWhenNotFull = 'true'],
     [/recall.swapOnSiteWhenFull/, r => delete r.recall.swapOnSiteWhenFull],
@@ -70,7 +77,7 @@ test('坏引用、缺项、重复、错误类型与枚举分别报错', () => {
 });
 
 const FORCED = 'liuchao.character.xie_yi', SHOAL = 'lcq.event.rainforest_black_shoal';
-const HOME = 'placeholder.standby.xiao_yao_yi';
+const HOME = 'liuchao.location.jiangzhou';
 
 test('入队判定：未满直接入队不问，满员按 inLineFullPolicy，在哪一拍都一样', t => {
   t.after(() => S.setPartySwapRulesForTest());

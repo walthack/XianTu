@@ -8,6 +8,7 @@ import { runtimeEntityId, runtimeEntityName } from './ledger/affinityIdentity';
 import { partyRoster } from './partyLedger';
 import { refusedAbsentIds } from './partyRefusal';
 import { refusedCompanions } from './partyLedger';
+import { standbyTreatedAs } from './partySwapRules';
 import { partyAbsenceRules } from './partyAbsenceRules';
 /**
  * 在场判定（2026-08-15）——"此刻谁真的在你面前"的单一判据。
@@ -182,10 +183,10 @@ export function authoritativeAbsentBase(runtime: DepartedRuntime | null | undefi
   return [...new Set(castGateRuleHits(runtime, false, true).filter(ref => ref.startsWith('character:')).map(ref => ref.slice('character:'.length)))];
 }
 
-/** 玩家选了「不带」且此刻仍被拒绝的人（配置 partyLeaveSettlement.skipSharedExperienceAffinity 关掉时为空）。 */
+/** 玩家选了「不带」且此刻仍被拒绝的人（配置 partyLeaveSettlement.skipSharedExperienceAffinity 关掉时为空），加上正在待命的人（配置 party-swap-rules.json 的 standby.skipAffinity）。 */
 function refusedForSharedExperience(runtime: unknown): string[] {
-  if (!partyAbsenceRules().partyLeaveSettlement?.skipSharedExperienceAffinity) return [];
-  return [...refusedCompanions(runtime).keys()];
+  const refused = partyAbsenceRules().partyLeaveSettlement?.skipSharedExperienceAffinity ? [...refusedCompanions(runtime).keys()] : [];
+  return [...refused, ...standbyTreatedAs(runtime, 'skipAffinity')];
 }
 
 /**

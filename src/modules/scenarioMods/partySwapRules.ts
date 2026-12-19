@@ -3,6 +3,7 @@
  * 这里只回答规则问题，后续接入动作时由调用方先检查 partySwapEnabled。
  */
 import rulesJson from '../../../mod-kit/party-swap-rules.json';
+import runtimeNumbers from '../../../mod-kit/numbers-runtime.json';
 import { logEventOnce } from '../diagnostics/log';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { characterBlockedByStatus, partyAbsenceRules } from './partyAbsenceRules';
@@ -66,10 +67,13 @@ export function validatePartySwapRules(rules: PartySwapRules): string[] {
   }
 
   const characters = indexIds('character'), locations = indexIds('location'), seen = new Set<string>();
+  const reachable = new Set(Object.values(runtimeNumbers.crossCountryTravel.destinations as Record<string, string[]>).flat());
   for (const item of rules.standbyLocations) {
     if (!characters.has(item?.characterId) || seen.has(item.characterId)) errors.push('standbyLocations.characterId 未知或重复 ' + item?.characterId);
     else seen.add(item.characterId);
-    if (!nonempty(item?.locationId) || (!locations.has(item.locationId) && !item.locationId.startsWith('placeholder.'))) errors.push('未知 locationId ' + item?.locationId);
+    if (!nonempty(item?.locationId) || !locations.has(item.locationId)) errors.push('未知 locationId ' + item?.locationId);
+    // 待命地点要能从别国直接走到：只认跨国可点落点（numbers-runtime crossCountryTravel.destinations），否则人接不回来。
+    else if (!reachable.has(item.locationId)) errors.push('待命地点不是跨国可点落点 ' + item.locationId);
     if (!nonempty(item?.label)) errors.push('待命地点缺少 label ' + item?.characterId);
   }
   for (const id of new Set(playerLedgerRules().partyJoins?.map(rule => rule.characterId))) {
@@ -121,7 +125,7 @@ export function storyLockOf(runtime: unknown): StoryLock | undefined {
 
 /**
  * join＝入队拍上新人入队；dismiss＝解散 characterId；recall＝在 locationId 接回 characterId。
- * 战斗状态由调用方传入。recall 不判此人是否真在待命，由调用方先查 partyStandbyMembers。
+ * 战斗状态由调用方传入。recall 不判此人是否真在待命，recallFromStandby 另查。
  */
 export interface SwapContext { kind: 'join' | 'dismiss' | 'recall'; characterId?: string; locationId?: string; inCombat?: boolean }
 export function swapAllowed(runtime: unknown, ctx: SwapContext): { allowed: boolean; reason: string } {
@@ -170,14 +174,52 @@ export function dismissToStandby(runtime: unknown, characterId: string, ctx: { i
 }
 
 /**
- * 超员（占名额的人多于上限，只会出在老档）：须由玩家选出谁回去待命，直到不超员。返回多出的人数和可选的人；不超员或没开这一项时为 undefined。
- * 选人走 dismissToStandby，战斗中、剧情锁定段照样不能选。
+ * 接回：人在 characterId 的待命地点（locationId）时把他接回队。未满直接入队；满员须带 replaceId，现场换下那个人（回他自己的据点或商号待命）。
+ * 判定同 swapAllowed 的 recall，另要求此人确实在待命、被换下的人可解散。写待命记录，不做别的；总开关关闭时不做。
  */
-export function overCapacity(runtime: unknown): { excess: number; candidates: string[] } | undefined {
+export function recallFromStandby(runtime: unknown, characterId: string, ctx: { locationId?: string; inCombat?: boolean; replaceId?: string } = {}): { ok: boolean; reason: string } {
+  if (!partySwapEnabled()) return { ok: false, reason: 'disabled' };
+  const { allowed, reason } = swapAllowed(runtime, { kind: 'recall', characterId, locationId: ctx.locationId, inCombat: ctx.inCombat });
+  if (!allowed) return { ok: false, reason };
+  if (!partyRosterWithForced(runtime)?.standby.has(characterId)) return { ok: false, reason: 'not_on_standby' };
+  if (reason === 'swap_on_site') {
+    const out = swapAllowed(runtime, { kind: 'dismiss', characterId: ctx.replaceId, inCombat: ctx.inCombat });
+    if (!out.allowed) return { ok: false, reason: ctx.replaceId ? out.reason : 'need_replace' };
+    appendStandbyRecord(runtime, ctx.replaceId!, 'dismiss');
+  }
+  appendStandbyRecord(runtime, characterId, 'recall');
+  return { ok: true, reason };
+}
+
+/**
+ * 人在 locationId 时可以接回的待命同伴（给界面入口用）。replaceable 非空＝队伍已满，要从中选一人换下。
+ * 战斗中、剧情锁定段为空；总开关关闭时没有人算待命，也为空。
+ */
+export function recallOptions(runtime: unknown, ctx: { locationId?: string; inCombat?: boolean }): Array<{ characterId: string; label: string; replaceable: string[] }> {
+  const party = partyRosterWithForced(runtime);
+  return [...party?.standby ?? []].flatMap(characterId => {
+    const { allowed, reason } = swapAllowed(runtime, { kind: 'recall', characterId, ...ctx });
+    if (!allowed) return [];
+    const replaceable = reason === 'swap_on_site' ? [...party!.roster].filter(id => !party!.forced.has(id)) : [];
+    return [{ characterId, label: standbyLocationOf(characterId)!.label, replaceable }];
+  });
+}
+
+/** 待命的人按缺席处理的两项（配置 standby.absenceText、standby.skipAffinity）：开着就返回此刻待命的人，关着为空（总开关关闭时没有人算待命）。 */
+export function standbyTreatedAs(runtime: unknown, key: 'absenceText' | 'skipAffinity'): string[] {
+  const rules = checkedRules();
+  return rules?.standby[key] ? [...partyRosterWithForced(runtime)?.standby ?? []] : [];
+}
+
+/**
+ * 超员（占名额的人多于上限，只会出在老档）：须由玩家选出谁回去待命，直到不超员。返回多出的人数和可选的人；不超员或没开这一项时为 undefined。
+ * 选人走 dismissToStandby。locked＝此刻在战斗中或剧情锁定段：只提示、不拦别的动作，出锁后再让玩家选（总策划 2026-12-19 15:00 定）。
+ */
+export function overCapacity(runtime: unknown, ctx: { inCombat?: boolean } = {}): { excess: number; candidates: string[]; locked: boolean } | undefined {
   if (!partySwapEnabled() || !checkedRules()?.legacy.overCapacityForceSwap) return undefined;
   const candidates = [...occupyingMembers(runtime)];
   const excess = candidates.length - partyCapacity();
-  return excess > 0 ? { excess, candidates } : undefined;
+  return excess > 0 ? { excess, candidates, locked: Boolean(ctx.inCombat) || storyLockOf(runtime) !== undefined } : undefined;
 }
 
 /**

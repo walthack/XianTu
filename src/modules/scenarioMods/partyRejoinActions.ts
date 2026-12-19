@@ -2,15 +2,34 @@
 import type { ScenarioPlayerCompletionContract } from './schema';
 import type { RuntimeState } from './runtime';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
-import { absenceBeats, blockedActionAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, type RejoinDecision } from './partyAbsenceRules';
+import { absenceBeats, blockedActionAllowed, partyAbsence, partyAbsenceRules, partyBlockedVariant, partyLeaveVariant, rejoinDecision, rejoinGroup, rejoinReceipt, swapOutGroup, swapOutReceipt, type RejoinDecision } from './partyAbsenceRules';
 import { pendingPartyRejoins } from './partyLedger';
+import { occupyingMembers, partySwapEnabled, partySwapRules } from './partySwapRules';
 import { partyActionId, originalPartyActionId } from './partyRejoinId';
 import { entityName } from './namedEntities';
 import { seedHash } from './seededRng';
 
 type Action = ScenarioPlayerCompletionContract['actions'][number];
 type Text = NonNullable<ReturnType<typeof partyAbsenceRules>['partyRejoinChoice']>;
-type Decision = { characterId: string; decision: RejoinDecision };
+/** out＝新换人规则下满员入队时被换下的人（只和 take 一起出现）。 */
+type Decision = { characterId: string; decision: RejoinDecision; out?: string };
+/** 满员换人（总开关打开）时这一拍可换下的人；undefined＝按原来的「带上／不带」。 */
+type SwapOut = string[] | undefined;
+
+/** 一个人在这一拍的选项。满员换人：每个可换下的人一项「换下他、带上新人」，外加「不带新人」。 */
+const optionsOf = (characterId: string, swapOut: SwapOut): Decision[] => swapOut
+  ? [...swapOut.map(out => ({ characterId, decision: 'take' as const, out })), { characterId, decision: 'leave' }]
+  : [{ characterId, decision: 'take' }, { characterId, decision: 'leave' }];
+function choiceLabel(d: Decision, text: Text): string {
+  const name = entityName('character', d.characterId);
+  if (d.out) return partySwapRules().texts.swap.replaceAll('{name}', entityName('character', d.out)).replaceAll('{new}', name);
+  return text.named.replace('{name}', name).replace('{choice}', text[d.decision]);
+}
+/** 选项的可见条件：轮到问这个人，且被换下的人此刻还在队。 */
+const choiceGates = (eventId: string, d: Decision): NonNullable<Action['visibleWhen']> => [
+  { path: `partyRejoin.${eventId}:${d.characterId}`, operator: 'eq', value: d.decision === 'blocked' ? 'blocked' : 'choice' },
+  ...(d.out ? [{ path: 'party.' + d.out, operator: 'eq' as const, value: true }] : []),
+];
 
 const leaveNote = (text: Text, characterId: string): string => text.leaveNote.replaceAll('{name}', entityName('character', characterId));
 
@@ -53,10 +72,10 @@ export function partyLeaveSkippedStates(runtime: unknown, eventId: string): Set<
     .flatMap(item => item.skipStateIds ?? []));
 }
 
-function withDecision(action: Action, eventId: string, decisions: Decision[], text: Text, outcomes: ScenarioPlayerCompletionContract['settleOn']): Action {
-  const id = partyActionId(action.id, decisions.map(d => d.characterId + '.' + d.decision).join('.'));
+function withDecision(action: Action, eventId: string, decisions: Decision[], text: Text, outcomes: ScenarioPlayerCompletionContract['settleOn'], swap = false): Action {
+  const id = partyActionId(action.id, decisions.map(d => d.characterId + '.' + d.decision + (d.out ? '.out.' + d.out : '')).join('.'));
   const labels = decisions.filter(d => d.decision !== 'blocked').map(d =>
-    text.named.replace('{name}', entityName('character', d.characterId)).replace('{choice}', text[d.decision]));
+    swap && d.decision === 'leave' ? partySwapRules().texts.decline.replaceAll('{new}', entityName('character', d.characterId)) : choiceLabel(d, text));
   const label = labels.join(text.separator);
   const next: Action = { ...action, id, outcomeEffects: { ...action.outcomeEffects } };
   if (label) {
@@ -83,12 +102,17 @@ function withDecision(action: Action, eventId: string, decisions: Decision[], te
         mutexGroupId: rejoinGroup(eventId, characterId),
         sourceEventId: eventId, choiceId: id, dimension: 'participation' as const, label: text[decision], consumeAtEventIds: [eventId],
       })),
+      ...decisions.filter(d => d.out).map(d => ({
+        receiptId: swapOutReceipt(eventId, d.characterId, d.out!) + (decisions.length > 1 ? '.via.' + id : ''),
+        mutexGroupId: swapOutGroup(eventId, d.characterId),
+        sourceEventId: eventId, choiceId: id, dimension: 'participation' as const, label: choiceLabel(d, text), consumeAtEventIds: [eventId],
+      })),
     ] };
   }
   return next;
 }
 
-function expand(contract: ScenarioPlayerCompletionContract, eventId: string, ids: string[], text: Text): Action[] {
+function expand(contract: ScenarioPlayerCompletionContract, eventId: string, ids: string[], text: Text, swapOut: SwapOut): Action[] {
   const result: Action[] = [];
   const independent = contract.actions.some(a => a.judgement);
   for (const action of contract.actions) {
@@ -107,25 +131,25 @@ function expand(contract: ScenarioPlayerCompletionContract, eventId: string, ids
     // 同拍多人只展开本轮需决定的组合，不把未离队的人也排列一遍。
     let combinations: Decision[][] = [[]];
     for (const characterId of ids) {
-      const options: RejoinDecision[] = ['take', 'leave'];
+      const options = optionsOf(characterId, swapOut);
       // 新拍硬拦截也要留下依据，以免重放时误走老档白名单。
-      if (blockedActionAllowed(eventId, characterId)) options.push('blocked');
-      combinations = combinations.flatMap(list => options.map(decision => [...list, { characterId, decision }]));
+      if (blockedActionAllowed(eventId, characterId)) options.push({ characterId, decision: 'blocked' });
+      combinations = combinations.flatMap(list => options.map(option => [...list, option]));
     }
     for (const decisions of combinations) {
-      const base = when(decisions.map(d => gate(d.characterId, d.decision === 'blocked' ? 'blocked' : 'choice')));
-      result.push(withDecision(base, eventId, decisions, text, contract.settleOn));
+      const base = when(decisions.flatMap(d => choiceGates(eventId, d)));
+      result.push(withDecision(base, eventId, decisions, text, contract.settleOn, Boolean(swapOut)));
     }
   }
   if (independent) for (const characterId of ids) {
-    for (const decision of ['take', 'leave'] as const) {
-      const label = text[decision];
+    for (const option of optionsOf(characterId, swapOut)) {
+      const label = text[option.decision];
       const prepare: Action = {
-        id: 'prepare', kind: 'prepare', grantsPreparation: rejoinReceipt(eventId, characterId, decision), timeCost: text.prepareTimeCost,
+        id: 'prepare', kind: 'prepare', grantsPreparation: rejoinReceipt(eventId, characterId, option.decision) + (option.out ? '.out.' + option.out : ''), timeCost: text.prepareTimeCost,
         label, actionText: label, outcomeText: { success: label, partial: label, failure: label },
-        visibleWhen: [{ path: `partyRejoin.${eventId}:${characterId}`, operator: 'eq', value: 'choice' }],
+        visibleWhen: choiceGates(eventId, option),
       };
-      result.push(withDecision(prepare, eventId, [{ characterId, decision }], text, ['success']));
+      result.push(withDecision(prepare, eventId, [option], text, ['success'], Boolean(swapOut)));
     }
   }
   return result;
@@ -151,8 +175,10 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
   if (!text || !Array.isArray(rt?.events) || !rules.partyJoins?.length) return;
   const joins = absenceBeats(rules.partyJoins);
   const ids = new Set(joins.map(r => r.eventId));
+  // 满员换人：选项跟着此刻占名额的人走，每次同步都按原动作重组。
+  const swapOut: SwapOut = partySwapEnabled() ? [...occupyingMembers(rt)] : undefined;
   const events = rt.events.filter(e => ids.has(e.id) && e.playerCompletionContract
-    && (joins.filter(r => r.eventId === e.id).length > 1
+    && (swapOut || joins.filter(r => r.eventId === e.id).length > 1
       || !e.playerCompletionContract.actions.some(a => originalPartyActionId(a.id) !== a.id))
     && rt.eventActionStates?.[e.id]?.readyAtTurn === undefined);
   if (!events.length) return;
@@ -172,7 +198,7 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
     const projected = originals.length !== contract.actions.length;
     if (!people.length && !projected) continue;
     // 多人拍中途有人改状态，按原动作重组；原动作只附加了可见性，未改效果。
-    if (projected) {
+    if (projected && !swapOut) {
       const previous = originals.find(a => a.kind !== 'prepare')?.visibleWhen?.filter(c => c.path.startsWith('partyRejoin.')) ?? [];
       if (previous.length === people.length && previous.every(c => people.some(id => c.path === `partyRejoin.${event.id}:${id}`))) continue;
     }
@@ -183,7 +209,7 @@ export function syncPartyRejoinActions(runtime: unknown, rules: PlayerLedgerRule
       a.visibleWhen = a.visibleWhen.filter(c => !c.path.startsWith('partyRejoin.'));
       if (!a.visibleWhen.length) delete a.visibleWhen;
     }
-    contract.actions = people.length ? expand({ ...contract, actions: originals }, event.id, people, text) : originals;
+    contract.actions = people.length ? expand({ ...contract, actions: originals }, event.id, people, text, swapOut) : originals;
     // deriveInteraction 会从 actionText 推导对象并自动加前缀。只在它确实能显示此人时省去标签中的重名。
     if (people.length === 1) {
       const name = entityName('character', people[0]);

@@ -8,6 +8,7 @@ const S = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const L = await loadTs('../src/modules/scenarioMods/playerLedgerRules.ts');
 const CR = await loadTs('../src/modules/scenarioMods/canonRail.ts');
+const T = await loadTs('../src/modules/scenarioMods/travel/travelLedger.ts');
 const { FESTIVAL } = await loadTs('../src/modules/scenarioMods/heimohaiFestival.ts');
 const START = 'lcq.stage_01';
 const joins = new Set(L.playerLedgerRules().partyJoins.map(rule => rule.eventId));
@@ -21,7 +22,7 @@ async function walk(enabled, t, dismissAll = false) {
     let save = formalNewSave(mods.find(m => m.manifest.id === START));
     const stages = [], rail = new Set(), checked = new Set(), reasons = new Set();
     let stall = 0, last = '', standbySeen = 0;
-    const dismissed = new Set();
+    const dismissed = new Set(), recalled = new Set();
     for (let n = 0; n < 6000; n++) {
       const state = rt(save);
       assert.ok(!state.gameOver, state.modId);
@@ -39,6 +40,16 @@ async function walk(enabled, t, dismissAll = false) {
         }
       }
       if (dismissAll) {
+        // 走到谁的待命地点就接回一次（每人每地一次），再解散：接回记录同样要随推进和切关留着，主线不能因此停住。
+        const locationId = T.currentLocation(save).canonicalLocationId;
+        for (const { characterId, replaceable } of S.recallOptions(state, { locationId })) {
+          if (recalled.has(characterId + '@' + locationId)) continue;
+          recalled.add(characterId + '@' + locationId);
+          assert.deepEqual(replaceable, []);
+          assert.deepEqual(S.recallFromStandby(state, characterId, { locationId }), { ok: true, reason: 'not_full_direct' }, characterId);
+          assert.ok(S.occupyingMembers(state).has(characterId), characterId);
+          assert.equal(S.dismissToStandby(state, characterId).ok, true);
+        }
         assert.equal(S.occupiedCount(state), 0);
         for (const id of S.partyStandbyMembers(state)) assert.ok(dismissed.has(id), id);
         standbySeen = Math.max(standbySeen, S.partyStandbyMembers(state).size);
@@ -70,7 +81,8 @@ async function walk(enabled, t, dismissAll = false) {
         assert.ok(rail.size > 0);
         assert.deepEqual([...reasons].sort(), ['dismiss_to_standby', 'forced_member']);
         if (dismissAll) assert.ok(dismissed.size > 0 && standbySeen > 0, '应解散过人，且待命记录在后续步里读得到');
-        t.diagnostic(`enabled=${enabled}，解散 ${dismissed.size} 人（同时待命最多 ${standbySeen} 人），${stages.length} 关，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
+        if (dismissAll) assert.ok(recalled.size > 0, '默认路线应经过待命地点、接回过人');
+        t.diagnostic(`enabled=${enabled}，解散 ${dismissed.size} 人（同时待命最多 ${standbySeen} 人），接回 ${[...recalled].join('、') || '无'}，${stages.length} 关，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
         return rail;
       }
       const key = [state.modId, state.completedEventIds.length, state.offscreenResolvedEventIds?.length, pending?.length, state.nextStageReadyId].join('/');
