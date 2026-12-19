@@ -215,6 +215,7 @@ test('离队过的人再遇入队拍：总开关关闭时要问带不带，打�
   t.after(() => { S.setPartySwapRulesForTest(); L.setPlayerLedgerRulesForTest(); });
   L.setPlayerLedgerRulesForTest({ ...ledger, partyLeaves: [{ eventId: LATER, characterId: NING }], partyJoins: [{ eventId: JOIN, characterId: NING }, { eventId: RESCUE, characterId: NING }] });
   const before = runtime(JOIN, LATER), after = runtime(JOIN, LATER, RESCUE);
+  S.setPartySwapRulesForTest({ ...rules, enabled: false });
   assert.deepEqual([P.pendingPartyRejoins(before, [RESCUE]).get(RESCUE), P.isInParty(after, NING)], [[NING], false]);
   S.setPartySwapRulesForTest({ ...rules, enabled: true });
   assert.deepEqual([P.pendingPartyRejoins(before, [RESCUE]).get(RESCUE), P.isInParty(after, NING)], [[], true]);
@@ -261,7 +262,7 @@ const atYeying = { ...ledger, partyLeaves: [], partyJoins: [
   { eventId: JOIN, characterId: NING }, { eventId: TRUST, characterId: ZI }, { eventId: RESCUE, characterId: XIAO }, { eventId: YEYING, characterId: WU },
 ] };
 // 页面上按钮前面还有引擎按对象加的「行动 · 某人 · 」；「不带」那一项对象就是新人，文字只留「不带」。
-const SWAP = name => `换下${name}，带上武二郎【临时文本·待剧情核】`, DECLINE = '武二郎 · 不带【临时文本·待剧情核】';
+const SWAP = name => `换下${name}，带上武二郎`, DECLINE = '武二郎 · 不带';
 const pick = (list, text) => { const hit = list.filter(a => a.label.endsWith(text)); assert.equal(hit.length, 1, text); return hit[0]; };
 
 test('满员入队拍（页面按钮）：出「换下某人」各一项和「不带」，原动作点不了；选换下谁，新人入队、那人待命', t => withFixedHost(async () => {
@@ -349,16 +350,16 @@ test('只剩一个空位、同一拍两个新人：前一个直接入队，后�
   L.setPlayerLedgerRulesForTest(two);
   const save = start(YEYING, JOIN, TRUST);
   const list = actions(save);
-  const label = name => `换下${name}，带上云苍峰【临时文本·待剧情核】`;
+  const label = name => `换下${name}，带上云苍峰`;
   assert.equal(list.length, 3, JSON.stringify(list.map(a => a.label)));
-  for (const text of [label('凝羽'), label('小紫'), '不带【临时文本·待剧情核】']) pick(list, text);
+  for (const text of [label('凝羽'), label('小紫'), '不带']) pick(list, text);
   const original = rt(save).events.find(e => e.id === YEYING).playerCompletionContract.actions.find(a => !a.id.includes('.party_rejoin.'));
   assert.equal(R.recordStoryEventStructuredAction(save, { ...list[0], actionId: original.id }).attempted, false, '原动作绕不过选择');
   // 换下小紫：武二郎补空位，云苍峰顶小紫的名额，小紫待命，没有人排候补。
   const swapped = rt(finish(clone(save), pick(list, label('小紫'))));
   assert.deepEqual([party(swapped), P.partyRosterWithForced(swapped).waiting], [[[NING, WU, YUN].sort(), [ZI]], []]);
   // 不带云苍峰：武二郎照样入队。
-  const declined = rt(finish(clone(save), pick(list, '不带【临时文本·待剧情核】')));
+  const declined = rt(finish(clone(save), pick(list, '不带')));
   assert.deepEqual([party(declined), P.partyRosterWithForced(declined).waiting], [[[NING, WU, ZI].sort(), []], []]);
   assert.equal(P.isInParty(declined, YUN), false);
 }));

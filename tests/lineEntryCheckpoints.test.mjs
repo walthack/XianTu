@@ -54,7 +54,7 @@ for (const line of checkpointLines) {
   });
 }
 
-test('重新运行生成器：首见年另验，旧档补归队动作后完整存档及 trace 与仓库夹具一致', { timeout: 120000 }, async () => {
+test('重新运行生成器：首见年另验，完整存档及 trace 与仓库夹具一致', { timeout: 120000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'xiantu-line-checkpoints-'));
   try {
     const url = pathToFileURL(dir + '/');
@@ -81,17 +81,6 @@ test('重新运行生成器：首见年另验，旧档补归队动作后完整�
               assert.ok(npc.首见年 <= slot.存档数据.元数据.时间.年);
             }
           }
-        }
-        // 保留太泉旧档作兼容样本。只在内存中为接回拍组装动作，其他事件、账本、进度与 trace 仍逐字段比对。
-        if (name === 'current-taiquan-entry.json') {
-          const { syncPartyRejoinActions } = await loadTs('../src/modules/scenarioMods/partyRejoinActions.ts');
-          const r = expected.saves[0].存档数据.世界.状态.剧本模组;
-          const event = r.events.find(e => e.id === 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return');
-          const copy = structuredClone(r);
-          syncPartyRejoinActions(copy);
-          const actions = copy.events.find(e => e.id === event.id).playerCompletionContract.actions;
-          assert.equal(actions.filter(a => a.id.includes('.party_rejoin.')).length, 3);
-          event.playerCompletionContract.actions = actions;
         }
         assert.deepEqual(actual, expected, name);
       }

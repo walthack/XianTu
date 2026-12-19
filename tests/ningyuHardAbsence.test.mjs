@@ -88,7 +88,8 @@ test('旧档：接回拍已完成、没有选择回执，死亡后不再推导�
 test('带上之后才死亡：不再推导为在队', () => withFixedHost(async () => {
   for (const { id, status, source } of DEAD) {
     const save = village(id);
-    const r = rt(finish(save, offers(save, id).find(a => a.actionId.endsWith('.take'))));
+    // 总开关打开后接回拍不再问带不带，只有原动作一项。
+    const r = rt(finish(save, offers(save, id).find(a => a.actionId.endsWith('.take')) || offers(save, id)[0]));
     assert.equal(P.isInParty(r, NY), true, id);
     SOURCES[source](r, status);
     assert.equal(P.isInParty(r, NY), false, [id, status, source].join(' '));

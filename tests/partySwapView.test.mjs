@@ -34,7 +34,9 @@ const fullJoins = { ...ledger, partyLeaves: [], partyJoins: [
 ] };
 const text = (key, values) => rules.texts[key].replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
 
-test('总开关关闭：没有显示数据，解散、接回都不做，存档不变', () => {
+test('总开关关闭：没有显示数据，解散、接回都不做，存档不变', t => {
+  t.after(() => S.setPartySwapRulesForTest());
+  S.setPartySwapRulesForTest({ ...rules, enabled: false });
   assert.equal(S.partySwapEnabled(), false);
   const save = saveAt(JIANKANG, JOIN), before = clone(save);
   assert.equal(V.partySwapView(save), undefined);
@@ -182,7 +184,7 @@ test('超员但没有一个候选人可解散（都没有待命地点）：不�
   S.setPartySwapRulesForTest(without(HOMELESS));
   assert.equal(S.partySwapEnabled(), true);
   const view = V.partySwapView(save);
-  assert.deepEqual(view.over, { excess: 1, note: rules.texts.forceSwapNote, mustChoose: false, candidates: HOMELESS });
+  assert.deepEqual(view.over, { excess: 1, note: rules.texts.forceSwapEmptyNote, mustChoose: false, candidates: HOMELESS });
   assert.equal(view.members.some(m => m.dismissLabel), false);
   // 只剩一人有待命地点：照常强制，弹层里有他这一个按钮；选了以后不超员。
   S.setPartySwapRulesForTest(without([NING, ZI, XIAO]));

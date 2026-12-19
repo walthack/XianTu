@@ -4,6 +4,9 @@ import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
 import { loadMainlineMods, rt, withFixedHost } from './mainlineWalker.mjs';
 
+// 新换人规则总开关已打开（用户 2026-12-19 定）：入队拍不再问「带上／不带」。本文件测的是总开关关闭时的旧流程（回退用），这里固定为关闭。
+const SWAP_RULES = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
+SWAP_RULES.setPartySwapRulesForTest({ ...SWAP_RULES.partySwapRules(), enabled: false });
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const L = await loadTs('../src/modules/scenarioMods/playerLedgerRules.ts');
 const P = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
@@ -19,7 +22,7 @@ const JOIN = 'lcq.event.s02_06', CURE = 'lcq.event.shanghou_cures_ice_gu', YEYIN
 const WUER = 'lcq.event.wuerlang_joins', DEPART = 'lcq.event.s05b_wuer_suli_depart', SHOAL = 'lcq.event.rainforest_black_shoal';
 const RESCUE = 'lcq.event.s12_10_rescue_xiao', MEET = 'lyl.event.taiquan_sacred_fruit_06', EXIT = 'lyl.event.taiquan_portal_exit';
 const SONG = 'lyl.event.xiaoyingzhou_paper_plan_ins_ningyu_village_return', TQ = 'lyl.event.taiquan_sacred_fruit_01_ins_ningyu_village_return';
-const TAKE = '带上【临时文本·待剧情核】', LEAVE = '不带【临时文本·待剧情核】';
+const TAKE = '带上', LEAVE = '不带';
 /** 夹具规则：夜影关这一拍让小紫入队（正式规则表里没有，2026-12-17 撤掉兜底后只在这里用来测选择机制）。 */
 const REPO = L.playerLedgerRules(), WITH_YEYING = { ...REPO, partyJoins: [...REPO.partyJoins, { eventId: YEYING, characterId: ZI }] };
 L.setPlayerLedgerRulesForTest(WITH_YEYING);

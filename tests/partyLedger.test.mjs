@@ -11,8 +11,9 @@ const loaded = (async () => {
   const party = await loadTs('../src/modules/scenarioMods/partyLedger.ts');
   const ledger = await loadTs('../src/modules/scenarioMods/ledgerConditions.ts');
   const absence = await loadTs('../src/modules/scenarioMods/partyAbsenceRules.ts');
+  const swap = await loadTs('../src/modules/scenarioMods/partySwapRules.ts');
   const store = await loadTs('../src/modules/diagnostics/store.ts');
-  return { rules, party, ledger, absence, store };
+  return { rules, party, ledger, absence, store, swap };
 })();
 
 const NING_YU = 'liuchao.character.ning_yu';
@@ -213,8 +214,9 @@ test('开局关名单生效且按编年史首条 stageId 取', async () => {
   assert.equal(party.partyRoster(runtimeOf({ stageId: 'lcq.stage_02' }), rulesTable).size, 0);
 });
 
-test('入队/离队按完成顺序，同事件先离后入', async () => {
-  const { party } = await loaded;
+test('入队/离队按完成顺序，同事件先离后入', async t => {
+  const { party, swap } = await loaded;
+  t.after(() => swap.setPartySwapRulesForTest());
   const rulesTable = table({
     partyJoins: [{ eventId: 'test.event.join', characterId: ALLY }, { eventId: 'test.event.swap', characterId: ALLY }],
     partyLeaves: [{ eventId: 'test.event.leave', characterId: ALLY }, { eventId: 'test.event.swap', characterId: ALLY }],
@@ -222,7 +224,11 @@ test('入队/离队按完成顺序，同事件先离后入', async () => {
   const roster = (doneIds) => [...party.partyRoster(runtimeOf({ doneIds }), rulesTable)];
   assert.deepEqual(roster(['test.event.join']), [ALLY]);
   assert.deepEqual(roster(['test.event.join', 'test.event.leave']), []);
-  assert.deepEqual(roster(['test.event.leave', 'test.event.join']), [], 'PR-01：离队在前、后来的入队不再把人加回（白名单除外）');
+  // 新换人规则总开关已打开（用户 2026-12-19 定）：离队的人再遇入队拍直接入队（PR #281）；PR-01 的「不加回」只在总开关关闭时成立。
+  assert.deepEqual(roster(['test.event.leave', 'test.event.join']), [ALLY], '总开关打开：后来的入队拍直接入队');
+  swap.setPartySwapRulesForTest({ ...swap.partySwapRules(), enabled: false });
+  assert.deepEqual(roster(['test.event.leave', 'test.event.join']), [], 'PR-01（总开关关闭）：离队在前、后来的入队不再把人加回（白名单除外）');
+  swap.setPartySwapRulesForTest();
   assert.deepEqual(roster(['test.event.join', 'test.event.leave', 'test.event.swap']), [ALLY], '同一事件既离又入：先离后入，结果在队');
   // 本关 completedEventIds 里编年史尚未落账的同回合空档也算（orderedDoneEventIds 口径）
   const pending = runtimeOf({ doneIds: ['test.event.join'], eventIds: ['test.event.join', 'test.event.leave'] });
@@ -252,8 +258,10 @@ test('场景账里记为死亡的角色不在队；只在 departedCast 里（暂
   assert.deepEqual([...party.partyRoster(away, rulesTable)], [ALLY, OTHER, NING_YU], 'departedCast 混着暂时不在场的人，不拿它剔人');
 });
 
-test('七线全排列下最终在队情况：离队后不再被后来的入队加回（PR-01）', async () => {
-  const { party } = await loaded;
+test('七线全排列下最终在队情况：离队后不再被后来的入队加回（PR-01，总开关关闭的旧规则）', async t => {
+  const { party, swap } = await loaded;
+  t.after(() => swap.setPartySwapRulesForTest());
+  swap.setPartySwapRulesForTest({ ...swap.partySwapRules(), enabled: false });
   // 七条线各一个夹具事件：三条入队、三条离队、一条与此人无关（只动 OTHER）
   const lines = ['nanhuang', 'jin', 'song', 'han', 'tang', 'qin', 'taiquan'];
   const eventOf = line => `test.event.${line}`;

@@ -36,7 +36,7 @@ async function allEvents() {
 
 test('正式锁定段表：22 段 23 条，校验通过；终点在主线顺序上排在起点之后，且至少有一个不会被场外结算', async () => {
   assert.deepEqual(S.validatePartySwapRules(rules), []);
-  assert.equal(rules.enabled, false);
+  assert.equal(rules.enabled, true);
   assert.equal(rules.storyLocks.length, 23);
   // note 里的清单段号：25 段里缺 12、21、25（仓库还没有对应事件），16 拆成 16a、16b。
   assert.deepEqual(rules.storyLocks.map(lock => /^清单 (\d+[ab]?)：/.exec(lock.note)?.[1]),
@@ -138,7 +138,8 @@ test('锁定段里切地图回待命地点被拦，提示用规则表原句；�
   assert.ok(M.selectMapTravel(locked, JIANKANG));
 });
 
-test('正式配置（总开关关闭）：锁定段里地图照旧能回待命地点', () => {
+test('总开关关闭：锁定段里地图照旧能回待命地点', t => {
+  enable(t, false);
   assert.equal(S.partySwapEnabled(), false);
   assert.equal(M.mapTravelRestriction(saveAt(LINAN, JOIN, EAGLE), JIANKANG), undefined);
   assert.equal(S.partyLockOf(inScene(saveAt(LINAN, JOIN, EAGLE))), undefined);
