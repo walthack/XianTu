@@ -1,5 +1,5 @@
 {
-  "version": "a98efe9b2e78d11b",
+  "version": "6471df08ea42a104",
   "contracts": [
     {
       "meta": {
@@ -11152,7 +11152,7 @@
                   "actionText": "我等到夜里，在徐君房住处外头截住那两个身影，听她们说为什么来咸阳。",
                   "timeCost": 1,
                   "outcomeText": {
-                    "success": "你已在咸阳见到虞氏姐妹，答应给她们一个落脚的地方；事件完成真值由本地引擎落账。",
+                    "success": "你已在咸阳见到虞氏姐妹，听了她们的来意；事件完成真值由本地引擎落账。",
                     "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                     "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                   },
@@ -11420,7 +11420,7 @@
           {
             "id": "liuchao.event.qin_yu_sisters_act2",
             "name": "保下虞氏姐妹",
-            "description": "新太后在清查举鼎当夜的杀手，龙宸在秦国也失了势，虞白樱、虞紫薇姐妹被两头追杀，找到程宗扬这里。程宗扬出手保下她们，姐妹俩从此在咸阳跟着他。",
+            "description": "新太后在清查举鼎当夜的杀手，龙宸在秦国也失了势，虞白樱、虞紫薇姐妹被两头追杀，找到程宗扬这里。程宗扬出手保下她们。",
             "axisId": null,
             "axisMethod": "qin-line-expansion-no-axis",
             "axisAnchor": "扩写·依据 lyl 36144、lyg 16947–16950",
@@ -11462,17 +11462,17 @@
                 {
                   "id": "shelter_yu_sisters",
                   "label": "出手护住虞氏姐妹",
-                  "actionText": "我把追杀虞氏姐妹的人挡回去，让她们在我这里躲着。",
+                  "actionText": "我把追杀虞氏姐妹的人挡回去。",
                   "timeCost": 1,
                   "outcomeText": {
-                    "success": "你已保下虞氏姐妹，她们留在你身边；事件完成真值由本地引擎落账。",
+                    "success": "你已保下虞氏姐妹；事件完成真值由本地引擎落账。",
                     "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
                     "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
                   },
                   "intentMatch": {
                     "matchAny": [
                       "出手护住虞氏姐妹",
-                      "我把追杀虞氏姐妹的人挡回去，让她们在我这里躲着。"
+                      "我把追杀虞氏姐妹的人挡回去。"
                     ]
                   }
                 }
@@ -13554,7 +13554,7 @@
         },
         {
           "eventId": "lcq.event.s07_04_zhuo_subdued",
-          "mustReach": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+          "mustReach": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -13615,7 +13615,7 @@
         },
         {
           "eventId": "lcq.event.s07_09_hengtang_ambush",
-          "mustReach": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+          "mustReach": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -14205,7 +14205,7 @@
         },
         {
           "eventId": "lcq.event.s12_03_xiaozi_controls_zhuo",
-          "mustReach": "小紫突然现身，以更高权威压制卓云君，迫使她彻底臣服并指导徒儿侍奉，卓云君为保命放弃抵抗。",
+          "mustReach": "小紫突然现身，以更高权威压制卓云君，迫使她指导徒儿侍奉，卓云君为保命放弃抵抗。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -15083,7 +15083,7 @@
         },
         {
           "eventId": "lyg.event.han_succession_03_beat",
-          "mustReach": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋，表示愿留程府，云丹琉警告她勿争宠。",
+          "mustReach": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -15212,7 +15212,7 @@
         },
         {
           "eventId": "lyg.event.s02_04",
-          "mustReach": "云丹琉闯入质问婚事，程想起与云如瑶婚期已误。",
+          "mustReach": "云丹琉闯入质问程宗扬怠慢云家，程想起答应云家的事已拖了许久。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -15222,7 +15222,7 @@
         },
         {
           "eventId": "lyg.event.s02_05",
-          "mustReach": "程在洛都迎云苍峰，商议婚礼、纸钞财政，云承诺支援十万金铢。",
+          "mustReach": "程在洛都迎云苍峰，商议两家往来、纸钞财政，云承诺支援十万金铢。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -15799,7 +15799,7 @@
         },
         {
           "eventId": "lyl.event.taiquan_afterfall_06_beat",
-          "mustReach": "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+          "mustReach": "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -16279,7 +16279,7 @@
         },
         {
           "eventId": "lyg.event.s03_04",
-          "mustReach": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬用口哨和手势戏弄而羞恼。",
+          "mustReach": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬认出。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -16582,7 +16582,7 @@
         },
         {
           "eventId": "lyg.event.changgan_interlude_05_beat",
-          "mustReach": "杨玉环故意称程宗扬为姑父引发诸王震惊，试探宗室对其婚姻的态度，程接下恳求，程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
+          "mustReach": "杨玉环故意称程宗扬为姑父引发诸王震惊，借此试探宗室的态度；程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -20297,7 +20297,7 @@
           "eventId": "lyl.event.rescue_yu_sisters"
         },
         {
-          "reviewSummary": "小紫用雪雪打服虞白樱，合金手铐一锁——姐妹俩成了她的侍奴",
+          "reviewSummary": "小紫用雪雪打服虞白樱，合金手铐一锁——姐妹俩落在了她手里",
           "status": "ready",
           "stageId": "lyl.taiquan_afterfall",
           "eventId": "lyl.event.xiaozi_binds_yu_sisters"
@@ -21335,7 +21335,7 @@
           "lyg.event.debut_lvzhi",
           "lyg.event.han_succession_03_beat"
         ],
-        "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事、求留程府"
+        "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事"
       },
       {
         "name": "云如瑶",
@@ -21343,7 +21343,7 @@
           "lcq.event.s09_02_yun_ruyao_faints",
           "lyl.event.taiquan_afterfall_06_beat"
         ],
-        "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 提亲受阻后私奔"
+        "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 登门商议受阻"
       },
       {
         "name": "林冲",
@@ -32800,7 +32800,7 @@
     "qin.liuchao.event.qin_yu_sisters_refuge.objective": "见一见暗中护着徐君房的那两个人",
     "qin.liuchao.event.qin_yu_sisters_refuge.playerCompletionContract.actions.0.label": "见虞氏姐妹，听她们说来意",
     "qin.liuchao.event.qin_yu_sisters_refuge.playerCompletionContract.actions.0.actionText": "我等到夜里，在徐君房住处外头截住那两个身影，听她们说为什么来咸阳。",
-    "qin.liuchao.event.qin_yu_sisters_refuge.playerCompletionContract.actions.0.outcomeText.success": "你已在咸阳见到虞氏姐妹，答应给她们一个落脚的地方；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_yu_sisters_refuge.playerCompletionContract.actions.0.outcomeText.success": "你已在咸阳见到虞氏姐妹，听了她们的来意；事件完成真值由本地引擎落账。",
     "qin.liuchao.event.qin_yu_sisters_refuge.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
     "qin.liuchao.event.qin_yu_sisters_refuge.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
     "qin.liuchao.event.qin_new_year_banquet.description": "年节宴上，徐君房作为方士被请进宫，顺手把程宗扬也带了进去，坐在偏殿。那位御前力士当众请王「赏力」，比试举鼎；程宗扬隔得远，看不清殿上的情形，只听到一声惨叫——秦王的腿被鼎砸断了。",
@@ -32836,12 +32836,12 @@
     "qin.liuchao.event.qin_purge_hunted.playerCompletionContract.actions.0.outcomeText.success": "你已躲过几轮搜捕，在咸阳城里找到了能信的人；事件完成真值由本地引擎落账。",
     "qin.liuchao.event.qin_purge_hunted.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
     "qin.liuchao.event.qin_purge_hunted.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
-    "qin.liuchao.event.qin_yu_sisters_act2.description": "新太后在清查举鼎当夜的杀手，龙宸在秦国也失了势，虞白樱、虞紫薇姐妹被两头追杀，找到程宗扬这里。程宗扬出手保下她们，姐妹俩从此在咸阳跟着他。",
+    "qin.liuchao.event.qin_yu_sisters_act2.description": "新太后在清查举鼎当夜的杀手，龙宸在秦国也失了势，虞白樱、虞紫薇姐妹被两头追杀，找到程宗扬这里。程宗扬出手保下她们。",
     "qin.liuchao.event.qin_yu_sisters_act2.axisBeat": "虞氏姐妹被新太后与龙宸两头追杀，程宗扬出手保下她们。",
     "qin.liuchao.event.qin_yu_sisters_act2.objective": "护住来投的虞氏姐妹",
     "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.label": "出手护住虞氏姐妹",
-    "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.actionText": "我把追杀虞氏姐妹的人挡回去，让她们在我这里躲着。",
-    "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.outcomeText.success": "你已保下虞氏姐妹，她们留在你身边；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.actionText": "我把追杀虞氏姐妹的人挡回去。",
+    "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.outcomeText.success": "你已保下虞氏姐妹；事件完成真值由本地引擎落账。",
     "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
     "qin.liuchao.event.qin_yu_sisters_act2.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
     "qin.liuchao.event.qin_heimohai_message.description": "风头稍缓，有人悄悄找上门来递话：来人是黑魔海在秦国的人，替宫里一位女官传话，说举鼎那一夜有人截了她的胡，她愿意和程宗扬互通消息，对付同一个对头。来人提到小紫的名字，话说得客气，条件却只开了一半。程宗扬没有答应什么，也没有回绝。",

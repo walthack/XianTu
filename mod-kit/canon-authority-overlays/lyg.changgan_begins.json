@@ -383,6 +383,341 @@
         "程宗扬在襄城君府密室发现小紫已控制襄城君孙寿，小紫透露刺杀韩定国一事。",
         "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
       ]
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "主仆（主人与侍奴）",
+          "favorability": 10,
+          "memories": [
+            "吕雉在永巷裸身求情后被迫成为侍奴",
+            "程宗扬令她在车内品箫并多次羞辱"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yang_yuhuan",
+          "relation": "暧昧接触",
+          "favorability": 30,
+          "memories": [
+            "在长安横街目睹杨玉环飙车斗殴",
+            "程宗扬吹口哨戏弄潘金莲，杨玉环翻白眼"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.pan_jinlian",
+          "relation": "旧识/被羞辱对象",
+          "favorability": -30,
+          "memories": [
+            "与程宗扬有过节，曾被程宗扬当众羞辱",
+            "在长安街头被程宗扬吹口哨、飞吻戏弄"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yuan_tiangang",
+          "relation": "揭露身份的疑犯",
+          "favorability": 20,
+          "memories": [
+            "在留仙客栈共同破解白员外谜题",
+            "程宗扬向其展示手电筒，证实穿越者身份"
+          ]
+        },
+        {
+          "characterId": "lyg.character.shi_chao",
+          "relation": "朋友/生意伙伴",
+          "favorability": 40,
+          "memories": [
+            "石超为程宗扬在长安购宅邸",
+            "在接风宴上讨论水泥生意"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qi_yuan",
+          "relation": "生死兄弟",
+          "favorability": 60,
+          "memories": [
+            "南荒并肩作战",
+            "在长安重逢卧谈至清晨"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jia_wenhe",
+          "relation": "主公与谋士",
+          "favorability": 30,
+          "memories": [
+            "贾文和谏言以退为进、赴舞都避祸",
+            "贾文和献上详细长安坊图"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 50,
+          "memories": [
+            "高智商是程宗扬弟子",
+            "在长安一起看泼寒胡戏"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "救命恩人与臣子",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90
+        },
+        {
+          "characterId": "liuchao.character.zhong_hangyue",
+          "relation": "勉强服从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.cheng_guang",
+          "relation": "主人/女奴",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "救命恩人与被救者",
+          "favorability": 70
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "情侣/主人与妾",
+          "favorability": 25
+        },
+        {
+          "characterId": "lyg.character.she_fu_ren",
+          "relation": "侍奴",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.np031",
+          "relation": "外交对手/试图招揽",
+          "favorability": -20
+        },
+        {
+          "characterId": "lyg.character.li_shi_ji",
+          "relation": "会面并执子侄礼",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.li_yan",
+          "relation": "交好相识",
+          "favorability": 60
+        },
+        {
+          "characterId": "lyg.character.np033",
+          "relation": "怀疑关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.kuiji",
+          "relation": "无直接关系（根据证据，窥基与程宗扬无直接关系记载）",
+          "favorability": 0
+        },
+        {
+          "characterId": "lyg.character.li_jinxiang",
+          "relation": "情人/合作者",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.li_ang",
+          "relation": "仇敌",
+          "favorability": -90
+        },
+        {
+          "characterId": "liuchao.character.sun_nuan",
+          "relation": "主仆",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.quan_yu_ji",
+          "relation": "主从与性伴侣",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.zhao_gui_zhen",
+          "relation": "盟友/赠人情",
+          "favorability": 20
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "主仆（主人与侍奴）",
+          "favorability": 10,
+          "memories": [
+            "吕雉在永巷裸身求情后被迫成为侍奴",
+            "程宗扬令她在车内品箫并多次羞辱"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.pan_jinlian",
+          "relation": "旧识/被羞辱对象",
+          "favorability": -30,
+          "memories": [
+            "与程宗扬有过节，曾被程宗扬当众羞辱",
+            "在长安街头被程宗扬吹口哨、飞吻戏弄"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yuan_tiangang",
+          "relation": "揭露身份的疑犯",
+          "favorability": 20,
+          "memories": [
+            "在留仙客栈共同破解白员外谜题",
+            "程宗扬向其展示手电筒，证实穿越者身份"
+          ]
+        },
+        {
+          "characterId": "lyg.character.shi_chao",
+          "relation": "朋友/生意伙伴",
+          "favorability": 40,
+          "memories": [
+            "石超为程宗扬在长安购宅邸",
+            "在接风宴上讨论水泥生意"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qi_yuan",
+          "relation": "生死兄弟",
+          "favorability": 60,
+          "memories": [
+            "南荒并肩作战",
+            "在长安重逢卧谈至清晨"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jia_wenhe",
+          "relation": "主公与谋士",
+          "favorability": 30,
+          "memories": [
+            "贾文和谏言以退为进、赴舞都避祸",
+            "贾文和献上详细长安坊图"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 50,
+          "memories": [
+            "高智商是程宗扬弟子",
+            "在长安一起看泼寒胡戏"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "救命恩人与臣子",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90
+        },
+        {
+          "characterId": "liuchao.character.zhong_hangyue",
+          "relation": "勉强服从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.cheng_guang",
+          "relation": "主人/女奴",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "救命恩人与被救者",
+          "favorability": 70
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "情侣/主人与妾",
+          "favorability": 25
+        },
+        {
+          "characterId": "lyg.character.she_fu_ren",
+          "relation": "侍奴",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.np031",
+          "relation": "外交对手/试图招揽",
+          "favorability": -20
+        },
+        {
+          "characterId": "lyg.character.li_shi_ji",
+          "relation": "会面并执子侄礼",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.li_yan",
+          "relation": "交好相识",
+          "favorability": 60
+        },
+        {
+          "characterId": "lyg.character.np033",
+          "relation": "怀疑关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.kuiji",
+          "relation": "无直接关系（根据证据，窥基与程宗扬无直接关系记载）",
+          "favorability": 0
+        },
+        {
+          "characterId": "lyg.character.li_jinxiang",
+          "relation": "情人/合作者",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.li_ang",
+          "relation": "仇敌",
+          "favorability": -90
+        },
+        {
+          "characterId": "liuchao.character.sun_nuan",
+          "relation": "主仆",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.quan_yu_ji",
+          "relation": "主从与性伴侣",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.zhao_gui_zhen",
+          "relation": "盟友/赠人情",
+          "favorability": 20
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s03_04].description",
+      "from": "潘金莲戴双重面纱，提滴血长剑出现在街头，为杨玉环警戒。程宗扬用口哨和手势戏弄潘金莲，引发其羞恼。",
+      "to": "潘金莲戴双重面纱，提滴血长剑出现在街头，为杨玉环警戒；程宗扬在人群里认出了她。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s03_04].axisBeat",
+      "from": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬用口哨和手势戏弄而羞恼。",
+      "to": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬认出。"
     }
   ]
 }

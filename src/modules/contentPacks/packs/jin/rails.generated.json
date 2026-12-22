@@ -94,7 +94,7 @@
       },
       {
         "eventId": "lcq.event.s07_04_zhuo_subdued",
-        "mustReach": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+        "mustReach": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",
@@ -144,7 +144,7 @@
       },
       {
         "eventId": "lcq.event.s07_09_hengtang_ambush",
-        "mustReach": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+        "mustReach": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",

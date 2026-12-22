@@ -364,7 +364,7 @@
       "op": "set",
       "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].playerCompletionContract.actions[id=advance_declared_objective].actionText",
       "from": "我按当前主线目标行动：登门提亲带走云如瑶",
-      "to": "我登门提亲，带走云如瑶。"
+      "to": "我到云家登门，商议云如瑶的事。"
     },
     {
       "op": "insertAfter",
@@ -663,14 +663,6 @@
           ]
         },
         {
-          "characterId": "liuchao.character.yun_ru_yao",
-          "relation": "未婚夫",
-          "favorability": 80,
-          "memories": [
-            "云家定亲，云如瑶来洛都"
-          ]
-        },
-        {
           "characterId": "liuchao.character.zhao_feiyan",
           "relation": "坚定盟友",
           "favorability": 75,
@@ -790,11 +782,6 @@
           "characterId": "liuchao.character.np069",
           "relation": "主从（下属）",
           "favorability": 70
-        },
-        {
-          "characterId": "liuchao.character.yin_fulan",
-          "relation": "被控制",
-          "favorability": 5
         },
         {
           "characterId": "liuchao.character.wang_hui",
@@ -1134,6 +1121,60 @@
           ]
         }
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].name",
+      "from": "云如瑶私奔",
+      "to": "云家登门受阻"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].description",
+      "from": "程宗扬因小紫身份多次受阻后，最终带云如瑶私奔。",
+      "to": "程宗扬到云家登门，商议云如瑶的将来；云家因小紫的身份几次把话挡了回去，事情没有谈成，只能暂且搁下。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].axisBeat",
+      "from": "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+      "to": "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].objective",
+      "from": "登门提亲带走云如瑶",
+      "to": "到云家登门，商议云如瑶的事"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].playerCompletionContract.actions[id=advance_declared_objective].label",
+      "from": "登门提亲带走云如瑶",
+      "to": "到云家登门，商议云如瑶的事"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.taiquan_afterfall_06_beat].playerCompletionContract.actions[id=advance_declared_objective].outcomeText.success",
+      "from": "你已亲自执行“登门提亲带走云如瑶”；事件完成真值将由本地引擎落账。",
+      "to": "你已亲自执行“到云家登门，商议云如瑶的事”；事件完成真值将由本地引擎落账。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.xiaozi_binds_yu_sisters].name",
+      "from": "小紫收服虞氏",
+      "to": "小紫制住虞氏"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.xiaozi_binds_yu_sisters].description",
+      "from": "小紫以雪雪击败虞白樱，令机械守卫用合金手铐锁住虞白樱与虞紫薇，将二人收为侍奴。",
+      "to": "小紫以雪雪击败虞白樱，令机械守卫用合金手铐锁住虞白樱与虞紫薇，把二人扣在手里。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.xiaozi_binds_yu_sisters].axisBeat",
+      "from": "小紫以雪雪击败虞白樱，机械守卫用合金手铐锁住虞氏姐妹，收为侍奴。",
+      "to": "小紫以雪雪击败虞白樱，机械守卫用合金手铐锁住虞氏姐妹，把二人扣在手里。"
     }
   ]
 }

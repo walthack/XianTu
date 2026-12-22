@@ -161,6 +161,433 @@
           }
         ]
       }
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90,
+          "memories": [
+            "多次共渡生死",
+            "在永巷一同定计除吕冀"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "主奴",
+          "favorability": 10,
+          "memories": [
+            "永巷收其为侍奴",
+            "吕雉被迫品箫"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.shang_zhen_yu",
+          "relation": "忘年交",
+          "favorability": 60,
+          "memories": [
+            "在帝陵中并肩作战"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.cai_jingzhong",
+          "relation": "相识但头疼",
+          "favorability": 20,
+          "memories": [
+            "蔡敬仲欠债不还却总惹麻烦"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_ru_yao",
+          "relation": "未婚夫妻",
+          "favorability": 80,
+          "memories": [
+            "约定完婚",
+            "车内亲热"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "救命恩人与臣子",
+          "favorability": 75,
+          "memories": [
+            "输血救活皇后",
+            "皇后允婚"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "暧昧争吵",
+          "favorability": 50,
+          "memories": [
+            "多次抬杠",
+            "云丹琉常踩程脚"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.si_ming_xin",
+          "relation": "老部下",
+          "favorability": 70,
+          "memories": [
+            "星月湖旧谊"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lu_jing",
+          "relation": "老部下",
+          "favorability": 70,
+          "memories": [
+            "一同喝酒"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.wu_san_gui",
+          "relation": "属下",
+          "favorability": 50
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "敌对/威胁加剧",
+          "favorability": -50,
+          "memories": [
+            "争抢秘境控制权"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jin_mi_di",
+          "relation": "盟友兼试探",
+          "favorability": 30,
+          "memories": [
+            "密谈帝统",
+            "金默认婚礼"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.huo_zi_meng",
+          "relation": "合作者/潜在博弈者",
+          "favorability": 15,
+          "memories": [
+            "霍同意做媒"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhong_hangyue",
+          "relation": "勉强服从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qi_yu_xian",
+          "relation": "合作/戒备",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "主仆",
+          "favorability": 40
+        },
+        {
+          "characterId": "liuchao.character.zhao_ying",
+          "relation": "朋友",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.np007",
+          "relation": "政见分歧者",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "情侣/主人与妾",
+          "favorability": 25
+        },
+        {
+          "characterId": "lyg.character.np013",
+          "relation": "为主子效命",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 48
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "从属",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.zhang_yun",
+          "relation": "阉奴属下",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.yun_cang_feng",
+          "relation": "盟友/姻亲",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.guo_jing",
+          "relation": "义父",
+          "favorability": 60
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90,
+          "memories": [
+            "多次共渡生死",
+            "在永巷一同定计除吕冀"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "主奴",
+          "favorability": 10,
+          "memories": [
+            "永巷收其为侍奴",
+            "吕雉被迫品箫"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.shang_zhen_yu",
+          "relation": "忘年交",
+          "favorability": 60,
+          "memories": [
+            "在帝陵中并肩作战"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.cai_jingzhong",
+          "relation": "相识但头疼",
+          "favorability": 20,
+          "memories": [
+            "蔡敬仲欠债不还却总惹麻烦"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "救命恩人与臣子",
+          "favorability": 75,
+          "memories": [
+            "输血救活皇后",
+            "皇后允婚"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "暧昧争吵",
+          "favorability": 50,
+          "memories": [
+            "多次抬杠",
+            "云丹琉常踩程脚"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.si_ming_xin",
+          "relation": "老部下",
+          "favorability": 70,
+          "memories": [
+            "星月湖旧谊"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lu_jing",
+          "relation": "老部下",
+          "favorability": 70,
+          "memories": [
+            "一同喝酒"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.wu_san_gui",
+          "relation": "属下",
+          "favorability": 50
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "敌对/威胁加剧",
+          "favorability": -50,
+          "memories": [
+            "争抢秘境控制权"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jin_mi_di",
+          "relation": "盟友兼试探",
+          "favorability": 30,
+          "memories": [
+            "密谈帝统",
+            "金默认婚礼"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.huo_zi_meng",
+          "relation": "合作者/潜在博弈者",
+          "favorability": 15,
+          "memories": [
+            "霍同意做媒"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhong_hangyue",
+          "relation": "勉强服从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qi_yu_xian",
+          "relation": "合作/戒备",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "主仆",
+          "favorability": 40
+        },
+        {
+          "characterId": "liuchao.character.zhao_ying",
+          "relation": "朋友",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.np007",
+          "relation": "政见分歧者",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "情侣/主人与妾",
+          "favorability": 25
+        },
+        {
+          "characterId": "lyg.character.np013",
+          "relation": "为主子效命",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 48
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "从属",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.zhang_yun",
+          "relation": "阉奴属下",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.yun_cang_feng",
+          "relation": "盟友/姻亲",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.guo_jing",
+          "relation": "义父",
+          "favorability": 60
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].name",
+      "from": "云丹琉闯入质问婚事",
+      "to": "云丹琉闯入质问"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].description",
+      "from": "云丹琉闯入质问程宗扬遗忘婚事，程宗扬想起与云如瑶婚期已误。",
+      "to": "云丹琉闯入，质问程宗扬怠慢云家；程宗扬这才想起，答应云家的事已经拖了许久。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].axisBeat",
+      "from": "云丹琉闯入质问婚事，程想起与云如瑶婚期已误。",
+      "to": "云丹琉闯入质问程宗扬怠慢云家，程想起答应云家的事已拖了许久。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].objective",
+      "from": "在洛都应对云丹琉的婚事质问",
+      "to": "在洛都应对云丹琉的质问"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].playerCompletionContract.actions[id=advance_declared_objective].label",
+      "from": "在洛都应对云丹琉的婚事质问",
+      "to": "在洛都应对云丹琉的质问"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].playerCompletionContract.actions[id=advance_declared_objective].actionText",
+      "from": "我按当前主线目标行动：在洛都应对云丹琉的婚事质问",
+      "to": "我按当前主线目标行动：在洛都应对云丹琉的质问"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_04].playerCompletionContract.actions[id=advance_declared_objective].outcomeText.success",
+      "from": "你已亲自执行“在洛都应对云丹琉的婚事质问”；事件完成真值将由本地引擎落账。",
+      "to": "你已亲自执行“在洛都应对云丹琉的质问”；事件完成真值将由本地引擎落账。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].name",
+      "from": "程宗扬与云苍峰商议婚事与财政",
+      "to": "程宗扬与云苍峰商议往来与财政"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].description",
+      "from": "程宗扬在洛都迎接云苍峰，商议婚礼筹备、纸钞推行及财政亏空问题。云苍峰承诺支援十万金铢。",
+      "to": "程宗扬在洛都迎接云苍峰，商议云程两家往后的往来、纸钞推行及财政亏空问题。云苍峰承诺支援十万金铢。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].axisBeat",
+      "from": "程在洛都迎云苍峰，商议婚礼、纸钞财政，云承诺支援十万金铢。",
+      "to": "程在洛都迎云苍峰，商议两家往来、纸钞财政，云承诺支援十万金铢。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].objective",
+      "from": "在洛都与云苍峰商议婚礼和财政",
+      "to": "在洛都与云苍峰商议两家往来和财政"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].playerCompletionContract.actions[id=advance_declared_objective].label",
+      "from": "在洛都与云苍峰商议婚礼和财政",
+      "to": "在洛都与云苍峰商议两家往来和财政"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].playerCompletionContract.actions[id=advance_declared_objective].actionText",
+      "from": "我按当前主线目标行动：在洛都与云苍峰商议婚礼和财政",
+      "to": "我按当前主线目标行动：在洛都与云苍峰商议两家往来和财政"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.s02_05].playerCompletionContract.actions[id=advance_declared_objective].outcomeText.success",
+      "from": "你已亲自执行“在洛都与云苍峰商议婚礼和财政”；事件完成真值将由本地引擎落账。",
+      "to": "你已亲自执行“在洛都与云苍峰商议两家往来和财政”；事件完成真值将由本地引擎落账。"
     }
   ]
 }

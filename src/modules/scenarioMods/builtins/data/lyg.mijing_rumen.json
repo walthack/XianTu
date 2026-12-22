@@ -4242,15 +4242,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.yun_ru_yao",
-        "relation": "未婚夫妻",
-        "favorability": 80,
-        "memories": [
-          "约定完婚",
-          "车内亲热"
-        ]
-      },
-      {
         "characterId": "liuchao.character.zhao_feiyan",
         "relation": "救命恩人与臣子",
         "favorability": 75,
@@ -5745,8 +5736,8 @@
       },
       {
         "id": "lyg.event.s02_04",
-        "name": "云丹琉闯入质问婚事",
-        "description": "云丹琉闯入质问程宗扬遗忘婚事，程宗扬想起与云如瑶婚期已误。",
+        "name": "云丹琉闯入质问",
+        "description": "云丹琉闯入，质问程宗扬怠慢云家；程宗扬这才想起，答应云家的事已经拖了许久。",
         "conditions": [
           {
             "path": "flags.event.s02_03.done",
@@ -5772,8 +5763,8 @@
         "axisId": "yange.16.2",
         "axisSeq": 992,
         "axisAnchor": "六朝燕歌行·#16·血脉",
-        "axisBeat": "云丹琉闯入质问婚事，程想起与云如瑶婚期已误。",
-        "objective": "在洛都应对云丹琉的婚事质问",
+        "axisBeat": "云丹琉闯入质问程宗扬怠慢云家，程想起答应云家的事已拖了许久。",
+        "objective": "在洛都应对云丹琉的质问",
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -5782,11 +5773,11 @@
           "actions": [
             {
               "id": "advance_declared_objective",
-              "label": "在洛都应对云丹琉的婚事质问",
-              "actionText": "我按当前主线目标行动：在洛都应对云丹琉的婚事质问",
+              "label": "在洛都应对云丹琉的质问",
+              "actionText": "我按当前主线目标行动：在洛都应对云丹琉的质问",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲自执行“在洛都应对云丹琉的婚事质问”；事件完成真值将由本地引擎落账。",
+                "success": "你已亲自执行“在洛都应对云丹琉的质问”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }
@@ -5796,8 +5787,8 @@
       },
       {
         "id": "lyg.event.s02_05",
-        "name": "程宗扬与云苍峰商议婚事与财政",
-        "description": "程宗扬在洛都迎接云苍峰，商议婚礼筹备、纸钞推行及财政亏空问题。云苍峰承诺支援十万金铢。",
+        "name": "程宗扬与云苍峰商议往来与财政",
+        "description": "程宗扬在洛都迎接云苍峰，商议云程两家往后的往来、纸钞推行及财政亏空问题。云苍峰承诺支援十万金铢。",
         "conditions": [
           {
             "path": "flags.event.s02_04.done",
@@ -5827,8 +5818,8 @@
         "axisId": "yange.17.1",
         "axisSeq": 993,
         "axisAnchor": "六朝燕歌行·#17·求媒",
-        "axisBeat": "程在洛都迎云苍峰，商议婚礼、纸钞财政，云承诺支援十万金铢。",
-        "objective": "在洛都与云苍峰商议婚礼和财政",
+        "axisBeat": "程在洛都迎云苍峰，商议两家往来、纸钞财政，云承诺支援十万金铢。",
+        "objective": "在洛都与云苍峰商议两家往来和财政",
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -5837,11 +5828,11 @@
           "actions": [
             {
               "id": "advance_declared_objective",
-              "label": "在洛都与云苍峰商议婚礼和财政",
-              "actionText": "我按当前主线目标行动：在洛都与云苍峰商议婚礼和财政",
+              "label": "在洛都与云苍峰商议两家往来和财政",
+              "actionText": "我按当前主线目标行动：在洛都与云苍峰商议两家往来和财政",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲自执行“在洛都与云苍峰商议婚礼和财政”；事件完成真值将由本地引擎落账。",
+                "success": "你已亲自执行“在洛都与云苍峰商议两家往来和财政”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }

@@ -1579,6 +1579,342 @@
       "entries": {
         "locationId": "lyg.location.changan"
       }
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "lyg.character.tie_zhongbao",
+          "relation": "盟友",
+          "favorability": 50,
+          "memories": [
+            "在凉州盟比武中暗中支持铁马堂"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhou_fei",
+          "relation": "敌意",
+          "favorability": -60,
+          "memories": [
+            "周飞觊觎程宗扬的女人，欲借凉州盟生事"
+          ]
+        },
+        {
+          "characterId": "lyg.character.li_jinxiang",
+          "relation": "秘密情人",
+          "favorability": 80,
+          "memories": [
+            "在太泉共历生死，已有肌肤之亲"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zuo_tongzhi",
+          "relation": "盟友",
+          "favorability": 40,
+          "memories": [
+            "在太泉共同对敌，相约对付周飞"
+          ]
+        },
+        {
+          "characterId": "lyg.character.wang_zhongsi",
+          "relation": "朋友",
+          "favorability": 50,
+          "memories": [
+            "王忠嗣帮助铁马堂打擂"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 70,
+          "memories": [
+            "高智商是程宗扬的徒弟，负责凉州盟情报"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jia_wenhe",
+          "relation": "谋主与主公",
+          "favorability": 80,
+          "memories": [
+            "贾文和以尸谏阻止程宗扬外出"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "夫妻",
+          "favorability": 90,
+          "memories": [
+            "小紫是程宗扬的正妻，此时正在渭水闭关"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_fengxian",
+          "relation": "主从",
+          "favorability": 40,
+          "memories": [
+            "吕奉先被高智商安排冒充王忠嗣侄儿比武"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.bai_nichang",
+          "relation": "夫君与侍姬",
+          "favorability": 60,
+          "memories": [
+            "已收白霓裳为侍姬，多次双修"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yang_yuhuan",
+          "relation": "暧昧接触",
+          "favorability": 30,
+          "memories": [
+            "杨玉环是唐国公主，与程宗扬合作经营水香楼"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_lin",
+          "relation": "侍妾",
+          "favorability": 60,
+          "memories": [
+            "阮香琳已乘船回舞都报信"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "主奴",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "情侣/主人与妾",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.yuan_tiangang",
+          "relation": "揭露身份的疑犯",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.pan_jinlian",
+          "relation": "旧识，被羞辱后仇恨",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.xu_junfang",
+          "relation": "密友/重要情报源",
+          "favorability": 80
+        },
+        {
+          "characterId": "lyg.character.np034",
+          "relation": "敌对（俘虏）",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.np060",
+          "relation": "主人/忠诚仆从",
+          "favorability": 90
+        },
+        {
+          "characterId": "lyg.character.np066",
+          "relation": "投靠为主仆",
+          "favorability": 25
+        },
+        {
+          "characterId": "lyg.character.chou_shiliang",
+          "relation": "求援与讨好",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.yu_chaoen",
+          "relation": "警惕",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.sun_nuan",
+          "relation": "主仆",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.quan_yu_ji",
+          "relation": "主从与性伴侣",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.zhuo_yunjun",
+          "relation": "真正臣服的母狗侍奴",
+          "favorability": 60
+        }
+      ],
+      "to": [
+        {
+          "characterId": "lyg.character.tie_zhongbao",
+          "relation": "盟友",
+          "favorability": 50,
+          "memories": [
+            "在凉州盟比武中暗中支持铁马堂"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhou_fei",
+          "relation": "敌意",
+          "favorability": -60,
+          "memories": [
+            "周飞觊觎程宗扬的女人，欲借凉州盟生事"
+          ]
+        },
+        {
+          "characterId": "lyg.character.li_jinxiang",
+          "relation": "秘密情人",
+          "favorability": 80,
+          "memories": [
+            "在太泉共历生死，已有肌肤之亲"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zuo_tongzhi",
+          "relation": "盟友",
+          "favorability": 40,
+          "memories": [
+            "在太泉共同对敌，相约对付周飞"
+          ]
+        },
+        {
+          "characterId": "lyg.character.wang_zhongsi",
+          "relation": "朋友",
+          "favorability": 50,
+          "memories": [
+            "王忠嗣帮助铁马堂打擂"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 70,
+          "memories": [
+            "高智商是程宗扬的徒弟，负责凉州盟情报"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jia_wenhe",
+          "relation": "谋主与主公",
+          "favorability": 80,
+          "memories": [
+            "贾文和以尸谏阻止程宗扬外出"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "夫妻",
+          "favorability": 90,
+          "memories": [
+            "小紫是程宗扬的正妻，此时正在渭水闭关"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_fengxian",
+          "relation": "主从",
+          "favorability": 40,
+          "memories": [
+            "吕奉先被高智商安排冒充王忠嗣侄儿比武"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_lin",
+          "relation": "侍妾",
+          "favorability": 60,
+          "memories": [
+            "阮香琳已乘船回舞都报信"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "主奴",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "情侣/主人与妾",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.yuan_tiangang",
+          "relation": "揭露身份的疑犯",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.pan_jinlian",
+          "relation": "旧识，被羞辱后仇恨",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.xu_junfang",
+          "relation": "密友/重要情报源",
+          "favorability": 80
+        },
+        {
+          "characterId": "lyg.character.np034",
+          "relation": "敌对（俘虏）",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.np060",
+          "relation": "主人/忠诚仆从",
+          "favorability": 90
+        },
+        {
+          "characterId": "lyg.character.np066",
+          "relation": "投靠为主仆",
+          "favorability": 25
+        },
+        {
+          "characterId": "lyg.character.chou_shiliang",
+          "relation": "求援与讨好",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyg.character.yu_chaoen",
+          "relation": "警惕",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.sun_nuan",
+          "relation": "主仆",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.quan_yu_ji",
+          "relation": "主从与性伴侣",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.zhuo_yunjun",
+          "relation": "真正臣服的母狗侍奴",
+          "favorability": 60
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.changgan_interlude_05_beat].description",
+      "from": "杨玉环以称谓与舞会试探宗室态度，程宗扬婚姻线牵动朝局。",
+      "to": "杨玉环以称谓与舞会试探宗室态度，朝局随之牵动。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyg.event.changgan_interlude_05_beat].axisBeat",
+      "from": "杨玉环故意称程宗扬为姑父引发诸王震惊，试探宗室对其婚姻的态度，程接下恳求，程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
+      "to": "杨玉环故意称程宗扬为姑父引发诸王震惊，借此试探宗室的态度；程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。"
     }
   ]
 }

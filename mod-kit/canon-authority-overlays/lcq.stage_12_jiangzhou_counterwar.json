@@ -154,6 +154,18 @@
       "entries": {
         "locationId": "liuchao.location.junzhou"
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lcq.event.s12_03_xiaozi_controls_zhuo].description",
+      "from": "小紫现身压制卓云君，卓云君为保命放弃抵抗，受制关系重新锁定。",
+      "to": "小紫现身压制卓云君，卓云君为保命放弃抵抗。"
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lcq.event.s12_03_xiaozi_controls_zhuo].axisBeat",
+      "from": "小紫突然现身，以更高权威压制卓云君，迫使她彻底臣服并指导徒儿侍奉，卓云君为保命放弃抵抗。",
+      "to": "小紫突然现身，以更高权威压制卓云君，迫使她指导徒儿侍奉，卓云君为保命放弃抵抗。"
     }
   ]
 }

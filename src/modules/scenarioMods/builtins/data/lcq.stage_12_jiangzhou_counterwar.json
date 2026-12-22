@@ -4574,11 +4574,11 @@
       {
         "id": "lcq.event.s12_03_xiaozi_controls_zhuo",
         "name": "小紫压制卓云君",
-        "description": "小紫现身压制卓云君，卓云君为保命放弃抵抗，受制关系重新锁定。",
+        "description": "小紫现身压制卓云君，卓云君为保命放弃抵抗。",
         "axisId": "qingyu.260.2",
         "axisAnchor": "六朝清羽记·#260·第255章·伏威",
         "axisSeq": 484,
-        "axisBeat": "小紫突然现身，以更高权威压制卓云君，迫使她彻底臣服并指导徒儿侍奉，卓云君为保命放弃抵抗。",
+        "axisBeat": "小紫突然现身，以更高权威压制卓云君，迫使她指导徒儿侍奉，卓云君为保命放弃抵抗。",
         "critical": true,
         "completion": [
           {

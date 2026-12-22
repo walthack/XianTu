@@ -613,14 +613,6 @@
           ]
         },
         {
-          "characterId": "liuchao.character.yun_ru_yao",
-          "relation": "未婚夫",
-          "favorability": 80,
-          "memories": [
-            "云家定亲，云如瑶来洛都"
-          ]
-        },
-        {
           "characterId": "liuchao.character.zhao_feiyan",
           "relation": "坚定盟友",
           "favorability": 75,
@@ -737,11 +729,6 @@
           "favorability": 70
         },
         {
-          "characterId": "liuchao.character.yin_fulan",
-          "relation": "被控制",
-          "favorability": 5
-        },
-        {
           "characterId": "liuchao.character.wang_hui",
           "relation": "盟友",
           "favorability": 30
@@ -761,6 +748,12 @@
       "entries": {
         "locationId": "liuchao.location.linan"
       }
+    },
+    {
+      "op": "set",
+      "path": "scenario.events[id=lyl.event.debut_yunruyao].description",
+      "from": "云宅小楼楼梯尽头（程宗扬翻墙入院，敲击门口瓷瓶后上楼，发现一名披狐裘的少女独坐。） 初始身份：云苍峰之庶出幼妹，病弱足不出户的闺阁少女。随后：以身相许挽留远行人。",
+      "to": "云宅小楼楼梯尽头（程宗扬翻墙入院，敲击门口瓷瓶后上楼，发现一名披狐裘的少女独坐。） 初始身份：云苍峰之庶出幼妹，病弱足不出户的闺阁少女。"
     }
   ]
 }

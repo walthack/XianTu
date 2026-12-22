@@ -167,6 +167,359 @@
         "程宗扬在襄城君府密室发现小紫已控制襄城君孙寿，小紫透露刺杀韩定国一事。",
         "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
       ]
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.dong_zhuo",
+          "relation": "敌对",
+          "favorability": -70,
+          "memories": [
+            "董卓在昭阳殿拥立定陶王，双方兵戎相见。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jia_wenhe",
+          "relation": "敌手",
+          "favorability": -50,
+          "memories": [
+            "贾文和在长秋宫外挟持定陶王，面对其智计深感棘手。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "胁迫与合作者",
+          "favorability": 10,
+          "memories": [
+            "吕雉在长秋宫首次会晤时流露出无奈的合作态度。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.huo_zi_meng",
+          "relation": "合作者/潜在博弈者",
+          "favorability": 15,
+          "memories": [
+            "霍子孟在长秋宫与吕雉会面后，与自己达成默契。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "敌对/威胁加剧",
+          "favorability": -50,
+          "memories": [
+            "剑玉姬在昭阳殿刺杀定陶王，致郭解重伤。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.guo_jie",
+          "relation": "恩人与同道",
+          "favorability": 80,
+          "memories": [
+            "郭解为保护定陶王不惜性命，已托孤于己。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "得力谋士",
+          "favorability": 70,
+          "memories": [
+            "秦桧斩杀刘建，屡献奇策。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_ying",
+          "relation": "朋友与中介",
+          "favorability": 40,
+          "memories": [
+            "赵充国居中调停双方冲突。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jin_mi_di",
+          "relation": "可敬重的盟友",
+          "favorability": 50,
+          "memories": [
+            "金蜜镝随程宗扬出城追定陶王。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.liu_xin",
+          "relation": "保护对象",
+          "favorability": 60,
+          "memories": [
+            "定陶王是各方争夺的焦点。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "皇后，辅助对象",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "同伴",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.np069",
+          "relation": "主/臣",
+          "favorability": 65
+        },
+        {
+          "characterId": "liuchao.character.zhong_hangyue",
+          "relation": "勉强服从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.cheng_guang",
+          "relation": "主人/女奴",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_ning",
+          "relation": "下属/情报来源",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.qi_yu_xian",
+          "relation": "合作/戒备",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "主仆",
+          "favorability": 40
+        },
+        {
+          "characterId": "liuchao.character.yun_ru_yao",
+          "relation": "未婚夫",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.np007",
+          "relation": "政见分歧者",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 48
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.zhang_yun",
+          "relation": "阉奴属下",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.zhuo_yunjun",
+          "relation": "仍摇摆不甘·未真臣服",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.huan_yu",
+          "relation": "效忠",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.yun_cang_feng",
+          "relation": "盟友/姻亲",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.tao_hong_min",
+          "relation": "合作",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.guo_jing",
+          "relation": "义父",
+          "favorability": 60
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.dong_zhuo",
+          "relation": "敌对",
+          "favorability": -70,
+          "memories": [
+            "董卓在昭阳殿拥立定陶王，双方兵戎相见。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jia_wenhe",
+          "relation": "敌手",
+          "favorability": -50,
+          "memories": [
+            "贾文和在长秋宫外挟持定陶王，面对其智计深感棘手。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "胁迫与合作者",
+          "favorability": 10,
+          "memories": [
+            "吕雉在长秋宫首次会晤时流露出无奈的合作态度。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.huo_zi_meng",
+          "relation": "合作者/潜在博弈者",
+          "favorability": 15,
+          "memories": [
+            "霍子孟在长秋宫与吕雉会面后，与自己达成默契。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "敌对/威胁加剧",
+          "favorability": -50,
+          "memories": [
+            "剑玉姬在昭阳殿刺杀定陶王，致郭解重伤。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.guo_jie",
+          "relation": "恩人与同道",
+          "favorability": 80,
+          "memories": [
+            "郭解为保护定陶王不惜性命，已托孤于己。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "得力谋士",
+          "favorability": 70,
+          "memories": [
+            "秦桧斩杀刘建，屡献奇策。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_ying",
+          "relation": "朋友与中介",
+          "favorability": 40,
+          "memories": [
+            "赵充国居中调停双方冲突。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jin_mi_di",
+          "relation": "可敬重的盟友",
+          "favorability": 50,
+          "memories": [
+            "金蜜镝随程宗扬出城追定陶王。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.liu_xin",
+          "relation": "保护对象",
+          "favorability": 60,
+          "memories": [
+            "定陶王是各方争夺的焦点。"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "皇后，辅助对象",
+          "favorability": 75
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "同伴",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.np069",
+          "relation": "主/臣",
+          "favorability": 65
+        },
+        {
+          "characterId": "liuchao.character.zhong_hangyue",
+          "relation": "勉强服从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.cheng_guang",
+          "relation": "主人/女奴",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.ruan_xiang_ning",
+          "relation": "下属/情报来源",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.qi_yu_xian",
+          "relation": "合作/戒备",
+          "favorability": 30
+        },
+        {
+          "characterId": "liuchao.character.sun_shou",
+          "relation": "主仆",
+          "favorability": 40
+        },
+        {
+          "characterId": "liuchao.character.np007",
+          "relation": "政见分歧者",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.gao_zhishang",
+          "relation": "师徒",
+          "favorability": 48
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "性关系",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.zhang_yun",
+          "relation": "阉奴属下",
+          "favorability": 25
+        },
+        {
+          "characterId": "liuchao.character.zhuo_yunjun",
+          "relation": "仍摇摆不甘·未真臣服",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.huan_yu",
+          "relation": "效忠",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.yun_cang_feng",
+          "relation": "盟友/姻亲",
+          "favorability": 20
+        },
+        {
+          "characterId": "liuchao.character.tao_hong_min",
+          "relation": "合作",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.guo_jing",
+          "relation": "义父",
+          "favorability": 60
+        }
+      ]
     }
   ]
 }

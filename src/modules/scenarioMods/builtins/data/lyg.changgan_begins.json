@@ -3776,15 +3776,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.yang_yuhuan",
-        "relation": "暧昧接触",
-        "favorability": 30,
-        "memories": [
-          "在长安横街目睹杨玉环飙车斗殴",
-          "程宗扬吹口哨戏弄潘金莲，杨玉环翻白眼"
-        ]
-      },
-      {
         "characterId": "liuchao.character.pan_jinlian",
         "relation": "旧识/被羞辱对象",
         "favorability": -30,
@@ -5385,7 +5376,7 @@
       {
         "id": "lyg.event.s03_04",
         "name": "潘金莲在长安出现",
-        "description": "潘金莲戴双重面纱，提滴血长剑出现在街头，为杨玉环警戒。程宗扬用口哨和手势戏弄潘金莲，引发其羞恼。",
+        "description": "潘金莲戴双重面纱，提滴血长剑出现在街头，为杨玉环警戒；程宗扬在人群里认出了她。",
         "conditions": [
           {
             "path": "flags.event.s03_03.done",
@@ -5411,7 +5402,7 @@
         "axisId": "yange.56.2",
         "axisSeq": 1069,
         "axisAnchor": "六朝燕歌行·#56·胡戏",
-        "axisBeat": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬用口哨和手势戏弄而羞恼。",
+        "axisBeat": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬认出。",
         "objective": "在长安街头留意潘金莲",
         "playerCompletionContract": {
           "kind": "objective_action",

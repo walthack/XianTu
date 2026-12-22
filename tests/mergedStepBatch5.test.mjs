@@ -9,6 +9,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { sansDecoupledText, sansDecoupling } from './nationDecoupleExempt.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -122,7 +123,8 @@ test('第五批保留的拍（该留①②、合规项、半预制高光）：�
   // 4 关并步拍以外的事件整条原样
   for (const s of STAGES) {
     const others = st => st.scenario.events.filter(e => !MERGED[e.id] && !LATER_EDITED.has(e.id));
-    assert.deepEqual(others(NOW[s]), others(BEFORE[s]), s);
+    // 2026-12-22 国家线人物关系解耦：解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉（nationDecoupleExempt.mjs）
+    assert.deepEqual(others(NOW[s]).map(sansDecoupledText), others(BEFORE[s]).map(sansDecoupledText), s);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);

@@ -5035,12 +5035,12 @@
       {
         "id": "lcq.event.s07_04_zhuo_subdued",
         "name": "卓云君受制",
-        "description": "卓云君在小紫持续压迫下彻底失去主动权，后续只能作为受制变量进入建康线。",
+        "description": "卓云君在小紫持续压迫下彻底失去主动权。",
         "locationId": "liuchao.location.jiankang",
         "axisId": "qingyu.139.1",
         "axisAnchor": "六朝清羽记·#139·第137章·调教",
         "axisSeq": 248,
-        "axisBeat": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+        "axisBeat": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
         "critical": true,
         "completion": [
           {
@@ -5460,7 +5460,7 @@
         "axisId": "qingyu.153.1",
         "axisAnchor": "六朝清羽记·#153·第151章·花红",
         "axisSeq": 271,
-        "axisBeat": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+        "axisBeat": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
         "critical": true,
         "completion": [
           {

@@ -4093,14 +4093,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.yun_ru_yao",
-        "relation": "未婚夫",
-        "favorability": 80,
-        "memories": [
-          "云家定亲，云如瑶来洛都"
-        ]
-      },
-      {
         "characterId": "liuchao.character.zhao_feiyan",
         "relation": "坚定盟友",
         "favorability": 75,
@@ -4220,11 +4212,6 @@
         "characterId": "liuchao.character.np069",
         "relation": "主从（下属）",
         "favorability": 70
-      },
-      {
-        "characterId": "liuchao.character.yin_fulan",
-        "relation": "被控制",
-        "favorability": 5
       },
       {
         "characterId": "liuchao.character.wang_hui",
@@ -6014,12 +6001,12 @@
       },
       {
         "id": "lyl.event.taiquan_afterfall_06_beat",
-        "name": "云如瑶私奔",
-        "description": "程宗扬因小紫身份多次受阻后，最终带云如瑶私奔。",
+        "name": "云家登门受阻",
+        "description": "程宗扬到云家登门，商议云如瑶的将来；云家因小紫的身份几次把话挡了回去，事情没有谈成，只能暂且搁下。",
         "axisId": "yunlong.144.1",
         "axisAnchor": "六朝云龙吟·#144·豪强",
         "axisSeq": 718,
-        "axisBeat": "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+        "axisBeat": "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。",
         "critical": true,
         "completion": [
           {
@@ -6032,7 +6019,7 @@
           "liuchao.character.cheng_zongyang",
           "lyl.character.np039"
         ],
-        "objective": "登门提亲带走云如瑶",
+        "objective": "到云家登门，商议云如瑶的事",
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -6041,11 +6028,11 @@
           "actions": [
             {
               "id": "advance_declared_objective",
-              "label": "登门提亲带走云如瑶",
-              "actionText": "我登门提亲，带走云如瑶。",
+              "label": "到云家登门，商议云如瑶的事",
+              "actionText": "我到云家登门，商议云如瑶的事。",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲自执行“登门提亲带走云如瑶”；事件完成真值将由本地引擎落账。",
+                "success": "你已亲自执行“到云家登门，商议云如瑶的事”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }
@@ -6850,12 +6837,12 @@
       },
       {
         "id": "lyl.event.xiaozi_binds_yu_sisters",
-        "name": "小紫收服虞氏",
-        "description": "小紫以雪雪击败虞白樱，令机械守卫用合金手铐锁住虞白樱与虞紫薇，将二人收为侍奴。",
+        "name": "小紫制住虞氏",
+        "description": "小紫以雪雪击败虞白樱，令机械守卫用合金手铐锁住虞白樱与虞紫薇，把二人扣在手里。",
         "axisId": "yunlong.105.3",
         "axisAnchor": "六朝云龙吟·#105·仇报",
         "axisSeq": 674,
-        "axisBeat": "小紫以雪雪击败虞白樱，机械守卫用合金手铐锁住虞氏姐妹，收为侍奴。",
+        "axisBeat": "小紫以雪雪击败虞白樱，机械守卫用合金手铐锁住虞氏姐妹，把二人扣在手里。",
         "critical": true,
         "completion": [
           {

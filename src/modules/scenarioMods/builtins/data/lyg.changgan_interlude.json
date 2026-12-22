@@ -4395,22 +4395,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.bai_nichang",
-        "relation": "夫君与侍姬",
-        "favorability": 60,
-        "memories": [
-          "已收白霓裳为侍姬，多次双修"
-        ]
-      },
-      {
-        "characterId": "liuchao.character.yang_yuhuan",
-        "relation": "暧昧接触",
-        "favorability": 30,
-        "memories": [
-          "杨玉环是唐国公主，与程宗扬合作经营水香楼"
-        ]
-      },
-      {
         "characterId": "liuchao.character.ruan_xiang_lin",
         "relation": "侍妾",
         "favorability": 60,
@@ -6019,11 +6003,11 @@
       {
         "id": "lyg.event.changgan_interlude_05_beat",
         "name": "宗室试探",
-        "description": "杨玉环以称谓与舞会试探宗室态度，程宗扬婚姻线牵动朝局。",
+        "description": "杨玉环以称谓与舞会试探宗室态度，朝局随之牵动。",
         "axisId": "yange.101.1",
         "axisAnchor": "六朝燕歌行·#101·龙啸",
         "axisSeq": 1144,
-        "axisBeat": "杨玉环故意称程宗扬为姑父引发诸王震惊，试探宗室对其婚姻的态度，程接下恳求，程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
+        "axisBeat": "杨玉环故意称程宗扬为姑父引发诸王震惊，借此试探宗室的态度；程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
         "critical": true,
         "completion": [
           {

@@ -3760,11 +3760,6 @@
         "favorability": 40
       },
       {
-        "characterId": "liuchao.character.yun_ru_yao",
-        "relation": "未婚夫",
-        "favorability": 75
-      },
-      {
         "characterId": "liuchao.character.np007",
         "relation": "政见分歧者",
         "favorability": 5

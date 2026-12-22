@@ -11,6 +11,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { sansDecoupledText, sansDecoupling, sansPrefill } from './nationDecoupleExempt.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -103,17 +104,19 @@ test('第九批数据：2 拍各一个入口、入口名对、原两步的话相
   assert.deepEqual(twinLabel('lyg.event.yuanzheng_globe'), [MERGED[S13].label]);
   for (const s of STAGES) {
     const others = doc => doc.scenario.events.filter(e => !MERGED[e.id] && !LATER_EDITED.has(e.id));
-    assert.deepEqual(others(NOW[s]), others(BEFORE[s]), `${s} 别的拍原样`);
+    // 2026-12-22 国家线人物关系解耦：解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉（nationDecoupleExempt.mjs）
+    assert.deepEqual(others(NOW[s]).map(sansDecoupledText), others(BEFORE[s]).map(sansDecoupledText), `${s} 别的拍原样`);
     const { scenario: { events: _x, ...nowRest }, ...topNow } = NOW[s], restNow = withoutCase(nowRest);
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
-    assert.deepEqual([topNow, restNow], [topOld, restOld], `${s} 事件以外原样`);
+    assert.deepEqual([sansPrefill(topNow), restNow], [sansPrefill(topOld), restOld], `${s} 事件以外原样`);
   }
 });
 
 test('第九批包开（默认游戏）：2 拍合同同内置关；现行版孪生关没动', async () => {
   for (const id of Object.keys(MERGED)) assert.deepEqual(liveEvent(id).playerCompletionContract, eventOf(id).playerCompletionContract, id);
   const f = file(EXIT_SA);
-  assert.deepEqual(JSON.parse(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), JSON.parse(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())));
+  // 2026-12-22 国家线人物关系解耦：孪生关里解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉
+  assert.deepEqual(sansDecoupling(JSON.parse(await readFile(new URL(`../${f}`, import.meta.url), 'utf8'))), sansDecoupling(JSON.parse(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()))));
 });
 
 test('第九批账本效果：2 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步；两关作者短语不变', () => {

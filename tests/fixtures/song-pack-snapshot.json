@@ -310,7 +310,7 @@
     },
     {
      "eventId": "lcq.event.s12_03_xiaozi_controls_zhuo",
-     "mustReach": "小紫突然现身，以更高权威压制卓云君，迫使她彻底臣服并指导徒儿侍奉，卓云君为保命放弃抵抗。",
+     "mustReach": "小紫突然现身，以更高权威压制卓云君，迫使她指导徒儿侍奉，卓云君为保命放弃抵抗。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -2643,7 +2643,7 @@
      "eventId": "lyl.event.rescue_yu_sisters"
     },
     {
-     "reviewSummary": "小紫用雪雪打服虞白樱，合金手铐一锁——姐妹俩成了她的侍奴",
+     "reviewSummary": "小紫用雪雪打服虞白樱，合金手铐一锁——姐妹俩落在了她手里",
      "status": "ready",
      "stageId": "lyl.taiquan_afterfall",
      "eventId": "lyl.event.xiaozi_binds_yu_sisters"

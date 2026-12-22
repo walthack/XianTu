@@ -4256,22 +4256,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.bai_nichang",
-        "relation": "夫君与侍姬",
-        "favorability": 60,
-        "memories": [
-          "已收白霓裳为侍姬，多次双修"
-        ]
-      },
-      {
-        "characterId": "liuchao.character.yang_yuhuan",
-        "relation": "暧昧接触",
-        "favorability": 30,
-        "memories": [
-          "杨玉环是唐国公主，与程宗扬合作经营水香楼"
-        ]
-      },
-      {
         "characterId": "liuchao.character.ruan_xiang_lin",
         "relation": "侍妾",
         "favorability": 60,
@@ -5343,12 +5327,12 @@
       },
       {
         "id": "lyg.event.han_succession_03_beat",
-        "name": "吕雉入府",
-        "description": "吕雉向云丹琉坦白吕氏旧事并愿留程府，内宅政治格局变化。",
+        "name": "吕雉坦白旧事",
+        "description": "吕雉向云丹琉坦白吕氏旧事，程府里的格局随之变化。",
         "axisId": "yange.37.2",
         "axisAnchor": "六朝燕歌行·#37·赏罚",
         "axisSeq": 1033,
-        "axisBeat": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋，表示愿留程府，云丹琉警告她勿争宠。",
+        "axisBeat": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋。",
         "critical": true,
         "completion": [
           {

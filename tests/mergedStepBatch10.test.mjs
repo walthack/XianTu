@@ -11,6 +11,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { sansDecoupledText, sansDecoupling, sansPrefill } from './nationDecoupleExempt.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -84,10 +85,11 @@ test('第十批数据：粮草账一个入口、入口名对、原两步原句�
   const { actions: _e, ...oldCRest } = OLD;
   assert.deepEqual(cRest, oldCRest);
   const others = doc => doc.scenario.events.filter(e => e.id !== GRAIN && !LATER_EDITED.has(e.id));
-  assert.deepEqual(others(NOW), others(BEFORE), '别的拍原样');
+  // 2026-12-22 国家线人物关系解耦：解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉（nationDecoupleExempt.mjs）
+  assert.deepEqual(others(NOW).map(sansDecoupledText), others(BEFORE).map(sansDecoupledText), '别的拍原样');
   const { scenario: { events: _x, ...nowRest }, ...topNow } = NOW, restNow = withoutCase(nowRest);
   const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE;
-  assert.deepEqual([topNow, restNow], [topOld, restOld], '事件以外原样');
+  assert.deepEqual([sansPrefill(topNow), restNow], [sansPrefill(topOld), restOld], '事件以外原样');
 });
 
 test('第十批包开（默认游戏）：合同同内置关', () => {
