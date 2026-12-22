@@ -3,6 +3,8 @@
 // a. 已解耦的国家线拍：事件还在（id、动作 id、主线位置不变），文字里不再写死婚约／私奔／私定／侍奴这类关系结果。
 // b. 云如瑶、白霓裳登场不再预填关系名和好感；杨玉环不再预填「暧昧接触」，尹馥兰不再预填「被控制」。
 // c. 只点主线走到汉线开头：云如瑶的关系名不是婚约类，好感没有被预填顶到高档。
+// d. 用户 2026-12-22 20:39 定：「寒夜私定」、s02_04 质问婚事、s02_06 请霍子孟做媒原文不动，归云如瑶人物线、不是国家线必经；
+//    汉线主链 s02_03 → s02_05 → s02_07，s02_05 只谈纸钞财政与十万金铢。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -26,9 +28,7 @@ const textsOf = event => [
 // 事件 id → [动作 id 列表, 是否在主线 rail 上, 不该再出现的写法]
 const DECOUPLED = {
   'lyl.event.taiquan_afterfall_06_beat': [['advance_declared_objective'], true, /私奔|提亲|带走云如瑶/],
-  'lcq.event.yun_ruyao_private_vow': [['visit_yun_ruyao_before_jiangzhou'], false, /私定|定约|只嫁给他/],
   'lyl.event.debut_yunruyao': [['advance_curated_event'], false, /以身相许/],
-  'lyg.event.s02_04': [['advance_declared_objective'], true, /婚事|婚期/],
   'lyg.event.s02_05': [['advance_declared_objective'], true, /婚事|婚礼/],
   'lcq.event.s07_04_zhuo_subdued': [['advance_declared_objective'], true, /玩物|受制变量/],
   'lcq.event.s07_09_hengtang_ambush': [['advance_declared_objective'], true, /性奴/],
@@ -94,4 +94,28 @@ test('c. 只点主线走到汉线开头：云如瑶不是「未婚夫」，好�
   if (!record) return; // 没进关系档也算没有预填
   assert.doesNotMatch(String(record.与玩家关系), /未婚|夫妻|妻|侍姬|伴侣/, `关系名是「${record.与玩家关系}」`);
   assert.ok(record.好感度 < 50, `好感 ${record.好感度}：只点主线不该到感情深化那一档`);
+});
+
+test('d. 婚约私定三拍原文不动、归云如瑶人物线：不在主线 rail 上，汉线主链跳过 s02_04／s02_06', () => {
+  const vow = eventOf('lcq.event.yun_ruyao_private_vow');
+  assert.equal(vow.name, '寒夜私定');
+  assert.match(vow.description, /两人私下定约：她若嫁人，只嫁给他。/);
+  assert.match(eventOf('lyg.event.s02_04').description, /云丹琉闯入质问程宗扬遗忘婚事，程宗扬想起与云如瑶婚期已误。/);
+  assert.equal(eventOf('lyg.event.s02_06').name, '程宗扬请霍子孟做媒');
+  assert.match(eventOf('lyg.event.s02_06').description, /作婚礼媒人/);
+  for (const id of ['lcq.event.yun_ruyao_private_vow', 'lyg.event.s02_04', 'lyg.event.s02_06']) {
+    const event = eventOf(id);
+    assert.equal(event.critical, false, `${id} 是可选拍`);
+    assert.ok(event.exploration?.role && event.playerCompletionContract, `${id} 作为可选探索拍可走`);
+    assert.equal(railOf(id), undefined, `${id} 不在国家线主线 rail 上`);
+  }
+  const rail = railOf('lyg.event.s02_05').orderedEventIds;
+  assert.deepEqual(rail.slice(rail.indexOf('lyg.event.s02_03'), rail.indexOf('lyg.event.s02_07') + 1),
+    ['lyg.event.s02_03', 'lyg.event.s02_05', 'lyg.event.s02_07']);
+  assert.deepEqual(eventOf('lyg.event.s02_05').conditions.map(c => c.path), ['flags.event.s02_03.done']);
+  assert.deepEqual(eventOf('lyg.event.s02_07').conditions.map(c => c.path), ['flags.event.s02_05.done']);
+  assert.doesNotMatch(textsOf(eventOf('lyg.event.s02_05')), /婚/);
+  assert.match(eventOf('lyg.event.s02_05').description, /十万金铢/);
+  const ruyao = json(`${PACKS}/characters/character-beats.json`).highlights.find(h => h.name === '云如瑶' && h.eventIds.includes('lcq.event.s09_02_yun_ruyao_faints'));
+  for (const id of ['lcq.event.yun_ruyao_private_vow', 'lyg.event.s02_04', 'lyg.event.s02_06']) assert.ok(ruyao.eventIds.includes(id), `${id} 挂在云如瑶名下`);
 });

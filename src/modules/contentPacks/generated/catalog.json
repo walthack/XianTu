@@ -1,5 +1,5 @@
 {
-  "version": "6471df08ea42a104",
+  "version": "fb8ebe7c2ab609a7",
   "contracts": [
     {
       "meta": {
@@ -15171,9 +15171,7 @@
         "lyg.event.s02_01",
         "lyg.event.s02_02",
         "lyg.event.s02_03",
-        "lyg.event.s02_04",
         "lyg.event.s02_05",
-        "lyg.event.s02_06",
         "lyg.event.s02_07",
         "lyg.event.s02_08",
         "lyg.event.s02_09",
@@ -15211,28 +15209,8 @@
           "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
         },
         {
-          "eventId": "lyg.event.s02_04",
-          "mustReach": "云丹琉闯入质问程宗扬怠慢云家，程想起答应云家的事已拖了许久。",
-          "completionEvidence": [],
-          "forbiddenInCanon": [
-            "改写本拍原著结果",
-            "提前演出后续剧情"
-          ],
-          "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
-        },
-        {
           "eventId": "lyg.event.s02_05",
           "mustReach": "程在洛都迎云苍峰，商议两家往来、纸钞财政，云承诺支援十万金铢。",
-          "completionEvidence": [],
-          "forbiddenInCanon": [
-            "改写本拍原著结果",
-            "提前演出后续剧情"
-          ],
-          "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
-        },
-        {
-          "eventId": "lyg.event.s02_06",
-          "mustReach": "程以皇后指名请霍子孟做媒，霍应允并同意国丧期间办喜事。",
           "completionEvidence": [],
           "forbiddenInCanon": [
             "改写本拍原著结果",
@@ -21341,9 +21319,12 @@
         "name": "云如瑶",
         "eventIds": [
           "lcq.event.s09_02_yun_ruyao_faints",
-          "lyl.event.taiquan_afterfall_06_beat"
+          "lcq.event.yun_ruyao_private_vow",
+          "lyl.event.taiquan_afterfall_06_beat",
+          "lyg.event.s02_04",
+          "lyg.event.s02_06"
         ],
-        "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 登门商议受阻"
+        "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
       },
       {
         "name": "林冲",
@@ -21443,7 +21424,7 @@
         "eventIds": [
           "lyg.event.s02_05"
         ],
-        "reviewSummary": "谈婚礼与纸钞，承诺支援十万金铢"
+        "reviewSummary": "谈纸钞与财政，承诺支援十万金铢"
       },
       {
         "name": "霍子孟",

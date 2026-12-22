@@ -456,9 +456,12 @@
       "name": "云如瑶",
       "eventIds": [
         "lcq.event.s09_02_yun_ruyao_faints",
-        "lyl.event.taiquan_afterfall_06_beat"
+        "lcq.event.yun_ruyao_private_vow",
+        "lyl.event.taiquan_afterfall_06_beat",
+        "lyg.event.s02_04",
+        "lyg.event.s02_06"
       ],
-      "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 登门商议受阻"
+      "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
     },
     {
       "name": "林冲",
@@ -558,7 +561,7 @@
       "eventIds": [
         "lyg.event.s02_05"
       ],
-      "reviewSummary": "谈婚礼与纸钞，承诺支援十万金铢"
+      "reviewSummary": "谈纸钞与财政，承诺支援十万金铢"
     },
     {
       "name": "霍子孟",

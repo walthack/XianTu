@@ -2,8 +2,8 @@
 // 只放开下面这些拍的文字字段，和四位角色被摘掉的关系名预填；别的字段、别的拍照旧逐字比。
 // 这些拍现在的文字由 tests/nationDecoupleRelations.test.mjs 钉。
 export const DECOUPLED_EVENT_IDS = new Set([
-  'lyl.event.taiquan_afterfall_06_beat', 'lcq.event.yun_ruyao_private_vow', 'lyl.event.debut_yunruyao',
-  'lyg.event.s02_04', 'lyg.event.s02_05', 'lcq.event.s07_04_zhuo_subdued', 'lcq.event.s07_09_hengtang_ambush',
+  'lyl.event.taiquan_afterfall_06_beat', 'lyl.event.debut_yunruyao',
+  'lyg.event.s02_05', 'lcq.event.s07_04_zhuo_subdued', 'lcq.event.s07_09_hengtang_ambush',
   'lcq.event.s12_03_xiaozi_controls_zhuo', 'lyl.event.debut_zhuoyunjun', 'lyg.event.s03_04',
   'lyg.event.changgan_interlude_05_beat', 'lyg.event.han_succession_03_beat', 'lyl.event.xiaozi_binds_yu_sisters',
 ]);
