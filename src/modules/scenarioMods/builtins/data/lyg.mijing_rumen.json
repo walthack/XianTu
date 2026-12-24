@@ -4246,8 +4246,7 @@
         "relation": "救命恩人与臣子",
         "favorability": 75,
         "memories": [
-          "输血救活皇后",
-          "皇后允婚"
+          "输血救活皇后"
         ]
       },
       {
@@ -4294,7 +4293,7 @@
         "favorability": 30,
         "memories": [
           "密谈帝统",
-          "金默认婚礼"
+          "金默许不干涉帝统"
         ]
       },
       {
@@ -5775,7 +5774,7 @@
             {
               "id": "advance_declared_objective",
               "label": "在洛都应对云丹琉的婚事质问",
-              "actionText": "我按当前主线目标行动：在洛都应对云丹琉的婚事质问",
+              "actionText": "我在洛都应对云丹琉的婚事质问。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已亲自执行“在洛都应对云丹琉的婚事质问”；事件完成真值将由本地引擎落账。",
@@ -5885,7 +5884,7 @@
             {
               "id": "advance_declared_objective",
               "label": "在洛都请霍子孟做媒证婚",
-              "actionText": "我按当前主线目标行动：在洛都请霍子孟做媒证婚",
+              "actionText": "我在洛都请霍子孟做媒证婚。",
               "timeCost": 1,
               "outcomeText": {
                 "success": "你已亲自执行“在洛都请霍子孟做媒证婚”；事件完成真值将由本地引擎落账。",
@@ -5902,7 +5901,7 @@
       {
         "id": "lyg.event.s02_07",
         "name": "程宗扬探视金蜜镝并谈论帝统",
-        "description": "程宗扬探视金蜜镝，金蜜镝假装重伤实为避嫌。程借成亲威胁改帝统，金蜜镝默认不干涉。",
+        "description": "程宗扬探视金蜜镝，金蜜镝假装重伤实为避嫌。程当面言明自己要成亲，借此试探改帝统之意，金蜜镝默认不干涉。",
         "conditions": [
           {
             "path": "flags.event.s02_05.done",
@@ -5930,7 +5929,7 @@
         "axisId": "yange.18.1",
         "axisSeq": 995,
         "axisAnchor": "六朝燕歌行·#18·许亲",
-        "axisBeat": "程探视金蜜镝，金假装重伤避嫌；程借成亲威胁改帝统，金默许。",
+        "axisBeat": "程探视金蜜镝，金假装重伤避嫌；程当面言明要成亲，借此试探改帝统，金默许。",
         "objective": "在洛都探视金蜜镝谈帝统",
         "playerCompletionContract": {
           "kind": "objective_action",
