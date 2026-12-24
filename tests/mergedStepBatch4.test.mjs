@@ -12,6 +12,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { sansDecoupledText, sansDecoupling } from './nationDecoupleExempt.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -137,7 +138,8 @@ test('第四批包开（默认游戏）：并步拍的合同同内置关', () =>
 test('第四批保留的拍（该留①②、合规项、显示改写挂第一步的拍）：整拍与并步前完全一样；作者短语原样', async () => {
   for (const [stage, ids] of Object.entries(KEPT)) for (const id of ids) {
     const now = NOW[stage].scenario.events.find(e => e.id === id);
-    assert.deepEqual(now, OLD_EVENT[id], `${id} 原样`);
+    // 2026-12-22 国家线人物关系解耦：解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉（nationDecoupleExempt.mjs）
+    assert.deepEqual(sansDecoupledText(now), sansDecoupledText(OLD_EVENT[id]), `${id} 原样`);
     assert.equal(now.playerCompletionContract.settleBy, undefined, id);
     assert.ok(now.playerCompletionContract.actions.length >= 2, id);
   }

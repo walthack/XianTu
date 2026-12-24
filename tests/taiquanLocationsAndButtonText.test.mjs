@@ -136,7 +136,8 @@ test('元行健两拍、秦桧归入麾下、云如瑶私奔：按钮文字、�
   const join = s07.find(e => e.id === 'lcq.event.s07_qinhui_join').playerCompletionContract.actions[0];
   assert.deepEqual([join.label, join.actionText], ['把秦桧收入麾下', '我把秦桧收入麾下，听他改称主公。']);
   const elope = stageOf('lyl.taiquan_afterfall').scenario.events.find(e => e.id === 'lyl.event.taiquan_afterfall_06_beat').playerCompletionContract.actions[0];
-  assert.deepEqual([elope.label, elope.actionText], ['登门提亲带走云如瑶', '我登门提亲，带走云如瑶。']);
+  // 2026-12-22 国家线人物关系解耦（用户 12-21 19:15）：这一拍改成只演登门受阻，不再替玩家私奔
+  assert.deepEqual([elope.label, elope.actionText], ['到云家登门，商议云如瑶的事', '我到云家登门，商议云如瑶的事。']);
 });
 
 test('「河图带人离阵」配乐写死秘境探幽', () => {

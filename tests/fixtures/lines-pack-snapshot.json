@@ -1485,7 +1485,7 @@
     },
     {
      "eventId": "lcq.event.s07_04_zhuo_subdued",
-     "mustReach": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+     "mustReach": "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -1546,7 +1546,7 @@
     },
     {
      "eventId": "lcq.event.s07_09_hengtang_ambush",
-     "mustReach": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+     "mustReach": "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -2053,7 +2053,7 @@
     },
     {
      "eventId": "lyg.event.s03_04",
-     "mustReach": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬用口哨和手势戏弄而羞恼。",
+     "mustReach": "潘金莲戴双重面纱提滴血长剑在街头为杨玉环警戒，被程宗扬认出。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -2356,7 +2356,7 @@
     },
     {
      "eventId": "lyg.event.changgan_interlude_05_beat",
-     "mustReach": "杨玉环故意称程宗扬为姑父引发诸王震惊，试探宗室对其婚姻的态度，程接下恳求，程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
+     "mustReach": "杨玉环故意称程宗扬为姑父引发诸王震惊，借此试探宗室的态度；程的滑步舞引出昆仑奴磨勒的踢踏舞，程以异域为由将其排除。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -2725,7 +2725,7 @@
     },
     {
      "eventId": "lyg.event.han_succession_03_beat",
-     "mustReach": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋，表示愿留程府，云丹琉警告她勿争宠。",
+     "mustReach": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -2921,9 +2921,7 @@
     "lyg.event.s02_01",
     "lyg.event.s02_02",
     "lyg.event.s02_03",
-    "lyg.event.s02_04",
     "lyg.event.s02_05",
-    "lyg.event.s02_06",
     "lyg.event.s02_07",
     "lyg.event.s02_08",
     "lyg.event.s02_09",
@@ -2961,28 +2959,8 @@
      "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
     },
     {
-     "eventId": "lyg.event.s02_04",
-     "mustReach": "云丹琉闯入质问婚事，程想起与云如瑶婚期已误。",
-     "completionEvidence": [],
-     "forbiddenInCanon": [
-      "改写本拍原著结果",
-      "提前演出后续剧情"
-     ],
-     "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
-    },
-    {
      "eventId": "lyg.event.s02_05",
-     "mustReach": "程在洛都迎云苍峰，商议婚礼、纸钞财政，云承诺支援十万金铢。",
-     "completionEvidence": [],
-     "forbiddenInCanon": [
-      "改写本拍原著结果",
-      "提前演出后续剧情"
-     ],
-     "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
-    },
-    {
-     "eventId": "lyg.event.s02_06",
-     "mustReach": "程以皇后指名请霍子孟做媒，霍应允并同意国丧期间办喜事。",
+     "mustReach": "程在洛都迎云苍峰，商议两家往来、纸钞财政，云承诺支援十万金铢。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -2992,7 +2970,7 @@
     },
     {
      "eventId": "lyg.event.s02_07",
-     "mustReach": "程探视金蜜镝，金假装重伤避嫌；程借成亲威胁改帝统，金默许。",
+     "mustReach": "程探视金蜜镝，金假装重伤避嫌；程当面言明要成亲，借此试探改帝统，金默许。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -3735,7 +3713,7 @@
     },
     {
      "eventId": "lyl.event.taiquan_afterfall_06_beat",
-     "mustReach": "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+     "mustReach": "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。",
      "completionEvidence": [],
      "forbiddenInCanon": [
       "改写本拍原著结果",
@@ -6520,7 +6498,7 @@
   "lyg.event.s02_07": {
    "chapterId": "lyg.chapter.mijing_rumen",
    "idOnly": "explore",
-   "full": "danger",
+   "full": "explore",
    "anchorOnly": "theme"
   },
   "lyg.event.s02_08": {
@@ -8251,7 +8229,7 @@
   },
   "lyl.event.taiquan_afterfall_06_beat": {
    "idOnly": "",
-   "full": "登门提亲带走云如瑶"
+   "full": "到云家登门，商议云如瑶的事"
   },
   "lyl.event.taiquan_afterfall_07_beat": {
    "idOnly": "",
@@ -8575,7 +8553,7 @@
   },
   "lyg.event.s02_05": {
    "idOnly": "",
-   "full": "在洛都与云苍峰商议婚礼和财政"
+   "full": "在洛都与云苍峰商议两家往来和财政"
   },
   "lyg.event.s02_06": {
    "idOnly": "",
@@ -9220,7 +9198,7 @@
       ]
      },
      {
-      "reviewSummary": "她以毒戒制服卓云君，再用细针秘术把人压成玩物",
+      "reviewSummary": "她以毒戒制服卓云君，再用细针秘术彻底压垮对方",
       "status": "ready",
       "eventIds": [
        "lcq.event.s07_03_xiaozi_appears"
@@ -9310,7 +9288,7 @@
       ]
      },
      {
-      "reviewSummary": "小紫以毒戒制服重伤的她；细针秘术和残酷折磨让这位太乙教御彻底崩溃，沦为任人摆布的玩物",
+      "reviewSummary": "小紫以毒戒制服重伤的她；细针秘术和残酷折磨让这位太乙教御彻底崩溃",
       "status": "ready",
       "eventIds": [
        "lcq.event.s07_03_xiaozi_appears",
@@ -9318,7 +9296,7 @@
       ]
      },
      {
-      "reviewSummary": "你与小紫设局，迫使她放弃抵抗，同意以性奴身份赚钱赎身",
+      "reviewSummary": "你与小紫设局，迫使她放弃抵抗，同意赚钱赎身",
       "status": "ready",
       "eventIds": [
        "lcq.event.s07_09_hengtang_ambush"
@@ -9649,15 +9627,18 @@
      "lyg.event.debut_lvzhi",
      "lyg.event.han_succession_03_beat"
     ],
-    "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事、求留程府"
+    "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事"
    },
    {
     "name": "云如瑶",
     "eventIds": [
      "lcq.event.s09_02_yun_ruyao_faints",
-     "lyl.event.taiquan_afterfall_06_beat"
+     "lcq.event.yun_ruyao_private_vow",
+     "lyl.event.taiquan_afterfall_06_beat",
+     "lyg.event.s02_04",
+     "lyg.event.s02_06"
     ],
-    "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 提亲受阻后私奔"
+    "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
    },
    {
     "name": "林冲",
@@ -9757,7 +9738,7 @@
     "eventIds": [
      "lyg.event.s02_05"
     ],
-    "reviewSummary": "谈婚礼与纸钞，承诺支援十万金铢"
+    "reviewSummary": "谈纸钞与财政，承诺支援十万金铢"
    },
    {
     "name": "霍子孟",
@@ -9918,7 +9899,7 @@
     "eventIds": [
      "lyl.event.debut_zhuoyunjun"
     ],
-    "reviewSummary": "程宗扬在临安某处——太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留有"
+    "reviewSummary": "程宗扬在临安某处——太乙真宗教御（蔺贼势力败落后的逃亡者"
    },
    {
     "name": "尹馥兰",
@@ -10261,17 +10242,17 @@
    "lcq.event.s07_03_xiaozi_appears": [
     {
      "name": "小紫",
-     "reviewSummary": "她以毒戒制服卓云君，再用细针秘术把人压成玩物"
+     "reviewSummary": "她以毒戒制服卓云君，再用细针秘术彻底压垮对方"
     },
     {
      "name": "卓云君",
-     "reviewSummary": "小紫以毒戒制服重伤的她；细针秘术和残酷折磨让这位太乙教御彻底崩溃，沦为任人摆布的玩物"
+     "reviewSummary": "小紫以毒戒制服重伤的她；细针秘术和残酷折磨让这位太乙教御彻底崩溃"
     }
    ],
    "lcq.event.s07_04_zhuo_subdued": [
     {
      "name": "卓云君",
-     "reviewSummary": "小紫以毒戒制服重伤的她；细针秘术和残酷折磨让这位太乙教御彻底崩溃，沦为任人摆布的玩物"
+     "reviewSummary": "小紫以毒戒制服重伤的她；细针秘术和残酷折磨让这位太乙教御彻底崩溃"
     },
     {
      "name": "卓云君",
@@ -10287,7 +10268,7 @@
    "lcq.event.s07_09_hengtang_ambush": [
     {
      "name": "卓云君",
-     "reviewSummary": "你与小紫设局，迫使她放弃抵抗，同意以性奴身份赚钱赎身"
+     "reviewSummary": "你与小紫设局，迫使她放弃抵抗，同意赚钱赎身"
     }
    ],
    "lcq.event.s07_10_dragon_fang": [
@@ -10323,7 +10304,7 @@
    "lcq.event.s09_02_yun_ruyao_faints": [
     {
      "name": "云如瑶",
-     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 提亲受阻后私奔"
+     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
     }
    ],
    "lcq.event.s09_03_xiaozi_wounded": [
@@ -10342,6 +10323,12 @@
     {
      "name": "小紫",
      "reviewSummary": "江州要人，你拒绝交出她"
+    }
+   ],
+   "lcq.event.yun_ruyao_private_vow": [
+    {
+     "name": "云如瑶",
+     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
     }
    ],
    "lcq.event.s10_10_xiaozi_crisis": [
@@ -10483,7 +10470,7 @@
    "lyg.event.debut_lvzhi": [
     {
      "name": "吕雉",
-     "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事、求留程府"
+     "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事"
     }
    ],
    "lyg.event.debut_chengguang": [
@@ -10513,7 +10500,7 @@
    "lyg.event.han_succession_03_beat": [
     {
      "name": "吕雉",
-     "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事、求留程府"
+     "reviewSummary": "debut_lvzhi 凤辇临朝立威、点破霍子孟三面受制／han_succession_03_beat (1033) 坦白弑君弑夫旧事"
     }
    ],
    "lyg.event.han_succession_08_beat": [
@@ -10582,6 +10569,10 @@
    ],
    "lyg.event.s02_04": [
     {
+     "name": "云如瑶",
+     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
+    },
+    {
      "name": "云丹琉",
      "reviewSummary": "闯府质问被遗忘的婚事"
     }
@@ -10589,10 +10580,14 @@
    "lyg.event.s02_05": [
     {
      "name": "云苍峰",
-     "reviewSummary": "谈婚礼与纸钞，承诺支援十万金铢"
+     "reviewSummary": "谈纸钞与财政，承诺支援十万金铢"
     }
    ],
    "lyg.event.s02_06": [
+    {
+     "name": "云如瑶",
+     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
+    },
     {
      "name": "霍子孟",
      "reviewSummary": "国丧期间应允证婚，把政治信用押给你"
@@ -10631,7 +10626,7 @@
    "lyl.event.debut_zhuoyunjun": [
     {
      "name": "卓云君",
-     "reviewSummary": "程宗扬在临安某处——太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留有"
+     "reviewSummary": "程宗扬在临安某处——太乙真宗教御（蔺贼势力败落后的逃亡者"
     }
    ],
    "lyl.event.lin_an_bridge_02_beat": [
@@ -10743,7 +10738,7 @@
    "lyl.event.taiquan_afterfall_06_beat": [
     {
      "name": "云如瑶",
-     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／taiquan_afterfall_06_beat (718) 提亲受阻后私奔"
+     "reviewSummary": "s09_02_yun_ruyao_faints (344) 昏厥暴露病线／yun_ruyao_private_vow (358) 寒夜私定（可选）／taiquan_afterfall_06_beat (718) 登门商议受阻／s02_04 (992) 云丹琉质问婚事、s02_06 (994) 请霍子孟做媒（可选，不在汉线主线链上）"
     }
    ],
    "lyl.event.taiquan_afterfall_09_beat": [

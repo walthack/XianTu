@@ -146,7 +146,7 @@
       },
       {
         "eventId": "lyg.event.han_succession_03_beat",
-        "mustReach": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋，表示愿留程府，云丹琉警告她勿争宠。",
+        "mustReach": "吕雉向云丹琉坦白弑君弑夫经历及吕氏对赵昭仪的阴谋。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",
@@ -234,9 +234,7 @@
       "lyg.event.s02_01",
       "lyg.event.s02_02",
       "lyg.event.s02_03",
-      "lyg.event.s02_04",
       "lyg.event.s02_05",
-      "lyg.event.s02_06",
       "lyg.event.s02_07",
       "lyg.event.s02_08",
       "lyg.event.s02_09"
@@ -273,28 +271,8 @@
         "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
       },
       {
-        "eventId": "lyg.event.s02_04",
-        "mustReach": "云丹琉闯入质问婚事，程想起与云如瑶婚期已误。",
-        "completionEvidence": [],
-        "forbiddenInCanon": [
-          "改写本拍原著结果",
-          "提前演出后续剧情"
-        ],
-        "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
-      },
-      {
         "eventId": "lyg.event.s02_05",
-        "mustReach": "程在洛都迎云苍峰，商议婚礼、纸钞财政，云承诺支援十万金铢。",
-        "completionEvidence": [],
-        "forbiddenInCanon": [
-          "改写本拍原著结果",
-          "提前演出后续剧情"
-        ],
-        "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
-      },
-      {
-        "eventId": "lyg.event.s02_06",
-        "mustReach": "程以皇后指名请霍子孟做媒，霍应允并同意国丧期间办喜事。",
+        "mustReach": "程在洛都迎云苍峰，商议两家往来、纸钞财政，云承诺支援十万金铢。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",
@@ -304,7 +282,7 @@
       },
       {
         "eventId": "lyg.event.s02_07",
-        "mustReach": "程探视金蜜镝，金假装重伤避嫌；程借成亲威胁改帝统，金默许。",
+        "mustReach": "程探视金蜜镝，金假装重伤避嫌；程当面言明要成亲，借此试探改帝统，金默许。",
         "completionEvidence": [],
         "forbiddenInCanon": [
           "改写本拍原著结果",

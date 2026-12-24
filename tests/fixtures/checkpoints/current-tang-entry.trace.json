@@ -4942,19 +4942,6 @@
   {
     "kind": "action",
     "stage": "lyg.mijing_rumen",
-    "event": "lyg.event.s02_04",
-    "action": "advance_declared_objective",
-    "receipt": {
-      "attempted": true,
-      "completed": true,
-      "eventId": "lyg.event.s02_04",
-      "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyg.mijing_rumen",
     "event": "lyg.event.s02_05",
     "action": "travel:liuchao.location.luoyang",
     "receipt": {
@@ -4974,32 +4961,6 @@
       "attempted": true,
       "completed": true,
       "eventId": "lyg.event.s02_05",
-      "actionId": "advance_declared_objective",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyg.mijing_rumen",
-    "event": "lyg.event.s02_06",
-    "action": "travel:liuchao.location.shangguan_li_hufu",
-    "receipt": {
-      "attempted": true,
-      "completed": false,
-      "eventId": "lyg.event.s02_06",
-      "actionId": "travel:liuchao.location.shangguan_li_hufu",
-      "outcome": "success"
-    }
-  },
-  {
-    "kind": "action",
-    "stage": "lyg.mijing_rumen",
-    "event": "lyg.event.s02_06",
-    "action": "advance_declared_objective",
-    "receipt": {
-      "attempted": true,
-      "completed": true,
-      "eventId": "lyg.event.s02_06",
       "actionId": "advance_declared_objective",
       "outcome": "success"
     }

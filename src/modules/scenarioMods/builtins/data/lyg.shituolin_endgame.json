@@ -4309,22 +4309,6 @@
         ]
       },
       {
-        "characterId": "liuchao.character.bai_nichang",
-        "relation": "夫君与侍姬",
-        "favorability": 60,
-        "memories": [
-          "已收白霓裳为侍姬，多次双修"
-        ]
-      },
-      {
-        "characterId": "liuchao.character.yang_yuhuan",
-        "relation": "暧昧接触",
-        "favorability": 30,
-        "memories": [
-          "杨玉环是唐国公主，与程宗扬合作经营水香楼"
-        ]
-      },
-      {
         "characterId": "liuchao.character.ruan_xiang_lin",
         "relation": "侍妾",
         "favorability": 60,

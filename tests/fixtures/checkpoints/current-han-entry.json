@@ -3985,132 +3985,6 @@
               "原关系键": "liuchao.character.lu_jing",
               "首见年": 224
             },
-            "liuchao.character.yun_ru_yao": {
-              "角色ID": "liuchao.character.yun_ru_yao",
-              "名字": "云如瑶",
-              "性别": "女",
-              "出生日期": {
-                "年": 203,
-                "月": 1,
-                "日": 1
-              },
-              "种族": "人族",
-              "出生": "云世商会家主幼妹（\"姑姑\"，辈分高但年纪轻）",
-              "外貌描述": "身材高挑、雪肤花貌；娇弱多病西施体质(天生极寒阴毒、走几步娇喘)，肌肤近乎透明欺霜赛雪、带淡淡药草香与病态美；遇主角前绝对处子之身",
-              "性格特征": [
-                "温婉内敛",
-                "极矜持知书达理",
-                "名门商豪大家闺秀",
-                "面对主角带豪门女子的羞赧不知所措"
-              ],
-              "境界": {
-                "名称": "不详",
-                "阶段": "",
-                "当前进度": 0,
-                "下一级所需": 0,
-                "突破描述": ""
-              },
-              "灵根": {
-                "name": "土灵根",
-                "tier": "玄品",
-                "描述": "厚土沉凝如山，承载万物，修炼者如地脉巍峨，擅长防御与镇压之法。"
-              },
-              "天赋": [
-                {
-                  "name": "顶级魅力",
-                  "description": "气息如蜜糖诱捕心神，他走过的地方，连石头都想献上膝盖，跪求成为脚下砖。"
-                }
-              ],
-              "先天六司": {
-                "根骨": 6,
-                "灵性": 7,
-                "悟性": 5,
-                "气运": 7,
-                "魅力": 8,
-                "心性": 6
-              },
-              "属性": {
-                "气血": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "灵气": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "神识": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "寿元上限": 100
-              },
-              "与玩家关系": "未婚夫",
-              "好感度": 80,
-              "当前位置": {
-                "描述": "上清观",
-                "x": 6838,
-                "y": 3577,
-                "locationId": "lyl.location.shangshenguan"
-              },
-              "factionId": "liuchao.faction.yun_shi_shang_hui",
-              "factionIds": [
-                "liuchao.faction.yun_shi_shang_hui",
-                "liuchao.faction.x2d33e1eaf9"
-              ],
-              "势力归属": "liuchao.faction.yun_shi_shang_hui",
-              "势力归属列表": [
-                "liuchao.faction.yun_shi_shang_hui",
-                "liuchao.faction.x2d33e1eaf9"
-              ],
-              "技能": {
-                "掌握技能": []
-              },
-              "功法": {
-                "修炼功法": null
-              },
-              "人格底线": [
-                "维护云世商会的商业信誉与门风",
-                "对可信赖之人报以忠诚与体贴"
-              ],
-              "记忆": [
-                "云家定亲，云如瑶来洛都"
-              ],
-              "当前外貌状态": "状态正常",
-              "当前内心想法": "依照剧本关系与当前事件行动。",
-              "头像": "",
-              "立绘": "",
-              "背包": {
-                "物品": {
-                  "lyl.item.np088": {
-                    "物品ID": "lyl.item.np088",
-                    "名称": "石见之王",
-                    "类型": "材料",
-                    "品质": {
-                      "quality": "凡",
-                      "grade": 1
-                    },
-                    "数量": 1,
-                    "描述": "云如瑶母亲留下的信物，用于从石见国取银",
-                    "已装备": false
-                  },
-                  "lyl.item.np089": {
-                    "物品ID": "lyl.item.np089",
-                    "名称": "三条秀子",
-                    "类型": "其他",
-                    "品质": {
-                      "quality": "凡",
-                      "grade": 1
-                    },
-                    "数量": 1,
-                    "描述": "云如瑶母亲留下的私章",
-                    "已装备": false
-                  }
-                }
-              },
-              "实时关注": true,
-              "原关系键": "liuchao.character.yun_ru_yao",
-              "首见年": 224
-            },
             "liuchao.character.zhao_feiyan": {
               "角色ID": "liuchao.character.zhao_feiyan",
               "名字": "赵飞燕",
@@ -5745,93 +5619,6 @@
               "原关系键": "liuchao.character.np069",
               "首见年": 224
             },
-            "liuchao.character.yin_fulan": {
-              "角色ID": "liuchao.character.yin_fulan",
-              "名字": "尹馥兰",
-              "性别": "女",
-              "出生日期": {
-                "年": 186,
-                "月": 1,
-                "日": 1
-              },
-              "种族": "人族",
-              "出生": "掌教夫人（后沦为性奴）",
-              "外貌描述": "丰腴熟美，仍带昔日掌教夫人的仪态。",
-              "性格特征": [
-                "世故",
-                "善于察言观色",
-                "处境受制时谨慎自保"
-              ],
-              "境界": {
-                "名称": "不详",
-                "阶段": "",
-                "当前进度": 0,
-                "下一级所需": 0,
-                "突破描述": ""
-              },
-              "灵根": {
-                "name": "原作未载",
-                "tier": "凡品",
-                "描述": "由剧本正典保留，原作未载。"
-              },
-              "天赋": [],
-              "先天六司": {
-                "根骨": 5,
-                "灵性": 5,
-                "悟性": 5,
-                "气运": 5,
-                "魅力": 5,
-                "心性": 5
-              },
-              "属性": {
-                "气血": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "灵气": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "神识": {
-                  "当前": 100,
-                  "上限": 100
-                },
-                "寿元上限": 100
-              },
-              "与玩家关系": "被控制",
-              "好感度": 13,
-              "当前位置": {
-                "描述": "位置未定"
-              },
-              "factionId": "liuchao.faction.x2d33e1eaf9",
-              "factionIds": [
-                "liuchao.faction.x2d33e1eaf9",
-                "liuchao.faction.xfa787e54e6"
-              ],
-              "势力归属": "liuchao.faction.x2d33e1eaf9",
-              "势力归属列表": [
-                "liuchao.faction.x2d33e1eaf9",
-                "liuchao.faction.xfa787e54e6"
-              ],
-              "技能": {
-                "掌握技能": []
-              },
-              "功法": {
-                "修炼功法": null
-              },
-              "人格底线": [],
-              "记忆": [],
-              "当前外貌状态": "状态正常",
-              "当前内心想法": "依照剧本关系与当前事件行动。",
-              "头像": "",
-              "立绘": "",
-              "背包": {
-                "物品": {}
-              },
-              "实时关注": true,
-              "原关系键": "liuchao.character.yin_fulan",
-              "首见年": 224
-            },
             "liuchao.character.wang_hui": {
               "角色ID": "liuchao.character.wang_hui",
               "名字": "王蕙",
@@ -6008,6 +5795,127 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.jing_li",
+              "首见年": 224
+            },
+            "liuchao.character.yun_ru_yao": {
+              "角色ID": "liuchao.character.yun_ru_yao",
+              "名字": "云如瑶",
+              "性别": "女",
+              "出生日期": {
+                "年": 203,
+                "月": 1,
+                "日": 1
+              },
+              "种族": "人族",
+              "出生": "云世商会家主幼妹（\"姑姑\"，辈分高但年纪轻）",
+              "外貌描述": "身材高挑、雪肤花貌；娇弱多病西施体质(天生极寒阴毒、走几步娇喘)，肌肤近乎透明欺霜赛雪、带淡淡药草香与病态美；遇主角前绝对处子之身",
+              "性格特征": [
+                "温婉内敛",
+                "极矜持知书达理",
+                "名门商豪大家闺秀",
+                "面对主角带豪门女子的羞赧不知所措"
+              ],
+              "境界": {
+                "名称": "不详",
+                "阶段": "",
+                "当前进度": 0,
+                "下一级所需": 0,
+                "突破描述": ""
+              },
+              "灵根": {
+                "name": "土灵根",
+                "tier": "玄品",
+                "描述": "厚土沉凝如山，承载万物，修炼者如地脉巍峨，擅长防御与镇压之法。"
+              },
+              "天赋": [
+                {
+                  "name": "顶级魅力",
+                  "description": "气息如蜜糖诱捕心神，他走过的地方，连石头都想献上膝盖，跪求成为脚下砖。"
+                }
+              ],
+              "先天六司": {
+                "根骨": 6,
+                "灵性": 7,
+                "悟性": 5,
+                "气运": 7,
+                "魅力": 8,
+                "心性": 6
+              },
+              "属性": {
+                "气血": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "灵气": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "神识": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "寿元上限": 100
+              },
+              "与玩家关系": "陌生人",
+              "好感度": 0,
+              "当前位置": {
+                "描述": "上清观",
+                "x": 6838,
+                "y": 3577,
+                "locationId": "lyl.location.shangshenguan"
+              },
+              "factionId": "liuchao.faction.yun_shi_shang_hui",
+              "factionIds": [
+                "liuchao.faction.yun_shi_shang_hui",
+                "liuchao.faction.x2d33e1eaf9"
+              ],
+              "势力归属": "liuchao.faction.yun_shi_shang_hui",
+              "势力归属列表": [
+                "liuchao.faction.yun_shi_shang_hui",
+                "liuchao.faction.x2d33e1eaf9"
+              ],
+              "技能": {
+                "掌握技能": []
+              },
+              "功法": {
+                "修炼功法": null
+              },
+              "人格底线": [],
+              "记忆": [],
+              "当前外貌状态": "状态正常",
+              "当前内心想法": "依照剧本关系与当前事件行动。",
+              "头像": "",
+              "立绘": "",
+              "背包": {
+                "物品": {
+                  "lyl.item.np088": {
+                    "物品ID": "lyl.item.np088",
+                    "名称": "石见之王",
+                    "类型": "材料",
+                    "品质": {
+                      "quality": "凡",
+                      "grade": 1
+                    },
+                    "数量": 1,
+                    "描述": "云如瑶母亲留下的信物，用于从石见国取银",
+                    "已装备": false
+                  },
+                  "lyl.item.np089": {
+                    "物品ID": "lyl.item.np089",
+                    "名称": "三条秀子",
+                    "类型": "其他",
+                    "品质": {
+                      "quality": "凡",
+                      "grade": 1
+                    },
+                    "数量": 1,
+                    "描述": "云如瑶母亲留下的私章",
+                    "已装备": false
+                  }
+                }
+              },
+              "实时关注": true,
+              "原关系键": "liuchao.character.yun_ru_yao",
               "首见年": 224
             },
             "liuchao.character.lv_zhi": {
@@ -6194,6 +6102,93 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.he_yilian",
+              "首见年": 224
+            },
+            "liuchao.character.yin_fulan": {
+              "角色ID": "liuchao.character.yin_fulan",
+              "名字": "尹馥兰",
+              "性别": "女",
+              "出生日期": {
+                "年": 186,
+                "月": 1,
+                "日": 1
+              },
+              "种族": "人族",
+              "出生": "掌教夫人（后沦为性奴）",
+              "外貌描述": "丰腴熟美，仍带昔日掌教夫人的仪态。",
+              "性格特征": [
+                "世故",
+                "善于察言观色",
+                "处境受制时谨慎自保"
+              ],
+              "境界": {
+                "名称": "不详",
+                "阶段": "",
+                "当前进度": 0,
+                "下一级所需": 0,
+                "突破描述": ""
+              },
+              "灵根": {
+                "name": "原作未载",
+                "tier": "凡品",
+                "描述": "由剧本正典保留，原作未载。"
+              },
+              "天赋": [],
+              "先天六司": {
+                "根骨": 5,
+                "灵性": 5,
+                "悟性": 5,
+                "气运": 5,
+                "魅力": 5,
+                "心性": 5
+              },
+              "属性": {
+                "气血": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "灵气": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "神识": {
+                  "当前": 100,
+                  "上限": 100
+                },
+                "寿元上限": 100
+              },
+              "与玩家关系": "陌生人",
+              "好感度": 8,
+              "当前位置": {
+                "描述": "位置未定"
+              },
+              "factionId": "liuchao.faction.x2d33e1eaf9",
+              "factionIds": [
+                "liuchao.faction.x2d33e1eaf9",
+                "liuchao.faction.xfa787e54e6"
+              ],
+              "势力归属": "liuchao.faction.x2d33e1eaf9",
+              "势力归属列表": [
+                "liuchao.faction.x2d33e1eaf9",
+                "liuchao.faction.xfa787e54e6"
+              ],
+              "技能": {
+                "掌握技能": []
+              },
+              "功法": {
+                "修炼功法": null
+              },
+              "人格底线": [],
+              "记忆": [],
+              "当前外貌状态": "状态正常",
+              "当前内心想法": "依照剧本关系与当前事件行动。",
+              "头像": "",
+              "立绘": "",
+              "背包": {
+                "物品": {}
+              },
+              "实时关注": true,
+              "原关系键": "liuchao.character.yin_fulan",
               "首见年": 224
             },
             "liuchao.character.cheng_zongyang": {
@@ -8312,7 +8307,6 @@
               "liuchao.character.sun_shou",
               "liuchao.character.zhao_he_de",
               "liuchao.character.lu_jing",
-              "liuchao.character.yun_ru_yao",
               "liuchao.character.zhao_feiyan",
               "liuchao.character.xu_huang",
               "liuchao.character.lv_ji",
@@ -8328,11 +8322,12 @@
               "liuchao.character.yun_dan_liu",
               "liuchao.character.guo_jie",
               "liuchao.character.np069",
-              "liuchao.character.yin_fulan",
               "liuchao.character.wang_hui",
               "liuchao.character.jing_li",
+              "liuchao.character.yun_ru_yao",
               "liuchao.character.lv_zhi",
               "liuchao.character.he_yilian",
+              "liuchao.character.yin_fulan",
               "liuchao.character.cheng_zongyang",
               "lyl.character.liu_jian",
               "liuchao.character.wang_meng",
@@ -15971,14 +15966,6 @@
                     ]
                   },
                   {
-                    "characterId": "liuchao.character.yun_ru_yao",
-                    "relation": "未婚夫",
-                    "favorability": 80,
-                    "memories": [
-                      "云家定亲，云如瑶来洛都"
-                    ]
-                  },
-                  {
                     "characterId": "liuchao.character.zhao_feiyan",
                     "relation": "坚定盟友",
                     "favorability": 75,
@@ -16098,11 +16085,6 @@
                     "characterId": "liuchao.character.np069",
                     "relation": "主从（下属）",
                     "favorability": 70
-                  },
-                  {
-                    "characterId": "liuchao.character.yin_fulan",
-                    "relation": "被控制",
-                    "favorability": 5
                   },
                   {
                     "characterId": "liuchao.character.wang_hui",
@@ -18383,12 +18365,12 @@
                 },
                 {
                   "id": "lyl.event.taiquan_afterfall_06_beat",
-                  "name": "云如瑶私奔",
-                  "description": "程宗扬因小紫身份多次受阻后，最终带云如瑶私奔。",
+                  "name": "云家登门受阻",
+                  "description": "程宗扬到云家登门，商议云如瑶的将来；云家因小紫的身份几次把话挡了回去，事情没有谈成，只能暂且搁下。",
                   "axisId": "yunlong.144.1",
                   "axisAnchor": "六朝云龙吟·#144·豪强",
                   "axisSeq": 718,
-                  "axisBeat": "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+                  "axisBeat": "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。",
                   "critical": true,
                   "completion": [
                     {
@@ -18401,7 +18383,7 @@
                     "liuchao.character.cheng_zongyang",
                     "lyl.character.np039"
                   ],
-                  "objective": "登门提亲带走云如瑶",
+                  "objective": "到云家登门，商议云如瑶的事",
                   "playerCompletionContract": {
                     "kind": "objective_action",
                     "settleOn": [
@@ -18410,11 +18392,11 @@
                     "actions": [
                       {
                         "id": "advance_declared_objective",
-                        "label": "登门提亲带走云如瑶",
-                        "actionText": "我登门提亲，带走云如瑶。",
+                        "label": "到云家登门，商议云如瑶的事",
+                        "actionText": "我到云家登门，商议云如瑶的事。",
                         "timeCost": 1,
                         "outcomeText": {
-                          "success": "你已亲自执行“登门提亲带走云如瑶”；事件完成真值将由本地引擎落账。",
+                          "success": "你已亲自执行“到云家登门，商议云如瑶的事”；事件完成真值将由本地引擎落账。",
                           "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                           "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
                         }
@@ -19219,12 +19201,12 @@
                 },
                 {
                   "id": "lyl.event.xiaozi_binds_yu_sisters",
-                  "name": "小紫收服虞氏",
-                  "description": "小紫以雪雪击败虞白樱，令机械守卫用合金手铐锁住虞白樱与虞紫薇，将二人收为侍奴。",
+                  "name": "小紫制住虞氏",
+                  "description": "小紫以雪雪击败虞白樱，令机械守卫用合金手铐锁住虞白樱与虞紫薇，把二人扣在手里。",
                   "axisId": "yunlong.105.3",
                   "axisAnchor": "六朝云龙吟·#105·仇报",
                   "axisSeq": 674,
-                  "axisBeat": "小紫以雪雪击败虞白樱，机械守卫用合金手铐锁住虞氏姐妹，收为侍奴。",
+                  "axisBeat": "小紫以雪雪击败虞白樱，机械守卫用合金手铐锁住虞氏姐妹，把二人扣在手里。",
                   "critical": true,
                   "completion": [
                     {
@@ -21282,9 +21264,6 @@
                 "liuchao.character.lu_jing": {
                   "name": "卢景"
                 },
-                "liuchao.character.yun_ru_yao": {
-                  "name": "云如瑶"
-                },
                 "liuchao.character.zhao_feiyan": {
                   "name": "赵飞燕"
                 },
@@ -21330,20 +21309,23 @@
                 "liuchao.character.np069": {
                   "name": "班超"
                 },
-                "liuchao.character.yin_fulan": {
-                  "name": "尹馥兰"
-                },
                 "liuchao.character.wang_hui": {
                   "name": "王蕙"
                 },
                 "liuchao.character.jing_li": {
                   "name": "惊理"
                 },
+                "liuchao.character.yun_ru_yao": {
+                  "name": "云如瑶"
+                },
                 "liuchao.character.lv_zhi": {
                   "name": "吕雉"
                 },
                 "liuchao.character.he_yilian": {
                   "name": "何漪莲"
+                },
+                "liuchao.character.yin_fulan": {
+                  "name": "尹馥兰"
                 },
                 "lyl.character.liu_jian": {
                   "name": "刘建"
@@ -24339,9 +24321,6 @@
                 "liuchao.character.lu_jing": {
                   "stance": "high"
                 },
-                "liuchao.character.yun_ru_yao": {
-                  "stance": "high"
-                },
                 "liuchao.character.zhao_feiyan": {
                   "stance": "high"
                 },
@@ -24387,19 +24366,22 @@
                 "liuchao.character.np069": {
                   "stance": "high"
                 },
-                "liuchao.character.yin_fulan": {
-                  "stance": "mid"
-                },
                 "liuchao.character.wang_hui": {
                   "stance": "mid"
                 },
                 "liuchao.character.jing_li": {
                   "stance": "low"
                 },
+                "liuchao.character.yun_ru_yao": {
+                  "stance": "mid"
+                },
                 "liuchao.character.lv_zhi": {
                   "stance": "mid"
                 },
                 "liuchao.character.he_yilian": {
+                  "stance": "mid"
+                },
+                "liuchao.character.yin_fulan": {
                   "stance": "mid"
                 },
                 "liuchao.character.cheng_zongyang": {
