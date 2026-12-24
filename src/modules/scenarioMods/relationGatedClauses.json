@@ -1,12 +1,5 @@
 {
- "tags": [
-  "【称呼】",
-  "【谈吐】",
-  "【底线】",
-  "【目标】",
-  "【软肋】",
-  "【绝技】"
- ],
+ "note": "关系门禁按内容判（relationStanding.ts 的 relationTermTier）。joined／bonded 只登记字面看不出、但同样要等关系到那一档才成立的分句；exemptCharacters 是整个人不过这道门的；exemptClauses 是带了称呼字样但指的不是主角名分的分句，逐句写明依据。",
  "joined": {
   "liuchao.character.a_xi": [
    "主人"
@@ -130,5 +123,61 @@
    "仙品鼎炉（上等仙品美穴，助程宗扬双修化解死气",
    "既传授双修术、本身亦为鼎炉）"
   ]
- }
+ },
+ "exemptCharacters": {
+  "liuchao.character.cheng_zongyang": "主角本人：备注里的「老爷」「主人」是别人对他的称呼，不存在他对自己的关系状态。",
+  "liuchao.character.xiao_zi": "规则库 R-087 第 4 条的例外：开局前已成立、不依赖玩家选择的既定关系（用户 2026-12-25 交办点名保留）。"
+ },
+ "exemptClauses": [
+  {
+   "id": "liuchao.character.tang_ji_chen",
+   "clause": "忠诚于主：主人之命不可违，即使有异议也须执行",
+   "why": "吕氏家臣，主人指吕氏。"
+  },
+  {
+   "id": "liuchao.character.fu_an",
+   "clause": "对主子命令绝对服从，哪怕有风险也不推辞",
+   "why": "太尉府管家，主子指高衙内。"
+  },
+  {
+   "id": "liuchao.character.lu_qian",
+   "clause": "对主子交办的事必定办妥，不留后患",
+   "why": "太尉府虞侯，主子指高衙内。"
+  },
+  {
+   "id": "liuchao.character.tian_ling_zi",
+   "clause": "绝不放过任何攀附更高主子的机会",
+   "why": "唐国宦官，主子指更高的权宦。"
+  },
+  {
+   "id": "lcq.character.dai_jixue",
+   "clause": "不为罗马主子牺牲自身安危",
+   "why": "主子指罗马军团。"
+  },
+  {
+   "id": "liuchao.character.wang_hui",
+   "clause": "协助夫君秦桧及程宗扬的事业，维护自身与丈夫的地位与安全",
+   "why": "夫君指她的丈夫秦桧，NPC 之间的婚姻。"
+  },
+  {
+   "id": "liuchao.character.le_mingzhu",
+   "clause": "【势力级利害】她是光明观堂为岳帅培养的姬妾，凤凰宝典同为观堂对抗黑魔海的战力资产。破身＝修为永久封顶第七重（正典明载「上限受损而非不能修炼」），观堂多年培养落空——后果不止于她个人。",
+   "why": "姬妾指光明观堂为岳帅培养的身份，开局前既定，与主角无关。"
+  },
+  {
+   "id": "liuchao.character.zhao_he_de",
+   "clause": "赵昭仪（昭仪为汉国后宫职位，非名字",
+   "why": "后宫指汉国天子的后宫，是她的朝堂身份。"
+  },
+  {
+   "id": "liuchao.character.su_daji",
+   "clause": "白湖商馆主人",
+   "why": "商馆的东家，不是称呼。"
+  },
+  {
+   "id": "lyg.character.shi_chao",
+   "clause": "石家商行主人（金谷石家）",
+   "why": "商行的东家，不是称呼。"
+  }
+ ]
 }

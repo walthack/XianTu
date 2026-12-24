@@ -10,8 +10,8 @@
  * 标签只认明确肯定的当前名分（白名单，见 acquaintanceLedger.affirmsRelation）：只是包含名分字样的（「知情人」「同行伴侣」）、
  * 带否定、过去、未定说法的（「不是情人」「拒绝成为侍妾」「尚未成为侍妾」「前未婚妻」）都不算，保护照旧。
  *
- * 同一判定还管【称呼】【目标】等静态备注：总表这几栏是全书终态快照，里面「称程宗扬老公」
- * 「取悦主人」这类分句要等关系确立才成立。逐句清单在 relationGatedClauses.json，没到那一档就不发。
+ * 同一判定还管所有进提示词的静态分句（各标签备注、谈吐、本人姿态形态、亲密档案）：这些是全书终态快照，里面「称程宗扬老公」
+ * 「取悦主人」这类分句要等关系确立才成立。按内容判（见 relationTermTier），relationGatedClauses.json 补字面看不出的句子和例外，没到那一档就不发。
  */
 import type { SaveData } from '@/types/game';
 import { INTIMATE_TITLE_RE, JOINED_RELATION_RE, acquaintanceOf, affirmsRelation, type AcquaintanceLedger } from './acquaintanceLedger';
@@ -41,17 +41,78 @@ export function relationStandingOf(saveData: SaveData, characterId: string): Rel
   return relationStandingFrom(label, (saveData as any)?.世界?.状态?.剧本模组?.acquaintances, characterId);
 }
 
-const CLAUSES = gatedClauses as { tags: string[]; joined: Record<string, string[]>; bonded: Record<string, string[]> };
+const CLAUSES = gatedClauses as {
+  joined: Record<string, string[]>;
+  bonded: Record<string, string[]>;
+  exemptCharacters: Record<string, string>;
+  exemptClauses: Array<{ id: string; clause: string; why: string }>;
+};
 
-/** 以「；」分句的静态文字（备注正文、谈吐）：去掉这个人当前关系状态下还不成立的分句。 */
-export function gateRelationClauses(text: string, standing: RelationStanding, characterId: string | undefined): string {
-  if (standing === 'bonded' || !characterId) return text;
-  const held = [...(CLAUSES.bonded[characterId] || []), ...(standing === 'unattached' ? CLAUSES.joined[characterId] || [] : [])];
-  return held.length ? text.split('；').filter(clause => !held.includes(clause.trim())).join('；') : text;
+/**
+ * 按内容判定（PR #286 第 4 步，裁定簿 #257）：静态分句只要肯定地写了下面的称呼或名分，就要等关系到那一档才发，
+ * 不靠逐人登记——登记清单只补「字面上看不出、但同样要等关系确立」的句子（如「忠于程宗扬」）。
+ * 名分词要名分确立（bonded）；「主人」一类的归属称呼要已归入（joined）。
+ * 词前带否定的（「尚未成为…后宫」「不得写成侍妾」）是保护句，不算；指的不是主角的（旧主、NPC 的丈夫、店主）逐句登记在 exemptClauses。
+ */
+export const BONDED_TERM_RE = /老公|夫君|性奴|侍妾|正妻|小妾|妻妾|妾室|姬妾|内眷|后宫|情人|禁脔/;
+export const JOINED_TERM_RE = /主人|主子|主银|认主/;
+const NEGATION_RE = /尚未|未曾|不是|并非|而非|不得|不当|禁止/;
+const RANK: Record<RelationStanding, number> = { unattached: 0, joined: 1, bonded: 2 };
+
+function asserts(text: string, re: RegExp): boolean {
+  return [...text.matchAll(new RegExp(re.source, 'g'))].some(match => !NEGATION_RE.test(text.slice(0, match.index)));
 }
 
-/** 按关系状态处理人物备注：【关系身份门禁】留、收窄或撤；【称呼】【目标】等去掉尚不成立的分句。其余备注原样、原顺序返回。 */
-export function applyRelationGate(notes: string[], standing: RelationStanding, characterId?: string): string[] {
+/** 这一句按内容要到哪一档才成立；与名分、归属无关的返回 undefined。 */
+export function relationTermTier(text: string): 'joined' | 'bonded' | undefined {
+  return asserts(text, BONDED_TERM_RE) ? 'bonded' : asserts(text, JOINED_TERM_RE) ? 'joined' : undefined;
+}
+
+/** 几个人物 id 里最弱的关系状态。按显示名取到别人档案时（襄城君→孙寿），本人和档案主人都得到那一档才算。 */
+export function weakestStanding(ids: Array<string | undefined>, standingOf: (id: string) => RelationStanding): RelationStanding {
+  const known = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  return known.map(standingOf).reduce((low, next) => (RANK[next] < RANK[low] ? next : low), known.length ? 'bonded' : 'unattached');
+}
+
+const balanced = (text: string) => [['「', '」'], ['“', '”'], ['‘', '’'], ['（', '）']].every(([open, close]) => text.split(open).length === text.split(close).length)
+  && text.split('**').length % 2 === 1;
+
+/**
+ * 以「；」分句的静态文字（备注正文、谈吐、姿态、亲密档案）：去掉这个人当前关系状态下还不成立的分句。
+ * ids：本人 id，加上这段文字所属档案的人物 id（按显示名取档案时两者可能不同）。
+ * fine：称呼、谈吐、姿态这类并列写法，只去掉带称呼的那一小段（「平时“大笨瓜”，亲热时“老公”」留前半）；截出来括号引号不成对的整句去掉。
+ */
+export function gateRelationClauses(text: string, standing: RelationStanding, ids?: string | Array<string | undefined>, fine = false): string {
+  const own = (Array.isArray(ids) ? ids : [ids]).filter((id): id is string => Boolean(id));
+  if (standing === 'bonded' || own.some(id => id in CLAUSES.exemptCharacters)) return text;
+  const listed = (tier: 'joined' | 'bonded') => own.flatMap(id => CLAUSES[tier][id] || []);
+  const held = [...listed('bonded'), ...(standing === 'unattached' ? listed('joined') : [])];
+  const exempt = CLAUSES.exemptClauses.filter(item => own.includes(item.id)).map(item => item.clause);
+  const blocked = (part: string) => {
+    const tier = relationTermTier(part);
+    return tier === 'bonded' || (tier === 'joined' && standing === 'unattached');
+  };
+  return text.split('；').flatMap(clause => {
+    const key = clause.trim();
+    if (held.includes(key)) return [];
+    if (exempt.includes(key) || !blocked(clause)) return [clause];
+    if (!fine) return [];
+    // 开头那一小段就带称呼的是前提（「既已认主，臣服是彻底的」），后半句跟着它成立，整句去掉。
+    const parts = clause.split('，');
+    const kept = parts.filter(part => !blocked(part)).join('，').replace(/[，、：:]+$/, '');
+    if (blocked(parts[0]) || !kept.trim() || !balanced(kept)) return [];
+    return [/。\s*$/.test(clause) && !/。\s*$/.test(kept) ? `${kept}。` : kept];
+  }).join('；');
+}
+
+/** 并列写法的备注：只去掉带称呼的那一小段。 */
+const FINE_TAGS = ['【称呼】', '【谈吐】'];
+
+/**
+ * 按关系状态处理人物备注：【关系身份门禁】留、收窄或撤；其余备注不分标签，去掉尚不成立的分句（【本阶段禁用】本身是禁令，不动）。
+ * 没有可去的备注原样、原顺序返回。
+ */
+export function applyRelationGate(notes: string[], standing: RelationStanding, ids?: string | Array<string | undefined>): string[] {
   let narrowed = false;
   return notes.flatMap(note => {
     if (note.startsWith(RELATION_GATE_TAG)) {
@@ -60,9 +121,9 @@ export function applyRelationGate(notes: string[], standing: RelationStanding, c
       narrowed = true;
       return [JOINED_RELATION_GATE_NOTE];
     }
-    const tag = CLAUSES.tags.find(item => note.startsWith(item));
-    if (!tag) return [note];
-    const kept = gateRelationClauses(note.slice(tag.length), standing, characterId);
+    if (GATE_NOTE_TAGS.some(item => note.startsWith(item))) return [note];
+    const tag = note.match(/^【[^】]+】/)?.[0] || '';
+    const kept = gateRelationClauses(note.slice(tag.length), standing, ids, FINE_TAGS.includes(tag));
     return kept ? [tag + kept] : [];
   });
 }

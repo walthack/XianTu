@@ -17,7 +17,7 @@ import {
 } from './runtime';
 import { buildScenarioStoryPrompt } from './storyContext';
 import { readNpcCard } from './npcCardLayer';
-import { applyRelationGate, relationStandingOf } from './relationStanding';
+import { applyRelationGate, gateRelationClauses, relationStandingOf } from './relationStanding';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { questLineContext } from './questLineContext';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -234,7 +234,7 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
       ? personality.map((item: unknown) => readText(item).slice(0, 24)).filter(isSafePersonalityTrait).slice(0, 3)
       : [];
     const speechStyle = isSafePersonalityTrait(readText(rec?.profile?.speechStyle) || readText(rec?.speechStyle))
-      ? readText(rec?.profile?.speechStyle || rec?.speechStyle)
+      ? gateRelationClauses(readText(rec?.profile?.speechStyle || rec?.speechStyle), relationStandingOf(saveData, rec.id), rec.id, true)
       : '';
     const baseName = name.replace(/[（(].*$/, '');
     const bound = sceneBoundEntity(baseName, namingChapter(namingRuntime));

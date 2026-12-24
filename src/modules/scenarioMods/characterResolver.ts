@@ -505,6 +505,10 @@ export function registryPersonIdsInText(text: string): string[] | undefined {
 export function getRegistrySpeechStyle(name: string): string {
   return speechStyleOf(byName.get(name));
 }
+/** 这个显示名在总表里是谁的（本名优先，其次别名）；按名取总表文字时，关系门禁要连这个人一起判。 */
+export function getRegistryIdByName(name: string): string | undefined {
+  return byName.get(name)?.id;
+}
 /** 同上，按人物 id 取（含 idAliases），不经显示名。 */
 export function getRegistrySpeechStyleById(characterId: string): string {
   return speechStyleOf(byId.get(characterId));

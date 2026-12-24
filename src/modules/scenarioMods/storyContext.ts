@@ -7,12 +7,12 @@ import { getCurrentContractStep, getCurrentStoryEventActions, getScenarioFocusEv
 import { getCanonRailContract, getCanonRailProfile } from './canonRail';
 import { narrativeVariantReplacesCanonRail, resolveScenarioEventNarrative } from './eventNarrativeView';
 import { formatDivergencePrompt, type ScenarioDivergence } from './divergenceLedger';
-import { findRegistryIdentitiesByContext, gateAgeNow, getRegistrySpeechStyle, isXieyiSkillHidden } from './characterResolver';
+import { findRegistryIdentitiesByContext, gateAgeNow, getRegistryIdByName, getRegistrySpeechStyle, isXieyiSkillHidden } from './characterResolver';
 import { logEventOnce } from '../diagnostics/log';
 import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
-import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom } from './relationStanding';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom, weakestStanding } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
 import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
@@ -562,7 +562,20 @@ function formatFocusedCharacter(
   const isProtagonist = Boolean(playerName) && character.name === playerName;
   const sealed = formatSealedCharacter(character, runtime, isProtagonist, presentNames);
   const intimacyProfile = findIntimacyProfile(character.name);
-  const hardLimits = intimacyProfile?.hardLimits.map(limit => `    - 不可越界：${limit}`).join('\n');
+  // 存档里的关系：优先按人物 id 取，取不到再按显示名（改名、同名时 id 才对得上）。
+  const live = favByName?.get(character.id) ?? favByName?.get(character.name);
+  const label = live?.label ?? '';
+  // 关系状态（R-087，与 npcCardLayer 同一判定）：管关系身份门禁，也管备注、谈吐、姿态、亲密档案里要等关系确立才成立的分句。
+  const standingOf = (id: string) => relationStandingFrom(id === character.id ? label : favByName?.get(id)?.label ?? '', runtime.acquaintances, id);
+  const standing = standingOf(character.id);
+  // 谈吐、亲密档案按显示名取，可能取到别人的（别名）：本人和档案主人都算，取最弱的一档。
+  const gateBorrowed = (text: string, ownerId: string | undefined, fine: boolean) => {
+    const ids = [character.id, ownerId];
+    return gateRelationClauses(text, weakestStanding(ids, standingOf), ids, fine);
+  };
+  const intimacyOwnerId = intimacyProfile && getRegistryIdByName(intimacyProfile.names[0]);
+  const hardLimits = intimacyProfile?.hardLimits.map(limit => gateBorrowed(limit, intimacyOwnerId, false)).filter(Boolean)
+    .map(limit => `    - 不可越界：${limit}`).join('\n');
   if (sealed !== undefined) return [sealed, hardLimits].filter(Boolean).join('\n');
   const profile = character.profile || {};
   const lines: string[] = [`- ${character.name}（${[character.gender, character.role, character.realm].filter(Boolean).join('；') || '正典人物'}）`];
@@ -594,12 +607,7 @@ function formatFocusedCharacter(
   if (/智商|高智|谋士|谋略|智囊|城府|精明|机敏|敏达|洞察|算计|足智/.test(intelligenceProfile)) {
     lines.push(`  内部角色行为要求（不得写入正文）：情报/决策场景中，必须由${character.name}本人先直接说出或实施至少一个具体方案（合格形态：“我已安排甲做乙，你现在可利用丙”），且该方案改变本轮选择；不得只报告情报、点头领命、等待主角追问，或只用旁白暗示“另有后手”。`);
   }
-  // 存档里的关系：优先按人物 id 取，取不到再按显示名（改名、同名时 id 才对得上）。
-  const live = favByName?.get(character.id) ?? favByName?.get(character.name);
-  const label = live?.label ?? '';
-  // 关系状态（R-087，与 npcCardLayer 同一判定）：管关系身份门禁，也管谈吐、称呼、目标里要等关系确立才成立的分句。
-  const standing = relationStandingFrom(label, runtime.acquaintances, character.id);
-  const speechStyle = gateRelationClauses(getRegistrySpeechStyle(character.name), standing, character.id);
+  const speechStyle = gateBorrowed(getRegistrySpeechStyle(character.name), getRegistryIdByName(character.name), true);
   if (fieldLayer('speechStyle') === 'base' && speechStyle) lines.push(`  谈吐：${speechStyle}`);
   const voiceCard = formatVoiceCard(character.name, { modId: runtime.modId });
   if (voiceCard) lines.push(`  ${voiceCard}`);
@@ -677,7 +685,7 @@ function formatFocusedCharacter(
       favorability: fav,
       relationLabel: label,
       stance: runtime.stanceStates?.[character.id]?.stance || runtime.stanceStates?.[character.name]?.stance,
-      gate: { standing, characterId: character.id },
+      gate: { standingOf, characterId: character.id },
     }));
     // 关系上限：说明这份距离感的由来，让模型演得出而不是硬顶着不亲近。
     const capLine = formatAffinityCap(character.name, label);
@@ -708,7 +716,7 @@ function formatFocusedCharacter(
       favor: fav,
       ageNow: gateAgeNow(character.id, Number(intimacyGate.currentYear), undefined, live?.firstSeenYear),
     };
-    const privateLines = projectIntimacyLines(intimacyProfile, gate);
+    const privateLines = projectIntimacyLines(intimacyProfile, gate).map(line => gateBorrowed(line, intimacyOwnerId, true)).filter(Boolean);
     if (privateLines.length) {
       lines.push(`    - ${privateAgeConstraint('period', character.name)}`);
       lines.push(`  内部亲密演出要求（不得写入正文）：${character.name}——\n${privateLines.map(line => `    - ${line}`).join('\n')}`);

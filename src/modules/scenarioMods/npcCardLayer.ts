@@ -18,7 +18,7 @@ import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { formatRelationStance } from './relationStance';
-import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom } from './relationStanding';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingOf } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { getRegistrySpeechStyleById } from './characterResolver';
 import { appearanceTagsOf } from './actorStatusRead';
@@ -83,7 +83,8 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const label = String(record?.与玩家关系 ?? '');
   const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
   // 关系身份门禁按存档关系状态留、收窄或撤（R-087）；静态还原出来的备注永远带原禁令。
-  const standing = relationStandingFrom(label, runtime.acquaintances, characterId);
+  const standingOf = (id: string) => relationStandingOf(saveData, id);
+  const standing = standingOf(characterId);
   const notes = applyRelationGate(rawNotes, standing, characterId);
 
   // 顺序即优先级：超出 maxCardChars 时从末尾开始丢。
@@ -93,7 +94,7 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
       favorability: fav,
       relationLabel: label,
       stance: runtime.stanceStates?.[characterId]?.stance || runtime.stanceStates?.[character.name]?.stance,
-      gate: { standing, characterId: characterId },
+      gate: { standingOf, characterId },
     }));
     const cap = formatAffinityCap(character.name, label);
     if (cap) lines.push(cap.trim());
@@ -115,6 +116,6 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   if (events.length) lines.push(`相关重大事件：${events.join('；')}`);
 
   while (lines.length > 1 && lines.reduce((total, line) => total + line.length, 0) > cfg.maxCardChars) lines.pop();
-  const speechStyle = gateRelationClauses(getRegistrySpeechStyleById(characterId), standing, characterId);
+  const speechStyle = gateRelationClauses(getRegistrySpeechStyleById(characterId), standing, characterId, true);
   return { card: lines, ...(speechStyle ? { speechStyle } : {}) };
 }

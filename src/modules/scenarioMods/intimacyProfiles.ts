@@ -48,6 +48,7 @@ export interface IntimacyTier {
 }
 
 export interface IntimacyProfile {
+  /** 第一项是档案主人的本名（entityAliases 的首项）。 */
   names: string[];
   /** 亲密向身体特征（正典外貌的亲密侧写，非全量外貌——全量外貌走 profile.appearance）。 */
   physical?: string;
