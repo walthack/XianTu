@@ -49,6 +49,558 @@
       "path": "canon.characters[id=liuchao.character.he_yilian].description",
       "from": "洛帮帮主何漪莲生就一副娇艳面孔，面上总带着柔媚笑意，行事却极尽精明谨慎，暗藏心计；她甘为程宗扬奴婢，看似温婉顺从，实则步步为营，将洛帮上下打理得滴水不漏。",
       "to": "洛帮帮主何漪莲生就一副娇艳面孔，面上总带着柔媚笑意，行事却极尽精明谨慎，暗藏心计；对外只以洛帮大当家、洛水船运合作伙伴的身份与程宗扬往来，看似温婉好说话，实则步步为营，将洛帮上下打理得滴水不漏。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_feiyan].description",
+      "from": "赵飞燕本是前汉宫皇后，如今却成了程宗扬温婉亲切的侍妾。她眉眼盈盈间带着羞赧柔顺，纤柔体态中透着成熟美艳的风韵。这位聪颖内敛的女子虽深谙修途之道，却有鸣鸾仙体的隐忧，需以双修化解真气异常；加之宫寒体弱，总让宗扬在亲近时格外怜惜。她常常莺声燕呢，娇而不嗲，媚而不骚，教人见了便移不开眼。",
+      "to": "汉国皇后赵飞燕眉眼盈盈，纤柔体态中透着端庄温婉的风韵。她聪颖内敛，身处宫廷权斗之中，行事谨慎；身具鸣鸾仙体却宫寒体弱，是她难以示人的隐忧。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_he_de].description",
+      "from": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是飞燕之妹、程宗扬身边最惹人怜惜的情妇。",
+      "to": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是皇后赵飞燕最疼惜的妹妹。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.lv_zhi].description",
+      "from": "这位昔年威震朝堂的汉国太后，如今沦为他人掌中玩物，却依旧挺直腰背，眸如刀锋，冷厉中透着不屈。她雪白丰腴的肌肤上烙着屈辱的玺印，宫装华服难掩眼底的不甘与高傲，仿佛即便身处泥淖，也要用那份老谋深算的权谋心性，在绝境中谋取一线生机。",
+      "to": "这位威震朝堂的汉国太后腰背挺直，眸如刀锋，冷厉威严。宫装华服之下是老谋深算的权谋心性，执掌吕氏外戚，朝野无不忌惮。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].description",
+      "from": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健；少数在床笫间争主动的狂野女骑士。",
+      "to": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健，行事风风火火。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].role",
+      "from": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+      "to": "云如瑶亲侄女，云世商会家主侄女"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].profile.origin",
+      "from": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+      "to": "云如瑶亲侄女，云世商会家主侄女"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].description",
+      "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+      "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.he_yilian].profile.personality",
+      "from": [
+        "起初娇蛮任性刁蛮",
+        "仗大将军府权势",
+        "洛阳大火家破人亡后世界观粉碎",
+        "被调教成极度缺安全感",
+        "唯恐被抛弃的温顺内眷"
+      ],
+      "to": [
+        "起初娇蛮任性刁蛮",
+        "仗大将军府权势",
+        "洛阳大火家破人亡后世界观粉碎",
+        "被调教成极度缺安全感",
+        "唯恐再度无依无靠"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.he_yilian].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.x3521715ccf",
+          "category": "organization",
+          "role": "帮主"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "侍奴/从侍奴"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.x3521715ccf",
+          "category": "organization",
+          "role": "帮主"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "洛水船运合作伙伴"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=lyl.character.np060].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.x5135b4e3d7",
+          "category": "organization",
+          "role": "昭仪（冒名赵合德）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "内眷（期夫人）"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.x5135b4e3d7",
+          "category": "organization",
+          "role": "昭仪（冒名赵合德）"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.jing_li].role",
+      "from": "侍奴",
+      "to": "原龙宸杀手，小紫手下"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.jing_li].description",
+      "from": "她是主人最锋利的刃——冷血无情，机械般执行每个命令，忠实地侍奉房事，并热衷调教下仆。高挑身姿如完美兵器，谨守着侍奴与战斗员的双重本分。",
+      "to": "她是小紫手中最锋利的刃——冷血无情，机械般执行每个命令。高挑身姿如完美兵器，谨守着护卫与战斗员的本分。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.jing_li].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.dragon_chen",
+          "category": "organization",
+          "role": "原杀手（行刺小紫失败被擒后脱离）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "被擒后收为侍奴"
+        },
+        {
+          "factionId": "liuchao.faction.yao_chi_zong",
+          "category": "organization",
+          "role": "弃徒"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.dragon_chen",
+          "category": "organization",
+          "role": "原杀手（行刺小紫失败被擒后脱离）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "被擒后收为手下"
+        },
+        {
+          "factionId": "liuchao.faction.yao_chi_zong",
+          "category": "organization",
+          "role": "弃徒"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.yun_shi_shang_hui",
+          "category": "organization",
+          "role": "云家小姐"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "妻室"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.yun_shi_shang_hui",
+          "category": "organization",
+          "role": "云家小姐"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.personality",
+      "from": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "黑夜自称\"奴婢\"的母狗双重人格",
+        "常年被太尉折磨出受虐底子"
+      ],
+      "to": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "夜里判若两人的双重人格",
+        "常年被太尉折磨出受虐底子"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.memories",
+      "from": [
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。"
+      ],
+      "to": [
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.pan_jiang_cheng",
+          "category": "clan",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "侍奴"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "坚定盟友",
+          "favorability": 75,
+          "memories": [
+            "程宗扬多次为赵飞燕出谋划策，深得信任"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "保护者/同盟",
+          "favorability": 80,
+          "memories": [
+            "程宗扬曾救赵合德脱离险境"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "敌对",
+          "favorability": -80,
+          "memories": [
+            "吕氏政变，程宗扬誓死保卫长秋宫"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.cai_jingzhong",
+          "relation": "合作/盟友",
+          "favorability": 35,
+          "memories": [
+            "蔡敬仲是程宗扬在宫中的秘密内应"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lu_jing",
+          "relation": "战友",
+          "favorability": 65,
+          "memories": [
+            "多次并肩作战"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "情人",
+          "favorability": 80,
+          "memories": [
+            "两人已有肌肤之亲"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 90,
+          "memories": [
+            "共同经历生死，情深意重"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "敌对/决裂",
+          "favorability": -40,
+          "memories": [
+            "剑玉姬曾提出合作诛吕"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np001",
+          "relation": "敌对",
+          "favorability": -80
+        },
+        {
+          "characterId": "liuchao.character.he_yilian",
+          "relation": "救与被救",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np043",
+          "relation": "合作",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.liu_ao",
+          "relation": "君臣",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.guo_jie",
+          "relation": "相识",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.lv_ji",
+          "relation": "敌对",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.hu_fu_ren",
+          "relation": "被识破",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np060",
+          "relation": "被招募者",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np067",
+          "relation": "合籍兄弟",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.np007",
+          "relation": "被找到",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.np069",
+          "relation": "主从（下属）",
+          "favorability": 70
+        },
+        {
+          "characterId": "liuchao.character.wang_hui",
+          "relation": "盟友",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "囚犯",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.cang_lu",
+          "relation": "对立",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.jing_li",
+          "relation": "敌对/背叛",
+          "favorability": -80
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.zhao_feiyan",
+          "relation": "坚定盟友",
+          "favorability": 75,
+          "memories": [
+            "程宗扬多次为赵飞燕出谋划策，深得信任"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.zhao_he_de",
+          "relation": "保护者/同盟",
+          "favorability": 80,
+          "memories": [
+            "程宗扬曾救赵合德脱离险境"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lv_zhi",
+          "relation": "敌对",
+          "favorability": -80,
+          "memories": [
+            "吕氏政变，程宗扬誓死保卫长秋宫"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.cai_jingzhong",
+          "relation": "合作/盟友",
+          "favorability": 35,
+          "memories": [
+            "蔡敬仲是程宗扬在宫中的秘密内应"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lu_jing",
+          "relation": "战友",
+          "favorability": 65,
+          "memories": [
+            "多次并肩作战"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yun_dan_liu",
+          "relation": "同伴",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "同行搭档",
+          "favorability": 90,
+          "memories": [
+            "共同经历生死，情深意重"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.jian_yu_ji",
+          "relation": "敌对/决裂",
+          "favorability": -40,
+          "memories": [
+            "剑玉姬曾提出合作诛吕"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np001",
+          "relation": "敌对",
+          "favorability": -80
+        },
+        {
+          "characterId": "liuchao.character.he_yilian",
+          "relation": "救与被救",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np043",
+          "relation": "合作",
+          "favorability": 35
+        },
+        {
+          "characterId": "liuchao.character.liu_ao",
+          "relation": "君臣",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.guo_jie",
+          "relation": "相识",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.lv_ji",
+          "relation": "敌对",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.hu_fu_ren",
+          "relation": "被识破",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np060",
+          "relation": "被招募者",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.np067",
+          "relation": "合籍兄弟",
+          "favorability": 60
+        },
+        {
+          "characterId": "liuchao.character.np007",
+          "relation": "被找到",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.np069",
+          "relation": "主从（下属）",
+          "favorability": 70
+        },
+        {
+          "characterId": "liuchao.character.wang_hui",
+          "relation": "盟友",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.yi_xin",
+          "relation": "囚犯",
+          "favorability": 5
+        },
+        {
+          "characterId": "lyl.character.cang_lu",
+          "relation": "对立",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.jing_li",
+          "relation": "敌对/背叛",
+          "favorability": -80
+        }
+      ]
     }
   ]
 }

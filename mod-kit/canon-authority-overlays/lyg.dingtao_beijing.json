@@ -163,9 +163,9 @@
         "何漪莲与尹馥兰被小紫弃于下水道，程宗扬救下。",
         "小紫与莫如霖对质其母碧姬和珠宝丢失之事，莫如霖承认与碧姬有染。",
         "程宗扬与小紫探索人类居住区发现KTV卖场，推测太泉古阵为避难所。",
-        "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+        "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。",
         "程宗扬在襄城君府密室发现小紫已控制襄城君孙寿，小紫透露刺杀韩定国一事。",
-        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
       ]
     },
     {
@@ -436,7 +436,7 @@
         },
         {
           "characterId": "liuchao.character.xiao_zi",
-          "relation": "伴侣",
+          "relation": "同行搭档",
           "favorability": 90
         },
         {
@@ -456,7 +456,7 @@
         },
         {
           "characterId": "liuchao.character.cheng_guang",
-          "relation": "主人/女奴",
+          "relation": "看管者与阶下囚",
           "favorability": 25
         },
         {
@@ -486,7 +486,7 @@
         },
         {
           "characterId": "liuchao.character.yi_xin",
-          "relation": "性关系",
+          "relation": "受控线人",
           "favorability": 5
         },
         {
@@ -496,7 +496,7 @@
         },
         {
           "characterId": "liuchao.character.zhuo_yunjun",
-          "relation": "仍摇摆不甘·未真臣服",
+          "relation": "受制随行·仍摇摆不甘",
           "favorability": 10
         },
         {
@@ -506,7 +506,7 @@
         },
         {
           "characterId": "liuchao.character.yun_cang_feng",
-          "relation": "盟友/姻亲",
+          "relation": "盟友",
           "favorability": 20
         },
         {
@@ -518,6 +518,369 @@
           "characterId": "liuchao.character.guo_jing",
           "relation": "义父",
           "favorability": 60
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.cheng_zongyang].profile.memories",
+      "from": [
+        "程宗扬与凝羽遭蛇彝人袭击，程宗扬中毒受伤，凝羽斩杀蛇彝人。",
+        "程宗扬等人在蛇彝族长屋内发现五十余具女尸，被以仪式性方式残虐致死，疑似鬼王峒所为，商队决定焚屋离去。",
+        "云苍峰提议两支商队同行去白夷族，程宗扬同意并透露寻找霓龙丝的目标，谢艺提供碧鲮族线索，双方达成合作。",
+        "程宗扬说服武二郎参与明晚夺取灵飞镜的行动，武二郎同意协助。",
+        "程宗扬趁机偷袭，一刀斩下鸦人首级，救下乐明珠和阿夕。",
+        "程宗扬和武二郎处理鸦人尸体，发现其携带的空白羊皮纸，经云苍峰鉴定为秘法传讯信，推测黑魔海与鬼王峒勾结，目标指向白夷族。",
+        "吕巨君率左武军与兽蛮入宫，程宗扬认出古格尔。",
+        "程宗扬在含光殿击杀古格尔，救出昭仪。",
+        "程宗扬等人走复道遇伏，秦桧用烟雾掩护，程宗扬脱身。",
+        "程宗扬在便门瓦牡丹棚获情报，涉及宋军部署、贾师宪决策、林冲背景等，疑线人在皇城司。",
+        "程宗扬与李师师游小瀛洲，遇梁公子等恶少，程宗扬出手教训，李师师因母亲被辱痛哭。",
+        "程宗扬与众人分析黑魔海可能通过林娘子渗透禁军，决定拜访鲁智深。",
+        "殇侯与程宗扬夜谈六朝兴亡之际，文士巾打扮的秦桧快步走来，躬身深揖：\"君侯，北地有讯。\"随后受命引程宗扬在山崖温泉间随意走走。其人举止温文尔雅，脸上总带一丝谦虚笑意；殇侯私评：\"灵敏有余，志浅易变。\"",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
+      ],
+      "to": [
+        "程宗扬与凝羽遭蛇彝人袭击，程宗扬中毒受伤，凝羽斩杀蛇彝人。",
+        "程宗扬等人在蛇彝族长屋内发现五十余具女尸，被以仪式性方式残虐致死，疑似鬼王峒所为，商队决定焚屋离去。",
+        "云苍峰提议两支商队同行去白夷族，程宗扬同意并透露寻找霓龙丝的目标，谢艺提供碧鲮族线索，双方达成合作。",
+        "程宗扬说服武二郎参与明晚夺取灵飞镜的行动，武二郎同意协助。",
+        "程宗扬趁机偷袭，一刀斩下鸦人首级，救下乐明珠和阿夕。",
+        "程宗扬和武二郎处理鸦人尸体，发现其携带的空白羊皮纸，经云苍峰鉴定为秘法传讯信，推测黑魔海与鬼王峒勾结，目标指向白夷族。",
+        "吕巨君率左武军与兽蛮入宫，程宗扬认出古格尔。",
+        "程宗扬在含光殿击杀古格尔，救出昭仪。",
+        "程宗扬等人走复道遇伏，秦桧用烟雾掩护，程宗扬脱身。",
+        "程宗扬在便门瓦牡丹棚获情报，涉及宋军部署、贾师宪决策、林冲背景等，疑线人在皇城司。",
+        "程宗扬与李师师游小瀛洲，遇梁公子等恶少，程宗扬出手教训，李师师因母亲被辱痛哭。",
+        "程宗扬与众人分析黑魔海可能通过林娘子渗透禁军，决定拜访鲁智深。",
+        "殇侯与程宗扬夜谈六朝兴亡之际，文士巾打扮的秦桧快步走来，躬身深揖：\"君侯，北地有讯。\"随后受命引程宗扬在山崖温泉间随意走走。其人举止温文尔雅，脸上总带一丝谦虚笑意；殇侯私评：\"灵敏有余，志浅易变。\"",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.lv_zhi].description",
+      "from": "这位昔年威震朝堂的汉国太后，如今沦为他人掌中玩物，却依旧挺直腰背，眸如刀锋，冷厉中透着不屈。她雪白丰腴的肌肤上烙着屈辱的玺印，宫装华服难掩眼底的不甘与高傲，仿佛即便身处泥淖，也要用那份老谋深算的权谋心性，在绝境中谋取一线生机。",
+      "to": "汉国太后吕雉仍以吕氏与羽族存续为先，在朝局中与程宗扬既对立又有交易空间。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].description",
+      "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+      "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_feiyan].role",
+      "from": "程宗扬的侍妾，前汉宫皇后",
+      "to": "汉国皇后"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_feiyan].description",
+      "from": "赵飞燕本是前汉宫皇后，如今却成了程宗扬温婉亲切的侍妾。她眉眼盈盈间带着羞赧柔顺，纤柔体态中透着成熟美艳的风韵。这位聪颖内敛的女子虽深谙修途之道，却有鸣鸾仙体的隐忧，需以双修化解真气异常；加之宫寒体弱，总让宗扬在亲近时格外怜惜。她常常莺声燕呢，娇而不嗲，媚而不骚，教人见了便移不开眼。",
+      "to": "汉国皇后赵飞燕眉眼盈盈，纤柔体态中透着端庄温婉的风韵。她聪颖内敛，身处宫廷权斗之中，行事谨慎；身具鸣鸾仙体却宫寒体弱，是她难以示人的隐忧。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.sun_shou].role",
+      "from": "程宗扬内宅侍婢，战力平平",
+      "to": "原襄城君，吕氏案后沦为阶下囚"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.sun_shou].description",
+      "from": "她表面柔婉乖巧，实则骄纵歹毒，作为程宗扬内宅侍婢，常以温顺姿态掩藏心计。",
+      "to": "原襄城君孙寿，吕氏倒台后沦为阶下囚、受程宗扬看管；她表面柔婉乖巧，实则骄纵歹毒，常以温顺姿态掩藏心计。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.sun_shou].affiliations",
+      "from": [
+        {
+          "factionId": "lyl.faction.lyu_clan",
+          "category": "organization",
+          "role": "襄邑侯正妻（襄城君）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "襄城君（封号）"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "lyl.faction.lyu_clan",
+          "category": "organization",
+          "role": "襄邑侯正妻（襄城君）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "阶下囚"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "襄城君（封号）"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].role",
+      "from": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+      "to": "云如瑶亲侄女，云世商会家主侄女"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].description",
+      "from": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健；少数在床笫间争主动的狂野女骑士。",
+      "to": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健，行事风风火火。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].profile.origin",
+      "from": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+      "to": "云如瑶亲侄女，云世商会家主侄女"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.cheng_guang].description",
+      "from": "昔日风光无限的太子妃，如今沦为程宗扬的鼎炉与侍奴，依旧不改傲慢骄纵的性子，却总透着一股傻里傻气的幸灾乐祸。",
+      "to": "昔日风光无限的太子妃，如今沦为阶下囚、受程宗扬圈禁，依旧不改傲慢骄纵的性子，却总透着一股傻里傻气的幸灾乐祸。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.ruan_xiang_ning].role",
+      "from": "程宗扬下属/伴侣（伤势初愈）",
+      "to": "程宗扬下属（伤势初愈）"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.ruan_xiang_ning].description",
+      "from": "阮香凝身材娇小，肤色白腻如雪，面容姣丽，常带娴淑神情。她身为程宗扬的下属与伴侣，虽伤势初愈，却以温柔细腻、善于珠算的性子，默默打理着琐事，护幼慈爱，外柔内韧。",
+      "to": "阮香凝身材娇小，肤色白腻如雪，面容姣丽，常带娴淑神情。她眼下在程宗扬手下听用，虽伤势初愈，却以温柔细腻、善于珠算的性子，默默打理着琐事，护幼慈爱，外柔内韧。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].role",
+      "from": "程宗扬正妻，管理内务",
+      "to": "云家大小姐"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].description",
+      "from": "云世商会家主幼妹（辈分\"姑姑\"、年纪尚轻）。温婉矜持的大家闺秀，娇弱多病的西施体质（天生极寒阴毒），被程宗扬以纯阳内力破身后化解宿疾、转为反差索求。",
+      "to": "云世商会家主幼妹（辈分\"姑姑\"、年纪尚轻）。温婉矜持的大家闺秀，自幼娇弱多病，身负天生极寒阴毒的宿疾。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].profile.memories",
+      "from": [
+        "初登场时身份：云苍峰之庶出幼妹，病弱足不出户的闺阁少女",
+        "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。"
+      ],
+      "to": [
+        "初登场时身份：云苍峰之庶出幼妹，病弱足不出户的闺阁少女",
+        "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.yun_shi_shang_hui",
+          "category": "organization",
+          "role": "云家小姐"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "妻室"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.yun_shi_shang_hui",
+          "category": "organization",
+          "role": "云家小姐"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].role",
+      "from": "教御/侍奴",
+      "to": "太乙真宗教御"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.personality",
+      "from": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "黑夜自称\"奴婢\"的母狗双重人格",
+        "常年被太尉折磨出受虐底子"
+      ],
+      "to": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "夜里判若两人的双重人格",
+        "常年被太尉折磨出受虐底子"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.memories",
+      "from": [
+        "初登场时身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留有妈妈的印记，依附程宗扬门下）",
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。",
+        "卓云君杀死米远志，直属营伤亡惨重，游婵被劫；众人撤回翠微园，李师师处置伤员；郭槐经脉尽绝，被太皇太后冷淡打发。",
+        "米远志奉蔺采泉之命助阵，已死老僧展八臂魔僧真身激战；郭槐以荡星鞭击败但遭剑玉姬真身暗算；程宗扬用雷射刀偷袭剑玉姬得手；蒙面客抢走屠龙刀助程宗扬撤退；卓云君腰斩西门庆；剑玉姬带西门庆等撤退，齐姐劫游婵离去。",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
+      ],
+      "to": [
+        "初登场时身份：太乙真宗教御（蔺贼势力败落后的逃亡者）",
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。",
+        "卓云君杀死米远志，直属营伤亡惨重，游婵被劫；众人撤回翠微园，李师师处置伤员；郭槐经脉尽绝，被太皇太后冷淡打发。",
+        "米远志奉蔺采泉之命助阵，已死老僧展八臂魔僧真身激战；郭槐以荡星鞭击败但遭剑玉姬真身暗算；程宗扬用雷射刀偷袭剑玉姬得手；蒙面客抢走屠龙刀助程宗扬撤退；卓云君腰斩西门庆；剑玉姬带西门庆等撤退，齐姐劫游婵离去。",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.pan_jiang_cheng",
+          "category": "clan",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "侍奴"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_he_de].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "弟子/习术之人"
+        },
+        {
+          "factionId": "lyl.faction.changqiu",
+          "category": "organization",
+          "role": "女傅江映秋照料的养女/昭仪待封"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "昭仪（天子刘骜下诏入宫）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "内眷/妾室"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "弟子/习术之人"
+        },
+        {
+          "factionId": "lyl.faction.changqiu",
+          "category": "organization",
+          "role": "女傅江映秋照料的养女/昭仪待封"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "昭仪（天子刘骜下诏入宫）"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.jing_li].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.dragon_chen",
+          "category": "organization",
+          "role": "原杀手（行刺小紫失败被擒后脱离）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "被擒后收为侍奴"
+        },
+        {
+          "factionId": "liuchao.faction.yao_chi_zong",
+          "category": "organization",
+          "role": "弃徒"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.dragon_chen",
+          "category": "organization",
+          "role": "原杀手（行刺小紫失败被擒后脱离）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "被擒后收为手下"
+        },
+        {
+          "factionId": "liuchao.faction.yao_chi_zong",
+          "category": "organization",
+          "role": "弃徒"
         }
       ]
     }

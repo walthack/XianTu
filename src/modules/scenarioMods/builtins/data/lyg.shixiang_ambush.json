@@ -258,7 +258,7 @@
       {
         "id": "liuchao.character.xiao_zi",
         "name": "小紫",
-        "description": "程宗扬的未婚妻与行动搭档，擅长毒术、机关与隐蔽侦察。",
+        "description": "程宗扬的行动搭档，擅长毒术、机关与隐蔽侦察。",
         "role": "行动搭档",
         "gender": "女",
         "affiliations": [],
@@ -413,7 +413,7 @@
     "playerRelationships": [
       {
         "characterId": "liuchao.character.xiao_zi",
-        "relation": "未婚妻与行动搭档",
+        "relation": "行动搭档",
         "favorability": 90
       },
       {

@@ -91,10 +91,9 @@
       "to": [
         {
           "characterId": "liuchao.character.ning_yu",
-          "relation": "性伴侣",
+          "relation": "同行护卫",
           "favorability": 60,
           "memories": [
-            "多次交合",
             "凝羽毒瘾发作时程宗扬照料"
           ]
         },
@@ -5984,6 +5983,85 @@
             "lcq.event.s04_05",
             "lcq.event.s04_06",
             "lcq.event.s04_07"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.factionRelationships",
+      "from": [
+        {
+          "fromFactionId": "liuchao.faction.bai_hu_shang_guan",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 38,
+          "direction": "bidirectional",
+          "tags": [
+            "合作",
+            "合作伙伴",
+            "盟友"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.bai_hu_shang_guan",
+          "toFactionId": "liuchao.faction.guang_ming_guan_tang",
+          "relation": "友好",
+          "score": 56,
+          "direction": "bidirectional",
+          "tags": [
+            "朋友",
+            "同伴",
+            "暧昧"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.bai_hu_shang_guan",
+          "toFactionId": "liuchao.faction.hua_miao",
+          "relation": "友好",
+          "score": 43,
+          "direction": "bidirectional",
+          "tags": [
+            "性伴侣",
+            "情侣",
+            "暧昧"
+          ]
+        }
+      ],
+      "to": [
+        {
+          "fromFactionId": "liuchao.faction.bai_hu_shang_guan",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 38,
+          "direction": "bidirectional",
+          "tags": [
+            "合作",
+            "合作伙伴",
+            "盟友"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.bai_hu_shang_guan",
+          "toFactionId": "liuchao.faction.guang_ming_guan_tang",
+          "relation": "友好",
+          "score": 56,
+          "direction": "bidirectional",
+          "tags": [
+            "朋友",
+            "同伴"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.bai_hu_shang_guan",
+          "toFactionId": "liuchao.faction.hua_miao",
+          "relation": "友好",
+          "score": 43,
+          "direction": "bidirectional",
+          "tags": [
+            "性伴侣",
+            "情侣",
+            "暧昧"
           ]
         }
       ]

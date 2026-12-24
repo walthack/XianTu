@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
-import { sansDecoupledText, sansDecoupling } from './nationDecoupleExempt.mjs';
+import { sansDecoupledText, sansDecoupling, sansPrefill } from './nationDecoupleExempt.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -137,7 +137,7 @@ test('第八批保留的拍（shixiang_s11、s13）与两关其余部分：和�
     assert.deepEqual(others(NOW[s]), others(BEFORE[s]), s);
     const { scenario: { events: _x, ...restNow }, ...topNow } = NOW[s];
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
-    assert.deepEqual([topNow, restNow], [topOld, restOld], `${s} 事件以外原样`);
+    assert.deepEqual([sansPrefill(topNow), restNow], [sansPrefill(topOld), restOld], `${s} 事件以外原样`);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);

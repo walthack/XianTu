@@ -94,9 +94,9 @@
         "何漪莲与尹馥兰被小紫弃于下水道，程宗扬救下。",
         "小紫与莫如霖对质其母碧姬和珠宝丢失之事，莫如霖承认与碧姬有染。",
         "程宗扬与小紫探索人类居住区发现KTV卖场，推测太泉古阵为避难所。",
-        "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。",
+        "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。",
         "程宗扬在襄城君府密室发现小紫已控制襄城君孙寿，小紫透露刺杀韩定国一事。",
-        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
       ]
     },
     {
@@ -342,7 +342,7 @@
       "to": [
         {
           "characterId": "liuchao.character.xiao_zi",
-          "relation": "伴侣",
+          "relation": "同行搭档",
           "favorability": 90,
           "memories": [
             "多次共渡生死",
@@ -351,12 +351,8 @@
         },
         {
           "characterId": "liuchao.character.lv_zhi",
-          "relation": "主奴",
-          "favorability": 10,
-          "memories": [
-            "永巷收其为侍奴",
-            "吕雉被迫品箫"
-          ]
+          "relation": "胁迫与合作者",
+          "favorability": 10
         },
         {
           "characterId": "liuchao.character.shang_zhen_yu",
@@ -384,7 +380,7 @@
         },
         {
           "characterId": "liuchao.character.yun_dan_liu",
-          "relation": "暧昧争吵",
+          "relation": "时常抬杠的同伴",
           "favorability": 50,
           "memories": [
             "多次抬杠",
@@ -432,10 +428,7 @@
         {
           "characterId": "liuchao.character.huo_zi_meng",
           "relation": "合作者/潜在博弈者",
-          "favorability": 15,
-          "memories": [
-            "霍同意做媒"
-          ]
+          "favorability": 15
         },
         {
           "characterId": "liuchao.character.zhong_hangyue",
@@ -464,7 +457,7 @@
         },
         {
           "characterId": "liuchao.character.zhao_he_de",
-          "relation": "情侣/主人与妾",
+          "relation": "保护者/同盟",
           "favorability": 25
         },
         {
@@ -479,7 +472,7 @@
         },
         {
           "characterId": "liuchao.character.yi_xin",
-          "relation": "性关系",
+          "relation": "受控线人",
           "favorability": 5
         },
         {
@@ -494,7 +487,7 @@
         },
         {
           "characterId": "liuchao.character.yun_cang_feng",
-          "relation": "盟友/姻亲",
+          "relation": "盟友",
           "favorability": 20
         },
         {
@@ -645,6 +638,2396 @@
       "path": "scenario.events[id=lyg.event.s02_07].axisBeat",
       "from": "程探视金蜜镝，金假装重伤避嫌；程借成亲威胁改帝统，金默许。",
       "to": "程探视金蜜镝，金假装重伤避嫌；程当面言明要成亲，借此试探改帝统，金默许。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.cheng_zongyang].profile.memories",
+      "from": [
+        "程宗扬与凝羽遭蛇彝人袭击，程宗扬中毒受伤，凝羽斩杀蛇彝人。",
+        "程宗扬等人在蛇彝族长屋内发现五十余具女尸，被以仪式性方式残虐致死，疑似鬼王峒所为，商队决定焚屋离去。",
+        "云苍峰提议两支商队同行去白夷族，程宗扬同意并透露寻找霓龙丝的目标，谢艺提供碧鲮族线索，双方达成合作。",
+        "程宗扬说服武二郎参与明晚夺取灵飞镜的行动，武二郎同意协助。",
+        "程宗扬趁机偷袭，一刀斩下鸦人首级，救下乐明珠和阿夕。",
+        "程宗扬和武二郎处理鸦人尸体，发现其携带的空白羊皮纸，经云苍峰鉴定为秘法传讯信，推测黑魔海与鬼王峒勾结，目标指向白夷族。",
+        "吕巨君率左武军与兽蛮入宫，程宗扬认出古格尔。",
+        "程宗扬在含光殿击杀古格尔，救出昭仪。",
+        "程宗扬等人走复道遇伏，秦桧用烟雾掩护，程宗扬脱身。",
+        "程宗扬在便门瓦牡丹棚获情报，涉及宋军部署、贾师宪决策、林冲背景等，疑线人在皇城司。",
+        "程宗扬与李师师游小瀛洲，遇梁公子等恶少，程宗扬出手教训，李师师因母亲被辱痛哭。",
+        "程宗扬与众人分析黑魔海可能通过林娘子渗透禁军，决定拜访鲁智深。",
+        "殇侯与程宗扬夜谈六朝兴亡之际，文士巾打扮的秦桧快步走来，躬身深揖：\"君侯，北地有讯。\"随后受命引程宗扬在山崖温泉间随意走走。其人举止温文尔雅，脸上总带一丝谦虚笑意；殇侯私评：\"灵敏有余，志浅易变。\"",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
+      ],
+      "to": [
+        "程宗扬与凝羽遭蛇彝人袭击，程宗扬中毒受伤，凝羽斩杀蛇彝人。",
+        "程宗扬等人在蛇彝族长屋内发现五十余具女尸，被以仪式性方式残虐致死，疑似鬼王峒所为，商队决定焚屋离去。",
+        "云苍峰提议两支商队同行去白夷族，程宗扬同意并透露寻找霓龙丝的目标，谢艺提供碧鲮族线索，双方达成合作。",
+        "程宗扬说服武二郎参与明晚夺取灵飞镜的行动，武二郎同意协助。",
+        "程宗扬趁机偷袭，一刀斩下鸦人首级，救下乐明珠和阿夕。",
+        "程宗扬和武二郎处理鸦人尸体，发现其携带的空白羊皮纸，经云苍峰鉴定为秘法传讯信，推测黑魔海与鬼王峒勾结，目标指向白夷族。",
+        "吕巨君率左武军与兽蛮入宫，程宗扬认出古格尔。",
+        "程宗扬在含光殿击杀古格尔，救出昭仪。",
+        "程宗扬等人走复道遇伏，秦桧用烟雾掩护，程宗扬脱身。",
+        "程宗扬在便门瓦牡丹棚获情报，涉及宋军部署、贾师宪决策、林冲背景等，疑线人在皇城司。",
+        "程宗扬与李师师游小瀛洲，遇梁公子等恶少，程宗扬出手教训，李师师因母亲被辱痛哭。",
+        "程宗扬与众人分析黑魔海可能通过林娘子渗透禁军，决定拜访鲁智深。",
+        "殇侯与程宗扬夜谈六朝兴亡之际，文士巾打扮的秦桧快步走来，躬身深揖：\"君侯，北地有讯。\"随后受命引程宗扬在山崖温泉间随意走走。其人举止温文尔雅，脸上总带一丝谦虚笑意；殇侯私评：\"灵敏有余，志浅易变。\"",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].description",
+      "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+      "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.wuyang_hou",
+          "category": "clan",
+          "role": "女主人"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "organization",
+          "role": "大行令属吏"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "毒宗唯一嫡传"
+        },
+        {
+          "factionId": "liuchao.faction.xing_yue_hu",
+          "category": "organization",
+          "role": "岳帅遗孤"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "organization",
+          "role": "大行令属吏"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "毒宗唯一嫡传"
+        },
+        {
+          "factionId": "liuchao.faction.xing_yue_hu",
+          "category": "organization",
+          "role": "岳帅遗孤"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.lv_zhi].description",
+      "from": "这位昔年威震朝堂的汉国太后，如今沦为他人掌中玩物，却依旧挺直腰背，眸如刀锋，冷厉中透着不屈。她雪白丰腴的肌肤上烙着屈辱的玺印，宫装华服难掩眼底的不甘与高傲，仿佛即便身处泥淖，也要用那份老谋深算的权谋心性，在绝境中谋取一线生机。",
+      "to": "汉国太后吕雉仍以吕氏与羽族存续为先，在朝局中与程宗扬既对立又有交易空间。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.lv_zhi].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "前太后"
+        },
+        {
+          "factionId": "liuchao.faction.wuyang_hou",
+          "category": "clan",
+          "role": "侍奴"
+        },
+        {
+          "factionId": "lyl.faction.lyu_clan",
+          "category": "organization",
+          "role": "核心成员"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "前太后"
+        },
+        {
+          "factionId": "lyl.faction.lyu_clan",
+          "category": "organization",
+          "role": "核心成员"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].description",
+      "from": "云世商会家主幼妹（辈分\"姑姑\"、年纪尚轻）。温婉矜持的大家闺秀，娇弱多病的西施体质（天生极寒阴毒），被程宗扬以纯阳内力破身后化解宿疾、转为反差索求。",
+      "to": "云世商会家主幼妹（辈分\"姑姑\"、年纪尚轻）。温婉矜持的大家闺秀，自幼娇弱多病，身负天生极寒阴毒的宿疾。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.yun_shi_shang_hui",
+          "category": "clan",
+          "role": "小姐"
+        },
+        {
+          "factionId": "liuchao.faction.wuyang_hou",
+          "category": "clan",
+          "role": "未婚妻"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "妻室"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.yun_shi_shang_hui",
+          "category": "clan",
+          "role": "小姐"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_ru_yao].profile.memories",
+      "from": [
+        "初登场时身份：云苍峰之庶出幼妹，病弱足不出户的闺阁少女",
+        "程宗扬多次登门提亲因小紫身份遭拒，最终私奔带走云如瑶。"
+      ],
+      "to": [
+        "初登场时身份：云苍峰之庶出幼妹，病弱足不出户的闺阁少女",
+        "程宗扬到云家登门商议云如瑶的将来，因小紫的身份几次受阻，没有谈成，此事暂且搁下。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_feiyan].description",
+      "from": "赵飞燕本是前汉宫皇后，如今却成了程宗扬温婉亲切的侍妾。她眉眼盈盈间带着羞赧柔顺，纤柔体态中透着成熟美艳的风韵。这位聪颖内敛的女子虽深谙修途之道，却有鸣鸾仙体的隐忧，需以双修化解真气异常；加之宫寒体弱，总让宗扬在亲近时格外怜惜。她常常莺声燕呢，娇而不嗲，媚而不骚，教人见了便移不开眼。",
+      "to": "汉国皇后赵飞燕眉眼盈盈，纤柔体态中透着端庄温婉的风韵。她聪颖内敛，身处宫廷权斗之中，行事谨慎；身具鸣鸾仙体却宫寒体弱，是她难以示人的隐忧。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].description",
+      "from": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健；少数在床笫间争主动的狂野女骑士。",
+      "to": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健，行事风风火火。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].role",
+      "from": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+      "to": "云如瑶亲侄女，云世商会家主侄女"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.yun_dan_liu].profile.origin",
+      "from": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+      "to": "云如瑶亲侄女，云世商会家主侄女"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_he_de].description",
+      "from": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是飞燕之妹、程宗扬身边最惹人怜惜的情妇。",
+      "to": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是皇后赵飞燕最疼惜的妹妹。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhao_he_de].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "弟子/习术之人"
+        },
+        {
+          "factionId": "lyl.faction.changqiu",
+          "category": "organization",
+          "role": "女傅江映秋照料的养女/昭仪待封"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "昭仪（天子刘骜下诏入宫）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "内眷/妾室"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "弟子/习术之人"
+        },
+        {
+          "factionId": "lyl.faction.changqiu",
+          "category": "organization",
+          "role": "女傅江映秋照料的养女/昭仪待封"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "昭仪（天子刘骜下诏入宫）"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.sun_shou].role",
+      "from": "程宗扬内宅侍婢，战力平平",
+      "to": "原襄城君，吕氏案后沦为阶下囚"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.sun_shou].description",
+      "from": "她表面柔婉乖巧，实则骄纵歹毒，作为程宗扬内宅侍婢，常以温顺姿态掩藏心计。",
+      "to": "原襄城君孙寿，吕氏倒台后沦为阶下囚、受程宗扬看管；她表面柔婉乖巧，实则骄纵歹毒，常以温顺姿态掩藏心计。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.sun_shou].affiliations",
+      "from": [
+        {
+          "factionId": "lyl.faction.lyu_clan",
+          "category": "organization",
+          "role": "襄邑侯正妻（襄城君）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "襄城君（封号）"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "lyl.faction.lyu_clan",
+          "category": "organization",
+          "role": "襄邑侯正妻（襄城君）"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "阶下囚"
+        },
+        {
+          "factionId": "liuchao.faction.han_guo_chao_ting",
+          "category": "state",
+          "role": "襄城君（封号）"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.personality",
+      "from": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "黑夜自称\"奴婢\"的母狗双重人格",
+        "常年被太尉折磨出受虐底子"
+      ],
+      "to": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "夜里判若两人的双重人格",
+        "常年被太尉折磨出受虐底子"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.memories",
+      "from": [
+        "初登场时身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留有妈妈的印记，依附程宗扬门下）",
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。",
+        "卓云君杀死米远志，直属营伤亡惨重，游婵被劫；众人撤回翠微园，李师师处置伤员；郭槐经脉尽绝，被太皇太后冷淡打发。",
+        "米远志奉蔺采泉之命助阵，已死老僧展八臂魔僧真身激战；郭槐以荡星鞭击败但遭剑玉姬真身暗算；程宗扬用雷射刀偷袭剑玉姬得手；蒙面客抢走屠龙刀助程宗扬撤退；卓云君腰斩西门庆；剑玉姬带西门庆等撤退，齐姐劫游婵离去。",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留"
+      ],
+      "to": [
+        "初登场时身份：太乙真宗教御（蔺贼势力败落后的逃亡者）",
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。",
+        "卓云君杀死米远志，直属营伤亡惨重，游婵被劫；众人撤回翠微园，李师师处置伤员；郭槐经脉尽绝，被太皇太后冷淡打发。",
+        "米远志奉蔺采泉之命助阵，已死老僧展八臂魔僧真身激战；郭槐以荡星鞭击败但遭剑玉姬真身暗算；程宗扬用雷射刀偷袭剑玉姬得手；蒙面客抢走屠龙刀助程宗扬撤退；卓云君腰斩西门庆；剑玉姬带西门庆等撤退，齐姐劫游婵离去。",
+        "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.pan_jiang_cheng",
+          "category": "clan",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "侍奴"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.jing_li].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.dragon_chen",
+          "category": "organization",
+          "role": "原杀手（行刺小紫失败被擒后脱离）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "被擒后收为侍奴"
+        },
+        {
+          "factionId": "liuchao.faction.yao_chi_zong",
+          "category": "organization",
+          "role": "弃徒"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.dragon_chen",
+          "category": "organization",
+          "role": "原杀手（行刺小紫失败被擒后脱离）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "被擒后收为手下"
+        },
+        {
+          "factionId": "liuchao.faction.yao_chi_zong",
+          "category": "organization",
+          "role": "弃徒"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.relationships",
+      "from": [
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.shang_zhen_yu",
+          "relation": "忘年交",
+          "score": 70,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.qi_yu_xian",
+          "relation": "上下级",
+          "score": 50,
+          "direction": "directed"
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.lu_jing",
+          "relation": "旧部兼战友",
+          "score": 80,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yun_dan_liu",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "叔侄",
+          "score": 70,
+          "direction": "directed"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.huo_zi_meng",
+          "relation": "默契盟友",
+          "score": 40,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.lv_zhi",
+          "toCharacterId": "liuchao.character.huo_zi_meng",
+          "relation": "臣属",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.huo_zi_meng",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "幕僚",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_ying",
+          "toCharacterId": "liuchao.character.jin_mi_di",
+          "relation": "同僚",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.qi_yu_xian",
+          "relation": "命令与被命令",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "审讯者/供认者",
+          "score": -5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.lv_zhi",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "被搜魂对象",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yi_xin",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "共谋",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.jian_yu_ji",
+          "relation": "试探/敌对",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_feiyan",
+          "toCharacterId": "liuchao.character.zhao_he_de",
+          "relation": "妹妹",
+          "score": 60,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "lyg.character.np013",
+          "relation": "朋友",
+          "score": 42,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "养女/恩人",
+          "score": 55,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "lyg.character.np013",
+          "relation": "调侃",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.qing_mian_shou",
+          "toCharacterId": "liuchao.character.cai_jingzhong",
+          "relation": "被蔡敬仲打扮/锁在一起",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.xiao_ling_er",
+          "relation": "下属",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "姐妹相称",
+          "score": 60,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yun_cang_feng",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "兄长",
+          "score": 20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.ba_bi_mo_seng",
+          "toCharacterId": "liuchao.character.jing_shan",
+          "relation": "师徒",
+          "score": 20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.a_he_ma",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "安答",
+          "score": 20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yi_xin",
+          "relation": "审讯者/供认者",
+          "score": -10,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhang_yun",
+          "toCharacterId": "liuchao.character.lv_ji",
+          "relation": "证人/死者",
+          "score": -10,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yun_dan_liu",
+          "toCharacterId": "liuchao.character.lv_zhi",
+          "relation": "无直接关系",
+          "score": 0,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.sun_shou",
+          "toCharacterId": "liuchao.character.lv_zhi",
+          "relation": "无",
+          "score": 0,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.sun_shou",
+          "toCharacterId": "liuchao.character.lv_ji",
+          "relation": "配偶（已死）",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.shang_zhen_yu",
+          "relation": "合作",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.cai_jingzhong",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "女主人的合作者",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhong_hangyue",
+          "toCharacterId": "lyg.character.np013",
+          "relation": "对手",
+          "score": -20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.cai_jingzhong",
+          "relation": "属下",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.cai_jingzhong",
+          "relation": "同伴",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.gao_zhishang",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "受训者与教练",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.gao_zhishang",
+          "toCharacterId": "liuchao.character.a_he_ma",
+          "relation": "受训者与教练",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_feiyan",
+          "toCharacterId": "liuchao.character.lv_zhi",
+          "relation": "对立/合作",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhong_hangyue",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "斥骂对象",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_feiyan",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "仇敌/奴婢",
+          "score": -55,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhong_hangyue",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "主仆",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.lv_zhi",
+          "toCharacterId": "liuchao.character.zhong_hangyue",
+          "relation": "中行说对其出言不逊",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.si_ming_xin",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.lu_jing",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.si_ming_xin",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.lu_jing",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.ha_mi_chi",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.ha_mi_chi",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.ha_mi_chi",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.kuang_zhong_yu",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.kuang_zhong_yu",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "lcq.character.yue_shuang",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "lyg.character.np008",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.cheng_guang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.qi_yu_xian",
+          "toCharacterId": "lyg.character.np008",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.qi_yu_xian",
+          "toCharacterId": "liuchao.character.cheng_guang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "lyg.character.np008",
+          "toCharacterId": "liuchao.character.cheng_guang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_he_de",
+          "toCharacterId": "liuchao.character.zhuo_yunjun",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_he_de",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhuo_yunjun",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_ying",
+          "toCharacterId": "liuchao.character.jia_wenhe",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        }
+      ],
+      "to": [
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.shang_zhen_yu",
+          "relation": "忘年交",
+          "score": 70,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.qi_yu_xian",
+          "relation": "上下级",
+          "score": 50,
+          "direction": "directed"
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.lu_jing",
+          "relation": "旧部兼战友",
+          "score": 80,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yun_dan_liu",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "叔侄",
+          "score": 70,
+          "direction": "directed"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.huo_zi_meng",
+          "relation": "默契盟友",
+          "score": 40,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.lv_zhi",
+          "toCharacterId": "liuchao.character.huo_zi_meng",
+          "relation": "臣属",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.huo_zi_meng",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "幕僚",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_ying",
+          "toCharacterId": "liuchao.character.jin_mi_di",
+          "relation": "同僚",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.qi_yu_xian",
+          "relation": "命令与被命令",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "审讯者/供认者",
+          "score": -5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.lv_zhi",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "被搜魂对象",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yi_xin",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "共谋",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.jian_yu_ji",
+          "relation": "试探/敌对",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_feiyan",
+          "toCharacterId": "liuchao.character.zhao_he_de",
+          "relation": "妹妹",
+          "score": 60,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "lyg.character.np013",
+          "relation": "朋友",
+          "score": 42,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "养女/恩人",
+          "score": 55,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "lyg.character.np013",
+          "relation": "调侃",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.qing_mian_shou",
+          "toCharacterId": "liuchao.character.cai_jingzhong",
+          "relation": "被蔡敬仲打扮/锁在一起",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.xiao_ling_er",
+          "relation": "下属",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "姐妹相称",
+          "score": 60,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yun_cang_feng",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "兄长",
+          "score": 20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.ba_bi_mo_seng",
+          "toCharacterId": "liuchao.character.jing_shan",
+          "relation": "师徒",
+          "score": 20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.a_he_ma",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "安答",
+          "score": 20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.yi_xin",
+          "relation": "审讯者/供认者",
+          "score": -10,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhang_yun",
+          "toCharacterId": "liuchao.character.lv_ji",
+          "relation": "证人/死者",
+          "score": -10,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.yun_dan_liu",
+          "toCharacterId": "liuchao.character.lv_zhi",
+          "relation": "无直接关系",
+          "score": 0,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.sun_shou",
+          "toCharacterId": "liuchao.character.lv_zhi",
+          "relation": "无",
+          "score": 0,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.sun_shou",
+          "toCharacterId": "liuchao.character.lv_ji",
+          "relation": "配偶（已死）",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.shang_zhen_yu",
+          "relation": "合作",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.cai_jingzhong",
+          "toCharacterId": "liuchao.character.yun_ru_yao",
+          "relation": "合作者",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhong_hangyue",
+          "toCharacterId": "lyg.character.np013",
+          "relation": "对手",
+          "score": -20,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.cai_jingzhong",
+          "relation": "属下",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.shang_zhen_yu",
+          "toCharacterId": "liuchao.character.cai_jingzhong",
+          "relation": "同伴",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.gao_zhishang",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "受训者与教练",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.gao_zhishang",
+          "toCharacterId": "liuchao.character.a_he_ma",
+          "relation": "受训者与教练",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_feiyan",
+          "toCharacterId": "liuchao.character.lv_zhi",
+          "relation": "对立/合作",
+          "score": 35,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhong_hangyue",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "斥骂对象",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_feiyan",
+          "toCharacterId": "liuchao.character.sun_shou",
+          "relation": "仇敌/奴婢",
+          "score": -55,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhong_hangyue",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "主仆",
+          "score": 25,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.lv_zhi",
+          "toCharacterId": "liuchao.character.zhong_hangyue",
+          "relation": "中行说对其出言不逊",
+          "score": 5,
+          "direction": "bidirectional"
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.xiao_zi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.si_ming_xin",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.lu_jing",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.cheng_zongyang",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.si_ming_xin",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.lu_jing",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.xiao_zi",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.si_ming_xin",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.wu_san_gui",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.lu_jing",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.np007",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.wu_san_gui",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "liuchao.character.ha_mi_chi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.np007",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.ha_mi_chi",
+          "toCharacterId": "liuchao.character.kuang_zhong_yu",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.ha_mi_chi",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.ha_mi_chi",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.kuang_zhong_yu",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.kuang_zhong_yu",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "lcq.character.yue_shuang",
+          "toCharacterId": "liuchao.character.xiao_yao_yi",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "lyg.character.np008",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.jian_yu_ji",
+          "toCharacterId": "liuchao.character.cheng_guang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.qi_yu_xian",
+          "toCharacterId": "lyg.character.np008",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.qi_yu_xian",
+          "toCharacterId": "liuchao.character.cheng_guang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "lyg.character.np008",
+          "toCharacterId": "liuchao.character.cheng_guang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_he_de",
+          "toCharacterId": "liuchao.character.zhuo_yunjun",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_he_de",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhuo_yunjun",
+          "toCharacterId": "lcq.character.yue_shuang",
+          "relation": "同门",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同门",
+            "同势力派生"
+          ]
+        },
+        {
+          "fromCharacterId": "liuchao.character.zhao_ying",
+          "toCharacterId": "liuchao.character.jia_wenhe",
+          "relation": "同袍",
+          "score": 30,
+          "direction": "bidirectional",
+          "tags": [
+            "同袍",
+            "同势力派生"
+          ]
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.factionRelationships",
+      "from": [
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.wuyang_hou",
+          "relation": "友好",
+          "score": 38,
+          "direction": "bidirectional",
+          "tags": [
+            "皇后，辅助对象",
+            "盟友",
+            "臣属"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.xing_yue_hu",
+          "relation": "友好",
+          "score": 42,
+          "direction": "bidirectional",
+          "tags": [
+            "皇后，辅助对象",
+            "盟友",
+            "伴侣"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 41,
+          "direction": "bidirectional",
+          "tags": [
+            "皇后，辅助对象",
+            "盟友",
+            "伴侣"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wuyang_hou",
+          "toFactionId": "liuchao.faction.xing_yue_hu",
+          "relation": "友好",
+          "score": 37,
+          "direction": "bidirectional",
+          "tags": [
+            "盟友",
+            "伴侣",
+            "主公/侍妾"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wuyang_hou",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 41,
+          "direction": "bidirectional",
+          "tags": [
+            "盟友",
+            "同伴",
+            "伴侣"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.xing_yue_hu",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 59,
+          "direction": "bidirectional",
+          "tags": [
+            "同伴",
+            "伴侣",
+            "义兄"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wuyang_hou",
+          "toFactionId": "liuchao.faction.wu_zong",
+          "relation": "中立",
+          "score": 7,
+          "direction": "bidirectional",
+          "tags": [
+            "谈判对手",
+            "对手/合作者",
+            "命令与被命令"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wu_zong",
+          "toFactionId": "liuchao.faction.xing_yue_hu",
+          "relation": "中立",
+          "score": 7,
+          "direction": "bidirectional",
+          "tags": [
+            "谈判对手",
+            "对手/合作者",
+            "对手/暗中算计者"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wu_zong",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "中立",
+          "score": 7,
+          "direction": "bidirectional",
+          "tags": [
+            "谈判对手",
+            "对手/合作者",
+            "对手/暗中算计者"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.wu_zong",
+          "relation": "中立",
+          "score": 5,
+          "direction": "bidirectional",
+          "tags": [
+            "命令与被命令",
+            "被命令者",
+            "试探/敌对"
+          ]
+        }
+      ],
+      "to": [
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.wuyang_hou",
+          "relation": "友好",
+          "score": 38,
+          "direction": "bidirectional",
+          "tags": [
+            "皇后，辅助对象",
+            "盟友",
+            "臣属"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.xing_yue_hu",
+          "relation": "友好",
+          "score": 42,
+          "direction": "bidirectional",
+          "tags": [
+            "皇后，辅助对象",
+            "盟友"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 41,
+          "direction": "bidirectional",
+          "tags": [
+            "皇后，辅助对象",
+            "盟友"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wuyang_hou",
+          "toFactionId": "liuchao.faction.xing_yue_hu",
+          "relation": "友好",
+          "score": 37,
+          "direction": "bidirectional",
+          "tags": [
+            "盟友"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wuyang_hou",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 41,
+          "direction": "bidirectional",
+          "tags": [
+            "盟友",
+            "同伴"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.xing_yue_hu",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "友好",
+          "score": 59,
+          "direction": "bidirectional",
+          "tags": [
+            "同伴",
+            "义兄"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wuyang_hou",
+          "toFactionId": "liuchao.faction.wu_zong",
+          "relation": "中立",
+          "score": 7,
+          "direction": "bidirectional",
+          "tags": [
+            "谈判对手",
+            "对手/合作者",
+            "命令与被命令"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wu_zong",
+          "toFactionId": "liuchao.faction.xing_yue_hu",
+          "relation": "中立",
+          "score": 7,
+          "direction": "bidirectional",
+          "tags": [
+            "谈判对手",
+            "对手/合作者",
+            "对手/暗中算计者"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.wu_zong",
+          "toFactionId": "liuchao.faction.yun_shi_shang_hui",
+          "relation": "中立",
+          "score": 7,
+          "direction": "bidirectional",
+          "tags": [
+            "谈判对手",
+            "对手/合作者",
+            "对手/暗中算计者"
+          ]
+        },
+        {
+          "fromFactionId": "liuchao.faction.han_guo_chao_ting",
+          "toFactionId": "liuchao.faction.wu_zong",
+          "relation": "中立",
+          "score": 5,
+          "direction": "bidirectional",
+          "tags": [
+            "命令与被命令",
+            "被命令者",
+            "试探/敌对"
+          ]
+        }
+      ]
     }
   ]
 }

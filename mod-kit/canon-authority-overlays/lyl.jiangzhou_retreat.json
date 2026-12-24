@@ -175,6 +175,261 @@
       "path": "scenario.events[id=lyl.event.debut_zhuoyunjun].description",
       "from": "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后在0090.html正式以奴婢身份向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后被小紫收服的逃亡者，三魂七魄留有妈妈的印记，依附程宗扬门下）。随后：正式出场：托庇门下；身份升级：北邙教御。",
       "to": "程宗扬在临安某处（疑似沐羽城程氏住所或城外隐蔽处）（程宗扬骑在申婉盈臀上交合时，文中提及「卓云君亲传的房中术」，以背景人物方式首次被提及；随后正式向程宗扬回话） 初始身份：太乙真宗教御（蔺贼势力败落后的逃亡者）。随后：正式出场；身份升级：北邙教御。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].description",
+      "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+      "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].role",
+      "from": "伴侣",
+      "to": "同行搭档"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.personality",
+      "from": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "黑夜自称\"奴婢\"的母狗双重人格",
+        "常年被太尉折磨出受虐底子"
+      ],
+      "to": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "夜里判若两人的双重人格",
+        "常年被太尉折磨出受虐底子"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.memories",
+      "from": [
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。"
+      ],
+      "to": [
+        "太乙真宗教御出身，昔年在五原以烈火法术救下程宗扬与月霜",
+        "清远之乱中被吴行德重伤，程宗扬出手斩吴相救",
+        "受制于小紫的细针秘术，横塘设局后立约以身赎身",
+        "程宗扬出手斩杀吴行德，救下卓云君。",
+        "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
+        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
+        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
+        "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
+        "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.pan_jiang_cheng",
+          "category": "clan",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "侍奴"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 80,
+          "memories": [
+            "在江州客栈嬉戏"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xie_youdu",
+          "relation": "相识",
+          "favorability": 30,
+          "memories": [
+            "在江畔相遇"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 60,
+          "memories": [
+            "在筠州合作"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.wang_tian_de",
+          "relation": "仇敌",
+          "favorability": -80,
+          "memories": [
+            "在荆溪村寨冲突"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiang_ya",
+          "relation": "庇护者",
+          "favorability": 50,
+          "memories": [
+            "在荆溪村寨救援"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.li_shi_shi",
+          "relation": "相识",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.ao_run",
+          "relation": "从属",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.jin_wu_zhu",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.bao_zi_tou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.lin_chong",
+          "relation": "怀疑",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.lu_zhi_shen",
+          "relation": "朋友",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.teng_fu",
+          "relation": "合作",
+          "favorability": 20
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "同行搭档",
+          "favorability": 80,
+          "memories": [
+            "在江州客栈嬉戏"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xie_youdu",
+          "relation": "相识",
+          "favorability": 30,
+          "memories": [
+            "在江畔相遇"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 60,
+          "memories": [
+            "在筠州合作"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.wang_tian_de",
+          "relation": "仇敌",
+          "favorability": -80,
+          "memories": [
+            "在荆溪村寨冲突"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.xiang_ya",
+          "relation": "庇护者",
+          "favorability": 50,
+          "memories": [
+            "在荆溪村寨救援"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.li_shi_shi",
+          "relation": "相识",
+          "favorability": 10
+        },
+        {
+          "characterId": "liuchao.character.ao_run",
+          "relation": "从属",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.jin_wu_zhu",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.bao_zi_tou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.lin_chong",
+          "relation": "怀疑",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.lu_zhi_shen",
+          "relation": "朋友",
+          "favorability": 42
+        },
+        {
+          "characterId": "liuchao.character.teng_fu",
+          "relation": "合作",
+          "favorability": 20
+        }
+      ]
     }
   ]
 }
