@@ -29,6 +29,7 @@ import { syncCharacterNaming, namingChapter, namingFor, isSouthernStage, ledgerC
 import { ENEMY_KIND_TYPE, kindIdOf } from './actorInstances';
 import ledgerOverrides from '../../../mod-kit/entity-ledger/overrides.json';
 import cardTimeGates from '../../../mod-kit/entity-ledger/card-time-gates.json';
+import legacyCardText from './legacyCardText.json';
 
 interface RegistryPhase {
   scope?: string;
@@ -235,8 +236,11 @@ function buildNotes(entry: RegistryEntry, currentPhase: RegistryPhase | undefine
   add('情节', asArray(trajectory('keyEvents')).slice(0, 8));
   add('结局', trajectory('ending'));
   // 有明确关卡投影时，只注入该关开场身份；完整关系链包含未来分支，不能进游戏提示词。
+  // 没有投影时也一样：关系转折的两条（转折前禁令、转折后才可写入）不当【阶段身份】发——
+  // 前一条走下面的门禁，后一条含未来信息，不发。
   if (!currentPhase) {
     for (const phase of relationshipPhases(entry)) {
+      if (phase.status === 'forbid-final-state-before-turning-point' || phase.status === 'allowed-after-turning-point') continue;
       const line = [phase.seq, phase.identity, phase.status ? `status=${phase.status}` : ''].filter(Boolean).join('：');
       add('阶段身份', line, 520);
       if (phase.forbidden?.length) add('本阶段禁用', `${phase.seq}：${phase.forbidden.join('、')}`, 360);
@@ -245,17 +249,18 @@ function buildNotes(entry: RegistryEntry, currentPhase: RegistryPhase | undefine
   if (currentPhase) {
     add('阶段身份', currentPhase.identity || currentPhase.role || '', 520);
     if (currentPhase.forbidden?.length) add('本阶段禁用', `${currentPhase.stageId}：${currentPhase.forbidden.join('、')}`, 360);
-    // 「转折前禁止提前写成后宫／侍妾／情人」是**纯约束、不含未来信息**，与上面被刻意排除的
-    // 「转折后才可写入」不同。此前两者被同一个 `if (!currentPhase)` 一起丢弃——恰恰在角色
-    // 真正登场的关卡里失效：实测 33 名角色、302 个「角色×关卡」组合无一注入（小紫 33 关、
-    // 卓云君 24 关、潘金莲 20 关、吕雉 18 关全丢）。
-    // 静态还原永远带这条禁令：总表不再写名分（R-087），这里拿不到存档，判不了「是否已归属」。
-    // 留、收窄还是撤，出提示词时按存档关系状态决定，见 relationStanding.ts。
-    if (!currentPhase.identityWithheld) {
-      for (const phase of relationshipPhases(entry)) {
-        if (phase.status !== 'forbid-final-state-before-turning-point') continue;
-        add('关系身份门禁', `${phase.seq || '转折前'}：${phase.identity || ''}`, 360);
-      }
+  }
+  // 「转折前禁止提前写成后宫／侍妾／情人」是**纯约束、不含未来信息**，与被刻意排除的
+  // 「转折后才可写入」不同。此前两者被同一个 `if (!currentPhase)` 一起丢弃——恰恰在角色
+  // 真正登场的关卡里失效：实测 33 名角色、302 个「角色×关卡」组合无一注入（小紫 33 关、
+  // 卓云君 24 关、潘金莲 20 关、吕雉 18 关全丢）。
+  // 静态还原永远带这条禁令，本关有没有投影都带：总表不再写名分（R-087），这里拿不到存档，
+  // 判不了「是否已归属」。留、收窄还是撤，出提示词时按存档关系状态决定，见 relationStanding.ts。
+  // 唯一例外是本关相位声明不披露身份（identityWithheld）。
+  if (!currentPhase?.identityWithheld) {
+    for (const phase of relationshipPhases(entry)) {
+      if (phase.status !== 'forbid-final-state-before-turning-point') continue;
+      add('关系身份门禁', `${phase.seq || '转折前'}：${phase.identity || ''}`, 360);
     }
   }
   // review.humanNotes / followUps 是内部维护记录（含日期/"扫描抓了…"等工程语），不进游戏
@@ -364,7 +369,19 @@ const CARD_TIME_GATE_EXCLUSIONS: Record<string, Set<string>> = Object.fromEntrie
  * 用注册表把一个精简角色还原为完整角色（原地修改 character.profile）。
  * 已经带完整 profile 的旧档角色也安全：force 覆盖为正典静态档，动态字段保留。
  */
+/**
+ * 旧档对账：规则库 R-087 清掉写死的亲密名分之前，这些文字已经随建档写进存档的人物卡。
+ * 逐字等于已知旧文才换成现在的文字；玩家或模型改过的内容对不上，原样保留。
+ */
+const LEGACY_ORIGIN = legacyCardText as unknown as Record<string, { origin?: Record<string, string> }>;
+function repairLegacyCardText(character: any): void {
+  const origin = character?.profile?.origin;
+  const next = typeof origin === 'string' ? LEGACY_ORIGIN[character.id]?.origin?.[origin] : undefined;
+  if (next !== undefined) character.profile.origin = next;
+}
+
 function resolveOne(character: any, stageId: string): boolean {
+  repairLegacyCardText(character);
   if (CARD_TIME_GATE_EXCLUSIONS[stageId]?.has(character?.id)) return false;
   const entry = byId.get(character?.id) || byName.get(character?.name);
   if (!entry) return false;

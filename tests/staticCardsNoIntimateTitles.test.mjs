@@ -150,3 +150,141 @@ test('角色总表的身份概括不写主角一方的亲密名分', () => {
     .map(entry => `${entry.canonicalName}：${entry.staticProfile.identitySummary}`);
   assert.deepEqual(found, []);
 });
+
+// 2026-12-25 补修（Codex 复审）：上一条只看得到「在当关名单里」的相位。总表还有名单外的相位——
+// 人物不在这一关的名单，RAG 召回时照样按当前关取它的身份；词表也要比关卡文件那份宽（内宅、小妾、女侍、床笫）。
+const PHASE_BANNED = new RegExp(`${CARD_BANNED.source}|内宅|小妾|女侍|床笫|奴婢|白送`);
+// 相位例外：否定句（「尚未成为……」）不算；其余逐条写明。
+const PHASE_EXEMPT = [
+  ...CARD_EXEMPT,
+  ['liuchao.character.yi_xin', '逃走的奴婢'], // 义姁：宫中出逃，与主角无关（上一轮起就保留；她在石巷关的关卡文件写的是「医者」）
+  ['liuchao.character.a_jiman_bana', '前女奴'], // 阿姬曼：总表身份写的是落难被俘、被当作奴隶拍卖，与主角名分无关（上一轮起就保留）
+  ['liuchao.character.cheng_guang', '内宅侍从'], // 成光：差事，关卡文件同文
+  ['liuchao.character.lv_zhi', '负责内宅杂务'], // 吕雉：暂居程宅时的差事，关卡文件同文
+];
+const phaseExempt = (id, text) => /尚未|尚无/.test(text) || PHASE_EXEMPT.some(([who, piece]) => who === id && text.includes(piece));
+const REGISTRY = json('src/modules/scenarioMods/builtins/character-registry.json');
+const stagePhases = entry => (entry.phaseIdentities || []).filter(phase => phase.scope === 'stage-projection');
+
+test('角色总表全部关卡相位（含不在当关名单里的）不写主角一方的亲密名分', () => {
+  const found = [];
+  for (const entry of REGISTRY.characters) {
+    for (const phase of stagePhases(entry)) {
+      for (const field of ['role', 'description', 'identity']) {
+        const text = phase[field];
+        if (typeof text === 'string' && PHASE_BANNED.test(text) && !phaseExempt(entry.id, text)) found.push(`${entry.canonicalName}@${phase.stageId} 的 ${field}「${text}」`);
+      }
+    }
+  }
+  assert.deepEqual(found, [], `总表相位仍带亲密名分：\n${found.join('\n')}`);
+  const phase = (name, stageId) => stagePhases(REGISTRY.characters.find(entry => entry.canonicalName === name)).find(item => item.stageId === stageId);
+  assert.equal(phase('梁夫人', 'lyl.taiquan_expedition').identity, '梁师都的夫人');
+  assert.match(phase('赵飞燕', 'lyg.shixiang_ambush').role, /皇后/);
+  assert.match(phase('尹馥兰', 'lyg.shixiang_ambush').identity, /青叶教掌教夫人/);
+});
+
+test('总表还原不把关卡文件里没有的名分盖回人物卡（蛇夫人灞桥、潘金莲各关）', async () => {
+  const { loadTs } = await import('./loadTs.mjs');
+  const { resolveScenarioCharacters } = await loadTs('../src/modules/scenarioMods/characterResolver.ts');
+  const found = [];
+  for (const stage of STAGES) {
+    const raw = stage.canon?.characters || [];
+    const characters = structuredClone(raw);
+    resolveScenarioCharacters(characters, stage.manifest.id);
+    characters.forEach((character, index) => {
+      for (const [field, text, before] of [['role', character.role, raw[index].role], ['description', character.description, raw[index].description], ['profile.origin', character.profile?.origin, raw[index].profile?.origin]]) {
+        if (typeof text !== 'string' || text === before || !PHASE_BANNED.test(text) || phaseExempt(character.id, text)) continue;
+        found.push(`${stage.manifest.id}：${character.name} 的 ${field} 被总表改成「${text}」（关卡文件：「${before ?? ''}」）`);
+      }
+    });
+  }
+  assert.deepEqual(found, []);
+  const card = (stageId, name) => {
+    const characters = structuredClone(STAGES.find(stage => stage.manifest.id === stageId).canon.characters);
+    resolveScenarioCharacters(characters, stageId);
+    return characters.find(character => character.name === name);
+  };
+  assert.equal(card('lyg.changgan_begins', '蛇夫人').role, '程宗扬麾下管事，战力较强');
+  assert.match(card('lcq.stage_07_qingyuan_jiankang', '潘金莲').description, /^身为光明观堂的鹤羽剑姬/);
+});
+
+test('RAG 召回给模型的正典事实不带亲密名分：每个人物、每个有相位的关卡都查', async () => {
+  const { loadTs } = await import('./loadTs.mjs');
+  const { characterRagService } = await loadTs('../src/services/characterRagService.ts');
+  const original = { isEnabled: characterRagService.isEnabled, db: characterRagService.db, search: characterRagService.search };
+  const found = [];
+  let checked = 0;
+  try {
+    characterRagService.isEnabled = () => true;
+    characterRagService.db = {};
+    for (const entry of REGISTRY.characters) {
+      characterRagService.search = async () => [{ id: entry.id, canonicalName: entry.canonicalName, score: 0.9 }];
+      for (const phase of stagePhases(entry)) {
+        const section = await characterRagService.buildSectionForPrompt('q', { stageId: phase.stageId });
+        const line = section.split('\n').find(item => item.startsWith(`- **${entry.canonicalName}**`));
+        if (!line) continue;
+        checked++;
+        // 「与主角关系：……尚未……」是转折前逐关写的否定句，按分句看
+        const bad = line.split(/[；：]/).filter(piece => PHASE_BANNED.test(piece) && !phaseExempt(entry.id, piece));
+        if (bad.length) found.push(`${entry.canonicalName}@${phase.stageId}：${bad.join(' / ')}`);
+      }
+    }
+  } finally {
+    Object.assign(characterRagService, original);
+  }
+  assert.ok(checked > 1000, `应查到上千条召回行，实得 ${checked}`);
+  assert.deepEqual(found, [], `RAG 召回行仍带亲密名分：\n${found.join('\n')}`);
+});
+
+// 旧档对账：清理之前的身份文字已经随建档写进存档。对账只跑 resolver，本关相位没写 identity 时旧值非空就不换——
+// 所以按已知旧文逐字匹配换掉（src/modules/scenarioMods/legacyCardText.json），对不上的一律当玩家内容保留。
+test('旧档对账：已写进存档的旧身份逐字匹配后换成现在的文字，玩家改过的保留', async () => {
+  const { loadTs } = await import('./loadTs.mjs');
+  const { resolveScenarioCharacters } = await loadTs('../src/modules/scenarioMods/characterResolver.ts');
+  const fresh = (stageId, id) => {
+    const characters = structuredClone(STAGES.find(stage => stage.manifest.id === stageId).canon.characters);
+    resolveScenarioCharacters(characters, stageId);
+    return characters.find(character => character.id === id);
+  };
+  // 清理前（PR 基线 cda5f82e）lcq.stage_02 建档时卓云君的人物卡
+  const ZHUO = 'liuchao.character.zhuo_yunjun';
+  const oldOrigin = '太乙真宗"御教仙姑"（太乙真宗六大教御之一）；名义夫为大汉太尉常炜（天狐族，常以药物邪术折磨她）；程宗扬内宅修为最高的侍婢，上等仙品鼎炉（仙品美穴），助其双修化解死气';
+  const reconcile = (stageId, id, origin, extra = {}) => {
+    const saved = { ...structuredClone(STAGES.find(stage => stage.manifest.id === stageId).canon.characters.find(character => character.id === id)) };
+    saved.profile = { ...(saved.profile || {}), origin, ...extra };
+    resolveScenarioCharacters([saved], stageId);
+    return saved;
+  };
+  const now = fresh('lcq.stage_02', ZHUO).profile.origin;
+  assert.doesNotMatch(now, /侍婢|鼎炉|双修/);
+  assert.equal(reconcile('lcq.stage_02', ZHUO, oldOrigin).profile.origin, now, '旧档对账后与新开档一致');
+  assert.equal(reconcile('lcq.stage_02', ZHUO, `${oldOrigin}。`).profile.origin, `${oldOrigin}。`, '差一个字就不是已知旧文，不动');
+  const custom = reconcile('lcq.stage_02', ZHUO, '玩家自己写的来历', { notes: ['玩家自己记的备注'], memories: ['一起看过灯'] });
+  assert.equal(custom.profile.origin, '玩家自己写的来历');
+  assert.ok(custom.profile.notes.includes('玩家自己记的备注'));
+  assert.deepEqual(custom.profile.memories, ['一起看过灯']);
+
+  // 清单里每一条：这个人所在的每一关，旧文对账后都等于新开档的文字
+  const legacy = json('src/modules/scenarioMods/legacyCardText.json');
+  let pairs = 0;
+  for (const [id, { origin }] of Object.entries(legacy)) {
+    for (const [from, to] of Object.entries(origin)) {
+      pairs++;
+      assert.match(from, /后宫|侍婢|侍奴|性奴|鼎炉/, `${id}：旧文应是带名分的那句`);
+      assert.doesNotMatch(to, CARD_BANNED);
+      const stages = STAGES.filter(stage => (stage.canon?.characters || []).some(character => character.id === id));
+      assert.ok(stages.length, `${id} 不在任何关卡名单里`);
+      const stuckBefore = stages.filter(stage => fresh(stage.manifest.id, id).profile.origin === to);
+      assert.ok(stuckBefore.length, `${id}：没有哪一关的新文字是「${to}」`);
+      for (const stage of stuckBefore) assert.equal(reconcile(stage.manifest.id, id, from).profile.origin, to, `${id}@${stage.manifest.id}`);
+    }
+  }
+  assert.equal(pairs, 7);
+});
+
+// 并步旧测试对清过名分的人整组放开了预填的 relation／memories／favorability（tests/nationDecoupleExempt.mjs），
+// 好感被改了它们看不见。清理里唯一动过的好感单独钉在这里：洛阳关云丹琉 80→35（随「情人」预填一起改，取她定陶关原有的「同伴 35」）。
+test('清理里唯一动过的预填好感：洛阳关云丹琉 35', () => {
+  const entry = STAGES.find(stage => stage.manifest.id === 'lyl.luoyang_coup').canon.playerRelationships.find(item => item.characterId === 'liuchao.character.yun_dan_liu');
+  assert.deepEqual({ relation: entry.relation, favorability: entry.favorability }, { relation: '同伴', favorability: 35 });
+});

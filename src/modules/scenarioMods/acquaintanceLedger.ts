@@ -61,6 +61,16 @@ export type AcquaintanceLedger = Record<string, AcquaintanceRecord>;
  */
 export const JOINED_RELATION_RE = /后宫|侍妾|妾室|侍婢|侍奴|女奴|内宅|主仆|主从|心腹|部属|下属|属下|奴婢|道侣|伴侣|夫妻|夫君|情人|效忠|臣服|投靠|归顺/;
 
+/** 否定、过去、未定的说法。标签里除关系词外还带这些，就不算明确肯定的当前关系。宁可漏认，不可错认。 */
+const NOT_AFFIRMED_RE = /不|非|未|没|无|曾|前|旧|原|昔|已故|解除|断绝|疑似|假|伪|冒充|名义|自称|据说|传闻|可能|或许|想|盼|待|拟|若|如果|候选|预备|[?？]/;
+
+/** 标签是否明确肯定了 `re` 里的某个关系词：「尚未成为侍妾」「不是情人」「前未婚妻」都不算；「未婚妻」本身算。 */
+export function affirmsRelation(label: unknown, re: RegExp): boolean {
+  const text = String(label ?? '');
+  const rest = text.replace(new RegExp(re.source, 'g'), '');
+  return rest.length !== text.length && !NOT_AFFIRMED_RE.test(rest);
+}
+
 /**
  * 关系类身份——**依赖玩家轨迹**，未相识时不成立。
  * 与 JOINED_RELATION_RE 区分：那个判"标签是否表明已归属"，这个判"投影身份是否属于关系类"。
@@ -204,7 +214,7 @@ export function syncAcquaintanceLedger(input: LedgerSyncInput): number {
       const characterId = idByName.get(name) || idByName.get(key);
       if (!characterId) continue;
       const label = String((npc as { 与玩家关系?: unknown }).与玩家关系 || '');
-      if (!JOINED_RELATION_RE.test(label)) continue;
+      if (!affirmsRelation(label, JOINED_RELATION_RE)) continue;
       note(characterId, 'joined');
     }
   }

@@ -18,7 +18,7 @@ import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { formatRelationStance } from './relationStance';
-import { applyRelationGate, relationStandingFrom } from './relationStanding';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { getRegistrySpeechStyleById } from './characterResolver';
 import { appearanceTagsOf } from './actorStatusRead';
@@ -29,8 +29,6 @@ import {
   loadBearingCharacterIds,
   shouldRevealBottomLine,
 } from './storyContext';
-
-const GATE_NOTE_TAGS = ['本阶段禁用', '关系身份门禁'] as const;
 
 export interface NpcCard {
   card: string[];
@@ -85,7 +83,8 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const label = String(record?.与玩家关系 ?? '');
   const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
   // 关系身份门禁按存档关系状态留、收窄或撤（R-087）；静态还原出来的备注永远带原禁令。
-  const notes = applyRelationGate(rawNotes, relationStandingFrom(label, runtime.acquaintances, characterId));
+  const standing = relationStandingFrom(label, runtime.acquaintances, characterId);
+  const notes = applyRelationGate(rawNotes, standing, characterId);
 
   // 顺序即优先级：超出 maxCardChars 时从末尾开始丢。
   const lines: string[] = [];
@@ -99,7 +98,7 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
     if (cap) lines.push(cap.trim());
   }
   const gates = notes
-    .filter(note => GATE_NOTE_TAGS.some(tag => note.startsWith(`【${tag}】`)))
+    .filter(note => GATE_NOTE_TAGS.some(tag => note.startsWith(tag)))
     .slice(0, cfg.maxGateNotes)
     .map(note => clip(note, cfg.noteChars));
   if (gates.length) lines.push(`阶段门：${gates.join('；')}`);
@@ -115,6 +114,6 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   if (events.length) lines.push(`相关重大事件：${events.join('；')}`);
 
   while (lines.length > 1 && lines.reduce((total, line) => total + line.length, 0) > cfg.maxCardChars) lines.pop();
-  const speechStyle = getRegistrySpeechStyleById(characterId);
+  const speechStyle = gateRelationClauses(getRegistrySpeechStyleById(characterId), standing, characterId);
   return { card: lines, ...(speechStyle ? { speechStyle } : {}) };
 }

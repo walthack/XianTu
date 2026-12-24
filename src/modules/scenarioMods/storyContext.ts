@@ -12,7 +12,7 @@ import { logEventOnce } from '../diagnostics/log';
 import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
-import { applyRelationGate, relationStandingFrom } from './relationStanding';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
 import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
@@ -594,7 +594,12 @@ function formatFocusedCharacter(
   if (/智商|高智|谋士|谋略|智囊|城府|精明|机敏|敏达|洞察|算计|足智/.test(intelligenceProfile)) {
     lines.push(`  内部角色行为要求（不得写入正文）：情报/决策场景中，必须由${character.name}本人先直接说出或实施至少一个具体方案（合格形态：“我已安排甲做乙，你现在可利用丙”），且该方案改变本轮选择；不得只报告情报、点头领命、等待主角追问，或只用旁白暗示“另有后手”。`);
   }
-  const speechStyle = getRegistrySpeechStyle(character.name);
+  // 存档里的关系：优先按人物 id 取，取不到再按显示名（改名、同名时 id 才对得上）。
+  const live = favByName?.get(character.id) ?? favByName?.get(character.name);
+  const label = live?.label ?? '';
+  // 关系状态（R-087，与 npcCardLayer 同一判定）：管关系身份门禁，也管谈吐、称呼、目标里要等关系确立才成立的分句。
+  const standing = relationStandingFrom(label, runtime.acquaintances, character.id);
+  const speechStyle = gateRelationClauses(getRegistrySpeechStyle(character.name), standing, character.id);
   if (fieldLayer('speechStyle') === 'base' && speechStyle) lines.push(`  谈吐：${speechStyle}`);
   const voiceCard = formatVoiceCard(character.name, { modId: runtime.modId });
   if (voiceCard) lines.push(`  ${voiceCard}`);
@@ -610,18 +615,20 @@ function formatFocusedCharacter(
   if (memories) lines.push(`  记忆：${memories}`);
   // 底线门控：未入队且好感未达阈值 → 隐去【底线】，改提示 LLM"尚未摸透，勿臆断"
   const canonFav = runtime.canon?.playerRelationships?.find(item => item.characterId === character.id)?.favorability;
-  const live = favByName?.get(character.name);
   const fav = Number(live?.fav ?? canonFav ?? 0) || 0;
-  const label = live?.label ?? '';
   const reveal = shouldRevealBottomLine(fav, label);
-  // 关系身份门禁按存档关系状态留、收窄或撤（R-087，与 npcCardLayer 同一判定）。
   const rawNotes: string[] = applyRelationGate(
     Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [],
-    relationStandingFrom(label, runtime.acquaintances, character.id),
+    standing,
+    character.id,
   );
   const gatedNotes = projectProfileNotes(rawNotes, reveal, BOTTOMLINE_HIDDEN_NOTE);
-  const notes = formatList(gatedNotes, 8, 220);
+  // 禁令单独成行：正典备注只发前 8 条，体貌、装束、称呼排在前面，禁令排在最后，混在一起会被截掉。
+  const isGateNote = (note: string) => GATE_NOTE_TAGS.some(tag => note.startsWith(tag));
+  const notes = formatList(gatedNotes.filter(note => !isGateNote(note)), 8, 220);
   if (notes) lines.push(`  正典备注：${notes}`);
+  const gates = formatList(gatedNotes.filter(isGateNote), 4, 220);
+  if (gates) lines.push(`  阶段门：${gates}`);
   const secretKnowledgeBoundary = CHARACTER_SECRET_KNOWLEDGE_BOUNDARIES[character.name];
   if (secretKnowledgeBoundary) {
     lines.push(`  【机密身份·知情边界】${secretKnowledgeBoundary}`);
