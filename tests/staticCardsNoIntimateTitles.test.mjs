@@ -119,3 +119,34 @@ test('只清名分，人和客观身份都还在', () => {
   assert.equal(xiaozi.favorability, 90, '预填好感没动');
   assert.doesNotMatch(xiaozi.relation, PREFILL_BANNED);
 });
+
+// 2026-12-25：总表也不写死（裁定簿 #255）。关卡文件干净还不够——开档时总表会按本关相位覆盖 role／description／origin。
+test('经角色总表还原后的人物卡同样不带亲密名分', async () => {
+  const { loadTs } = await import('./loadTs.mjs');
+  const { resolveScenarioCharacters } = await loadTs('../src/modules/scenarioMods/characterResolver.ts');
+  const found = [];
+  for (const stage of STAGES) {
+    const characters = structuredClone(stage.canon?.characters || []);
+    resolveScenarioCharacters(characters, stage.manifest.id);
+    for (const character of characters) {
+      for (const [field, text] of [['role', character.role], ['description', character.description], ['profile.origin', character.profile?.origin]]) {
+        if (typeof text !== 'string' || !CARD_BANNED.test(text)) continue;
+        if (CARD_EXEMPT.some(([id, piece]) => id === character.id && text.includes(piece))) continue;
+        found.push(`${stage.manifest.id}：${character.name} 的 ${field}「${text}」`);
+      }
+      // 【关系】只认本关相位自己写的「尚未…」一类开场关系，不回落全书终态。
+      for (const note of character.profile?.notes || []) {
+        if (String(note).startsWith('【关系】') && CARD_BANNED.test(note) && !/尚未|尚无/.test(note)) found.push(`${stage.manifest.id}：${character.name} 的备注「${note}」`);
+      }
+    }
+  }
+  assert.deepEqual(found, [], `总表还原后仍带亲密名分：\n${found.join('\n')}`);
+});
+
+test('角色总表的身份概括不写主角一方的亲密名分', () => {
+  const registry = json('src/modules/scenarioMods/builtins/character-registry.json');
+  const found = registry.characters
+    .filter(entry => CARD_BANNED.test(entry.staticProfile?.identitySummary || ''))
+    .map(entry => `${entry.canonicalName}：${entry.staticProfile.identitySummary}`);
+  assert.deepEqual(found, []);
+});

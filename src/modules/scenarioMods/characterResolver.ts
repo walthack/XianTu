@@ -147,13 +147,6 @@ function relationshipPhases(entry: RegistryEntry): RegistryPhase[] {
   return asArray(entry.phaseIdentities).filter(p => p.scope === 'relationship-chain' || p.scope === 'identity-chain');
 }
 
-/**
- * 本关身份已表明归属 → 转折已经发生，转折前的禁令不再适用。
- * 依据是 registry 里 role 本来就按关卡区分了前后：孙寿在云龙是「吕氏外戚女眷」、
- * 在燕歌是「程宗扬内宅侍婢」；吕雉在云龙是「汉国太后与吕氏权力核心」、
- * 在燕歌是「原汉国太后，现为程宗扬性奴婢」。
- */
-const AFTER_TURNING_POINT_RE = /后宫|侍妾|妾室|侍婢|侍奴|女奴|内宅|心腹|性奴|奴婢|道侣|伴侣|夫妻|情人/;
 function phaseProfileValue<K extends keyof RegistryStaticProfile>(
   profile: RegistryStaticProfile,
   currentPhase: RegistryPhase | undefined,
@@ -217,19 +210,21 @@ function buildNotes(entry: RegistryEntry, currentPhase: RegistryPhase | undefine
       add('历程', `${mem.label || ''}${mem.text}`, 300);
     }
   }
-  // 走向类字段（关系/入伙/情节/结局）在角色总表里是全书终点快照，只在两种情况下取值：
+  // 走向类字段（入伙/情节/结局）在角色总表里是全书终点快照，只在两种情况下取值：
   // ① 本关 phase 覆盖了该字段；② 角色在关系链上声明了转折（allowed-after-turning-point），
   //    且本关有投影却留空——既有约定：转折前逐关写“尚未…”，转折后留空沿用终态。
   // 没有转折声明的角色（凝羽、月霜等），或本关根本没有投影时，不回落总表静态字段，
   // 否则早期关卡会提前注入后期关系、成人情节与结局。
+  // 【关系】例外：只认本关相位自己写的，不回落终态（规则库 R-087）——终态里的亲密名分
+  // （如孙寿「程宗扬的性奴/妾室」）要靠人物线确立，不能因为主线走到这一关就灌进提示词。
   const finalStateAllowed = Boolean(currentPhase)
     && relationshipPhases(entry).some(phase => phase.status === 'allowed-after-turning-point');
-  const trajectory = <K extends 'relationToProtagonist' | 'joining' | 'keyEvents' | 'ending'>(key: K) => (
+  const trajectory = <K extends 'joining' | 'keyEvents' | 'ending'>(key: K) => (
     currentPhase && Object.prototype.hasOwnProperty.call(currentPhase, key)
       ? currentPhase[key]
       : isSouthernStage(stageId) ? undefined : finalStateAllowed ? profile[key] : undefined
   );
-  add('关系', trajectory('relationToProtagonist'));
+  add('关系', currentPhase && Object.prototype.hasOwnProperty.call(currentPhase, 'relationToProtagonist') ? currentPhase.relationToProtagonist : undefined);
   add('称呼', phaseProfileValue(profile, currentPhase, 'formsOfAddress'));
   add('谈吐', phaseProfileValue(profile, currentPhase, 'speechStyle'));
   add('底线', phaseProfileValue(profile, currentPhase, 'principles'));
@@ -253,9 +248,10 @@ function buildNotes(entry: RegistryEntry, currentPhase: RegistryPhase | undefine
     // 「转折前禁止提前写成后宫／侍妾／情人」是**纯约束、不含未来信息**，与上面被刻意排除的
     // 「转折后才可写入」不同。此前两者被同一个 `if (!currentPhase)` 一起丢弃——恰恰在角色
     // 真正登场的关卡里失效：实测 33 名角色、302 个「角色×关卡」组合无一注入（小紫 33 关、
-    // 卓云君 24 关、潘金莲 20 关、吕雉 18 关全丢）。现按本关身份判断后单独补回。
-    const settled = AFTER_TURNING_POINT_RE.test(`${currentPhase.identity || ''} ${currentPhase.role || ''}`);
-    if (!settled && !currentPhase.identityWithheld) {
+    // 卓云君 24 关、潘金莲 20 关、吕雉 18 关全丢）。
+    // 静态还原永远带这条禁令：总表不再写名分（R-087），这里拿不到存档，判不了「是否已归属」。
+    // 留、收窄还是撤，出提示词时按存档关系状态决定，见 relationStanding.ts。
+    if (!currentPhase.identityWithheld) {
       for (const phase of relationshipPhases(entry)) {
         if (phase.status !== 'forbid-final-state-before-turning-point') continue;
         add('关系身份门禁', `${phase.seq || '转折前'}：${phase.identity || ''}`, 360);

@@ -12,11 +12,13 @@
  *
  * 阶段门：底线、禁用、身份门禁只读「当前关卡投影后的」profile.notes（characterResolver 已按关过滤），
  * 不回落静态卡/关系记录里的 人格底线，所以南荒关对底线的阻挡原样保留。
+ * 关系身份门禁另按存档关系状态处理（relationStanding.ts）：未归入原样带，已归入未确立名分换收窄版，关系标签已含名分则不带。
  */
 import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { formatRelationStance } from './relationStance';
+import { applyRelationGate, relationStandingFrom } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { getRegistrySpeechStyleById } from './characterResolver';
 import { appearanceTagsOf } from './actorStatusRead';
@@ -81,7 +83,9 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const canonFav = runtime.canon?.playerRelationships?.find((item: any) => item.characterId === characterId)?.favorability;
   const fav = Number(record?.好感度 ?? canonFav ?? 0) || 0;
   const label = String(record?.与玩家关系 ?? '');
-  const notes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
+  const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
+  // 关系身份门禁按存档关系状态留、收窄或撤（R-087）；静态还原出来的备注永远带原禁令。
+  const notes = applyRelationGate(rawNotes, relationStandingFrom(label, runtime.acquaintances, characterId));
 
   // 顺序即优先级：超出 maxCardChars 时从末尾开始丢。
   const lines: string[] = [];

@@ -12,6 +12,7 @@ import { logEventOnce } from '../diagnostics/log';
 import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
+import { applyRelationGate, relationStandingFrom } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
 import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
@@ -613,7 +614,11 @@ function formatFocusedCharacter(
   const fav = Number(live?.fav ?? canonFav ?? 0) || 0;
   const label = live?.label ?? '';
   const reveal = shouldRevealBottomLine(fav, label);
-  const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [];
+  // 关系身份门禁按存档关系状态留、收窄或撤（R-087，与 npcCardLayer 同一判定）。
+  const rawNotes: string[] = applyRelationGate(
+    Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [],
+    relationStandingFrom(label, runtime.acquaintances, character.id),
+  );
   const gatedNotes = projectProfileNotes(rawNotes, reveal, BOTTOMLINE_HIDDEN_NOTE);
   const notes = formatList(gatedNotes, 8, 220);
   if (notes) lines.push(`  正典备注：${notes}`);
