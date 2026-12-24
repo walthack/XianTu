@@ -677,6 +677,7 @@ function formatFocusedCharacter(
       favorability: fav,
       relationLabel: label,
       stance: runtime.stanceStates?.[character.id]?.stance || runtime.stanceStates?.[character.name]?.stance,
+      gate: { standing, characterId: character.id },
     }));
     // 关系上限：说明这份距离感的由来，让模型演得出而不是硬顶着不亲近。
     const capLine = formatAffinityCap(character.name, label);

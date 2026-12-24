@@ -17,6 +17,7 @@ import {
 } from './runtime';
 import { buildScenarioStoryPrompt } from './storyContext';
 import { readNpcCard } from './npcCardLayer';
+import { applyRelationGate, relationStandingOf } from './relationStanding';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { questLineContext } from './questLineContext';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -252,7 +253,7 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
       race: isNamedEntityLabel("character","liuchao.character.xiao_zi",baseName) ? readText(matched?.profile?.race) : readText(matched?.profile?.race).split(/[（(]/)[0].replace(/.*(?:之女|血统|身世).*/, '').slice(0, 40),
       appearance: readText(matched?.profile?.appearance).split(/[。！？]/)[0].replace(/(?:胸|乳|臀|私处|胯)[^，,；;]*/g, '').slice(0, 90),
       ...(gender ? { gender, pronoun: matched?.entityType === 'creature' ? '它' : /^(男|male)$/.test(gender) ? '他' : /^(女|female)$/.test(gender) ? '她' : '称姓名' } : {}),
-      称呼: { 对主角: namingFor(matched?.id, namingChapter(namingRuntime), 'npcAddress', { flags: namingRuntime.flags })?.text || (Array.isArray(matched?.profile?.notes) ? matched.profile.notes.map((n: string) => n.match(/【称呼】(.+)/)?.[1]).filter(Boolean).join('；').slice(0, 70) : '') || '你', 主角对他: namingFor(matched?.id, namingChapter(namingRuntime), 'protagonistAddress')?.text || (isNamedEntityLabel("character","liuchao.character.su_li",baseName) ? '苏荔族长' : baseName) },
+      称呼: { 对主角: namingFor(matched?.id, namingChapter(namingRuntime), 'npcAddress', { flags: namingRuntime.flags })?.text || (Array.isArray(matched?.profile?.notes) ? applyRelationGate(matched.profile.notes.map((n: unknown) => String(n)), relationStandingOf(saveData, matched.id), matched.id).map((n: string) => n.match(/【称呼】(.+)/)?.[1]).filter(Boolean).join('；').slice(0, 70) : '') || '你', 主角对他: namingFor(matched?.id, namingChapter(namingRuntime), 'protagonistAddress')?.text || (isNamedEntityLabel("character","liuchao.character.su_li",baseName) ? '苏荔族长' : baseName) },
       ...(speechStyle ? { speechStyle } : {}),
     });
     if (actors.length >= (/^lcq\.stage_0(?:3b|4|4b|5b)/.test(String(runtime.modId || '')) ? GAME_NUMBERS.npcCard.maxPresentActorsSouthern : GAME_NUMBERS.npcCard.maxPresentActorsDefault)) break;

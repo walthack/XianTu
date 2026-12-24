@@ -263,6 +263,14 @@ test('旧档对账：已写进存档的旧身份逐字匹配后换成现在的�
   assert.equal(custom.profile.origin, '玩家自己写的来历');
   assert.ok(custom.profile.notes.includes('玩家自己记的备注'));
   assert.deepEqual(custom.profile.memories, ['一起看过灯']);
+  // 原型键：来历或人物 id 碰上 constructor、__proto__ 这类名字时，不得取到对象原型上的东西
+  for (const key of ['constructor', '__proto__', 'toString', 'hasOwnProperty'])
+    assert.equal(reconcile('lcq.stage_02', ZHUO, key).profile.origin, key, `来历「${key}」是玩家内容，原样保留`);
+  for (const id of ['constructor', '__proto__', 'toString']) {
+    const odd = { id, name: '卓云君', profile: { origin: 'constructor' } };
+    assert.doesNotThrow(() => resolveScenarioCharacters([odd], 'lcq.stage_02'), `人物 id「${id}」`);
+    assert.equal(typeof odd.profile.origin, 'string', `人物 id「${id}」：来历仍是文字`);
+  }
 
   // 清单里每一条：这个人所在的每一关，旧文对账后都等于新开档的文字
   const legacy = json('src/modules/scenarioMods/legacyCardText.json');

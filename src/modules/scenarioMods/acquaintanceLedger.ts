@@ -61,14 +61,29 @@ export type AcquaintanceLedger = Record<string, AcquaintanceRecord>;
  */
 export const JOINED_RELATION_RE = /后宫|侍妾|妾室|侍婢|侍奴|女奴|内宅|主仆|主从|心腹|部属|下属|属下|奴婢|道侣|伴侣|夫妻|夫君|情人|效忠|臣服|投靠|归顺/;
 
-/** 否定、过去、未定的说法。标签里除关系词外还带这些，就不算明确肯定的当前关系。宁可漏认，不可错认。 */
-const NOT_AFFIRMED_RE = /不|非|未|没|无|曾|前|旧|原|昔|已故|解除|断绝|疑似|假|伪|冒充|名义|自称|据说|传闻|可能|或许|想|盼|待|拟|若|如果|候选|预备|[?？]/;
+/** 亲密名分词。关系标签明确肯定其中任何一个，即视为名分已确立（判定在 relationStanding.ts）。 */
+export const INTIMATE_TITLE_RE = /后宫|侍妾|妾室|侍婢|侍奴|侍姬|姬妾|女奴|性奴|奴婢|禁脔|道侣|伴侣|夫妻|夫君|情人|情妇|恋人|未婚妻|未婚夫|正妻|妻室|内眷/;
 
-/** 标签是否明确肯定了 `re` 里的某个关系词：「尚未成为侍妾」「不是情人」「前未婚妻」都不算；「未婚妻」本身算。 */
+/** 标签里分隔并列说法的符号；括号里的补充说明也按一段算。 */
+const LABEL_SEPARATOR_RE = /[\s/／、，,；;|｜·・（）()]+/;
+/** 关系词前只接受这两种定语：指明是主角的人（「程宗扬的侍婢」），或内宅／后宫（「内宅侍婢」）。 */
+const AFFIRMED_PREFIX = '(?:(?:程宗扬|主角|玩家)的?)?(?:内宅|后宫)?';
+/** 内置关卡预填关系里另外几种明确表示已归入的固定写法，整条标签逐字相等才算。 */
+const AFFIRMED_JOINED_LABELS = new Set(['下属/情报来源', '主仆（命令关系）', '同僚（程宗扬属下）', '投靠为主仆', '阉奴属下']);
+
+/**
+ * 标签是否明确肯定了 `re` 里的某个当前关系。白名单判定，宁可漏认，不可错认：
+ * 标签按分隔符拆段，**每一段**都必须正好是「可选定语＋一个关系词」，其中至少一段的关系词属于 `re`。
+ * 只是包含关系词的字样（「知情人」「同行伴侣」「梦中情人」）、带否定或过去说法的（「拒绝成为侍妾」
+ * 「尚未成为侍妾」「不是情人」「前未婚妻」）、夹着认不出的段落的（「下属，不是情人」），一律不算。
+ */
 export function affirmsRelation(label: unknown, re: RegExp): boolean {
-  const text = String(label ?? '');
-  const rest = text.replace(new RegExp(re.source, 'g'), '');
-  return rest.length !== text.length && !NOT_AFFIRMED_RE.test(rest);
+  const text = String(label ?? '').trim();
+  if (re === JOINED_RELATION_RE && AFFIRMED_JOINED_LABELS.has(text)) return true;
+  const segments = text.split(LABEL_SEPARATOR_RE).filter(Boolean);
+  const any = new RegExp(`^${AFFIRMED_PREFIX}(?:${JOINED_RELATION_RE.source}|${INTIMATE_TITLE_RE.source})$`);
+  const wanted = new RegExp(`^${AFFIRMED_PREFIX}(?:${re.source})$`);
+  return segments.length > 0 && segments.every(segment => any.test(segment)) && segments.some(segment => wanted.test(segment));
 }
 
 /**

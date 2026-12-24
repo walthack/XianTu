@@ -376,8 +376,9 @@ const CARD_TIME_GATE_EXCLUSIONS: Record<string, Set<string>> = Object.fromEntrie
 const LEGACY_ORIGIN = legacyCardText as unknown as Record<string, { origin?: Record<string, string> }>;
 function repairLegacyCardText(character: any): void {
   const origin = character?.profile?.origin;
-  const next = typeof origin === 'string' ? LEGACY_ORIGIN[character.id]?.origin?.[origin] : undefined;
-  if (next !== undefined) character.profile.origin = next;
+  // 只认映射自身的键：人物 id 或来历文字碰上 constructor、__proto__ 这类原型键时不得取到继承来的东西。
+  const known = typeof origin === 'string' && Object.hasOwn(LEGACY_ORIGIN, String(character.id)) ? LEGACY_ORIGIN[character.id].origin : undefined;
+  if (known && Object.hasOwn(known, origin)) character.profile.origin = known[origin];
 }
 
 function resolveOne(character: any, stageId: string): boolean {

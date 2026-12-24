@@ -93,6 +93,7 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
       favorability: fav,
       relationLabel: label,
       stance: runtime.stanceStates?.[characterId]?.stance || runtime.stanceStates?.[character.name]?.stance,
+      gate: { standing, characterId: characterId },
     }));
     const cap = formatAffinityCap(character.name, label);
     if (cap) lines.push(cap.trim());

@@ -72,12 +72,14 @@ export const STANCE_PROFILES: StanceProfile[] = mergeStanceProfiles(TS_STANCE_PR
 /**
  * 取该角色在当前档位的专属条款。无档案返回空串，调用方回落通用五维。
  */
-export function formatStanceProfile(name: string, stance: AffinityStance): string {
+export function formatStanceProfile(name: string, stance: AffinityStance, gateLine: (line: string) => string = line => line): string {
   const profile = STANCE_PROFILES.find(item => item.names.includes(name));
   if (!profile) return '';
-  const band = profile.bands[stance] || [];
+  // gateLine：按关系状态去掉尚不成立的分句（relationStance 传入）；整条都不成立的不发。
+  const gated = (list: string[]) => list.map(gateLine).filter(Boolean);
+  const band = gated(profile.bands[stance] || []);
   const lines = [
-    ...profile.constant.map(line => `  · 本色（任何档位不变）：${line}`),
+    ...gated(profile.constant).map(line => `  · 本色（任何档位不变）：${line}`),
     ...band.map(line => `  · 本档形态：${line}`),
   ];
   if (!lines.length) return '';
