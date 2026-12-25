@@ -48,6 +48,7 @@ import type {
   ScenarioPrivateKnowledgeAssociationGuard,
 } from './schema';
 import { getKeyBeatCardDefinition } from './keyBeatCards';
+import { formatNpcRelationEdge, formatPresentNpcRelations } from './npcPresentRelations';
 
 interface StoryRuntime {
   modId: string;
@@ -437,11 +438,9 @@ function formatCharacterRelationship(
       ((STRONG_RELATION.test(b.relation) ? 1 : 0) - (STRONG_RELATION.test(a.relation) ? 1 : 0)) ||
       (Math.abs(b.score ?? 0) - Math.abs(a.score ?? 0)))
     .slice(0, 3)
-    .map(item => {
-      const otherId = item.fromCharacterId === character.id ? item.toCharacterId : item.fromCharacterId;
-      const otherName = characters.find(entity => entity.id === otherId)?.name || otherId;
-      return `${otherName}:${item.relation}`;
-    });
+    // 关系词不按起点／终点读方向（库里不统一），写法与「在场人物之间的关系」块共用。
+    .map(item => formatNpcRelationEdge(item, new Map(characters.map(entity => [entity.id, entity] as const))))
+    .filter(Boolean);
   if (relationLines.length) lines.push(`人物关系：${relationLines.join('；')}`);
   return lines.join('；');
 }
@@ -1043,6 +1042,10 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   const intimacyGate = { sceneText: contextText, activeEvents, currentYear: Number((saveData as any)?.元数据?.时间?.年) };
   const presentNames = computeStoryPresentNames(saveData, runtime, activeEvents, relations);
   const focusedCharacterSection = buildFocusedCharacterPrompt(runtime, activeEvents, focusContext, favByName, intimacyGate, playerName, presentNames);
+  // 两个 NPC 同时在场时，本关记录的关系进提示词；主角的关系另有「与玩家」一行，封口人物不写。
+  const presentNpcRelationSection = formatPresentNpcRelations(runtime.canon?.relationships, characters.filter(character =>
+    presentNames.has(character.name) && character.name !== playerName
+    && !formatSealedCharacter(character, runtime, false)));
   const npcPrivateKnowledgeGuard = buildNpcPrivateKnowledgeGuard(runtime);
   // 在队的人默认在场（用户 2026-12-01 09:38）。只把不在场的人标出来不够：2026-12-08 真机秦、晋进线连着两回合正文只写「随从」，没提在队的小紫。
   const partyNames = partyPresentNames(runtime).filter(name => name !== playerName);
@@ -1294,7 +1297,7 @@ ${nextSection}
 ## 剧情标记
 ${JSON.stringify(runtime.flags || {})}
 
-${focusedCharacterSection ? `${focusedCharacterSection}\n\n` : ''}${partyLine ? `${partyLine}\n\n` : ''}${npcPrivateKnowledgeGuard ? `${npcPrivateKnowledgeGuard}\n\n` : ''}${globalIdentitySection ? `${globalIdentitySection}\n\n` : ''}${loadBearingLine ? `${loadBearingLine}\n\n` : ''}${divergenceLine ? `${divergenceLine}\n\n` : ''}${stageEntryLine ? `${stageEntryLine}\n\n` : ''}${undisclosedLine ? `${undisclosedLine}\n\n` : ''}${gameOverLine ? `${gameOverLine}\n\n` : ''}${fatalApproachLine ? `${fatalApproachLine}\n\n` : ''}${encounterLine ? `${encounterLine}\n\n` : ''}${settledBeatLine ? `${settledBeatLine}\n\n` : ''}${returnBridgeLine ? `${returnBridgeLine}\n\n` : ''}${divergenceControlLine ? `${divergenceControlLine}\n\n` : ''}${epistemicLine ? `${epistemicLine}\n\n` : ''}${worldActorLine ? `${worldActorLine}\n\n` : ''}${worldPushLine ? `${worldPushLine}\n\n` : ''}${steeringLine ? `${steeringLine}\n\n` : ''}${ledgerLine ? `${ledgerLine}\n\n` : ''}${reputationLine}\n\n${relationLine ? `${relationLine}\n\n` : ''}${relationshipEvolutionLine}\n\n${completedGoalLine ? `${completedGoalLine}\n\n` : ''}${improvLine}\n\n${continuityLine ? `${continuityLine}\n\n` : ''}【正典叙事事实约束】：
+${focusedCharacterSection ? `${focusedCharacterSection}\n\n` : ''}${presentNpcRelationSection ? `${presentNpcRelationSection}\n\n` : ''}${partyLine ? `${partyLine}\n\n` : ''}${npcPrivateKnowledgeGuard ? `${npcPrivateKnowledgeGuard}\n\n` : ''}${globalIdentitySection ? `${globalIdentitySection}\n\n` : ''}${loadBearingLine ? `${loadBearingLine}\n\n` : ''}${divergenceLine ? `${divergenceLine}\n\n` : ''}${stageEntryLine ? `${stageEntryLine}\n\n` : ''}${undisclosedLine ? `${undisclosedLine}\n\n` : ''}${gameOverLine ? `${gameOverLine}\n\n` : ''}${fatalApproachLine ? `${fatalApproachLine}\n\n` : ''}${encounterLine ? `${encounterLine}\n\n` : ''}${settledBeatLine ? `${settledBeatLine}\n\n` : ''}${returnBridgeLine ? `${returnBridgeLine}\n\n` : ''}${divergenceControlLine ? `${divergenceControlLine}\n\n` : ''}${epistemicLine ? `${epistemicLine}\n\n` : ''}${worldActorLine ? `${worldActorLine}\n\n` : ''}${worldPushLine ? `${worldPushLine}\n\n` : ''}${steeringLine ? `${steeringLine}\n\n` : ''}${ledgerLine ? `${ledgerLine}\n\n` : ''}${reputationLine}\n\n${relationLine ? `${relationLine}\n\n` : ''}${relationshipEvolutionLine}\n\n${completedGoalLine ? `${completedGoalLine}\n\n` : ''}${improvLine}\n\n${continuityLine ? `${continuityLine}\n\n` : ''}【正典叙事事实约束】：
 1. 已知人物的姓名、别名、身份、物种、势力、亲属与政治关系均是事实字段：不得把人物写成兵器、坐骑、功法、物品或新角色；不得把称号、别名拆成另一个实体。
 2. 人物之间的血缘、主从、婚配、同党、结盟、仇怨，只有上文正典人物档案或当前事件明确写出时才可断言。没有依据时只能写“尚未可知/传闻待证”，绝不可因同姓、官职、阵营或历史常识擅自补关系。
 3. 叙事正文也必须遵守上述正典；这不是仅约束 tavern_commands 的规则。若玩家要求与正典矛盾的事实，明确说明冲突并以正典版本续写。

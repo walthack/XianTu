@@ -20,6 +20,8 @@ import { readNpcCard } from './npcCardLayer';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { questLineContext } from './questLineContext';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { formatSealedCharacter } from './storyContext';
+import { presentNpcRelationsByActor } from './npcPresentRelations';
 import { filterLegacyPilotEventCharacterNames } from './legacyPilotScenes';
 import { questCompassPhrases, resolveScenarioEventNarrative, storyRouteLocation } from './eventNarrativeView';
 import { heldActions, heldPrerequisiteObjective } from './stayRejoin';
@@ -72,6 +74,8 @@ export interface LegacyPresentActor {
   称呼?: { 对主角: string; 主角对他: string };
   /** 当前场景内对话人物的有界角色卡（立场/阶段门/底线/承重保护/近期记忆与事件），见 npcCardLayer。 */
   card?: string[];
+  /** 与其他在场人物之间、本关记录的关系（npcPresentRelations）；一条边两端各带一次。 */
+  在场关系?: string[];
 }
 
 export interface LegacyLocalReceipt {
@@ -266,6 +270,15 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
     if (!layer) continue;
     if (layer.card.length) actor.card = layer.card;
     if (!actor.speechStyle && isSafePersonalityTrait(layer.speechStyle || '')) actor.speechStyle = layer.speechStyle;
+  }
+  // 两个 NPC 同时在场时带上本关记录的关系；封口人物不带，句子过与公开事实相同的揭露门。
+  const relationLines = presentNpcRelationsByActor(runtime.canon?.relationships, actors.flatMap(actor => {
+    const character = characters.find((item: any) => item?.id === actor.characterId);
+    return character && !formatSealedCharacter(character, runtime as any, false) ? [{ id: character.id, name: actor.name, gender: actor.gender }] : [];
+  }));
+  for (const actor of actors) {
+    const lines = (relationLines.get(actor.characterId || '') || []).filter((line: string) => isDisclosureFactAllowed(line, runtime));
+    if (lines.length) actor.在场关系 = lines;
   }
   return actors;
 }
