@@ -20,6 +20,8 @@ import { readNpcCard } from './npcCardLayer';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { questLineContext } from './questLineContext';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { formatSealedCharacter } from './storyContext';
+import { presentNpcRelationsForCards } from './npcPresentRelations';
 import { filterLegacyPilotEventCharacterNames } from './legacyPilotScenes';
 import { questCompassPhrases, resolveScenarioEventNarrative, storyRouteLocation } from './eventNarrativeView';
 import { heldActions, heldPrerequisiteObjective } from './stayRejoin';
@@ -72,6 +74,10 @@ export interface LegacyPresentActor {
   称呼?: { 对主角: string; 主角对他: string };
   /** 当前场景内对话人物的有界角色卡（立场/阶段门/底线/承重保护/近期记忆与事件），见 npcCardLayer。 */
   card?: string[];
+  /** 与其他在场人物之间、本关记录的关系（npcPresentRelations）；两端都有人物卡时各带一次。 */
+  在场关系?: string[];
+  /** 没进人物卡预算的在场人物之间的关系，句子自带两个人名；只挂在第一张人物卡上。 */
+  其他在场者关系?: string[];
 }
 
 export interface LegacyLocalReceipt {
@@ -217,6 +223,9 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
   if (!allowed.size) return [];
   const runtime = runtimeOf(saveData);
   syncNanhuangIdentityDisplay(runtime);
+  // 人物卡有人数预算；在场人物之间的关系按完整名单算，超出预算的人只记 id／名字／性别。
+  const maxActors = /^lcq\.stage_0(?:3b|4|4b|5b)/.test(String(runtime.modId || '')) ? GAME_NUMBERS.npcCard.maxPresentActorsSouthern : GAME_NUMBERS.npcCard.maxPresentActorsDefault;
+  const relationPeople: Array<{ id?: string; name: string; gender?: string }> = [];
   const namingRuntime = eventId ? { ...runtime, activeEventIds: [eventId] } : runtime;
   const characters = Array.isArray(runtime.canon?.characters) ? runtime.canon.characters : [];
   const byName = new Map<string, any>();
@@ -239,10 +248,13 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
     const bound = sceneBoundEntity(baseName, namingChapter(namingRuntime));
     const matched = rec || (bound && 'sceneBinding' in bound ? { id: bound.id, name: namingFor(bound.id, namingChapter(namingRuntime))?.text, role: bound.sceneBinding?.role } : undefined) || characters.find((c: any) => c.name === baseName);
     const gender = matched?.gender || (new RegExp("^(?:"+"(?:"+entityNamePattern("character","liuchao.character.xie_yi")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.yun_cang_feng")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.qi_yuan")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.wu_er_lang")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.shang_zhen_yu")+")"+"|"+"(?:"+entityNamePattern("character","lcq.character.np004")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.yi_hu")+")"+"|"+"(?:"+entityNamePattern("character","lcq.character.np003")+")"+"|"+"(?:"+entityNamePattern("character","lcq.character.nanhuang_xiaowei")+")"+"|"+"(?:"+entityNamePattern("character","lcq.character.nanhuang_shigang")+")"+"|"+"(?:"+entityNamePattern("enemy","lcq.enemy.ge_luo")+")"+"|"+"(?:"+entityNamePattern("character","lcq.character.mi_gu")+")"+"|"+"(?:"+entityNamePattern("enemy","lcq.enemy.dagu")+")"+"|"+"(?:"+entityNamePattern("location","liuchao.location.gui_wang_dong")+")"+"使者)$","").test(baseName) ? '男' : new RegExp("^(?:"+"(?:"+entityNamePattern("character","liuchao.character.ning_yu")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.su_li")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.a_xi")+")"+"|阿葭|"+"(?:"+entityNamePattern("faction","liuchao.faction.hua_miao")+")"+"新娘|"+"(?:"+entityNamePattern("character","liuchao.character.le_mingzhu")+")"+"|"+"(?:"+entityNamePattern("character","lcq.character.nanhuang_xi_furen")+")"+"|"+"(?:"+entityNamePattern("character","liuchao.character.xiao_zi")+")"+")$","").test(baseName) ? '女' : undefined);
+    const displayName = namingFor(matched?.id, namingChapter(namingRuntime), 'narration')?.text || name;
+    relationPeople.push({ id: matched?.id, name: displayName, gender });
+    if (actors.length >= maxActors) continue;
     actors.push({
       characterId: matched?.id,
       ...(matched?.entityType ? { entityType: matched.entityType } : {}),
-      name: namingFor(matched?.id, namingChapter(namingRuntime), 'narration')?.text || name,
+      name: displayName,
       selfReportedName: namingFor(matched?.id, namingChapter(namingRuntime), 'selfReportedName')?.text,
       panelName: namingFor(matched?.id, namingChapter(namingRuntime))?.text,
       displayKind: (namingFor(matched?.id, namingChapter(namingRuntime)) as {kind?: string} | undefined)?.kind || 'name',
@@ -255,7 +267,6 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
       称呼: { 对主角: namingFor(matched?.id, namingChapter(namingRuntime), 'npcAddress', { flags: namingRuntime.flags })?.text || (Array.isArray(matched?.profile?.notes) ? matched.profile.notes.map((n: string) => n.match(/【称呼】(.+)/)?.[1]).filter(Boolean).join('；').slice(0, 70) : '') || '你', 主角对他: namingFor(matched?.id, namingChapter(namingRuntime), 'protagonistAddress')?.text || (isNamedEntityLabel("character","liuchao.character.su_li",baseName) ? '苏荔族长' : baseName) },
       ...(speechStyle ? { speechStyle } : {}),
     });
-    if (actors.length >= (/^lcq\.stage_0(?:3b|4|4b|5b)/.test(String(runtime.modId || '')) ? GAME_NUMBERS.npcCard.maxPresentActorsSouthern : GAME_NUMBERS.npcCard.maxPresentActorsDefault)) break;
   }
   // 本回合被自由行动作用的人排到前面，保证他们的角色卡（含新写的记忆）进得了 maxCards；目标不在名单里就不注入。
   const focus = runtime.freeAction?.focus as { turn?: number; targetIds?: string[] } | undefined;
@@ -267,6 +278,18 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
     if (layer.card.length) actor.card = layer.card;
     if (!actor.speechStyle && isSafePersonalityTrait(layer.speechStyle || '')) actor.speechStyle = layer.speechStyle;
   }
+  // 两个 NPC 同时在场时带上本关记录的关系；封口人物不带，句子过与公开事实相同的揭露门。
+  const disclosed = (lines: string[] = []) => lines.filter(line => isDisclosureFactAllowed(line, runtime));
+  const relationLines = presentNpcRelationsForCards(runtime.canon?.relationships, relationPeople.flatMap(person => {
+    const character = characters.find((item: any) => item?.id === person.id);
+    return character && !formatSealedCharacter(character, runtime as any, false) ? [{ id: character.id, name: person.name, gender: person.gender }] : [];
+  }), actors.flatMap(actor => actor.characterId ? [actor.characterId] : []));
+  for (const actor of actors) {
+    const lines = disclosed(relationLines.byActor.get(actor.characterId || ''));
+    if (lines.length) actor.在场关系 = lines;
+  }
+  const others = disclosed(relationLines.others);
+  if (others.length && actors[0]) actors[0].其他在场者关系 = others;
   return actors;
 }
 
