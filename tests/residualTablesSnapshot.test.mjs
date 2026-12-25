@@ -31,6 +31,17 @@ for (const field of ['capFor', 'format', 'displayFallback']) {
 }
 affinitySnapshot.probeCount = count(affinitySnapshot.capFor);
 
+// 2026-12-26 旧抽取误伤清洗：角色总表删掉 5 个错挂／泛称别名（殇侯「山长」实指严君平；尹馥兰「兰姑」是另一个人；成光「贱婢」、秦桧「秦某」、贾文和「贾某」是泛称或自称，不是别名）。
+// 保留原始快照，只在内存中删这 5 个名字及其探针，其余逐项照比。
+const CLEANED_ALIASES = new Set(['山长', '兰姑', '贱婢', '秦某', '贾某']);
+const stanceSnapshot = structuredClone(snap.stanceProfiles);
+stanceSnapshot.STANCE_PROFILES = stanceSnapshot.STANCE_PROFILES.map(p => ({ ...p, names: p.names.filter(n => !CLEANED_ALIASES.has(n)) }));
+for (const field of ['format', 'hasStanceProfile']) {
+  stanceSnapshot[field] = Object.fromEntries(Object.entries(stanceSnapshot[field]).filter(([key]) => !CLEANED_ALIASES.has(key.split('|')[0])));
+}
+stanceSnapshot.nameProbeCount -= CLEANED_ALIASES.size;
+stanceSnapshot.formatProbeCount = stanceSnapshot.nameProbeCount * stanceSnapshot.stances.length;
+
 test('快照覆盖面：基线、关数与全书事件数', () => {
   assert.equal(snap.baseline, '048ca74a');
   assert.equal(now.stageCount, snap.stageCount);
@@ -40,7 +51,7 @@ test('快照覆盖面：基线、关数与全书事件数', () => {
 });
 
 test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 × 三档 formatStanceProfile／hasStanceProfile', () => {
-  assert.deepStrictEqual(now.stanceProfiles, snap.stanceProfiles);
+  assert.deepStrictEqual(now.stanceProfiles, stanceSnapshot);
   assert.equal(snap.stanceProfiles.STANCE_PROFILES.length, 50); // 2026-12-02 何漪莲补出场补姿态档案 +1
   assert.equal(snap.stanceProfiles.formatProbeCount, snap.stanceProfiles.nameProbeCount * 3);
   assert.equal(snap.stanceProfiles.hasStanceProfile['__b0_无档案者__'], false);
