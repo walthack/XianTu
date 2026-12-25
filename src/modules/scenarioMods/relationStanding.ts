@@ -29,10 +29,17 @@ export const JOINED_RELATION_GATE_NOTE = `${RELATION_GATE_TAG}已归入主角一
 /** 管名分或归属的门禁才随关系状态收窄、撤销；别的身份限制（如萧氏「禁止写作程宗扬义母」）一直留着。 */
 const STANDING_GATE_RE = /后宫|侍妾|妾室|情人|内宅|阵营|从属|归属|共侍/;
 
+/**
+ * 仆从、随从一类的预填关系（黛绮丝「主人/忠诚仆从」、曹季兴「为主子效命」）：是归属，不是亲密名分
+ * （用户 2026-12-25 定「仆从不是啥亲密关系」，裁定簿 #258）。整条标签逐字相等才算，只到已归入（joined），到不了名分确立（bonded）。
+ * 只管关系门禁怎么读；相识账本怎么记不动（acquaintanceLedger.ts）。
+ */
+const SERVANT_LABELS = new Set(['主人/忠诚仆从', '为主子效命']);
+
 /** 关系标签＋相识账本 → 这个人对玩家现在算什么。 */
 export function relationStandingFrom(label: unknown, ledger: AcquaintanceLedger | undefined, characterId: string | undefined): RelationStanding {
   if (affirmsRelation(label, INTIMATE_TITLE_RE)) return 'bonded';
-  if (affirmsRelation(label, JOINED_RELATION_RE) || (characterId && acquaintanceOf(ledger, characterId)?.kind === 'joined')) return 'joined';
+  if (affirmsRelation(label, JOINED_RELATION_RE) || SERVANT_LABELS.has(String(label ?? '').trim()) || (characterId && acquaintanceOf(ledger, characterId)?.kind === 'joined')) return 'joined';
   return 'unattached';
 }
 
@@ -81,21 +88,23 @@ const balanced = (text: string) => [['「', '」'], ['“', '”'], ['‘', '’
  * 以「；」分句的静态文字（备注正文、谈吐、姿态、亲密档案）：去掉这个人当前关系状态下还不成立的分句。
  * ids：本人 id，加上这段文字所属档案的人物 id（按显示名取档案时两者可能不同）。
  * fine：称呼、谈吐、姿态这类并列写法，只去掉带称呼的那一小段（「平时“大笨瓜”，亲热时“老公”」留前半）；截出来括号引号不成对的整句去掉。
+ * 清单里登记的句子可以是整句，也可以是并列写法里的一小段（阮香凝亲密档案「称官人、主人。」）。
  */
 export function gateRelationClauses(text: string, standing: RelationStanding, ids?: string | Array<string | undefined>, fine = false): string {
   const own = (Array.isArray(ids) ? ids : [ids]).filter((id): id is string => Boolean(id));
-  if (standing === 'bonded' || own.some(id => id in CLAUSES.exemptCharacters)) return text;
+  if (standing === 'bonded' || own.some(id => Object.hasOwn(CLAUSES.exemptCharacters, id))) return text;
   const listed = (tier: 'joined' | 'bonded') => own.flatMap(id => CLAUSES[tier][id] || []);
   const held = [...listed('bonded'), ...(standing === 'unattached' ? listed('joined') : [])];
   const exempt = CLAUSES.exemptClauses.filter(item => own.includes(item.id)).map(item => item.clause);
   const blocked = (part: string) => {
+    if (held.includes(part.trim())) return true;
     const tier = relationTermTier(part);
     return tier === 'bonded' || (tier === 'joined' && standing === 'unattached');
   };
   return text.split('；').flatMap(clause => {
     const key = clause.trim();
     if (held.includes(key)) return [];
-    if (exempt.includes(key) || !blocked(clause)) return [clause];
+    if (exempt.includes(key) || !(blocked(clause) || (fine && clause.split('，').some(blocked)))) return [clause];
     if (!fine) return [];
     // 开头那一小段就带称呼的是前提（「既已认主，臣服是彻底的」），后半句跟着它成立，整句去掉。
     const parts = clause.split('，');

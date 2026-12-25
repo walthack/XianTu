@@ -509,6 +509,14 @@ export function getRegistrySpeechStyle(name: string): string {
 export function getRegistryIdByName(name: string): string | undefined {
   return byName.get(name)?.id;
 }
+/**
+ * 借名还原：这张卡自己的 id 不在总表、按显示名取到了别人的档案（同 resolveOne 的取法）时，返回档案主人的总表 id；
+ * 按 id 就取得到（本人）或总表里没有的返回 undefined。还原出的派生备注是档案主人的，关系门禁要本人和档案主人一起判。
+ */
+export function getRegistryBorrowedOwnerId(character: { id?: string; name?: string } | undefined): string | undefined {
+  if (!character || byId.has(character.id || '')) return undefined;
+  return byName.get(character.name || '')?.id;
+}
 /** 同上，按人物 id 取（含 idAliases），不经显示名。 */
 export function getRegistrySpeechStyleById(characterId: string): string {
   return speechStyleOf(byId.get(characterId));

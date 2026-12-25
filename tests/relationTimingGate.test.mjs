@@ -274,6 +274,11 @@ test('分句清单逐字对得上总表还原结果，清单外的备注一字�
   const { applyRelationGate, gateRelationClauses } = await standingPromise;
   const { getRegistrySpeechStyleById } = await modPromise;
   const all = await allResolved();
+  const { INTIMACY_PROFILES } = await loadTs('../src/modules/scenarioMods/intimacyProfiles.ts');
+  const { getRegistryIdByName } = await modPromise;
+  /** 这个人亲密档案的各行（清单里也登记了几句：吕雉的既成从属、阮香凝的称呼）。 */
+  const intimacyLines = id => INTIMACY_PROFILES.filter(profile => getRegistryIdByName(profile.names[0]) === id)
+    .flatMap(profile => [...profile.hardLimits, ...profile.preferences, ...(profile.tiers || []).flatMap(tier => tier.reveals)]);
   for (const tier of ['joined', 'bonded']) {
     for (const [id, list] of Object.entries(clauses[tier])) {
       const mine = all.filter(({ character }) => character.id === id);
@@ -282,6 +287,7 @@ test('分句清单逐字对得上总表还原结果，清单外的备注一字�
         ...(character.profile?.notes || []).flatMap(note => note.slice(note.indexOf('】') + 1).split('；')),
         ...getRegistrySpeechStyleById(id).split('；'),
         ...STANCE_LINES(id).flatMap(line => line.split('；')),
+        ...intimacyLines(id).flatMap(line => [...line.split('；'), ...line.split(/[；，]/)]),
       ]).map(clause => clause.trim()));
       for (const clause of list) assert.ok(have.has(clause), `${id}：总表里已没有这一句，清单要跟着改——${clause}`);
     }
@@ -397,6 +403,8 @@ const ZHAO_FEIYAN = 'liuchao.character.zhao_feiyan';
 const ZHAO_HE_DE = 'liuchao.character.zhao_he_de';
 const INTIMATE_ADDRESS_RE = /夫君|老公|好哥哥/;
 let enginePromise;
+const QIN_STAGE_URL = new URL('../src/modules/contentPacks/packs/qin/stage-qin-xianyang.json', import.meta.url);
+const QIN_STAGE_ID = 'lyg.qin_xianyang';
 /** 真实开档：关卡文件按内置装载顺序处理（内容包覆盖 → 实体解析 → 总表还原人物卡，同 builtins/index.ts）→ 严格初始化 → 存档（完整当关名单和预填关系）。 */
 const openStage = async stageId => {
   enginePromise ||= Promise.all([
@@ -409,7 +417,7 @@ const openStage = async stageId => {
     modPromise,
   ]);
   const [{ createMinimalSaveDataV3 }, { buildStrictScenarioInitialization, applyStrictScenarioInitializationToSave }, packet, { mountAbsenceActionsOnMod }, { applyContentPackOverlays }, { resolveScenarioContent }, { resolveScenarioCharacters }] = await enginePromise;
-  const mod = mountAbsenceActionsOnMod(resolveScenarioContent(applyContentPackOverlays(readJson(new URL(`${stageId}.json`, DATA_DIR)))));
+  const mod = mountAbsenceActionsOnMod(resolveScenarioContent(applyContentPackOverlays(readJson(stageId === QIN_STAGE_ID ? QIN_STAGE_URL : new URL(`${stageId}.json`, DATA_DIR)))));
   resolveScenarioCharacters(mod.canon.characters, mod.manifest.id);
   const save = applyStrictScenarioInitializationToSave(createMinimalSaveDataV3(), buildStrictScenarioInitialization(mod));
   save.角色.身份.名字 = '程宗扬';
@@ -426,7 +434,9 @@ const modulePrompts = (packet, save, eventId) => {
   const compact = packet.buildCompactModuleNarrativePrompt('指令', scene, ['上一轮摘录'], 200);
   assert.equal(normal.compacted, false);
   assert.equal(compact.compacted, true);
-  return { capsule, texts: [normal.system, compact.system] };
+  // 编译后的 legacy packet（同一拍、同一份在场人物数据）：系统提示词＋数据包
+  const compiled = packet.compileLegacyNarratorPacket(save, { selection: { source: 'event_engine', eventId, actionId: action.id, actionText: action.actionText }, playerLine: action.actionText, outcomeText: action.outcomeText.success, compactState: {} }, '', '', '');
+  return { capsule, texts: [normal.system, compact.system], packetText: `${compiled.systemPrompt}\n${JSON.stringify(compiled.packet)}` };
 };
 
 test('B1 汉宫事件 emperor_death_spreads：赵飞燕、赵合德名分未确认时，普通和压缩提示词都不发「夫君」', async () => {
@@ -534,46 +544,66 @@ const NEGATION_RE = /尚未|未曾|不是|并非|而非|不得|不当|禁止/;
  * 白名单：整段提示词里允许出现上述字样的原文，逐项写明依据。字样带否定的保护句、【关系身份门禁】【本阶段禁用】禁令本身不在此列（下面按结构跳过）。
  * 门禁清单里登记的例外（relationGatedClauses.json 的 exemptClauses，每句自带依据）并入同一张表。
  */
+const REGISTRY = readJson(new URL('../src/modules/scenarioMods/builtins/character-registry.json', import.meta.url)).characters;
+const idOf = name => {
+  const hit = REGISTRY.filter(entry => entry.canonicalName === name);
+  assert.equal(hit.length, 1, `总表里叫「${name}」的应恰有一人`);
+  return hit[0].id;
+};
+/**
+ * 白名单逐项限定是谁的文字（who：这句话写在谁的卡、谁的关系上），只在这个人在当关名单里时才放；
+ * prefilled 的只在按预填关系开档时才放（存档关系改掉以后，预填的那句不该再出现）。不做全文无差别替换。
+ * 黛绮丝「主人/忠诚仆从」、曹季兴「为主子效命」不在白名单里：用户 2026-12-25 定「仆从不是啥亲密关系」，
+ * 这两条预填关系按已归入（joined）算，归属称呼本来就该发，不需要豁免；同屏不矛盾由下面 B4-3 的测试直接断言。
+ */
 const ALLOWED = [
   // 规则库 R-087 第 4 条例外：小紫是开局前既定、不依赖玩家选择的关系（用户 2026-12-25 交办点名保留），她的备注和亲密档案硬约束不过门禁。
-  { text: '喜欢观察并调教其他后宫成员，尤其是卓云君。', why: 'R-087 例外·小紫【备注】' },
-  { text: '以及主动观察、引荐并调教其他后宫成员（尤以卓云君为最）。', why: 'R-087 例外·小紫亲密档案硬约束' },
+  { text: '喜欢观察并调教其他后宫成员，尤其是卓云君。', who: ['小紫'], why: 'R-087 例外·小紫【备注】' },
+  { text: '以及主动观察、引荐并调教其他后宫成员（尤以卓云君为最）。', who: ['小紫'], why: 'R-087 例外·小紫亲密档案硬约束' },
   // 「主人」是东家、物主，不是称呼
-  { text: '白湖商馆主人', why: '苏妲己的客观身份：商馆东家' },
-  { text: '白湖商馆女主人', why: '苏妲己的客观身份：商馆东家' },
-  { text: '村落主人', why: '殇侯的客观身份：村落之主' },
-  { text: '隐秘村落的年长主人', why: '殇侯的客观身份：村落之主' },
+  { text: '白湖商馆主人', who: ['苏妲己'], why: '苏妲己的客观身份：商馆东家' },
+  { text: '白湖商馆女主人', who: ['苏妲己'], why: '苏妲己的客观身份：商馆东家' },
+  { text: '村落主人', who: ['殇侯'], why: '殇侯的客观身份：村落之主' },
+  { text: '隐秘村落的年长主人', who: ['殇侯'], why: '殇侯的客观身份：村落之主' },
   // NPC 之间的关系、别人的名分，与主角无关（裁定 #255 ①保留）
-  { text: '主人与侍卫长', why: '苏妲己与凝羽：开局前既定的 NPC 主从' },
-  { text: '小紫:主人', why: '尹馥兰与小紫：NPC 之间的主从' },
-  { text: '梦中情人（已破灭）', why: '袁天罡对杨玉环：NPC 之间的关系' },
-  { text: '武穆王姬妾', why: '碧姬在星月湖的旧身份：岳帅的姬妾' },
-  { text: '岳帅（岳鸟人）妻妾', why: '碧姬的身份概括：岳帅的妻妾，开局前既定' },
-  { text: '襄邑侯正妻', why: '孙寿在吕氏的身份：吕冀之妻' },
-  { text: '岳帅姬妾', why: '云苍峰的共同记忆：谢艺找的是岳帅的姬妾' },
-  { text: '韦太后宫女', why: '不是名分：「韦太后」＋「宫女」连读出的「后宫」' },
+  { text: '主人与侍卫长', who: ['苏妲己', '凝羽'], why: '苏妲己与凝羽：开局前既定的 NPC 主从' },
+  { text: '小紫:主人', who: ['尹馥兰'], why: '尹馥兰与小紫：NPC 之间的主从' },
+  { text: '梦中情人（已破灭）', who: ['袁天罡'], why: '袁天罡对杨玉环：NPC 之间的关系' },
+  { text: '武穆王姬妾', who: ['碧姬'], why: '碧姬在星月湖的旧身份：岳帅的姬妾' },
+  { text: '岳帅（岳鸟人）妻妾', who: ['碧姬'], why: '碧姬的身份概括：岳帅的妻妾，开局前既定' },
+  { text: '襄邑侯正妻', who: ['孙寿'], why: '孙寿在吕氏的身份：吕冀之妻' },
+  { text: '岳帅姬妾', who: ['云苍峰'], why: '云苍峰的共同记忆：谢艺找的是岳帅的姬妾' },
+  { text: '韦太后宫女', who: [], why: '不是名分：「韦太后」＋「宫女」连读出的「后宫」' },
   // 关卡预填的玩家关系：只写客观归属，不是亲密名分（R-087 核心规则；逐条定论见上面「B2 白名单：内置关卡预填的玩家关系」）
-  { text: '契约主人（程宗扬受其契约约束）', why: '苏妲己是主角的契约主人，开局既定，方向是她对主角' },
-  { text: '主人/忠诚仆从', why: '黛绮丝的预填关系：仆从，非亲密名分' },
-  { text: '为主子效命', why: '曹季兴的预填关系：随从，非亲密名分' },
+  { text: '契约主人（程宗扬受其契约约束）', who: ['苏妲己'], prefilled: true, why: '苏妲己是主角的契约主人，开局既定，方向是她对主角' },
   // 关卡静态卡 description 写的当关客观身份：主角的直属军士、护卫，非亲密名分（R-087 核心规则准许；静态卡由 staticCardsNoIntimateTitles 管）
-  { text: '却是主子最锋利的爪牙', why: '吴三桂：星月湖大营程宗扬直属军士' },
-  { text: '偏又对主人言听计从', why: '青面兽：兽蛮护卫' },
-  { text: '随时准备为主人撕碎所有敌', why: '金兀术：兽蛮武士' },
-  ...CLAUSE_FILE.exemptClauses.map(item => ({ text: item.clause, why: `门禁清单例外（${item.id}）：${item.why}` })),
-];
-/** 整段文字里未确认名分时不该出现的句子：去掉白名单原文和禁令行后，仍肯定地写了称呼或名分的分句。 */
-const titleLeaks = text => {
+  { text: '却是主子最锋利的爪牙', who: ['吴三桂'], why: '吴三桂：星月湖大营程宗扬直属军士' },
+  { text: '偏又对主人言听计从', who: ['青面兽'], why: '青面兽：兽蛮护卫' },
+  { text: '随时准备为主人撕碎所有敌', who: ['金兀术'], why: '金兀术：兽蛮武士' },
+].map(item => ({ ...item, ids: item.who.map(idOf) }))
+  .concat(CLAUSE_FILE.exemptClauses.map(item => ({ text: item.clause, ids: [item.id], why: `门禁清单例外（${item.id}）：${item.why}` })));
+/**
+ * 整段文字里未确认名分时不该出现的句子：去掉白名单原文和禁令行后，仍肯定地写了称呼或名分的分句。
+ * cast：这段文字涉及的人物 id（当关名单，或单人存档里的那一个人）；白名单只放其中人物名下的条目。prefilled：是否按预填关系开档。
+ */
+const titleLeaks = (text, { cast = [], prefilled = false, terms = TITLE_RE } = {}) => {
   // 「关系标签「…」」是存档自己的标签回显，不是静态文字
   let rest = String(text).replace(/\\n/g, '\n').replace(/关系标签「[^」]*」/g, '');
-  for (const { text: allowed } of ALLOWED) rest = rest.split(allowed).join('');
+  for (const item of ALLOWED) {
+    if (item.prefilled && !prefilled) continue;
+    if (item.ids.length && !item.ids.some(id => cast.includes(id))) continue;
+    rest = rest.split(item.text).join('');
+  }
   return rest.split(/[；\n]/)
     .filter(clause => !/【关系身份门禁】|【本阶段禁用】/.test(clause))
-    .filter(clause => [...clause.matchAll(TITLE_RE)].some(match => !NEGATION_RE.test(clause.slice(0, match.index))))
+    .filter(clause => [...clause.matchAll(new RegExp(terms.source, 'g'))].some(match => !NEGATION_RE.test(clause.slice(0, match.index))))
     .map(clause => clause.trim().slice(0, 160));
 };
+const castOf = save => save.世界.状态.剧本模组.canon.characters.map(character => character.id);
 const PLAYER_ID = 'liuchao.character.cheng_zongyang';
 const stageIdsAll = () => readdirSync(DATA_DIR).filter(file => file.endsWith('.json')).map(file => file.replace(/\.json$/, ''));
+/** 38 关：37 个内置关卡加秦国内容包。 */
+const stageIdsWithPacks = () => [...stageIdsAll(), QIN_STAGE_ID];
 /** 把这一关所有人的关系改成同一个标签（没有关系记录的补一条），相识账本清空。 */
 const relabelAll = (save, label) => {
   const runtime = save.世界.状态.剧本模组;
@@ -586,13 +616,30 @@ const relabelAll = (save, label) => {
   }
   return cast;
 };
-/** 模块演出路径：把一拍的同场人物收到只剩主角和这个人（在场名额有限），返回 [普通, 压缩] 提示词；这个人进不了场返回 undefined。 */
+/**
+ * 模块演出路径：把一拍的同场人物收到只剩主角和这个人（在场名额有限），返回 [普通, 压缩] 提示词，另带 packetText（编译后的 legacy packet）、
+ * carded（人物卡是否进了提示词）。逐拍试，优先取带上人物卡的那一拍；哪一拍都进不了场的返回 undefined（生产取人逻辑本来就不让进：未登场、已离场、身份未揭示）。
+ */
 const modulePromptsFor = (packet, save, characterId) => {
-  const copy = structuredClone(save);
-  const event = copy.世界.状态.剧本模组.events.find(item => item.playerCompletionContract?.actions?.length);
-  event.relatedCharacterIds = [PLAYER_ID, characterId];
-  const { capsule, texts } = modulePrompts(packet, copy, event.id);
-  return capsule.presentActors.some(actor => actor.characterId === characterId) ? texts : undefined;
+  let present;
+  for (const { id } of save.世界.状态.剧本模组.events.filter(item => item.playerCompletionContract?.actions?.length)) {
+    const copy = structuredClone(save);
+    copy.世界.状态.剧本模组.events.find(item => item.id === id).relatedCharacterIds = [PLAYER_ID, characterId];
+    const { capsule, texts, packetText } = modulePrompts(packet, copy, id);
+    const actor = capsule.presentActors.find(item => item.characterId === characterId);
+    if (!actor) continue;
+    const found = Object.assign(texts, { packetText, carded: Boolean(actor.card?.length) });
+    if (found.carded) return found;
+    present ||= found;
+  }
+  return present;
+};
+/** 旧提示词里这个人自己的那一段（到下一个人物或段落为止）；封口人物是「- 名字：」一行。 */
+const ownBlock = (prompt, name) => {
+  const start = [`\n- ${name}（`, `\n- ${name}：`].map(head => prompt.indexOf(head)).find(index => index >= 0);
+  if (start === undefined) return undefined;
+  const end = prompt.indexOf('\n- ', start + 1);
+  return prompt.slice(start, end < 0 ? undefined : end);
 };
 
 test('按内容判定：肯定写了称呼或名分的分句才过门禁，否定句、例外句、与名分无关的不动', async () => {
@@ -617,6 +664,8 @@ test('按内容判定：肯定写了称呼或名分的分句才过门禁，否�
   // 例外：整个人不过门禁的、逐句登记的
   for (const id of Object.keys(CLAUSE_FILE.exemptCharacters)) assert.equal(gateRelationClauses('掌控后宫；称主人', 'unattached', id), '掌控后宫；称主人', id);
   assert.deepEqual(Object.keys(CLAUSE_FILE.exemptCharacters).sort(), [PLAYER_ID, 'liuchao.character.xiao_zi'], '整个人不过门禁的只有主角本人和 R-087 例外的小紫');
+  // 只认例外表自身的键：人物 id 碰上 constructor、__proto__、toString 这类原型键时不得白拿豁免
+  for (const id of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) assert.equal(gateRelationClauses('掌控后宫；称主人', 'unattached', id), '', id);
   for (const item of [...Object.values(CLAUSE_FILE.exemptCharacters), ...CLAUSE_FILE.exemptClauses.map(entry => entry.why)]) assert.ok(String(item).length >= 6, '例外必须写明依据');
   for (const { id, clause } of CLAUSE_FILE.exemptClauses) {
     assert.ok(relationTermTier(clause), `${id}：这句已不带称呼字样，例外可以删——${clause}`);
@@ -726,12 +775,12 @@ test('B1-3 阿夕、相雅：未归入不发「主人」；归入后原样发', 
     // 复审点名的原始事件（原名单）
     const original = modulePrompts(packet, save, eventId);
     assert.ok(original.capsule.presentActors.some(actor => actor.characterId === id), `${name} 在 ${eventId} 在场`);
-    for (const text of original.texts) assert.deepEqual(titleLeaks(text).filter(line => /主人/.test(line)), [], `${name} ${eventId}`);
+    for (const text of original.texts) assert.deepEqual(titleLeaks(text, { cast: castOf(save), prefilled: true }).filter(line => /主人/.test(line)), [], `${name} ${eventId}`);
     // 同场只留她一人，保证人物卡（姿态层）进得了模块提示词
     const texts = modulePromptsFor(packet, save, id);
     for (const [entry, text] of [['人物卡', JSON.stringify(readNpcCard(save, id))], ['旧提示词', buildScenarioStoryPrompt(save, name)], ['普通', texts[0]], ['压缩', texts[1]]]) {
       assert.match(text, new RegExp(`${name}·本人姿态形态`), `${name} ${entry}：姿态层在`);
-      assert.deepEqual(titleLeaks(text).filter(line => /主人/.test(line)), [], `${name} ${entry}`);
+      assert.deepEqual(titleLeaks(text, { cast: castOf(save), prefilled: true }).filter(line => /主人/.test(line)), [], `${name} ${entry}`);
     }
     assert.match(buildScenarioStoryPrompt(save, name), name === '阿夕' ? /娇声娇气。/ : /恭敬中带哀伤。/, `${name}：与称呼无关的本色还在`);
     const joined = structuredClone(save);
@@ -764,97 +813,461 @@ test('B1-4 潘金莲【誓约约束】、白霓裳【门规约束】：名分未
   }
 });
 
-test('全员陌生人态：37 关每个人物过人物卡、旧提示词、普通与压缩模块提示词，称呼和名分零泄漏', async () => {
+/** 各入口的最终输出：人物卡、旧提示词、普通与压缩模块提示词、编译后的 legacy packet（后三个要这个人进得了场）。 */
+const ENTRY_NAMES = ['人物卡', '旧提示词', '普通模块提示词', '压缩模块提示词', 'legacy packet'];
+const finalOutputs = async (packet, save, character) => {
   const { readNpcCard } = await cardPromise;
   const { buildScenarioStoryPrompt } = await storyPromise;
-  const stageIds = stageIdsAll();
-  assert.equal(stageIds.length, 37);
+  const modules = modulePromptsFor(packet, save, character.id);
+  return { modules, texts: [JSON.stringify(readNpcCard(save, character.id)), buildScenarioStoryPrompt(save, character.name), modules?.[0], modules?.[1], modules?.packetText] };
+};
+/**
+ * 模块演出路径进不了场的人物（「关卡 人物名」）：生产取人逻辑按当关登场、离场、身份揭示来定，逐拍都试过仍不进场——
+ * 模块提示词和 legacy packet 里本来就没有他们，这三个入口对他们没有输出可查（人物卡、旧提示词两个入口照查）。逐个在案，多一个少一个都要重新确认。
+ */
+const NEVER_ON_STAGE = [
+  'lcq.stage_03b_snake_flower_bridge 朱老头', 'lcq.stage_03b_snake_flower_bridge 秦桧', 'lcq.stage_03b_snake_flower_bridge 吴三桂',
+  'lcq.stage_04b_lingfei_baiyi_crisis 蛇傀', 'lcq.stage_04b_lingfei_baiyi_crisis 黑舌', 'lcq.stage_04b_lingfei_baiyi_crisis 弥骨', 'lcq.stage_04b_lingfei_baiyi_crisis 六朝石匠',
+  'lcq.stage_05b 碧奴', 'lcq.stage_05b 萨安', 'lcq.stage_05b 朱诺', 'lcq.stage_05b 龙神', 'lcq.stage_05b 鬼巫王', 'lcq.stage_05b 黑衣丽人', 'lcq.stage_05b 秦桧', 'lcq.stage_05b 吴三桂',
+  'lcq.stage_07_qingyuan_jiankang 凝羽', 'lcq.stage_07_qingyuan_jiankang 武二郎', 'lcq.stage_07_qingyuan_jiankang 苏荔',
+];
+
+test('全员陌生人态：38 关每个人物过人物卡、旧提示词、普通与压缩模块提示词、legacy packet，称呼和名分零泄漏；进不了场的逐个在案', async () => {
+  const stageIds = stageIdsWithPacks();
+  assert.equal(stageIds.length, 38);
   const ids = new Set();
   const found = new Set();
+  const offStage = [];
   let cards = 0;
   let staged = 0;
+  let carded = 0;
   for (const stageId of stageIds) {
     const { save, packet } = await openStage(stageId);
+    const cast = castOf(save);
     for (const character of relabelAll(save, '陌生人')) {
       cards += 1;
       ids.add(character.id);
-      const modules = modulePromptsFor(packet, save, character.id);
-      if (modules) staged += 1;
-      const entries = [['人物卡', JSON.stringify(readNpcCard(save, character.id))], ['旧提示词', buildScenarioStoryPrompt(save, character.name)], ['普通模块提示词', modules?.[0] || ''], ['压缩模块提示词', modules?.[1] || '']];
-      for (const [entry, text] of entries) for (const leak of titleLeaks(text)) found.add(`${character.name}（${character.id}）${entry}：${leak}`);
+      const { modules, texts } = await finalOutputs(packet, save, character);
+      if (modules) {
+        staged += 1;
+        if (modules.carded) carded += 1;
+        // 进了场的：这个人确实在模块提示词和 legacy packet 里（不是拿空字符串算通过）
+        for (const text of texts.slice(2)) assert.ok(text.includes(character.name) || text.includes(character.id), `${stageId} ${character.name}：进了场却不在提示词里`);
+      } else offStage.push(`${stageId} ${character.name}`);
+      // 人物卡、旧提示词两个入口人人都有输出
+      assert.ok(texts[0] !== 'undefined' && texts[1].includes(character.name), `${stageId} ${character.name}：人物卡或旧提示词没有这个人`);
+      texts.forEach((text, index) => {
+        if (text === undefined) return;
+        for (const leak of titleLeaks(text, { cast })) found.add(`${character.name}（${character.id}）${ENTRY_NAMES[index]}：${leak}`);
+      });
     }
   }
   assert.deepEqual([...found].sort(), [], `未确认名分时泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
-  assert.equal(cards, 1359, '37 关人物卡（不含主角）');
+  assert.equal(cards, 1363, '38 关人物卡（不含主角）');
   assert.equal(ids.size, 240, '不同人物 id');
-  assert.ok(staged >= 1300, `进得了模块演出在场名单的：${staged}`);
+  assert.deepEqual(offStage.sort(), [...NEVER_ON_STAGE].sort(), '进不了模块演出在场名单的人物');
+  assert.equal(staged, 1345, '进了模块演出在场名单、三个入口实际查到本人的');
+  assert.equal(carded, 1323, '其中人物卡进了提示词的（其余 22 张是南荒几关里卡本身没有可发内容的人物，名字和称谓照样在提示词里）');
 });
 
-test('全员、全别名：总表每个人物的本名和别名，加姿态／亲密档案的每个名字，本人 id 和借名的陌生 id 各跑一遍，零泄漏', async () => {
+test('全员预填态：38 关按预填关系开档，各入口零亲密名分；归属称呼只出现在预填关系已归入的人身上', async () => {
+  const { relationStandingOf } = await standingPromise;
+  const { BONDED_TERM_RE, JOINED_TERM_RE } = await standingPromise;
+  const { buildScenarioStoryPrompt } = await storyPromise;
+  const { readNpcCard } = await cardPromise;
+  const found = new Set();
+  const counts = { unattached: 0, joined: 0, bonded: 0 };
+  let blocks = 0;
+  for (const stageId of stageIdsWithPacks()) {
+    const { save, packet } = await openStage(stageId);
+    const cast = castOf(save);
+    for (const character of save.世界.状态.剧本模组.canon.characters.filter(item => item.id !== PLAYER_ID)) {
+      const standing = relationStandingOf(save, character.id);
+      counts[standing] += 1;
+      const modules = modulePromptsFor(packet, save, character.id);
+      const block = ownBlock(buildScenarioStoryPrompt(save, character.name), character.name);
+      if (block) blocks += 1;
+      const texts = [JSON.stringify(readNpcCard(save, character.id)), block, modules?.[0], modules?.[1], modules?.packetText];
+      texts.forEach((text, index) => {
+        if (text === undefined) return;
+        const where = `${stageId} ${character.name}（${character.id}，预填「${relationOf(save, character.id)?.与玩家关系 ?? ''}」）${ENTRY_NAMES[index]}`;
+        for (const leak of titleLeaks(text, { cast, prefilled: true, terms: BONDED_TERM_RE })) found.add(`${where}·名分：${leak}`);
+        // 归属称呼（主人、主子）：这个入口只有主角和这个人的文字，未归入的人身上不该有
+        if (standing === 'unattached') for (const leak of titleLeaks(text, { cast, prefilled: true, terms: JOINED_TERM_RE })) found.add(`${where}·归属称呼：${leak}`);
+      });
+    }
+  }
+  assert.deepEqual([...found].sort(), [], `预填态泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
+  assert.equal(counts.bonded, 0, '预填关系不写名分（R-087）');
+  assert.deepEqual(counts, { unattached: 1281, joined: 82, bonded: 0 }, '38 关预填关系的状态分布');
+  assert.ok(blocks >= 1300, `旧提示词里取到本人那一段的：${blocks}`);
+});
+
+/** 借名探针：另一个人物 id 顶着总表里某个人的名字，按生产路径（resolveScenarioCharacters）还原出那个人的档案。 */
+const PROBE_ID = 'test.character.alias_probe';
+const borrowedSave = async (base, name, labels) => {
+  const { resolveScenarioCharacters, getRegistryIdByName } = await modPromise;
+  const save = structuredClone(base);
+  const runtime = save.世界.状态.剧本模组;
+  const ownerId = getRegistryIdByName(name);
+  const probe = { id: PROBE_ID, name };
+  const resolved = resolveScenarioCharacters([probe], runtime.modId) === 1;
+  // 名单里同名的、或档案主人本人先拿掉，免得按名取人时取错
+  runtime.canon.characters = [...runtime.canon.characters.filter(character => character.name !== name && character.id !== ownerId), probe];
+  for (const key of Object.keys(save.社交.关系)) if (save.社交.关系[key].角色ID === ownerId || save.社交.关系[key].名字 === name) delete save.社交.关系[key];
+  runtime.acquaintances = {};
+  if (labels.probe) save.社交.关系[PROBE_ID] = { 角色ID: PROBE_ID, 名字: name, 好感度: 30, 与玩家关系: labels.probe };
+  if (labels.owner && ownerId) save.社交.关系[ownerId] = { 角色ID: ownerId, 名字: `${name}本人`, 好感度: 30, 与玩家关系: labels.owner };
+  return { save, probe, ownerId, resolved };
+};
+
+test('全员、全别名：总表每个人物的本名和别名，加姿态／亲密档案的每个名字，本人 id 和借名的陌生 id 各跑一遍（借名走真实还原），零泄漏', async () => {
   const { readNpcCard } = await cardPromise;
   const { buildScenarioStoryPrompt } = await storyPromise;
   const { resolveScenarioCharacters, getRegistryIdByName } = await modPromise;
+  const { relationTermTier } = await standingPromise;
   const { STANCE_PROFILES } = await loadTs('../src/modules/scenarioMods/stanceProfiles.ts');
   const { INTIMACY_PROFILES } = await loadTs('../src/modules/scenarioMods/intimacyProfiles.ts');
-  const registry = readJson(new URL('../src/modules/scenarioMods/builtins/character-registry.json', import.meta.url)).characters;
   const names = new Set([
-    ...registry.flatMap(entry => [entry.canonicalName, ...(entry.aliases || [])]),
+    ...REGISTRY.flatMap(entry => [entry.canonicalName, ...(entry.aliases || [])]),
     ...STANCE_PROFILES.flatMap(profile => profile.names),
     ...INTIMACY_PROFILES.flatMap(profile => profile.names),
   ]);
   const stageId = 'lyg.changgan_begins';
+  const { save: base, packet } = await openStage(stageId);
   const found = new Set();
   let resolved = 0;
-  const check = (character, label, tag) => {
-    const save = saveFor(character, stageId, { label });
-    for (const [entry, text] of [['人物卡', JSON.stringify(readNpcCard(save, character.id))], ['旧提示词', buildScenarioStoryPrompt(save, character.name)]])
-      for (const leak of titleLeaks(text)) found.add(`${character.name}（${character.id}，${tag}「${label}」）${entry}：${leak}`);
-  };
+  const borrowed = { resolved: 0, withTitles: 0, staged: 0 };
   for (const name of names) {
     // 本人：按这个名字从总表还原出人物卡（还原不了的是敌人种类等，没有按名的人物卡）
     const own = { name, id: getRegistryIdByName(name) };
     if (own.id && own.id !== PLAYER_ID && resolveScenarioCharacters([own], stageId) === 1) {
       resolved += 1;
-      for (const label of ['陌生人', '旧识']) check(own, label, '本人');
+      for (const label of ['陌生人', '旧识']) {
+        const save = saveFor(own, stageId, { label });
+        for (const [entry, text] of [['人物卡', JSON.stringify(readNpcCard(save, own.id))], ['旧提示词', buildScenarioStoryPrompt(save, name)]])
+          for (const leak of titleLeaks(text, { cast: [own.id] })) found.add(`${name}（${own.id}，本人「${label}」）${entry}：${leak}`);
+      }
     }
-    // 借名：另一个人物 id 顶着这个名字（襄城君那种），即便这个 id 自己确认了名分，档案主人没确认也不放
-    for (const label of ['陌生人', '侍妾']) check({ id: 'test.character.alias_probe', name, profile: { notes: [] } }, label, '借名');
+    // 借名：另一个人物 id 顶着这个名字（襄城君那种），按生产路径还原出档案主人的备注；即便这个 id 自己确认了名分，档案主人没确认也不放
+    if (own.id === PLAYER_ID) continue;
+    for (const label of ['陌生人', '侍妾']) {
+      const { save, probe, ownerId, resolved: borrowedOk } = await borrowedSave(base, name, { probe: label });
+      const { modules, texts } = await finalOutputs(packet, save, probe);
+      if (label === '侍妾') {
+        if (borrowedOk) borrowed.resolved += 1;
+        if ((probe.profile?.notes || []).some(note => !/^【(关系身份门禁|本阶段禁用)】/.test(note) && relationTermTier(note))) borrowed.withTitles += 1;
+        if (modules) borrowed.staged += 1;
+      }
+      texts.forEach((text, index) => {
+        if (text === undefined) return;
+        for (const leak of titleLeaks(text, { cast: [...castOf(save), ownerId] })) found.add(`${name}（借名→${ownerId}，「${label}」）${ENTRY_NAMES[index]}：${leak}`);
+      });
+    }
   }
   assert.deepEqual([...found].sort(), [], `未确认名分时泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
-  assert.equal(registry.length, 336, '总表人物数');
+  assert.equal(REGISTRY.length, 336, '总表人物数');
   assert.equal(names.size, 467, '本名＋别名＋档案名');
   assert.ok(resolved >= 440, `按名还原出人物卡的名字数：${resolved}`);
+  // 借名不是空探针：还原出了档案主人的备注，其中带称呼或名分字样的、进了模块演出在场名单的都有数
+  assert.ok(borrowed.resolved >= 440, `借名还原出总表档案的名字数：${borrowed.resolved}`);
+  assert.ok(borrowed.withTitles >= 60, `借名还原出的备注里带称呼或名分字样的名字数：${borrowed.withTitles}`);
+  assert.ok(borrowed.staged >= 400, `借名人物进了模块演出在场名单的名字数：${borrowed.staged}`);
 });
 
-test('确认名分后全员恢复：关系标签写明名分时，各入口的输出与不过门禁时逐字相同', async () => {
-  const { applyRelationGate, gateRelationClauses } = await standingPromise;
-  const { getRegistrySpeechStyleById } = await modPromise;
+test('确认名分后全员恢复：38 关每个人物各入口的最终输出，与整个人不过门禁时逐字相同', async () => {
+  const { stanceProfileOwnerIds } = await loadTs('../src/modules/scenarioMods/stanceProfiles.ts');
+  const { gateRelationClauses } = await standingPromise;
+  // 生产代码读的就是这同一个对象：把人临时登记成「整个人不过门禁」，同一份存档再出一遍，就是不过门禁的输出。
+  const clauseModule = await loadTs('../src/modules/scenarioMods/relationGatedClauses.json');
+  const exempt = (clauseModule.default || clauseModule).exemptCharacters;
+  const original = { ...exempt };
+  const ungated = async (ids, run) => {
+    for (const id of ids) exempt[id] = '测试：临时登记，取不过门禁的输出';
+    try { return await run(); } finally {
+      for (const id of Object.keys(exempt)) if (!Object.hasOwn(original, id)) delete exempt[id];
+    }
+  };
+  assert.equal(gateRelationClauses('称主人', 'unattached', PROBE_ID), '');
+  assert.equal(await ungated([PROBE_ID], () => gateRelationClauses('称主人', 'unattached', PROBE_ID)), '称主人', '临时登记对生产代码生效');
+  assert.equal(gateRelationClauses('称主人', 'unattached', PROBE_ID), '', '用完即撤');
+  let compared = 0;
+  let restored = 0;
+  let gateMatters = 0;
+  for (const stageId of stageIdsWithPacks()) {
+    const { save, packet } = await openStage(stageId);
+    const stranger = structuredClone(save);
+    relabelAll(stranger, '陌生人');
+    const cast = relabelAll(save, '侍妾');
+    // 按显示名取到别人档案的（襄城君→孙寿等，见上面「B1-2 全库」），档案主人也要确认才算
+    const owners = [...new Set(cast.flatMap(character => stanceProfileOwnerIds(character.name)).filter(id => !cast.some(character => character.id === id)))];
+    for (const id of owners) save.社交.关系[id] = { 角色ID: id, 名字: id, 好感度: 0, 与玩家关系: '侍妾' };
+    const everyone = [...cast.map(character => character.id), ...owners];
+    for (const character of cast) {
+      const bonded = (await finalOutputs(packet, save, character)).texts;
+      const reference = await ungated(everyone, async () => (await finalOutputs(packet, save, character)).texts);
+      const strangerTexts = (await finalOutputs(packet, stranger, character)).texts;
+      const strangerReference = await ungated(everyone, async () => (await finalOutputs(packet, stranger, character)).texts);
+      bonded.forEach((text, index) => {
+        assert.equal(text, reference[index], `${stageId} ${character.name} ${ENTRY_NAMES[index]}：名分确立后应与不过门禁的输出逐字相同`);
+        if (text !== undefined) compared += 1;
+      });
+      // 对照：同一个人在陌生人态确实被门禁收走过东西，说明上面的相同不是因为这个人本来就没有可收的
+      if (strangerTexts.some((text, index) => text !== strangerReference[index])) {
+        gateMatters += 1;
+        if (bonded.some((text, index) => text !== strangerTexts[index])) restored += 1;
+      }
+    }
+  }
+  assert.ok(compared >= 6500, `逐字比对的最终输出份数：${compared}`);
+  assert.ok(gateMatters >= 250, `陌生人态有内容被门禁收走的人物卡数：${gateMatters}`);
+  assert.equal(restored, gateMatters, '这些人确认名分后输出都变回来了');
+});
+
+test('亲密档案：未确认名分时硬约束和私密行不带称呼和名分，被收走的行数在案', async () => {
+  const { gateRelationClauses } = await standingPromise;
+  const { getRegistryIdByName } = await modPromise;
   const { STANCE_PROFILES } = await loadTs('../src/modules/scenarioMods/stanceProfiles.ts');
   const { INTIMACY_PROFILES } = await loadTs('../src/modules/scenarioMods/intimacyProfiles.ts');
-  let gated = 0;
-  for (const { character } of await allResolved()) {
-    const notes = (character.profile?.notes || []).filter(note => !note.startsWith('【关系身份门禁】'));
-    assert.deepEqual(applyRelationGate(notes, 'bonded', character.id), notes, `${character.name}：名分确立后备注原样`);
-    if (applyRelationGate(notes, 'unattached', character.id).join('\n') !== notes.join('\n')) gated += 1;
-    const speech = getRegistrySpeechStyleById(character.id);
-    assert.equal(gateRelationClauses(speech, 'bonded', character.id, true), speech);
-  }
-  assert.ok(gated > 200, `未归入时有备注被门禁收走的人物卡数：${gated}`);
   for (const line of [...STANCE_PROFILES.flatMap(profile => [...profile.constant, ...Object.values(profile.bands).flat()]), ...INTIMACY_PROFILES.flatMap(profile => [...profile.hardLimits, ...profile.preferences, ...(profile.tiers || []).flatMap(tier => tier.reveals)])])
     assert.equal(gateRelationClauses(line, 'bonded', 'test.character.nobody', true), line);
-  // 亲密档案（硬约束常驻，私密行要入口、在场、好感、年龄四道门都过才发）：未确认名分时同样不带称呼和名分
-  const { getRegistryIdByName } = await modPromise;
   let cut = 0;
   for (const profile of INTIMACY_PROFILES) {
     const owner = getRegistryIdByName(profile.names[0]);
-    if (owner in CLAUSE_FILE.exemptCharacters) continue;
+    if (Object.hasOwn(CLAUSE_FILE.exemptCharacters, owner)) continue;
     for (const [fine, lines] of [[false, profile.hardLimits], [true, [profile.physical || '', ...profile.preferences, ...(profile.tiers || []).flatMap(tier => tier.reveals)]]]) {
       for (const line of lines) {
         const kept = gateRelationClauses(line, 'unattached', owner, fine);
         if (kept !== line) cut += 1;
-        assert.deepEqual(titleLeaks(kept), [], `${profile.names[0]}：${line}`);
+        assert.deepEqual(titleLeaks(kept, { cast: [owner] }), [], `${profile.names[0]}：${line}`);
       }
     }
   }
-  assert.equal(cut, 7, '亲密档案里被门禁收走或截短的行数');
+  // 第 4 轮 B4-4 起多 3 行：吕雉「太后之尊与奴婢之实」「甘愿在主角身下战栗」「绝境求庇后委身」
+  assert.equal(cut, 10, '亲密档案里被门禁收走或截短的行数');
+});
+
+// ── PR #286 第 5 步（Codex 第 4 轮复审 B4-1～B4-5；用户 2026-12-25 08:07 定「仆从不是啥亲密关系」）──────────
+
+const XIANG_CHENG_JUN = 'liuchao.character.xiang_cheng_jun';
+
+test('B4-1 同名关系回退不串人：孙寿的记录名字写成「襄城君」，不算襄城君这个 id 的确认', async () => {
+  const { relationStandingOf } = await standingPromise;
+  const { save: base, packet } = await openStage('lyl.taiquan_core_conflict');
+  const xiang = base.世界.状态.剧本模组.canon.characters.find(character => character.id === XIANG_CHENG_JUN);
+  const withRecords = records => {
+    const save = structuredClone(base);
+    for (const [key, record] of Object.entries(save.社交.关系)) if ([XIANG_CHENG_JUN, SUN_SHOU].includes(record.角色ID)) delete save.社交.关系[key];
+    save.世界.状态.剧本模组.acquaintances = {};
+    Object.assign(save.社交.关系, records);
+    return save;
+  };
+  // 复审给的复现：襄城君没有关系记录，只有孙寿的记录，名字写成「襄城君」（孙寿在总表登记的别名）
+  for (const [what, records] of [
+    ['记录键是孙寿 id', { [SUN_SHOU]: { 角色ID: SUN_SHOU, 名字: '襄城君', 好感度: 30, 与玩家关系: '侍妾' } }],
+    ['记录键就是「襄城君」', { 襄城君: { 角色ID: SUN_SHOU, 名字: '襄城君', 好感度: 30, 与玩家关系: '侍妾' } }],
+  ]) {
+    const save = withRecords(records);
+    assert.equal(relationStandingOf(save, XIANG_CHENG_JUN), 'unattached', what);
+    assert.equal(relationStandingOf(save, SUN_SHOU), 'bonded', what);
+    const { modules, texts } = await finalOutputs(packet, save, xiang);
+    assert.ok(modules, '襄城君进得了模块演出在场名单');
+    texts.forEach((text, index) => assert.doesNotMatch(text, /老公|夫君/, `${what} ${ENTRY_NAMES[index]}：${text.match(/.{0,40}(?:老公|夫君).{0,10}/)?.[0]}`));
+    const block = ownBlock(texts[1], '襄城君');
+    assert.doesNotMatch(block, /关系标签「侍妾」|与玩家：侍妾|关系姿态/, `${what}：孙寿的「侍妾」不得标到襄城君身上，襄城君没有自己的关系记录也就没有姿态层`);
+  }
+  // 正常情况不受影响：记录按名字存、没有写人物 id 的旧档照样认；两边都确认后原样发
+  const { buildScenarioStoryPrompt } = await storyPromise;
+  const sunShouBonded = { [SUN_SHOU]: { 角色ID: SUN_SHOU, 名字: '孙寿', 好感度: 30, 与玩家关系: '侍妾' } };
+  for (const [what, record] of [
+    ['按名字存、没有人物 id', { 襄城君: { 名字: '襄城君', 好感度: 30, 与玩家关系: '侍妾' } }],
+    ['按名字存、人物 id 是本人', { 襄城君: { 角色ID: XIANG_CHENG_JUN, 名字: '襄城君', 好感度: 30, 与玩家关系: '侍妾' } }],
+    ['按人物 id 存', { [XIANG_CHENG_JUN]: { 角色ID: XIANG_CHENG_JUN, 名字: '襄城君', 好感度: 30, 与玩家关系: '侍妾' } }],
+  ]) {
+    const block = ownBlock(buildScenarioStoryPrompt(withRecords({ ...record, ...sunShouBonded }), '襄城君'), '襄城君');
+    assert.match(block, /关系标签「侍妾」/, what);
+    assert.match(block, /对主角撒娇用「寿儿」「老公」等淫昵称呼/, `${what}：两边都确认后原样发`);
+  }
+});
+
+test('B4-2 借名还原的人物卡：派生备注按「借用者 id＋档案主人 id」一起判，任一方没确认就不发；都确认后原样发', async () => {
+  const { save: base, packet } = await openStage('lyg.changgan_begins');
+  for (const { name, owner, address } of [
+    { name: '乐明珠', owner: 'liuchao.character.le_mingzhu', address: /老公/ },
+    { name: '孙寿', owner: SUN_SHOU, address: /老公|夫君大人/ },
+    { name: '赵飞燕', owner: ZHAO_FEIYAN, address: /夫君/ },
+    { name: '皇后(汉)', owner: ZHAO_FEIYAN, address: /夫君/ },
+    { name: '娘娘', owner: ZHAO_FEIYAN, address: /夫君/ },
+    { name: '赵合德', owner: ZHAO_HE_DE, address: /夫君/ },
+    { name: '合德', owner: ZHAO_HE_DE, address: /夫君/ },
+  ]) {
+    for (const [what, labels] of [
+      ['只有借用者确认', { probe: '侍妾' }],
+      ['只有档案主人确认', { probe: '旧识', owner: '侍妾' }],
+      ['借用者确认、档案主人只是归入', { probe: '侍妾', owner: '下属' }],
+      ['都没确认', { probe: '陌生人' }],
+    ]) {
+      const { save, probe, ownerId, resolved } = await borrowedSave(base, name, labels);
+      assert.ok(resolved, `${name}：按名还原到总表档案`);
+      assert.equal(ownerId, owner, `${name} 的档案主人`);
+      // 不是空探针：还原出来的备注里确实有要过门禁的亲密称呼
+      assert.match(probe.profile.notes.join('\n'), address, `${name}：借名还原出的备注带亲密称呼`);
+      const { modules, texts } = await finalOutputs(packet, save, probe);
+      assert.ok(modules?.carded, `${name}：借名人物进了模块演出在场名单并带人物卡`);
+      texts.forEach((text, index) => assert.doesNotMatch(text, /老公|夫君/, `${name}（${what}）${ENTRY_NAMES[index]}：${text.match(/.{0,40}(?:老公|夫君).{0,10}/)?.[0]}`));
+    }
+    const { save, probe } = await borrowedSave(base, name, { probe: '侍妾', owner: '侍妾' });
+    const { texts } = await finalOutputs(packet, save, probe);
+    // 都确认后：旧提示词的【称呼】备注、模块提示词和 legacy packet 的场景称呼原样发
+    for (const index of [1, 2, 3, 4]) assert.match(texts[index], address, `${name}（都确认）${ENTRY_NAMES[index]}：称呼应恢复`);
+  }
+});
+
+test('B4-3 黛绮丝「主人/忠诚仆从」：仆从不是亲密名分，预填关系保留、算已归入；同屏不再发「禁止提前认定归属」，亲密名分照旧不放', async () => {
+  const DAI_QISI = 'lyg.character.np060';
+  const { relationStandingFrom, relationStandingOf, applyRelationGate, JOINED_RELATION_GATE_NOTE, BONDED_TERM_RE } = await standingPromise;
+  const { syncAcquaintanceLedger } = await loadTs('../src/modules/scenarioMods/acquaintanceLedger.ts');
+  const { readNpcCard } = await cardPromise;
+  const { buildScenarioStoryPrompt } = await storyPromise;
+  // 用户 2026-12-25 08:07 定「仆从不是啥亲密关系」：这两条预填关系是归属，只到已归入，到不了名分确立
+  for (const label of ['主人/忠诚仆从', '为主子效命']) {
+    assert.equal(relationStandingFrom(label, {}, DAI_QISI), 'joined', label);
+    const ledger = {};
+    syncAcquaintanceLedger({ ledger, worldTurn: 1, characterNames: new Map([[DAI_QISI, '黛绮丝']]), relations: { [DAI_QISI]: { 名字: '黛绮丝', 与玩家关系: label } } });
+    assert.equal(ledger[DAI_QISI]?.kind, undefined, `${label}：只改关系门禁的读法，相识账本的记法不动（acquaintanceLedger.ts 零改动）`);
+  }
+  // 整条逐字相等才算，不放宽成字样匹配；带名分的另算
+  for (const label of ['主人', '忠诚仆从', '主人/忠诚仆从（暂定）', '为主子效命？', '不肯为主子效命']) assert.equal(relationStandingFrom(label, {}, DAI_QISI), 'unattached', label);
+  const stageIds = ['lyg.buddhist_conspiracy', 'lyg.changgan_interlude', 'lyg.ganlu_aftershock', 'lyg.han_succession', 'lyg.liangzhou_league', 'lyg.shituolin_endgame'];
+  assert.deepEqual(stageIdsWithPacks().filter(stageId => readJson(stageId === QIN_STAGE_ID ? QIN_STAGE_URL : new URL(`${stageId}.json`, DATA_DIR)).canon.playerRelationships?.some(item => item.relation === '主人/忠诚仆从')), stageIds, '预填「主人/忠诚仆从」的关卡');
+  const BAN = /禁止提前称为[^；\n"]*(?:阵营|归属)/;
+  for (const stageId of stageIds) {
+    const { save, packet } = await openStage(stageId);
+    const character = save.世界.状态.剧本模组.canon.characters.find(item => item.id === DAI_QISI);
+    assert.equal(relationOf(save, DAI_QISI).与玩家关系, '主人/忠诚仆从', `${stageId}：预填关系保留原样`);
+    assert.equal(relationStandingOf(save, DAI_QISI), 'joined', stageId);
+    assert.match(character.profile.notes.join('\n'), BAN, `${stageId}：静态还原出来的门禁原文带归属禁令`);
+    const { modules, texts } = await finalOutputs(packet, save, character);
+    assert.ok(modules, `${stageId}：黛绮丝进得了模块演出在场名单`);
+    const block = ownBlock(texts[1], character.name);
+    assert.match(block, /与玩家：主人\/忠诚仆从（好感 90）/, `${stageId}：主仆关系照发`);
+    for (const [entry, text] of [['人物卡', texts[0]], ['旧提示词', block]]) {
+      assert.doesNotMatch(text, BAN, `${stageId} ${entry}：不再同屏发「禁止提前认定归属」`);
+      assert.ok(text.includes(JOINED_RELATION_GATE_NOTE), `${stageId} ${entry}：门禁换成收窄版，名分仍不许写`);
+    }
+    // 不因此放开任何亲密名分：各入口零名分字样，带名分的备注照样收走
+    texts.forEach((text, index) => assert.deepEqual(titleLeaks(index === 1 ? block : text, { cast: castOf(save), prefilled: true, terms: BONDED_TERM_RE }), [], `${stageId} ${ENTRY_NAMES[index]}`));
+    assert.deepEqual(applyRelationGate(['【称呼】对程宗扬称‘夫君’', '【誓约约束】作为程宗扬的性奴', '【目标】成为程宗扬的侍妾'], relationStandingOf(save, DAI_QISI), DAI_QISI), []);
+    // 存档关系改掉以后：「与玩家」跟着存档写，预填的那句不再出现，门禁回到原禁令——两边仍然说的是一回事
+    const stranger = structuredClone(save);
+    relationOf(stranger, DAI_QISI).与玩家关系 = '陌生人';
+    stranger.世界.状态.剧本模组.acquaintances = {};
+    const strangerBlock = ownBlock(buildScenarioStoryPrompt(stranger, character.name), character.name);
+    assert.match(strangerBlock, /与玩家：陌生人（好感 90）/, stageId);
+    assert.ok(!strangerBlock.includes('主人/忠诚仆从'), `${stageId}：改成陌生人后不再输出预填的主仆关系`);
+    assert.match(strangerBlock, BAN, `${stageId}：陌生人态门禁原样`);
+    assert.match(JSON.stringify(readNpcCard(stranger, DAI_QISI)), BAN, `${stageId}：人物卡同一口径`);
+  }
+});
+
+test('B4-4 吕雉高好感、未确认名分：亲密档案不发「太后之尊与奴婢之实」「自称转为"奴婢"」；确认后原样发；阮香凝称呼与总表同档', async () => {
+  const LV_ZHI = 'liuchao.character.lv_zhi';
+  const { relationStandingOf, gateRelationClauses } = await standingPromise;
+  const { buildScenarioStoryPrompt } = await storyPromise;
+  const { INTIMATE_INPUT_RE } = await loadTs('../src/modules/scenarioMods/promptLayers.ts');
+  const { INTIMACY_PROFILES } = await loadTs('../src/modules/scenarioMods/intimacyProfiles.ts');
+  const { save: base } = await openStage('lyg.buddhist_conspiracy');
+  const intimateInput = '吻'.match(INTIMATE_INPUT_RE) ? '吻' : INTIMATE_INPUT_RE.source.split('|')[0];
+  assert.match(intimateInput, INTIMATE_INPUT_RE, '命中亲密入口的玩家输入');
+  const promptFor = (label, favor) => {
+    const save = structuredClone(base);
+    const runtime = save.世界.状态.剧本模组;
+    runtime.acquaintances = {};
+    runtime.opening.featuredCharacterIds = [...new Set([...(runtime.opening.featuredCharacterIds || []), LV_ZHI])];
+    Object.assign(relationOf(save, LV_ZHI), { 与玩家关系: label, 好感度: favor });
+    return { save, block: ownBlock(buildScenarioStoryPrompt(save, `吕雉 ${intimateInput}`), '吕雉') };
+  };
+  const ESTABLISHED = /太后之尊与奴婢之实|自称转为"奴婢"|绝境求庇后委身|在主角身下战栗/;
+  for (const label of ['旧识', '胁迫与合作者', '下属']) {
+    const { save, block } = promptFor(label, 95);
+    assert.notEqual(relationStandingOf(save, LV_ZHI), 'bonded', label);
+    assert.match(block, /内部亲密演出要求（不得写入正文）：吕雉/, `「${label}」好感 95：私密入口确实开了`);
+    assert.match(block, /身体：发如乌云、肤如白瓷/, '与名分无关的私密行照发');
+    assert.match(block, /当前关系可见：人前是威严的太后，与主角曾是政治死敌。/, '与名分无关的关系进度照发');
+    assert.doesNotMatch(block, ESTABLISHED, `「${label}」好感 95：${block.match(/.{0,30}(?:奴婢之实|转为"奴婢"|求庇后委身|身下战栗).{0,20}/)?.[0]}`);
+    if (label !== '下属') assert.match(block, /阶段门：[^\n]*禁止提前/, '阶段门仍禁止提前赋予身份');
+  }
+  for (const label of ['侍妾', '侍奴']) {
+    const { save, block } = promptFor(label, 95);
+    assert.equal(relationStandingOf(save, LV_ZHI), 'bonded', label);
+    assert.match(block, /羞耻感是核心张力：太后之尊与奴婢之实的落差本身就是她的亲密结构。/, `「${label}」：确认后原样发`);
+    assert.match(block, /动机纯粹：为羽族存续甘愿在主角身下战栗——/, label);
+    assert.match(block, /当前关系可见：人前是威严的太后，与主角曾是政治死敌。 绝境求庇后委身，自称转为"奴婢"。/, label);
+  }
+  // 阮香凝：亲密档案的「称官人、主人」与总表【称呼】「对程宗扬称‘官人’、‘主人’」同在 bonded 档
+  const RUAN = 'liuchao.character.ruan_xiang_ning';
+  assert.ok(CLAUSE_FILE.bonded[RUAN].includes('对程宗扬称‘官人’、‘主人’') && CLAUSE_FILE.bonded[RUAN].includes('称官人、主人。'));
+  const line = INTIMACY_PROFILES.find(profile => profile.names.includes('阮香凝')).preferences.find(item => item.includes('称官人、主人'));
+  for (const standing of ['unattached', 'joined']) assert.equal(gateRelationClauses(line, standing, RUAN, true), '服侍质感：贤惠细致到"剥净核桃仁苦皮"的程度——照料型温顺，自称妾身或奴家。', standing);
+  assert.equal(gateRelationClauses(line, 'bonded', RUAN, true), line);
+  for (const standing of ['unattached', 'joined']) assert.equal(gateRelationClauses('【称呼】对程宗扬称‘官人’、‘主人’'.slice(4), standing, RUAN, true), '', `总表称呼 ${standing}`);
+});
+
+test('B4-5 与主角无关的主从称呼不误删：雪雪、萧五、黛姬雪娜、郭槐、剑玉姬照发；曹季兴按预填「为主子效命」发「小主子爷」', async () => {
+  const { readNpcCard } = await cardPromise;
+  const { buildScenarioStoryPrompt } = await storyPromise;
+  const { getRegistryIdByName } = await modPromise;
+  const { gateRelationClauses, relationStandingOf, relationTermTier } = await standingPromise;
+  const stageId = 'lyg.changgan_begins';
+  // 复审的做法：总表人物放进测试场景，关系「旧识」、好感 90（未归入），看最终输出
+  for (const { name, kept } of [
+    { name: '雪雪', kept: ['讨好主人小紫，获取食物和关注。'] },
+    { name: '萧五', kept: ['忠诚护主：身为萧家奴仆，绝不背叛主人，以主人安危为先', '服从命令：主人交代的事无论大小，必须不折不扣完成'] },
+    { name: '黛姬雪娜', kept: ['善用称呼（如“尊敬的主人”）', '不为罗马主子牺牲自身安危'], speech: true },
+    { name: '郭槐', kept: ['护主安危，不容外人威胁主子安全'] },
+    { name: '剑玉姬', kept: ['献出魂丹后永远不能背叛主人'] },
+  ]) {
+    const character = await resolveCharacter(name, stageId);
+    character.id = getRegistryIdByName(name);
+    for (const label of ['旧识', '陌生人']) {
+      const save = saveFor(character, stageId, { label });
+      relationOf(save, character.id).好感度 = 90;
+      assert.equal(relationStandingOf(save, character.id), 'unattached');
+      const legacy = buildScenarioStoryPrompt(save, name);
+      for (const clause of kept) assert.ok(legacy.includes(clause), `${name}「${label}」旧提示词应保留：${clause}`);
+      const card = readNpcCard(save, character.id);
+      // 底线要好感够才在人物卡里揭示；谈吐补位随卡走
+      if (name === '萧五') assert.ok(JSON.stringify(card).includes('绝不背叛主人'), `${name} 人物卡【底线】`);
+      if (name === '黛姬雪娜') assert.match(card.speechStyle, /尊敬的主人/, '黛姬雪娜 人物卡谈吐');
+    }
+  }
+  // 曹季兴：秘境入门预填「为主子效命」——随从是归属，不是亲密名分，按已归入发「小主子爷」
+  const CAO = 'lyg.character.np013';
+  const { save, packet } = await openStage('lyg.mijing_rumen');
+  const cao = save.世界.状态.剧本模组.canon.characters.find(character => character.id === CAO);
+  assert.equal(relationOf(save, CAO).与玩家关系, '为主子效命');
+  assert.equal(relationStandingOf(save, CAO), 'joined');
+  const { modules, texts } = await finalOutputs(packet, save, cao);
+  assert.ok(modules, '曹季兴进得了模块演出在场名单');
+  assert.match(ownBlock(texts[1], cao.name), /【称呼】对程宗扬称‘小主子爷’/, '旧提示词');
+  for (const index of [2, 3, 4]) assert.match(texts[index], /小主子爷/, ENTRY_NAMES[index]);
+  const stranger = structuredClone(save);
+  relabelAll(stranger, '陌生人');
+  assert.doesNotMatch(ownBlock(buildScenarioStoryPrompt(stranger, cao.name), cao.name), /小主子爷/, '改成陌生人后不发（他的主子就是主角）');
+  // 全库在案：总表里「主人、主子」一类分句在未归入时被收走的，只能是这些人——他们的主子就是主角。
+  // 多出来的人要先确认那句话指的是不是主角：不是的登记进 relationGatedClauses.json 的 exemptClauses，不能误删。
+  const { resolveScenarioCharacters } = await modPromise;
+  const cut = new Set();
+  for (const entry of REGISTRY) {
+    for (const probeStage of ['lyg.changgan_begins', 'lcq.stage_01', 'lyl.taiquan_core_conflict']) {
+      const character = { id: entry.id, name: entry.canonicalName };
+      if (resolveScenarioCharacters([character], probeStage) !== 1) continue;
+      const clauses = [...(character.profile.notes || []).filter(note => !/^【(关系身份门禁|本阶段禁用)】/.test(note)).map(note => note.replace(/^【[^】]+】/, '')), ...STANCE_LINES(entry.id)].flatMap(text => text.split('；'));
+      if (clauses.some(clause => relationTermTier(clause) === 'joined' && gateRelationClauses(clause, 'unattached', entry.id) !== clause)) cut.add(entry.canonicalName);
+    }
+  }
+  assert.deepEqual([...cut].sort(), [
+    '何漪莲', '卓云君', '吕雉', '孙寿', '孙暖', '尹馥兰', '惊理', '成光', '曹季兴', '梦娘', '江映秋', '泉玉姬', '申婉盈', '相雅', '童贯',
+    '罂粟女', '罗令', '萧氏', '蛇夫人', '豹子头', '阮香凝', '阿夕', '雁儿', '黄氏',
+  ].sort(), '未归入时「主人、主子」分句被收走的人物');
 });

@@ -18,9 +18,9 @@ import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { formatRelationStance } from './relationStance';
-import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingOf } from './relationStanding';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingOf, weakestStanding } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
-import { getRegistrySpeechStyleById } from './characterResolver';
+import { getRegistryBorrowedOwnerId, getRegistrySpeechStyleById } from './characterResolver';
 import { appearanceTagsOf } from './actorStatusRead';
 import {
   BOTTOMLINE_HIDDEN_NOTE,
@@ -84,8 +84,10 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
   // 关系身份门禁按存档关系状态留、收窄或撤（R-087）；静态还原出来的备注永远带原禁令。
   const standingOf = (id: string) => relationStandingOf(saveData, id);
-  const standing = standingOf(characterId);
-  const notes = applyRelationGate(rawNotes, standing, characterId);
+  // 借名还原的卡：派生备注是档案主人的，本人和档案主人都到那一档才算（任一方没确认就过滤）。
+  const noteIds = [characterId, getRegistryBorrowedOwnerId(character)];
+  const standing = weakestStanding(noteIds, standingOf);
+  const notes = applyRelationGate(rawNotes, standing, noteIds);
 
   // 顺序即优先级：超出 maxCardChars 时从末尾开始丢。
   const lines: string[] = [];
@@ -116,6 +118,6 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   if (events.length) lines.push(`相关重大事件：${events.join('；')}`);
 
   while (lines.length > 1 && lines.reduce((total, line) => total + line.length, 0) > cfg.maxCardChars) lines.pop();
-  const speechStyle = gateRelationClauses(getRegistrySpeechStyleById(characterId), standing, characterId, true);
+  const speechStyle = gateRelationClauses(getRegistrySpeechStyleById(characterId), standing, noteIds, true);
   return { card: lines, ...(speechStyle ? { speechStyle } : {}) };
 }

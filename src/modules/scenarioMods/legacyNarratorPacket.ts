@@ -3,7 +3,7 @@ import { actionTimePrompt } from './actionTime';
 import {isNamedEntityLabel} from './namedEntities';
 import {entityNamePattern} from './namedEntities';
 import { namingAliases, namingFor, namingChapter, sceneBoundEntity, ledgerChapterGates } from './ledger/naming';
-import { syncNanhuangIdentityDisplay, xiaoziDisclosure, isDisclosureFactAllowed } from './characterResolver';
+import { getRegistryBorrowedOwnerId, syncNanhuangIdentityDisplay, xiaoziDisclosure, isDisclosureFactAllowed } from './characterResolver';
 import { stepScene, sceneLedgerSummary, sceneDayPart } from './fixedEndingNarratives';
 import { cloneDeep } from 'lodash';
 import { getPrompt, getSystemPrompts } from '@/services/defaultPrompts';
@@ -17,7 +17,7 @@ import {
 } from './runtime';
 import { buildScenarioStoryPrompt } from './storyContext';
 import { readNpcCard } from './npcCardLayer';
-import { applyRelationGate, gateRelationClauses, relationStandingOf } from './relationStanding';
+import { applyRelationGate, gateRelationClauses, relationStandingOf, weakestStanding } from './relationStanding';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { questLineContext } from './questLineContext';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -226,6 +226,11 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
     for (const alias of [name, ...namingAliases(character.id).filter(alias => alias !== '鬼王峒使者' || namingChapter(namingRuntime) >= ledgerChapterGates.geluoRenameFrom)]) if (alias && allowed.has(alias) && !byName.has(alias)) byName.set(alias, character);
   }
   const actors: LegacyPresentActor[] = [];
+  // 关系门禁（R-087）：借名还原的卡（卡自己的 id 不在总表，按显示名取到别人的档案）连档案主人一起判，取最弱的一档。
+  const gateOf = (character: any) => {
+    const ids = [character.id, getRegistryBorrowedOwnerId(character)];
+    return { ids, standing: weakestStanding(ids, id => relationStandingOf(saveData, id)) };
+  };
   for (const name of presentNames) {
     if (!allowed.has(name)) continue;
     const rec = byName.get(name);
@@ -234,7 +239,7 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
       ? personality.map((item: unknown) => readText(item).slice(0, 24)).filter(isSafePersonalityTrait).slice(0, 3)
       : [];
     const speechStyle = isSafePersonalityTrait(readText(rec?.profile?.speechStyle) || readText(rec?.speechStyle))
-      ? gateRelationClauses(readText(rec?.profile?.speechStyle || rec?.speechStyle), relationStandingOf(saveData, rec.id), rec.id, true)
+      ? gateRelationClauses(readText(rec?.profile?.speechStyle || rec?.speechStyle), gateOf(rec).standing, gateOf(rec).ids, true)
       : '';
     const baseName = name.replace(/[（(].*$/, '');
     const bound = sceneBoundEntity(baseName, namingChapter(namingRuntime));
@@ -253,7 +258,7 @@ function readPresentActors(saveData: SaveData, presentNames: string[], eventId?:
       race: isNamedEntityLabel("character","liuchao.character.xiao_zi",baseName) ? readText(matched?.profile?.race) : readText(matched?.profile?.race).split(/[（(]/)[0].replace(/.*(?:之女|血统|身世).*/, '').slice(0, 40),
       appearance: readText(matched?.profile?.appearance).split(/[。！？]/)[0].replace(/(?:胸|乳|臀|私处|胯)[^，,；;]*/g, '').slice(0, 90),
       ...(gender ? { gender, pronoun: matched?.entityType === 'creature' ? '它' : /^(男|male)$/.test(gender) ? '他' : /^(女|female)$/.test(gender) ? '她' : '称姓名' } : {}),
-      称呼: { 对主角: namingFor(matched?.id, namingChapter(namingRuntime), 'npcAddress', { flags: namingRuntime.flags })?.text || (Array.isArray(matched?.profile?.notes) ? applyRelationGate(matched.profile.notes.map((n: unknown) => String(n)), relationStandingOf(saveData, matched.id), matched.id).map((n: string) => n.match(/【称呼】(.+)/)?.[1]).filter(Boolean).join('；').slice(0, 70) : '') || '你', 主角对他: namingFor(matched?.id, namingChapter(namingRuntime), 'protagonistAddress')?.text || (isNamedEntityLabel("character","liuchao.character.su_li",baseName) ? '苏荔族长' : baseName) },
+      称呼: { 对主角: namingFor(matched?.id, namingChapter(namingRuntime), 'npcAddress', { flags: namingRuntime.flags })?.text || (Array.isArray(matched?.profile?.notes) ? applyRelationGate(matched.profile.notes.map((n: unknown) => String(n)), gateOf(matched).standing, gateOf(matched).ids).map((n: string) => n.match(/【称呼】(.+)/)?.[1]).filter(Boolean).join('；').slice(0, 70) : '') || '你', 主角对他: namingFor(matched?.id, namingChapter(namingRuntime), 'protagonistAddress')?.text || (isNamedEntityLabel("character","liuchao.character.su_li",baseName) ? '苏荔族长' : baseName) },
       ...(speechStyle ? { speechStyle } : {}),
     });
     if (actors.length >= (/^lcq\.stage_0(?:3b|4|4b|5b)/.test(String(runtime.modId || '')) ? GAME_NUMBERS.npcCard.maxPresentActorsSouthern : GAME_NUMBERS.npcCard.maxPresentActorsDefault)) break;

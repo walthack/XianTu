@@ -191,17 +191,21 @@ export function projectProfileNotes(notes: string[], favorGate: boolean, hiddenN
   return projected;
 }
 
-/** hardLimits 不参与私密内容预算，由调用方随基础档案发送。 */
-export function projectIntimacyLines(profile: IntimacyProfile, gate: PrivateGateInput): string[] {
+/**
+ * hardLimits 不参与私密内容预算，由调用方随基础档案发送。
+ * keep：关系门禁（relationStanding.ts）逐行、逐条 reveal 过一遍，返回空串的不发；行数上限在过滤之后算。
+ */
+export function projectIntimacyLines(profile: IntimacyProfile, gate: PrivateGateInput, keep: (line: string) => string = line => line): string[] {
   if (!privateGateOpen(gate)) return [];
   const revealed = (profile.tiers || [])
     .filter(tier => gate.favor >= tier.minFavor)
-    .flatMap(tier => tier.reveals);
+    .flatMap(tier => tier.reveals)
+    .map(keep).filter(Boolean);
   return [
     ...(profile.physical ? [`身体：${profile.physical}`] : []),
     ...profile.preferences,
-    ...(revealed.length ? [`当前关系可见：${revealed.join(' ')}`] : []),
-  ].slice(0, PROMPT_LAYERS.private.maxLinesPerCharacter);
+  ].map(keep).filter(Boolean).concat(revealed.length ? [`当前关系可见：${revealed.join(' ')}`] : [])
+    .slice(0, PROMPT_LAYERS.private.maxLinesPerCharacter);
 }
 
 /** 合规约束句（配置 private.minorNowConstraint／minorPeriodConstraint），{name} 换成角色名。 */
