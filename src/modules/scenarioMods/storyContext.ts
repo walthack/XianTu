@@ -48,7 +48,7 @@ import type {
   ScenarioPrivateKnowledgeAssociationGuard,
 } from './schema';
 import { getKeyBeatCardDefinition } from './keyBeatCards';
-import { formatNpcRelationEdge, formatPresentNpcRelations } from './npcPresentRelations';
+import { formatCharacterNpcRelations, formatPresentNpcRelations } from './npcPresentRelations';
 
 interface StoryRuntime {
   modId: string;
@@ -430,17 +430,9 @@ function formatCharacterRelationship(
     const memories = formatList(playerRelation.memories, 2);
     if (memories) lines.push(`共同记忆：${memories}`);
   }
-  // 强约束边（契约/主仆/师徒/血亲等）优先入前 3，防关键关系被截断（R2-5：苏妲己契约被无视前例）
-  const STRONG_RELATION = /契约|主仆|师徒|师父|师尊|弟子|血亲|父|母|兄|弟|姐|妹|子女|夫|妻|妾|奴|婢|结拜|结义/;
-  const relationLines = (relationships || [])
-    .filter(item => item.fromCharacterId === character.id || item.toCharacterId === character.id)
-    .sort((a, b) =>
-      ((STRONG_RELATION.test(b.relation) ? 1 : 0) - (STRONG_RELATION.test(a.relation) ? 1 : 0)) ||
-      (Math.abs(b.score ?? 0) - Math.abs(a.score ?? 0)))
-    .slice(0, 3)
-    // 关系词不按起点／终点读方向（库里不统一），写法与「在场人物之间的关系」块共用。
-    .map(item => formatNpcRelationEdge(item, new Map(characters.map(entity => [entity.id, entity] as const))))
-    .filter(Boolean);
+  // 强约束边（契约/主仆/师徒/血亲等）优先入前 3，防关键关系被截断（R2-5：苏妲己契约被无视前例）。
+  // 筛选、排序、写法与「在场人物之间的关系」块共用（npcPresentRelations）；characters 已去掉封口人物。
+  const relationLines = formatCharacterNpcRelations(relationships, character.id, characters);
   if (relationLines.length) lines.push(`人物关系：${relationLines.join('；')}`);
   return lines.join('；');
 }
@@ -643,7 +635,7 @@ function formatFocusedCharacter(
     character,
     runtime.canon?.playerRelationships,
     runtime.canon?.relationships,
-    runtime.canon?.characters || [],
+    (runtime.canon?.characters || []).filter(other => !formatSealedCharacter(other, runtime, false)),
   );
   if (relation) lines.push(`  关系：${relation}`);
   // 关系姿态（R3-9）：同一动作在低／中／高好感下应有不同的人物化反应。
@@ -818,6 +810,7 @@ function computeStoryPresentNames(
   runtime: StoryRuntime,
   activeEvents: ScenarioModEvent[],
   relations: Record<string, unknown> | undefined,
+  recentNarrativeCounts = true,
 ): Set<string> {
   const characters = runtime.canon?.characters || [];
   const departed = new Set(departedPresentNames(runtime));
@@ -846,7 +839,7 @@ function computeStoryPresentNames(
     relations,
     eventCharacterNames,
     featuredCharacterNames,
-    recentNarrative,
+    recentNarrative: recentNarrativeCounts ? recentNarrative : '',
     excludeNames: departed,
   });
 }
@@ -1043,8 +1036,10 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   const presentNames = computeStoryPresentNames(saveData, runtime, activeEvents, relations);
   const focusedCharacterSection = buildFocusedCharacterPrompt(runtime, activeEvents, focusContext, favByName, intimacyGate, playerName, presentNames);
   // 两个 NPC 同时在场时，本关记录的关系进提示词；主角的关系另有「与玩家」一行，封口人物不写。
+  // 本块把「在场」写成了陈述，所以不认「近期正文里出现过名字」这一路（「吕雉远在宫中」也会命中）；其余用途的在场口径不变。
+  const relationPresentNames = computeStoryPresentNames(saveData, runtime, activeEvents, relations, false);
   const presentNpcRelationSection = formatPresentNpcRelations(runtime.canon?.relationships, characters.filter(character =>
-    presentNames.has(character.name) && character.name !== playerName
+    relationPresentNames.has(character.name) && character.name !== playerName
     && !formatSealedCharacter(character, runtime, false)));
   const npcPrivateKnowledgeGuard = buildNpcPrivateKnowledgeGuard(runtime);
   // 在队的人默认在场（用户 2026-12-01 09:38）。只把不在场的人标出来不够：2026-12-08 真机秦、晋进线连着两回合正文只写「随从」，没提在队的小紫。
