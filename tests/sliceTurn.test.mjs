@@ -2,6 +2,7 @@
 // 不启动真实模型、不读 dist-slice、不读旧目录、不碰玩家存档。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createSource, tempDirs, PERSONA_SENTINEL } from './loadSliceHarness.mjs';
@@ -143,8 +144,9 @@ test('存档：档号校验、坏档当作没有、换幕带出新一幕的动�
 });
 
 test('静态与来源：只出公开白名单，私有路径 403，根路径带查询串转页，跨源调用拒绝', async () => {
-  const s = await start();
-  s.dirs.write('public/slice.html', '<!doctype html><title>t</title>');
+  const page = '<!doctype html><title>t</title>';
+  const s = await start({ publicFiles: { 'slice.html': createHash('sha256').update(page).digest('hex') } });
+  s.dirs.write('public/slice.html', page);
   s.dirs.write('saves/leak.json', '{}');
   assert.equal((await s.raw('/slice.html')).status, 200);
   const root = await s.raw('/?v7=v7%3Alvji_tent');
@@ -230,6 +232,8 @@ const dyn = (over = {}) => ({ release: 'r1', save: 'aaaaaa', scene: 's', stage: 
   art: { bg: 'bg0', node: 'n0', next: '等到入夜' }, cast: { env: { label: '四周', text: '环境一' }, who: [{ id: 'p', main: true, look: '样子一' }, { id: 'q', main: false, look: '乙的样子' }] },
   people: { p: { role: '身份', tie: '称呼', edge: '初识', brief: '简介一', state: '' }, q: { role: '乙身份', tie: '', edge: '', brief: '', state: '伤着' } }, inspect: { chars: { p: { head: {} } }, scene: { stage: { name: '一' }, hotspots: [] } }, ...over });
 const boot = (initial) => { const env = fakeWindow(initial); const B = bootMain(env.W, { NEW_KEY, OLD_KEY, manual: true }); B.build(structuredClone(SCENES_RES), structuredClone(MAP_RES)); return { ...env, B }; };
+// 旧壳的一次接口往返：发出时取票，回来时带票过闸（body 缺省时从响应里取档号与场次，等于「请求的就是这个档」）
+const call = (B, path, j, body) => { const d = j.view.dyn, name = path.split('?')[0]; return B.seen(path, j, B.ticket(path, body || (name === 'open' ? { scene: d.scene } : name === 'view' ? undefined : { save: d.save }))); };
 
 test('启动脚本：新键不存在时只读导入旧键一次；旧键从不写删', () => {
   const old = JSON.stringify({ saves: { s: 'abcdef-123456', ghost: 'abcdef-999999', t: '../../etc' }, judge: 'minimax', rollCard: false, last: 's', junk: { deep: 1 } });
@@ -271,28 +275,29 @@ test('启动脚本：当幕动态表原位换入，换幕先撤销；迟到、�
   const d = B.data, refs = { intro: d.intro, people: d.people, cast: d.cast, art: d.art, chars: d.inspect.chars };
   assert.deepEqual([d.intro, d.topics, d.goal, d.people.p.brief, d.cast.s.who[0].look], [{}, {}, {}, '', ['']], '启动后只有空占位');
   const r1 = { ok: true, view: { dyn: dyn() } };
-  assert.equal(B.seen('open', r1), r1);
+  B.mode('scene');
+  assert.equal(call(B, 'open', r1), r1);
   assert.deepEqual(d.intro.s, [{ scene: '第一幕开场' }, { scene: '第一幕开场' }], '后幕的格子填的是当前幕，没有未来内容');
   assert.deepEqual([d.people.p.brief, d.people.p.art, d.people.q.state, d.goal.s.step[1], d.art.s.bg, d.art.s.name], ['简介一', 'a.png', '伤着', '第一步', ['bg0', 'bg0'], '场']);
   assert.ok(d.inspect.chars.p && d.inspect.scenes.s);
   // 换到第二幕：乙离场
-  B.seen('stage', { ok: true, view: { dyn: dyn({ stage: 1, ver: 2, intro: { scene: '第二幕开场' }, topics: null, goal: null, cast: { env: null, who: [{ id: 'p', main: true, look: '样子二' }] }, people: { p: { role: '身份', tie: '', edge: '熟识', brief: '简介二', state: '' } }, inspect: { chars: {}, scene: { stage: null, hotspots: [] } } }) } });
+  call(B, 'stage', { ok: true, view: { dyn: dyn({ stage: 1, ver: 2, intro: { scene: '第二幕开场' }, topics: null, goal: null, cast: { env: null, who: [{ id: 'p', main: true, look: '样子二' }] }, people: { p: { role: '身份', tie: '', edge: '熟识', brief: '简介二', state: '' } }, inspect: { chars: {}, scene: { stage: null, hotspots: [] } } }) } });
   assert.deepEqual(d.intro.s, [{ scene: '第二幕开场' }, { scene: '第二幕开场' }]);
   assert.deepEqual([d.topics.s, d.goal.s, d.people.q.state, d.people.p.brief, d.inspect.chars.p, d.inspect.scenes.s], [undefined, undefined, '', '简介二', undefined, undefined], '上一幕的动态值已撤销');
   assert.ok(!JSON.stringify(d).includes('第一幕开场') && !JSON.stringify(d).includes('伤着'));
   // 迟到的第一幕响应
-  const late = B.seen('view?save=aaaaaa', { ok: true, view: { dyn: dyn({ ver: 1 }) } });
+  const late = call(B, 'act', { ok: true, view: { dyn: dyn({ ver: 1 }) } });
   assert.deepEqual([late.ok, late.code, late.view], [false, 'STALE_RESPONSE', undefined]);
   assert.equal(d.people.p.brief, '简介二');
   // 混版
-  const mixed = B.seen('act', { ok: true, view: { dyn: dyn({ release: 'r2', stage: 1, ver: 3 }) } });
+  const mixed = call(B, 'act', { ok: true, view: { dyn: dyn({ release: 'r2', stage: 1, ver: 3 }) } });
   assert.deepEqual([mixed.ok, mixed.code], [false, 'STALE_RELEASE']);
   // 跨场只读摘要：别场的 view 不进当幕表
   const peek = { ok: true, view: { dyn: dyn({ scene: 't', save: 'bbbbbb', people: { p: { brief: '别场里的简介' } } }) } };
   assert.equal(B.seen('view?save=bbbbbb&peek=1', peek), peek);
   assert.equal(d.people.p.brief, '简介二'); assert.equal(d.intro.t, undefined);
   // 换场：上一场的动态值清掉
-  B.seen('open', { ok: true, view: { dyn: dyn({ scene: 't', save: 'cccccc', stages: 1, cast: { env: null, who: [] }, people: {}, goal: null, topics: null, intro: { scene: '别场开场' } }) } });
+  call(B, 'open', { ok: true, view: { dyn: dyn({ scene: 't', save: 'cccccc', stages: 1, cast: { env: null, who: [] }, people: {}, goal: null, topics: null, intro: { scene: '别场开场' } }) } });
   assert.deepEqual([d.intro.s, d.people.p.brief, d.cast.s.who[0].look, d.art.s.bg], [undefined, '', [''], ['bg0']]);
   assert.deepEqual(d.intro.t, [{ scene: '别场开场' }]);
   assert.ok(d.intro === refs.intro && d.people === refs.people && d.cast === refs.cast && d.art === refs.art && d.inspect.chars === refs.chars, '表对象本身没换（旧闭包拿着引用）');

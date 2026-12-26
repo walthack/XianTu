@@ -2,14 +2,16 @@
 //   npm run build:slice                      打服务端数据源（dist-slice/private）＋ 组公开目录（dist-slice/public，需要 SLICE_COMPAT_ROOT 指向提取好的外置壳）
 //   npm run build:slice -- --backend-only    只打服务端数据源（没有外置壳的环境做产物检查用）
 //   SLICE_EXTRACT_COMPAT=1 SLICE_COMPAT_ROOT=<核准模板目录> SLICE_COMPAT_OUT=<外置壳目录> npm run build:slice    首次提取外置壳（只做这一件事）
+//   SLICE_LOCK_ASSETS=1 SLICE_ASSET_ROOT=<素材根> SLICE_ASSET_LIST=<核准清单.json：相对路径数组> SLICE_ASSET_LOCK=<输出的清单锁> npm run build:slice    生成素材清单锁（只做这一件事）
 // 只读校验内容包目录是否过期；不重建内置关、不改任何仓库文件。
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import webpack from "webpack";
 import config from "../../webpack.slice-node.config.js";
 import { buildPublic, extractCompat } from "./compat.mjs";
+import { lockAssets } from "./server.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "dist-slice"), PRIV = path.join(OUT, "private"), PUB = path.join(OUT, "public");
@@ -21,6 +23,15 @@ const git = (...a) => { try { return execFileSync("git", a, { cwd: ROOT, encodin
 if (env.SLICE_EXTRACT_COMPAT === "1") {
   try { const lock = extractCompat({ root: env.SLICE_COMPAT_ROOT, out: env.SLICE_COMPAT_OUT }); say(`外置壳已提取到 ${env.SLICE_COMPAT_OUT}（${Object.keys(lock.files).length} 个文件，带摘要锁）`); }
   catch (e) { fail(e.message); }
+  process.exit(0);
+}
+
+if (env.SLICE_LOCK_ASSETS === "1") {
+  try {
+    if (!env.SLICE_ASSET_ROOT || !env.SLICE_ASSET_LIST || !env.SLICE_ASSET_LOCK) throw new Error("要同时给 SLICE_ASSET_ROOT、SLICE_ASSET_LIST、SLICE_ASSET_LOCK");
+    const lock = lockAssets({ root: env.SLICE_ASSET_ROOT, list: JSON.parse(readFileSync(env.SLICE_ASSET_LIST, "utf8")) });
+    writeFileSync(env.SLICE_ASSET_LOCK, JSON.stringify(lock, null, 2) + "\n"); say(`素材清单锁已写到 ${env.SLICE_ASSET_LOCK}（${Object.keys(lock.files).length} 个文件）`);
+  } catch (e) { fail(e.message); }
   process.exit(0);
 }
 

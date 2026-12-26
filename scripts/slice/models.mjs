@@ -39,12 +39,13 @@ function classifyFetchError(err, offlineCode) {
   return new LlmError(offlineCode, "连不上模型服务");
 }
 
-async function postJson(url, body, signal, headers = {}) {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body), signal });
+async function postJson(url, body, signal, headers = {}, doFetch = fetch) {
+  const r = await doFetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body), signal });
   return { status: r.status, text: await r.text() };
 }
 
-export function createModels(env = process.env) {
+/** deps 只给测试用：quota（替身额度查询）、fetch（替身云端请求）。 */
+export function createModels(env = process.env, deps = {}) {
   const OLLAMA = (env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
   const LLM_TIMEOUT_MS = Number(env.LLM_TIMEOUT_MS || 45000);
   const LLM_NUM_CTX = Number(env.LLM_NUM_CTX || 8192); // 上下文窗口显式收小：提示词最长约 3k token
@@ -65,24 +66,26 @@ export function createModels(env = process.env) {
   const judgeStats = () => ({ localModel: JUDGE_LOCAL_MODEL, writerModel: WRITER_MODEL, minimax: { model: MM.model, keyPresent: !!mmKey(), maxCalls: MM.maxCalls, floorPct: MM.floorPct, ...JSTAT.minimax }, local: { ...JSTAT.local } });
 
   // 订阅额度：调本机 mmx quota（它自己读密钥），只取 general 的 5 小时窗与周窗剩余百分比
-  const mmxQuota = () => new Promise((resolve) => {
+  const mmxQuota = deps.quota || (() => new Promise((resolve) => {
     execFile("mmx", ["quota"], { timeout: 15000, env: { ...env, PATH: `${env.HOME}/.local/bin:/opt/homebrew/bin:${env.PATH}` } }, (err, stdout) => {
       try {
         const g = JSON.parse(stdout).model_remains.find(m => m.model_name === "general");
         resolve({ ok: true, intervalPct: g.current_interval_remaining_percent, weeklyPct: g.current_weekly_remaining_percent });
       } catch { resolve({ ok: false }); } // 查不到额度：按未知处理，云端暂停
     });
-  });
+  }));
+  const pct = (v) => typeof v === "number" && Number.isFinite(v);
 
   async function minimaxGuard() {
     const m = JSTAT.minimax;
     if (!mmKey()) return "NO_KEY";
     if (m.disabled) return m.disabled;
     if (m.outbound >= MM.maxCalls) return (m.disabled = "CALL_CAP");
-    if (!m.quota || m.outbound - m.quotaAt >= 10) { // 首次与每 10 次外发复核一次额度；查不到就暂停云端
+    if (!m.quota || m.outbound - m.quotaAt >= 10) { // 首次与每 10 次外发复核一次额度
       const q = await mmxQuota();
+      // 查询失败、或两项百分比缺了、不是数字：额度未知。不记这次结果，云端一直停着，每一手重新查，查到有效额度才恢复
+      if (!q || q.ok !== true || !pct(q.intervalPct) || !pct(q.weeklyPct)) { m.quota = null; return "QUOTA_UNKNOWN"; }
       m.quota = q; m.quotaAt = m.outbound;
-      if (!q.ok) return "QUOTA_UNKNOWN";
       if (Math.min(q.intervalPct, q.weeklyPct) < MM.floorPct) return (m.disabled = "QUOTA_FLOOR");
     }
     return "";
@@ -94,7 +97,7 @@ export function createModels(env = process.env) {
     m.outbound += 1;
     let r;
     try {
-      r = await postJson(`${MM.host}/v1/chat/completions`, { model: MM.model, messages, temperature: 0.1, max_tokens: numPredict + 2500, stream: false, response_format: { type: "json_object" }, reasoning_effort: "low" }, AbortSignal.timeout(MM.timeoutMs), { Authorization: `Bearer ${mmKey()}` });
+      r = await postJson(`${MM.host}/v1/chat/completions`, { model: MM.model, messages, temperature: 0.1, max_tokens: numPredict + 2500, stream: false, response_format: { type: "json_object" }, reasoning_effort: "low" }, AbortSignal.timeout(MM.timeoutMs), { Authorization: `Bearer ${mmKey()}` }, deps.fetch);
     } catch (e) {
       a.ms = Date.now() - t0;
       a.errorClass = e && (e.name === "AbortError" || e.name === "TimeoutError") ? "TIMEOUT" : "NETWORK";
@@ -128,7 +131,7 @@ export function createModels(env = process.env) {
     JSTAT.local.outbound += 1;
     let r;
     try {
-      r = await postJson(`${OLLAMA}/api/chat`, { model: JUDGE_LOCAL_MODEL, messages, stream: false, format: schema, think: false, keep_alive: "30m", options: { temperature: 0, seed: 7, num_predict: numPredict, num_ctx: LLM_NUM_CTX } }, AbortSignal.timeout(LLM_TIMEOUT_MS));
+      r = await postJson(`${OLLAMA}/api/chat`, { model: JUDGE_LOCAL_MODEL, messages, stream: false, format: schema, think: false, keep_alive: "30m", options: { temperature: 0, seed: 7, num_predict: numPredict, num_ctx: LLM_NUM_CTX } }, AbortSignal.timeout(LLM_TIMEOUT_MS), {}, deps.fetch);
     } catch (e) { a.ms = Date.now() - t0; a.errorClass = e && (e.name === "AbortError" || e.name === "TimeoutError") ? "TIMEOUT" : "NETWORK"; JSTAT.local.fail += 1; return { a, content: "" }; }
     a.ms = Date.now() - t0; a.httpStatus = r.status;
     let j = null;

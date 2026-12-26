@@ -5,6 +5,7 @@
 //   · extractCompat / loadCompat / buildPublic：读写文件的薄壳。
 //   · bootMain：浏览器端启动脚本（序列化后写成 boot.js）。先取同版 map、scenes，再启动旧闭包；
 //     常驻公开目录只放入口所需的公开名称与空占位，当幕动态表随 view 原位换入、换幕时先撤销。
+//   · hookShell(js)：组公开目录时给锁定的外置壳接上「请求票」与「模式通知」，迟到的旧档响应据此拦在换表之前。
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -121,6 +122,18 @@ export function sanitizeShell(files) {
   return out;
 }
 
+/**
+ * 给外置壳的交互脚本接上请求票与模式通知（纯函数；组公开目录时做，不改外置壳本身，锚点同样要恰好命中一次）：
+ *   · 每个接口请求发出时先向启动脚本取一张票（记着当时的切换序号、目标档与目标场），响应回来带着票过 seen；
+ *   · 地图与场面互切时通知启动脚本：回地图撤掉当幕动态值，回场面再换回来。
+ */
+export function hookShell(js) {
+  js = replaceOnce(js, "async function api(path, body) {", "async function api(path, body) {\n    const tk = window.__SL_BOOT.ticket(path, body);", "接口请求入口");
+  js = replaceOnce(js, "window.__SL_BOOT.seen(path, j)", "window.__SL_BOOT.seen(path, j, tk)", "接口响应入口（带票）");
+  js = replaceOnce(js, "function setMode(mode) {", "function setMode(mode) {\n    window.__SL_BOOT.mode(mode);", "地图与场面切换");
+  return js;
+}
+
 // ======================== 文件读写 ========================
 /** 提取模式：从核准的旧文件（按摘要核对）产出只读外置壳与摘要锁。root 只读，out 是部署区目录。 */
 export function extractCompat({ root, out, digests = SOURCE_DIGESTS }) {
@@ -162,7 +175,7 @@ export function buildPublic({ compatRoot, outDir, repoRoot }) {
   mkdirSync(outDir, { recursive: true });
   const digest = {};
   const put = (name, buf) => { writeFileSync(path.join(outDir, name), buf); digest[name] = sha256(Buffer.from(buf)); };
-  for (const f of SHELL_FILES) put(f, files[f]);
+  for (const f of SHELL_FILES) put(f, f === "shell.js" ? hookShell(files[f]) : files[f]);
   put("boot.js", bootScript());
   for (const [name, rel] of [["ui-new.css", "src/styles/ui-new.css"], ["ui-new-skin.css", "src/styles/ui-new-skin.css"], ["liuchao-world-map.jpg", "src/assets/world-map/liuchao-world-map.jpg"]]) {
     copyFileSync(path.join(repoRoot, rel), path.join(outDir, name));
@@ -179,6 +192,7 @@ export function bootMain(W, KEYS) {
   const fill = (n, v) => Array.from({ length: Math.max(1, n) }, () => v);
   const B = W.__SL_BOOT = { data: null, allowForceRoll: false, release: "", storeLocked: false };
   let base = null, applied = null, stages = {}, sceneIds = [];
+  let seq = 0, mode = "map", cur = null, pinned = null; // 切换序号｜眼下是地图还是场面｜最近放行的当幕表｜地图上留着「人在哪」的那一场
 
   // —— 提示条（启动失败、存储损坏、混版）：自己画，不依赖旧壳
   function notice(text, label, run) {
@@ -239,8 +253,9 @@ export function bootMain(W, KEYS) {
     for (const k of Object.keys(d.inspect.chars)) delete d.inspect.chars[k];
     applied = null;
   }
+  const unpin = () => { if (pinned) { B.data.art[pinned] = clone(base.art[pinned]); pinned = null; } };
   function apply(dyn) {
-    undo();
+    undo(); unpin();
     const d = B.data, sc = dyn.scene, n = stages[sc] || dyn.stages || 1;
     if (!base.art[sc]) return; // 不在公开目录里的场：不填
     if (dyn.intro) d.intro[sc] = fill(n, dyn.intro);
@@ -257,14 +272,37 @@ export function bootMain(W, KEYS) {
     if (insp.scene && insp.scene.stage) d.inspect.scenes[sc] = { stages: fill(n, insp.scene.stage), hotspots: insp.scene.hotspots || [] };
     applied = { save: dyn.save, scene: sc, stage: dyn.stage, ver: dyn.ver, people };
   }
-  // 旧壳每拿到一个接口响应都先过这里：混版与迟到的响应不放行；跨场只读摘要（peek）不动当幕表
-  B.seen = (path, j) => {
-    if (/[?&]peek=1(&|$)/.test(String(path))) return j;
+  // —— 请求票：带当幕表的六个接口，发出时记下当时的切换序号、目标档与目标场；目录、地图、跨场只读摘要（peek）不用票
+  const SCENE_CALLS = ["open", "view", "act", "resolve", "stage", "notice"];
+  const callOf = (path) => { const p = String(path); return /[?&]peek=1(&|$)/.test(p) ? "" : p.split("?")[0]; };
+  B.ticket = (path, body) => {
+    const name = callOf(path);
+    if (!SCENE_CALLS.includes(name)) return null;
+    if (name === "open" || name === "view") seq += 1; // 进场（读档或另开）：切换序号进一格，此前发出去的请求全部作废
+    const q = /[?&]save=([^&]+)/.exec(String(path));
+    return { seq, save: body && typeof body.save === "string" ? body.save : q ? q[1] : null, scene: name === "open" && body ? body.scene : null };
+  };
+  // 地图与场面互切：回地图撤掉当幕动态值（只留这一场「人在哪」的城内落点，地图要用它标位置）；回到场面再把最近放行的那一幕换回来
+  B.mode = (m) => {
+    mode = m;
+    if (m !== "map") { if (cur && !applied) apply(cur); return; }
+    if (!applied) return;
+    const sc = applied.scene, node = B.data.art[sc].node;
+    undo(); B.data.art[sc].node = node; pinned = sc;
+  };
+  // 旧壳每拿到一个接口响应都先过这里：混版与迟到的响应不放行。先核票（同一次进场、同一个档、同一场），都对才换表；
+  // 换过场、换过档、或票对不上的响应整条挡掉，连 view 也不交给旧壳，免得旧档的画面盖住新场
+  B.seen = (path, j, tk) => {
+    if (!SCENE_CALLS.includes(callOf(path))) return j;
+    const stale = { ok: false, code: "STALE_RESPONSE", message: "收到一条过期的回应，已忽略" };
+    if (!tk || tk.seq !== seq) return stale;
     const dyn = j && j.view && j.view.dyn;
     if (!dyn) return j;
     if (dyn.release !== B.release) { notice("服务已经更新，请刷新页面后继续。", "刷新", () => W.location.reload()); return { ok: false, code: "STALE_RELEASE", message: "服务已经更新，请刷新页面后继续" }; }
-    if (applied && applied.save === dyn.save && (dyn.ver < applied.ver || dyn.stage < applied.stage)) return { ok: false, code: "STALE_RESPONSE", message: "收到一条过期的回应，已忽略" };
-    apply(dyn);
+    if ((tk.save && dyn.save !== tk.save) || (tk.scene && dyn.scene !== tk.scene)) return stale;
+    if (cur && cur.save === dyn.save && (dyn.ver < cur.ver || dyn.stage < cur.stage)) return stale;
+    cur = dyn;
+    if (mode !== "map") apply(dyn); // 人在地图上：先记着，回到场面时再换入
     return j;
   };
   B.start = (run) => run();

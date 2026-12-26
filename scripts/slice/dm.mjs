@@ -1049,7 +1049,9 @@ function newOffer(S, sc, share, text, ctx) {
 
 export function commitAction(S, sc, plan, choice, tier) {
   const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc), sk = plan.stake, r = S.rel[npc];
-  const rolled = tier != null, yes = (id) => choice.confirms[id] !== false;
+  const rolled = tier != null;
+  // 可选项缺省算同意；必选项（成交、关系跃迁、反噬结局）要明确的 true 才算
+  const yes = (id) => { const c = plan.confirms.find(x => x.id === id); return c && !c.optional ? choice.confirms[id] === true : choice.confirms[id] !== false; };
   const ctx = { plan, rolled, tier, lines: [], notes: [], must: [], rec: [], beliefIds: [], newBeliefs: [], reveal: [], gained: [], tips: [], consNote: [], consumed: 0, qiPower: 0, hazards: new Set(), influenced: false, costOnly: false };
   const pre = exprSnap(S, sc);
   const side = plan.side || null; // 对在场的副对象说或做：只作叙述，不替主对象记言行、认知、承诺或配合
@@ -1474,7 +1476,7 @@ export function viewFor(S, sc) {
     stage: { index: S.stage, count: sc.stages.length, title: st.title, place: st.place, done: S.stageDone, next: sc.stages[S.stage + 1] ? "下一幕" : "" }, // 只说还有没有下一幕：不拿后幕标题补空
     clock: clockLabel(S.clock), npc: { id: npc, name: sc.npcName, brief: publicBrief(sc), relation: S.rel[npc].pact || S.rel[npc].stage, bond: sc.tracks && tracksOf(S).ally ? sc.tracks.ally.label : "",
       hints: [...new Set(consNow(S, sc).filter(x => x.boundary !== "allowed" && x.st.hook >= 1 && x.p.cardHint).map(x => x.p.cardHint))] }, // 人物表上的隐情短句：某条约束的隐情首次透出之后才有；只是约束自带的 cardHint，不含原因与解除条件
-    ending: S.ended ? { title: S.ended.title, text: S.ended.text, ...(S.ended.image ? { image: S.ended.image } : {}) } : null, // image 可选：结局图的站内相对路径，没有就不带这个字段
+    ending: S.ended ? { title: S.ended.title, text: S.ended.text, ...(S.ended.image ? { image: `${S.ended.image}?save=${S.id}` } : {}) } : null, // image 可选：结局图的站内相对路径（带档号，静态服务只对已到这个结局的档放行），没有就不带这个字段
     hero: { hp: S.hero.hp, maxHp: S.hero.maxHp, silver: S.hero.silver, mods: HERO_MODS },
     items: heroItems(S).map(f => ({ id: f.id, label: f.label, text: f.text, kind: f.kind, shown: f.shownTo.includes(npc) })),
     known: S.facts.filter(f => f.exists && f.knownBy.includes("all")).map(f => f.text),
@@ -1617,15 +1619,24 @@ export function createDm(deps) {
     let timer; const ok = await Promise.race([p.then(() => true), new Promise(r => { timer = setTimeout(() => r(false), STORY_WAIT_MS); })]); clearTimeout(timer);
     return ok;
   };
-  // 存档：原子写（临时文件落稳后改名）；busy 是进程内状态，不落盘。读不到、校验不过、场次不在范围表里的一律当作没有这个档
-  const persist = (S) => { try { const data = { ...S }; delete data.busy; store.save(data); } catch (e) { log(`v7 save FAIL ${e.message}`); } };
+  // 存档：每一步都在副本（draft）上算，原子写盘成功后才把副本换进内存（commit）；写不成就返回 false，内存里仍是上一份已落盘的档，调用方回 SAVE_FAILED。
+  // 「正在处理」是进程内状态，单独记，不进存档。读不到、校验不过、场次不在范围表里的一律当作没有这个档
+  const busy = new Set();
+  const draft = (S) => structuredClone(S);
+  const commit = (W) => { try { store.save(W); } catch (e) { log(`v7 save FAIL ${(e && e.code) || "ERR"}`); return false; } sessions.set(W.id, W); return true; };
+  const saveFailed = (res) => sendJson(res, 200, { ok: false, code: "SAVE_FAILED", message: "存档没有写成，这一步没有生效，请再试一次。" });
   const load = (id) => {
     if (!store.validId(id)) return null;
     if (sessions.has(id)) return sessions.get(id);
     const S = store.load(id);
     if (!S || !SCENES[S.scene] || !SCENES[S.scene].stages[S.stage]) return null;
-    S.busy = false; sessions.set(id, S); return S;
+    delete S.busy;
+    // 别的发布版本留下的待确认卡不跨版本结算：读档时就作废（每次读档都同样处理），玩家照眼下的规则重新行动、重新预检
+    if (S.pending && S.pending.release !== RELEASE) { const A = S.pending.plan && S.actions && S.actions[S.pending.plan.actionId]; if (A) A.status = "stale"; S.pending = null; }
+    sessions.set(id, S); return S;
   };
+  // 待确认卡上的约束判断，结算前照眼下的账本重算一遍：约束不在了、松紧变了、或「已警告过」的前提不成立，这张卡就不能照旧结算
+  const consStill = (S, sc, plan) => { const cz = plan.cons; if (!cz) return true; const x = consNow(S, sc).find(y => y.id === cz.id); return !!x && x.boundary === cz.boundary && (cz.mode !== "be" || (!!x.p.breach && x.st.warned === true)); };
   const audit = (rec) => { try { store.audit(rec); } catch (e) { log(`v7 audit FAIL ${e.message}`); } };
   const baseRec = (S, sc) => ({ save: S.id, scene: sc.id, sceneTag: sc.tag, stage: S.stage, turn: S.turn + 1 });
 
@@ -1647,19 +1658,18 @@ export function createDm(deps) {
       else if (r.provider === "local") break;
     }
     info.ms = Date.now() - t0;
-    if (parsed) S.judgeCache[key] = { parsed, raw: info.raw, used: info.used };
-    return { J: parsed ? normJudge(parsed) : null, parsed, info };
+    return { J: parsed ? normJudge(parsed) : null, parsed, info, cache: parsed ? { key, entry: { parsed, raw: info.raw, used: info.used } } : null }; // 缓存条目交给调用方写进副本，随这一步一起落盘
   }
 
   // 作家：只收演出单。流式；失败退回结算条目直出。作家正文不进账本，只留一小段给下回合解指代。
   function startNarration(S, sc, actionId, plan, result, rollLabel, rec, tTurn, cx) {
-    const p = writerPrompt(S, sc, plan, result, rollLabel, cx);
-    let release; tails.set(S.id, new Promise(r => { release = r; }));
+    const p = writerPrompt(S, sc, plan, result, rollLabel, cx), sid = S.id;
+    S.feed.push({ t: "story", actionId, stage: S.stage, text: "" });
+    return () => { // 调用方在存档写成之后才调它：没落盘的回合不启动执笔
+    let release; tails.set(sid, new Promise(r => { release = r; }));
     const job = { chunks: [], done: false, text: "", subs: new Set(), firstMs: null, totalMs: null, ok: false };
-    jobs.set(`${S.id}:${actionId}`, job);
+    jobs.set(`${sid}:${actionId}`, job);
     const t0 = Date.now();
-    const feedItem = { t: "story", actionId, stage: S.stage, text: "" };
-    S.feed.push(feedItem);
     const fin = (ok, err) => {
       job.ok = ok; job.totalMs = Date.now() - t0;
       // 执笔偶尔把【紧接上文】整句照抄回来：与本幕此前正文逐字相同的整句剔掉（纯字符串比对，不多调模型）
@@ -1671,13 +1681,15 @@ export function createDm(deps) {
       if (!ok || job.text.trim().length < 12) { job.text = result.lines.join("") || "（这一段正文没能写出来；账面以结算条目为准。）"; job.fallback = true; }
       job.text = stripThink(job.text).trim().replace(/[“"]([^“”"]*)[”"]/g, "「$1」").replace(/‘([^‘’]*)’/g, "『$1』").replace(/\n{2,}/g, "\n"); job.done = true;
       // 迟到的正文只补它自己那一条（带幕次与 actionId）；兜底占位打上标记，不当真实正文喂回下一回合。不再有全局的「上一段正文」可被旧任务倒灌
-      feedItem.text = job.text; if (job.fallback) feedItem.fallback = true; persist(S); release();
+      const cur = sessions.get(sid), W = cur ? draft(cur) : null, it = W ? W.feed.find(f => f.t === "story" && f.actionId === actionId) : null;
+      if (it) { it.text = job.text; if (job.fallback) it.fallback = true; commit(W); } // 正文补进眼下这份档的副本，写成了才换进内存
+      release();
       for (const s of job.subs) s({ done: true, text: job.text, fallback: !!job.fallback, firstMs: job.firstMs, totalMs: job.totalMs });
       rec.writer = { model: writerModel, promptChars: p.chars, promptTokensEst: estTokens(p.chars), promptTokens: job.promptTokens || null, firstMs: job.firstMs, totalMs: job.totalMs, outChars: job.text.length, ok, fallback: !!job.fallback, error: err || null };
       rec.timing.writerMs = job.totalMs; rec.timing.totalActiveMs = (rec.timing.judgeMs || 0) + (rec.timing.settleMs || 0) + job.totalMs; rec.timing.wallMs = Date.now() - tTurn;
       if (err) rec.errors.push(`writer:${err}`);
       audit(rec);
-      setTimeout(() => jobs.delete(`${S.id}:${actionId}`), 10 * 60 * 1000).unref(); // 清理定时器不拦着进程退出
+      setTimeout(() => jobs.delete(`${sid}:${actionId}`), 10 * 60 * 1000).unref(); // 清理定时器不拦着进程退出
     };
     // 本地模型偶尔把分析过程写进正文：开头先攒 16 个字看一眼，不像正文就掐掉重来一次，再不行走兜底
     const BAD = /^\s*(#|\*\*|【|思考|分析|让我|用户|好的|以下|首先|根据|[A-Za-z])/;
@@ -1731,14 +1743,14 @@ export function createDm(deps) {
       rec.errors.push(spare ? "writer:GATE_salvage" : "writer:GATE_fallback"); setText(spare);
     };
     write().then(() => fin(true), (e) => fin(false, e.code || e.message));
-    return p.chars;
+    };
   }
 
   // 公开场目录：后幕只给幕次，不给后幕标题
   const publicScene = (sc) => ({ id: sc.id, tag: sc.tag, tagLabel: sc.tag === "real" ? "真实拍" : "连续因果补测桩", title: sc.title, source: sc.source, place: sc.place, setup: sc.setup, note: "", npcName: sc.npcName, stages: sc.stages.map((s, i) => (i === 0 ? s.title : `第${i + 1}幕`)), examples: sc.examples });
   const body = async (req) => { try { const b = JSON.parse(await readBody(req)); return b && typeof b === "object" ? b : null; } catch { return null; } };
 
-  // 落账并回包：骰果与结算条目由纯代码即时给出；作家随后流式
+  // 落账并回包：骰果与结算条目由纯代码即时给出；作家随后流式。S 是副本：写盘成功才换进内存、启动执笔、回成功
   function settle(S, sc, plan, choice, rec, tTurn, res, judgeInfo, forceRoll = null, cx = null) {
     cx = cx && cx.stage === S.stage ? cx : stageCtx(S, sc); // 结算之前固定的本幕上下文：裁判读的是它，执笔也用它 // forceRoll：测试用强制骰果，"crit_success" / "crit_fail" / "success" / "fail"
     const before = core(S), t0 = Date.now();
@@ -1765,36 +1777,43 @@ export function createDm(deps) {
     for (const r of result.rec) if (!rec.reconcile.some(x => x.item === r.item && x.reason === r.reason)) rec.reconcile.push(r);
     rec.result = { lines: result.lines, notes: result.notes, tips: result.tips, tracks: result.gained };
     rec.timing.settleMs = Date.now() - t0;
-    startNarration(S, sc, plan.actionId, plan, result, rollLabel, rec, tTurn, cx);
-    persist(S);
+    const narrate = startNarration(S, sc, plan.actionId, plan, result, rollLabel, rec, tTurn, cx);
+    if (!commit(S)) return saveFailed(res);
+    narrate();
     sendJson(res, 200, { ok: true, ...pub, expr: normExpr(S.expr), judge: judgeInfo, view: viewFor(S, sc) });
   }
 
   const pubJudge = (info) => ({ requested: info.requested, used: info.used, degraded: info.degraded ? { from: info.degraded.from, reason: info.degraded.errorClass, httpStatus: info.degraded.httpStatus || null } : null, ms: info.ms, cached: info.cached });
 
   async function handleAct(req, res) {
-    const b = await body(req), S = b && load(b.save);
-    if (!S) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档，请重新开场" });
+    const b = await body(req), S0 = b && load(b.save);
+    if (!S0) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档，请重新开场" });
+    let S = S0; // 裁判答复之前只读；之后换成副本
     const sc = SCENES[S.scene], rawLen = String(b.text == null ? "" : b.text).trim().length, input = txt(b.text, INPUT_MAX);
     if (rawLen > INPUT_MAX) return sendJson(res, 200, { ok: false, code: "INPUT_TOO_LONG", message: `一次最多输入 ${INPUT_MAX} 字，请缩短后再发送`, max: INPUT_MAX, length: rawLen });
     if (!input) return sendJson(res, 400, { ok: false, code: "EMPTY_INPUT", message: "请写下要说的话或要做的事" });
-    if (S.busy) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
+    if (busy.has(S.id)) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
     if (S.ended) return sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S, sc) });
     if (S.stageDone && S.world && !stageOf(S, sc).social) return sendJson(res, 200, { ok: false, code: "STAGE_OVER", message: "这一幕已经收场，请推进到下一幕或重开。" });
-    S.busy = true;
+    busy.add(S.id);
     const tTurn = Date.now();
     try {
-      if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; }
       const waited = await waitStory(S);
+      S = sessions.get(S.id); // 上一段正文可能刚补进来
       const cx = stageCtx(S, sc), ver0 = S.ver, stage0 = S.stage;
+      // 取副本并作废上一张没确认的卡。从这里到写盘之间没有等待点，别的请求插不进来
+      const begin = () => { S = draft(sessions.get(S.id)); if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; } };
       const side = b.target && b.target !== sc.npc ? sidePlan(S, sc, input, String(b.target)) : null;
       if (side) { // 对副对象：不过裁判，只作叙述
+        begin();
         const rec = { ...baseRec(S, sc), actionId: side.actionId, ledgerVer: S.ver, judge: { requested: "none", used: "none", attempts: [], outbound: 0, ms: 0 }, input, target: side.side.id, judgeRaw: null, judgeParsed: null, reconcile: side.rec, card: null, choice: null, roll: null, diff: [], writer: null, timing: { judgeMs: 0 }, errors: waited ? [] : ["prev-story:WAIT_TIMEOUT"] };
         S.feed.push({ t: "you", text: `对${side.side.name}：${input}` });
         return settle(S, sc, side, { confirms: {} }, rec, tTurn, res, null, null, cx);
       }
       const want = b.judge === "minimax" ? "minimax" : "local";
-      const { J, parsed, info } = await askJudge(S, sc, input, want, cx);
+      const { J, parsed, info, cache } = await askJudge(S, sc, input, want, cx);
+      begin();
+      if (cache) S.judgeCache[cache.key] = cache.entry;
       if (S.ver !== ver0 || S.stage !== stage0) return sendJson(res, 200, { ok: false, code: "STALE", message: "局面已经变了，请照眼下的场面重新行动。", view: viewFor(S, sc) });
       const rec = { ...baseRec(S, sc), actionId: null, ledgerVer: S.ver, judge: { requested: info.requested, used: info.used, model: info.model, degraded: info.degraded, cached: info.cached, attempts: info.attempts, outbound: info.outbound, promptChars: info.promptChars, promptTokensEst: info.promptTokensEst, promptTokens: info.promptTokens, ms: info.ms }, input, judgeRaw: info.raw, judgeParsed: parsed, reconcile: [], card: null, choice: null, roll: null, diff: [], writer: null, timing: { judgeMs: info.ms }, errors: waited ? [] : ["prev-story:WAIT_TIMEOUT"] };
       if (info.degraded) rec.errors.push(`judge-degraded:${info.degraded.errorClass}`);
@@ -1803,17 +1822,18 @@ export function createDm(deps) {
       rec.actionId = plan.actionId; rec.reconcile = plan.rec;
       if (impossible) {
         S.actions[plan.actionId] = { status: "impossible" };
-        rec.choice = { choice: "impossible", reason: impossible }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); persist(S);
+        if (!commit(S)) return saveFailed(res);
+        rec.choice = { choice: "impossible", reason: impossible }; rec.timing.wallMs = Date.now() - tTurn; audit(rec);
         return sendJson(res, 200, { ok: true, kind: "impossible", reason: impossible, text: input, judge: pubJudge(info), view: viewFor(S, sc) });
       }
       const needCard = plan.confirms.length > 0 || (plan.route === "check" && !plan.auto);
       if (needCard) {
         const card = cardFor(S, sc, plan);
         // 掷骰前什么都不落：玩家原话等确认后才进记录
-        S.pending = { plan, card, rec, tTurn, judge: pubJudge(info), cx };
-        S.actions[plan.actionId] = { status: "pending" };
         rec.card = card; rec.timing.cardMs = Date.now() - tTurn;
-        persist(S);
+        S.pending = { plan, card, rec, tTurn, judge: pubJudge(info), cx, release: RELEASE }; // 记下出卡时的发布版本：换了版本这张卡不能直接结算
+        S.actions[plan.actionId] = { status: "pending" };
+        if (!commit(S)) return saveFailed(res);
         return sendJson(res, 200, { ok: true, kind: "card", card, text: input, judge: pubJudge(info), view: viewFor(S, sc) });
       }
       rec.card = plan.route === "check" ? cardFor(S, sc, plan) : null; rec.timing.cardMs = Date.now() - tTurn;
@@ -1823,28 +1843,39 @@ export function createDm(deps) {
       log(`v7 act ERROR ${e && e.stack}`);
       audit({ ...baseRec(S, sc), input, errors: [`server:${e && e.message}`] });
       sendJson(res, 200, { ok: false, code: "SERVER_ERROR", message: "服务端结算出错，已记入审计日志。" });
-    } finally { S.busy = false; }
+    } finally { busy.delete(S.id); }
   }
 
   async function handleResolve(req, res) {
-    const b = await body(req), S = b && load(b.save);
-    if (!S) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" });
+    const b = await body(req), S0 = b && load(b.save);
+    if (!S0) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" });
     // 强骰是测试权限：没有授权的实例在任何落账之前就拒绝，不看卡的状态
     if (b.forceRoll != null && !allowForceRoll) return sendJson(res, 403, { ok: false, code: "FORCE_ROLL_FORBIDDEN", message: "这个实例不允许指定骰果" });
-    const sc = SCENES[S.scene], id = String(b.actionId || ""), A = S.actions[id];
-    if (!A) return sendJson(res, 200, { ok: false, code: "NO_ACTION", message: "没有这张判定卡" });
-    if (A.status === "resolved") return sendJson(res, 200, { ok: true, ...A.result, replay: true, view: viewFor(S, sc) }); // 幂等：只回放，不重掷
-    if (A.status !== "pending" || !S.pending || S.pending.plan.actionId !== id) return sendJson(res, 200, { ok: true, kind: A.status, replay: true, view: viewFor(S, sc) });
-    if (S.busy) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
-    const { plan, rec, tTurn, judge, cx } = S.pending;
-    if (plan.ver !== S.ver) { A.status = "stale"; S.pending = null; return sendJson(res, 200, { ok: false, code: "STALE", message: "局面已经变了，这张卡作废，请重新行动。", view: viewFor(S, sc) }); }
-    const confirms = Object.fromEntries(plan.confirms.map(c => [c.id, !(b.confirms && b.confirms[c.id] === false)]));
+    const sc = SCENES[S0.scene], id = String(b.actionId || ""), A0 = S0.actions[id];
+    if (!A0) return sendJson(res, 200, { ok: false, code: "NO_ACTION", message: "没有这张判定卡" });
+    if (A0.status === "resolved") return sendJson(res, 200, { ok: true, ...A0.result, replay: true, view: viewFor(S0, sc) }); // 幂等：只回放，不重掷
+    if (A0.status !== "pending" || !S0.pending || S0.pending.plan.actionId !== id) return sendJson(res, 200, { ok: true, kind: A0.status, replay: true, view: viewFor(S0, sc) });
+    if (busy.has(S0.id)) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
+    const S = draft(S0), A = S.actions[id], { plan, rec, tTurn, judge, cx } = S.pending;
+    // 旧卡不照旧结算：账本版本、发布版本、约束状态任何一样对不上，这张卡作废，玩家重新行动（重新预检）
+    if (plan.ver !== S.ver || S.pending.release !== RELEASE || !consStill(S, sc, plan)) {
+      A.status = "stale"; S.pending = null;
+      if (!commit(S)) return saveFailed(res);
+      return sendJson(res, 200, { ok: false, code: "STALE", message: "局面已经变了，这张卡作废，请重新行动。", view: viewFor(S, sc) });
+    }
+    // 选择必须是卡上有的那几种；认不出来的不落账，卡留着
+    if (!["roll", "confirm", "revise", "abandon"].includes(b.choice)) return sendJson(res, 200, { ok: false, code: "BAD_CHOICE", message: "没有这个选择，判定卡还在，请重新选择。", view: viewFor(S0, sc) });
+    const given = b.confirms && typeof b.confirms === "object" ? b.confirms : {}, going = b.choice === "roll" || b.choice === "confirm";
+    // 必选项（成交、关系跃迁、反噬结局）要玩家明确表态：true 才往下走，false 是放弃；没给或不是布尔值，卡留着、不落账、不触发结局
+    if (going && plan.confirms.some(c => !c.optional && typeof given[c.id] !== "boolean")) return sendJson(res, 200, { ok: false, code: "CONFIRM_REQUIRED", message: "这一步要你明确确认之后才会落账，判定卡还在。", view: viewFor(S0, sc) });
+    const confirms = Object.fromEntries(plan.confirms.map(c => [c.id, c.optional ? given[c.id] !== false : given[c.id] === true]));
     const declined = plan.confirms.some(c => !c.optional && !confirms[c.id]);
-    if (b.choice === "revise" || b.choice === "abandon" || declined) {
+    if (!going || declined) {
       const choice = b.choice === "revise" ? "revise" : "abandon";
       A.status = choice === "revise" ? "revised" : "abandoned"; S.pending = null;
       if (choice === "revise") S.revises += 1;
-      rec.choice = { choice, confirms }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); persist(S);
+      if (!commit(S)) return saveFailed(res);
+      rec.choice = { choice, confirms }; rec.timing.wallMs = Date.now() - tTurn; audit(rec);
       return sendJson(res, 200, { ok: true, kind: A.status, text: choice === "revise" ? plan.input : "", view: viewFor(S, sc) });
     }
     S.feed.push({ t: "you", text: plan.input });
@@ -1872,7 +1903,7 @@ export function createDm(deps) {
     return (mapCache = { width: m.width, height: m.height, coordScale: m.coordScale, points: m.points, entries, hideWorldMark: m.hideWorldMark, displayNation: m.displayNation, nationCounts: m.nationCounts, drift: m.drift });
   };
 
-  return async function route(pathname, req, res) {
+  const route = async function route(pathname, req, res) {
     if (!pathname.startsWith("/api/v7/")) return false;
     const url = new URL(req.url, "http://localhost");
     if (pathname === "/api/v7/scenes" && req.method === "GET") { sendJson(res, 200, { ok: true, allowForceRoll, release: RELEASE, scenes: Object.values(SCENES).map(publicScene), catalog: source.publicCatalog(), version: source.version(), judge: judgeStats() }); return true; }
@@ -1880,7 +1911,7 @@ export function createDm(deps) {
     if (pathname === "/api/v7/open" && req.method === "POST") {
       const b = await body(req), S = b && typeof b.scene === "string" && Object.hasOwn(SCENES, b.scene) ? newSession(b.scene) : null; // 只收范围表里的场 id，未知值不建档
       if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SCENE", message: "没有这个场景" }); return true; }
-      sessions.set(S.id, S); persist(S);
+      if (!commit(S)) { saveFailed(res); return true; } // 档没写成就不算建成：不进内存、不回档号
       sendJson(res, 200, { ok: true, save: S.id, view: viewFor(S, SCENES[S.scene]) }); return true;
     }
     if (pathname === "/api/v7/view" && req.method === "GET") {
@@ -1894,35 +1925,40 @@ export function createDm(deps) {
     if (pathname === "/api/v7/stream" && req.method === "GET") { handleStream(url, req, res); return true; }
     // 「查看」看出端倪：前端把玩家看到第几层的目标报上来，由这里对场景数据核对后落账（只认场景里登记了 look 的暗轨；达成后不重复）
     if (pathname === "/api/v7/notice" && req.method === "POST") {
-      const b = await body(req), S = b && load(b.save);
-      if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
-      const sc = SCENES[S.scene];
-      if (S.busy || S.pending) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
-      if (S.ended) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S, sc) }); return true; }
-      const r = noticeLook(S, sc, String(b.key || ""), Number(b.n) || 0);
-      if (r.lines.length) { audit({ ...baseRec(S, sc), kind: "notice", key: String(b.key), tracks: r.gained, publicLines: r.lines, ledgerVer: S.ver }); persist(S); }
+      const b = await body(req), S0 = b && load(b.save);
+      if (!S0) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
+      const sc = SCENES[S0.scene];
+      if (busy.has(S0.id) || S0.pending) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
+      if (S0.ended) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S0, sc) }); return true; }
+      const S = draft(S0), r = noticeLook(S, sc, String(b.key || ""), Number(b.n) || 0);
+      if (!r.lines.length) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S0, sc) }); return true; } // 没看出什么：副本丢掉
+      if (!commit(S)) { saveFailed(res); return true; }
+      audit({ ...baseRec(S, sc), kind: "notice", key: String(b.key), tracks: r.gained, publicLines: r.lines, ledgerVer: S.ver });
       sendJson(res, 200, { ok: true, kind: "notice", lines: r.lines, view: viewFor(S, sc) }); return true;
     }
     if (pathname === "/api/v7/stage" && req.method === "POST") {
-      const b = await body(req), S = b && load(b.save);
-      if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
-      const sc = SCENES[S.scene];
-      if (S.busy) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
-      if (S.ended) { sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S, sc) }); return true; }
-      S.busy = true;
-      let r, before;
+      const b = await body(req), S0 = b && load(b.save);
+      if (!S0) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
+      const sc = SCENES[S0.scene];
+      if (busy.has(S0.id)) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
+      if (S0.ended) { sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S0, sc) }); return true; }
+      busy.add(S0.id);
+      let S, r, before;
       try {
-        await waitStory(S); // 换幕也排在上一段正文之后：旧任务先把自己那条补完，再清场
-        before = core(S);
+        await waitStory(S0); // 换幕也排在上一段正文之后：旧任务先把自己那条补完，再清场
+        S = draft(sessions.get(S0.id)); before = core(S);
         if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; }
         r = nextStage(S, sc);
-      } finally { S.busy = false; }
+      } finally { busy.delete(S0.id); }
       if (!r) { sendJson(res, 200, { ok: false, code: "LAST_STAGE", message: "已经是最后一幕" }); return true; }
+      if (!commit(S)) { saveFailed(res); return true; }
       audit({ ...baseRec(S, sc), kind: "stage", ledgerVer: S.ver, stageTitle: sc.stages[S.stage].title, publicLines: r.lines, privateNotes: r.priv, diff: ledgerDiff(before, core(S)) });
-      persist(S);
       sendJson(res, 200, { ok: true, kind: "stage", lines: r.lines, expr: normExpr(S.expr), view: viewFor(S, sc) }); return true;
     }
     sendJson(res, 404, { ok: false, code: "NOT_FOUND", message: "没有这个接口" });
     return true;
   };
+  // 结局图授权：只有这一档确实到了这个结局，才认这张图
+  route.endingImage = (saveId, rel) => { const S = load(saveId); return !!(S && S.ended && S.ended.image === rel); };
+  return route;
 }

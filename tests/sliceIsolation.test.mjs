@@ -77,7 +77,10 @@ test('正对照：现有试玩事件走同一入口，仍按试玩范围出句',
 
 test('切片代码没有接进主游戏：src 里只有 src/slice 自己引用切片数据', async () => {
   const { execFileSync } = await import('node:child_process');
-  const grep = (pattern) => { try { return execFileSync('grep', ['-rlE', pattern, 'src', '--include=*.ts', '--include=*.vue'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').filter(Boolean); } catch { return []; } };
+  // grep 退出码 1 才是「没有命中」；别的错误（找不到 grep、目录读不了、表达式写错）照抛，不当成没有命中
+  const grep = (pattern) => { try { return execFileSync('grep', ['-rlE', pattern, 'src', '--include=*.ts', '--include=*.vue'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim().split('\n').filter(Boolean); } catch (e) { if (e.status === 1) return []; throw e; } };
+  assert.ok(grep('createSliceSource').some(f => f.startsWith('src/slice/')), '正对照：这个 grep 确实搜得到东西');
+  assert.throws(() => grep('('), '表达式写错时报错，而不是当成没有命中');
   assert.deepEqual(grep('mod-kit/slice8095|npc-constraints\\.json').filter(f => !f.startsWith('src/slice/')), []);
   assert.deepEqual(grep("from ['\"](@/slice|\\.\\./slice|\\./slice|\\.\\./\\.\\./slice)").filter(f => !f.startsWith('src/slice/')), []);
 });
