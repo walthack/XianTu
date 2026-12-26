@@ -7,6 +7,7 @@
 //     常驻公开目录只放入口所需的公开名称与空占位，当幕动态表随 view 原位换入、换幕时先撤销。
 //   · hookShell(js)：组公开目录时给锁定的外置壳接上「请求票」「模式通知」与「归属核对」：迟到的旧档响应拦在换表之前，
 //     旧场发出的请求回来时人已进了别的场，壳也不再动忙状态、待确认卡、视图与正文流。
+//     同一个档的读档排在这个档的写请求之后；确认、撤回、放弃同一时刻只放一条，回包认请求身份。
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -125,20 +126,22 @@ export function sanitizeShell(files) {
 
 /**
  * 给外置壳的交互脚本接上请求票、模式通知与归属核对（纯函数；组公开目录时做，不改外置壳本身，锚点同样要恰好命中一次）：
- *   · 每个接口请求发出时先向启动脚本取一张票（进场请求记目标档与目标场，场内请求记当时已进入的是第几场），响应回来带着票过 seen；
+ *   · 每个接口请求都改经启动脚本的 call 发出：取票（进场请求记目标档与目标场，场内请求记当时已进入的是第几场）、
+ *     同一个档的读写排序、响应带着票过 seen，都在 call 里做；壳原来的请求函数改名 api0，只管收发；
  *   · 读档进场把「要进哪一场」一并交给票，回包里的场对不上就不放行；
- *   · 行动、确认与撤回、换幕：发出前记下已进入的是第几场，回来后先核对；人已进了别的场，就不清卡、不改忙状态、不写视图、不开正文流；
+ *   · 行动、换幕：发出前记下已进入的是第几场，回来后先核对；人已进了别的场，就不清卡、不改忙状态、不写视图、不开正文流；
+ *   · 确认、撤回、放弃：发出前先领请求身份（同一场里已有一条在途就不发）；回来后核对这条请求还管着眼下这张卡，才清卡、清忙状态；
  *   · 地图与场面互切时通知启动脚本：回地图撤掉当幕动态值，回场面再换回来。
  */
 export function hookShell(js) {
   const AT = "const at = window.__SL_BOOT.at(); ", LEFT = "if (window.__SL_BOOT.left(at)) return;";
-  js = replaceOnce(js, "async function api(path, body) {", "async function api(path, body, want) {\n    const tk = window.__SL_BOOT.ticket(path, body, want);", "接口请求入口");
-  js = replaceOnce(js, "window.__SL_BOOT.seen(path, j)", "window.__SL_BOOT.seen(path, j, tk)", "接口响应入口（带票）");
+  js = replaceOnce(js, "async function api(path, body) {", "async function api(path, body, want) { return window.__SL_BOOT.call(path, body, want, api0); }\n  async function api0(path, body) {", "接口请求入口");
+  js = replaceOnce(js, "window.__SL_BOOT.seen(path, j)", "j", "接口响应入口（改由 call 带票过闸）");
   js = replaceOnce(js, "await api(`view?save=${store.saves[sceneId]}`)", "await api(`view?save=${store.saves[sceneId]}`, undefined, sceneId)", "读档进场（带预期的场）");
   js = replaceOnce(js, `const r = await api("act", `, `${AT}const r = await api("act", `, "行动请求");
   js = replaceOnce(js, `    st.busy = "";\n    if (r.view) st.view = r.view;\n    judgeBanner(r.judge);`, `    ${LEFT}\n    st.busy = "";\n    if (r.view) st.view = r.view;\n    judgeBanner(r.judge);`, "行动回包的归属核对");
-  js = replaceOnce(js, `const r = await api("resolve", `, `${AT}const r = await api("resolve", `, "确认与撤回请求");
-  js = replaceOnce(js, `    st.busy = ""; st.card = null;`, `    ${LEFT}\n    st.busy = ""; st.card = null;`, "确认与撤回回包的归属核对");
+  js = replaceOnce(js, "const c = st.card; if (!c || st.busy) return;", "const c = st.card; if (!c || st.busy) return;\n    const at = window.__SL_BOOT.claim(c.actionId); if (!at) return;", "确认与撤回请求（领请求身份）");
+  js = replaceOnce(js, `    st.busy = ""; st.card = null;`, `    if (!window.__SL_BOOT.mine(at, st.card)) return;\n    st.busy = ""; st.card = null;`, "确认与撤回回包的归属核对");
   js = replaceOnce(js, `const r = await api("stage", `, `${AT}const r = await api("stage", `, "换幕请求");
   js = replaceOnce(js, `    st.busy = ""; if (r.view) st.view = r.view;`, `    ${LEFT}\n    st.busy = ""; if (r.view) st.view = r.view;`, "换幕回包的归属核对");
   js = replaceOnce(js, "function setMode(mode) {", "function setMode(mode) {\n    window.__SL_BOOT.mode(mode);", "地图与场面切换");
@@ -206,6 +209,10 @@ export function bootMain(W, KEYS) {
   // 「要去哪」与「已经在哪」分开记：seq 是进场请求的序号（只认最后发出的那一次）；epoch 是已经进了第几场（进场回包放行时才进一格）；
   // cur 是已进入那一场最近放行的当幕表。mode：眼下是地图还是场面。pinned：地图上留着「人在哪」的那一场
   let seq = 0, epoch = 0, mode = "map", cur = null, pinned = null;
+  // 同一个档的读写排序。lanes：每个档已发出的写请求数（n）与还没回来的写请求（on）。
+  // resolving：在途的那一条确认、撤回或放弃；claimed：刚领了身份、紧接着就要发出去的那一条
+  const lanes = {};
+  let resolving = null, claimed = null;
 
   // —— 提示条（启动失败、存储损坏、混版）：自己画，不依赖旧壳
   function notice(text, label, run) {
@@ -300,6 +307,32 @@ export function bootMain(W, KEYS) {
   // 旧壳发场内请求前记下已进入的是第几场，回包后用 left 核对：人已进了别的场，这条回包就不归眼下这一场管
   B.at = () => epoch;
   B.left = (at) => at !== epoch;
+  // 确认、撤回、放弃的请求身份：同一场里已有一条在途，就不再发第二条（连点两次撤回、撤回没回来又点确认，都只算第一条）。
+  // 回包后用 mine 核对：人没换场，页面上的卡还是这条请求发出时的那一张，才轮得到它清卡、清忙状态
+  B.claim = (actionId) => (resolving && resolving.epoch === epoch ? null : (claimed = { epoch, actionId }));
+  B.mine = (rq, card) => !!rq && rq.epoch === epoch && !!card && card.actionId === rq.actionId;
+  // 旧壳的每个接口请求都从这里发（send 是壳原来的请求函数，只管收发，不抛错）。
+  //   · 写请求（行动、确认与撤回、换幕、察看留痕）照常立刻发出，在自己那个档上登记到回来为止，成败都注销；
+  //   · 读档进场排在同一个档的写请求之后：发之前等在途的写请求回来；读档往返期间这个档又有写请求发出，
+  //     手里这份就是旧快照，不交给旧壳，等写请求回来后重取。这样旧快照盖不住更新的状态，也遮不掉在途的换幕、行动与落账；
+  //   · 等的时候又点了别处进场（票已不是最后一张）：不再发，也不再等。
+  B.call = async (path, body, want, send) => {
+    const tk = B.ticket(path, body, want), name = callOf(path);
+    if (!tk || !tk.save || name === "open") return B.seen(path, await send(path, body), tk);
+    const lane = lanes[tk.save] || (lanes[tk.save] = { n: 0, on: new Set() });
+    if (!tk.enter) {
+      const rq = name === "resolve" ? claimed : null, p = send(path, body);
+      if (rq) { claimed = null; resolving = rq; }
+      lane.n += 1; lane.on.add(p);
+      try { return B.seen(path, await p, tk); }
+      finally { lane.on.delete(p); if (rq && resolving === rq) resolving = null; }
+    }
+    for (;;) {
+      while (lane.on.size && tk.enter === seq) await Promise.allSettled([...lane.on]);
+      const n = lane.n, j = tk.enter === seq ? await send(path, body) : null;
+      if (tk.enter !== seq || (!lane.on.size && lane.n === n)) return B.seen(path, j, tk);
+    }
+  };
   // 地图与场面互切：回地图撤掉当幕动态值（只留这一场「人在哪」的城内落点，地图要用它标位置）；回到场面再把最近放行的那一幕换回来
   B.mode = (m) => {
     mode = m;
