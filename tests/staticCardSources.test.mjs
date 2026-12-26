@@ -43,10 +43,11 @@ const count = (rows, field, values) => values.map((v) => rows.filter((r) => r[fi
 
 test('§1 全量按关比对，清单变更必须显式复核', () => {
   assert.deepEqual(differences(known, actual).map(describe), []);
-  assert.equal(actual.length, 22545);
-  assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1380, 348, 1655, 549]);
+  // a03a1ecb（#288）：移除两处各 6 个别名及 6 个称谓，复核换文的 5 段嵌入和 6 条跨关称呼。
+  assert.equal(actual.length, 22527);
+  assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 350, 1655, 551]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
-  assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [207, 960, 561]);
+  assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [207, 961, 550]);
   assert.deepEqual(
     count(main, 'field', [
       'card.profile.memories',
