@@ -1,0 +1,17 @@
+{
+  "说明": "旧存档里留着的 NPC 关系词 → 现行写法（R-087：预填关系不写死主角的亲密名分）。存档开局时把本关 canon.relationships 整份拷进去，关卡数据后来改了词，旧档里还是原文。只收关卡数据里已经改掉的边，按起点、终点、旧词整条匹配；以后关卡数据再改关系词，在这里补一行。由 src/modules/scenarioMods/npcPresentRelations.ts 读取。",
+  "条目": [
+    {
+      "fromCharacterId": "liuchao.character.xiao_zi",
+      "toCharacterId": "liuchao.character.bai_nichang",
+      "旧词": "主从（小紫为程宗扬正妻，白霓裳为侍姬）",
+      "现行": "同住程宅·以小紫为首"
+    },
+    {
+      "fromCharacterId": "liuchao.character.cai_jingzhong",
+      "toCharacterId": "liuchao.character.yun_ru_yao",
+      "旧词": "女主人的合作者",
+      "现行": "合作者"
+    }
+  ]
+}

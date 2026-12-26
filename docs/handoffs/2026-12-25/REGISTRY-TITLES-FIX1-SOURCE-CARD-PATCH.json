@@ -1,5 +1,5 @@
 {
-  "purpose": "角色总表去写死亲密名分·第 1 步补修（规则库 R-087；裁定簿 #256；Codex 复审 blocker 1）：上一份补丁（REGISTRY-TITLES-SOURCE-CARD-PATCH）只覆盖在当关名单里、且被旧词表命中的相位。本份补上：①不在当关名单里的相位（RAG 召回时按当前关取身份）；②词表漏掉的当关覆盖（蛇夫人「内宅成员」、潘金莲「程宗扬的女侍仙子」、云丹琉「床笫」、泉玉姬「白送」）；③泉玉姬 staticProfile.identitySummary 及 embedText 里的同一句。文字取自该角色已清过的关卡文件或其他关相位。持源卡副本重建前按角色、字段、关卡核对旧值后应用，其他字段不动。",
+  "purpose": "角色总表去写死亲密名分·第 1 步补修（规则库 R-087；裁定簿 #257；Codex 复审 blocker 1）：上一份补丁（REGISTRY-TITLES-SOURCE-CARD-PATCH）只覆盖在当关名单里、且被旧词表命中的相位。本份补上：①不在当关名单里的相位（RAG 召回时按当前关取身份）；②词表漏掉的当关覆盖（蛇夫人「内宅成员」、潘金莲「程宗扬的女侍仙子」、云丹琉「床笫」、泉玉姬「白送」）；③泉玉姬 staticProfile.identitySummary 及 embedText 里的同一句。文字取自该角色已清过的关卡文件或其他关相位。持源卡副本重建前按角色、字段、关卡核对旧值后应用，其他字段不动。",
   "source": "mod-kit/generated/deepseek-v4-flash/character-canon/character-cards-v3.json",
   "registry": "src/modules/scenarioMods/builtins/character-registry.json",
   "totals": {

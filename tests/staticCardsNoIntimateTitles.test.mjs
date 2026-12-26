@@ -120,7 +120,7 @@ test('只清名分，人和客观身份都还在', () => {
   assert.doesNotMatch(xiaozi.relation, PREFILL_BANNED);
 });
 
-// 2026-12-25：总表也不写死（裁定簿 #255）。关卡文件干净还不够——开档时总表会按本关相位覆盖 role／description／origin。
+// 2026-12-25：总表也不写死（裁定簿 #256）。关卡文件干净还不够——开档时总表会按本关相位覆盖 role／description／origin。
 test('经角色总表还原后的人物卡同样不带亲密名分', async () => {
   const { loadTs } = await import('./loadTs.mjs');
   const { resolveScenarioCharacters } = await loadTs('../src/modules/scenarioMods/characterResolver.ts');

@@ -1,5 +1,5 @@
 {
-  "purpose": "角色总表去写死亲密名分（规则库 R-087，用户 2026-12-24 20:47 定；裁定簿 #255）：本关相位 role／description／identity 改成与已清过的关卡文件同文；11 人 staticProfile.identitySummary 改写成客观身份，embedText 里的同一句同步替换。源卡不入库，按 STATIC-CARD-TITLES-SOURCE-CARD-PATCH 先例记录最小补丁；持源卡副本重建前按角色、字段、关卡核对旧值后应用，其他字段不动。",
+  "purpose": "角色总表去写死亲密名分（规则库 R-087，用户 2026-12-24 20:47 定；裁定簿 #256）：本关相位 role／description／identity 改成与已清过的关卡文件同文；11 人 staticProfile.identitySummary 改写成客观身份，embedText 里的同一句同步替换。源卡不入库，按 STATIC-CARD-TITLES-SOURCE-CARD-PATCH 先例记录最小补丁；持源卡副本重建前按角色、字段、关卡核对旧值后应用，其他字段不动。",
   "source": "mod-kit/generated/deepseek-v4-flash/character-canon/character-cards-v3.json",
   "registry": "src/modules/scenarioMods/builtins/character-registry.json",
   "totals": {

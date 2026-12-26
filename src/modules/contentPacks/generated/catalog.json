@@ -1,5 +1,5 @@
 {
-  "version": "70b6f8ba37953d5d",
+  "version": "f0cfe940fd4783ac",
   "contracts": [
     {
       "meta": {
@@ -21910,7 +21910,7 @@
       },
       {
         "stageId": "lyl.taiquan_afterfall",
-        "role": "探索人类居住区＝揭盅段；云如瑶＝岳霏",
+        "role": "探索人类居住区＝揭盅段；小玲儿＝岳霏",
         "pillars": [
           "taiquan",
           "bloodline"
