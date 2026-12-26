@@ -144,6 +144,101 @@
       "entries": {
         "locationId": "liuchao.location.jiankang"
       }
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].description",
+      "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+      "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.pan_jinlian].description",
+      "from": "身为程宗扬的女侍仙子，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。",
+      "to": "身为光明观堂的鹤羽剑姬，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].role",
+      "from": "教御/侍奴",
+      "to": "太乙真宗教御"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].profile.personality",
+      "from": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "黑夜自称\"奴婢\"的母狗双重人格",
+        "常年被太尉折磨出受虐底子"
+      ],
+      "to": [
+        "白天高洁端庄仙姑",
+        "虚荣强撑尊严",
+        "夜里判若两人的双重人格",
+        "常年被太尉折磨出受虐底子"
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.zhuo_yunjun].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        },
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.pan_jiang_cheng",
+          "category": "clan",
+          "role": "奴婢"
+        },
+        {
+          "factionId": "liuchao.faction.x2d33e1eaf9",
+          "category": "organization",
+          "role": "侍奴"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.tai_yi_zhen_zong",
+          "category": "sect",
+          "role": "教御"
+        }
+      ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.meng_niang].affiliations",
+      "from": [
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "被掳者（失忆）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "奴婢"
+        }
+      ],
+      "to": [
+        {
+          "factionId": "liuchao.faction.hei_mo_hai",
+          "category": "organization",
+          "role": "被掳者（失忆）"
+        },
+        {
+          "factionId": "liuchao.faction.xe6bd0066c9",
+          "category": "organization",
+          "role": "侍女"
+        }
+      ]
     }
   ]
 }

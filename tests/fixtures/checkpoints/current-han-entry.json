@@ -812,7 +812,6 @@
                 "忠于自己的选择"
               ],
               "记忆": [
-                "多次交合",
                 "凝羽毒瘾发作时程宗扬照料"
               ],
               "当前外貌状态": "身姿矫健，神色冷峻",
@@ -978,17 +977,11 @@
               },
               "factionId": "liuchao.faction.tai_yi_zhen_zong",
               "factionIds": [
-                "liuchao.faction.tai_yi_zhen_zong",
-                "liuchao.faction.hei_mo_hai",
-                "liuchao.faction.pan_jiang_cheng",
-                "liuchao.faction.x2d33e1eaf9"
+                "liuchao.faction.tai_yi_zhen_zong"
               ],
               "势力归属": "liuchao.faction.tai_yi_zhen_zong",
               "势力归属列表": [
-                "liuchao.faction.tai_yi_zhen_zong",
-                "liuchao.faction.hei_mo_hai",
-                "liuchao.faction.pan_jiang_cheng",
-                "liuchao.faction.x2d33e1eaf9"
+                "liuchao.faction.tai_yi_zhen_zong"
               ],
               "宗门": "太乙真宗",
               "技能": {
@@ -1001,9 +994,7 @@
                 "白天强撑维护太乙真宗名声与仙姑高洁尊严",
                 "不愿外人窥见自己的黑暗/受虐一面"
               ],
-              "记忆": [
-                "收服卓云君为侍奴"
-              ],
+              "记忆": [],
               "当前外貌状态": "状态正常",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -3720,7 +3711,7 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "情人",
+              "与玩家关系": "虚与委蛇",
               "好感度": 30,
               "当前位置": {
                 "locationId": "lyl.location.luoyang",
@@ -3731,13 +3722,11 @@
               "factionId": "lyl.faction.lyu_clan",
               "factionIds": [
                 "lyl.faction.lyu_clan",
-                "liuchao.faction.x2d33e1eaf9",
                 "liuchao.faction.han_guo_chao_ting"
               ],
               "势力归属": "lyl.faction.lyu_clan",
               "势力归属列表": [
                 "lyl.faction.lyu_clan",
-                "liuchao.faction.x2d33e1eaf9",
                 "liuchao.faction.han_guo_chao_ting"
               ],
               "技能": {
@@ -3746,9 +3735,7 @@
               "功法": {
                 "修炼功法": null
               },
-              "人格底线": [
-                "无底线，完全服从主人"
-              ],
+              "人格底线": [],
               "记忆": [
                 "假扮傻子进入襄城君府"
               ],
@@ -4900,7 +4887,7 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "夫妾",
+              "与玩家关系": "旧识",
               "好感度": 66,
               "当前位置": {
                 "描述": "位置未定"
@@ -5300,7 +5287,7 @@
                 "日": 1
               },
               "种族": "人族",
-              "出生": "云如瑶亲侄女，云世商会家主侄女/女骑士",
+              "出生": "云如瑶亲侄女，云世商会家主侄女",
               "外貌描述": "身材热辣，习武跳舞练就紧致弹性与肉欲的双腿",
               "性格特征": [
                 "泼辣果断",
@@ -5866,13 +5853,11 @@
               },
               "factionId": "liuchao.faction.yun_shi_shang_hui",
               "factionIds": [
-                "liuchao.faction.yun_shi_shang_hui",
-                "liuchao.faction.x2d33e1eaf9"
+                "liuchao.faction.yun_shi_shang_hui"
               ],
               "势力归属": "liuchao.faction.yun_shi_shang_hui",
               "势力归属列表": [
-                "liuchao.faction.yun_shi_shang_hui",
-                "liuchao.faction.x2d33e1eaf9"
+                "liuchao.faction.yun_shi_shang_hui"
               ],
               "技能": {
                 "掌握技能": []
@@ -6032,7 +6017,7 @@
                 "仗大将军府权势",
                 "洛阳大火家破人亡后世界观粉碎",
                 "被调教成极度缺安全感",
-                "唯恐被抛弃的温顺内眷"
+                "唯恐再度无依无靠"
               ],
               "境界": {
                 "名称": "不详",
@@ -6114,7 +6099,7 @@
                 "日": 1
               },
               "种族": "人族",
-              "出生": "掌教夫人（后沦为性奴）",
+              "出生": "青叶教掌教夫人",
               "外貌描述": "丰腴熟美，仍带昔日掌教夫人的仪态。",
               "性格特征": [
                 "世故",
@@ -13476,7 +13461,7 @@
                   {
                     "id": "liuchao.character.xiao_zi",
                     "name": "小紫",
-                    "description": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+                    "description": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
                     "role": "女主角",
                     "gender": "女",
                     "realm": "未知",
@@ -13648,7 +13633,7 @@
                   {
                     "id": "liuchao.character.sun_shou",
                     "name": "孙寿",
-                    "description": "她表面柔婉乖巧，实则骄纵歹毒，作为程宗扬内宅侍婢，常以温顺姿态掩藏心计。",
+                    "description": "襄邑侯吕冀之妻、襄城君孙寿，表面柔婉乖巧，实则骄纵歹毒，常以温顺姿态掩藏心计。",
                     "role": "吕氏外戚女眷",
                     "gender": "女",
                     "realm": "未知",
@@ -13657,11 +13642,6 @@
                         "factionId": "lyl.faction.lyu_clan",
                         "category": "clan",
                         "role": "夫人"
-                      },
-                      {
-                        "factionId": "liuchao.faction.x2d33e1eaf9",
-                        "category": "organization",
-                        "role": "奴婢"
                       },
                       {
                         "factionId": "liuchao.faction.han_guo_chao_ting",
@@ -13707,7 +13687,7 @@
                   {
                     "id": "liuchao.character.zhao_he_de",
                     "name": "赵合德",
-                    "description": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是飞燕之妹、程宗扬身边最惹人怜惜的情妇。",
+                    "description": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是皇后赵飞燕最疼惜的妹妹。",
                     "role": "汉国昭仪/赵飞燕之妹",
                     "gender": "女",
                     "realm": "未知",
@@ -13771,7 +13751,7 @@
                   {
                     "id": "liuchao.character.zhao_feiyan",
                     "name": "赵飞燕",
-                    "description": "赵飞燕本是前汉宫皇后，如今却成了程宗扬温婉亲切的侍妾。她眉眼盈盈间带着羞赧柔顺，纤柔体态中透着成熟美艳的风韵。这位聪颖内敛的女子虽深谙修途之道，却有鸣鸾仙体的隐忧，需以双修化解真气异常；加之宫寒体弱，总让宗扬在亲近时格外怜惜。她常常莺声燕呢，娇而不嗲，媚而不骚，教人见了便移不开眼。",
+                    "description": "汉国皇后赵飞燕眉眼盈盈，纤柔体态中透着端庄温婉的风韵。她聪颖内敛，身处宫廷权斗之中，行事谨慎；身具鸣鸾仙体却宫寒体弱，是她难以示人的隐忧。",
                     "role": "重要人物",
                     "gender": "女",
                     "realm": "未知",
@@ -14184,34 +14164,14 @@
                     "id": "liuchao.character.zhuo_yunjun",
                     "name": "卓云君",
                     "description": "教御卓云君生得一张美艳面孔，惯于察言观色，在宗门间左右逢源，处事老练圆滑，实则心思缜密，步步为营。",
-                    "role": "侍奴",
+                    "role": "太乙真宗教御",
                     "gender": "女",
                     "realm": "未知",
                     "affiliations": [
                       {
-                        "factionId": "lyl.faction.pengyi",
-                        "category": "organization",
-                        "role": "侍奴"
-                      },
-                      {
                         "factionId": "liuchao.faction.tai_yi_zhen_zong",
                         "category": "sect",
                         "role": "教御"
-                      },
-                      {
-                        "factionId": "liuchao.faction.hei_mo_hai",
-                        "category": "organization",
-                        "role": "奴婢"
-                      },
-                      {
-                        "factionId": "liuchao.faction.pan_jiang_cheng",
-                        "category": "clan",
-                        "role": "奴婢"
-                      },
-                      {
-                        "factionId": "liuchao.faction.x2d33e1eaf9",
-                        "category": "organization",
-                        "role": "侍奴"
                       }
                     ],
                     "locationId": "lyl.location.shangshenguan",
@@ -14245,7 +14205,7 @@
                       "personality": [
                         "白天高洁端庄仙姑",
                         "虚荣强撑尊严",
-                        "黑夜自称\"奴婢\"的母狗双重人格",
+                        "夜里判若两人的双重人格",
                         "常年被太尉折磨出受虐底子"
                       ],
                       "origin": "太乙真宗\"御教\"仙姑（地位极高）；名义夫为大汉太尉常炜（天狐族，常以药物邪术折磨她）",
@@ -14255,8 +14215,8 @@
                         "受制于小紫的细针秘术，横塘设局后立约以身赎身",
                         "程宗扬出手斩杀吴行德，救下卓云君。",
                         "小紫突然现身，以轻灵身法和毒戒制服重伤的卓云君，救下被卓云君制住的程宗扬。",
-                        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃，沦为任人摆布的玩物。",
-                        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意以性奴身份赚钱赎身。",
+                        "小紫借助细针秘术和残酷折磨，使高傲的太乙真宗教御卓云君彻底崩溃。",
+                        "程宗扬与小紫设局，迫使卓云君放弃抵抗，同意赚钱赎身。",
                         "程宗扬、卓云君和小紫在排水沟中躲避苏妲己追杀，小紫以魔犬和血祭之术拼死抵抗，最终三人坠入江中顺流漂走。",
                         "程宗扬在沐羽城的新年庆典中，辨认出云中仙子正是仇敌卓云君，决定暗中复仇。"
                       ]
@@ -14267,8 +14227,8 @@
                   {
                     "id": "liuchao.character.yun_ru_yao",
                     "name": "云如瑶",
-                    "description": "云世商会家主幼妹（辈分\"姑姑\"、年纪尚轻）。温婉矜持的大家闺秀，娇弱多病的西施体质（天生极寒阴毒），被程宗扬以纯阳内力破身后化解宿疾、转为反差索求。",
-                    "role": "情人",
+                    "description": "云世商会家主幼妹（辈分\"姑姑\"、年纪尚轻）。温婉矜持的大家闺秀，自幼娇弱多病，身负天生极寒阴毒的宿疾。",
+                    "role": "云家大小姐",
                     "gender": "女",
                     "realm": "未知",
                     "affiliations": [
@@ -14276,11 +14236,6 @@
                         "factionId": "liuchao.faction.yun_shi_shang_hui",
                         "category": "organization",
                         "role": "云家小姐"
-                      },
-                      {
-                        "factionId": "liuchao.faction.x2d33e1eaf9",
-                        "category": "organization",
-                        "role": "妻室"
                       }
                     ],
                     "locationId": "lyl.location.shangshenguan",
@@ -14588,8 +14543,8 @@
                   {
                     "id": "liuchao.character.yun_dan_liu",
                     "name": "云丹琉",
-                    "role": "云如瑶亲侄女，云世商会家主侄女/女骑士",
-                    "description": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健；少数在床笫间争主动的狂野女骑士。",
+                    "role": "云如瑶亲侄女，云世商会家主侄女",
+                    "description": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健，行事风风火火。",
                     "itemIds": [
                       "lyl.item.np096",
                       "lyl.item.np097"
@@ -14628,7 +14583,7 @@
                       ],
                       "appearance": "身材热辣，习武跳舞练就紧致弹性与肉欲的双腿",
                       "race": "人族",
-                      "origin": "云如瑶亲侄女，云世商会家主侄女/女骑士"
+                      "origin": "云如瑶亲侄女，云世商会家主侄女"
                     },
                     "realm": "未知",
                     "gender": "女",
@@ -14650,8 +14605,8 @@
                   {
                     "id": "liuchao.character.ruan_xiang_ning",
                     "name": "阮香凝",
-                    "role": "程宗扬的侍妾",
-                    "description": "阮香凝身材娇小，肤色白腻如雪，面容姣丽，常带娴淑神情。她身为程宗扬的下属与伴侣，虽伤势初愈，却以温柔细腻、善于珠算的性子，默默打理着琐事，护幼慈爱，外柔内韧。",
+                    "role": "黑魔海凝玉姬／林冲之妻",
+                    "description": "阮香凝身材娇小，肤色白腻如雪，面容姣丽，常带娴淑神情。她眼下在程宗扬手下听用，虽伤势初愈，却以温柔细腻、善于珠算的性子，默默打理着琐事，护幼慈爱，外柔内韧。",
                     "skillIds": [
                       "lyl.skill.np098",
                       "lyl.skill.np099"
@@ -14980,7 +14935,7 @@
                     "id": "liuchao.character.lv_zhi",
                     "name": "吕雉",
                     "role": "汉国太后与吕氏权力核心",
-                    "description": "这位昔年威震朝堂的汉国太后，如今沦为他人掌中玩物，却依旧挺直腰背，眸如刀锋，冷厉中透着不屈。她雪白丰腴的肌肤上烙着屈辱的玺印，宫装华服难掩眼底的不甘与高傲，仿佛即便身处泥淖，也要用那份老谋深算的权谋心性，在绝境中谋取一线生机。",
+                    "description": "这位威震朝堂的汉国太后腰背挺直，眸如刀锋，冷厉威严。宫装华服之下是老谋深算的权谋心性，执掌吕氏外戚，朝野无不忌惮。",
                     "profile": {
                       "attributes": {
                         "rootBone": 8,
@@ -15324,7 +15279,7 @@
                     "name": "尹馥兰",
                     "gender": "女",
                     "role": "受制的青叶教掌教夫人",
-                    "description": "尹馥兰曾是青叶教的掌教夫人，如今却沦为程氏内宅的侍奴，她那娇艳含嗔的脸上总带着怯懦的顺从，生怕行差踏错便招来责罚——毕竟，她早已献出一魂一魄，只能以鼎炉之身战战兢兢地侍奉主人。",
+                    "description": "尹馥兰曾是青叶教的掌教夫人，教门败落后流落江湖、处境受制于人，娇艳含嗔的脸上常带着几分惊惶与戒备，生怕行差踏错便招来祸事。",
                     "profile": {
                       "appearance": "丰腴熟美，仍带昔日掌教夫人的仪态。",
                       "notes": [
@@ -15335,7 +15290,7 @@
                         "善于察言观色",
                         "处境受制时谨慎自保"
                       ],
-                      "origin": "掌教夫人（后沦为性奴）"
+                      "origin": "青叶教掌教夫人"
                     },
                     "affiliations": [
                       {
@@ -15396,7 +15351,7 @@
                         "仗大将军府权势",
                         "洛阳大火家破人亡后世界观粉碎",
                         "被调教成极度缺安全感",
-                        "唯恐被抛弃的温顺内眷"
+                        "唯恐再度无依无靠"
                       ],
                       "origin": "洛帮帮主"
                     },
@@ -15409,7 +15364,7 @@
                       {
                         "factionId": "liuchao.faction.x2d33e1eaf9",
                         "category": "organization",
-                        "role": "侍奴/从侍奴"
+                        "role": "洛水船运合作伙伴"
                       }
                     ],
                     "level": null,
@@ -15419,8 +15374,8 @@
                     "id": "liuchao.character.jing_li",
                     "name": "惊理",
                     "gender": "女",
-                    "role": "侍奴",
-                    "description": "她是主人最锋利的刃——冷血无情，机械般执行每个命令，忠实地侍奉房事，并热衷调教下仆。高挑身姿如完美兵器，谨守着侍奴与战斗员的双重本分。",
+                    "role": "原龙宸杀手，小紫手下",
+                    "description": "她是小紫手中最锋利的刃——冷血无情，机械般执行每个命令。高挑身姿如完美兵器，谨守着护卫与战斗员的本分。",
                     "profile": {
                       "appearance": "身高腿长，玉乳饱满，丰腴的肉体白艳发亮，肉感十足，充满熟美诱人的风情，尤其是那双修长的美腿，张开时又白又艳，几乎与床榻等长",
                       "personality": [
@@ -15444,7 +15399,7 @@
                       {
                         "factionId": "liuchao.faction.xe6bd0066c9",
                         "category": "organization",
-                        "role": "被擒后收为侍奴"
+                        "role": "被擒后收为手下"
                       },
                       {
                         "factionId": "liuchao.faction.yao_chi_zong",
@@ -15919,7 +15874,7 @@
                 "playerRelationships": [
                   {
                     "characterId": "liuchao.character.xiao_zi",
-                    "relation": "伴侣",
+                    "relation": "同行搭档",
                     "favorability": 90,
                     "memories": [
                       "共同经历太泉古阵冒险"
@@ -15935,7 +15890,7 @@
                   },
                   {
                     "characterId": "liuchao.character.sun_shou",
-                    "relation": "情人",
+                    "relation": "虚与委蛇",
                     "favorability": 30,
                     "memories": [
                       "假扮傻子进入襄城君府"
@@ -15960,10 +15915,7 @@
                   {
                     "characterId": "liuchao.character.zhuo_yunjun",
                     "relation": "囚徒·摇摆抗拒·屡试逃脱",
-                    "favorability": -10,
-                    "memories": [
-                      "收服卓云君为侍奴"
-                    ]
+                    "favorability": -10
                   },
                   {
                     "characterId": "liuchao.character.zhao_feiyan",
@@ -16048,7 +16000,7 @@
                   },
                   {
                     "characterId": "liuchao.character.ruan_xiang_lin",
-                    "relation": "夫妾",
+                    "relation": "旧识",
                     "favorability": 50
                   },
                   {
@@ -20820,7 +20772,7 @@
                   "settledAtTurn": 7
                 }
               ],
-              "reconciledRegistryVersion": "cr-2026-12-17-c6a1a962b857c286",
+              "reconciledRegistryVersion": "cr-2026-12-17-37e04a9372b82283",
               "sceneLedger": {
                 "receipts": [
                   "lcq.event.s03b_snake_flower_bridge_01::advance_declared_objective",
@@ -24008,14 +23960,6 @@
                   "atEventId": "lyl.event.s01_04",
                   "atWorldTurn": 8,
                   "identityAtMeeting": "知州",
-                  "backfilled": false
-                },
-                "liuchao.character.sun_shou": {
-                  "characterId": "liuchao.character.sun_shou",
-                  "name": "孙寿",
-                  "kind": "joined",
-                  "atStageId": "lyl.lin_an_bridge",
-                  "identityAtMeeting": "吕氏外戚女眷",
                   "backfilled": false
                 },
                 "liuchao.character.lin_qing_pu": {

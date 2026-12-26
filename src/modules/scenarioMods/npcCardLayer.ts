@@ -12,13 +12,15 @@
  *
  * 阶段门：底线、禁用、身份门禁只读「当前关卡投影后的」profile.notes（characterResolver 已按关过滤），
  * 不回落静态卡/关系记录里的 人格底线，所以南荒关对底线的阻挡原样保留。
+ * 关系身份门禁另按存档关系状态处理（relationStanding.ts）：未归入原样带，已归入未确立名分换收窄版，关系标签已含名分则不带。
  */
 import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { formatRelationStance } from './relationStance';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingOf, weakestStanding } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
-import { getRegistrySpeechStyleById } from './characterResolver';
+import { getRegistryBorrowedOwnerId, getRegistrySpeechStyleById } from './characterResolver';
 import { appearanceTagsOf } from './actorStatusRead';
 import {
   BOTTOMLINE_HIDDEN_NOTE,
@@ -27,8 +29,6 @@ import {
   loadBearingCharacterIds,
   shouldRevealBottomLine,
 } from './storyContext';
-
-const GATE_NOTE_TAGS = ['本阶段禁用', '关系身份门禁'] as const;
 
 export interface NpcCard {
   card: string[];
@@ -81,7 +81,13 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const canonFav = runtime.canon?.playerRelationships?.find((item: any) => item.characterId === characterId)?.favorability;
   const fav = Number(record?.好感度 ?? canonFav ?? 0) || 0;
   const label = String(record?.与玩家关系 ?? '');
-  const notes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
+  const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
+  // 关系身份门禁按存档关系状态留、收窄或撤（R-087）；静态还原出来的备注永远带原禁令。
+  const standingOf = (id: string) => relationStandingOf(saveData, id);
+  // 借名还原的卡：派生备注是档案主人的，本人和档案主人都到那一档才算（任一方没确认就过滤）。
+  const noteIds = [characterId, getRegistryBorrowedOwnerId(character)];
+  const standing = weakestStanding(noteIds, standingOf);
+  const notes = applyRelationGate(rawNotes, standing, noteIds);
 
   // 顺序即优先级：超出 maxCardChars 时从末尾开始丢。
   const lines: string[] = [];
@@ -90,12 +96,13 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
       favorability: fav,
       relationLabel: label,
       stance: runtime.stanceStates?.[characterId]?.stance || runtime.stanceStates?.[character.name]?.stance,
+      gate: { standingOf, characterId },
     }));
     const cap = formatAffinityCap(character.name, label);
     if (cap) lines.push(cap.trim());
   }
   const gates = notes
-    .filter(note => GATE_NOTE_TAGS.some(tag => note.startsWith(`【${tag}】`)))
+    .filter(note => GATE_NOTE_TAGS.some(tag => note.startsWith(tag)))
     .slice(0, cfg.maxGateNotes)
     .map(note => clip(note, cfg.noteChars));
   if (gates.length) lines.push(`阶段门：${gates.join('；')}`);
@@ -111,6 +118,6 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   if (events.length) lines.push(`相关重大事件：${events.join('；')}`);
 
   while (lines.length > 1 && lines.reduce((total, line) => total + line.length, 0) > cfg.maxCardChars) lines.pop();
-  const speechStyle = getRegistrySpeechStyleById(characterId);
+  const speechStyle = gateRelationClauses(getRegistrySpeechStyleById(characterId), standing, noteIds, true);
   return { card: lines, ...(speechStyle ? { speechStyle } : {}) };
 }

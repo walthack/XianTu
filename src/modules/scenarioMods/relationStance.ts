@@ -18,6 +18,7 @@
 
 import { stanceOf, tierOf, type AffinityStance } from './affinityLadder';
 import { formatStanceProfile } from './stanceProfiles';
+import { gateRelationClauses, weakestStanding, type RelationStanding } from './relationStanding';
 
 /** 五维度指引。顺序与路线图声明一致，渲染时逐条给出。 */
 const STANCE_GUIDANCE: Record<AffinityStance, readonly string[]> = {
@@ -52,6 +53,11 @@ export interface RelationStanceContext {
   relationLabel?: string;
   /** 可选：外部已算好的姿态（例如带滞回的持久化投影）。缺省则按当前好感瞬时投影。 */
   stance?: AffinityStance;
+  /**
+   * 关系门禁（R-087）：本人姿态形态里要等关系确立才成立的分句（亲密称呼等），没到那一档不发。两个出提示词的入口都要传。
+   * 姿态档案按显示名取，可能是别人的（襄城君→孙寿）：本人和档案主人都按 standingOf 判，取最弱的一档。
+   */
+  gate?: { standingOf: (characterId: string) => RelationStanding; characterId: string };
 }
 
 /**
@@ -70,7 +76,11 @@ export function formatRelationStance(name: string, context: RelationStanceContex
   const head = `【${name}·关系姿态·受限渲染合同】当前对玩家：${tier.name}（好感 ${fav}${label}）。只按以下五项调整表达：`;
   // 角色专属形态（若有）：通用五维只说"哪些方面可以变"，专属条款说"这个人变成什么样"。
   // 没有它，高档会把所有角色拉向同一种温柔化——小紫会退化成恋爱脑，凝羽会开口示爱。
-  const own = formatStanceProfile(name, stance);
+  const gate = context.gate;
+  const own = formatStanceProfile(name, stance, gate && ((line, ownerIds) => {
+    const ids = [gate.characterId, ...ownerIds];
+    return gateRelationClauses(line, weakestStanding(ids, gate.standingOf), ids, true);
+  }));
   return [
     head,
     ...STANCE_GUIDANCE[stance].map(line => `  · ${line}`),

@@ -945,17 +945,11 @@
               },
               "factionId": "liuchao.faction.tai_yi_zhen_zong",
               "factionIds": [
-                "liuchao.faction.tai_yi_zhen_zong",
-                "liuchao.faction.hei_mo_hai",
-                "liuchao.faction.pan_jiang_cheng",
-                "liuchao.faction.x2d33e1eaf9"
+                "liuchao.faction.tai_yi_zhen_zong"
               ],
               "势力归属": "liuchao.faction.tai_yi_zhen_zong",
               "势力归属列表": [
-                "liuchao.faction.tai_yi_zhen_zong",
-                "liuchao.faction.hei_mo_hai",
-                "liuchao.faction.pan_jiang_cheng",
-                "liuchao.faction.x2d33e1eaf9"
+                "liuchao.faction.tai_yi_zhen_zong"
               ],
               "宗门": "太乙真宗",
               "技能": {
@@ -5330,7 +5324,7 @@
                       "personality": [
                         "白天高洁端庄仙姑",
                         "虚荣强撑尊严",
-                        "黑夜自称\"奴婢\"的母狗双重人格",
+                        "夜里判若两人的双重人格",
                         "常年被太尉折磨出受虐底子"
                       ]
                     },
@@ -5340,21 +5334,6 @@
                         "factionId": "liuchao.faction.tai_yi_zhen_zong",
                         "category": "sect",
                         "role": "教御"
-                      },
-                      {
-                        "factionId": "liuchao.faction.hei_mo_hai",
-                        "category": "organization",
-                        "role": "奴婢"
-                      },
-                      {
-                        "factionId": "liuchao.faction.pan_jiang_cheng",
-                        "category": "clan",
-                        "role": "奴婢"
-                      },
-                      {
-                        "factionId": "liuchao.faction.x2d33e1eaf9",
-                        "category": "organization",
-                        "role": "侍奴"
                       }
                     ],
                     "level": null,
@@ -8316,7 +8295,7 @@
                   "settledAtTurn": 1
                 }
               ],
-              "reconciledRegistryVersion": "cr-2026-12-17-c6a1a962b857c286",
+              "reconciledRegistryVersion": "cr-2026-12-17-37e04a9372b82283",
               "sceneLedger": {
                 "receipts": [],
                 "actors": {},

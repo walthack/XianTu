@@ -21,8 +21,39 @@ export function sansDecoupledText(event) {
 /** 整关去掉事件后的那一半（带 canon）：四位角色被摘掉的预填在新旧两边都去掉。 */
 export function sansPrefill(doc) {
   const dropped = entry => entry.characterId in DROPPED_PREFILL && (DROPPED_PREFILL[entry.characterId] === null || DROPPED_PREFILL[entry.characterId] === entry.relation);
-  if (!doc.canon?.playerRelationships) return doc;
-  return { ...doc, canon: { ...doc.canon, playerRelationships: doc.canon.playerRelationships.filter(entry => !dropped(entry)) } };
+  if (!doc.canon?.playerRelationships) return sansStaticCards(doc);
+  return sansStaticCards({ ...doc, canon: { ...doc.canon, playerRelationships: doc.canon.playerRelationships.filter(entry => !dropped(entry)) } });
+}
+
+// 2026-12-24 静态人物卡名分清理（规则库 R-087，用户 2026-12-24 20:47 定）：下面这些人的人物卡身份字段、预填关系名，
+// 以及势力／人物关系标签，新旧两边都摘掉再比；别的字段、别的人照旧逐字比。现在的文字由 tests/staticCardsNoIntimateTitles.test.mjs 钉。
+const CLEANED_CARD_IDS = new Set(['cheng_zongyang', 'zhuo_yunjun', 'xiao_zi', 'pan_jinlian', 'meng_niang', 'bai_nichang', 'yang_yuhuan', 'ruan_xiang_lin', 'lv_zhi', 'zhao_he_de', 'sun_nuan', 'quan_yu_ji', 'ying_su_nv', 'yun_ru_yao', 'jing_li', 'zhao_feiyan', 'sun_shou', 'cheng_guang', 'yun_dan_liu', 'ruan_xiang_ning', 'yin_fulan', 'he_yilian']
+  .map(id => `liuchao.character.${id}`).concat('lyg.character.li_jinxiang', 'lyg.character.she_fu_ren', 'lyl.character.np060'));
+const CLEANED_PREFILL_IDS = new Set(['ning_yu', 'zhou_fei', 'xiao_zi', 'ruan_xiang_lin', 'lv_zhi', 'zhao_he_de', 'yi_xin', 'quan_yu_ji', 'zhuo_yunjun', 'cheng_guang', 'yun_cang_feng', 'yun_dan_liu', 'huo_zi_meng', 'sun_shou']
+  .map(id => `liuchao.character.${id}`).concat('lyg.character.li_jinxiang', 'lyg.character.she_fu_ren'));
+
+/** 整关去掉事件后的那一半（带 canon）：清过名分的人物卡字段、预填关系和关系标签两边都摘掉。 */
+export function sansStaticCards(doc) {
+  if (!doc.canon) return doc;
+  const card = c => {
+    if (!CLEANED_CARD_IDS.has(c.id)) return c;
+    const { role: _r, description: _d, affiliations: _a, ...rest } = c;
+    if (!rest.profile) return rest;
+    const { origin: _o, personality: _p, memories: _m, ...profile } = rest.profile;
+    return { ...rest, profile };
+  };
+  const prefill = e => {
+    if (!CLEANED_PREFILL_IDS.has(e.characterId)) return e;
+    const { relation: _r, memories: _m, favorability: _f, ...rest } = e;
+    return rest;
+  };
+  const untagged = ({ tags: _t, relation: _r, ...rest }) => rest;
+  const canon = { ...doc.canon };
+  if (canon.characters) canon.characters = canon.characters.map(card);
+  if (canon.playerRelationships) canon.playerRelationships = canon.playerRelationships.map(prefill);
+  if (canon.factionRelationships) canon.factionRelationships = canon.factionRelationships.map(untagged);
+  if (canon.relationships) canon.relationships = canon.relationships.map(untagged);
+  return { ...doc, canon };
 }
 
 /** 整关：解耦过的拍去文字字段，预填同上。 */
@@ -31,4 +62,11 @@ export function sansDecoupling(doc) {
     ...sansPrefill(doc),
     scenario: { ...doc.scenario, events: doc.scenario.events.map(sansDecoupledText) },
   };
+}
+
+/** 补丁表：同一批清理写进去的 op（上面那些人的身份字段、整段预填关系和关系标签）两边都摘掉再比。 */
+export function sansStaticCardOps(overlay) {
+  const cleaned = path => /^canon\.(playerRelationships|factionRelationships|relationships)$/.test(path)
+    || CLEANED_CARD_IDS.has(/^canon\.characters\[id=([^\]]+)\]\.(?:role|description|affiliations|profile\.(?:origin|personality|memories))$/.exec(path)?.[1]);
+  return { ...overlay, ops: overlay.ops.filter(op => !cleaned(op.path)) };
 }

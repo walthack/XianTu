@@ -1,0 +1,217 @@
+{
+ "note": "关系门禁按内容判（relationStanding.ts 的 relationTermTier）。joined／bonded 只登记字面看不出、但同样要等关系到那一档才成立的分句；exemptCharacters 是整个人不过这道门的；exemptClauses 是带了称呼字样但指的不是主角名分的分句，逐句写明依据。",
+ "joined": {
+  "liuchao.character.a_xi": [
+   "主人"
+  ],
+  "liuchao.character.bai_nichang": [
+   "忠于程宗扬"
+  ],
+  "liuchao.character.cheng_guang": [
+   "老爷/主人",
+   "献出魂丹后永远不能背叛主人"
+  ],
+  "liuchao.character.jiang_ying_qiu": [
+   "履行女傅职责，服从主人指令（罂粟女或程宗扬）",
+   "服从主子命令，维护主子安全",
+   "对程宗扬的称呼：主子/侯爷（推断）"
+  ],
+  "liuchao.character.jing_li": [
+   "对程宗扬称“主子”"
+  ],
+  "liuchao.character.meng_niang": [
+   "取悦主人，获得主人的欢心与奖励。",
+   "侍奉主人",
+   "对程宗扬称主人",
+   "梦娘称程宗扬为‘老爷’或‘主人’。",
+   "羞答答，爱撒娇，常称主人为‘老爷’或‘主人’。"
+  ],
+  "liuchao.character.quan_yu_ji": [
+   "对程宗扬：主银",
+   "魂丹被程宗扬所得，无法起异心",
+   "献出魂丹后永远不能背叛主人",
+   "柔媚颤音，略带羞涩，自称奴婢（“米呀哈米大……娄婢休提一丝淘……”），有时嘲讽（“仙子当日好威风呢，这会儿怎么趴到主子床边了呢？”）。兴奋时偶尔会蹦出韩语（新罗语）。"
+  ],
+  "liuchao.character.ruan_xiang_ning": [
+   "对姐姐阮香琳及主人程宗扬的依赖与顺从",
+   "献出魂丹后永远不能背叛主人"
+  ],
+  "liuchao.character.shen_wan_ying": [
+   "对程宗扬称“掌教”或“主人”",
+   "对程宗扬称呼：掌教、教尊",
+   "为掌教效力，尽本分",
+   "对程宗扬盲目信任依赖"
+  ],
+  "liuchao.character.sun_nuan": [
+   "求生存、博取主人欢心",
+   "对程宗扬称“主人”"
+  ],
+  "liuchao.character.sun_shou": [
+   "无底线，完全服从主人",
+   "取悦主人，获得庇护",
+   "无自主意志，完全依赖主人"
+  ],
+  "liuchao.character.yin_fulan": [
+   "对程宗扬称呼：主人（隐含）",
+   "曾为掌教夫人的骄傲被磨灭，完全臣服于主人，缺乏自主意志。"
+  ],
+  "liuchao.character.ying_su_nv": [
+   "对程宗扬称‘主人’或‘老爷’",
+   "对主人程宗扬的依恋与服从",
+   "忠于程宗扬"
+  ],
+  "liuchao.character.zhao_he_de": [
+   "对程宗扬百依百顺"
+  ],
+  "liuchao.character.zhuo_yunjun": [
+   "主人 / 卓美人儿、卓云君、卓奴、卓贱人"
+  ],
+  "lyg.character.she_fu_ren": [
+   "服从主子命令是最高准则，主子开口即停手"
+  ]
+ },
+ "bonded": {
+  "liuchao.character.a_xi": [
+   "享受性爱，让主人开心"
+  ],
+  "liuchao.character.bai_nichang": [
+   "与程宗扬情投意合，渴望成为他的女人。"
+  ],
+  "liuchao.character.cheng_guang": [
+   "获得主人的宠爱和关注，享受被支配的愉悦。"
+  ],
+  "liuchao.character.lv_zhi": [
+   "为族人安全甘愿在主角身下战栗",
+   "羞耻感是核心张力：太后之尊与奴婢之实的落差本身就是她的亲密结构。",
+   "动机纯粹：为羽族存续甘愿在主角身下战栗——顺从是交易与守护，不是情欲天性",
+   "绝境求庇后委身，自称转为\"奴婢\"。"
+  ],
+  "liuchao.character.quan_yu_ji": [
+   "作为六扇门探子监视程宗扬，后被程宗扬收服，成为其性奴和探子，忠诚为主人服务。"
+  ],
+  "liuchao.character.ruan_xiang_ning": [
+   "顺从主人（程宗扬），满足其欲望",
+   "对程宗扬称‘官人’、‘主人’",
+   "称官人、主人。"
+  ],
+  "liuchao.character.sun_shou": [
+   "对程宗扬称‘老公’、‘夫君大人’",
+   "娇媚、撒娇、自称‘寿儿’、‘老公’等淫昵称呼",
+   "对主角撒娇用「寿儿」「老公」等淫昵称呼。"
+  ],
+  "liuchao.character.xiang_cheng_jun": [
+   "对程宗扬的阳具与性能力产生沉迷与依赖"
+  ],
+  "liuchao.character.yan_er": [
+   "成为程宗扬的侍妾，获得他的宠爱。"
+  ],
+  "liuchao.character.yin_fulan": [
+   "取悦主人，巩固在奴妾中的地位。"
+  ],
+  "liuchao.character.ying_su_nv": [
+   "协助程管理后宫秩序（降孙寿为奴婢）",
+   "侍奉主人，完成双修任务",
+   "取悦程宗扬，维持自身地位与宠幸",
+   "罂粟女/妾（未明确写出其对程宗扬的特定称呼）"
+  ],
+  "liuchao.character.zhao_feiyan": [
+   "与程宗扬交合，享受性爱",
+   "对程宗扬称‘夫君’"
+  ],
+  "liuchao.character.zhao_he_de": [
+   "取悦程宗扬，获得其宠爱",
+   "对程宗扬称‘好哥哥’、‘夫君’"
+  ],
+  "liuchao.character.zhuo_yunjun": [
+   "（转折后）取悦主人、求得宠爱庇护",
+   "仙品鼎炉（上等仙品美穴，助程宗扬双修化解死气",
+   "既传授双修术、本身亦为鼎炉）"
+  ]
+ },
+ "exemptCharacters": {
+  "liuchao.character.cheng_zongyang": "主角本人：备注里的「老爷」「主人」是别人对他的称呼，不存在他对自己的关系状态。",
+  "liuchao.character.xiao_zi": "规则库 R-087 第 4 条的例外：开局前已成立、不依赖玩家选择的既定关系（用户 2026-12-25 交办点名保留）。"
+ },
+ "exemptClauses": [
+  {
+   "id": "liuchao.character.tang_ji_chen",
+   "clause": "忠诚于主：主人之命不可违，即使有异议也须执行",
+   "why": "吕氏家臣，主人指吕氏。"
+  },
+  {
+   "id": "liuchao.character.fu_an",
+   "clause": "对主子命令绝对服从，哪怕有风险也不推辞",
+   "why": "太尉府管家，主子指高衙内。"
+  },
+  {
+   "id": "liuchao.character.lu_qian",
+   "clause": "对主子交办的事必定办妥，不留后患",
+   "why": "太尉府虞侯，主子指高衙内。"
+  },
+  {
+   "id": "liuchao.character.tian_ling_zi",
+   "clause": "绝不放过任何攀附更高主子的机会",
+   "why": "唐国宦官，主子指更高的权宦。"
+  },
+  {
+   "id": "lcq.character.dai_jixue",
+   "clause": "不为罗马主子牺牲自身安危",
+   "why": "主子指罗马军团。"
+  },
+  {
+   "id": "liuchao.character.wang_hui",
+   "clause": "协助夫君秦桧及程宗扬的事业，维护自身与丈夫的地位与安全",
+   "why": "夫君指她的丈夫秦桧，NPC 之间的婚姻。"
+  },
+  {
+   "id": "liuchao.character.le_mingzhu",
+   "clause": "【势力级利害】她是光明观堂为岳帅培养的姬妾，凤凰宝典同为观堂对抗黑魔海的战力资产。破身＝修为永久封顶第七重（正典明载「上限受损而非不能修炼」），观堂多年培养落空——后果不止于她个人。",
+   "why": "姬妾指光明观堂为岳帅培养的身份，开局前既定，与主角无关。"
+  },
+  {
+   "id": "liuchao.character.zhao_he_de",
+   "clause": "赵昭仪（昭仪为汉国后宫职位，非名字",
+   "why": "后宫指汉国天子的后宫，是她的朝堂身份。"
+  },
+  {
+   "id": "liuchao.character.su_daji",
+   "clause": "白湖商馆主人",
+   "why": "商馆的东家，不是称呼。"
+  },
+  {
+   "id": "lyg.character.shi_chao",
+   "clause": "石家商行主人（金谷石家）",
+   "why": "商行的东家，不是称呼。"
+  },
+  {
+   "id": "canon.character.a26c337a2c",
+   "clause": "讨好主人小紫，获取食物和关注。",
+   "why": "雪雪是小紫的宠物，主人指小紫。"
+  },
+  {
+   "id": "canon.character.3c47a9ac0b",
+   "clause": "忠诚护主：身为萧家奴仆，绝不背叛主人，以主人安危为先",
+   "why": "萧五是萧家奴仆，主人指萧家。"
+  },
+  {
+   "id": "canon.character.3c47a9ac0b",
+   "clause": "服从命令：主人交代的事无论大小，必须不折不扣完成",
+   "why": "萧五是萧家奴仆，主人指萧家。"
+  },
+  {
+   "id": "canon.character.523920f51c",
+   "clause": "护主安危，不容外人威胁主子安全",
+   "why": "郭槐是太皇太后的贴身太监，主子指太皇太后。"
+  },
+  {
+   "id": "lcq.character.dai_jixue",
+   "clause": "语调略有异域口音，语气时而轻柔时含诱惑，善用称呼（如“尊敬的主人”）",
+   "why": "谈吐示例是她惯用的敬称，不是归属：总表写明她与主角只是多次偶遇、合作未遂，没有被主角收编。"
+  },
+  {
+   "id": "liuchao.character.jian_yu_ji",
+   "clause": "献出魂丹后永远不能背叛主人",
+   "why": "黑魔海高层、主角的对手，魂丹之主是黑魔海，不是主角。"
+  }
+ ]
+}

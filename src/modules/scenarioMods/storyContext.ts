@@ -7,11 +7,12 @@ import { getCurrentContractStep, getCurrentStoryEventActions, getScenarioFocusEv
 import { getCanonRailContract, getCanonRailProfile } from './canonRail';
 import { narrativeVariantReplacesCanonRail, resolveScenarioEventNarrative } from './eventNarrativeView';
 import { formatDivergencePrompt, type ScenarioDivergence } from './divergenceLedger';
-import { findRegistryIdentitiesByContext, gateAgeNow, getRegistrySpeechStyle, isXieyiSkillHidden } from './characterResolver';
+import { findRegistryIdentitiesByContext, gateAgeNow, getRegistryBorrowedOwnerId, getRegistryIdByName, getRegistrySpeechStyle, isXieyiSkillHidden } from './characterResolver';
 import { logEventOnce } from '../diagnostics/log';
 import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
+import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom, weakestStanding } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
 import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
@@ -544,7 +545,7 @@ export function formatSealedCharacter(
 function formatFocusedCharacter(
   character: ScenarioModCharacter,
   runtime: StoryRuntime,
-  favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number }>,
+  favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>,
   intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number },
   playerName?: string,
   presentNames?: Set<string>,
@@ -552,7 +553,30 @@ function formatFocusedCharacter(
   const isProtagonist = Boolean(playerName) && character.name === playerName;
   const sealed = formatSealedCharacter(character, runtime, isProtagonist, presentNames);
   const intimacyProfile = findIntimacyProfile(character.name);
-  const hardLimits = intimacyProfile?.hardLimits.map(limit => `    - 不可越界：${limit}`).join('\n');
+  // 存档里的关系：优先按人物 id 取，取不到再按显示名（改名、同名时 id 才对得上）。
+  // 记录写明属于另一个人物 id 的不算本人的（孙寿的记录名字写成「襄城君」，不得当成襄城君这个 id 的确认）。
+  const ownRecord = (key: string) => {
+    const found = favByName?.get(key);
+    return found && (!found.id || found.id === character.id) ? found : undefined;
+  };
+  const live = ownRecord(character.id) ?? ownRecord(character.name);
+  const label = live?.label ?? '';
+  // 关系状态（R-087，与 npcCardLayer 同一判定）：管关系身份门禁，也管备注、谈吐、姿态、亲密档案里要等关系确立才成立的分句。
+  const standingOf = (id: string) => {
+    const other = favByName?.get(id);
+    return relationStandingFrom(id === character.id ? label : other && (!other.id || other.id === id) ? other.label : '', runtime.acquaintances, id);
+  };
+  // 借名还原的卡（卡自己的 id 不在总表，按显示名取到别人的档案）：派生备注是档案主人的，本人和档案主人都到那一档才算。
+  const noteIds = [character.id, getRegistryBorrowedOwnerId(character)];
+  const standing = weakestStanding(noteIds, standingOf);
+  // 谈吐、亲密档案按显示名取，可能取到别人的（别名）：本人和档案主人都算，取最弱的一档。
+  const gateBorrowed = (text: string, ownerId: string | undefined, fine: boolean) => {
+    const ids = [character.id, ownerId];
+    return gateRelationClauses(text, weakestStanding(ids, standingOf), ids, fine);
+  };
+  const intimacyOwnerId = intimacyProfile && getRegistryIdByName(intimacyProfile.names[0]);
+  const hardLimits = intimacyProfile?.hardLimits.map(limit => gateBorrowed(limit, intimacyOwnerId, false)).filter(Boolean)
+    .map(limit => `    - 不可越界：${limit}`).join('\n');
   if (sealed !== undefined) return [sealed, hardLimits].filter(Boolean).join('\n');
   const profile = character.profile || {};
   const lines: string[] = [`- ${character.name}（${[character.gender, character.role, character.realm].filter(Boolean).join('；') || '正典人物'}）`];
@@ -584,7 +608,7 @@ function formatFocusedCharacter(
   if (/智商|高智|谋士|谋略|智囊|城府|精明|机敏|敏达|洞察|算计|足智/.test(intelligenceProfile)) {
     lines.push(`  内部角色行为要求（不得写入正文）：情报/决策场景中，必须由${character.name}本人先直接说出或实施至少一个具体方案（合格形态：“我已安排甲做乙，你现在可利用丙”），且该方案改变本轮选择；不得只报告情报、点头领命、等待主角追问，或只用旁白暗示“另有后手”。`);
   }
-  const speechStyle = getRegistrySpeechStyle(character.name);
+  const speechStyle = gateBorrowed(getRegistrySpeechStyle(character.name), getRegistryIdByName(character.name), true);
   if (fieldLayer('speechStyle') === 'base' && speechStyle) lines.push(`  谈吐：${speechStyle}`);
   const voiceCard = formatVoiceCard(character.name, { modId: runtime.modId });
   if (voiceCard) lines.push(`  ${voiceCard}`);
@@ -600,14 +624,20 @@ function formatFocusedCharacter(
   if (memories) lines.push(`  记忆：${memories}`);
   // 底线门控：未入队且好感未达阈值 → 隐去【底线】，改提示 LLM"尚未摸透，勿臆断"
   const canonFav = runtime.canon?.playerRelationships?.find(item => item.characterId === character.id)?.favorability;
-  const live = favByName?.get(character.name);
   const fav = Number(live?.fav ?? canonFav ?? 0) || 0;
-  const label = live?.label ?? '';
   const reveal = shouldRevealBottomLine(fav, label);
-  const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [];
+  const rawNotes: string[] = applyRelationGate(
+    Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [],
+    standing,
+    noteIds,
+  );
   const gatedNotes = projectProfileNotes(rawNotes, reveal, BOTTOMLINE_HIDDEN_NOTE);
-  const notes = formatList(gatedNotes, 8, 220);
+  // 禁令单独成行：正典备注只发前 8 条，体貌、装束、称呼排在前面，禁令排在最后，混在一起会被截掉。
+  const isGateNote = (note: string) => GATE_NOTE_TAGS.some(tag => note.startsWith(tag));
+  const notes = formatList(gatedNotes.filter(note => !isGateNote(note)), 8, 220);
   if (notes) lines.push(`  正典备注：${notes}`);
+  const gates = formatList(gatedNotes.filter(isGateNote), 4, 220);
+  if (gates) lines.push(`  阶段门：${gates}`);
   const secretKnowledgeBoundary = CHARACTER_SECRET_KNOWLEDGE_BOUNDARIES[character.name];
   if (secretKnowledgeBoundary) {
     lines.push(`  【机密身份·知情边界】${secretKnowledgeBoundary}`);
@@ -633,7 +663,8 @@ function formatFocusedCharacter(
   }
   const relation = formatCharacterRelationship(
     character,
-    runtime.canon?.playerRelationships,
+    // 存档里有这个人的当前关系时，「与玩家」按存档写：预填关系只是开档时的起点，不得与阶段门、姿态层各说各的。
+    live?.label ? runtime.canon?.playerRelationships?.map(item => item.characterId === character.id ? { ...item, relation: live.label, favorability: live.fav } : item) : runtime.canon?.playerRelationships,
     runtime.canon?.relationships,
     (runtime.canon?.characters || []).filter(other => !formatSealedCharacter(other, runtime, false)),
   );
@@ -656,6 +687,7 @@ function formatFocusedCharacter(
       favorability: fav,
       relationLabel: label,
       stance: runtime.stanceStates?.[character.id]?.stance || runtime.stanceStates?.[character.name]?.stance,
+      gate: { standingOf, characterId: character.id },
     }));
     // 关系上限：说明这份距离感的由来，让模型演得出而不是硬顶着不亲近。
     const capLine = formatAffinityCap(character.name, label);
@@ -686,7 +718,7 @@ function formatFocusedCharacter(
       favor: fav,
       ageNow: gateAgeNow(character.id, Number(intimacyGate.currentYear), undefined, live?.firstSeenYear),
     };
-    const privateLines = projectIntimacyLines(intimacyProfile, gate);
+    const privateLines = projectIntimacyLines(intimacyProfile, gate, line => gateBorrowed(line, intimacyOwnerId, true));
     if (privateLines.length) {
       lines.push(`    - ${privateAgeConstraint('period', character.name)}`);
       lines.push(`  内部亲密演出要求（不得写入正文）：${character.name}——\n${privateLines.map(line => `    - ${line}`).join('\n')}`);
@@ -709,7 +741,7 @@ function reputationTier(value: number): string {
   return '籍籍无名';
 }
 
-function buildFocusedCharacterPrompt(runtime: StoryRuntime, activeEvents: ScenarioModEvent[], contextText = '', favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number }>, intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number }, playerName?: string, presentNames?: Set<string>): string {
+function buildFocusedCharacterPrompt(runtime: StoryRuntime, activeEvents: ScenarioModEvent[], contextText = '', favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>, intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number }, playerName?: string, presentNames?: Set<string>): string {
   const characters = runtime.canon?.characters || [];
   if (!characters.length) return '';
   const focusedIds = new Set<string>();
@@ -975,6 +1007,7 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   // 读一次 社交.关系：既供底线门控(好感/关系→是否揭示)，也供下方失配检测复用
   const relations = readPath(saveData, ['社交', '关系']) as Record<string, {
     名字?: string;
+    角色ID?: string;
     与玩家关系?: string;
     好感度?: number;
     首见年?: number;
@@ -982,14 +1015,16 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   }> | undefined;
   // 玩家名：关系姿态层据此显式排除主角（见 formatFocusedCharacter 的两道门）。
   const playerName = String(readPath(saveData, ['角色', '身份', '名字']) || '').trim() || undefined;
-  const favByName = new Map<string, { fav: number; label: string; firstSeenYear?: number }>();
+  const favByName = new Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>();
   if (relations && typeof relations === 'object') {
     for (const [key, npc] of Object.entries(relations)) {
       if (!npc || typeof npc !== 'object') continue;
-      const entry = { fav: Number(npc.好感度) || 0, label: String(npc.与玩家关系 || ''), firstSeenYear: npc.首见年 };
+      const entry = { fav: Number(npc.好感度) || 0, label: String(npc.与玩家关系 || ''), firstSeenYear: npc.首见年, id: npc.角色ID ? String(npc.角色ID) : undefined };
       favByName.set(key, entry);
       if (npc.名字) favByName.set(String(npc.名字), entry);
     }
+    // 再按记录写明的人物 id 建索引（记录键不是 id 的存档也按 id 取得到）；最后写，同一个键以本人 id 的记录为准。
+    for (const entry of new Set(favByName.values())) if (entry.id) favByName.set(entry.id, entry);
   }
   // G1 残留修复：自由漫游时"在场但没被点名"的 NPC 此前拿不到档案（只能赌 embedding RAG）。
   // 确定性补召回：社交.关系 里 当前位置与玩家共享世界地点段（·分隔第2段）的 NPC，

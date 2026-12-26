@@ -1753,10 +1753,9 @@
     "playerRelationships": [
       {
         "characterId": "liuchao.character.ning_yu",
-        "relation": "性伴侣",
+        "relation": "同行护卫",
         "favorability": 60,
         "memories": [
-          "多次交合",
           "凝羽毒瘾发作时程宗扬照料"
         ]
       },
@@ -1856,8 +1855,7 @@
         "direction": "bidirectional",
         "tags": [
           "朋友",
-          "同伴",
-          "暧昧"
+          "同伴"
         ]
       },
       {

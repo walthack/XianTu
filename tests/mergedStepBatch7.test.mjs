@@ -6,11 +6,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
-import { sansDecoupledText, sansDecoupling } from './nationDecoupleExempt.mjs';
+import { sansDecoupledText, sansDecoupling, sansPrefill, sansStaticCardOps } from './nationDecoupleExempt.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -126,7 +126,7 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
     const { scenario: { events: _y, ...restOld }, ...topOld } = BEFORE[s];
     // 2026-12-02 15:26 代定：何漪莲人设卡里「甘为程宗扬奴婢」那句说明改了（tests/heyilianVoice.test.mjs 钉着新句），只对名册里她这一句开例外
     const sansHeYilianLine = top => ({ ...top, canon: { ...top.canon, characters: top.canon.characters.map(c => c.id === 'liuchao.character.he_yilian' ? { ...c, description: '' } : c) } });
-    assert.deepEqual([sansHeYilianLine(topNow), restNow], [sansHeYilianLine(topOld), restOld], `${s} 事件以外原样`);
+    assert.deepEqual([sansPrefill(sansHeYilianLine(topNow)), restNow], [sansPrefill(sansHeYilianLine(topOld)), restOld], `${s} 事件以外原样`);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);
@@ -138,7 +138,7 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
   const heOverlay = `mod-kit/canon-authority-overlays/${SL}.json`;
   const overlayNow = JSON.parse(readFileSync(new URL(`../${heOverlay}`, import.meta.url), 'utf8'));
   const overlayOld = JSON.parse(execSync(`git show ${BASE}:${heOverlay}`, { maxBuffer: 1e8 }).toString());
-  assert.deepEqual({ ...overlayNow, ops: overlayNow.ops.filter(op => op.path !== HE_OP) }, overlayOld, '封侯关补丁表除何漪莲那条外原样');
+  assert.deepEqual(sansStaticCardOps({ ...overlayNow, ops: overlayNow.ops.filter(op => op.path !== HE_OP) }), sansStaticCardOps(overlayOld), '封侯关补丁表除何漪莲那条外原样');
   // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：孪生关只多了 scenario.opening.locationId 一项，抹掉这一项后整份和并步前逐字比
   const sansOpeningLocation = text => { const doc = sansDecoupling(JSON.parse(text)); delete doc.scenario.opening.locationId;
     // 2026-12-17 南荒必须走完：孪生临安关撤掉「未识谢艺」分版，只剩长养那一版。
@@ -146,7 +146,8 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
     if (fengbo) fengbo.narrativeVariants = fengbo.narrativeVariants.slice(0, 1);
     return doc; };
   for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 除开场地点外一个字不动`);
-  assert.equal(execSync(`git diff --stat ${BASE} -- ${overlays.filter(f => f !== heOverlay).join(' ')}`).toString(), '', '补丁表一个字不动');
+  // 2026-12-24 静态人物卡名分清理：补丁表里多了那一批清理的 op（nationDecoupleExempt.mjs 的 sansStaticCardOps），摘掉后逐字比
+  for (const f of overlays.filter(f => f !== heOverlay && existsSync(new URL(`../${f}`, import.meta.url)))) assert.deepEqual(sansStaticCardOps(JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'))), sansStaticCardOps(JSON.parse(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 补丁表除名分清理外一个字不动`);
 });
 
 test('第七批账本效果：11 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {
