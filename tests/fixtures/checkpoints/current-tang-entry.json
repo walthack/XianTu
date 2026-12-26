@@ -24904,7 +24904,7 @@
                   "settledAtTurn": 7
                 }
               ],
-              "reconciledRegistryVersion": "cr-2026-12-17-28a1ba4cdd725c6c",
+              "reconciledRegistryVersion": "cr-2026-12-17-c6a1a962b857c286",
               "sceneLedger": {
                 "receipts": [
                   "lcq.event.s03b_snake_flower_bridge_01::advance_declared_objective",

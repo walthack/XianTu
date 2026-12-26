@@ -6183,7 +6183,6 @@
       "id": "liuchao.character.cheng_guang",
       "authoritySource": "src/modules/scenarioMods/builtins/character-registry.json",
       "aliases": [
-        "贱婢",
         "江都王太子妃",
         "成光"
       ]
@@ -6444,7 +6443,6 @@
       "id": "liuchao.character.jia_wenhe",
       "authoritySource": "src/modules/scenarioMods/builtins/character-registry.json",
       "aliases": [
-        "贾某",
         "贾文和"
       ]
     },
@@ -6694,7 +6692,6 @@
       "id": "liuchao.character.lu_zhi_shen",
       "authoritySource": "src/modules/scenarioMods/builtins/character-registry.json",
       "aliases": [
-        "洒家",
         "智深",
         "智深师兄",
         "鲁智深"
@@ -6855,7 +6852,6 @@
       "aliases": [
         "秦伴当",
         "秦二",
-        "秦某",
         "死奸臣",
         "秦桧"
       ]
@@ -6915,7 +6911,6 @@
         "老头",
         "刘谋",
         "马倌",
-        "山长",
         "五陵刘谋",
         "朱老头",
         "朱八八",
@@ -7300,7 +7295,6 @@
       "id": "liuchao.character.yin_fulan",
       "authoritySource": "src/modules/scenarioMods/builtins/character-registry.json",
       "aliases": [
-        "兰姑",
         "兰奴",
         "掌教夫人",
         "尹馥兰"
