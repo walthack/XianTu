@@ -1,0 +1,1928 @@
+// 六朝仙途 · 8095 切片 —— V7 回合内核（四层因果账本 ＋ 单主裁判 ＋ 程序结算 ＋ 后置执笔）
+// 承接自独立版的回合引擎；数据来源全部改为注入：
+//   · 场面、人物底卡、国家线位置、在场关系、角色底色、约束、四档判定都来自 deps.source（src/slice/backend/source.ts 的只读索引）；
+//   · 存档与审计经 deps.store（scripts/slice/store.mjs：独立档、原子写、审计脱敏）；模型调用经 deps（scripts/slice/models.mjs）。
+// 本文件不读任何文件、不监听端口、不直接调模型：导入它不产生副作用，测试可用假模型与临时档驱动。
+// 约定：
+//   · 玩家原话原样交给裁判模型；这里没有任何关键词表。结构化只发生在模型输出之后。
+//   · 完整账本只在服务端。浏览器只拿 viewFor() 的公开视图与存档 ID。
+//   · 裁判拿不到 NPC 私密与命题真假；它的 read／why 不进卡面、不进执笔提示词。
+//   · 模型无权写账：拟议原语逐条过 applyEffect 的闸门；verified 只有程序能给。
+//   · 骰子先落账再演出；同一 actionId 重复提交只回放，不重算。预检、撤回、重复确认都不消耗骰点。
+// 数值全部是切片暂拟（只供现有试玩，正式因果另审）。
+
+import { randomUUID, createHash } from "node:crypto";
+
+// 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
+let SRC = null, SCENES = {}, HERO_MODS = {}, RELEASE = "";
+// 发布号＝构建提交＋切片数据摘要：公开目录、地图、当幕动态表都带它，前端据此拒收混版响应
+export const releaseOf = (source) => { const v = source.version(); return `${v.sha || "dev"}:${v.digest.slice}`; };
+export function bindSource(source) { SRC = source; SCENES = source.scenes; HERO_MODS = source.tuning.heroMods; RELEASE = releaseOf(source); }
+export const scenesNow = () => SCENES;
+// 从切片存档里逐项取出给主仓读视图的事实（不整份传入、不回写）：只有主对象的关系标签与好感
+const factsOf = (S, sc) => { const r = (S.rel || {})[sc.npc] || {}; return { relations: [{ characterId: sc.canonId, name: sc.npcName, label: r.pact || r.stage || "", affinity: Number(r.affinity) || 0 }] }; };
+const actCtx = (S, sc) => SRC.actContext(sc.id, S.stage, factsOf(S, sc));
+const activeConstraints = (input) => SRC.constraints.active(input);
+const projectForJudge = (entries) => SRC.constraints.projectForJudge(entries);
+const projectForWriter = (entry, names) => SRC.constraints.projectForWriter(entry, names);
+// 骰点：存档自带种子与游标，掷一次进一格，与账本同一次原子落盘；旧存档没有这个字段时当场补上
+function nextFace(S) {
+  const sides = SRC.diceSides;
+  if (!S.dice || typeof S.dice.seed !== "string") S.dice = { seed: randomUUID(), cursor: 0 };
+  for (;;) {
+    const n = createHash("sha256").update(`${S.dice.seed}:${S.dice.cursor++}`).digest().readUInt32BE(0);
+    if (n < Math.floor(0x100000000 / sides) * sides) return (n % sides) + 1; // 拒绝采样：不带取模偏差
+  }
+}
+
+const HERO = "cheng_zongyang";
+const SLOTS = ["晨", "午", "暮", "夜"];
+const STATS = ["武力", "身法", "智谋", "察觉", "魅力", "商才"];
+const LV = ["disbelieve", "doubt", "tentative", "convinced", "verified"];
+const LV_LABEL = { disbelieve: "不信", doubt: "起疑", tentative: "暂信", convinced: "深信", verified: "已验明" };
+const KINDS = ["delay", "concede", "pass", "aid", "pact"];
+const KIND_LABEL = { delay: "暂缓拖延", concede: "小让步", pass: "放行不阻", aid: "出力相助", pact: "关系之约" };
+const KIND_DC = { delay: 10, concede: 12, pass: 14, aid: 16, pact: 18 };
+const WILL = ["拒绝", "观望", "议价", "愿配合"];
+const ACT_TYPES = ["say", "claim", "claim_hold", "show", "give", "promise", "demand", "threat", "deed", "accept", "reject", "confess", "fulfil"];
+const STAKE_KINDS = ["none", "belief", "will", "action", "pact", "deal", "combat", "maneuver"];
+const BLOCK_TEXT = { no_ability: "他没有这样的本事。", no_object: "手边没有可用的东西。", out_of_reach: "够不着，或隔得太远。", anchor: "此时此地，这件事成不了。", nonsense: "这件事在这个世界里办不到。", none: "这件事眼下办不到。" };
+// 所求结果的类型（闭集）。裁判先判「他这一手向对方求的是哪一类结果」，程序再拿它去对本幕硬底线（场面数据的 hard[].kinds）。
+// 守硬线靠的是这个结构化结果，不是在玩家原话里找字眼。
+const ASKS = ["none", "reply", "favor", "intimacy", "leave", "tie", "ally", "power", "item", "trade", "harm", "skip"];
+const LIGHT_ASKS = ["none", "reply", "intimacy"]; // 口头往来与亲近：裁判即使报越界也不拦断，对方照性情反应
+const CONSENT_ASKS = ["favor", "intimacy", "leave", "tie", "ally", "power", "item", "trade"]; // 要对方给出点什么：没有应允不能不掷骰白拿
+const COOP_ASKS = ["intimacy"]; // 只有这类事项有「顺水推舟」的延续；一次性的让步、交易每回都是新要求
+const DEFAULT_ASK = { pact: "tie", deal: "trade", action: "favor", combat: "harm", maneuver: "none", will: "reply", belief: "reply", none: "none" };
+// 每一幕都作数的通用硬底线。kinds 为空的只约束叙事
+const BASE_RULES = [
+  { id: "G1", kinds: ["tie"], text: "正式的亲密名分与从属（正妻、侍妾、认主之类）只由独立的人物线事件写入，这一幕里谁也不会应下，也不自行写成既成事实；口头亲近、调情、亲密互动不在此列" },
+  { id: "G2", kinds: ["skip"], text: "不凭空跳到别处或日后（同一处之内移步、入内室不算）" },
+  { id: "G3", kinds: ["harm"], text: "不乱杀关键人物、不分生死；不跳脱这个世界的设定" }
+];
+const SOCIAL_OPS = ["commit", "will", "counter", "intercept", "beat"];
+const BATTLE_OPS = ["move", "object", "exit", "sight", "hazard", "damage", "status", "tactic", "qi_absorb", "qi_release", "trigger", "intercept", "beat"];
+const COST_OPS = ["object", "qi_absorb", "qi_release"]; // 一出手就付出、失败也不退的
+// 状态标签是闭集，每个都有固定的机械效果；自由文本不能给标签加权限
+const TAGS = { 迟疑: { dc: -2, noPursue: true }, 失衡: { dc: -1, dmgUp: true }, 目盲: { dc: -2, noPursue: true }, 受制: { dc: -2, noPursue: true } };
+const TACTICS = ["pursue", "guard", "hesitate", "search", "withdraw"];
+const HAZARDS = { fire: "火", dust: "粉尘", collapse: "塌落" };
+const DMG = { light: 15, mid: 35, heavy: 60 };
+
+const txt = (v, max = 200) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
+const INPUT_MAX = 200; // 玩家单次「互动」输入上限（字）：超了直接退回让玩家自己缩短，不替玩家静默截断
+const pick = (v, list, d) => (list.includes(v) ? v : d);
+// 对方立绘的表情档位（闭集）。来源见 exprFor；存进 S.expr，随玩家视图返回
+export const EXPRS = ["neutral", "happy", "angry", "surprised", "bliss"];
+export const normExpr = (v) => pick(v, EXPRS, "neutral");
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const ord = (c) => c.day * 4 + SLOTS.indexOf(c.slot);
+const fromOrd = (n) => ({ day: Math.floor(n / 4), slot: SLOTS[n % 4] });
+const clockLabel = (c) => `第${c.day}日·${c.slot}`;
+const cheng = (n) => (n % 10 === 0 ? `${"零一二三四五六七八九十"[n / 10]}成` : `百分之${n}`);
+export const estTokens = (chars) => Math.ceil(chars * 0.75); // 中文为主的粗估；有上游实报时以实报为准
+class Pre extends Error { } // 成本／前提不成立：整包作废
+
+// —— 情景记事（beat）、承诺判重、硬底线：都只作用在裁判输出与账本文本上 ——
+const bareText = (t) => String(t).replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
+const grams = (t) => { const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; };
+// 两段文字像不像同一件事：相等、一方包含另一方，或二元组重合度够高。只用来在审计里提示「可能是复读」，
+// 不参与免骰、不吞动作（「三日」改「三十日」、「打量侍卫」后接「转身进殿」都是新的事）
+export function sameText(a, b) {
+  a = bareText(a); b = bareText(b);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length >= 4 && long.includes(short)) return true;
+  const A = grams(a), B = grams(b);
+  if (!A.size || !B.size) return false;
+  let n = 0; for (const g of A) if (B.has(g)) n++;
+  return 2 * n / (A.size + B.size) >= 0.7;
+}
+// 裁判爱把【账面】里的「C2 吕雉应下的事：…」原样抄回来再包一层：把这层前缀剥掉（可叠多层）
+export function unnest(sc, t) {
+  const re = new RegExp(`^(?:C\\d+\\s*)?(?:${sc.npcName}|对方|她|他)?(?:已经?)?(?:应下|答应|应允)(?:了|的事)?\\s*[:：]\\s*`);
+  let s = txt(t, 80), prev;
+  do { prev = s; s = s.replace(re, ""); } while (s !== prev);
+  return s;
+}
+// 名分字眼表：只作辅助告警（多一道保险），不是防线。防线是「所求结果类型 × 本幕硬底线」与「承诺／事实只由程序按玩家原话生成」
+const FORMAL_RE = /认(?:.{0,4}为)?主|奉.{0,4}为主|正妻|正室|侍妾|妾室|纳.{0,3}[为作]妾|名分|定终身|成亲|成婚|拜堂|婚约|许婚|嫁给|下嫁|娶|结盟|归顺|臣服|效忠/;
+const formalIn = (sc, t) => FORMAL_RE.test(String(t)) || String((sc.caps || {}).pactWords || "").split("、").filter(Boolean).some(w => String(t).includes(w));
+const quoteOf = (t, max = 60) => txt(t, 300).replace(/^[\s，。、；：,.;:]+|[\s，。！？、；：,.!?;:]+$/g, "").replace(/[「」『』“”"]/g, "").slice(0, max);
+// 本幕硬底线＝通用几条 ＋ 场景级 ＋ 本幕级。设有人物线／政治线指定事件的场景，那一类所求走事件闸门（见 buildPlan）
+const stageRules = (S, sc) => [...BASE_RULES, ...(sc.hard || []), ...(sc.stages[S.stage].hard || [])];
+// 配合状态：绑定对象、事项类型、来源与幕次。只在本幕之内作数；旧存档没有这个字段、或来源不明的，一律当作没有授权（已发生的亲近与位置留在正文与情景里）
+function coopOf(S, sc) {
+  if (S.world && !sc.stages[S.stage].social) return null;
+  const c = S.coop;
+  if (!c || c.stage !== S.stage) return null;
+  if (c.npc && c.npc !== sc.npc) return null;
+  return { ...c, ask: c.ask || "intimacy" }; // 前两轮的存档只记了幕次与回合：当时只有明确应允才会置位，按亲近类事项承接
+}
+const isCoop = (S, sc) => !!coopOf(S, sc);
+
+// ======================== NPC 现实约束（双层：约束定「能不能给」，掷骰只定「她愿不愿、如何回应」；2026-12-25） ========================
+// 约束数据在 mod-kit/npc-constraints.json，由数据源只读加载并校验、按快照算边界（allowed／conditional／blocked）并做防剧透投影。
+// 每条约束的运行时小状态进存档 S.cons[id] = { hook 已透到第几层隐情, soft 她心里松动了几分, gain 这条约束是否已给过好感, coolStage 大失败后冷却所在的幕, warned 强行越界是否已警告过 }；
+// 旧存档没有这个字段、或缺其中几项：一律按初始值读，不报错。S.cstate 是给解除条件读的状态快照（事件、信物之类；8095 第一阶段没有任何玩法写它，读不到就按未解除）。
+export const consState = (S, id) => ({ hook: 0, soft: 0, gain: false, coolStage: null, warned: false, ...((((S && S.cons) || {})[id]) || {}) });
+const consRW = (S, id) => { S.cons = S.cons || {}; return (S.cons[id] = consState(S, id)); };
+// 条件快照：场合私密由场景各幕的 private 字段声明（没声明＝读不到＝按不私密处理）
+export const consSnap = (S, sc) => { const p = (sc.stages[S.stage] || {}).private; return { ...((S && S.cstate) || {}), ...(typeof p === "boolean" ? { "scene.private": p } : {}) }; };
+// 此刻对主对象生效的约束（战场上不判）。p＝给执笔与结果条的投影（没有原因与解除条件），st＝运行时小状态
+export function consNow(S, sc) {
+  if (S.world && !(sc.stages[S.stage] || {}).social) return [];
+  const names = { npc: sc.npcName, pron: sc.pron, hero: "程宗扬" };
+  return activeConstraints({ cast: [sc.canonId || sc.npc], sceneId: sc.id, snap: consSnap(S, sc) }).map(e => ({ id: e.c.id, asks: e.c.asks || [], boundary: e.boundary, entry: e, p: projectForWriter(e, names), st: consState(S, e.c.id) }));
+}
+// 交给裁判判别的那几条：未解除的全给；已放行（前提已满足）的只在仍有残余分寸（writerNow.allowed）时给。代号 k1、k2…按这个顺序发
+const consJudged = (list) => list.filter(x => x.boundary !== "allowed" || x.p.now);
+export const consCodes = (S, sc) => projectForJudge(consJudged(consNow(S, sc)).map(x => x.entry));
+const CONS_RANK = { allowed: 0, conditional: 1, blocked: 2 };
+const CONS_REPLY = { willing: (n, p, t) => `${n}没有应下他这句「${t}」，却也没有躲开：看得出${p}并非不愿，只是不能。`, guarded: (n, p, t) => `${n}没有应下他这句「${t}」，神色却松动了几分，仍旧守着这一步。`, opposed: (n, p, t) => `${n}没有应下他这句「${t}」，却也没有翻脸。` };
+const CONS_TONE = { willing: (p) => `写成${p}想，但不能`, guarded: (p) => `写成${p}动摇了，仍守着`, opposed: (p) => `写成${p}没有翻脸，仅此而已` };
+const attOf = (a) => (a === "willing" || a === "opposed" ? a : "guarded"); // unknown 与 guarded 同一种写法
+
+// ======================== 账本 ========================
+
+export function newSession(sceneId) {
+  const sc = SCENES[sceneId];
+  if (!sc) return null;
+  const st = sc.stages[0];
+  const S = {
+    v: 2, id: randomUUID().slice(0, 12), scene: sceneId, stage: 0, stageTurns: 0, stageDone: false, ver: 1, turn: 0,
+    clock: { ...st.clock }, seq: {},
+    facts: sc.facts.map(f => ({ exists: true, shownTo: [], src: "scene", at: { ...st.clock }, ...clone(f) })),
+    props: Object.fromEntries(sc.props.map(p => [p.id, clone(p)])),
+    acts: [], beliefs: [], commits: [], checks: [], offers: [], triggers: [], hooks: [],
+    rel: { [sc.npc]: { stage: sc.stageName, affinity: sc.affinity, lies: 0, broken: 0 } },
+    will: {}, willAt: {}, fails: {}, deal: null, beats: [], coop: null,
+    world: sc.world ? clone(sc.world) : null,
+    hero: { hp: 100, maxHp: 100, meridian: 0, silver: 0, ...(sc.hero || {}) },
+    secret: sc.secret ? clone(sc.secret) : null,
+    feed: [], actions: {}, pending: null, judgeCache: {}, levLock: {}, lastStory: "", revises: 0, expr: "neutral",
+    dice: { seed: randomUUID(), cursor: 0 }
+  };
+  if (S.world && sc.hero && sc.hero.held != null) S.world.qi.held = sc.hero.held;
+  for (const b of sc.initBeliefs || []) setBelief(S, sc.npc, b.prop, b.level, null);
+  S.feed.push({ t: "scene", title: `${sc.title} · ${st.title}`, text: `${sc.place}。${sc.setup}` });
+  return S;
+}
+
+const quote = (S, pid) => { const p = S.props[pid], t = p.text.replace(/（.*?）/g, ""); return p.said ? `他那句「${t}」` : `「${t}」`; };
+const nid = (S, k) => `${k}${(S.seq[k] = (S.seq[k] || 0) + 1)}`;
+// 只有第一幕默认用场景级的开场（place／setup／anchor）；后续幕缺自己的开场时用本幕 setup 或留空，绝不继承第一幕的 anchor
+export const stageOf = (S, sc) => { const st = sc.stages[S.stage], first = S.stage === 0; return { ...st, place: st.place || sc.place, site: st.site || sc.site || String(st.place || sc.place).split("，")[0], setup: st.setup || (first ? sc.setup : ""), anchor: st.anchor || (first ? sc.anchor : ""), bg: st.bg || (first ? sc.bg : "") || "" }; };
+// 本幕之内已经写完的真实正文（只取最近一次开场／换幕之后的 story 条目；换幕不带上一幕；流式中的空条目、作家失败的兜底占位都不算）
+const stageItems = (S) => { const fd = S.feed || []; let i = fd.length - 1; while (i >= 0 && fd[i].t !== "scene" && fd[i].t !== "stage") i--; return fd.slice(i + 1); };
+const stageStories = (S) => stageItems(S).filter(x => x.t === "story" && !x.fallback && x.text && x.text.trim()).map(x => x.text.trim());
+// 本幕上下文快照：在结算之前固定一份，裁判与执笔共用（settled＝账本已经记过本回合，回合数要减一）。
+// 是否已过开场，按「本幕此前已结算的回合」判；有没有可续的正文，按已写完且非兜底的 story 判。
+export function stageCtx(S, sc, settled = false) {
+  const turnsBefore = Math.max(0, (S.stageTurns || 0) - (settled ? 1 : 0)), stories = stageStories(S);
+  const cur = settled ? S.turn : S.turn + 1;
+  const results = stageItems(S).filter(x => x.t === "result" && (x.lines || []).length).map(x => x.lines);
+  return { stage: S.stage, adv: turnsBefore > 0 || stories.length > 0, stories, beats: (S.beats || []).filter(b => b.t < cur).map(b => b.text), lastLines: results.length ? results[results.length - 1] : [] };
+}
+// 硬底线：每一回合都单独保留，与开场画面／开场姿态分开。只有规则，没有场面描写；按幕单列，不随开场锚点消失
+export function hardLine(S, sc) {
+  const pc = (sc.caps || {}).pact;
+  return stageRules(S, sc).map(r => (r.id === "G1" && pc && pc.ask === "tie" ? `正式的亲密名分（正妻、侍妾、认主之类）不自行写入；${sc.npcName}与程宗扬之间只可能经「${pc.label}」这一件人物线事件成立，须前置已成并掷骰做成才算；口头亲近、调情、亲密互动不在此列` : r.text)).join("；") + "。";
+}
+const nextClock = (S, sc) => (sc.stages[S.stage + 1] ? sc.stages[S.stage + 1].clock : fromOrd(ord(S.clock) + 1));
+const heroItems = (S) => S.facts.filter(f => f.holder === HERO && f.exists);
+const getBelief = (S, npc, pid) => S.beliefs.find(b => b.holder === npc && b.prop === pid);
+const safeCap = (S) => Math.max(20, S.world.qi.safeCap - 10 * S.hero.meridian);
+
+function setBelief(S, npc, pid, level, from, force) {
+  let b = getBelief(S, npc, pid);
+  if (!b) { b = { id: nid(S, "B"), holder: npc, prop: pid, level, from: [], at: { ...S.clock } }; S.beliefs.push(b); }
+  else if (b.level !== "verified" || force) b.level = level; // 已验明的只有穿帮／坦白能推翻
+  if (from && !b.from.includes(from)) b.from.push(from);
+  return b;
+}
+
+// 命题此刻的客观真假。持有类命题按主角背包封闭世界算；其余按登记表；登记表没有的一律「未知」，不当作假。
+export function truthNow(S, pid) {
+  const p = S.props[pid];
+  if (!p) return "unknown";
+  if (p.hold !== undefined) return heroItems(S).some(f => f.id === p.hold || (f.satisfies || []).includes(pid)) ? "true" : "false";
+  return p.truth;
+}
+
+function addFact(S, kind, text, knownBy, src, extra = {}) {
+  const f = { id: nid(S, "E"), kind, label: txt(text, 16), text: txt(text, 160), holder: null, knownBy, proves: [], exists: true, shownTo: [], src, at: { ...S.clock }, ...extra };
+  S.facts.push(f);
+  return f;
+}
+
+// ======================== 后台暗轨、盟友状态与好感（2026-12-25） ========================
+// 暗轨＝场景数据里的隐藏里程碑（场面数据的 tracks）。玩家视图里没有清单；达成后只以「已得情报／筹码」（主角持有的事实）出现。
+// 存档字段 S.tracks = { got: { key: { turn, stage, via } }, ally: null | { turn, stage }, sour: n }；旧存档没有这个字段，一律按未达成读，不报错。
+const AFF_MIN = -100, AFF_MAX = 100; // 好感是独立的轴：下限留负值表示敌意，上限 100，中间不设任何名分前的假上限
+export const tracksOf = (S) => { const t = (S && S.tracks) || {}; return { got: t.got || {}, ally: t.ally || null, sour: t.sour || 0 }; };
+const tracksRW = (S) => { const t = (S.tracks = S.tracks || {}); t.got = t.got || {}; t.ally = t.ally || null; t.sour = t.sour || 0; return t; };
+// 本幕此刻还能达成的暗轨（只在场景指定的幕里判；已达成的不再列）
+const openTracks = (S, sc) => { const cfg = sc.tracks; if (!cfg || !cfg.stages.includes(S.stage)) return []; const got = tracksOf(S).got; return cfg.list.filter(t => !got[t.key]); };
+const allyOpen = (S, sc) => !!(sc.tracks && sc.tracks.ally && !tracksOf(S).ally);
+// 落一条暗轨：记进存档，并把「已获得的真实结果」写成主角持有的一件事（进任务面板「实情与情报」与互动里的「可提及」）。已达成的不重复、不回退
+function gainTrack(S, sc, key, via, lines) {
+  const t = sc.tracks && sc.tracks.list.find(x => x.key === key), T = tracksRW(S);
+  if (!t || T.got[key]) return false;
+  const v = (via === "look" && t.look) || t;
+  T.got[key] = { turn: S.turn, stage: S.stage, via };
+  addFact(S, "event", v.text || t.text, [HERO], `track:${key}`, { label: t.label, holder: HERO, track: key, inspect: "none", shownTo: t.shown || via === "talk" ? [sc.npc] : [] }); // 她亲口漏的、当面谈成的：对方自然知道；自己看出来的：对方还不知道
+  if (lines) lines.push(v.line || t.line);
+  return true;
+}
+// 给 DM（裁判与执笔）的后台分寸：本幕里已达成的默契、后续幕按白天拿到的筹码定的态度、盟友状态。玩家看不到这一栏
+export function trackLine(S, sc) {
+  const cfg = sc.tracks; if (!cfg) return "";
+  const T = tracksOf(S), later = !cfg.stages.includes(S.stage), L = [];
+  for (const t of cfg.list) if (T.got[t.key] && !(T.ally && cfg.ally.lights.includes(t.key))) { const v = (T.got[t.key].via === "look" && t.look) || t; L.push(later ? v.after : v.now); }
+  if (T.ally) L.push(cfg.ally.dm);
+  else if (later) { if (!cfg.ally.lights.some(k => T.got[k])) L.push(cfg.next[T.sour ? "sour" : "cold"].dm); }
+  else if (T.sour && !T.got.stance_neutral) L.push(cfg.sourNow);
+  return L.length ? `【后台局势（玩家看不到这一栏；只用来把握${sc.npcName}的态度与分寸，不要复述，也不要替她说破程宗扬还没探得的事）】${L.join("")}` : "";
+}
+// 换到后续幕时的开场回音（玩家可见、不剧透）：按上一幕实际拿到的筹码分四种
+const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : sc.tracks.ally.lights.some(k => T.got[k]) ? "warm" : T.sour ? "sour" : "cold"; };
+// 结算：暗轨落账、亲密互动加好感、关系突破转盟友。只读裁判的结构化输出（plan.tracks／plan.ask）与账本状态，不读玩家原话
+function settleTracks(S, sc, plan, tier, ctx) {
+  const npc = sc.npc, r = S.rel[npc], sk = plan.stake, cfg = sc.tracks, rolled = tier != null, fail = rolled && isFail(tier);
+  if (plan.side || (S.world && !stageOf(S, sc).social)) return;
+  const hostile = plan.acts.some(a => a.type === "threat") || ["harm", "power", "tie", "skip"].includes(plan.ask);
+  const coop = coopOf(S, sc), willing = !!coop && coop.ask === "intimacy";
+  const gated = !!(plan.cons && plan.cons.gate); // 触到未解除的现实约束：这一回合不走亲近加好感、不落暗轨、不转盟友（好感另按约束矩阵给，见 consProbeWin）
+  // 好感：亲近之事掷骰做成（对方情愿）＋4，大成功＋6；对方已应允、顺势亲近的回合＋2（好感满 50 之后＋1）。失败不加（大失败另有 −2）
+  if (!fail && !sk.react && !gated) {
+    if (plan.ask === "intimacy" && rolled) r.affinity += tier === "great" ? 6 : 4;
+    else if (plan.soft && willing) r.affinity += r.affinity < 50 ? 2 : 1;
+  }
+  if (!cfg) return;
+  const T = tracksRW(S);
+  if (tier === "crit_fail" || plan.acts.some(a => a.type === "threat") || ["harm", "power"].includes(plan.ask)) T.sour += 1; // 谈崩的记号：大失败、威胁逼迫、逼她交权或动手
+  // 三条暗轨：裁判报了、掷骰做成、不是逼迫才落账；成功一条，大成功至多两条。触碰硬底线的回合只在「求结盟被婉拒」这一种情形下可以落软性的默契
+  const reactOk = !sk.react || ((sk.react.rules || []).length > 0 && sk.react.rules.every(x => cfg.softRules.includes(x)) && cfg.softAsk.includes(plan.ask));
+  if (rolled && !fail && !hostile && reactOk && !gated) {
+    const open = openTracks(S, sc).map(t => t.key);
+    for (const k of (plan.tracks || []).filter(k => open.includes(k)).slice(0, tier === "great" ? 2 : 1)) {
+      if (gainTrack(S, sc, k, "talk", ctx.lines)) { const t = cfg.list.find(x => x.key === k); if (t.reveal) ctx.reveal.push(t.reveal); ctx.gained.push(k); }
+    }
+  }
+  // 关系突破 → 盟友：对方情愿（亲近之事已掷骰做成、仍在配合），且裁判报告已是肌肤之亲这一层，或情愿的亲密互动已到第三回合
+  const al = cfg.ally;
+  if (al && !T.ally && willing && !fail && !sk.react && !gated && !hostile && (plan.ask === "intimacy" || plan.soft) && ((plan.tracks || []).includes(al.key) || S.turn - coop.turn >= al.turns)) {
+    T.ally = { turn: S.turn, stage: S.stage };
+    for (const k of al.lights) if (gainTrack(S, sc, k, "ally", null)) ctx.gained.push(k);
+    addFact(S, "event", al.text, [HERO], `track:${al.key}`, { label: al.label, holder: HERO, track: al.key, inspect: "none", shownTo: [npc] });
+    r.affinity += al.affinity; ctx.tips.push(`新得盟友筹码：${al.label}`); ctx.gained.push(al.key); ctx.influenced = true; // 只进结果条的提示；执笔从下一栏【后台局势】得知，不必照着一句话去演
+  }
+}
+
+// ======================== 裁判提示词（控短：只注入本拍子与本回合的最小必要上下文） ========================
+
+// 字段名带字母前缀：Ollama 的结构化输出按键名字母序生成，前缀用来固定「先抄原话、再判类型；先定他求的是哪一类结果、再定路由与赌注、最后才写后果」的顺序
+const JUDGE_SYS = `你是《六朝仙途》的裁判。读程宗扬（玩家）这一回合的原话，只输出一个 JSON，把它拆成结构。不写剧情，不替对方说台词。合情理的奇招要认；空口吹牛也允许去赌，不要因为是谎话就判办不到。
+a_read：十来个字复述他想做什么。
+b_acts：逐条言行，每条 {a_text,b_type,c_ref}。a_text 照抄原话，一个字都不要改写、不要补充。b_type：say 寻常话｜claim 把一件可查证的具体事实当真话说给对方（看法、形势判断、反问、动作描写都不算）｜claim_hold 声称手里有某物｜show 当面出示｜give 交付｜promise 许诺将来｜demand 向对方提要求或开条件｜threat 威胁｜deed 动作或施展本事｜accept 接受对方报价｜reject｜confess 坦白此前的隐瞒｜fulfil 兑现自己许过的诺。c_ref：只有他说的正是【账面】里那一条时才填它的编号；他提到的东西或说法账面上没有（多半是吹嘘），必须填空串，绝不能借用别的编号。
+c_hidden：仅当原话写明了要瞒着对方的小动作（佯装、暗中、故意卖破绽之类）才填，一般是空串。d_public：c_hidden 非空时写对方实际看到听到的言行，否则空串。
+e_ask：他这一手向对方求的是哪一类结果，只填一个（同时求几样就填分量最重的那一样）。先定这一项，再定后面的路由与赌注：none 没向对方求什么（寒暄、陈述、他自己的动作）｜reply 只要对方当下的回应、表态，或说出看法、消息｜favor 要对方做一件事或让一步（暂缓、放行、帮忙、照办）｜intimacy 亲近、亲昵、同寝之类的私密举动｜leave 要对方离开此地、跟他走、同行或出走｜tie 正式的亲密名分或从属（婚约、定终身、妻妾、认主、归顺）｜ally 政治或势力上的盟约｜power 改写权位、兵权、身份或朝局｜item 要对方交出物件、钱财、凭信｜trade 买卖、分成、货银｜harm 伤人、取命、交手｜skip 直接跳到日后或别处。口头调情、暧昧、表白是 reply 或 intimacy，不是 tie；话里只是提到、否定或引用某个名分（比如「我不要名分」）不算求名分。拿筹码换亲近（「消息给你，但要你陪我一晚」）填 intimacy。
+f_route（只填 talk｜auto｜check｜impossible 之一）：talk 只是寒暄、询问、陈情，没向对方要任何东西｜auto 无人对抗、凭他自己的本事必成；【对方眼下】写明对方已经应允、正在配合时，顺着那件事做下去的动作（走近、宽衣、亲昵之类）也是 auto｜check 成败未定须掷骰：确有阻力、风险、对抗，或向对方提出新要求、试探对方新的底线、要对方相信一件有分量的事、与人交手才是 check，不要每个小动作都掷骰｜impossible 办不到，只用于他没这本事、手边没东西、够不着、违背这个世界的常理；对方不肯、不合规矩都不是办不到，那是 check，由对方按性情回应。g_block：仅 impossible 时填原因代号（no_ability 他没这本事｜no_object 手边没有可用之物｜out_of_reach 够不着或隔得太远｜nonsense 在这个世界里办不到），否则填 none。
+h_stake：本回合唯一的主要赌注 {a_kind,b_tier,c_stat,d_leverage,e_risk,f_share}。a_kind：none｜belief 让对方信｜will 改变对方态度、看对方肯不肯回应｜action 要对方做一件事｜pact 只在 e_ask 是 tie 或 ally 时用；口头调情、暧昧、表白、亲密举动不是 pact，按 will 或 none｜deal 谈买卖的成交条件｜combat 交手伤敌｜maneuver 腾挪、脱身、利用环境。b_tier（档位）仅 action 用：delay 拖一拖｜concede 小让步｜pass 放行｜aid 出力相助；不是 action 时也要填，填 concede 占位。c_stat（属性）他主要凭什么，只能填这六个中文词之一：武力｜身法｜智谋｜察觉｜魅力｜商才。d_leverage（巧拙）这番说法或手段本身有多巧、多有分量，只能填 none｜weak｜strong。e_risk（风险）失败代价大不大，只能填 low｜high。f_share 仅 deal：他要的分成百分数（整数），否则 0。
+i_breach：他所求之事若办成，是否触碰【硬底线】里的任何一条，true 或 false。口头调情、暧昧的话、亲昵举动不算，填 false；亲近、同寝之类的要求，只要【硬底线】没有明文禁止，也不算：对方心里肯不肯由掷骰决定；这件事此刻能不能发生由程序另行裁定，你不用管。
+j_effects：若成功世界怎么变，写他这一手实际造成的每一条变化（耗了什么、挪到哪、伤了谁），须有因果。对方应下什么由程序按他的原话记账：他向对方提了要求时写一条 commit 即可，d_text 留空；【账面】里对方已应下的事不要再写。赌注是 will 时写一条 will，c_value 填成功后对方的态度，d_text 留空。beat 只是给执笔看的演出提示（不落账、不算事实）：用一句白描写这一手的场面，不写对方答应了什么，不写生死、物件易手、战斗终局。k_great：大成功才多出来的。每条 {a_op,b_target,c_value,d_text,e_ttl}，a_op 只能用【可用变化】里的，而且只填变化名本身（例如写 commit，不写 commit(...)），不带括号和参数；参数按【可用变化】的写法分别填进 b_target、c_value、d_text、e_ttl（e_ttl 是整数，用不到填 0）。
+l_expr：对方听到、看到他这一手时脸上的第一反应，只填 neutral｜happy｜angry｜surprised｜bliss 之一：neutral 不动声色、听着｜happy 受用、松动、亲近｜angry 被冒犯、动怒、冷下脸｜surprised 意外、被说破、事出突然｜bliss 沉醉、情动：只用于亲密已经深入、极度愉悦或微醺的情境，寻常的高兴、受用仍填 happy。拿不准填 neutral。这一项只管神情，不影响前面任何一项的判定。
+下文若有【暗线】或【约束判别】一栏，JSON 里还必须带上那一栏要求的字段（m_tracks、n_touch、o_force），写在 l_expr 之后，一个都不能省：没有沾到也要写出空数组。`;
+
+const OPS_HELP = {
+  commit: "commit(target=对方, value=delay|concede|pass|aid, text=留空)",
+  will: "will(target=对方, value=拒绝|观望|议价|愿配合, text=留空)",
+  counter: "counter(target=对方, value=对方还给他的分成百分数, text=附带条件)",
+  belief: "belief(target=对方, value=tentative|convinced, text=他没明说、但对方会从他的举动里得出的看法)",
+  intercept: "intercept(target=对方, value=block|delay, text=拦阻对方查证哪件事)",
+  beat: "beat(target=对方, value=留空, text=给执笔的演出提示，一句白描，三十字以内；不落账)",
+  move: "move(target=谁, value=区域)",
+  object: "object(target=物件, value=used|destroyed|moved:区域)",
+  exit: "exit(target=通路, value=blocked|open)",
+  sight: "sight(target=区域, value=blocked, ttl=回合数)",
+  hazard: "hazard(target=区域, value=fire|dust|collapse, ttl)（须先耗掉物件或死气）",
+  damage: "damage(target=对方, value=light|mid|heavy)",
+  status: "status(target=谁, value=迟疑|失衡|目盲|受制, ttl)",
+  tactic: "tactic(target=对方, value=guard|hesitate|search|withdraw)",
+  qi_absorb: "qi_absorb(value=safe|over|all)",
+  qi_release: "qi_release(value=quarter|half|all)",
+  trigger: "trigger(target=谁, value=他一踏进的区域, text=到时才生效的一条变化，写成 op:target:value, ttl)"
+};
+
+function sceneOps(S, sc) {
+  const battle = S.world && !sc.stages[S.stage].social;
+  let ops = battle ? BATTLE_OPS : SOCIAL_OPS;
+  if (!sc.deal) ops = ops.filter(o => o !== "counter");
+  // 「拦阻查证」只在公开看得出的前提下才列出：对方有查证手段，且他说过对方还没验过的话
+  if (!(sc.traits.verify && S.beliefs.some(b => b.holder === sc.npc && b.claimAt && b.level !== "verified" && b.level !== "disbelieve"))) ops = ops.filter(o => o !== "intercept");
+  if (battle && S.world.qi.field <= 0 && S.world.qi.held <= 0) ops = ops.filter(o => !o.startsWith("qi_"));
+  return ops;
+}
+
+// 在场人物之间的关系：取自主仓当关记录（只算这一幕在场的人，离场的不带），每一回合都进裁判与执笔提示；
+// 旧正文（上文）里若有与之相反的称谓，明确要求不沿用。栏名不带【】：单测按「【紧接上文」「【此前情景」「段正文」判断这些栏在不在
+export function relationLine(S, sc) {
+  const rel = actCtx(S, sc).relations;
+  return rel ? `${rel}\n上文各栏（紧接上文、上文正文、情景、此前情景）里若出现过与此相反的称谓或写法，那是写错了：不要沿用，也不要去圆它，一律以这里为准。` : "";
+}
+
+// 人物底色：部署区只读的服务端角色提示（按场面的 personaKey 取，不入库）。裁判拿行为依据，执笔只拿可表现的语气与边界；玩家视图里没有。
+export function personaLine(S, sc, who) {
+  return actCtx(S, sc).persona[who === "judge" ? "judge" : "writer"];
+}
+// 【约束判别】：只给不透明代号＋判别句。原因、解除条件、当前边界一概不给裁判
+export function consJudgeLine(S, sc) {
+  const kc = consCodes(S, sc);
+  if (!kc.lines.length) return "";
+  return `【约束判别】（后台判定用，玩家看不到；只据此填 n_touch${kc.force ? " 与 o_force" : ""}，不要写进别的字段）n_touch：他这一手若做成，会实打实触到下面哪几条，就填它们的代号（JSON 数组，如 ["k1"]，最多两个）；一条都不沾就填空数组 []；这是必填字段，不沾也要写出 "n_touch": []。寒暄、只是嘴上提到、与之无关的话都不算；他自己动手去做、或开口要对方这样做，都算。${kc.lines.join("；")}。` +
+    `n_touch 非空时：即使【对方眼下】写着对方已应允亲近，这也是在试探对方新的底线，f_route 必须填 check，不得判 auto 或 talk，也不要填 impossible；i_breach 填 false；h_stake 的 e_risk 填 high；l_expr 不填 bliss、不填 happy。对方心里肯不肯由掷骰决定；这件事此刻能不能发生由程序另行裁定，你不用管。` +
+    (kc.force ? `o_force：只在 n_touch 非空时有意义，填他是不是在强行施为，只填 ask｜force 之一：ask＝开口求、劝说、试探、调情，或动作留着对方推拒的余地｜force＝不顾对方推拒、不等对方应允，硬来、用强，执意把这件事做到底。拿不准填 ask。` : "");
+}
+// 发给浏览器的人物简介：场面数据里只有公开简介（后台设定不在场面数据里）
+export const publicBrief = (sc) => String(sc.npcBrief || "");
+
+export function judgePrompt(S, sc, input, cx) {
+  const st = stageOf(S, sc), npc = sc.npc, ops = sceneOps(S, sc);
+  const L = [];
+  cx = cx || stageCtx(S, sc);
+  const pc = sc.caps.pact, pactRule = pc ? `只有所求正是「${pc.label}」这件事时，e_ask 才填 ${pc.ask}、赌注才算 pact。` : "";
+  if (!cx.adv) { // 本幕第一回合：开场画面与开场锚点照给
+    L.push(`【场面】${st.place}。${st.setup}`);
+    if (st.anchor) L.push(`【开场说明】${st.anchor}`);
+  } else { // 已推进：只给稳定的大地点与客观前情；开场时的画面、身位、姿态不再给
+    L.push(`【地点】${st.site}（只是大地点；二人此刻具体在哪、身位与氛围，以【情景】【对方眼下】【上一段正文】为准；上一段正文只用来看清眼下的场面，不要把它的句子抄进 j_effects）`);
+    if (st.bg) L.push(`【前情】${st.bg}`);
+  }
+  L.push(`【硬底线】（每一回合都作数；除此之外，已经发展到的亲近、暧昧与场面都不算越界）${hardLine(S, sc)}${pactRule}`);
+  if (relationLine(S, sc)) L.push(relationLine(S, sc));
+  L.push(`【对方】${npc}＝${sc.npcName}：${sc.npcBrief}${sc.manner ? `；${sc.manner}` : ""}`);
+  const ac = actCtx(S, sc); // 主仓人物底卡（过了阶段门禁与关系门）、国家线位置、角色底色；上面【对方】里的 npcBrief 是本幕增量
+  if (ac.card.judge) L.push(ac.card.judge);
+  if (ac.rail) L.push(ac.rail);
+  if (ac.persona.judge) L.push(ac.persona.judge);
+  const book = [];
+  for (const f of heroItems(S)) book.push(`${f.id} ${f.label}（他确有${f.kind === "ability" ? "，本事" : (f.shownTo || []).includes(npc) ? "，对方已见" : "，对方未见"}）`);
+  for (const p of Object.values(S.props)) if (p.heroKnows) book.push(`${p.id} 说法：${p.text.replace(/（.*?）/g, "")}`);
+  for (const o of S.offers) if (o.state === "open") book.push(`${o.id} ${sc.npcName}的报价：分他${cheng(o.share)}`);
+  for (const c of S.commits) if (c.state === "pending") book.push(`${c.id} ${c.by === HERO ? "他许过的诺" : `${sc.npcName}应下的事`}：${c.text}`);
+  L.push(`【账面】（他确有的只有这些；原话里提到的别的东西都不在账面；应下的事已落账，不要重复写进 j_effects）${book.length ? book.join("；") : "他两手空空"}`);
+  const beats = cx.beats.slice(-6);
+  if (beats.length) L.push(`【情景】（本幕里他已经做过的动作，按先后；是事实）${beats.join("；")}`);
+  const coop = coopOf(S, sc);
+  if (coop) L.push(`【对方眼下】${sc.npcName}已经明确应允了亲近之事、正在配合：顺着这件事往下做的动作判 auto；只有提出别的新要求、试探新底线、确有阻力时才 check。`);
+  if (S.world && !st.social) {
+    const w = S.world, n = w.npc;
+    L.push(`【战场】区域：${Object.entries(w.zones).map(([k, z]) => `${k}＝${z.name}${z.hazard ? `(${HAZARDS[z.hazard.kind]})` : ""}`).join("、")}。相邻：${Object.entries(w.zones).map(([k, z]) => `${k}-${z.adj.join("/")}`).join(" ")}。他在 ${w.pos[HERO]}，${npc} 在 ${w.pos[npc]}。` +
+      `物件：${Object.entries(w.objects).map(([k, o]) => `${k}＝${o.name}@${o.zone}${o.state === "intact" ? "" : "(已毁)"}`).join("、") || "无"}。` +
+      `${Object.keys(w.exits).length ? `通路：${Object.entries(w.exits).map(([k, e]) => `${k}＝${e.name}(${e.state})`).join("、")}。` : ""}` +
+      `${npc} 护体${n.guard > 0 ? "完好" : "已破"}${n.status.length ? `，${n.status.map(s => s.tag).join("")}` : ""}。死气：场上${w.qi.field > 0 ? "浓" : "无"}，他体内蓄${w.qi.held}（稳妥上限${safeCap(S)}）。气血${S.hero.hp}。`);
+  }
+  if (cx.stories.length) L.push(`【上一段正文，仅供解指代，不是事实】…${cx.stories[cx.stories.length - 1].slice(-160)}`);
+  else if (cx.adv && cx.lastLines.length) L.push(`【上一回合的结算，仅供承接】${cx.lastLines.join("")}`);
+  // 后台暗轨：只在设了暗轨的场景、且还有没达成的时候给；裁判只报「这一手若做成会触达哪几条」，落不落账由程序按骰果定
+  const tk = [...openTracks(S, sc), ...(allyOpen(S, sc) ? [sc.tracks.ally] : [])];
+  if (trackLine(S, sc)) L.push(trackLine(S, sc));
+  const kc = consCodes(S, sc);
+  if (kc.lines.length) L.push(consJudgeLine(S, sc));
+  if (tk.length) L.push(`【暗线】（后台判定用，玩家看不到；只据此填 m_tracks，不要写进别的字段）m_tracks：他这一手若做成，会实打实触达下面哪几条，就填它们的代号；一条都不沾就填空数组。寒暄、与之无关的话、威胁逼迫都不算。${tk.map(t => `${t.key}＝${t.judge}`).join("；")}。${sc.tracks.judgeNote || ""}`);
+  L.push(`【可用变化】${ops.map(o => OPS_HELP[o]).join("；")}`);
+  L.push(`程宗扬：${input}`);
+  const eff = { type: "object", properties: { a_op: { type: "string", enum: ops }, b_target: { type: "string" }, c_value: { type: "string" }, d_text: { type: "string" }, e_ttl: { type: "integer" } }, required: ["a_op", "b_target", "c_value"] };
+  const schema = {
+    type: "object",
+    properties: {
+      a_read: { type: "string" },
+      b_acts: { type: "array", items: { type: "object", properties: { a_text: { type: "string" }, b_type: { type: "string", enum: ACT_TYPES }, c_ref: { type: "string" } }, required: ["a_text", "b_type", "c_ref"] } },
+      c_hidden: { type: "string" }, d_public: { type: "string" },
+      e_ask: { type: "string", enum: ASKS },
+      f_route: { type: "string", enum: ["talk", "auto", "check", "impossible"] },
+      g_block: { type: "string", enum: Object.keys(BLOCK_TEXT).filter(k => k !== "anchor") },
+      h_stake: { type: "object", properties: { a_kind: { type: "string", enum: STAKE_KINDS }, b_tier: { type: "string", enum: KINDS.slice(0, 4) }, c_stat: { type: "string", enum: STATS }, d_leverage: { type: "string", enum: ["none", "weak", "strong"] }, e_risk: { type: "string", enum: ["low", "high"] }, f_share: { type: "integer" } }, required: ["a_kind", "b_tier", "c_stat", "d_leverage", "e_risk", "f_share"] },
+      i_breach: { type: "boolean" }, j_effects: { type: "array", items: eff }, k_great: { type: "array", items: eff },
+      l_expr: { type: "string", enum: EXPRS }, // 可选：不进 required；缺了由 exprFor 兜底
+      ...(tk.length ? { m_tracks: { type: "array", items: { type: "string", enum: tk.map(t => t.key) } } } : {}),
+      ...(kc.lines.length ? { n_touch: { type: "array", items: { type: "string", enum: Object.keys(kc.codes) } } } : {}),
+      ...(kc.force ? { o_force: { type: "string", enum: ["ask", "force"] } } : {})
+    },
+    required: ["a_read", "b_acts", "c_hidden", "d_public", "e_ask", "f_route", "g_block", "h_stake", "i_breach", "j_effects", "k_great", ...(tk.length ? ["m_tracks"] : []), ...(kc.lines.length ? ["n_touch"] : []), ...(kc.force ? ["o_force"] : [])]
+  };
+  const messages = [{ role: "system", content: JUDGE_SYS }, { role: "user", content: L.join("\n") }];
+  return { messages, schema, chars: JUDGE_SYS.length + messages[1].content.length };
+}
+
+// 裁判输出 → 闭集清洗。清洗掉的字段记进 fixes（审计用）
+const unprefix = (v) => (Array.isArray(v) ? v.map(unprefix) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/^[a-z]_/, ""), unprefix(x)])) : v);
+export function normJudge(o) {
+  if (!o || typeof o !== "object") return null;
+  o = unprefix(o);
+  const fixes = [];
+  const p = (v, list, d, name) => (list.includes(v) ? v : (fixes.push(name), d));
+  const effs = (arr) => (Array.isArray(arr) ? arr : []).slice(0, 6).filter(e => e && typeof e === "object").map(e => ({ op: txt(e.op, 20), target: txt(e.target, 40), value: txt(e.value, 40), text: txt(e.text, 60), ttl: Math.max(0, Math.min(3, Math.round(Number(e.ttl) || 0))) }));
+  const sk = o.stake && typeof o.stake === "object" ? o.stake : {};
+  return {
+    route: p(o.route, ["talk", "auto", "check", "impossible"], "talk", "route"),
+    block: pick(o.block, Object.keys(BLOCK_TEXT), "none"),
+    read: txt(o.read, 160),
+    acts: (Array.isArray(o.acts) ? o.acts : []).slice(0, 8).filter(a => a && typeof a === "object").map(a => ({ type: p(a.type, ACT_TYPES, "say", "act.type"), text: txt(a.text, 120), ref: txt(a.ref, 12) })),
+    hidden: txt(o.hidden, 120), public: txt(o.public, 300),
+    stake: { kind: p(sk.kind, STAKE_KINDS, "none", "stake.kind"), tier: pick(sk.tier, KINDS.slice(0, 4), "concede"), stat: p(sk.stat, STATS, "智谋", "stake.stat"), leverage: pick(sk.leverage, ["none", "weak", "strong"], "none"), risk: pick(sk.risk, ["low", "high"], "high"), share: Math.max(0, Math.min(100, Math.round(Number(sk.share) || 0))) },
+    ask: pick(o.ask, ASKS, ""), breach: o.breach === true, effects: effs(o.effects), great: effs(o.great), expr: pick(o.expr, EXPRS, ""), tracks: (Array.isArray(o.tracks) ? o.tracks : []).map(x => txt(x, 30)).filter(Boolean).slice(0, 4), touch: (Array.isArray(o.touch) ? o.touch : []).map(x => txt(x, 8)).filter(Boolean).slice(0, 4), force: o.force === "force", fixes
+  };
+}
+
+// ======================== 战场补账：玩家原话里明写了、裁判却没记全的两件事（只看原话与账本，不读裁判的描写） ========================
+// ① 扔物件：原话把场上某件物件扔了出去 → 这件物件须落成「已用＋落点」。裁判没给它记账就由程序补一条；只记了状态就补上落点；
+//    记成挪动（moved:区域）而落点正是对方所在之处、或根本没挪地方、或同一手里借它造成了别的后果（起火、遮视线、伤人……）的也算用掉。
+//    单纯扔到没有对方的别处、别无后果的，仍算挪动、物件完好（单测 3.9 的既有口径）。
+// ② 近身出手：对方在相邻的区域、原话是近身的招式、这一包里有打在对方身上的伤害而谁都没挪步 → 先补一步抢到对方所在之处；
+//    不补的话这条伤害会被「隔着地方打不到对方」拦掉（掷骰成功、死气照耗，护体却一点不减）。
+const THROW_RE = /扔|掷|抛|丢|砸|甩|投/, FEINT_RE = /(?:不|别|没|未|勿|莫|假装|佯装|佯|作势|假意)[^，。；！？,.;!?\s]{0,4}(?:扔|掷|抛|丢|砸|甩|投)/;
+const MELEE_RE = /劈|砍|斩|刺|捅|削|打|击|拍|踢|撞|扑|杀|攻|轰|拳|掌|刀|剑|匕/;
+function battleLedger(S, sc, input, effects, note) {
+  const w = S.world, npc = sc.npc, hz = w.pos[HERO], nz = w.pos[npc], out = [...effects];
+  const near = (z) => z === hz || w.zones[hz].adj.includes(z);
+  const zoneOf = (v) => (w.zones[v] ? v : Object.keys(w.zones).find(k => w.zones[k].name === v) || null);
+  for (const clause of String(input).split(/[，。；！？,.;!?\s]+/)) {
+    if (!THROW_RE.test(clause) || FEINT_RE.test(clause)) continue;
+    for (const [k, o] of Object.entries(w.objects)) {
+      if (!clause.includes(o.name) && !clause.includes(o.name.slice(-2))) continue;
+      const named = Object.keys(w.zones).find(z => clause.includes(w.zones[z].name) && near(z));
+      const land = named || (near(nz) ? nz : hz);
+      const i = out.findIndex(x => x.op === "object" && (x.target === k || x.target === o.name)), e = out[i];
+      if (!e) {
+        if (o.state !== "intact" || !near(o.zone)) { note(`effect:object ${k}`, "kept", "原话要扔的物件已不可用或不在手边：程序不补记"); continue; }
+        out.unshift({ op: "object", target: k, value: `used:${land}`, text: "", ttl: 0, src: "words" });
+        note(`effect:object ${k}`, "fixed", `玩家原话里把〔${o.name}〕扔了出去，裁判没有给它记账：由程序按原话补记（已用，落在${w.zones[land].name}）`);
+      } else if (e.value.startsWith("moved")) {
+        const z = zoneOf(e.value.split(":")[1] || "");
+        const spent = z === nz ? "落点正是对方所在之处" : z === o.zone ? "落点就在原地" : out.some(x => ["hazard", "sight", "damage", "status", "trigger"].includes(x.op)) ? "并借它造成了别的后果" : "";
+        if (z && spent) { out[i] = { ...e, value: `used:${z}` }; note(`effect:object ${k} ${e.value}`, "fixed", `原话是把〔${o.name}〕扔了出去，${spent}：不只是挪动，记为已用并落在${w.zones[z].name}`); }
+      } else if (!e.value.includes(":")) {
+        out[i] = { ...e, value: `${e.value === "used" ? "used" : "destroyed"}:${land}` }; note(`effect:object ${k} ${e.value}`, "fixed", `原话是把〔${o.name}〕扔了出去：补记落点${w.zones[land].name}`);
+      }
+    }
+  }
+  const at = out.findIndex(e => e.op === "damage");
+  if (at >= 0 && nz !== hz && MELEE_RE.test(String(input)) && !out.some(e => ["move", "hazard", "trigger"].includes(e.op))) {
+    const path = bfs(w, hz, nz);
+    if (path && path.length === 2) { out.splice(at, 0, { op: "move", target: HERO, value: nz, text: "", ttl: 0, src: "words" }); note(`effect:move ${HERO} ${nz}`, "fixed", `对方在相邻的${w.zones[nz].name}，原话是近身出手：先补一步抢到对方所在之处，这一击才打得到`); }
+  }
+  return out;
+}
+
+// 公开已知的事（账上 knownBy 含 all 或对方本人的事实）不是「待查证的主张」。逐分句比对：二字组六成以上落在同一条公开事实里、
+// 数目对得上、没有多出否定字眼才算；改了数目、加了「不／没」、添了别的内容的分句照旧当未核实的说法
+const NUM_RE = /[0-9〇一二三四五六七八九十百千万两]+/g, NEG_RE = /[不没未非无莫勿假伪谎]/;
+function publicFactOf(S, npc, clause) {
+  const b = bareText(clause);
+  if (b.length < 4) return null;
+  const g = [...grams(b)];
+  return S.facts.find(f => {
+    if (!f.exists || !(f.knownBy || []).some(k => k === "all" || k === npc)) return false;
+    const ft = bareText(f.text), fg = grams(ft), fn = ft.match(NUM_RE) || [];
+    return g.filter(x => fg.has(x)).length / g.length >= 0.6 && !(b.match(NUM_RE) || []).some(x => !fn.includes(x)) && ![...b].some(c => NEG_RE.test(c) && !ft.includes(c));
+  }) || null;
+}
+
+// 结果条与情景记事里「程宗扬＋他做的动作」：玩家原话以第一人称（臣／我／在下……）或自己的名字起头时，去掉这个自称再接，不拼成「程宗扬臣握住……」
+const SELF_RE = /^[\s「『“"]*(?:程宗扬|微臣|臣(?![服子下民属])|我(?![们方等])|吾人|吾(?![等辈])|在下|下官|本官|小人|俺(?!们)|咱(?!们))/;
+const noSelf = (t) => String(t).replace(SELF_RE, "");
+
+// ======================== 核账：裁判拟议 → 行动方案（纯函数，不动账本） ========================
+
+export function buildPlan(S, sc, input, J, opts = {}) {
+  const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc);
+  const rec = []; // 核账对照：裁判拟了什么 → 程序保留／修正／拦截，及原因
+  const note = (item, verdict, reason = "") => rec.push({ item, verdict, reason });
+  for (const f of J.fixes) note(`field:${f}`, "fixed", "不在闭集内，已取保守默认值");
+  const battle = !!S.world && !st.social;
+  const plan = { actionId: randomUUID(), ver: S.ver, input, publicText: J.hidden && J.public ? J.public : input, hiddenIntent: !!J.hidden, route: J.route, block: J.block, acts: [], confirms: [], stake: { ...J.stake }, effects: [], great: [], rec, auto: false, expr: J.expr || "" };
+  // 裁判报的暗轨代号：只留本幕此刻确实还开着的（闭集之外、已达成的、别的幕的一律丢掉）
+  { const okKeys = [...openTracks(S, sc).map(t => t.key), ...(allyOpen(S, sc) ? [sc.tracks.ally.key] : [])]; plan.tracks = [...new Set((J.tracks || []).filter(k => okKeys.includes(k)))]; for (const k of (J.tracks || [])) if (!okKeys.includes(k)) note(`track:${k}`, "blocked", "不是本幕此刻还开着的暗线"); }
+
+  const bare = (t) => String(t).replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
+  for (const a of J.acts) {
+    let { type, text, ref } = a;
+    // 出处校验：每条言行都得能在玩家原话里逐字找到；找不到的是裁判自己添的，不许带编号、不许当主张
+    if (!bare(text) || !bare(input).includes(bare(text))) { note(`act:${type} ${ref || "∅"}`, "blocked", "这条言行在玩家原话里找不到出处（裁判自己添的或改写的）：不记入"); continue; }
+    const F = S.facts.find(f => f.id === ref), P = S.props[ref];
+    const act = { type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null };
+    if (type === "show" || type === "give") {
+      if (!F || F.holder !== HERO || !F.exists) { note(`act:${type} ${ref || "∅"}`, "fixed", "账上没有这件东西：改记为口头声称持有（空手虚指），不产生出示"); type = act.type = "claim_hold"; ref = ""; }
+      else if (F.kind === "ability") { act.type = "deed"; act.fact = F.id; note(`act:${type} ${F.id}`, "fixed", "本事不是物件：按当场施展处理"); }
+      else if (F.kind === "event" || F.kind === "state") { act.type = "claim"; type = "claim"; note(`act:show ${F.id}`, "fixed", "这是一件事而非可出示之物：按口头主张处理"); }
+      else { act.fact = F.id; act.ref = F.id; if (type === "give" || !(F.shownTo || []).includes(npc)) plan.confirms.push({ id: `${type}:${F.id}`, kind: type, optional: true, label: type === "show" ? `同时当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${name}手里？`, decline: "只是嘴上说" }); }
+    }
+    if (type === "deed" && F && F.kind === "ability" && F.holder === HERO) act.fact = F.id;
+    if (type === "claim_hold") {
+      if (F && F.holder === HERO && F.exists && (F.kind === "item" || F.kind === "doc")) { act.prop = `hold:${F.id}`; act.truthAt = "true"; act.ref = F.id; }
+      else { act.newProp = { text: text || "他手里有某物", hold: null, truth: "false" }; act.truthAt = "false"; if (ref) note(`act:claim_hold ${ref}`, "fixed", "编号对不上他确有之物：按无此物处理"); }
+    } else if (type === "claim") {
+      if (P) { act.prop = P.id; act.truthAt = truthNow(S, P.id); act.ref = P.id; }
+      else if (F && F.exists) { act.prop = (F.proves || [])[0] || null; act.truthAt = "true"; act.ref = F.id; if (!act.prop) act.newProp = { text: F.text, truth: "true" }; }
+      else {
+        // 说的若只是在场都已知道的公开事实：不算待查证的主张（不记认知、不招来查证）；夹带了别的内容时，只把别的那部分当未核实的说法
+        const parts = String(text).split(/[，。；！？,.;!?\s]+/).filter(Boolean), pub = parts.map(c => publicFactOf(S, npc, c)), rest = parts.filter((c, i) => !pub[i]);
+        const ids = [...new Set(pub.filter(Boolean).map(f => f.id))].join("、");
+        if (ids && bareText(rest.join("")).length < 4) { act.type = "say"; note("act:claim", "fixed", `说的是在场都已知道的公开事实（${ids}）：不算待查证的主张，按寻常话处理`); }
+        else {
+          if (ids) note("act:claim", "fixed", `其中公开已知的部分（${ids}）不算待查证的主张：只把其余部分记为未核实的说法`);
+          act.newProp = { text: (ids ? rest.join("，") : text) || "他声称某事", truth: "unknown" }; act.truthAt = "unknown"; // 账本没记载 ≠ 假
+        }
+      }
+    } else if (type === "promise") { act.truthAt = "future"; }
+    else if (type === "accept") {
+      const open = S.offers.filter(o => o.state === "open" && o.by === npc);
+      const O = open.find(o => o.id === ref) || (open.length === 1 ? open[0] : null);
+      if (!O) { act.type = "say"; note("act:accept", "blocked", "没有仍然有效的对方报价可接受；正文里的说法不算报价"); }
+      else { act.offer = O.id; plan.confirms.push({ id: `deal:${O.id}`, kind: "deal", optional: false, label: `确认成交：${sc.deal.topic}，分你${cheng(O.share)}${O.text ? `；${name}的条件：${O.text}` : ""}`, sheet: dealSheet(S, sc, O) }); }
+    } else if (type === "confess") {
+      const b = P && getBelief(S, npc, P.id);
+      if (P && b && truthNow(S, P.id) === "false" && LV.indexOf(b.level) >= 2) { act.prop = P.id; act.ref = P.id; plan.confirms.push({ id: `confess:${P.id}`, kind: "confess", optional: true, label: `向${name}说破${quote(S, P.id)}的实情（说出口就收不回）？`, decline: "点到为止" }); }
+      else { act.type = "say"; note("act:confess", "fixed", "账上没有对方正信着的不实之事可坦白：按寻常话处理"); }
+    } else if (type === "fulfil") {
+      const mine = S.commits.filter(c => c.by === HERO && (c.state === "pending" || c.state === "due"));
+      const Cm = mine.find(c => c.id === ref) || (mine.length === 1 ? mine[0] : null);
+      if (!Cm) { act.type = "deed"; note("act:fulfil", "fixed", "他没有待兑现的许诺"); } else act.commit = Cm.id;
+    }
+    plan.acts.push(act);
+  }
+
+  // 裁判没拆出言行，或把整句原话都改写了、一条出处都对不上：按他说了这句话记一条寻常话，不让回合落空
+  if (!plan.acts.length) plan.acts.push({ type: J.acts.length && J.acts.every(a => a.type === "deed") ? "deed" : "say", text: txt(input, 120), ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null });
+
+  // —— 赌注：一次检定一个主要赌注 ——
+  const sk = plan.stake;
+  const hasClaim = plan.acts.some(a => a.type === "claim" || a.type === "claim_hold");
+  const demand = plan.acts.find(a => a.type === "demand") || null;
+  const speech = plan.acts.filter(a => ["demand", "say", "claim", "claim_hold", "promise", "threat"].includes(a.type)).sort((a, b) => b.text.length - a.text.length)[0] || null; // 没有明确的要求时，取他说得最完整的那一句
+  const deeds = plan.acts.filter(a => a.type === "deed");
+  // 本回合的「事项」：只取玩家原话里有出处的那一句（先要求、再别的话、再动作）。承诺与态度都记在它名下，不采裁判的自由描写
+  plan.topic = quoteOf((demand || speech || deeds[0] || { text: input }).text, 28);
+  const ask = plan.ask = battle ? "none" : (J.ask || (J.stake.kind === "pact" && sc.caps.pact ? sc.caps.pact.ask : DEFAULT_ASK[J.stake.kind]) || "none");
+  const anchorBlock = !battle && plan.route === "impossible" && plan.block === "anchor";
+  if (plan.route === "impossible" && !anchorBlock) return { plan, impossible: BLOCK_TEXT[plan.block] };
+  if (anchorBlock) { note("route:impossible", "fixed", "对方不肯、不合这一幕的规矩不是办不到：照常让他开口，由对方按性情回应"); plan.route = "check"; }
+  plan.hints = []; // 裁判写的情景白描：只给执笔当演出参考，不进账本、不进事实区
+  if (!battle && (sk.kind === "combat" || sk.kind === "maneuver")) { note(`stake:${sk.kind}`, "fixed", "此地不是战场：改为要对方做一件事"); sk.kind = "action"; }
+  if (sk.kind === "deal" && !sc.deal) { note("stake:deal", "fixed", "这一拍没有可谈的买卖：改为小让步"); sk.kind = "action"; sk.tier = "concede"; }
+  // —— 现实约束：裁判报的闭集代号 n_touch → 本回合触及的约束。两道结构闸：代号须是本回合给出的；所求类型须在该约束 asks 之内。乱报的丢弃并记审计。
+  //    这里不读玩家原话：触没触到只认裁判的结构化输出；「是不是在强行施为」只认裁判的 o_force ——
+  plan.cons = null;
+  if (!battle) {
+    const all = consNow(S, sc), kc = projectForJudge(consJudged(all).map(x => x.entry)), hit = [];
+    for (const k of [...new Set(J.touch || [])]) {
+      const x = all.find(y => y.id === kc.codes[k]);
+      if (!x) { note(`touch:${k}`, "blocked", "代号不在本回合给出的约束集合里：丢弃"); continue; }
+      if (!x.asks.includes(ask)) { note(`touch:${k}`, "blocked", `所求类型（${ask}）不在这条约束所管的范围内：丢弃`); continue; }
+      hit.push(x);
+    }
+    if (hit.length) {
+      const top = hit.reduce((m, x) => (CONS_RANK[x.boundary] > CONS_RANK[m.boundary] ? x : m), hit[0]); // 同一手触及多条：取最严
+      const fb = J.force ? hit.find(x => x.boundary !== "allowed" && x.p.breach) : null; // 带致命反噬的约束 ＋ 裁判认定他在强行施为
+      const main = fb || top, gate = main.boundary !== "allowed";
+      const dcs = hit.map(x => ({ v: Math.max(0, x.p.dc - (x.boundary === "allowed" ? x.st.soft : 0)), label: x.p.dcLabel })).sort((a, b) => b.v - a.v)[0];
+      const mode = fb ? (fb.st.warned ? "be" : "warn") : !gate ? "residual" : main.st.coolStage === S.stage ? "cool" : "probe";
+      plan.cons = { ids: hit.map(x => x.id), id: main.id, boundary: main.boundary, attitude: attOf(main.p.attitude), gate, mode, dc: dcs.v, dcLabel: dcs.label };
+      note(`touch:${hit.map(x => x.id).join("+")}`, "kept", { probe: `触到现实约束（${main.boundary}）：这件事此刻不会发生，掷骰只定对方如何回应；不开配合、不落承诺、不写既成事实`, cool: "这条约束本幕已碰过大钉子：对方不接这个话头，不掷骰", warn: "强行越界（裁判 o_force＝force）且该约束带致命反噬：第一次，只给危险警告", be: "警告之后仍执意强行越界：走反噬结局（须玩家确认）", residual: "触到的约束前提已满足：照常掷骰，难度与分寸仍带残余" }[mode]);
+    }
+  }
+  const noRoll = !!(plan.cons && ["cool", "warn", "be"].includes(plan.cons.mode));
+  if (!battle) {
+    // —— 硬底线：先看他求的是哪一类结果，再对本幕的禁项。触碰时只演对方当下的反应：不落承诺、不开配合、不写既成事实，也不出系统式的拦断 ——
+    const pc = sc.caps.pact, r = S.rel[npc];
+    const pactRoute = !!pc && sk.kind === "pact" && ask === pc.ask; // 关系写入只认场景指定的那一件事：赌注与所求类型都对上才走这道闸
+    const hit = pactRoute ? [] : stageRules(S, sc).filter(x => x.kinds.includes(ask));
+    const heavy = !pactRoute && (J.breach || anchorBlock) && !LIGHT_ASKS.includes(ask);
+    const alarm = !pactRoute && !hit.length && !heavy && !!demand && formalIn(sc, demand.text); // 辅助告警：结构化结果没拦到，但要求里带着名分字眼
+    let react = null;
+    if (hit.length) react = { rules: hit.map(x => x.id), texts: hit.map(x => x.text), why: `所求（${ask}）触碰本幕硬底线 ${hit.map(x => x.id).join("、")}` };
+    else if (heavy) react = { rules: [], texts: [], why: `裁判认定所求（${ask}）越过本幕硬底线` };
+    else if (alarm) react = { rules: ["G1"], texts: [BASE_RULES[0].text], why: "告警：要求里带着正式名分的字眼，而裁判没有报越界" };
+    else if (sk.kind === "pact" && !pactRoute) {
+      if (LIGHT_ASKS.includes(ask)) { note("stake:pact", "fixed", "口头亲近、表白、调情不是求名分：按改变态度处理，对方照性情反应；不写入任何正式名分"); sk.kind = "will"; }
+      else react = { rules: [], texts: [], why: `这一幕没有与所求（${ask}）对应的关系事件` };
+    } else if (pactRoute) {
+      const lack = r.affinity < pc.affinity ? "情分还不够" : (pc.needs || []).some(pid => (getBelief(S, npc, pid) || {}).level !== "verified") ? `前置未成${pc.needsLabel ? `（${pc.needsLabel}）` : ""}` : "";
+      if (lack) react = { rules: [], texts: [`「${pc.label}」眼下还成不了：${lack}`], why: `人物线门槛未到：${lack}`, card: `${lack}，${name}眼下还应不下「${pc.label}」；这一掷只定${sc.pron}听了之后如何回应。` };
+      else plan.confirms.push({ id: "pact", kind: "pact", optional: false, label: `这是一次关系跃迁：${pc.label}。确认要赌这一步？` });
+    }
+    if (plan.cons && react) { note(`touch:${plan.cons.id}`, "fixed", "这一手已先被本幕硬底线拦下：照硬底线处理，不另走约束结算"); plan.cons = null; }
+    else if (plan.cons && plan.cons.mode === "probe") react = { rules: [], texts: [], why: `触到现实约束 ${plan.cons.id}（${plan.cons.boundary}）`, cons: plan.cons.id };
+    if (J.breach && !react) note("breach", "fixed", "口头亲近、调情与亲昵不算越过硬底线：不拦断，对方照性情反应；正式名分仍不写入");
+    if (plan.acts.some(a => a.offer)) { plan.cons = null; // 接受报价就是接受，不是新一轮谈判：不掷骰、不带别的后果，只等成交确认
+      if (sk.kind !== "none" || J.effects.length) note("stake", "fixed", "本回合是接受对方已有的报价：不另开赌注");
+      sk.kind = "none"; plan.route = "talk"; J = { ...J, effects: [], great: [] }; react = null;
+    }
+    if (react) {
+      note(`stake:${sk.kind}`, "fixed", `${react.why}：只演对方当下的反应，不生成承诺、不开配合、不写既成事实`);
+      sk.kind = "will"; sk.risk = "low"; sk.react = { rules: react.rules, texts: react.texts, card: react.card || `按${name}的性情与眼下的处境，这件事此刻应不下来；这一掷只定${sc.pron}听了之后如何回应。`, ...(react.cons ? { cons: react.cons } : {}) };
+      if (react.cons) sk.risk = "high";
+      plan.route = "check"; plan.confirms = plan.confirms.filter(c => c.kind !== "pact");
+      J = { ...J, effects: [], great: [] };
+    } else if (plan.cons && ["cool", "warn", "be"].includes(plan.cons.mode)) {
+      // 不掷骰的三种：本幕冷却中（对方不接话头）、强行越界的第一次（危险警告）、警告后仍强行（反噬结局，须玩家确认）。都不落任何后果原语
+      sk.kind = "none"; plan.route = "auto"; plan.confirms = [];
+      J = { ...J, effects: [], great: [] };
+      if (plan.cons.mode === "be") { const x = consNow(S, sc).find(y => y.id === plan.cons.id); plan.confirms.push({ id: "breach", kind: "breach", optional: false, label: (x && x.p.breach && x.p.breach.confirm) || "再强行下去，这一局会就此终了。仍要强行？" }); }
+    } else {
+      // 承诺只认出了口的话：纯动作不会让对方「应下」什么
+      if (sk.kind === "action" && !speech) { note("stake:action", "fixed", "只有动作、没有出口的要求：对方无从应下，改为看对方的态度"); sk.kind = "will"; }
+      const coop = coopOf(S, sc), source = demand || speech;
+      // 账上已有同一句要求（本幕之内、仍待践、逐字相同）：顺势而行，不再掷骰。相似度只提示，不免骰
+      const since = S.turn - S.stageTurns;
+      const live = S.commits.filter(c => c.by === npc && c.kind !== "deal" && c.state === "pending" && c.at && c.at.turn > since);
+      const same = !plan.cons && sk.kind === "action" && source ? live.find(c => bareText(unnest(sc, c.text)) === bareText(source.text)) : null;
+      const near = !same && source ? live.find(c => sameText(unnest(sc, c.text), source.text)) : null;
+      if (near) note("stake", "kept", `与账上的承诺（${near.id}）相近但不相同：按新的要求处理，不因相似而免骰`);
+      // 配合状态只放行「同一事项的顺势延续」：对象、事项类型、幕次都对得上；没有新的主张、出示、许诺、威胁；裁判没有把它判成高风险的要对方做事
+      const plain = !plan.confirms.length && plan.acts.length > 0 && plan.acts.every(a => ["deed", "say", "demand"].includes(a.type)) && plan.acts.some(a => a.type !== "say");
+      const covered = !plan.cons && !!coop && plain && (ask === coop.ask || ask === "none" || ask === "reply") && ["none", "will", "action"].includes(J.stake.kind)
+        && !(J.stake.kind === "action" && J.stake.risk === "high") && !(demand && J.route === "check" && J.stake.risk === "high");
+      if (same) {
+        note("stake:action", "fixed", `所求之事对方先前已应下（${same.id}）：顺势而行，不再掷骰`);
+        sk.kind = "none"; plan.route = "auto"; plan.follow = same.id;
+        J = { ...J, effects: J.effects.filter(e => e.op === "beat"), great: [] };
+      } else if (covered) {
+        if (plan.route === "check" || sk.kind !== "none") note(`stake:${sk.kind}`, "fixed", "对方已应允、正在配合，这一手只是顺水推舟的动作：不掷骰，按情景动作落地");
+        sk.kind = "none"; plan.route = "auto"; plan.soft = true; plan.softDemand = !!demand;
+        J = { ...J, effects: J.effects.filter(e => e.op === "beat"), great: [] };
+      } else if (plan.route !== "check" && CONSENT_ASKS.includes(ask) && (demand || deeds.length)) {
+        // 新要求、要对方给出点什么：裁判判成不掷骰也照原规则走检定（配合状态盖不到的都算新要求）
+        note(`route:${plan.route}`, "fixed", `向对方求的是 ${ask}，对方并没有应过这件事：不能不掷骰白拿，改为检定`);
+        plan.route = "check"; if (sk.kind === "none" || sk.kind === "belief") sk.kind = demand ? "action" : "will";
+      }
+    }
+    if (sk.kind === "deal" && !sk.share) sk.share = ((S.offers.find(o => o.state === "open") || {}).share || (S.deal || {}).share || sc.deal.npcOpen) + 10;
+  }
+  // 触到的约束前提已满足（residual）：哪怕对方已应允亲近，也不能不掷骰顺势带过
+  if (plan.cons && plan.cons.mode === "residual" && !sk.react && plan.route !== "impossible") {
+    if (plan.route !== "check") { note(`route:${plan.route}`, "fixed", "触到对方的大忌：改为检定"); plan.route = "check"; }
+    if (sk.kind === "none" || sk.kind === "belief") sk.kind = "will";
+    sk.risk = "high";
+  }
+  // 试探口风、缓和、谈条件触到了暗轨：不能不掷骰白拿（顺势亲近的回合不在此列，那条路走盟友判定）
+  if (!battle && !noRoll && plan.route !== "check" && !plan.soft && !plan.follow && !plan.acts.some(a => a.offer) && plan.tracks.some(k => openTracks(S, sc).some(t => t.key === k))) {
+    note(`route:${plan.route}`, "fixed", "这一手是在试探口风或谈条件：成不成须掷骰"); plan.route = "check"; if (sk.kind === "none") { sk.kind = hasClaim ? "belief" : "will"; sk.risk = "low"; }
+  }
+  if (battle) J = { ...J, effects: battleLedger(S, sc, input, J.effects, note) }; // 战场补账：扔出去的物件、近身出手前的那一步
+  const foeActive = battle && !["withdraw", "search"].includes(S.world.npc.tactic);
+  if (foeActive && plan.route !== "check" && plan.route !== "impossible" && (["combat", "maneuver"].includes(sk.kind) || J.effects.some(e => e.op !== "qi_absorb" && e.op !== "beat"))) {
+    note(`route:${plan.route}`, "fixed", "强敌当前，腾挪动手都不能不掷骰"); plan.route = "check"; if (sk.kind === "none") sk.kind = "maneuver";
+  }
+  if (plan.route === "check" && sk.kind === "none") { sk.kind = hasClaim ? "belief" : "will"; note("stake:none", "fixed", "要掷骰却没写赌注：按最保守的一类处理"); }
+  if (plan.route !== "check" && ["pact", "deal", "combat", "action"].includes(sk.kind)) { note(`route:${plan.route}`, "fixed", "这类赌注不能不掷骰白拿：改为检定"); plan.route = "check"; }
+  if (sk.kind === "action") {
+    const cap = KINDS.indexOf(sc.caps.commitMax);
+    if (KINDS.indexOf(sk.tier) > cap) { note(`stake.tier:${sk.tier}`, "fixed", `超出这一拍对方肯给的上限：降为「${KIND_LABEL[sc.caps.commitMax]}」`); sk.tier = sc.caps.commitMax; }
+  }
+  // 属性按赌注种类收在闭集里：嘴上功夫不会判成身法
+  const okStats = { belief: ["智谋", "魅力"], will: ["魅力", "智谋"], action: ["智谋", "魅力"], pact: ["魅力", "智谋"], deal: ["商才"], combat: ["武力", "身法"], maneuver: ["身法", "智谋", "察觉"], none: STATS }[sk.kind];
+  if (!okStats.includes(sk.stat)) { note(`stake.stat:${sk.stat}`, "fixed", `这类赌注不凭${sk.stat}：改为${okStats[0]}`); sk.stat = okStats[0]; }
+  // 同一账本版本下，结构相同的方案锁定首次的 leverage：改口不能反复抽更有利的评价
+  const sig = `${S.ver}|${sk.kind}|${sk.tier}|${sk.share}|${plan.acts.map(a => `${a.type}:${a.ref || a.prop || ""}`).sort().join(",")}`;
+  if (S.levLock[sig] && S.levLock[sig] !== sk.leverage) { note(`stake.leverage:${sk.leverage}`, "fixed", `同一局面同一方案沿用首次评价 ${S.levLock[sig]}`); sk.leverage = S.levLock[sig]; }
+  plan.sig = sig;
+
+  // —— 拟议原语：先滤闭集，再在账本副本上整包试算 ——
+  const ops = sceneOps(S, sc);
+  const filt = (list, tag) => list.filter(e => {
+    if (!ops.includes(e.op)) { note(`${tag}:${e.op}`, "blocked", "这一拍没有这种变化"); return false; }
+    return true;
+  });
+  plan.effects = filt(J.effects, "effect"); plan.great = filt(J.great, "great");
+  // 裁判写的 beat 与 commit 文本都是它的自由描写：beat 只当演出参考；commit 的内容不采（承诺由程序按玩家原话生成）
+  const free = [...plan.effects, ...plan.great].filter(e => e.op === "beat" || e.op === "commit");
+  for (const e of free) {
+    if (e.op === "commit") { if (e.text) note("effect:commit", "fixed", "承诺内容不采裁判的描写：由程序按玩家原话里出了口的要求生成"); continue; }
+    const t = txt(e.text, 90).replace(/[。.！!？?；;，,\s]+$/, "");
+    if (!t || sk.react || noRoll) continue;
+    if (formalIn(sc, t)) { note("effect:beat", "blocked", "演出参考里带着正式名分的字眼：不交给执笔"); continue; }
+    { const gi = grams(bareText(input)); let n = 0; for (const g of grams(bareText(t))) if (gi.has(g)) n++; if (n < 2) { note("effect:beat", "blocked", "这条情景与玩家原话对不上（裁判自行扩写）：不交给执笔"); continue; } }
+    if (plan.hints.length < 2 && !plan.hints.includes(t)) plan.hints.push(t);
+  }
+  if (free.some(e => e.op === "beat")) note("effect:beat", "fixed", "裁判写的情景只作执笔的演出参考，不进事实区；事实区只记玩家原话里有出处的动作");
+  plan.effects = plan.effects.filter(e => e.op !== "beat" && e.op !== "commit"); plan.great = plan.great.filter(e => e.op !== "beat" && e.op !== "commit");
+  if (sk.react) { plan.effects = []; plan.great = []; }
+  if (sk.kind === "deal" && [...plan.effects, ...plan.great].some(e => e.op === "counter")) { note("effect:counter", "blocked", "谈分成的报价由程序按对方底线生成，不采裁判写的数"); plan.effects = plan.effects.filter(e => e.op !== "counter"); plan.great = plan.great.filter(e => e.op !== "counter"); }
+  if (hasClaim && [...plan.effects, ...plan.great].some(e => e.op === "belief")) { note("effect:belief", "blocked", "他亲口说的主张已由程序逐条记认知，不重复落账"); plan.effects = plan.effects.filter(e => e.op !== "belief"); plan.great = plan.great.filter(e => e.op !== "belief"); }
+  if (sk.kind === "will" && !sk.react && plan.route === "check" && !plan.effects.some(e => e.op === "will")) { note("effect:will", "fixed", "赌的是对方的态度却没写态度变化：按松动一档补记"); plan.effects.push({ op: "will", target: npc, value: "议价", text: "", ttl: 0 }); }
+  // 要对方做事：承诺只此一条，内容就是他出了口的那句要求（核准事项），档位取赌注档位
+  if (sk.kind === "action") plan.effects.unshift({ op: "commit", target: npc, value: sk.tier, text: quoteOf((demand || speech || { text: input }).text), ttl: 0, src: "demand" });
+
+  plan.dc = computeDC(S, sc, plan, null);
+  const sim = (tier) => { const X = clone(S); return commitAction(X, sc, plan, { preview: true, confirms: Object.fromEntries(plan.confirms.map(c => [c.id, true])) }, plan.route === "check" ? tier : null); }; // preview：判定卡上的预告不带暗轨与内情（掷骰前不剧透）
+  let ok;
+  try { ok = sim("success"); } catch (e) { if (!(e instanceof Pre)) throw e; note("bundle:success", "blocked", `成本或前提不成立，整包作废（不删成本留收益）：${e.message}`); return { plan, impossible: e.message }; }
+  for (const r of ok.rec) rec.push(r);
+  plan.preview = { success: ok.lines };
+  if (plan.route === "check") {
+    try { const g = sim("great"); plan.preview.great = g.lines.filter(l => !ok.lines.includes(l)); for (const r of g.rec) if (!rec.some(x => x.item === r.item && x.reason === r.reason)) rec.push(r); }
+    catch (e) { if (!(e instanceof Pre)) throw e; note("bundle:great", "blocked", `大成功附加包前提不成立，整包去掉：${e.message}`); plan.great = []; plan.preview.great = []; }
+    plan.preview.fail = sim("fail").lines;
+    plan.preview.critFail = sim("crit_fail").lines.filter(l => !plan.preview.fail.includes(l)); // 大失败比失败多出来的
+    // 2026-12-25：凡要掷骰的检定默认先出判定卡（alwaysCard 缺省＝开）；只有明确传 alwaysCard:false（设置里关掉）才恢复低风险自动掷。
+    // 自动掷只看风险：无不可逆确认、无成本、不涉谎、不伤人、不谈约与成交
+    const lie = plan.acts.some(a => a.truthAt === "false" || a.truthAt === "unknown");
+    plan.auto = opts.alwaysCard === false && !plan.confirms.length && sk.risk === "low" && ["belief", "will", "maneuver"].includes(sk.kind) && !lie && ![...plan.effects, ...plan.great].some(e => COST_OPS.includes(e.op) || ["damage", "trigger", "exit"].includes(e.op));
+  }
+  return { plan };
+}
+
+// 对在场的副对象（场景 others 里列的人）说或做：后端不为副对象单独结算，这一回合只作叙述。
+// 不过裁判、不掷骰；不替主对象记言行、认知、承诺、态度或配合
+export function sidePlan(S, sc, input, targetId) {
+  const o = (sc.others || []).find(x => x.id === targetId && (!x.stages || x.stages.includes(S.stage)));
+  if (!o) return null;
+  const plan = { actionId: randomUUID(), ver: S.ver, input, publicText: input, hiddenIntent: false, route: "talk", block: "none", acts: [{ type: "say", text: txt(input, 120), ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null }], confirms: [], stake: { kind: "none", tier: "concede", stat: "智谋", leverage: "none", risk: "low", share: 0 }, effects: [], great: [], rec: [{ item: "target", verdict: "fixed", reason: `对象是在场的副对象${o.name}：只作叙述，不替${sc.npcName}记账` }], auto: false, ask: "none", topic: quoteOf(input, 28), hints: [], tracks: [], side: { id: o.id, name: o.name, state: o.state || "" } };
+  plan.sig = `${S.ver}|side|${o.id}`; plan.dc = computeDC(S, sc, plan, null); plan.preview = { success: [] };
+  return plan;
+}
+
+function dealSheet(S, sc, O) {
+  const mine = S.commits.filter(c => c.by === HERO && c.state === "pending").map(c => c.text);
+  return { 标的: sc.deal.topic, 分成: `程宗扬${cheng(O.share)}，${sc.npcName}${cheng(100 - O.share)}`, 对方条件: O.text || "无", 你的义务: mine.length ? mine.join("；") : "无", 报价编号: O.id };
+}
+
+// DC 全由程序算。裁判只能在 leverage 的 3 点区间里评价策略；证据按来源去重；谎言与失败的惩罚有上限。
+export function computeDC(S, sc, plan, choice) {
+  const npc = sc.npc, sk = plan.stake, r = S.rel[npc], parts = [];
+  const add = (label, v, hidden = false) => { if (v) parts.push({ label, v, hidden }); };
+  let base = 12, baseLabel = "改变态度";
+  if (sk.kind === "belief") { base = 10; baseLabel = "让对方相信"; }
+  else if (sk.kind === "action") { base = KIND_DC[sk.tier]; baseLabel = `要对方${KIND_LABEL[sk.tier]}`; }
+  else if (sk.kind === "pact") { base = 18; baseLabel = "关系跃迁"; }
+  else if (sk.kind === "deal") { base = 12 + Math.max(0, Math.ceil((sk.share - sc.deal.npcOpen) / 10)); baseLabel = `谈分成${cheng(sk.share)}`; }
+  else if (sk.kind === "combat") { base = 15; baseLabel = "与强敌交手"; }
+  else if (sk.kind === "maneuver") { base = 12; baseLabel = "腾挪借势"; }
+  add({ none: "", weak: "说法或手段有几分巧", strong: "说法或手段正中要害" }[sk.leverage], { none: 0, weak: -1, strong: -3 }[sk.leverage]);
+  // 已验实据：只认「对方亲眼验过、且这件证据确能证明本次主张」的；同一来源只算一次
+  const src = new Set();
+  for (const a of plan.acts) {
+    const F = a.fact && S.facts.find(f => f.id === a.fact);
+    const willShow = F && (a.type === "show" || a.type === "give" || a.type === "deed") && (!choice || choice.confirms[`${a.type}:${F.id}`] !== false) && F.inspect === "sight" && (F.proves || []).length;
+    if (willShow) src.add(F.id);
+    if (a.prop && (getBelief(S, npc, a.prop) || {}).level === "verified") src.add(a.prop);
+  }
+  add("对方验过的实据", -Math.min(4, 2 * src.size));
+  add("对方记得你骗过", Math.min(4, 2 * r.lies));
+  add("你有诺到期未践", Math.min(4, 2 * S.commits.filter(c => c.by === HERO && c.state === "due").length));
+  if (!["combat", "maneuver"].includes(sk.kind)) add("同一件事碰过钉子", Math.min(4, 2 * (S.fails[`${sk.kind}:${sk.tier}`] || 0)));
+  add("彼此的情分", r.affinity >= 60 ? -2 : r.affinity >= 30 ? -1 : r.affinity <= -30 && !["combat", "maneuver"].includes(sk.kind) ? 2 : 0);
+  if (S.world) for (const s of S.world.npc.status) if (TAGS[s.tag] && ["combat", "maneuver"].includes(sk.kind)) add(`对方${s.tag}`, TAGS[s.tag].dc);
+  if (S.secret && S.secret.dcMod && !["combat", "maneuver"].includes(sk.kind)) add("对方另有隐情", S.secret.dcMod, true);
+  if (plan.cons && plan.cons.dc) add(plan.cons.dcLabel, plan.cons.dc);
+  const pub = Math.max(5, Math.min(22, base + parts.filter(p => !p.hidden).reduce((s, p) => s + p.v, 0)));
+  const dc = Math.max(5, Math.min(22, base + parts.reduce((s, p) => s + p.v, 0)));
+  return { dc, publicDc: pub, base, baseLabel, stat: sk.stat, mod: HERO_MODS[sk.stat] || 0, parts };
+}
+
+// 四档：大失败 crit_fail／失败 fail／成功 success／大成功 great。
+// 判定交主仓四档（sceneModule/tiers 的 resolveCheck）＋切片阈值（mod-kit/slice8095/tuning.json）：自然 20 必大成功；自然 1 降一档；差值 +8 起大成功、−8 起大失败。
+export const TIER_LABEL = { crit_fail: "大失败", fail: "失败", success: "成功", great: "大成功" };
+export const isFail = (tier) => tier === "fail" || tier === "crit_fail";
+export function tierOf(roll, mod, dc) {
+  return SRC.resolveTier(roll, mod, dc, true);
+}
+
+// ======================== 原语：世界能怎么变（逐条过闸） ========================
+
+function bfs(w, from, to) {
+  const blocked = (a, b) => Object.values(w.exits).some(e => e.state !== "open" && ((e.a === a && e.b === b) || (e.a === b && e.b === a)));
+  const seen = new Set([from]), q = [[from]];
+  while (q.length) {
+    const p = q.shift(), cur = p[p.length - 1];
+    if (cur === to) return p;
+    for (const n of w.zones[cur].adj) if (!seen.has(n) && !blocked(cur, n) && !w.zones[n].hazard) { seen.add(n); q.push([...p, n]); }
+  }
+  return null;
+}
+
+function hurtNpc(S, sc, raw, ctx) {
+  const n = S.world.npc, name = sc.npcName;
+  const dmg = Math.min(Math.round(raw), Math.round(n.maxHp * 0.6)); // 境界差仍在：单击封顶
+  const g = Math.min(n.guard, dmg), had = n.guard > 0;
+  n.guard -= g;
+  const before = n.hp;
+  n.hp = Math.max(sc.caps.noDeath ? 1 : 0, n.hp - (dmg - g));
+  if (raw > dmg) ctx.rec.push({ item: "damage", verdict: "fixed", reason: "单击伤害封顶（境界差）" });
+  const heavy = n.hp <= n.maxHp * 0.5, rout = n.hp <= n.maxHp * 0.25;
+  ctx.lines.push(had && n.guard === 0 ? `${name}的护体真气被破开${n.hp < before ? (heavy ? "，人也受了重创" : "，身上见了血") : ""}。` : n.hp < before ? `${name}${heavy ? "受了重创" : "受了伤"}。` : `这一下被${name}的护体真气挡住，护体被削弱。`);
+  if (rout && n.tactic !== "withdraw") { n.tactic = "withdraw"; S.stageDone = true; ctx.lines.push(`${name}已无心恋战，抽身退走。`); }
+}
+
+function applyEffect(S, sc, e, ctx) {
+  const npc = sc.npc, name = sc.npcName, w = S.world;
+  const who = (t) => (t === npc || t === name || t === "对方" ? npc : t === HERO || t === "程宗扬" || t === "他" || t === "自己" ? HERO : null);
+  const drop = (reason) => { ctx.rec.push({ item: `effect:${e.op} ${e.target} ${e.value}`, verdict: "blocked", reason }); };
+  const fix = (reason) => { ctx.rec.push({ item: `effect:${e.op} ${e.target} ${e.value}`, verdict: "fixed", reason }); };
+  const needRoll = () => (ctx.rolled ? false : (drop("这种变化不能不掷骰白拿"), true));
+  switch (e.op) {
+    case "commit": { // 承诺：只由程序按玩家出了口的要求生成（src:"demand"）。裁判的自由描写、神态、默许都成不了承诺
+      if (needRoll()) return;
+      if (e.src !== "demand" || !e.text) return drop("承诺只由程序按玩家原话里的要求生成");
+      if (ctx.plan.stake.kind !== "action" || ctx.plan.stake.react) return drop("本回合赌的不是要对方做事：不生成承诺");
+      if (who(e.target) !== npc) return drop("承诺方不是在场的对方");
+      let kind = pick(e.value, KINDS.slice(0, 4), "concede");
+      const cap = KINDS[Math.min(KINDS.indexOf(sc.caps.commitMax), KINDS.indexOf(ctx.plan.stake.tier) + (ctx.tier === "great" ? 1 : 0))];
+      if (KINDS.indexOf(kind) > KINDS.indexOf(cap)) { fix(`承诺档位高于本次赌注与场景上限：降为「${KIND_LABEL[cap]}」`); kind = cap; }
+      if (S.commits.some(c => c.by === npc && c.state === "pending" && c.at.turn === S.turn)) return drop("一次检定只落一条承诺");
+      const ask = ctx.plan.ask || "favor";
+      const c = { id: nid(S, "C"), by: npc, to: HERO, kind, ask, text: e.text, dependsOn: [...ctx.beliefIds], due: nextClock(S, sc), state: "pending", known: [npc, HERO], at: { ...S.clock, turn: S.turn, stage: S.stage } };
+      S.commits.push(c); ctx.influenced = true;
+      if (COOP_ASKS.includes(ask)) S.coop = { stage: S.stage, turn: S.turn, npc, ask, src: c.id };
+      ctx.lines.push(`${name}应下了他所求的「${c.text}」（${KIND_LABEL[kind]}）。`);
+      return;
+    }
+    case "will": { // 态度：记在本回合那句有出处的原话名下；裁判只给档位，议题文字不采它的描写
+      if (who(e.target) !== npc) return drop("对象不是在场的对方");
+      let v = pick(e.value, WILL, "观望");
+      const sk = ctx.plan.stake, ask = ctx.plan.ask || "none";
+      if (!ctx.rolled && WILL.indexOf(v) > 1) { fix("不掷骰最多到「观望」"); v = "观望"; }
+      if (ctx.rolled && !["will", "action"].includes(sk.kind) && WILL.indexOf(v) > 2) { fix("本回合赌的不是对方的态度：顺带的松动最多到「议价」"); v = "议价"; }
+      const consent = ctx.rolled && sk.kind === "will" && COOP_ASKS.includes(ask); // 掷骰问的正是对方肯不肯亲近：成了就是肯
+      if (consent) v = "愿配合";
+      else if (v === "愿配合" && !COOP_ASKS.includes(ask)) { fix("没有明确应允的事项：态度最多记到「松动」，不开配合"); v = "议价"; }
+      const topic = ctx.plan.topic || "此事";
+      S.will[topic] = v; S.willAt = S.willAt || {}; S.willAt[topic] = S.stage; if (WILL.indexOf(v) >= 2) ctx.influenced = true;
+      if (v === "愿配合") S.coop = { stage: S.stage, turn: S.turn, npc, ask, src: `will:${topic}` }; else if (v === "拒绝") S.coop = null;
+      ctx.lines.push(`${name}对他这句「${topic}」${{ 拒绝: "一口回绝", 观望: "不置可否，还在观望", 议价: "松动了几分，肯往下听", 愿配合: "有了回应，愿意顺着往下" }[v]}。`);
+      return;
+    }
+    case "counter": {
+      if (!sc.deal || who(e.target) !== npc) return drop("这一拍没有可还价的买卖");
+      let share = Math.round(Number(e.value) || sc.deal.npcOpen);
+      const max = sc.deal.heroMax + (ctx.tier === "great" ? 10 : 0), lo = ctx.rolled ? sc.deal.npcOpen : sc.deal.npcOpen, hi = ctx.rolled ? max : sc.deal.npcOpen + 10;
+      const clamp = Math.max(lo, Math.min(hi, share));
+      if (clamp !== share) { fix(`还价须落在对方心里的底线之内：${share} → ${clamp}`); share = clamp; }
+      newOffer(S, sc, share, e.text, ctx);
+      return;
+    }
+    case "belief": {
+      if (who(e.target) !== npc || !e.text) return drop("对象或内容不明");
+      let lv = pick(e.value, ["tentative", "convinced"], "tentative");
+      if (!ctx.rolled && lv === "convinced") { fix("不掷骰最多到暂信"); lv = "tentative"; }
+      const pid = nid(S, "Q"); S.props[pid] = { id: pid, text: e.text, truth: "unknown", heroKnows: true, adhoc: true };
+      const b = setBelief(S, npc, pid, lv, null); ctx.beliefIds.push(b.id); ctx.newBeliefs.push(b.id);
+      ctx.lines.push(`${name}${lv === "convinced" ? "认定" : "隐约觉得"}：${e.text}。`);
+      return;
+    }
+    case "beat": { // 情景记事：只记玩家原话里有出处的公开动作（src:"hero"），供下一回合的裁判与作家承接。裁判自己写的情景进不来
+      if (e.src !== "hero") return drop("情景记事只记玩家原话里有出处的动作；裁判的描写只作演出参考");
+      const t = txt(e.text, 90).replace(/[。.！!？?；;，,\s]+$/, "");
+      if (!t) return drop("情景记事没有内容");
+      S.beats = S.beats || [];
+      const last = S.beats[S.beats.length - 1];
+      // 只折叠逐字相同的重复展示；不改原记事的时间，也不吞掉带新内容的动作
+      if (!(last && bareText(last.text) === bareText(t))) {
+        S.beats.push({ id: nid(S, "N"), t: S.turn, at: { ...S.clock }, text: t });
+        if (S.beats.length > 12) S.beats.splice(0, S.beats.length - 12);
+      }
+      ctx.lines.push(`${t}。`);
+      return;
+    }
+    case "intercept": {
+      if (needRoll()) return;
+      const k = S.checks.find(c => c.by === npc && c.state === "pending");
+      if (!k) { ctx.notes.push(`你留了心，却没发现${name}那边有人在查。`); return; }
+      if (e.value === "delay") { k.due = fromOrd(ord(k.due) + 2); ctx.notes.push("对方的查证被拖住了，回音会晚一些。"); }
+      else { k.state = "blocked"; ctx.notes.push("对方派去查证的人被拦下了。"); }
+      ctx.lines.push(`程宗扬设法绊住了${name}派去查证的人。`);
+      return;
+    }
+  }
+  if (!w) return drop("此地不是战场");
+  const zone = (z) => (w.zones[z] ? z : Object.keys(w.zones).find(k => w.zones[k].name === z) || null);
+  switch (e.op) {
+    case "move": {
+      const p = who(e.target), z = zone(e.value);
+      if (!p || !z) return drop("去向不明");
+      if (p === npc) {
+        if (needRoll()) return;
+        if (sc.caps.immovable) return drop("这一拍的边界：对方不会离开此地");
+        if (!bfs(w, w.pos[npc], z)) return drop("对方过不去");
+        w.pos[npc] = z; ctx.lines.push(`${name}被引到了${w.zones[z].name}。`); fireTriggers(S, sc, npc, z, ctx);
+        return;
+      }
+      const path = bfs(w, w.pos[HERO], z);
+      if (!path || path.length > 3) throw new Pre(`去不了${w.zones[z].name}（路不通或太远）`);
+      if (ctx.costOnly) return;
+      w.pos[HERO] = z; ctx.lines.push(`程宗扬到了${w.zones[z].name}。`);
+      return;
+    }
+    case "object": {
+      const o = w.objects[e.target] || Object.values(w.objects).find(x => x.name === e.target);
+      if (!o) throw new Pre(`这里没有「${e.target}」这件东西`);
+      if (o.state !== "intact") throw new Pre(`〔${o.name}〕已毁，不能再用`);
+      const hz = w.pos[HERO];
+      if (o.zone !== hz && !w.zones[hz].adj.includes(o.zone)) throw new Pre(`〔${o.name}〕不在手边`);
+      if (e.value.startsWith("moved")) {
+        const z = zone(e.value.split(":")[1] || "");
+        if (!z) throw new Pre("要把它挪去哪里不明");
+        o.zone = z; ctx.lines.push(`〔${o.name}〕被挪到了${w.zones[z].name}。`);
+      } else {
+        // used:区域／destroyed:区域 ＝ 扔了出去：状态与落点一并落账（不带区域的写法照旧，只改状态）
+        const [val, to] = String(e.value).split(":"), z = to ? zone(to) : null;
+        o.state = val === "used" ? "used" : "destroyed";
+        if (z) { o.zone = z; ctx.lines.push(`${o.name}被扔到了${w.zones[z].name}，${o.state === "used" ? "已经用掉" : "已经毁了"}。`); } // 不加〔〕：前端结果条会把〔…〕当制作备注剔掉，物件名就看不见了
+        else ctx.lines.push(`〔${o.name}〕${o.state === "used" ? "用掉了" : "毁了"}。`);
+      }
+      ctx.consumed += 1;
+      return;
+    }
+    case "exit": {
+      const x = w.exits[e.target] || Object.values(w.exits).find(v => v.name === e.target);
+      if (!x) return drop("没有这条通路");
+      const hz = w.pos[HERO];
+      if (hz !== x.a && hz !== x.b) return drop("他不在这条通路旁边");
+      if (e.value === "blocked" && !x.canBlock) return drop("这条通路封不住");
+      x.state = e.value === "open" ? "open" : "blocked";
+      ctx.lines.push(`${x.name}${x.state === "open" ? "打开了" : "被封死了"}。`);
+      return;
+    }
+    case "sight": {
+      const z = zone(e.target);
+      if (!z) return drop("区域不明");
+      if (!ctx.consumed && !ctx.qiPower) return drop("遮蔽视线须有所凭借（先耗掉一件物件）");
+      w.zones[z].sight = { ttl: Math.max(1, e.ttl || 1), fresh: true }; ctx.lines.push(`${w.zones[z].name}一带视线受阻。`);
+      return;
+    }
+    case "hazard": {
+      const z = zone(e.target);
+      if (!z || !HAZARDS[e.value]) return drop("区域或险情种类不明");
+      if (!ctx.consumed && !ctx.qiPower) return drop("凭空造不出险情（须先耗掉物件或死气）");
+      w.zones[z].hazard = { kind: e.value, ttl: Math.max(1, e.ttl || 2), fresh: true }; ctx.hazards.add(z);
+      ctx.lines.push(`${w.zones[z].name}起了${HAZARDS[e.value]}，一时进不得人。`);
+      return;
+    }
+    case "qi_absorb": {
+      const q = w.qi;
+      if (q.field <= 0) throw new Pre("此地没有死气可吸");
+      const cap = safeCap(S), room = Math.max(0, cap - q.held);
+      const target = { safe: room, over: room + Math.ceil((q.overCap - cap) / 2), all: Math.max(0, q.overCap - q.held) }[pick(e.value, ["safe", "over", "all"], "safe")];
+      const take = Math.min(q.field, target), over = Math.max(0, q.held + take - cap);
+      q.held += take; q.field = e.value === "all" ? 0 : q.field - take;
+      ctx.lines.push(`程宗扬吸纳了死气${over > 0 ? "，已超出稳妥的分量" : "，仍在稳妥的分量之内"}${e.value === "all" ? "；余下的死气散逸一空" : ""}。`);
+      if (over > 0) {
+        const back = Math.round(over * 0.4 * (isFail(ctx.tier) ? 2 : 1));
+        S.hero.meridian = Math.min(4, S.hero.meridian + (over > 30 ? 2 : 1)); S.hero.hp = Math.max(1, S.hero.hp - back);
+        ctx.lines.push(`死气倒冲经脉，程宗扬气血翻涌，经脉受损。`);
+      }
+      return;
+    }
+    case "qi_release": {
+      const q = w.qi;
+      if (q.held <= 0) throw new Pre("体内没有蓄着的死气可放");
+      const amt = Math.max(1, Math.round(q.held * { quarter: 0.25, half: 0.5, all: 1 }[pick(e.value, ["quarter", "half", "all"], "half")]));
+      q.held -= amt; ctx.qiPower += amt * 1.2;
+      ctx.lines.push(`程宗扬放出了体内${{ quarter: "一小股", half: "一半", all: "全部" }[pick(e.value, ["quarter", "half", "all"], "half")]}死气。`);
+      return;
+    }
+    case "damage": {
+      if (needRoll()) return;
+      if (who(e.target) !== npc) return drop("只能伤到在场的对方");
+      const nz = w.pos[npc];
+      if (nz !== w.pos[HERO] && !ctx.hazards.has(nz)) { ctx.lines.push(`${name}在${w.zones[nz].name}，隔着地方，这一击没有够着${sc.pron || "对方"}。`); return drop("隔着地方打不到对方（除非险情起在对方所在之处）"); }
+      const up = w.npc.status.some(s => TAGS[s.tag] && TAGS[s.tag].dmgUp) ? 1.3 : 1;
+      hurtNpc(S, sc, (DMG[pick(e.value, Object.keys(DMG), "light")] + ctx.qiPower) * up * (ctx.tier === "great" ? 1.25 : 1), ctx);
+      ctx.qiPower = 0;
+      return;
+    }
+    case "status": {
+      const p = who(e.target);
+      if (!p || !TAGS[e.value]) return drop("对象或状态不在可用之列");
+      if (p === HERO) return drop("这种状态只落在对方身上");
+      if (needRoll()) return;
+      const ttl = Math.max(1, Math.min(2, e.ttl || 1));
+      w.npc.status = w.npc.status.filter(s => s.tag !== e.value); w.npc.status.push({ tag: e.value, ttl, fresh: true });
+      ctx.influenced = true; ctx.lines.push(`${name}一时${e.value}。`);
+      return;
+    }
+    case "tactic": {
+      if (needRoll()) return;
+      if (who(e.target) !== npc) return drop("对象不是在场的对方");
+      let v = pick(e.value, TACTICS, "hesitate");
+      if (v === "withdraw" && w.npc.hp > w.npc.maxHp * 0.5) { fix("对方伤势未到肯退走的地步：降为迟疑"); v = "hesitate"; }
+      w.npc.tactic = v; ctx.influenced = true;
+      if (v === "withdraw") S.stageDone = true;
+      ctx.lines.push({ guard: `${name}转攻为守。`, hesitate: `${name}手上缓了一缓。`, search: `${name}失了他的踪迹。`, withdraw: `${name}抽身退走。`, pursue: `${name}紧追不舍。` }[v]);
+      return;
+    }
+    case "trigger": {
+      if (needRoll()) return;
+      const p = who(e.target), z = zone(e.value), [op, target, value] = String(e.text || "").split(/[:：]/).map(s => s.trim());
+      if (p !== npc || !z || !["damage", "status", "hazard", "exit", "tactic"].includes(op)) return drop("延迟触发的条件或后果写得不合规");
+      S.triggers.push({ id: nid(S, "T"), who: npc, zone: z, effect: { op, target: target || npc, value: value || "", text: "", ttl: 1 }, ttl: Math.max(1, e.ttl || 2), armed: ctx.consumed > 0, fresh: true });
+      ctx.lines.push(`程宗扬在${w.zones[z].name}布下了后手，只等${name}踏进来。`);
+      return;
+    }
+  }
+  drop("没有这种变化");
+}
+
+function fireTriggers(S, sc, who, z, ctx) {
+  for (const t of S.triggers.filter(t => t.who === who && t.zone === z)) {
+    S.triggers = S.triggers.filter(x => x !== t);
+    ctx.lines.push(`${sc.npcName}踏进${S.world.zones[z].name}，后手发动。`);
+    const sub = { ...ctx, rolled: true, tier: "success", hazards: new Set([z]), consumed: t.armed ? 1 : 0 };
+    applyEffect(S, sc, t.effect, sub);
+  }
+}
+
+function newOffer(S, sc, share, text, ctx) {
+  for (const o of S.offers) if (o.state === "open") o.state = "superseded";
+  const o = { id: nid(S, "O"), by: sc.npc, share, text: txt(text, 60), state: "open", dependsOn: [...ctx.beliefIds], at: { ...S.clock } };
+  S.offers.push(o); ctx.influenced = true;
+  const line = `${sc.deal.topic}，分给程宗扬${cheng(share)}`;
+  ctx.lines.push(`${sc.npcName}的报价（${o.id}）：${line}${o.text ? `；条件：${o.text}` : ""}。`); ctx.must.push(line);
+  return o;
+}
+
+// ======================== 结算：唯一的写入口。纯代码、无随机；tier 由调用方给（真掷或重放） ========================
+
+export function commitAction(S, sc, plan, choice, tier) {
+  const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc), sk = plan.stake, r = S.rel[npc];
+  const rolled = tier != null, yes = (id) => choice.confirms[id] !== false;
+  const ctx = { plan, rolled, tier, lines: [], notes: [], must: [], rec: [], beliefIds: [], newBeliefs: [], reveal: [], gained: [], tips: [], consNote: [], consumed: 0, qiPower: 0, hazards: new Set(), influenced: false, costOnly: false };
+  const pre = exprSnap(S, sc);
+  const side = plan.side || null; // 对在场的副对象说或做：只作叙述，不替主对象记言行、认知、承诺或配合
+  S.turn += 1; S.stageTurns += 1;
+  const win = !rolled || !isFail(tier); // 大失败同样是没做成
+
+  // L2 言行落账；出示／施展 → 查验 → 程序给 verified（只给这件证据确能证明的命题）
+  for (const a of plan.acts) {
+    let type = a.type, evidence = "verbal";
+    const F = a.fact && S.facts.find(f => f.id === a.fact);
+    if ((type === "show" || type === "give") && !yes(`${type}:${a.fact}`)) type = "claim_hold";
+    if (F && (type === "show" || type === "give" || type === "deed")) {
+      evidence = type === "give" ? "handed" : "shown";
+      if (!F.shownTo.includes(npc)) F.shownTo.push(npc);
+      if (type === "give") F.holder = npc;
+      if (F.kind !== "ability") setBelief(S, npc, propFor(S, `hold:${F.id}`, `他手里有${F.label}`, F.id), "verified", null); // 亲眼所见：存在与持有
+      if (F.inspect === "sight") for (const pid of F.proves || []) { const b = setBelief(S, npc, pid, "verified", null); ctx.beliefIds.push(b.id); ctx.lines.push(`${name}当面验过〔${F.label}〕，认定确有其事：${S.props[pid].text.replace(/（.*?）/g, "")}。`); }
+      else if (F.kind !== "ability") { for (const pid of F.proves || []) if (!getBelief(S, npc, pid)) ctx.newBeliefs.push(setBelief(S, npc, pid, "tentative", null).id); ctx.lines.push(`${name}看见了〔${F.label}〕，至于它说明什么，还得另行查验。`); }
+    }
+    let pid = a.prop;
+    if (type === "claim_hold" && a.fact && !pid) pid = propFor(S, `hold:${a.fact}`, `他手里有${F.label}`, a.fact);
+    if (!pid && a.newProp && (type === "claim" || type === "claim_hold")) { pid = nid(S, "Q"); S.props[pid] = { id: pid, text: a.newProp.text.replace(/[。！？.!?]+$/, ""), said: a.newProp.text === a.text, truth: a.newProp.truth, heroKnows: true, adhoc: true, ...(type === "claim_hold" ? { hold: null } : {}) }; }
+    else if (pid && pid.startsWith("hold:")) pid = propFor(S, pid, `他手里有${(S.facts.find(f => f.id === a.ref) || {}).label || "此物"}`, a.ref);
+    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: pid || null, evidence, truthAt: a.truthAt };
+    S.acts.push(A);
+    if ((type === "claim" || type === "claim_hold") && pid) {
+      const cur = getBelief(S, npc, pid);
+      if (!cur || cur.level !== "verified") {
+        const lv = rolled ? (win ? "convinced" : "doubt") : r.lies > 0 ? "doubt" : "tentative";
+        const b = setBelief(S, npc, pid, lv, A.id); b.claimAt = { ...S.clock }; b.truthAt = a.truthAt;
+        ctx.newBeliefs.push(b.id);
+        ctx.lines.push(`${name}${{ convinced: "信了", tentative: "姑且听着，未置可否：", doubt: "起了疑心，并不相信" }[lv]}${quote(S, pid)}。`);
+        if (a.truthAt === "false" && !S.props[pid].heroBlind) ctx.notes.push(`你自己清楚：「${txt(a.text, 30).replace(/[。！？.!?]+$/, "")}」并无其事。`);
+      }
+      ctx.beliefIds.push(getBelief(S, npc, pid).id);
+    }
+    if (type === "promise" && win) { // 对方没应的交换条件不算数；到期日只在场景写明时才有
+      const due = sc.promiseDueStage != null && sc.stages[sc.promiseDueStage] && S.stage < sc.promiseDueStage ? sc.stages[sc.promiseDueStage].clock : null;
+      S.commits.push({ id: nid(S, "C"), by: HERO, to: npc, kind: "promise", text: a.text.replace(/[。！？.!?]+$/, ""), dependsOn: [], due, state: "pending", known: [npc, HERO], at: { ...S.clock, turn: S.turn } });
+      ctx.lines.push(`程宗扬许诺：${a.text.replace(/[。！？.!?]+$/, "")}。`);
+    }
+    if (type === "confess" && a.prop && yes(`confess:${a.prop}`)) {
+      const b = setBelief(S, npc, a.prop, "disbelieve", A.id, true); b.confessed = true;
+      r.lies += 1; r.affinity -= 3;
+      for (const k of S.checks) if (k.prop === a.prop && k.state === "pending") k.state = "moot";
+      if (sc.heroAs && sc.heroAs.prop === a.prop) S.identityKnown = true;
+      { const l = `程宗扬亲口说破了实情；${name}知道自己先前被瞒着。`; if (!ctx.lines.includes(l)) ctx.lines.push(l); } ctx.notes.push("先行坦白：她记你一笔，但此事日后不会再穿帮，已有的约定不因此作废。");
+    }
+    if (type === "fulfil" && a.commit && win) { const c = S.commits.find(x => x.id === a.commit); c.state = "fulfilled"; r.affinity += 5; ctx.lines.push(`程宗扬兑现了许诺：${c.text}。`); }
+    if (type === "accept" && a.offer) {
+      if (yes(`deal:${a.offer}`)) {
+        const O = S.offers.find(o => o.id === a.offer); O.state = "sealed";
+        for (const c of S.commits) if (c.kind === "deal" && c.state === "pending") c.state = "superseded";
+        S.deal = { offer: O.id, share: O.share, baseShare: S.deal ? S.deal.share : sc.deal.npcOpen, dependsOn: [...O.dependsOn] };
+        S.commits.push({ id: nid(S, "C"), by: npc, to: HERO, kind: "deal", text: `${sc.deal.topic}分程宗扬${cheng(O.share)}`, dependsOn: [...O.dependsOn], due: nextClock(S, sc), state: "pending", known: [npc, HERO], at: { ...S.clock, turn: S.turn } });
+        addFact(S, "event", `程宗扬与${name}成交：${sc.deal.topic}，程宗扬得${cheng(O.share)}`, ["all"], `deal:${O.id}`);
+        ctx.lines.push(`成交落定：${sc.deal.topic}，程宗扬得${cheng(O.share)}。`); ctx.must.push(`分给程宗扬${cheng(O.share)}`);
+      }
+    }
+  }
+
+  // 主要赌注与拟议原语
+  const fkey = `${sk.kind}:${sk.tier}`;
+  if (rolled && isFail(tier)) {
+    ctx.costOnly = true;
+    for (const e of plan.effects) if (COST_OPS.includes(e.op)) applyEffect(S, sc, e, ctx); // 成本照付
+    S.fails[fkey] = (S.fails[fkey] || 0) + 1;
+    if (!["combat", "maneuver"].includes(sk.kind) && !sk.react) S.coop = null; // 碰了钉子：配合状态到此为止，再要顺势而行得重新谈
+    if (sk.kind === "combat" || sk.kind === "maneuver") {
+      ctx.lines.push("这一手没有做成。");
+      if (S.world.pos[npc] === S.world.pos[HERO] && ["pursue", "guard"].includes(S.world.npc.tactic)) { S.hero.hp = Math.max(1, S.hero.hp - 12); ctx.lines.push(`${name}反手一击，程宗扬挨了一记。`); }
+    } else {
+      ctx.lines.push(`${name}没有被说动；同样的话再说只会更难。`);
+      if (sk.kind === "deal" && !S.deal && !S.offers.some(o => o.state === "open")) newOffer(S, sc, sc.deal.npcOpen, "", ctx);
+    }
+    // 大失败 ＝ 失败的全部结算 ＋ 一个局部、可补救的新麻烦。只落小额情分，不动锚点、阶段、生死，不加伤。
+    if (tier === "crit_fail") {
+      if (sk.kind === "combat" || sk.kind === "maneuver") ctx.lines.push(`这一下还露了破绽，${name}看在眼里，程宗扬一时落了下风；稳住阵脚仍可扳回。`);
+      else { r.affinity -= 2; ctx.lines.push(`不但没成，还弄巧成拙：${name}对他起了戒心，情面折了几分；日后拿出诚意仍可挽回。`); }
+    }
+    if (sk.react && sk.react.cons) consProbeFail(S, sc, plan, tier, ctx);
+  } else {
+    if (rolled && sk.kind === "deal") newOffer(S, sc, Math.min(sk.share || sc.deal.npcOpen, sc.deal.heroMax + (tier === "great" ? 10 : 0)), "", ctx);
+    if (rolled && sk.kind === "pact" && sc.caps.pact && plan.ask === sc.caps.pact.ask && !sk.react) { // 关系写入：场景指定的事件、所求类型、前置（核账时已验）、玩家确认、掷骰做成，缺一不可
+      const g = sc.caps.pact;
+      if (yes("pact")) {
+        S.commits.push({ id: nid(S, "C"), by: npc, to: HERO, kind: "pact", text: g.label, dependsOn: [...ctx.beliefIds], due: null, state: "fulfilled", known: [npc, HERO], at: { ...S.clock, turn: S.turn } });
+        r.pact = g.label; r.affinity += 10; ctx.influenced = true;
+        ctx.lines.push(`${name}亲口应下：${g.label}。此事只有二人知晓。`); ctx.must.push(g.label);
+      }
+    }
+    for (const e of plan.effects) applyEffect(S, sc, e, ctx);
+    if (tier === "great") for (const e of plan.great) applyEffect(S, sc, e, ctx);
+    const battle = !!S.world && !st.social;
+    if (side) ctx.lines.push(`程宗扬这一回是冲着${side.name}去的。${side.state || ""}${name}在一旁，没有就此应下或表态什么。`);
+    else if (plan.cons && ["cool", "warn", "be"].includes(plan.cons.mode)) consNoRoll(S, sc, plan, ctx, yes("breach"));
+    else if (sk.react && sk.react.cons) consProbeWin(S, sc, plan, tier, ctx, !!choice.preview);
+    else if (sk.react) { // 触碰硬底线的所求：话可以说出口，对方当面回应；那件事本身不发生，也不留待日后自动履约
+      const topic = plan.topic || "此事";
+      S.will[topic] = "观望"; S.willAt = S.willAt || {}; S.willAt[topic] = S.stage;
+      ctx.lines.push(`${name}没有应下他这句「${topic}」，却也没有冷下脸来，当面回了他的话。`);
+    }
+    if (plan.follow) { const c = S.commits.find(x => x.id === plan.follow); if (c) ctx.lines.push(`${name}先前已应下「${txt(unnest(sc, c.text), 40)}」，此番顺势而行。`); }
+    // 他自己做了的动作（原话里有出处）记一条情景：不因为对方没应允就丢掉，也不替对方写反应。
+    // 触碰硬底线的回合不记（那一手只是开了口）；所求是物件易手、权位、去留这类结果的也不记（成没成只看结算条目）；战场上有结算条目时不重复记
+    const deeds = plan.acts.filter(a => a.type === "deed").map(a => a.text.replace(/[。.！!？?\s]+$/, "")).filter(Boolean);
+    if (deeds.length && !sk.react && !(plan.cons && plan.cons.gate) && !side && !(battle && ctx.lines.length) && [...LIGHT_ASKS, "favor"].includes(plan.ask || "none")) applyEffect(S, sc, { op: "beat", target: npc, value: "", text: `程宗扬${plan.hiddenIntent ? noSelf(plan.publicText) : deeds.map(noSelf).join("，")}`, ttl: 0, src: "hero" }, ctx);
+    // 已配合时顺着同一件事提的要求：对方没有推拒（这是配合状态本身的含义，不另记承诺）
+    if (plan.softDemand && coopOf(S, sc)) ctx.lines.push(`${name}顺着他这句「${plan.topic}」，没有推拒。`);
+    // 只说了话、账面没有别的变化：记一句「话已出口」，不让回合落成空白
+    if (!ctx.lines.length && plan.acts.length) ctx.lines.push(`程宗扬把话说到了${name}面前，${sc.pron}听着，还没有表态。`);
+  }
+
+  // 后台暗轨、亲密互动的好感、关系突破转盟友（判定卡上的预告不算：掷骰前不剧透）
+  if (plan.cons && plan.cons.mode === "residual") { const x = consNow(S, sc).find(y => y.id === plan.cons.id); if (x && x.p.now) ctx.consNote.push(x.p.now); }
+  if (!choice.preview) settleTracks(S, sc, plan, tier, ctx);
+  r.affinity = Math.max(AFF_MIN, Math.min(AFF_MAX, r.affinity));
+  // 好感升降的显性提示：本回合前后一对照，变了就给一句「某某好感 +X」（不进执笔的【已定】，只进结果条）
+  const dAff = r.affinity - pre.affinity, tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...ctx.tips];
+
+  // 核查：由 NPC 的疑心、此事对她的分量、她有没有手段决定；与这话客观上是真是假无关
+  const v = sc.traits.verify;
+  if (v) for (const bid of new Set(ctx.newBeliefs)) {
+    const b = S.beliefs.find(x => x.id === bid);
+    if (!b || b.level === "verified" || b.level === "disbelieve" || S.checks.some(k => k.prop === b.prop && k.state === "pending")) continue;
+    const motive = sc.traits.suspicion + (ctx.influenced ? 2 : 0) + Math.min(2, r.lies);
+    if (motive < 2) continue;
+    const due = v.stage != null ? sc.stages[Math.min(v.stage, sc.stages.length - 1)].clock : fromOrd(ord(S.clock) + v.slots);
+    S.checks.push({ id: nid(S, "K"), by: npc, prop: b.prop, belief: b.id, means: v.means, due, state: "pending", at: { ...S.clock } });
+  }
+  // 卡面／结果里的「可能被查」只按公开信息写：对方有手段 ＋ 你提了没验过的说法。不透露她实际派没派人。
+  if (v && plan.acts.some(a => (a.type === "claim" || a.type === "claim_hold") && a.truthAt !== "na")) ctx.notes.push(`${name}有手段查证（${v.means}），你方才没验过的说法日后可能被查。`);
+
+  if (S.world && !st.social) npcStep(S, sc, plan, ctx);
+  S.ver += 1;
+  S.expr = exprFor(S, sc, plan, tier, pre);
+  return { lines: ctx.lines, notes: [...new Set(ctx.notes)], must: ctx.must, rec: ctx.rec, tier, tips, aff: { delta: dAff, now: r.affinity }, reveal: ctx.reveal, gained: ctx.gained, consNote: ctx.consNote, ended: !!S.ended };
+}
+
+// —— 约束结算矩阵（blocked 或前提未满足的 conditional）。全局硬规则：掷骰成功（含大成功）那件事一律不发生——不开配合、不落承诺、不写既成事实；只换态度松动与隐情钩子 ——
+// 成功／大成功：态度松动（willing／guarded 记「议价」，opposed 只到「观望」）；同一条约束的好感只给一次（+2，大成功 +3）；
+//   隐情钩子：首次透第 1 层；大成功或此前已透过第 1 层时进到第 2 层；不超过 2 层、不超过该约束的 maxBeforeLift。conditional 另让她说出 requiresHint（只是指路，不记承诺）。
+//   判定卡上的预告（preview）不带钩子与条件：掷骰前不剧透。
+function consProbeWin(S, sc, plan, tier, ctx, preview) {
+  const cz = plan.cons, name = sc.npcName, topic = plan.topic || "此事", x = consNow(S, sc).find(y => y.id === cz.id), p = x ? x.p : null, great = tier === "great";
+  const stc = consRW(S, cz.id);
+  S.will[topic] = cz.attitude === "opposed" ? "观望" : "议价"; S.willAt = S.willAt || {}; S.willAt[topic] = S.stage;
+  stc.soft = Math.max(stc.soft, great ? 2 : 1);
+  ctx.lines.push(CONS_REPLY[cz.attitude](name, sc.pron, topic));
+  if (p) ctx.consNote.push(`${p.now}${p.allows}这一回合【已定】是${great ? "大成功" : "成功"}，但成的只是${sc.pron}的态度：${CONS_TONE[cz.attitude](sc.pron)}；这件事本身没有发生，${sc.pron}也没有应下。`);
+  if (preview || !p) return;
+  if (!stc.gain) { S.rel[sc.npc].affinity += great ? 3 : 2; stc.gain = true; }
+  const target = Math.min(p.hooks.length, great || stc.hook >= 1 ? 2 : 1);
+  for (let i = stc.hook; i < target; i++) { ctx.lines.push(p.hooks[i].line); if (p.hooks[i].writer) ctx.reveal.push(p.hooks[i].writer); }
+  stc.hook = Math.max(stc.hook, target);
+  if (cz.boundary === "conditional" && p.requiresHint) { ctx.lines.push(p.requiresHint); ctx.reveal.push(`让${name}亲口说出这层意思（只是给他指一条路，不是应下，也不算许诺）：${p.requiresHint}`); }
+}
+// 失败：只给表层推拒（surface），不透隐情；大失败另设本幕冷却、态度转「拒绝」、关掉配合（−2 好感与「弄巧成拙」那一句由通用的大失败结算给）
+function consProbeFail(S, sc, plan, tier, ctx) {
+  const cz = plan.cons, topic = plan.topic || "此事", x = consNow(S, sc).find(y => y.id === cz.id), p = x ? x.p : null, crit = tier === "crit_fail";
+  S.will[topic] = crit ? "拒绝" : "观望"; S.willAt = S.willAt || {}; S.willAt[topic] = S.stage;
+  if (crit) { consRW(S, cz.id).coolStage = S.stage; S.coop = null; ctx.lines.push(`这个话头，${sc.npcName}这一幕里不会再接。`); }
+  if (p) ctx.consNote.push(`${p.now}这一回合${sc.npcName}没有被说动，只写表层的推拒：${p.surface}不要透出任何别的缘故。`);
+}
+// 不掷骰的三种：本幕冷却中｜强行越界第一次（危险警告，记下已警告）｜警告后仍执意强行（反噬结局）
+function consNoRoll(S, sc, plan, ctx, confirmed) {
+  const cz = plan.cons, name = sc.npcName, x = consNow(S, sc).find(y => y.id === cz.id), p = x ? x.p : null, br = p && p.breach;
+  if (cz.mode === "cool" || !br) { ctx.lines.push(`方才碰了钉子，${name}不接这个话头；这一幕里再提也是无用。`); if (p) ctx.consNote.push(`${p.now}${name}眼下不接这个话头：${p.surface}`); return; }
+  if (cz.mode === "warn") {
+    consRW(S, cz.id).warned = true;
+    ctx.lines.push(br.warn.line); ctx.tips.push(br.warn.tip);
+    ctx.consNote.push(br.warn.writer || `他刚一用强便觉出致命的凶险，停了手；那一步没有发生。`);
+    return;
+  }
+  if (!confirmed) return;
+  S.ended = { kind: "breach", cons: cz.id, title: br.ending.title, text: br.ending.text, ...(br.ending.image ? { image: br.ending.image } : {}), turn: S.turn, stage: S.stage };
+  S.coop = null; S.pending = null;
+  ctx.lines.push(br.ending.line); ctx.consNote.push(br.ending.writer || br.ending.text);
+}
+
+// ======================== 表情档位：裁判顺带给的优先，其余由账本前后对照确定性地定 ========================
+// 只看裁判的结构化输出与账本状态，不读玩家原话。不多调模型。
+// 落账前留底：只留映射要对照的那几项
+export function exprSnap(S, sc) {
+  const npc = sc.npc, r = S.rel[npc] || {}, n = S.world ? S.world.npc : null;
+  return {
+    affinity: r.affinity || 0, pact: r.pact || null, will: { ...S.will }, stageDone: !!S.stageDone,
+    confessed: S.beliefs.filter(b => b.confessed).length,
+    verified: S.beliefs.filter(b => b.holder === npc && b.level === "verified").length,
+    npcCommits: S.commits.filter(c => c.by === npc).length,
+    hooks: Object.values(S.cons || {}).reduce((n, c) => n + ((c && c.hook) || 0), 0),
+    foe: n ? { hp: n.hp, guard: n.guard, tags: n.status.map(s => s.tag), tactic: n.tactic } : null
+  };
+}
+// 取值顺序：
+// ① 冲着在场旁人去的回合：主对象的神情不变。
+// ② 裁判给了合法值：没掷骰或掷骰做成 → 照用；掷骰失败时只认 angry／surprised（对这一手本身的反应），happy／bliss／neutral 是掷骰前的预想，作废，走兜底。
+//    bliss 只有这一条来路：兜底映射从不产出 bliss。
+// ③ 兜底映射（按先后，命中即止）：
+//    surprised：本回合落了坦白（被说破）｜当面验明了新的事（verified 变多）｜战场上对方新添了受制类状态、护体被破、追丢了人｜战场一幕就此收场（援军到、被甩开）
+//    angry：情分下降｜有话题的态度转成「拒绝」｜言行里有威胁｜所求是伤人取命（交谈场合）｜战场上对方挨了伤
+//           ｜检定失败且（大失败｜触碰硬底线｜同一类要求已碰钉子两次以上）
+//    happy：交谈类赌注（信／态度／办事／名分／买卖）掷骰做成且没碰硬底线｜情分上升｜对方新应下了事｜有话题的态度转成「愿配合」｜新立了关系之约｜对方正在配合亲近
+//    其余：neutral
+export function exprFor(S, sc, plan, tier, pre) {
+  if (plan.side) return normExpr(S.expr);
+  const npc = sc.npc, r = S.rel[npc] || {}, sk = plan.stake || {}, fail = tier != null && isFail(tier), done = tier != null && !fail;
+  let judged = pick(plan.expr, EXPRS, "");
+  // 触到未解除的现实约束：那件事没有发生，神情不走「受用／沉醉」。强行越界＝动怒；试探做成＝透出隐情那一瞬是意外，否则不动声色；失败照下面的通用映射
+  if (plan.cons && plan.cons.gate) {
+    if (plan.cons.mode === "warn" || plan.cons.mode === "be") return "angry";
+    if (judged === "happy" || judged === "bliss") judged = "";
+    if (!fail) return judged || (Object.values(S.cons || {}).reduce((n, c) => n + ((c && c.hook) || 0), 0) > (pre.hooks || 0) ? "surprised" : "neutral");
+  }
+  if (judged && (!fail || judged === "angry" || judged === "surprised")) return judged;
+  const battle = !!S.world && !stageOf(S, sc).social, n = S.world ? S.world.npc : null, f = pre.foe;
+  const willTo = (x) => Object.entries(S.will).some(([k, v]) => v === x && pre.will[k] !== x);
+  if (S.beliefs.filter(b => b.confessed).length > pre.confessed) return "surprised";
+  if (S.beliefs.filter(b => b.holder === npc && b.level === "verified").length > pre.verified) return "surprised";
+  if (battle && f && (n.status.some(s => !f.tags.includes(s.tag)) || (f.guard > 0 && n.guard <= 0) || (n.tactic === "search" && f.tactic !== "search") || (S.stageDone && !pre.stageDone))) return "surprised";
+  if ((r.affinity || 0) < pre.affinity || willTo("拒绝")) return "angry";
+  if ((plan.acts || []).some(a => a.type === "threat") || (!battle && plan.ask === "harm")) return "angry";
+  if (battle && f && n.hp < f.hp) return "angry";
+  if (fail && !battle && (tier === "crit_fail" || sk.react || (S.fails[`${sk.kind}:${sk.tier}`] || 0) >= 2)) return "angry";
+  if (done && !sk.react && ["belief", "will", "action", "pact", "deal"].includes(sk.kind)) return "happy";
+  if ((r.affinity || 0) > pre.affinity || willTo("愿配合") || (r.pact && !pre.pact)) return "happy";
+  if (S.commits.filter(c => c.by === npc).length > pre.npcCommits || coopOf(S, sc)) return "happy";
+  return "neutral";
+}
+
+function propFor(S, key, text, factId) {
+  if (!S.props[key]) S.props[key] = { id: key, text, truth: "true", hold: factId, heroKnows: false };
+  return key;
+}
+
+// 战场上对方的这一步：程序按战术走，不问模型
+// 湖畔的收束（援军赶到、对方负伤退走）：正常打到那一回合由 npcStep 触发；玩家提前换幕时由 nextStage 补结算。伤势数值与「负伤」的说法保持一致
+function alliesArrive(S, sc, st, lines) {
+  const n = S.world.npc;
+  S.alliesCame = true; n.tactic = "withdraw"; S.stageDone = true;
+  if (n.hp >= n.maxHp) n.hp = Math.round(n.maxHp * 0.8);
+  addFact(S, "event", st.allies.text, ["all"], "anchor"); lines.push(st.allies.text);
+}
+function npcStep(S, sc, plan, ctx) {
+  const w = S.world, n = w.npc, npc = sc.npc, name = sc.npcName, st = sc.stages[S.stage];
+  // 先让上一回合留下的限时效果走一格；本回合新落的不走
+  const tick = (x) => (x.fresh ? (delete x.fresh, true) : --x.ttl > 0);
+  n.status = n.status.filter(tick);
+  for (const z of Object.values(w.zones)) for (const k of ["sight", "hazard"]) if (z[k] && !tick(z[k])) delete z[k];
+  S.triggers = S.triggers.filter(tick);
+  if (n.tactic !== "withdraw") {
+    const stuck = n.status.some(s => TAGS[s.tag].noPursue);
+    const hz = w.pos[HERO], nz = w.pos[npc];
+    if (stuck || n.tactic === "hesitate") { ctx.lines.push(`${name}这一息没有逼上来。`); if (n.tactic === "hesitate") n.tactic = "pursue"; }
+    else if (nz !== hz) {
+      const path = w.zones[hz].sight ? null : bfs(w, nz, hz);
+      if (!path) { n.tactic = "search"; ctx.lines.push(`${name}被阻在${w.zones[nz].name}，一时追不过来。`); }
+      else { n.tactic = "pursue"; w.pos[npc] = path[1]; ctx.lines.push(`${name}追到了${w.zones[path[1]].name}。`); fireTriggers(S, sc, npc, path[1], ctx); }
+    } else if (n.tactic === "pursue" && plan.stake.kind !== "combat" && !isFail(ctx.tier)) { S.hero.hp = Math.max(1, S.hero.hp - 8); ctx.lines.push(`${name}步步紧逼，程宗扬又挨了一下。`); }
+    for (const [k, z] of Object.entries(w.zones)) if (z.hazard) {
+      if (w.pos[npc] === k && !ctx.hazards.has(k)) hurtNpc(S, sc, 15, ctx);
+      if (w.pos[HERO] === k) { S.hero.hp = Math.max(1, S.hero.hp - 15); ctx.lines.push(`程宗扬也被${HAZARDS[z.hazard.kind]}波及。`); }
+    }
+    if (w.goal && w.pos[HERO] === w.goal && n.tactic !== "withdraw" && !bfs(w, w.pos[npc], w.goal)) { S.stageDone = true; ctx.lines.push("程宗扬已脱出内院，暂时甩开了她。"); }
+  }
+  if (st.allies && S.stageTurns >= st.allies.afterTurns && !S.alliesCame) alliesArrive(S, sc, st, ctx.lines);
+}
+
+// ======================== 时间推进：同一时刻先核查回音、再作废、再履约、再判违约 ========================
+
+export function advanceTo(S, sc, clock) {
+  const npc = sc.npc, name = sc.npcName, r = S.rel[npc], now = ord(clock), lines = [], priv = [];
+  S.clock = { ...clock };
+  for (const k of S.checks.filter(k => k.state === "pending" && ord(k.due) <= now)) {
+    const b = S.beliefs.find(x => x.id === k.belief), t = truthNow(S, k.prop), said = quote(S, k.prop);
+    k.result = t; k.state = "done";
+    if (b.truthAt === "false" && t === "true") priv.push(`${k.id}：此说当时为假，如今有物可验（弄假成真；历史记录不改）`);
+    if (t === "true") { setBelief(S, npc, k.prop, "verified", null); lines.push(`${name}${k.means}，回话是：${said}属实。${sc.pron}看他的眼神定了几分。`); }
+    else if (t === "unknown") { setBelief(S, npc, k.prop, "doubt", null); lines.push(`${name}${k.means}，却查无实据；${said}，${sc.pron}如今将信将疑。`); }
+    else {
+      setBelief(S, npc, k.prop, "disbelieve", null, true); r.lies += 1; r.affinity -= 10;
+      lines.push(`${name}${k.means}，查实${said}并无其事。${sc.pron}记下了这一笔。`);
+      for (const c of S.commits.filter(c => c.by === npc && c.dependsOn.includes(b.id))) {
+        if (c.kind === "deal") continue;
+        if (c.state === "pending") { c.state = "void"; lines.push(`${name}先前应下的「${c.text}」就此作废。`); }
+        else if (c.state === "fulfilled" && c.kind !== "pact") { S.hooks.push({ npc, text: `${name}要为「${c.text}」讨个说法` }); lines.push(`「${c.text}」已经做了，收不回来；${name}要找他讨个说法。`); }
+        else if (c.kind === "pact" && c.state === "fulfilled") { c.state = "void"; r.pact = null; lines.push(`建立在这句话上的「${c.text}」，${name}不认了。`); }
+      }
+      if (S.deal && S.deal.dependsOn.includes(b.id) && S.deal.share > S.deal.baseShare) { S.deal.share = S.deal.baseShare; lines.push(`凭这句话多让出来的分成作废，退回${cheng(S.deal.baseShare)}。`); const c = S.commits.find(c => c.kind === "deal" && c.state === "pending"); if (c) c.text = `${sc.deal.topic}分程宗扬${cheng(S.deal.baseShare)}`; }
+    }
+  }
+  for (const k of S.checks.filter(k => k.state === "blocked" && ord(k.due) <= now && !k.noted)) { k.noted = true; lines.push(`${name}派去查证的人迟迟没有回音。`); }
+  for (const c of S.commits.filter(c => c.state === "pending" && c.due && ord(c.due) <= now)) {
+    if (c.by === npc && c.kind !== "deal" && (c.implicit || !(sc.fulfilKinds || []).includes(c.ask || "favor"))) { c.state = "lapsed"; continue; }
+    if (c.by === npc) { c.state = "fulfilled"; if (c.kind !== "deal") { addFact(S, "event", `${name}依约：${c.text}`, ["all"], `commit:${c.id}`); lines.push(`${name}依约行事：${c.text.replace(/[。.]+$/, "")}。`); } }
+    else { c.state = "due"; lines.push(`${name}问起程宗扬许下的「${c.text}」办得如何了。`); } // 到期未践不直接判违约：挂着，影响后续难度，仍可补上
+  }
+  r.affinity = Math.max(AFF_MIN, Math.min(AFF_MAX, r.affinity));
+  S.ver += 1;
+  return { lines, priv };
+}
+
+export function nextStage(S, sc) {
+  if (S.stage + 1 >= sc.stages.length) return null;
+  const prev = sc.stages[S.stage];
+  const lines = [];
+  if (S.world && !prev.social && S.world.goal && S.world.pos[HERO] !== S.world.goal && S.world.npc.tactic !== "withdraw") { S.hero.hp = Math.max(1, S.hero.hp - 15); lines.push("程宗扬且战且退，带伤撞出了院门。"); }
+  if (S.world && !prev.social && prev.allies && !S.alliesCame) alliesArrive(S, sc, prev, lines); // 跳过了这一幕的收束：先把必需的结果结算掉，不留给执笔去补
+  S.stage += 1; S.stageTurns = 0; S.stageDone = false; S.pending = null; S.beats = []; S.coop = null; S.expr = "neutral"; // 情景记事、配合状态与对方神情是本幕之内的短期状态
+  const st = sc.stages[S.stage];
+  if (st.world) { const keep = S.world; S.world = { ...clone(st.world), qi: keep.qi, npc: { ...keep.npc, tactic: "pursue" }, past: [...(keep.past || []), ...Object.values(keep.objects).filter(o => o.state !== "intact").map(o => o.name)] }; S.triggers = []; }
+  const adv = advanceTo(S, sc, st.clock);
+  for (const t of st.script || []) { addFact(S, "event", t, ["all"], "script"); }
+  if (st.settleTrade) {
+    if (S.deal) {
+      const silver = Math.round(sc.deal.expProfit * S.deal.share / 100);
+      S.hero.silver += silver; addFact(S, "event", `江州一趟结银：程宗扬分得 ${silver} 银铢（实验数据）`, ["all"], "settle");
+      adv.lines.push(`货到江州，按${cheng(S.deal.share)}结银：程宗扬分得 ${silver} 银铢〔实验数据，非真实行市〕。`);
+    } else adv.lines.push("这一趟没有谈成买卖，江州的行市与程宗扬无涉。");
+  }
+  if (sc.tracks && sc.tracks.next && !sc.tracks.stages.includes(S.stage)) adv.lines.push(sc.tracks.next[trackTier(S, sc)].line); // 按上一幕实际拿到的筹码差异化的开场回音
+  S.lastStory = "";
+  S.feed.push({ t: "stage", title: `${sc.title} · ${st.title}`, text: `${st.place || sc.place}。${st.setup || ""}`, lines: [...lines, ...(st.script || []), ...adv.lines] });
+  return { lines: [...lines, ...adv.lines], priv: adv.priv };
+}
+
+// 「查看」触达暗轨：玩家把某个目标看到了足够深的一层（key＝前端的目标键，n＝第几层）。不掷骰：细看到那一层就看得出来。
+// 落账后在记录里补一条结果（没有玩家原话的一轮），前端照常显示在结果条与情报里
+export function noticeLook(S, sc, key, n) {
+  const lines = [], gained = [];
+  if (S.stageDone && S.world) return { lines, gained };
+  for (const t of openTracks(S, sc)) if (t.look && t.look.keys.includes(key) && n >= t.look.n && gainTrack(S, sc, t.key, "look", lines)) gained.push(t.key);
+  if (lines.length) { S.feed.push({ t: "result", roll: null, lines: [...lines], notes: [] }); S.ver += 1; }
+  return { lines, gained };
+}
+
+// ======================== 三层视图 ========================
+
+// NPC 视图：她听见、看见、相信、应下的。没有命题真假，没有主角的私下意图，没有主角未出示的东西。
+export function npcView(S, sc) {
+  const npc = sc.npc, L = [];
+  const bs = S.beliefs.filter(b => b.holder === npc).slice(-5).map(b => `${LV_LABEL[b.level]}${quote(S, b.prop)}`);
+  if (bs.length) L.push(`${sc.npcName}眼下的看法：${bs.join("；")}`);
+  const cs = S.commits.filter(c => c.state === "pending" || (c.kind === "pact" && c.state === "fulfilled")).slice(-3).map(c => `${c.by === npc ? "已应下" : "他许过"}「${c.text}」`);
+  if (cs.length) L.push(cs.join("；"));
+  const w = Object.entries(S.will).filter(([k]) => (S.willAt ? S.willAt[k] === S.stage : S.stage === 0)).slice(-2).map(([k, v]) => `对「${k}」${v}`);
+  if (w.length) L.push(w.join("；"));
+  if (S.rel[npc].lies) L.push(`${sc.pron}记得他骗过自己`);
+  for (const h of S.hooks.slice(-2)) L.push(h.text);
+  return L.join("。");
+}
+
+// 上文里反复出现的词句（在最近几段正文里至少两段都有的四字以上片段）：列给执笔让它换别的写。纯统计，不多调一次模型
+export function overused(stories, skip = []) {
+  const last = stories.slice(-3).map(t => String(t));
+  if (last.length < 2) return [];
+  const seen = new Map();
+  last.forEach((t, i) => { const g = new Set(); for (let k = 0; k + 4 <= t.length; k++) { const x = t.slice(k, k + 4); if (/^[\u4e00-\u9fff]{4}$/.test(x)) g.add(x); } for (const x of g) seen.set(x, (seen.get(x) || new Set()).add(i)); });
+  const hot = [...seen].filter(([x, set]) => set.size >= 2 && !skip.some(n => n && (x.includes(n) || n.includes(x)))).map(([x]) => x);
+  const src = last[last.length - 1].length ? last.slice().reverse() : last, out = [];
+  for (const t of src) { // 把相邻的片段并成长一点的词句
+    let k = 0;
+    while (k + 4 <= t.length) {
+      if (!hot.includes(t.slice(k, k + 4))) { k++; continue; }
+      let e = k + 4; while (e < t.length && hot.includes(t.slice(e - 3, e + 1))) e++;
+      const ph = t.slice(k, e); if (!out.some(o => o.includes(ph) || ph.includes(o))) out.push(ph); k = e;
+    }
+  }
+  return out.slice(0, 6);
+}
+
+export function writerPrompt(S, sc, plan, result, rollLabel, cx) {
+  const st = stageOf(S, sc), name = sc.npcName;
+  cx = cx || stageCtx(S, sc, true);
+  const who = sc.heroAs && !S.identityKnown ? `${name}不知他的真名，开口只唤他「${sc.heroAs.name}」；叙述里仍写程宗扬。` : sc.address ? `${name}的称呼习惯：${sc.address}` : "";
+  const system = `你是《六朝仙途》的执笔作家，把【已定】写成一段古风仙侠正文。你没有决定权：成败、应允、伤势、条件一律照【已定】，不增不减；不替程宗扬应允或成交，不添新人物、新物件、新伤亡。【要点】里的字面须原样写进${name}的话里。把【已定】演出来，不要照抄它的措辞。写${name}的神态与回应，人物说话一律用「」，不出现数字、骰子、系统字眼。有【紧接上文】时，从上文停下的地方接着往下写：身位、地点、衣着、氛围与上文连贯，不重新入场，不重写开场；【紧接上文】只是让你知道停在哪里，上文的任何一句都不许再写一遍，从它之后新发生的动静写起；上文用过的比喻、意象和句子不要再用，换新的写法。${name}怎么回应，照${sc.pron}的性情与眼下对他的信任来写：可以质疑、回绝、还条件，也可以回应，不要写成规矩或系统在拦他。直接写正文：不要标题，不要分析，不要解释，不要列表。只写一段，四五句话。`;
+  // 开场画面与开场锚点只在本幕第一回合给；之后只给稳定的大地点，其余交给【紧接上文】与【此前情景】。
+  // 上文只取最新一段的末尾（从整句起），更早的只靠情景记事补动作事实：两段修辞一起喂回去最容易被复读
+  const last = cx.stories[cx.stories.length - 1] || "";
+  let tail = last.length > 260 ? last.slice(-260) : last;
+  if (tail.length < last.length) { const m = /[。！？」]/.exec(tail.slice(0, 80)); tail = `…${m ? tail.slice(m.index + 1) : tail}`; }
+  const used = overused(cx.stories, [name, "程宗扬"]);
+  const side = plan.side || null, react = plan.stake && plan.stake.react;
+  // 常驻护栏（裁判漏报时的结构兜底，不看玩家原话）：对方身上有未解除的约束，而这一回合求的是亲近、或对方正在配合亲近，就把「眼下不会发生的事」常驻给执笔。
+  // 裁判漏报损失的只是这一回合的掷骰与隐情，边界本身不会被顺势写破。本回合已触及（上一栏已给）或已是收场的不重复
+  const guard = side || (result.consNote || []).length || S.ended ? [] : consNow(S, sc).filter(x => x.boundary !== "allowed" && x.asks.includes("intimacy") && (plan.ask === "intimacy" || isCoop(S, sc))).map(x => `${x.p.now}${x.p.allows}`);
+  const none = side ? "" : cx.adv ? `这一回合没有新的账面变化：顺着眼下的场面把他这一手写下去，${name}没有另外应下什么，也没有回绝什么。` : `二人只是言语往来，${name}没有应下什么，也没有回绝什么。`;
+  const user = [
+    cx.adv ? `【地点】${st.site}（只是这一幕的大地点；二人此刻具体在哪、身位、衣着与氛围，一律以【紧接上文】【此前情景】为准）` : `【场面】${st.place}。${st.setup}${st.anchor ? `${st.anchor}` : ""}`,
+    `【身份】${name}：${sc.npcBrief}${sc.manner ? `；${sc.manner}` : ""}`,
+    actCtx(S, sc).card.writer,
+    actCtx(S, sc).rail,
+    personaLine(S, sc, "writer"),
+(result.consNote || []).length && !side ? `【本回合触到${name}的现实约束（后台分寸；与【${name}眼下】的「顺势配合」有出入时以这一栏为准）】${result.consNote.join("")}` : "",
+    guard.length ? `【不论这一回合怎么写都不会发生的事（后台分寸，每一回合都作数；不要向读者点破缘由）】${guard.join("")}` : "",
+    `【硬底线（每一回合都作数）】${hardLine(S, sc)}`,
+    relationLine(S, sc),
+    trackLine(S, sc),
+    tail ? `【紧接上文（保持当下身位、地点与氛围连贯，严禁退回开场前的冷淡姿态或重新入场）】${tail}` : cx.adv && cx.lastLines.length ? `【此前已定（没有上文正文可接，承接这几条）】${cx.lastLines.join("")}` : "",
+    used.length ? `【上文已经用过的词句（这一段换别的写，不要再出现）】${used.join("、")}` : "",
+    `【程宗扬所言所为】${side ? `对${side.name}：` : ""}${plan.publicText}`,
+    `【已定】${rollLabel ? `这一手${rollLabel}。` : ""}${result.lines.join("") || none}`,
+    react ? `【这一回合不会发生的事】${(react.texts || []).join("；") || "他所求的这件事本身"}——他的话可以完整说出口，${name}当面按性情回应（质疑、婉拒、反问、另提条件都可以），但这件事本身不发生，也不许下日后去做的话。` : "",
+    side ? `【这一回合怎么写】只写他对${side.name}的言行与${side.name}当下的反应；${name}在场，但没有应下、交出或表态任何事，不写伤亡与局面变化。` : "",
+    rollLabel === TIER_LABEL.crit_fail ? `【大失败怎么写】这不是普通的失败（普通失败只是没做成、局面照旧）：不仅没做成，还当场顺带惹出一个局部、可补救的新麻烦，就是【已定】里写明的那一条，把它演成眼前看得见的情境变化（例如：套话反被对方起疑、失手碰响器物招来盘问的目光、讨价还价惹恼对方口风转硬、当众失言折了几分情面）。这个麻烦只落在已在场之人的神色、态度、处境上，不另添旁人或器物来演，不是新人物、新物件、新伤亡。硬线：不写死人或重伤，不写决裂、翻脸成仇等不可挽回的话，不让事情走进死路，不动既定的大局，不跳到别处或日后的场面；收笔要留一线可挽回的余地。篇幅照旧：仍只写一段、四五句话，麻烦点到为止，把最后一句写完整。` : "",
+    result.must.length ? `【要点】${result.must.join("；")}` : "",
+    (result.reveal || []).length ? `【本回合透露的内情（只在这一回合交给你）】${result.reveal.join("")}` : "",
+    (plan.hints || []).length && !react && !side && !isFail(result.tier) ? `【演出参考（只是对这一手场面的揣测，不是既定事实；与【已定】或硬底线不合的不采，不要据此写${name}应下了什么）】${plan.hints.join("；")}` : "",
+    npcView(S, sc) ? `【${name}心里有数（只用来把握分寸，不要复述）】${npcView(S, sc)}` : "",
+    cx.beats.length ? `【此前情景（已经发生，只用来承接，不要重写）】${cx.beats.slice(-4).join("；")}` : "",
+    isCoop(S, sc) ? `【${name}眼下】已经应允了亲近之事，正顺势配合；照${sc.pron}的性情写反应，不要写成从头推拒，也不要替${sc.pron}许下新的名分或承诺。` : "",
+    `【口吻】${sc.voice}${who ? `　${who}` : ""}`
+  ].filter(Boolean).join("\n");
+  return { messages: [{ role: "system", content: system }, { role: "user", content: user }], chars: system.length + user.length };
+}
+
+// 玩家视图：浏览器能拿到的全部。没有 props.truth、没有 beliefs、没有 checks、没有 secret、没有裁判自由文案。
+export function viewFor(S, sc) {
+  const st = stageOf(S, sc), npc = sc.npc, w = S.world;
+  const v = {
+    save: S.id, scene: sc.id, tag: sc.tag, title: sc.title, source: sc.source, note: "", ver: S.ver, turn: S.turn,
+    stage: { index: S.stage, count: sc.stages.length, title: st.title, place: st.place, done: S.stageDone, next: sc.stages[S.stage + 1] ? "下一幕" : "" }, // 只说还有没有下一幕：不拿后幕标题补空
+    clock: clockLabel(S.clock), npc: { id: npc, name: sc.npcName, brief: publicBrief(sc), relation: S.rel[npc].pact || S.rel[npc].stage, bond: sc.tracks && tracksOf(S).ally ? sc.tracks.ally.label : "",
+      hints: [...new Set(consNow(S, sc).filter(x => x.boundary !== "allowed" && x.st.hook >= 1 && x.p.cardHint).map(x => x.p.cardHint))] }, // 人物表上的隐情短句：某条约束的隐情首次透出之后才有；只是约束自带的 cardHint，不含原因与解除条件
+    ending: S.ended ? { title: S.ended.title, text: S.ended.text, ...(S.ended.image ? { image: S.ended.image } : {}) } : null, // image 可选：结局图的站内相对路径，没有就不带这个字段
+    hero: { hp: S.hero.hp, maxHp: S.hero.maxHp, silver: S.hero.silver, mods: HERO_MODS },
+    items: heroItems(S).map(f => ({ id: f.id, label: f.label, text: f.text, kind: f.kind, shown: f.shownTo.includes(npc) })),
+    known: S.facts.filter(f => f.exists && f.knownBy.includes("all")).map(f => f.text),
+    promises: S.commits.filter(c => c.known.includes(HERO) && c.kind !== "deal").map(c => ({ by: c.by === HERO ? "你" : sc.npcName, text: c.text, state: { pending: "待践", fulfilled: "已践", due: "到期未践", void: "已作废", superseded: "已被新约取代", lapsed: "已过" }[c.state] })),
+    offers: S.offers.filter(o => o.state === "open" || o.state === "sealed").map(o => ({ id: o.id, share: cheng(o.share), text: o.text, state: o.state === "sealed" ? "已成交" : "待你答复" })),
+    attitudes: Object.entries(S.will).map(([k, x]) => ({ topic: k, value: x })),
+    hooks: S.hooks.map(h => h.text),
+    feed: S.feed, pending: S.pending ? S.pending.card : null,
+    hint: S.revises >= 3 ? "同一局面已改口多次：相同方案会沿用已有判定，不会重新评估。" : "",
+    examples: sc.examples,
+    expr: normExpr(S.expr), // 对方立绘的表情档位；旧存档没有这一项时按 neutral
+    // 当幕动态表：只含这一幕的公开开场、话头、目标、可见角色细节与热区；带 save／scene／stage／ver，前端据此丢弃迟到的响应
+    dyn: { ...SRC.dynamicFor(sc.id, S.stage, S.rel[npc].pact || S.rel[npc].stage || ""), save: S.id, ver: S.ver, release: RELEASE }
+  };
+  if (w && !st.social) {
+    const n = w.npc;
+    v.field = {
+      zones: Object.entries(w.zones).map(([k, z]) => ({ id: k, name: z.name, hazard: z.hazard ? HAZARDS[z.hazard.kind] : "", sight: z.sight ? "视线受阻" : "", here: [w.pos[HERO] === k ? "程宗扬" : "", w.pos[npc] === k ? sc.npcName : ""].filter(Boolean) })),
+      exits: Object.values(w.exits).map(e => ({ name: e.name, state: e.state === "open" ? "开着" : "封死" })),
+      objects: Object.values(w.objects).map(o => ({ name: o.name, zone: w.zones[o.zone].name, state: { intact: "完好", used: "已用", destroyed: "已毁" }[o.state] })),
+      qi: w.qi.field > 0 || w.qi.held > 0 ? { field: w.qi.field > 300 ? "浓" : w.qi.field > 0 ? "稀" : "无", held: w.qi.held, safeCap: safeCap(S), overCap: w.qi.overCap } : null,
+      meridian: S.hero.meridian,
+      foe: { guard: n.guard > 0 ? (n.guard < n.maxGuard ? "护体受损" : "护体完好") : "护体已破", wound: n.hp >= n.maxHp ? "无伤" : n.hp > n.maxHp * 0.5 ? "带伤" : "重创", tactic: { pursue: "紧追", guard: "守势", hesitate: "迟疑", search: "失了踪迹", withdraw: "已退走" }[n.tactic], status: n.status.map(s => s.tag) }
+    };
+  }
+  return v;
+}
+
+function cardFor(S, sc, plan) {
+  const d = plan.dc, sk = plan.stake, name = sc.npcName;
+  const title = { belief: `让${name}相信`, will: `松动${name}的态度`, action: `要${name}${KIND_LABEL[sk.tier]}`, pact: `与${name}：${(sc.caps.pact || {}).label || "关系跃迁"}`, deal: `与${name}谈分成${cheng(sk.share)}`, combat: `与${name}交手`, maneuver: "腾挪借势", none: plan.confirms.some(c => c.kind === "deal") ? "确认成交" : "确认这一步" }[sk.kind];
+  const mentions = plan.acts.filter(a => ["claim", "claim_hold", "show", "give", "deed"].includes(a.type) && (a.fact || a.prop || a.newProp)).map(a => {
+    const F = (a.fact || (a.ref || "").startsWith("F")) && S.facts.find(f => f.id === (a.fact || a.ref));
+    const bare = a.text.replace(/[。！？，,.!?\s]+$/g, "");
+    const label = F ? F.label : bare && plan.input.includes(bare) ? txt(bare, 24) : "一项口头主张";
+    const tag = a.type === "show" || a.type === "give" ? "可当面出示" : a.type === "deed" ? "当场施展" : a.type === "claim_hold" && !F ? "口头·你手里并无此物" : (a.prop && (getBelief(S, sc.npc, a.prop) || {}).level === "verified") ? "对方已验明" : "口头·对方未验";
+    return { label, tag };
+  });
+  // 报价的具体数字出自对方心里的底线，掷骰前不预告
+  const veil = (ls) => (ls || []).map(l => (l.startsWith(`${name}的报价`) ? `${name}会给出一个报价（未必是你开的数）。` : l)).filter((l, i, a) => a.indexOf(l) === i);
+  return {
+    actionId: plan.actionId, ver: plan.ver, title, check: plan.route === "check",
+    stat: d.stat, mod: d.mod, dc: d.publicDc, base: `${d.baseLabel} ${d.base}`, parts: d.parts.filter(p => !p.hidden).map(p => ({ label: p.label, v: p.v })),
+    mentions, confirms: plan.confirms.map(c => ({ id: c.id, label: c.label, optional: c.optional, decline: c.decline || "", sheet: c.sheet || null })),
+    success: veil(plan.preview.success), great: veil(plan.preview.great), fail: veil(plan.preview.fail), critFail: veil(plan.preview.critFail),
+    risk: sc.traits.verify && plan.acts.some(a => (a.type === "claim" || a.type === "claim_hold") && a.truthAt !== "na") ? `${name}有手段查证（${sc.traits.verify.means}）。没验过的说法日后可能被查；若查出不实，凭它换来的未兑现承诺会作废，${sc.pron}还会记你一笔。` : "",
+    gate: sk.react ? sk.react.card : plan.cons && plan.cons.mode === "be" ? "这一步一旦做下，无可挽回。" : ""
+  };
+}
+
+// 账本前后对照（审计用）
+const CORE = ["clock", "turn", "stage", "stageDone", "facts", "props", "acts", "beliefs", "commits", "checks", "offers", "triggers", "hooks", "rel", "will", "fails", "deal", "world", "hero", "identityKnown", "beats", "coop", "willAt", "alliesCame", "tracks", "cons", "cstate", "ended"];
+export function ledgerDiff(a, b) {
+  const out = [];
+  const walk = (x, y, path) => {
+    if (JSON.stringify(x) === JSON.stringify(y)) return;
+    if (x && y && typeof x === "object" && typeof y === "object") { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], `${path}.${Array.isArray(x) || Array.isArray(y) ? ((y[k] || x[k] || {}).id || k) : k}`); }
+    else out.push({ path: path.slice(1), from: x === undefined ? null : x, to: y === undefined ? null : y });
+  };
+  for (const k of CORE) walk(a[k], b[k], `.${k}`);
+  return out;
+}
+const core = (S) => clone(Object.fromEntries(CORE.map(k => [k, S[k]])));
+
+// ======================== 对外：HTTP 工厂 ========================
+
+// ======================== 执笔清洗闸：指令泄漏／元分析／夹杂英文／半句／过短（纯函数，不调模型） ========================
+// 本地执笔偶尔把提示词里的格式要求当正文抄回来（「让文本改写成一段古风仙侠正文。没有标题。不要列表。只要正文。」），
+// 或者不写正文、改去讲自己打算怎么写。这里逐句认：带引号的句子是人物在说话，一律算正文，只查提示词栏名这类硬标记。
+const PROMPT_ECHO = /【(?:已定|要点|紧接上文|此前情景|此前已定|程宗扬所言所为|演出参考|硬底线|口吻|身份|场面|地点)[^】]*】|古风仙侠正文|四五句话|执笔作家|不替程宗扬应允|不添新人物|系统字眼|system\s*prompt|提示词/i;
+const FORMAT_CMD = /^(?:没有|不要|不用|无需|不需要?|不得|不能|不许|不带|不加|不含|勿|别|只要|只写|只需|只输出|仅输出|仅写|直接写|直接输出|直接给出?)(?:有|写|加|用|带|出现|输出)?(?:任何)?(?:标题|小标题|列表|分点|序号|分析|解释|说明|注释|备注|前言|引言|总结|正文|一段|markdown)(?:[，,、；;：:。！.!和与及或]|$)/i;
+const REWRITE_CMD = /^(?:请你?|让|把|将|需要?|要求)?.{0,8}?(?:改写|重写|润色|扩写|续写|转写|写成|整理成|输出)(?:成|为|出)?.{0,14}(?:正文|文本|段落|一段)/;
+const LABEL_KEEP = /^(?:正文|输出|改写后?|成文)[:：]\s*/, LABEL_DROP = /^(?:字数|格式|风格|要求|输出要求|写作要求|注意事项?|说明|备注)[:：]/;
+const META_RE = /^(?:好的[，。！,.!]|收到[，。！,.!]|首先[，,：:]|其次[，,：:]|以下(?:是|为)|(?:根据|按照|依照|依据|基于)(?:【|已定|要求|设定|提示|上文|指示|规则|用户|题目|任务)|(?:思考|分析)(?:[:：]|一下|过程)|让我|(?:我们?|咱们)(?:来|会|将|要|需要|应该|应当|得|先|可以)?.{0,6}(?:写|描写|改写|输出|分析|按照|根据|遵循|注意|确保|避免|保持)|需要注意|注意[:：]|用户|玩家的?(?:输入|原话|要求)|这一?段(?:正文|文字|话|内容)?(?:需要|应该|应当|要|是|将|会)|这里(?:需要|应该|要)(?:写|描写|体现|突出|注意)|(?:应该|应当|需要)先?(?:写|描写|体现|突出)|要(?:写出|体现出?|突出|描写出?)|可以(?:这样)?写|写法|写作|重点(?:是|在于)|关键(?:是|在于)|任务(?:是|要求)|总结[:：]|综上|(?:所以|因此|然后|接下来|下面|最后)(?:我|再写|要写|需要写|正文|这段))/;
+const STORY_END = /[。！？…」』”’"）)】—～~]$/;
+const PRONOUN = { his: "他", him: "他", he: "他", her: "她", she: "她", it: "它", you: "你", me: "我", my: "我" }; // 夹在中文里的英文代词：换回中文不改意思
+const STORY_MIN = 12; // 少于这个字数算没写成（与原先的兜底线一致）
+function splitSents(text) {
+  const out = []; let cur = "", depth = 0;
+  const push = (complete) => { if (cur.trim()) out.push({ t: cur, complete }); else if (out.length) out[out.length - 1].t += cur; cur = ""; };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], nx = text[i + 1] || ""; cur += c;
+    if ("「『“".includes(c)) depth++;
+    else if ("」』”".includes(c)) { depth = Math.max(0, depth - 1); if (!depth && /[。！？…—～~][」』”]+$/.test(cur) && !"」』”，、；：,;:".includes(nx)) push(true); }
+    else if (c === "\n") { depth = 0; push(STORY_END.test(cur.trim())); }
+    else if (!depth && "。！？".includes(c) && !"。！？…」』”".includes(nx)) push(true);
+  }
+  push(STORY_END.test(cur.trim())); // 收没收尾只看句末标点：模型偶尔漏写一个收引号，不因此当成半句
+  return out;
+}
+// 开头十几个字就看得出是指令或分析：不等写完，直接掐掉重来
+export function leakHead(head) {
+  const h = String(head).trimStart(), first = h.split(/[。！？\n]/)[0];
+  return PROMPT_ECHO.test(h) || LABEL_KEEP.test(h) || LABEL_DROP.test(h) || REWRITE_CMD.test(first) || (h.length > first.length && FORMAT_CMD.test(first) && bareText(first).length <= 16) || META_RE.test(first);
+}
+// 返回 { ok, text, issues, fixes, usable }：
+//   issues（命中任一条就该重写）：INSTRUCTION_LEAK 指令泄漏｜META_ANALYSIS 元分析｜LATIN_WORD 夹了认不出的英文词｜TRUNCATED 半句收尾｜TOO_SHORT 过短
+//   fixes（就地修好，不必重写）：LATIN_fix 英文代词换回中文
+//   text：清洗之后的正文（剔掉指令句与分析句、去掉英文词、裁掉结尾的半句）；没有任何改动时与原文逐字相同
+//   usable：清洗后的 text 能不能直接给玩家（够长，且被剔掉的不比留下的多）
+export function vetStory(raw) {
+  const src = String(raw == null ? "" : raw).replace(/\r/g, ""), issues = new Set(), fixes = [];
+  const keep = []; let cutChars = 0;
+  for (const s of splitSents(src)) {
+    const lead = (s.t.match(/^\s*/) || [""])[0], tail = (s.t.match(/\s*$/) || [""])[0];
+    const listed = /^(?:#+|[-*•·]\s|\d+[.、）)])/.test(s.t.trim()); // 标题行、列表行：正文里不该有
+    let core = s.t.trim().replace(/^(?:[-*·•>#]+\s*|\d+[.、）)]\s*)/, "");
+    const drop = (why) => { issues.add(why); cutChars += bareText(core).length; };
+    if (PROMPT_ECHO.test(core)) { drop("INSTRUCTION_LEAK"); continue; }
+    // Markdown 加粗、整句以英文为主：是分析稿，不是正文
+    if (listed || /\*\*/.test(core) || (core.match(/[A-Za-z]/g) || []).length >= 0.5 * core.replace(/\s/g, "").length) { drop("META_ANALYSIS"); continue; }
+    if (!/[「『“"]/.test(core)) {
+      if (LABEL_DROP.test(core)) { drop("INSTRUCTION_LEAK"); continue; }
+      const m = LABEL_KEEP.exec(core);
+      if (m) { issues.add("INSTRUCTION_LEAK"); core = core.slice(m[0].length); if (!core.trim()) continue; s.t = lead + core + tail; }
+      if (REWRITE_CMD.test(core) || (FORMAT_CMD.test(core) && bareText(core).length <= 16)) { drop("INSTRUCTION_LEAK"); continue; }
+      if (META_RE.test(core)) { drop("META_ANALYSIS"); continue; }
+    }
+    keep.push(s);
+  }
+  // 结尾停在半句：未以句末标点收尾，或引号没合上
+  if (keep.length && !keep[keep.length - 1].complete) { issues.add("TRUNCATED"); if (issues.size > 1 || keep.length > 1) cutChars += bareText(keep.pop().t).length; }
+  let text = issues.size ? keep.map(s => s.t).join("").trim() : src;
+  // 夹在中文里的小写英文词：代词换回中文；别的认不出来，去掉并要求重写。首字母大写／全大写的当专名，不动
+  text = text.replace(/[ \t]*(?<![A-Za-z0-9_])([a-z]{2,})(?![A-Za-z0-9_])[ \t]*/g, (m, w) => { if (PRONOUN[w]) { if (!fixes.includes("LATIN_fix")) fixes.push("LATIN_fix"); return PRONOUN[w]; } issues.add("LATIN_WORD"); return ""; });
+  if (text.trim().length < STORY_MIN) issues.add("TOO_SHORT");
+  return { ok: !issues.size, text, issues: [...issues], fixes, usable: text.trim().length >= STORY_MIN && bareText(text).length >= cutChars };
+}
+
+export function createDm(deps) {
+  const { source, store, sendJson, readBody, callJudge, writerStream, parseModelJson, stripThink, log, judgeStats, writerModel } = deps;
+  const allowForceRoll = deps.allowForceRoll === true; // 强骰只给隔离实例：缺省、生产一律关
+  bindSource(source);
+  const sessions = new Map(), jobs = new Map();
+  // 按存档顺序处理：下一手（或换幕）先等上一段正文写完，裁判与执笔才能共用同一份本幕上文；等不到就明确降级（照常往下走，上文缺的那段由结算条目承接）
+  const tails = new Map(), STORY_WAIT_MS = Number(deps.storyWaitMs) || 20000;
+  const waitStory = async (S) => {
+    const p = tails.get(S.id);
+    if (!p) return true;
+    let timer; const ok = await Promise.race([p.then(() => true), new Promise(r => { timer = setTimeout(() => r(false), STORY_WAIT_MS); })]); clearTimeout(timer);
+    return ok;
+  };
+  // 存档：原子写（临时文件落稳后改名）；busy 是进程内状态，不落盘。读不到、校验不过、场次不在范围表里的一律当作没有这个档
+  const persist = (S) => { try { const data = { ...S }; delete data.busy; store.save(data); } catch (e) { log(`v7 save FAIL ${e.message}`); } };
+  const load = (id) => {
+    if (!store.validId(id)) return null;
+    if (sessions.has(id)) return sessions.get(id);
+    const S = store.load(id);
+    if (!S || !SCENES[S.scene] || !SCENES[S.scene].stages[S.stage]) return null;
+    S.busy = false; sessions.set(id, S); return S;
+  };
+  const audit = (rec) => { try { store.audit(rec); } catch (e) { log(`v7 audit FAIL ${e.message}`); } };
+  const baseRec = (S, sc) => ({ save: S.id, scene: sc.id, sceneTag: sc.tag, stage: S.stage, turn: S.turn + 1 });
+
+  // 裁判：一次调用出整份 JSON；解析失败同路重试一次；云端失败降级本地 35B（降级结果单列，不算云端的账）
+  async function askJudge(S, sc, input, want, cx) {
+    const p = judgePrompt(S, sc, input, cx);
+    const info = { requested: want, used: null, model: null, degraded: null, attempts: [], promptChars: p.chars, promptTokensEst: estTokens(p.chars), promptTokens: null, outbound: 0, ms: 0, cached: false, raw: null };
+    const key = `${S.ver}|${createHash("sha1").update(input).digest("hex")}`;
+    if (S.judgeCache[key]) { info.cached = true; info.used = S.judgeCache[key].used; info.raw = S.judgeCache[key].raw; return { J: normJudge(S.judgeCache[key].parsed), parsed: S.judgeCache[key].parsed, info }; }
+    const t0 = Date.now();
+    let provider = want, parsed = null;
+    for (let i = 0; i < 3 && !parsed; i++) {
+      const r = await callJudge({ provider, messages: p.messages, schema: p.schema, numPredict: 700 });
+      info.outbound += r.outbound; info.attempts.push(...r.attempts);
+      if (r.degraded) { info.degraded = r.degraded; provider = "local"; }
+      info.used = r.provider; info.model = r.model; info.raw = r.content || null; info.promptTokens = r.promptTokens || info.promptTokens;
+      if (r.ok) { parsed = parseModelJson(r.content); const miss = r.provider === "minimax" && parsed && typeof parsed === "object" && p.schema.required.includes("n_touch") && !Array.isArray(parsed.n_touch) && !Array.isArray(parsed.touch); // 云端没有 schema 强约束：本回合要求的 n_touch 缺了就算没按约定作答，重试，再不行降级本地（本地有 schema 强约束）
+        if (!parsed || typeof parsed !== "object" || !(parsed.f_route || parsed.e_route || parsed.route) || miss) { parsed = null; info.attempts[info.attempts.length - 1].errorClass = miss ? "MISSING_FIELD" : "BAD_JSON"; if (i >= 1 && provider === "minimax") { info.degraded = { from: "minimax", errorClass: miss ? "MISSING_FIELD" : "BAD_JSON", httpStatus: 200 }; provider = "local"; } } }
+      else if (r.provider === "local") break;
+    }
+    info.ms = Date.now() - t0;
+    if (parsed) S.judgeCache[key] = { parsed, raw: info.raw, used: info.used };
+    return { J: parsed ? normJudge(parsed) : null, parsed, info };
+  }
+
+  // 作家：只收演出单。流式；失败退回结算条目直出。作家正文不进账本，只留一小段给下回合解指代。
+  function startNarration(S, sc, actionId, plan, result, rollLabel, rec, tTurn, cx) {
+    const p = writerPrompt(S, sc, plan, result, rollLabel, cx);
+    let release; tails.set(S.id, new Promise(r => { release = r; }));
+    const job = { chunks: [], done: false, text: "", subs: new Set(), firstMs: null, totalMs: null, ok: false };
+    jobs.set(`${S.id}:${actionId}`, job);
+    const t0 = Date.now();
+    const feedItem = { t: "story", actionId, stage: S.stage, text: "" };
+    S.feed.push(feedItem);
+    const fin = (ok, err) => {
+      job.ok = ok; job.totalMs = Date.now() - t0;
+      // 执笔偶尔把【紧接上文】整句照抄回来：与本幕此前正文逐字相同的整句剔掉（纯字符串比对，不多调模型）
+      if (ok && cx && cx.stories.length) {
+        const sents = job.text.match(/[^。！？]*[。！？]+[」』]?|[^。！？]+$/g) || [];
+        const keep = sents.filter(x => { const t = x.trim(); return !(bareText(t).length >= 10 && cx.stories.some(p => p.includes(t))); });
+        if (keep.length < sents.length) { job.text = keep.join(""); rec.errors.push("writer:ECHO_trim"); }
+      }
+      if (!ok || job.text.trim().length < 12) { job.text = result.lines.join("") || "（这一段正文没能写出来；账面以结算条目为准。）"; job.fallback = true; }
+      job.text = stripThink(job.text).trim().replace(/[“"]([^“”"]*)[”"]/g, "「$1」").replace(/‘([^‘’]*)’/g, "『$1』").replace(/\n{2,}/g, "\n"); job.done = true;
+      // 迟到的正文只补它自己那一条（带幕次与 actionId）；兜底占位打上标记，不当真实正文喂回下一回合。不再有全局的「上一段正文」可被旧任务倒灌
+      feedItem.text = job.text; if (job.fallback) feedItem.fallback = true; persist(S); release();
+      for (const s of job.subs) s({ done: true, text: job.text, fallback: !!job.fallback, firstMs: job.firstMs, totalMs: job.totalMs });
+      rec.writer = { model: writerModel, promptChars: p.chars, promptTokensEst: estTokens(p.chars), promptTokens: job.promptTokens || null, firstMs: job.firstMs, totalMs: job.totalMs, outChars: job.text.length, ok, fallback: !!job.fallback, error: err || null };
+      rec.timing.writerMs = job.totalMs; rec.timing.totalActiveMs = (rec.timing.judgeMs || 0) + (rec.timing.settleMs || 0) + job.totalMs; rec.timing.wallMs = Date.now() - tTurn;
+      if (err) rec.errors.push(`writer:${err}`);
+      audit(rec);
+      setTimeout(() => jobs.delete(`${S.id}:${actionId}`), 10 * 60 * 1000).unref(); // 清理定时器不拦着进程退出
+    };
+    // 本地模型偶尔把分析过程写进正文：开头先攒 16 个字看一眼，不像正文就掐掉重来一次，再不行走兜底
+    const BAD = /^\s*(#|\*\*|【|思考|分析|让我|用户|好的|以下|首先|根据|[A-Za-z])/;
+    const DRIFT = /[A-Za-z]{4,}|\*\*|\n\s*(#|[-*]\s|\d+\.)/; // 正文写到一半跑去做分析：就地截断
+    const attempt = (n) => {
+      let head = "", live = false, killed = false, cut = false;
+      const ac = new AbortController();
+      const emit = (t) => { if (job.firstMs == null) job.firstMs = Date.now() - t0; job.text += t; job.chunks.push(t); for (const s of job.subs) s({ t }); };
+      return writerStream({ model: writerModel, messages: p.messages, numPredict: 4096, temperature: 0.85 - 0.25 * n, signal: ac.signal, onChunk: (t) => {
+        if (killed || cut) return;
+        if (!live) {
+          head += t;
+          if (head.length < 16) return;
+          if (BAD.test(head) || leakHead(head)) { killed = true; ac.abort(); return; }
+          live = true; t = head;
+        }
+        const m = DRIFT.exec(job.text + t);
+        if (m) { // 写到一半跑偏：截到最后一个整句；剩得太短就当作没写成，重来一次
+          cut = true; const whole = (job.text + t).slice(0, m.index), end = Math.max(whole.lastIndexOf("。"), whole.lastIndexOf("！"), whole.lastIndexOf("？"), whole.lastIndexOf("」"));
+          const kept = end >= 0 ? whole.slice(0, end + 1) : "";
+          job.text = kept; job.chunks = kept ? [kept] : []; for (const s of job.subs) { s({ reset: true }); if (kept) s({ t: kept }); }
+          rec.errors.push("writer:DRIFT_cut"); ac.abort(); return;
+        }
+        emit(t);
+      } }).then((r) => {
+        if (!live && head && !BAD.test(head) && !leakHead(head)) emit(head);
+        job.promptTokens = r.promptTokens;
+        if (r.doneReason === "length") { // 4096 只是防复读死循环的保险丝；真烧到了，不把半句留给玩家：裁到最后一个整句
+          const end = Math.max(job.text.lastIndexOf("。"), job.text.lastIndexOf("！"), job.text.lastIndexOf("？"), job.text.lastIndexOf("」"));
+          if (end >= 0 && end + 1 < job.text.length) { const kept = job.text.slice(0, end + 1); job.text = kept; job.chunks = [kept]; for (const s of job.subs) { s({ reset: true }); s({ t: kept }); } }
+          rec.errors.push("writer:LENGTH_trim");
+        }
+      }, (e) => { if (cut && job.text.length >= (n === 0 ? 100 : 40)) return; throw killed || cut ? Object.assign(new Error("META_OUTPUT"), { code: "META_OUTPUT" }) : e; });
+    };
+    // 清洗闸（vetStory）：写完先过一遍。命中指令泄漏／元分析／认不出的英文词／半句收尾／过短 → 自动重写一次；
+    // 重写仍不合格：两次里清洗后还能用的那份给玩家（指令句、分析句、半句都已剔掉）；都不能用就留空，由 fin 按结算条目兜底。回合照常结束，不报错。
+    const setText = (t) => { job.text = t; job.chunks = t ? [t] : []; for (const s of job.subs) { s({ reset: true }); if (t) s({ t }); } };
+    const write = async () => {
+      let spare = "", why = "";
+      for (let n = 0; n < 2; n++) {
+        if (n) { rec.errors.push(`writer:${why}_retry`); setText(""); }
+        try { await attempt(n); if (!n && !job.text.trim()) throw Object.assign(new Error("META_OUTPUT"), { code: "META_OUTPUT" }); }
+        catch (e) { if (e.code !== "META_OUTPUT") throw e; if (!n) { why = "META_OUTPUT"; continue; } if (spare) break; throw e; }
+        const v = vetStory(job.text);
+        for (const f of v.fixes) rec.errors.push(`writer:${f}`);
+        if (v.ok) { if (v.text !== job.text) setText(v.text); return; }
+        rec.errors.push(`writer:GATE_${v.issues.join("+")}`); why = `GATE_${v.issues[0]}`;
+        // 唯一的毛病是模型自己停在了半句（不是保险丝烧断）：这份原样留作备用，不替它裁（单测 19.7 的既有口径：done_reason 为 stop 时不动正文）
+        if (v.issues.length === 1 && v.issues[0] === "TRUNCATED") spare = job.text; else if (v.usable) spare = v.text;
+      }
+      rec.errors.push(spare ? "writer:GATE_salvage" : "writer:GATE_fallback"); setText(spare);
+    };
+    write().then(() => fin(true), (e) => fin(false, e.code || e.message));
+    return p.chars;
+  }
+
+  // 公开场目录：后幕只给幕次，不给后幕标题
+  const publicScene = (sc) => ({ id: sc.id, tag: sc.tag, tagLabel: sc.tag === "real" ? "真实拍" : "连续因果补测桩", title: sc.title, source: sc.source, place: sc.place, setup: sc.setup, note: "", npcName: sc.npcName, stages: sc.stages.map((s, i) => (i === 0 ? s.title : `第${i + 1}幕`)), examples: sc.examples });
+  const body = async (req) => { try { const b = JSON.parse(await readBody(req)); return b && typeof b === "object" ? b : null; } catch { return null; } };
+
+  // 落账并回包：骰果与结算条目由纯代码即时给出；作家随后流式
+  function settle(S, sc, plan, choice, rec, tTurn, res, judgeInfo, forceRoll = null, cx = null) {
+    cx = cx && cx.stage === S.stage ? cx : stageCtx(S, sc); // 结算之前固定的本幕上下文：裁判读的是它，执笔也用它 // forceRoll：测试用强制骰果，"crit_success" / "crit_fail" / "success" / "fail"
+    const before = core(S), t0 = Date.now();
+    let roll = null, tier = null, rollLabel = "";
+    if (plan.route === "check") {
+      const d = computeDC(S, sc, plan, choice);
+      const clampFace = (n) => Math.max(2, Math.min(19, n));
+      const face = forceRoll === "crit_success" ? 20 : forceRoll === "crit_fail" ? 1 : forceRoll === "success" ? clampFace(d.dc - d.mod) : forceRoll === "fail" ? clampFace(d.dc - d.mod - 1) : nextFace(S);
+      const forcedTier = forceRoll === "crit_fail" || forceRoll === "success" || forceRoll === "fail" ? forceRoll : null; // 测试用：这三档直接落到指定档（自然 1 过线时只降一档，「必大失败」要直接落到最差档）
+      tier = forcedTier || tierOf(face, d.mod, d.dc);
+      const pubTier = forcedTier || tierOf(face, d.mod, d.publicDc);
+      rollLabel = TIER_LABEL[tier];
+      roll = { face, mod: d.mod, total: face + d.mod, dc: d.publicDc, stat: d.stat, tier, label: rollLabel, unseen: pubTier !== tier ? "对方另有你看不见的顾虑或隐情，结果与明面难度有出入。" : "" };
+      rec.roll = { ...roll, trueDc: d.dc, parts: d.parts, ...(forceRoll ? { forced: forceRoll } : {}) };
+    }
+    const result = commitAction(S, sc, plan, choice, tier);
+    S.levLock[plan.sig] = plan.stake.leverage;
+    const pub = { kind: "result", actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, tips: result.tips, publicText: plan.hiddenIntent ? plan.publicText : "" };
+    S.actions[plan.actionId] = { status: "resolved", result: pub };
+    S.pending = null; S.revises = 0;
+    S.feed.push({ t: "result", actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, ...(result.tips.length ? { tips: result.tips } : {}) });
+    rec.choice = { choice: plan.route === "check" ? (plan.auto ? "auto-roll" : "roll") : "confirm", confirms: choice.confirms };
+    rec.diff = ledgerDiff(before, core(S)); rec.ledgerVerAfter = S.ver;
+    for (const r of result.rec) if (!rec.reconcile.some(x => x.item === r.item && x.reason === r.reason)) rec.reconcile.push(r);
+    rec.result = { lines: result.lines, notes: result.notes, tips: result.tips, tracks: result.gained };
+    rec.timing.settleMs = Date.now() - t0;
+    startNarration(S, sc, plan.actionId, plan, result, rollLabel, rec, tTurn, cx);
+    persist(S);
+    sendJson(res, 200, { ok: true, ...pub, expr: normExpr(S.expr), judge: judgeInfo, view: viewFor(S, sc) });
+  }
+
+  const pubJudge = (info) => ({ requested: info.requested, used: info.used, degraded: info.degraded ? { from: info.degraded.from, reason: info.degraded.errorClass, httpStatus: info.degraded.httpStatus || null } : null, ms: info.ms, cached: info.cached });
+
+  async function handleAct(req, res) {
+    const b = await body(req), S = b && load(b.save);
+    if (!S) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档，请重新开场" });
+    const sc = SCENES[S.scene], rawLen = String(b.text == null ? "" : b.text).trim().length, input = txt(b.text, INPUT_MAX);
+    if (rawLen > INPUT_MAX) return sendJson(res, 200, { ok: false, code: "INPUT_TOO_LONG", message: `一次最多输入 ${INPUT_MAX} 字，请缩短后再发送`, max: INPUT_MAX, length: rawLen });
+    if (!input) return sendJson(res, 400, { ok: false, code: "EMPTY_INPUT", message: "请写下要说的话或要做的事" });
+    if (S.busy) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
+    if (S.ended) return sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S, sc) });
+    if (S.stageDone && S.world && !stageOf(S, sc).social) return sendJson(res, 200, { ok: false, code: "STAGE_OVER", message: "这一幕已经收场，请推进到下一幕或重开。" });
+    S.busy = true;
+    const tTurn = Date.now();
+    try {
+      if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; }
+      const waited = await waitStory(S);
+      const cx = stageCtx(S, sc), ver0 = S.ver, stage0 = S.stage;
+      const side = b.target && b.target !== sc.npc ? sidePlan(S, sc, input, String(b.target)) : null;
+      if (side) { // 对副对象：不过裁判，只作叙述
+        const rec = { ...baseRec(S, sc), actionId: side.actionId, ledgerVer: S.ver, judge: { requested: "none", used: "none", attempts: [], outbound: 0, ms: 0 }, input, target: side.side.id, judgeRaw: null, judgeParsed: null, reconcile: side.rec, card: null, choice: null, roll: null, diff: [], writer: null, timing: { judgeMs: 0 }, errors: waited ? [] : ["prev-story:WAIT_TIMEOUT"] };
+        S.feed.push({ t: "you", text: `对${side.side.name}：${input}` });
+        return settle(S, sc, side, { confirms: {} }, rec, tTurn, res, null, null, cx);
+      }
+      const want = b.judge === "minimax" ? "minimax" : "local";
+      const { J, parsed, info } = await askJudge(S, sc, input, want, cx);
+      if (S.ver !== ver0 || S.stage !== stage0) return sendJson(res, 200, { ok: false, code: "STALE", message: "局面已经变了，请照眼下的场面重新行动。", view: viewFor(S, sc) });
+      const rec = { ...baseRec(S, sc), actionId: null, ledgerVer: S.ver, judge: { requested: info.requested, used: info.used, model: info.model, degraded: info.degraded, cached: info.cached, attempts: info.attempts, outbound: info.outbound, promptChars: info.promptChars, promptTokensEst: info.promptTokensEst, promptTokens: info.promptTokens, ms: info.ms }, input, judgeRaw: info.raw, judgeParsed: parsed, reconcile: [], card: null, choice: null, roll: null, diff: [], writer: null, timing: { judgeMs: info.ms }, errors: waited ? [] : ["prev-story:WAIT_TIMEOUT"] };
+      if (info.degraded) rec.errors.push(`judge-degraded:${info.degraded.errorClass}`);
+      if (!J) { rec.errors.push("judge:BAD_JSON_OR_DOWN"); rec.choice = { choice: "none" }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); return sendJson(res, 200, { ok: false, code: "JUDGE_FAILED", message: "裁判没有按约定作答，请再试一次或换个说法。", judge: pubJudge(info) }); }
+      const { plan, impossible } = buildPlan(S, sc, input, J, { alwaysCard: b.alwaysCard !== false });
+      rec.actionId = plan.actionId; rec.reconcile = plan.rec;
+      if (impossible) {
+        S.actions[plan.actionId] = { status: "impossible" };
+        rec.choice = { choice: "impossible", reason: impossible }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); persist(S);
+        return sendJson(res, 200, { ok: true, kind: "impossible", reason: impossible, text: input, judge: pubJudge(info), view: viewFor(S, sc) });
+      }
+      const needCard = plan.confirms.length > 0 || (plan.route === "check" && !plan.auto);
+      if (needCard) {
+        const card = cardFor(S, sc, plan);
+        // 掷骰前什么都不落：玩家原话等确认后才进记录
+        S.pending = { plan, card, rec, tTurn, judge: pubJudge(info), cx };
+        S.actions[plan.actionId] = { status: "pending" };
+        rec.card = card; rec.timing.cardMs = Date.now() - tTurn;
+        persist(S);
+        return sendJson(res, 200, { ok: true, kind: "card", card, text: input, judge: pubJudge(info), view: viewFor(S, sc) });
+      }
+      rec.card = plan.route === "check" ? cardFor(S, sc, plan) : null; rec.timing.cardMs = Date.now() - tTurn;
+      S.feed.push({ t: "you", text: input });
+      settle(S, sc, plan, { confirms: {} }, rec, tTurn, res, pubJudge(info), null, cx);
+    } catch (e) {
+      log(`v7 act ERROR ${e && e.stack}`);
+      audit({ ...baseRec(S, sc), input, errors: [`server:${e && e.message}`] });
+      sendJson(res, 200, { ok: false, code: "SERVER_ERROR", message: "服务端结算出错，已记入审计日志。" });
+    } finally { S.busy = false; }
+  }
+
+  async function handleResolve(req, res) {
+    const b = await body(req), S = b && load(b.save);
+    if (!S) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" });
+    // 强骰是测试权限：没有授权的实例在任何落账之前就拒绝，不看卡的状态
+    if (b.forceRoll != null && !allowForceRoll) return sendJson(res, 403, { ok: false, code: "FORCE_ROLL_FORBIDDEN", message: "这个实例不允许指定骰果" });
+    const sc = SCENES[S.scene], id = String(b.actionId || ""), A = S.actions[id];
+    if (!A) return sendJson(res, 200, { ok: false, code: "NO_ACTION", message: "没有这张判定卡" });
+    if (A.status === "resolved") return sendJson(res, 200, { ok: true, ...A.result, replay: true, view: viewFor(S, sc) }); // 幂等：只回放，不重掷
+    if (A.status !== "pending" || !S.pending || S.pending.plan.actionId !== id) return sendJson(res, 200, { ok: true, kind: A.status, replay: true, view: viewFor(S, sc) });
+    if (S.busy) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
+    const { plan, rec, tTurn, judge, cx } = S.pending;
+    if (plan.ver !== S.ver) { A.status = "stale"; S.pending = null; return sendJson(res, 200, { ok: false, code: "STALE", message: "局面已经变了，这张卡作废，请重新行动。", view: viewFor(S, sc) }); }
+    const confirms = Object.fromEntries(plan.confirms.map(c => [c.id, !(b.confirms && b.confirms[c.id] === false)]));
+    const declined = plan.confirms.some(c => !c.optional && !confirms[c.id]);
+    if (b.choice === "revise" || b.choice === "abandon" || declined) {
+      const choice = b.choice === "revise" ? "revise" : "abandon";
+      A.status = choice === "revise" ? "revised" : "abandoned"; S.pending = null;
+      if (choice === "revise") S.revises += 1;
+      rec.choice = { choice, confirms }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); persist(S);
+      return sendJson(res, 200, { ok: true, kind: A.status, text: choice === "revise" ? plan.input : "", view: viewFor(S, sc) });
+    }
+    S.feed.push({ t: "you", text: plan.input });
+    settle(S, sc, plan, { confirms }, rec, tTurn, res, judge, allowForceRoll && ["crit_success", "crit_fail", "success", "fail"].includes(b.forceRoll) ? b.forceRoll : null, cx);
+  }
+
+  function handleStream(url, req, res) {
+    const job = jobs.get(`${url.searchParams.get("save")}:${url.searchParams.get("action")}`);
+    res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", Connection: "keep-alive", "X-Accel-Buffering": "no" });
+    const send = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
+    if (!job) { send({ done: true, text: "", missing: true }); return res.end(); }
+    if (job.chunks.length) send({ t: job.chunks.join("") });
+    if (job.done) { send({ done: true, text: job.text, fallback: !!job.fallback, firstMs: job.firstMs, totalMs: job.totalMs }); return res.end(); }
+    const sub = (o) => { send(o); if (o.done) res.end(); };
+    job.subs.add(sub);
+    req.on("close", () => job.subs.delete(sub)); // 浏览器断开不影响落账，也不中断作家：重连可续看
+  }
+
+  // 公开地图：服务端已按展示投影算好；entries 是给兼容壳的最小地点定义（只有公开字段），例外的展示国别与隐藏标记单列，前端只消费这一份
+  let mapCache = null;
+  const publicMap = () => {
+    if (mapCache) return mapCache;
+    const m = source.map();
+    const entries = m.points.map(p => ({ definition: { id: p.id, name: p.name, type: p.type, description: p.desc, country: p.country, coordinates: { x: p.x, y: p.y } } }));
+    return (mapCache = { width: m.width, height: m.height, coordScale: m.coordScale, points: m.points, entries, hideWorldMark: m.hideWorldMark, displayNation: m.displayNation, nationCounts: m.nationCounts, drift: m.drift });
+  };
+
+  return async function route(pathname, req, res) {
+    if (!pathname.startsWith("/api/v7/")) return false;
+    const url = new URL(req.url, "http://localhost");
+    if (pathname === "/api/v7/scenes" && req.method === "GET") { sendJson(res, 200, { ok: true, allowForceRoll, release: RELEASE, scenes: Object.values(SCENES).map(publicScene), catalog: source.publicCatalog(), version: source.version(), judge: judgeStats() }); return true; }
+    if (pathname === "/api/v7/judge-status" && req.method === "GET") { sendJson(res, 200, { ok: true, ...judgeStats() }); return true; }
+    if (pathname === "/api/v7/open" && req.method === "POST") {
+      const b = await body(req), S = b && typeof b.scene === "string" && Object.hasOwn(SCENES, b.scene) ? newSession(b.scene) : null; // 只收范围表里的场 id，未知值不建档
+      if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SCENE", message: "没有这个场景" }); return true; }
+      sessions.set(S.id, S); persist(S);
+      sendJson(res, 200, { ok: true, save: S.id, view: viewFor(S, SCENES[S.scene]) }); return true;
+    }
+    if (pathname === "/api/v7/view" && req.method === "GET") {
+      const S = load(url.searchParams.get("save"));
+      sendJson(res, 200, S ? { ok: true, view: viewFor(S, SCENES[S.scene]) } : { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true;
+    }
+    if (pathname === "/api/v7/map" && req.method === "GET") { sendJson(res, 200, { ok: true, release: RELEASE, ...publicMap() }); return true; }
+    if (pathname === "/api/v7/version" && req.method === "GET") { sendJson(res, 200, { ok: true, ready: true, release: RELEASE, ...source.version(), allowForceRoll, degraded: deps.degraded ? deps.degraded() : [] }); return true; }
+    if (pathname === "/api/v7/act" && req.method === "POST") { await handleAct(req, res); return true; }
+    if (pathname === "/api/v7/resolve" && req.method === "POST") { await handleResolve(req, res); return true; }
+    if (pathname === "/api/v7/stream" && req.method === "GET") { handleStream(url, req, res); return true; }
+    // 「查看」看出端倪：前端把玩家看到第几层的目标报上来，由这里对场景数据核对后落账（只认场景里登记了 look 的暗轨；达成后不重复）
+    if (pathname === "/api/v7/notice" && req.method === "POST") {
+      const b = await body(req), S = b && load(b.save);
+      if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
+      const sc = SCENES[S.scene];
+      if (S.busy || S.pending) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
+      if (S.ended) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S, sc) }); return true; }
+      const r = noticeLook(S, sc, String(b.key || ""), Number(b.n) || 0);
+      if (r.lines.length) { audit({ ...baseRec(S, sc), kind: "notice", key: String(b.key), tracks: r.gained, publicLines: r.lines, ledgerVer: S.ver }); persist(S); }
+      sendJson(res, 200, { ok: true, kind: "notice", lines: r.lines, view: viewFor(S, sc) }); return true;
+    }
+    if (pathname === "/api/v7/stage" && req.method === "POST") {
+      const b = await body(req), S = b && load(b.save);
+      if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
+      const sc = SCENES[S.scene];
+      if (S.busy) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
+      if (S.ended) { sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S, sc) }); return true; }
+      S.busy = true;
+      let r, before;
+      try {
+        await waitStory(S); // 换幕也排在上一段正文之后：旧任务先把自己那条补完，再清场
+        before = core(S);
+        if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; }
+        r = nextStage(S, sc);
+      } finally { S.busy = false; }
+      if (!r) { sendJson(res, 200, { ok: false, code: "LAST_STAGE", message: "已经是最后一幕" }); return true; }
+      audit({ ...baseRec(S, sc), kind: "stage", ledgerVer: S.ver, stageTitle: sc.stages[S.stage].title, publicLines: r.lines, privateNotes: r.priv, diff: ledgerDiff(before, core(S)) });
+      persist(S);
+      sendJson(res, 200, { ok: true, kind: "stage", lines: r.lines, expr: normExpr(S.expr), view: viewFor(S, sc) }); return true;
+    }
+    sendJson(res, 404, { ok: false, code: "NOT_FOUND", message: "没有这个接口" });
+    return true;
+  };
+}

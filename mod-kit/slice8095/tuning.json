@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "default": {
+  "tiers": {
+   "critSuccessMargin": 8,
+   "critFailMargin": 7,
+   "nat20": {
+    "grounded": "crit",
+    "ungrounded": "crit"
+   },
+   "nat1": "stepDown"
+  },
+  "heroMods": {
+   "武力": 3,
+   "身法": 2,
+   "智谋": 3,
+   "察觉": 2,
+   "魅力": 2,
+   "商才": 3
+  },
+  "inputMax": 200
+ }
+}

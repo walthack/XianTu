@@ -860,3 +860,12 @@
 - 已修：旧 stay 档已拆信（事件曾经完成或已授 `blank_letter_confirmed`）不再重新暂扣；背包空条目/标量不再导致扫描抛错；背包展示改用只读视图。
 - 驱动方真实环境：`npm run type-check` 0 错，`vue-tsc --noEmit` 0 错，`node scripts/content-packs.mjs --check` 通过，`npm test` 3566 项 / 3553 过 / 0 败 / 13 跳。冻结三文件 0 行。
 - 第二轮只读审（Claude Opus）：两项已修确认；新发现态三离开 05b 后退回态二（准备状态不跨关），待总策划拍板是否本 PR 补。
+
+## 2026-12-27 SLICE8095-PR1 · 8095 切片并回主仓第一批（数据接通和旧壳兼容）
+
+- 分支 `feat/slice8095-pr1-data-and-engines`（基于 `feat/fast-no-legacy@d5b81181`），实施者 Claude Fable；只开 PR，不合并。依据交叉复核过的并回方案 v2 第 4 节 PR 1 与复核意见的 9 条实施注意。
+- 做了什么：切片的范围、场面、展示、热区、参数与约束迁进 `mod-kit/slice8095/` 和 `mod-kit/npc-constraints.json`；`src/slice/backend/` 四个文件把主仓的内置关、内容包、角色总表、地点、国家线轨道、四档判定读成只读索引；`scripts/slice/` 七个脚本是回合引擎、独立存档、模型调用、同源服务、旧壳兼容、构建与冒烟；五个 `tests/slice*.test.mjs` 经 `tests/loadSliceHarness.mjs` 直读 TS 源码。
+- 没动什么：三个冻结文件、内容包目录与 `generated/catalog.json`、`playtestNarrativeScope.ts`、主游戏地图三个组件与 `mapView.ts`、`mod-kit/entity-catalog/locations.json` 都是 0 行改动；没有新增切片内容包，切片范围只在 `mod-kit/slice8095/scope.json`。清单外只多改两处：`src/modules/diagnostics/debugCategories.ts` 在「战斗与场面」的路径表加 `slice/` 一条，`docs/DEBUG-LOG.md` 同步大类表（不加的话 `debugLog.test` 会因 `src/slice` 没归类而红）。
+- 门禁（本机，Node v26.13.1）：`type-check`、`vue-tsc` 0 错；`content-packs --check` 过；切片测试 41 过／0 败（没有 `dist-slice` 时跑）；`npm test` 5060 项 5047 过／0 败／13 跳；主构建成功，catalog 无差异；`build:slice` 与 `smoke:slice`（产物 10 项、临时实例 12 项含页面）全过。
+- 没过或没跑的（都与本批改动无关，逐条有证据）：`lint:check` 有 4 个既有错误（`scripts/buildInfo.cjs` 3 个、`tests/baihuLinesDemo.test.mjs` 1 个），新文件 0 错 0 警告；`validate:all` 前三步过，`if:validate` 因缺 gitignore 的正典源文件 `axis-binding.json` 中断，`mod:validate` 单跑因脚本解析不了 `@/` 别名中断；`canon:build` 没跑（本机没有三书 stages 源树），改跑 10 个不重建的校验步骤，9 过，人名棘轮既有红（名单里没有切片文件）。
+- 未完成项：真实模型一轮与 18095 候选环境的完整浏览器验收没做；旧 demo 目录的三份壳文件在本批实施期间（2026-12-27 02:28）被改过并新增了事件 CG 表，本批仍按复核时的摘要基线，新增部分没有迁；部署区的真实角色提示与外置壳没有建；回合引擎里的难度、伤害等数值仍是引擎常量；Vue 入口（PR 2）与发布切换（PR 3）不在本批。
