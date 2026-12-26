@@ -1662,7 +1662,7 @@
       {
         "id": "liuchao.character.xiao_zi",
         "name": "小紫",
-        "description": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+        "description": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
         "role": "关键人物",
         "gender": "女",
         "realm": "未知",
@@ -2818,7 +2818,7 @@
         "name": "潘金莲",
         "gender": "女",
         "role": "光明观堂高阶医女，鹤羽剑姬，乐明珠的亲师姐",
-        "description": "身为程宗扬的女侍仙子，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。",
+        "description": "身为光明观堂的鹤羽剑姬，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。",
         "profile": {
           "appearance": "白衣胜雪，杏眼含春，面戴薄纱；玉容像冰雕般没有表情，但美目盈盈如水，微微上挑的眼角带着天生几分风流媚态；肌肤白美仿佛腻脂，雪玉般晶莹；双乳丰挺，乳尖敏感；整体娇媚嫩艳，犹如一朵娇滴滴的鲜花。",
           "personality": [
@@ -2866,21 +2866,6 @@
             "factionId": "liuchao.faction.tai_yi_zhen_zong",
             "category": "sect",
             "role": "教御"
-          },
-          {
-            "factionId": "liuchao.faction.hei_mo_hai",
-            "category": "organization",
-            "role": "奴婢"
-          },
-          {
-            "factionId": "liuchao.faction.pan_jiang_cheng",
-            "category": "clan",
-            "role": "奴婢"
-          },
-          {
-            "factionId": "liuchao.faction.x2d33e1eaf9",
-            "category": "organization",
-            "role": "侍奴"
           }
         ],
         "level": null,
@@ -3204,7 +3189,7 @@
           {
             "factionId": "liuchao.faction.xe6bd0066c9",
             "category": "organization",
-            "role": "奴婢"
+            "role": "侍女"
           }
         ],
         "level": null,

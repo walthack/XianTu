@@ -101,21 +101,23 @@ test('R2-12 runtime materialization uses stage-opening relations and withholds f
   assert.ok(!cloudYun.some(note => note.includes('唯一以掠夺者姿态')));
   assert.ok(!cloudYun.some(note => note.includes('欲醉起')));
   assert.match(relation(resolve('云丹琉', 'lyl.taiquan_core_conflict')), /尚未.*后宫/);
-  assert.match(relation(resolve('云丹琉', 'lyl.luoyang_coup')), /后宫/);
+  // 2026-12-25（R-087）：转折后的关卡【关系】不再回落全书终态；名分由人物线确立，静态侧只留门禁。
+  assert.equal(relation(resolve('云丹琉', 'lyl.luoyang_coup')), '');
+  assert.ok(resolve('云丹琉', 'lyl.luoyang_coup').some(note => note.startsWith('【关系身份门禁】')));
 
   assert.match(relation(resolve('赵合德', 'lyl.taiquan_core_conflict')), /尚未.*妾室/);
   assert.match(relation(resolve('赵合德', 'lyl.luoyang_coup')), /尚未.*妾室/);
-  assert.match(relation(resolve('赵合德', 'lyl.han_palace_endgame')), /妾室\/情人/);
+  assert.equal(relation(resolve('赵合德', 'lyl.han_palace_endgame')), '');
 
   assert.match(relation(resolve('潘金莲', 'lyg.changgan_interlude')), /尚未归入/);
-  assert.match(relation(resolve('潘金莲', 'lyg.ganlu_bian')), /后宫/);
+  assert.equal(relation(resolve('潘金莲', 'lyg.ganlu_bian')), '');
 
   assert.match(relation(resolve('雁儿', 'lcq.stage_12_jiangzhou_counterwar')), /开场仍为侍女/);
   const gatedRuan = { id: 'liuchao.character.ruan_xiang_ning', name: '林娘子', profile: {} };
   assert.equal(resolveScenarioCharacters([gatedRuan], 'lyl.lin_an_bridge'), 0);
   assert.deepEqual(gatedRuan.profile, {}, 'early 林娘子 must bypass global registry materialization');
   assert.equal(resolveScenarioCharacters([gatedRuan], 'lyl.xiaoyingzhou_blacksea_trap'), 0);
-  assert.match(relation(resolve('阮香凝', 'lyl.taiquan_sacred_fruit')), /后宫/);
+  assert.equal(relation(resolve('阮香凝', 'lyl.taiquan_sacred_fruit')), '');
 });
 
 // 角色卡提前泄露修复（2026-10-02）：走向类字段（关系/入伙/情节/结局）的静态卡值是全书终点快照，

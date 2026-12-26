@@ -92,20 +92,27 @@ test('R2-12 runtime selects the opening side of each known boundary and keeps la
     return actor;
   };
 
+  // 2026-12-25（R-087）：转折后的关卡【关系】不再回落全书终态（后宫之首／奴婢／妾室／情妇／性奴等），
+  // 名分由人物线确立；静态侧在这些关卡同样带【关系身份门禁】。
+  const settled = (name, stageId) => {
+    const notes = resolve(name, stageId).profile.notes;
+    assert.equal(relation(notes), '', `${name}@${stageId}`);
+    assert.ok(notes.some(note => note.startsWith('【关系身份门禁】')), `${name}@${stageId} gate`);
+  };
   assert.match(relation(resolve('小紫', 'lcq.stage_06').profile.notes), /尚未.*后宫/);
-  assert.match(relation(resolve('小紫', 'lcq.stage_07_qingyuan_jiankang').profile.notes), /后宫之首/);
+  settled('小紫', 'lcq.stage_07_qingyuan_jiankang');
   assert.match(relation(resolve('卓云君', 'lcq.stage_07_qingyuan_jiankang').profile.notes), /尚未被擒/);
-  assert.match(relation(resolve('卓云君', 'lcq.stage_08_jiankang_coup').profile.notes), /后宫/);
+  settled('卓云君', 'lcq.stage_08_jiankang_coup');
   assert.match(relation(resolve('吕雉', 'lyg.han_succession').profile.notes), /尚未.*从属/);
-  assert.match(relation(resolve('吕雉', 'lyg.changgan_begins').profile.notes), /奴婢/);
+  settled('吕雉', 'lyg.changgan_begins');
   assert.match(relation(resolve('阮香琳', 'lyl.taiquan_sacred_fruit').profile.notes), /尚未归入/);
-  assert.match(relation(resolve('阮香琳', 'lyl.taiquan_afterfall').profile.notes), /后宫/);
+  settled('阮香琳', 'lyl.taiquan_afterfall');
   assert.match(relation(resolve('孙寿', 'lyl.taiquan_afterfall').profile.notes), /尚未被.*收编/);
-  assert.match(relation(resolve('孙寿', 'lyl.luoyang_cloud_secret').profile.notes), /妾室/);
+  settled('孙寿', 'lyl.luoyang_cloud_secret');
   assert.match(relation(resolve('安乐公主', 'lyg.ganlu_aftershock').profile.notes), /尚未被.*收入内宅/);
-  assert.match(relation(resolve('安乐公主', 'lyg.shituolin_endgame').profile.notes), /情妇/);
+  settled('安乐公主', 'lyg.shituolin_endgame');
   assert.match(relation(resolve('成光', 'lyg.dingtao_beijing').profile.notes), /尚未被.*收编/);
-  assert.match(relation(resolve('成光', 'lyg.changgan_begins').profile.notes), /性奴/);
+  settled('成光', 'lyg.changgan_begins');
 
   const preLv = resolve('吕雉', 'lyg.han_succession');
   assert.deepEqual(preLv.profile.personality, ['冷静', '威严', '隐忍但不卑微', '善于权谋']);

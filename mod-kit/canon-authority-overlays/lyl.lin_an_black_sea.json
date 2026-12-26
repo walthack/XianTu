@@ -56,6 +56,142 @@
         "危机解除后，程宗扬以岳鹏举身份线影响小紫，双方围绕鬼巫王与龙神合体形成临时协定。",
         "小紫倒戈、奴隶暴动、程宗扬反杀计划与乐明珠凤凰宝典异变共同把剧情推向最终决战。"
       ]
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].role",
+      "from": "程宗扬的伴侣/女主人",
+      "to": "程宗扬的同行搭档"
+    },
+    {
+      "op": "set",
+      "path": "canon.characters[id=liuchao.character.xiao_zi].description",
+      "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+      "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+    },
+    {
+      "op": "set",
+      "path": "canon.playerRelationships",
+      "from": [
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 60,
+          "memories": [
+            "筠州粮食合作与江州同行"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yu_zi_yuan",
+          "relation": "主从",
+          "favorability": 50,
+          "memories": [
+            "星月湖旧部，负责临安落脚"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lin_qing_pu",
+          "relation": "主从",
+          "favorability": 50,
+          "memories": [
+            "江州联络与随行"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.ao_run",
+          "relation": "主从",
+          "favorability": 50,
+          "memories": [
+            "雪隼旧部，已加入程氏"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.feng_yuan",
+          "relation": "主从",
+          "favorability": 40,
+          "memories": [
+            "平山宗火法师，随队抵达临安"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "伴侣",
+          "favorability": 80
+        },
+        {
+          "characterId": "liuchao.character.li_shi_shi",
+          "relation": "旧识",
+          "favorability": 10,
+          "memories": [
+            "此前在江州军中见过"
+          ]
+        }
+      ],
+      "to": [
+        {
+          "characterId": "liuchao.character.qin_hui",
+          "relation": "主从",
+          "favorability": 60,
+          "memories": [
+            "筠州粮食合作与江州同行"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.yu_zi_yuan",
+          "relation": "主从",
+          "favorability": 50,
+          "memories": [
+            "星月湖旧部，负责临安落脚"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.lin_qing_pu",
+          "relation": "主从",
+          "favorability": 50,
+          "memories": [
+            "江州联络与随行"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.ao_run",
+          "relation": "主从",
+          "favorability": 50,
+          "memories": [
+            "雪隼旧部，已加入程氏"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.feng_yuan",
+          "relation": "主从",
+          "favorability": 40,
+          "memories": [
+            "平山宗火法师，随队抵达临安"
+          ]
+        },
+        {
+          "characterId": "liuchao.character.qing_mian_shou",
+          "relation": "主从",
+          "favorability": 5
+        },
+        {
+          "characterId": "liuchao.character.xiao_zi",
+          "relation": "同行搭档",
+          "favorability": 80
+        },
+        {
+          "characterId": "liuchao.character.li_shi_shi",
+          "relation": "旧识",
+          "favorability": 10,
+          "memories": [
+            "此前在江州军中见过"
+          ]
+        }
+      ]
     }
   ]
 }

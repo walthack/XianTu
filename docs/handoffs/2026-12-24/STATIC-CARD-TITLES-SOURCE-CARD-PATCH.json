@@ -1,0 +1,31 @@
+{
+  "purpose": "静态人物卡名分清理（规则库 R-087，用户 2026-12-24 20:47 定）：四位角色总表 staticProfile.personality 里依赖名分的用词，与各关人物卡同步改掉（characterReferences.test.mjs 要求阶段档与总表一致）。源卡不入库，按 DANCHEN-SPEECH-SOURCE-CARD-PATCH 先例记录最小补丁；持源卡副本重建前按角色和字段核对旧值后应用，其他字段不动。embedText 里的同一短语同步替换。",
+  "source": "mod-kit/generated/deepseek-v4-flash/character-canon/character-cards-v3.json",
+  "registry": "src/modules/scenarioMods/builtins/character-registry.json",
+  "characters": [
+    {
+      "canonicalName": "卓云君",
+      "ops": [
+        { "op": "replace", "scope": "staticProfile.personality[]", "from": "黑夜自称\"奴婢\"的母狗双重人格", "to": "夜里判若两人的双重人格" }
+      ]
+    },
+    {
+      "canonicalName": "吕雉",
+      "ops": [
+        { "op": "remove", "scope": "staticProfile.personality[]", "from": "入主角后宫团后顺从、隐忍、羞耻感强" }
+      ]
+    },
+    {
+      "canonicalName": "泉玉姬",
+      "ops": [
+        { "op": "replace", "scope": "staticProfile.personality[]", "from": "自觉被宗门抛弃当玩物送人", "to": "自觉被宗门当弃子抛出" }
+      ]
+    },
+    {
+      "canonicalName": "何漪莲",
+      "ops": [
+        { "op": "replace", "scope": "staticProfile.personality[]", "from": "唯恐被抛弃的温顺内眷", "to": "唯恐再度无依无靠" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "purpose": "角色总表去写死亲密名分·第 1 步补修（规则库 R-087；裁定簿 #257；Codex 复审 blocker 1）：上一份补丁（REGISTRY-TITLES-SOURCE-CARD-PATCH）只覆盖在当关名单里、且被旧词表命中的相位。本份补上：①不在当关名单里的相位（RAG 召回时按当前关取身份）；②词表漏掉的当关覆盖（蛇夫人「内宅成员」、潘金莲「程宗扬的女侍仙子」、云丹琉「床笫」、泉玉姬「白送」）；③泉玉姬 staticProfile.identitySummary 及 embedText 里的同一句。文字取自该角色已清过的关卡文件或其他关相位。持源卡副本重建前按角色、字段、关卡核对旧值后应用，其他字段不动。",
+  "source": "mod-kit/generated/deepseek-v4-flash/character-canon/character-cards-v3.json",
+  "registry": "src/modules/scenarioMods/builtins/character-registry.json",
+  "totals": {
+    "ops": 62,
+    "phaseFields": 61,
+    "identitySummary": 1,
+    "characters": 14
+  },
+  "characters": [
+    {
+      "canonicalName": "潘金莲",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lcq.stage_07_qingyuan_jiankang",
+            "lcq.stage_08_jiankang_coup",
+            "lcq.stage_09_trade_and_escape",
+            "lcq.stage_10_jiangzhou_shadow_war",
+            "lcq.stage_11_lieshan_battle",
+            "lcq.stage_12_jiangzhou_counterwar",
+            "lyg.buddhist_conspiracy",
+            "lyg.changgan_begins",
+            "lyg.changgan_interlude",
+            "lyg.ganlu_aftershock",
+            "lyg.han_succession",
+            "lyg.liangzhou_league",
+            "lyg.shituolin_endgame",
+            "lyl.taiquan_core_conflict",
+            "lcq.stage_03b_snake_flower_bridge",
+            "lcq.stage_04b_lingfei_baiyi_crisis",
+            "lcq.stage_05b",
+            "lcq.stage_06",
+            "lyg.ganlu_bian"
+          ],
+          "from": "身为程宗扬的女侍仙子，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。",
+          "to": "身为光明观堂的鹤羽剑姬，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "身为程宗扬的女侍仙子，她瓜子脸桃花眼，面覆雪白口罩，虽冷艳风流却外冷心软，谨慎多疑中藏着一丝受虐的顺从。",
+          "to": "光明观堂鹤羽剑姬，正与程宗扬彼此试探。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "泉玉姬",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].identity",
+          "stageIds": [
+            "lyg.buddhist_conspiracy",
+            "lyg.changgan_begins",
+            "lyg.changgan_interlude",
+            "lyg.ganlu_aftershock",
+            "lyg.han_succession",
+            "lyg.liangzhou_league",
+            "lyg.shituolin_endgame",
+            "lyg.ganlu_bian",
+            "lyg.shixiang_ambush"
+          ],
+          "from": "\"高级肉体容器\"；晴州黑魔海惨败后被作\"赔偿礼物\"处女白送程宗扬",
+          "to": "黑魔海泉玉姬，潜伏长安六扇门多年的女捕头；晴州一役黑魔海惨败后，被宗门当作赔礼转到程宗扬手下"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.ganlu_bian",
+            "lyg.shixiang_ambush"
+          ],
+          "from": "侍姬/卧底",
+          "to": "六扇门女捕头／黑魔海卧底"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.ganlu_bian",
+            "lyg.shixiang_ambush"
+          ],
+          "from": "她低眉顺目地立于帘后，一双水眸却暗中扫过每寸角落，毒舌之下藏着滴水不漏的侍姬风范与暗处的致命算计。",
+          "to": "她低眉顺目地立于帘后，一双水眸却暗中扫过每寸角落，毒舌之下藏着公门中人滴水不漏的干练与暗处的致命算计。"
+        },
+        {
+          "op": "replace",
+          "scope": "staticProfile.identitySummary",
+          "from": "黑魔海玉姬之一·泉玉姬（新罗人；双面：曾潜伏/伪装六扇门探子监视程宗扬）；晴州黑魔海惨败后被作\"赔偿礼物\"处女白送程宗扬",
+          "to": "黑魔海玉姬之一·泉玉姬（新罗人；双面：曾潜伏/伪装六扇门探子监视程宗扬）；晴州一役黑魔海惨败后，被宗门当作赔礼转到程宗扬手下"
+        }
+      ]
+    },
+    {
+      "canonicalName": "蛇夫人",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.changgan_begins"
+          ],
+          "from": "程宗扬的内宅成员，战力较强",
+          "to": "程宗扬麾下管事，战力较强"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "侍妾、战斗员",
+          "to": "程宗扬麾下管事，战力较强"
+        }
+      ]
+    },
+    {
+      "canonicalName": "云丹琉",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.dingtao_beijing",
+            "lyg.mijing_rumen",
+            "lyl.han_palace_endgame",
+            "lyl.luoyang_coup"
+          ],
+          "from": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健；少数在床笫间争主动的狂野女骑士。",
+          "to": "云如瑶的亲侄女。泼辣刁蛮、好胜张扬的世家小辣妹，习武身手矫健，行事风风火火。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "梁夫人",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].identity",
+          "stageIds": [
+            "lyl.taiquan_expedition"
+          ],
+          "from": "梁师都的夫人，后为程宗扬的侍妾/性奴",
+          "to": "梁师都的夫人"
+        }
+      ]
+    },
+    {
+      "canonicalName": "吕雉",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "侍奴",
+          "to": "原汉国太后"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "这位昔年威震朝堂的汉国太后，如今沦为他人掌中玩物，却依旧挺直腰背，眸如刀锋，冷厉中透着不屈。她雪白丰腴的肌肤上烙着屈辱的玺印，宫装华服难掩眼底的不甘与高傲，仿佛即便身处泥淖，也要用那份老谋深算的权谋心性，在绝境中谋取一线生机。",
+          "to": "这位昔年威震朝堂的汉国太后，如今失势受制，却依旧挺直腰背，眸如刀锋，冷厉中透着不屈。宫装华服难掩眼底的不甘与高傲，仿佛即便身处绝境，也要凭那份老谋深算的权谋心性谋取一线生机。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "孙寿",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "程宗扬内宅侍婢，战力平平",
+          "to": "原襄城君，吕氏案后沦为阶下囚"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "她表面柔婉乖巧，实则骄纵歹毒，作为程宗扬内宅侍婢，常以温顺姿态掩藏心计。",
+          "to": "原襄城君孙寿，吕氏倒台后沦为阶下囚、受程宗扬看管；她表面柔婉乖巧，实则骄纵歹毒，常以温顺姿态掩藏心计。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "孙暖",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.ganlu_bian",
+            "lyg.shixiang_ambush"
+          ],
+          "from": "奴婢",
+          "to": "湖阳君"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.ganlu_bian",
+            "lyg.shixiang_ambush"
+          ],
+          "from": "身为卑微的奴婢，孙暖面上总是带着一丝矜持的温顺，眉眼低垂时玉颊微红，仿佛连呼吸都小心翼翼；然而当无人注意时，她那弯眉下流转的眸光却藏着骄横，红唇紧抿间偶露不甘的倔强，身子虽常因羞怯或气恼而泛潮红，却总在刹那间隐去锋芒——她晓得分寸，既能忍气吞声地敛起满身媚态，也懂得在主子转身后，将那一抹白生生的背影挺得笔直。",
+          "to": "昔日的湖阳君孙暖如今寄人篱下，面上总是带着一丝矜持的温顺，眉眼低垂时玉颊微红，仿佛连呼吸都小心翼翼；然而当无人注意时，她那弯眉下流转的眸光却藏着骄横，红唇紧抿间偶露不甘的倔强，身子虽常因羞怯或气恼而泛潮红，却总在刹那间隐去锋芒——她晓得分寸，既能忍气吞声地敛起满身媚态，也懂得在旁人转身后，将那一抹白生生的背影挺得笔直。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "赵飞燕",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.ganlu_bian"
+          ],
+          "from": "正妻",
+          "to": "汉国皇后"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.ganlu_bian",
+            "lyg.shixiang_ambush"
+          ],
+          "from": "赵飞燕本是前汉宫皇后，如今却成了程宗扬温婉亲切的侍妾。她眉眼盈盈间带着羞赧柔顺，纤柔体态中透着成熟美艳的风韵。这位聪颖内敛的女子虽深谙修途之道，却有鸣鸾仙体的隐忧，需以双修化解真气异常；加之宫寒体弱，总让宗扬在亲近时格外怜惜。她常常莺声燕呢，娇而不嗲，媚而不骚，教人见了便移不开眼。",
+          "to": "汉国皇后赵飞燕眉眼盈盈，纤柔体态中透着端庄温婉的风韵。她聪颖内敛，身处宫廷权斗之中，行事谨慎；身具鸣鸾仙体却宫寒体弱，是她难以示人的隐忧。"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "妾室",
+          "to": "汉国皇后"
+        }
+      ]
+    },
+    {
+      "canonicalName": "尹馥兰",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "程氏内宅侍奴，原青叶教掌教夫人",
+          "to": "受制的青叶教掌教夫人"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "尹馥兰曾是青叶教的掌教夫人，如今却沦为程氏内宅的侍奴，她那娇艳含嗔的脸上总带着怯懦的顺从，生怕行差踏错便招来责罚——毕竟，她早已献出一魂一魄，只能以鼎炉之身战战兢兢地侍奉主人。",
+          "to": "尹馥兰曾是青叶教的掌教夫人，教门败落后流落江湖、处境受制于人，娇艳含嗔的脸上常带着几分惊惶与戒备，生怕行差踏错便招来祸事。"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].identity",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "掌教夫人（后沦为性奴）",
+          "to": "青叶教掌教夫人"
+        }
+      ]
+    },
+    {
+      "canonicalName": "惊理",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "侍奴、战斗员",
+          "to": "原龙宸杀手，小紫手下"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "她是主人最锋利的刃——冷血无情，机械般执行每个命令，忠实地侍奉房事，并热衷调教下仆。高挑身姿如完美兵器，谨守着侍奴与战斗员的双重本分。",
+          "to": "她是小紫手中最锋利的刃——冷血无情，机械般执行每个命令。高挑身姿如完美兵器，谨守着护卫与战斗员的本分。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "赵合德",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是飞燕之妹、程宗扬身边最惹人怜惜的情妇。",
+          "to": "赵合德生就一副绝色容颜，肌肤白腻如玉、丰姿弱骨，宛如一朵含露娇莲。她天性温柔羞怯，天真单纯，说话时总带着斯文有礼的语调，但凡心绪波动便会脸红到耳根，那副娇美温婉的模样，正是皇后赵飞燕最疼惜的妹妹。"
+        }
+      ]
+    },
+    {
+      "canonicalName": "阮香琳",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.ganlu_bian"
+          ],
+          "from": "程宗扬的内宅成员",
+          "to": "李师师之母"
+        },
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].role",
+          "stageIds": [
+            "lyg.shixiang_ambush"
+          ],
+          "from": "小妾",
+          "to": "李师师之母"
+        }
+      ]
+    },
+    {
+      "canonicalName": "小紫",
+      "ops": [
+        {
+          "op": "replace",
+          "scope": "phaseIdentities[scope=stage-projection].description",
+          "stageIds": [
+            "lyl.taiquan_expedition"
+          ],
+          "from": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让各房后宫皆被她不动声色地收服；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。",
+          "to": "身为程宗扬的助手，小紫素来以娇俏灵动的紫衫丽人之姿示人，肤白如乳、玉脸精致皎洁，但那双星眸深处暗藏的算计与城府，却让身边人不知不觉便落入她的掌控；她善使毒与机关虫蚁，总是一脸天真无辜地靠近你，唇角微弯时，银环穿透的胸乳间银铃轻响，温柔如水的目光下却已悄然布下天罗地网。"
+        }
+      ]
+    }
+  ]
+}
