@@ -1,0 +1,44 @@
+{
+  "source": "card.profile.memories",
+  "version": "1.0.0",
+  "stage": "lyg.changgan_begins",
+  "id": "liuchao.character.zhao_he_de",
+  "text": "吕冀淫辱勒害的\"赵昭仪\"实为替身友通期，其\"死\"系六识禁绝丹假死（后成失魂期夫人）；真赵合德得保，后于含光殿获救。",
+  "cases": [
+    {
+      "name": "纯预填",
+      "origin": "template",
+      "expected": "隔离模板"
+    },
+    {
+      "name": "同文有独立出处",
+      "origin": "template",
+      "evidence": {
+        "kind": "observation",
+        "id": "fixture.observed",
+        "text": "吕冀淫辱勒害的\"赵昭仪\"实为替身友通期，其\"死\"系六识禁绝丹假死（后成失魂期夫人）；真赵合德得保，后于含光殿获救。"
+      },
+      "expected": "保留实录"
+    },
+    {
+      "name": "混合文",
+      "origin": "template",
+      "suffix": " 我又在桥边停了一会。",
+      "expected": "保留原档，隐藏待核"
+    },
+    {
+      "name": "来源不明",
+      "expected": "保留原档，隐藏待核"
+    }
+  ],
+  "item": {
+    "物品ID": "lyg.item.np112",
+    "名称": "龙槎星辰",
+    "描述": "宝石被刘骜赏给赵合德，赵合德投缳自尽后宝石可能在其尸骸上。",
+    "数量": 1,
+    "类型": "材料",
+    "已装备": false
+  },
+  "safeItem": "一颗名为龙槎星辰的宝石。",
+  "inspection": "近看有一道淡青色纹理。"
+}
