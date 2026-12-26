@@ -1,0 +1,435 @@
+{
+ "version": 1,
+ "scenes": [
+  {
+   "id": "v7:yunruyao",
+   "kind": "social",
+   "lineId": "jin",
+   "locationId": "liuchao.location.jiankang",
+   "entry": "city",
+   "cast": [
+    {
+     "key": "cheng_zongyang",
+     "characterId": "liuchao.character.cheng_zongyang",
+     "role": "hero"
+    },
+    {
+     "key": "yun_ru_yao",
+     "characterId": "liuchao.character.yun_ru_yao",
+     "role": "main"
+    }
+   ],
+   "acts": [
+    {
+     "id": "v7:yunruyao#0",
+     "sourceKind": "event",
+     "modId": "lcq.stage_09_trade_and_escape",
+     "eventId": "lcq.event.yun_ruyao_private_vow",
+     "contextFrom": null,
+     "presentIds": [
+      "yun_ru_yao"
+     ],
+     "private": null,
+     "nodeId": "yunfu",
+     "sceneRef": {
+      "scene": "v7:yunruyao",
+      "stage": 0
+     },
+     "presentationRef": "v7:yunruyao",
+     "inspectRef": "v7:yunruyao",
+     "assetRefs": [
+      "scene:chamber__night",
+      "lead:yun_ru_yao"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:yunruyao#1",
+     "sourceKind": "continuation",
+     "modId": "lcq.stage_09_trade_and_escape",
+     "eventId": null,
+     "contextFrom": "v7:yunruyao#0",
+     "presentIds": [
+      "yun_ru_yao"
+     ],
+     "private": null,
+     "nodeId": "yunfu",
+     "sceneRef": {
+      "scene": "v7:yunruyao",
+      "stage": 1
+     },
+     "presentationRef": "v7:yunruyao",
+     "inspectRef": "v7:yunruyao",
+     "assetRefs": [
+      "scene:city_gate",
+      "lead:yun_ru_yao"
+     ],
+     "tuningRef": "default"
+    }
+   ]
+  },
+  {
+   "id": "v7:sudaji",
+   "kind": "battle",
+   "lineId": "jin",
+   "locationId": "liuchao.location.jiankang",
+   "entry": "city",
+   "cast": [
+    {
+     "key": "cheng_zongyang",
+     "characterId": "liuchao.character.cheng_zongyang",
+     "role": "hero"
+    },
+    {
+     "key": "su_daji",
+     "characterId": "liuchao.character.su_daji",
+     "role": "main"
+    }
+   ],
+   "acts": [
+    {
+     "id": "v7:sudaji#0",
+     "sourceKind": "rail",
+     "modId": "lcq.stage_08_jiankang_coup",
+     "eventId": "lcq.event.s08_05_breakthrough",
+     "contextFrom": null,
+     "presentIds": [
+      "su_daji"
+     ],
+     "private": null,
+     "nodeId": "chengzhai",
+     "sceneRef": {
+      "scene": "v7:sudaji",
+      "stage": 0
+     },
+     "presentationRef": "v7:sudaji",
+     "inspectRef": "v7:sudaji",
+     "assetRefs": [
+      "scene:loc_jiankang",
+      "lead:su_daji"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:sudaji#1",
+     "sourceKind": "rail",
+     "modId": "lcq.stage_08_jiankang_coup",
+     "eventId": "lcq.event.s08_06_pursuit_repelled",
+     "contextFrom": null,
+     "presentIds": [
+      "su_daji"
+     ],
+     "private": null,
+     "nodeId": "mochou",
+     "sceneRef": {
+      "scene": "v7:sudaji",
+      "stage": 1
+     },
+     "presentationRef": "v7:sudaji",
+     "inspectRef": "v7:sudaji",
+     "assetRefs": [
+      "scene:street__night",
+      "lead:su_daji"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:sudaji#2",
+     "sourceKind": "continuation",
+     "modId": "lcq.stage_08_jiankang_coup",
+     "eventId": null,
+     "contextFrom": "v7:sudaji#1",
+     "presentIds": [
+      "su_daji"
+     ],
+     "private": null,
+     "nodeId": "chengzhai",
+     "sceneRef": {
+      "scene": "v7:sudaji",
+      "stage": 2
+     },
+     "presentationRef": "v7:sudaji",
+     "inspectRef": "v7:sudaji",
+     "assetRefs": [
+      "scene:street",
+      "lead:su_daji"
+     ],
+     "tuningRef": "default"
+    }
+   ]
+  },
+  {
+   "id": "v7:yuncangfeng",
+   "kind": "social",
+   "lineId": "jin",
+   "locationId": "liuchao.location.jiankang",
+   "entry": "city",
+   "cast": [
+    {
+     "key": "cheng_zongyang",
+     "characterId": "liuchao.character.cheng_zongyang",
+     "role": "hero"
+    },
+    {
+     "key": "yun_cang_feng",
+     "characterId": "liuchao.character.yun_cang_feng",
+     "role": "main"
+    }
+   ],
+   "acts": [
+    {
+     "id": "v7:yuncangfeng#0",
+     "sourceKind": "affair",
+     "modId": "lcq.stage_07_qingyuan_jiankang",
+     "eventId": null,
+     "affairId": "affair_jk_trade_intel",
+     "contextFrom": null,
+     "presentIds": [
+      "yun_cang_feng"
+     ],
+     "private": null,
+     "nodeId": "guangyuan",
+     "sceneRef": {
+      "scene": "v7:yuncangfeng",
+      "stage": 0
+     },
+     "presentationRef": "v7:yuncangfeng",
+     "inspectRef": "v7:yuncangfeng",
+     "assetRefs": [
+      "scene:warehouse"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:yuncangfeng#1",
+     "sourceKind": "continuation",
+     "modId": "lcq.stage_07_qingyuan_jiankang",
+     "eventId": null,
+     "contextFrom": "v7:yuncangfeng#0",
+     "presentIds": [
+      "yun_cang_feng"
+     ],
+     "private": null,
+     "nodeId": "guangyuan",
+     "sceneRef": {
+      "scene": "v7:yuncangfeng",
+      "stage": 1
+     },
+     "presentationRef": "v7:yuncangfeng",
+     "inspectRef": "v7:yuncangfeng",
+     "assetRefs": [
+      "scene:warehouse"
+     ],
+     "tuningRef": "default"
+    }
+   ]
+  },
+  {
+   "id": "v7:lvji_tent",
+   "kind": "social",
+   "lineId": "han",
+   "locationId": "lyl.location.luoyang",
+   "entry": "city",
+   "cast": [
+    {
+     "key": "cheng_zongyang",
+     "characterId": "liuchao.character.cheng_zongyang",
+     "role": "hero"
+    },
+    {
+     "key": "lv_zhi",
+     "characterId": "liuchao.character.lv_zhi",
+     "role": "main"
+    },
+    {
+     "key": "lv_ji",
+     "characterId": "liuchao.character.lv_ji",
+     "role": "side"
+    }
+   ],
+   "acts": [
+    {
+     "id": "v7:lvji_tent#0",
+     "sourceKind": "rail",
+     "modId": "lyl.han_palace_endgame",
+     "eventId": "lyl.event.han_palace_endgame_01_beat",
+     "contextFrom": null,
+     "presentIds": [
+      "lv_zhi",
+      "lv_ji"
+     ],
+     "private": false,
+     "nodeId": "lvji",
+     "sceneRef": {
+      "scene": "v7:lvji_tent",
+      "stage": 0
+     },
+     "presentationRef": "v7:lvji_tent",
+     "inspectRef": "v7:lvji_tent",
+     "assetRefs": [
+      "scene:barracks",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:lvji_tent#1",
+     "sourceKind": "continuation",
+     "modId": "lyl.han_palace_endgame",
+     "eventId": null,
+     "contextFrom": "v7:lvji_tent#0",
+     "presentIds": [
+      "lv_zhi"
+     ],
+     "private": true,
+     "nodeId": "changqiu",
+     "sceneRef": {
+      "scene": "v7:lvji_tent",
+      "stage": 1
+     },
+     "presentationRef": "v7:lvji_tent",
+     "inspectRef": "v7:lvji_tent",
+     "assetRefs": [
+      "scene:palace__night",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
+    }
+   ]
+  },
+  {
+   "id": "v7:lvzhi_chain",
+   "kind": "social",
+   "lineId": "han",
+   "locationId": "lyl.location.luoyang",
+   "entry": "more",
+   "cast": [
+    {
+     "key": "cheng_zongyang",
+     "characterId": "liuchao.character.cheng_zongyang",
+     "role": "hero"
+    },
+    {
+     "key": "lv_zhi",
+     "characterId": "liuchao.character.lv_zhi",
+     "role": "main"
+    }
+   ],
+   "acts": [
+    {
+     "id": "v7:lvzhi_chain#0",
+     "sourceKind": "fixture",
+     "modId": "lyl.han_palace_endgame",
+     "eventId": null,
+     "contextFrom": null,
+     "presentIds": [
+      "lv_zhi"
+     ],
+     "private": true,
+     "nodeId": "yongan",
+     "sceneRef": {
+      "scene": "v7:lvzhi_chain",
+      "stage": 0
+     },
+     "presentationRef": "v7:lvzhi_chain",
+     "inspectRef": "v7:lvzhi_chain",
+     "assetRefs": [
+      "scene:palace__night",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:lvzhi_chain#1",
+     "sourceKind": "fixture",
+     "modId": "lyl.han_palace_endgame",
+     "eventId": null,
+     "contextFrom": null,
+     "presentIds": [
+      "lv_zhi"
+     ],
+     "private": false,
+     "nodeId": "nangong",
+     "sceneRef": {
+      "scene": "v7:lvzhi_chain",
+      "stage": 1
+     },
+     "presentationRef": "v7:lvzhi_chain",
+     "inspectRef": "v7:lvzhi_chain",
+     "assetRefs": [
+      "scene:palace",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:lvzhi_chain#2",
+     "sourceKind": "fixture",
+     "modId": "lyl.han_palace_endgame",
+     "eventId": null,
+     "contextFrom": null,
+     "presentIds": [
+      "lv_zhi"
+     ],
+     "private": true,
+     "nodeId": "yongan",
+     "sceneRef": {
+      "scene": "v7:lvzhi_chain",
+      "stage": 2
+     },
+     "presentationRef": "v7:lvzhi_chain",
+     "inspectRef": "v7:lvzhi_chain",
+     "assetRefs": [
+      "scene:palace",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
+    }
+   ]
+  },
+  {
+   "id": "v7:mill",
+   "kind": "battle",
+   "lineId": "jin",
+   "locationId": "liuchao.location.jiankang",
+   "entry": "more",
+   "cast": [
+    {
+     "key": "cheng_zongyang",
+     "characterId": "liuchao.character.cheng_zongyang",
+     "role": "hero"
+    },
+    {
+     "key": "su_daji",
+     "characterId": "liuchao.character.su_daji",
+     "role": "main"
+    }
+   ],
+   "acts": [
+    {
+     "id": "v7:mill#0",
+     "sourceKind": "fixture",
+     "modId": "lcq.stage_08_jiankang_coup",
+     "eventId": null,
+     "contextFrom": null,
+     "presentIds": [
+      "su_daji"
+     ],
+     "private": null,
+     "nodeId": null,
+     "sceneRef": {
+      "scene": "v7:mill",
+      "stage": 0
+     },
+     "presentationRef": "v7:mill",
+     "inspectRef": "v7:mill",
+     "assetRefs": [
+      "scene:street__night",
+      "lead:su_daji"
+     ],
+     "tuningRef": "default"
+    }
+   ]
+  }
+ ]
+}
