@@ -3,6 +3,7 @@
 // --dump 只输出候选，不更新裁定。人工核实后逐键增删 known.json。
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import ts from 'typescript';
 
 const root = new URL('../', import.meta.url);
@@ -94,7 +95,6 @@ function noteBuilder(registryJson) {
     'compact',
     'stagePhase',
     'relationshipPhases',
-    'AFTER_TURNING_POINT_RE',
     'phaseProfileValue',
     'stageBookRank',
     'pickOutfitForStage',
@@ -130,9 +130,9 @@ function noteBuilder(registryJson) {
   );
 }
 
-function scanStage({ manifest, world, scenario, canon, content }, emit, notes) {
+function scanStage({ manifest, world, scenario, canon, content }, emit, notes, source = D + '*') {
   const sid = manifest.id;
-  const card = (kind, id, direction) => emit(D + '*', kind, id, sid, direction);
+  const card = (kind, id, direction) => emit(source, kind, id, sid, direction);
   const add = card('stage', sid);
   for (const [k, v] of Object.entries(manifest)) {
     if (['name', 'description'].includes(k) || (k !== 'id' && typeof v === 'string' && han.test(v)))
@@ -298,39 +298,143 @@ function scanExtras(emit) {
     }
     walk(json(source), '');
   }
-  for (const [file, anchors] of [
-    [
-      'storyContext',
-      [
-        ['阮香凝', '阮香凝:'],
-        ['太泉古阵', '- 太泉古阵＝'],
-        ['吕雉', '- 羽族：'],
-      ],
-    ],
-    [
-      'intimacyProfiles',
-      [
-        ['吕雉', "'动机纯粹："],
-        ['吕雉', "'**唯一可能的达成方式"],
-        ['吕雉', "'不得写成情欲驱动"],
-      ],
-    ],
-  ]) {
-    const source = S + file + '.ts';
-    // §1 的六条指令用实际行号作字段。前缀只用于选行，不参与截断或判级。
-    for (const [index, raw] of read(source).split('\n').entries()) {
-      const line = raw.trim();
-      for (const [id, prefix] of anchors)
-        if (line.startsWith(prefix)) emit(source, 'prompt', id)('line.' + (index + 1), line);
+}
+
+// 声明名和字段作定位键，不依赖首句或行号。遇到不再能静态解释的档案要显式复核。
+function property(object, name) {
+  const value = object.properties.find((p) => ts.isPropertyAssignment(p) && p.name.text === name)?.initializer;
+  if (!value) throw Error('亲密档案缺少可解析字段 ' + name);
+  return value;
+}
+
+function scanProfiles(tree, emit) {
+  const profiles = tree.statements
+    .flatMap((s) => (ts.isVariableStatement(s) ? [...s.declarationList.declarations] : []))
+    .find((d) => d.name.getText() === 'INTIMACY_PROFILES')?.initializer;
+  if (!profiles || !ts.isArrayLiteralExpression(profiles)) throw Error('无法解析 INTIMACY_PROFILES');
+  const ids = new Set();
+  for (const profile of profiles.elements) {
+    const first = property(profile, 'names').elements[0];
+    const owner =
+      ts.isSpreadElement(first) && first.expression.expression?.getText() === 'entityAliases'
+        ? first.expression.arguments[1]
+        : first;
+    if (!ts.isStringLiteralLike(owner) || ids.has(owner.text))
+      throw Error('档案主人缺失或重复 ' + first.getText());
+    ids.add(owner.text);
+    const add = emit(tree.fileName, 'prompt', owner.text);
+    function record(field, node) {
+      if (ts.isArrayLiteralExpression(node)) {
+        node.elements.forEach((v, i) => record(field + '[' + i + ']', v));
+      } else if (ts.isStringLiteralLike(node)) add(field, node.text, true);
+      else throw Error('档案需复核 ' + owner.text + ' ' + field);
+    }
+    for (const field of ['physical', 'preferences', 'hardLimits']) record(field, property(profile, field));
+    for (const [i, tier] of property(profile, 'tiers').elements.entries()) {
+      const threshold = property(tier, 'minFavor').getText();
+      record('tiers[' + i + '].' + threshold + '.reveals', property(tier, 'reveals'));
     }
   }
+}
+
+const frozen = 'src/utils/AIBidirectionalSystem.ts';
+const outlets = [
+  'src/services/consistencyBackground.ts',
+  'src/services/backgroundAudit.ts',
+  'src/services/modularTurnBackground.ts',
+  'src/components/dashboard/MainGamePanel.vue',
+];
+
+function scanCode(source, code, emit) {
+  const script = source.endsWith('.vue') ? code.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] : code;
+  if (!script) throw Error('无法读取脚本 ' + source);
+  const tree = ts.createSourceFile(source, script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  if (tree.parseDiagnostics.length) throw Error('无法解析 ' + source);
+  if (source === S + 'intimacyProfiles.ts') return scanProfiles(tree, emit);
+
+  // 常驻背景、封口分支和模板插值两侧的静态文字均留档。冻结链只取实际拼接的声明。
+  function visit(node, owner, field) {
+    if (ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node)) {
+      const name = node.name?.getText();
+      if (!owner || source === frozen) owner = name;
+      else if (name) field = name;
+    }
+    if (ts.isPropertyAssignment(node)) field = node.name.getText();
+    if (
+      source === S + 'storyContext.ts' ||
+      (source === frozen && ['systemInstruction', 'iceGuPressure'].includes(owner))
+    ) {
+      if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) {
+        for (const line of node.text.split('\n')) {
+          if (/\p{Script=Han}/u.test(line))
+            emit(source, 'prompt', owner || 'module')(field || 'literal', line, true);
+        }
+      }
+    } else if (
+      ts.isCallExpression(node) &&
+      ['runGameModelModule', 'runBeatJudgeModule'].includes(node.expression.getText())
+    ) {
+      const route = node.arguments[0].getText();
+      if (source !== frozen || node.arguments[0].text === 'narrative')
+        emit(source, 'modelExit', node.expression.getText())(route, node.getText());
+    }
+    ts.forEachChild(node, (child) => visit(child, owner, field));
+  }
+  visit(tree);
+}
+
+function scanPacks(emit, notes) {
+  const { stages, texts } = json('src/modules/contentPacks/generated/catalog.json');
+  const sources = new Map();
+  for (const dir of readdirSync(new URL(packs, root), { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    const base = packs + dir.name + '/';
+    const manifest = json(base + 'manifest.json');
+    for (const file of manifest.stages ?? []) {
+      const source = base + file;
+      const raw = json(source);
+      for (const stage of [raw].flat()) {
+        if (sources.has(stage.manifest.id)) throw Error('内容包关卡重复 ' + stage.manifest.id);
+        sources.set(stage.manifest.id, { source, canon: stage.canon });
+      }
+    }
+    for (const field of ['railExtraBeats', 'stageMeta', 'storyAxis']) {
+      for (const file of manifest[field] ?? []) {
+        const source = base + file;
+        function walk(value, path, id) {
+          if (value && typeof value === 'object' && '$text' in value) {
+            if (!Object.hasOwn(texts, value.$text)) throw Error('内容包文案未编译 ' + value.$text);
+            walk(texts[value.$text], path + '.$text.' + value.$text, id);
+          } else if (typeof value === 'string' && /\p{Script=Han}/u.test(value)) {
+            emit(source, field, id)(path, value, true);
+          } else if (value && typeof value === 'object') {
+            const owner = value.eventId || value.stageId || value.id || id;
+            for (const [k, v] of Object.entries(value)) {
+              if (!/^_?note$/.test(k)) walk(v, path + '.' + k, owner);
+            }
+          }
+        }
+        walk(json(source), field, manifest.id);
+      }
+    }
+  }
+  // builtins/index.ts 加载的是已解析文本和数值引用的目录。记录真实源文件，避免虚构 data/ 关卡。
+  for (const stage of stages) {
+    const { source, canon } = sources.get(stage.manifest.id) ?? {};
+    if (!source) throw Error('内容包关卡无来源 ' + stage.manifest.id);
+    // 目前包内 canon 直接交付。只改了源卡、未重编目录时也不能放行。
+    if (!isDeepStrictEqual(canon, stage.canon)) throw Error('请复核内容包源卡与编译目录差异 ' + source);
+    scanStage(stage, emit, notes, source);
+    sources.delete(stage.manifest.id);
+  }
+  if (sources.size) throw Error('内容包关卡未编译 ' + [...sources.keys()]);
 }
 
 export function key({ source, kind, id, field, text }) {
   return JSON.stringify([source, kind, id, field, text]);
 }
 
-export function extractSources() {
+export function extractSources(readCode = read) {
   const rows = new Map();
   const emit = (source, kind, id, stage, mode) =>
     function add(field, value, short = false) {
@@ -359,6 +463,9 @@ export function extractSources() {
     if (file !== stage.manifest.id + '.json') throw Error('关卡 ID 与文件不符 ' + file);
     scanStage(stage, emit, notes);
   }
+  scanPacks(emit, notes);
+  for (const source of [S + 'intimacyProfiles.ts', S + 'storyContext.ts', frozen, ...outlets])
+    scanCode(source, readCode(source), emit);
   scanCatalog(emit);
   scanExtras(emit);
   return [...rows.values()];

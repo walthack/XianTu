@@ -18,6 +18,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const json = (p) => JSON.parse(read(p));
 const S = 'src/modules/scenarioMods/';
 const D = S + 'builtins/data/';
+const aibs = read('src/utils/AIBidirectionalSystem.ts');
+const load = (name) => loadTs('../' + S + name + '.ts');
 const tang = 'lyg.changgan_begins';
 const han = 'lyg.dingtao_beijing';
 const cloud = 'lyl.luoyang_cloud_secret';
@@ -43,11 +45,12 @@ const count = (rows, field, values) => values.map((v) => rows.filter((r) => r[fi
 
 test('§1 全量按关比对，清单变更必须显式复核', () => {
   assert.deepEqual(differences(known, actual).map(describe), []);
-  // a03a1ecb（#288）：移除两处各 6 个别名及 6 个称谓，复核换文的 5 段嵌入和 6 条跨关称呼。
-  assert.equal(actual.length, 22527);
-  assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 350, 1655, 551]);
+  // S 中的 22 项只计首批汉线优先提级项，未穷尽全库结构 P0。
+  assert.equal(known.filter((r) => r.class === 'S' && r.severity === 'P0').length, 22);
+  assert.equal(actual.length, 23987);
+  assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 551]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
-  assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [207, 961, 550]);
+  assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);
   assert.deepEqual(
     count(main, 'field', [
       'card.profile.memories',
@@ -57,11 +60,11 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
       'phaseIdentities.forbidden',
       'buildNotes.本阶段禁用',
     ]),
-    [141, 14, 8, 6, 28, 93],
+    [155, 14, 8, 6, 28, 94],
   );
   assert.deepEqual(
     count(main, 'kind', ['playerRelationship', 'relationship', 'factionRelationship']),
-    [119, 77, 34],
+    [100, 76, 19],
   );
   assert.deepEqual(
     count(
@@ -77,16 +80,16 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
       'class',
       ['FP', 'M'],
     ),
-    [499, 39],
+    [499, 38],
   );
   for (const row of known.filter((r) => r.prior === '剔除')) {
     assert.equal(verdict({ ...row, text: row.text + '补注' }), '待审', key(row));
   }
 });
 
-test('首审词表外 115 个全文用例，按 v2 复核结果逐项回放', async (t) => {
+test('首审词表外 115 个全文用例在 #286 换文后剩 108 个，按 v2 复核结果逐项回放', async (t) => {
   const rows = known.filter((r) => r.prior === '词表外');
-  assert.deepEqual(count(rows, 'class', ['M', 'FP']), [112, 3]);
+  assert.deepEqual(count(rows, 'class', ['M', 'FP']), [105, 3]);
   for (const r of rows) {
     await t.test([r.id, r.field, r.text.slice(0, 18)].join(' '), () => {
       const source = live.get(key(r));
@@ -230,12 +233,131 @@ test('分开定位天赋、种族、禁令源与拼装、边、关键事件与�
   }
 });
 
+test('全量亲密档案按主人、字段、层级逐句抽取，常驻与封口文本也登记', async () => {
+  const { INTIMACY_PROFILES } = await load('intimacyProfiles');
+  const { entityAliases } = await load('namedEntities');
+  const rows = actual.filter((r) => r.source === S + 'intimacyProfiles.ts');
+  const owners = [...new Set(rows.map((r) => r.id))];
+  assert.equal(owners.length, 16);
+  assert.equal(INTIMACY_PROFILES.length, owners.length);
+  for (const profile of INTIMACY_PROFILES) {
+    const id = owners.find((id) => entityAliases('character', id)[0] === profile.names[0]);
+    assert.ok(id, profile.names[0]);
+    for (const field of ['physical', 'preferences', 'hardLimits', 'tiers']) {
+      const lines = field === 'tiers' ? profile.tiers.flatMap((t) => t.reveals) : [profile[field]].flat();
+      assert.deepEqual(
+        rows.filter((r) => r.id === id && r.field.startsWith(field)).map((r) => r.text),
+        lines,
+      );
+    }
+  }
+  for (const [owner, text] of [
+    ['xiao_zi', '龙槎星辰·金✗'],
+    ['xiao_zi', '弑母'],
+    ['xiao_zi', '毒宗唯一嫡传'],
+    ['bi_ji', '被女儿小紫刺杀'],
+    ['ruan_xiang_ning', '凝玉姬'],
+    ['ruan_xiang_ning', '魂丹'],
+    ['pan_jinlian', '天命侯'],
+    ['le_mingzhu', '岳帅'],
+    ['zhuo_yunjun', '种奴印'],
+    ['quan_yu_ji', '魂丹'],
+  ]) {
+    assert.ok(
+      rows.some(
+        (r) =>
+          r.id === 'liuchao.character.' + owner &&
+          r.field.startsWith('hardLimits') &&
+          r.text.includes(text) &&
+          verdict(r) === 'M',
+      ),
+      text,
+    );
+  }
+  assert.equal(verdict(at('formatSealedCharacter', 'literal', '星月湖身份')), 'M');
+});
+
+test('在源码里新增无既定前缀的档案句、背景句，必须报新增', () => {
+  const extra = '陌生信使其实是失踪的国师。';
+  const mutated = extractSources((source) => {
+    const code = read(source);
+    if (source.endsWith('/intimacyProfiles.ts'))
+      return code.replace('hardLimits: [', "hardLimits: ['" + extra + "',");
+    if (source.endsWith('/storyContext.ts')) return code.replace('- 太泉古阵', extra + '\n- 太泉古阵');
+    return code;
+  });
+  const added = differences(known, mutated).filter((c) => c.to?.text === extra);
+  assert.deepEqual(
+    added.map((c) => [c.type, c.to.id, verdict(c.to)]),
+    [
+      ['新增', 'liuchao.character.pan_jinlian', '待审'],
+      ['新增', 'buildScenarioStoryPrompt', '待审'],
+    ],
+  );
+});
+
+test('37 关加 CONTENT_PACKS.stages，秦包主角 14 条跨线记忆逐条登记', () => {
+  const source = 'src/modules/contentPacks/packs/qin/stage-qin-xianyang.json';
+  const { stages } = json('src/modules/contentPacks/generated/catalog.json');
+  assert.equal(
+    new Set(actual.filter((r) => r.kind === 'stage' && r.field === 'manifest.name').map((r) => r.id)).size,
+    38,
+  );
+  const stage = stages.find((s) => s.manifest.id === 'lyg.qin_xianyang');
+  const player = stage.canon.characters.find((c) => c.id === stage.scenario.opening.playerCharacterId);
+  const memories = player.profile.memories;
+  assert.equal(memories.length, 14);
+  assert.deepEqual(memories, json(source).canon.characters.find((c) => c.id === player.id).profile.memories);
+  assert.ok(memories.some((t) => t.includes('含光殿') && t.includes('救出昭仪')));
+  assert.ok(!memories.some((t) => t.includes('0090.html')), '#286 已清除此残文');
+  const rows = actual.filter(
+    (r) => r.source === source && r.id === player.id && r.field === 'card.profile.memories',
+  );
+  assert.deepEqual(
+    rows.map((r) => r.text),
+    memories,
+  );
+  for (const r of rows) {
+    assert.deepEqual(r.stages, [stage.manifest.id]);
+    assert.equal(verdict(r), 'M');
+  }
+  assert.ok(
+    actual.some(
+      (r) =>
+        r.kind === 'stageMeta' &&
+        r.field.endsWith('$text.report8091.han.arrived.label') &&
+        r.text.includes('在舞都安顿'),
+    ),
+  );
+  assert.deepEqual(count(actual, 'kind', ['railExtraBeats', 'stageMeta', 'storyAxis']), [492, 136, 44]);
+});
+
+test('后台、场景宿主、意图和拍子判定的发送出口与冻结叙事回读', () => {
+  const exits = actual.filter((r) => r.kind === 'modelExit');
+  assert.deepEqual(
+    exits.map((r) => [r.source.split('/').pop(), r.id, r.field]),
+    [
+      ['AIBidirectionalSystem.ts', 'runGameModelModule', "'narrative'"],
+      ['consistencyBackground.ts', 'runGameModelModule', 'MODULE_ID'],
+      ['backgroundAudit.ts', 'runGameModelModule', "'audit'"],
+      ['modularTurnBackground.ts', 'runGameModelModule', "'memory'"],
+      ['MainGamePanel.vue', 'runGameModelModule', 'moduleId'],
+      ['MainGamePanel.vue', 'runGameModelModule', "'intent'"],
+      ['MainGamePanel.vue', 'runBeatJudgeModule', 'intentSettleConfig()!.beatJudge'],
+    ],
+  );
+  assert.match(read(S + 'storyContext.ts'), /const continuityLine = formatConsistencyContinuity\(saveData\)/);
+  assert.match(exits[3].text, /ledgerMemoryCandidates\(receipt.text, memorySnapshot, receipt.guard\)/);
+  assert.match(aibs, /auditCorrections = readAuditLog\(localStorage\)[^\n]*accepted[^\n]*f\.issue/);
+  assert.match(aibs, /JSON\.stringify\(auditCorrections\)/);
+  assert.match(exits[0].text, /system: system \+/);
+});
+
 // 下半部运行产品入口。每个 known-leak 都先有强制通过的现状断言，再单列安全断言。
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
   value: { getItem: () => null, setItem() {}, removeItem() {} },
 });
-const load = (name) => loadTs('../' + S + name + '.ts');
 const init = await load('strictInitializer');
 const expand = await load('expandInitializer');
 const { advanceScenarioRuntime } = await load('runtime');
@@ -339,7 +461,10 @@ function detail(save, id) {
         },
         revokeObjectURL() {},
       },
-      document: { createElement: () => ({ click() {} }), body: { appendChild() {}, removeChild() {} } },
+      document: {
+        createElement: () => ({ click() {} }),
+        body: { appendChild() {}, removeChild() {} },
+      },
       host: {
         getTavernHelper: () => ({
           getLorebooks: () => ['仙途_人物'],
@@ -370,7 +495,11 @@ function detail(save, id) {
 }
 const inventoryCode = declarations(inventory, ['itemList', 'equipmentSlots']);
 function playerView(save) {
-  const gameStateStore = { inventory: save.角色.背包, equipment: save.角色.装备, worldState: save.世界.状态 };
+  const gameStateStore = {
+    inventory: save.角色.背包,
+    equipment: save.角色.装备,
+    worldState: save.世界.状态,
+  };
   return compile(
     inventoryCode,
     { computed, gameStateStore, t: (x) => x, inventoryItemEntries, resolveItemPresentation },
@@ -538,7 +667,7 @@ knownLeak('未见赵合德仍可翻到第二页', () => detail(first, zhao).page
 knownLeak('模块提示在场卡泄露假死', () => modulePrompt(first, [zhao]), pill);
 knownLeak('旧链首五条泄露替代计划', () => story(first), '入宫替代赵合德');
 knownLeak('先唐开场正文预设爵位使职', () => opening(first), '舞阳侯、汉国正使');
-knownLeak('开场预填关系进入相识身份', () => rt(first).acquaintances[zhi].identityAtMeeting, '侍奴');
+test('#286 唐线不再预填吕雉相识身份', () => assert.equal(rt(first).acquaintances[zhi], undefined));
 knownLeak('正典提示预告韩庚战死', () => buildScenarioCanonPrompt(fresh('lcq.stage_01')), '与王哲一同战死草原');
 knownLeak('常驻叙事指令泄露羽翼', () => story(first), '吕雉羽翼纯黑');
 
@@ -604,7 +733,9 @@ test('龙槎星辰：NPC 独占，不因观察、目录变化或救出事件更�
     code
       .slice(code.indexOf('export function inventoryItemEntries'), code.indexOf('export const STORY_ITEM_NOTE'))
       .replaceAll('export function', 'function'),
-    { catalogItem: (id) => (id === gem ? { ...definition, description: legacy.safeItem } : undefined) },
+    {
+      catalogItem: (id) => (id === gem ? { ...definition, description: legacy.safeItem } : undefined),
+    },
     'resolveItemPresentation',
   );
   for (const s of [
@@ -694,19 +825,128 @@ knownLeak(
 );
 
 // 截获冻结文件构造的真实请求，到服务边界即停，不接入网络、宿主或总结回写。
-const aibs = read('src/utils/AIBidirectionalSystem.ts');
 function section(start, end) {
   const a = aibs.indexOf(start),
     b = aibs.indexOf(end, a);
   assert.ok(a >= 0 && b > a, start);
   return aibs.slice(a, b);
 }
+// 只读截取冻结路径的原声明和调用，保留实际地域判断、揭示状态与压缩函数。无宿主或模型 IO。
+const { xiaoziDisclosure } = await load('characterResolver');
+const { entityNamePattern } = await load('namedEntities');
+const { namingInstructions, npcAddressWithheld } = await load('ledger/naming');
+const frozenAssembly =
+  section('const nanhuang =', 'if (card?.cast?.present &&') +
+  section('const narrativeRuntime =', 'if (prompt.compacted)');
+function frozenPrompt(saveData) {
+  const runtime = rt(saveData);
+  return compile(
+    frozenAssembly,
+    {
+      runtime,
+      saveData,
+      sceneSave: saveData,
+      scene: {},
+      remembered: [],
+      instruction: '',
+      auditCorrections: [],
+      requiredCast: [],
+      absentCast: [],
+      wangZheDead: false,
+      endingText: '',
+      preview: null,
+      plan: null,
+      closedSceneFacts: () => [],
+      xiaoziDisclosure,
+      entityName,
+      entityNamePattern,
+      namingInstructions,
+      npcAddressWithheld,
+      buildCompactModuleNarrativePrompt,
+    },
+    'system',
+  );
+}
+const south = fresh('lcq.stage_04');
+knownLeak(
+  '南荒花苗新娘仍从不可越界段带出岳帅',
+  () => {
+    const prompt = buildScenarioStoryPrompt(south, '花苗新娘');
+    assert.ok(prompt.includes('只使用当下已揭示身份'));
+    return prompt
+      .split('\n')
+      .filter((line) => line.includes('不可越界'))
+      .join('\n');
+  },
+  '光明观堂为岳帅培养',
+);
+
+test('冻结内已知泄漏按常驻与南荒分支区分，未揭母系仍出现碧姬', () => {
+  assert.equal(xiaoziDisclosure(rt(south)).mother, false);
+  assert.ok(!frozenPrompt(first).includes('南荒当前事实'));
+  assert.ok(frozenPrompt(south).includes('岳帅为男性，名岳鹏举'));
+  for (const text of ['血虎由易虎改造', '不是小紫的母亲', '黑魔海是与鬼王峒勾结的宗派']) {
+    for (const save of [first, south]) assert.ok(frozenPrompt(save).includes(text));
+  }
+  for (const text of ['血虎由易虎改造', '不得猜测小紫母亲或与碧姬相似', '岳帅遗腹女', '毒宗名号']) {
+    assert.match(baseline.get(key(at('systemInstruction', 'literal', text))).reason, /冻结内已知泄漏/);
+  }
+});
+knownLeak('冻结模块叙事在唐线也交代血虎来历', () => frozenPrompt(first), '血虎由易虎改造');
+knownLeak('冻结模块叙事南荒未揭母系仍点名碧姬', () => frozenPrompt(south), '不得猜测小紫母亲或与碧姬相似');
+knownLeak('冻结模块叙事南荒提前写明毒宗与岳帅', () => frozenPrompt(south), '毒宗名号');
+
+// 用可辨识的旧档污染值探测二次输入，避免把普通存档缺少相应字段当成已封口。
+const { buildConsistencyInput } = await load('../../services/consistencyBackground');
+const { formatSealedCharacter } = await load('storyContext');
+const { buildAuditInput } = await load('backgroundAuditCore');
+const auditSource = read('src/services/backgroundAudit.ts');
+const auditTree = ts.createSourceFile('audit.ts', auditSource, ts.ScriptTarget.Latest, true);
+const summarizeState = compile(
+  auditTree.statements.find((n) => ts.isFunctionDeclaration(n) && n.name?.text === 'summarizeState').getText(),
+  {},
+  'summarizeState',
+);
+function backgroundSample() {
+  const id = 'liuchao.character.xie_yi';
+  const actor = { id, name: '谢艺', description: '星月湖旧部' };
+  const runtime = {
+    modId: 'lcq.stage_04',
+    chapters: [],
+    events: [],
+    opening: { featuredCharacterIds: [id] },
+    canon: { characters: [actor] },
+  };
+  const save = {
+    世界: { 状态: { 剧本模组: runtime } },
+    社交: { 关系: { 谢艺: { 角色ID: id, 名字: '谢艺', 与玩家关系: '星月湖旧识' } } },
+    系统: { 历史: { 叙事: [] } },
+    角色: { 位置: { 描述: '客栈' } },
+  };
+  assert.doesNotMatch(formatSealedCharacter(actor, runtime, false), /星月湖旧部/);
+  return save;
+}
+knownLeak(
+  '一致性后端对封口人物直读卡片身份',
+  () => {
+    const input = buildConsistencyInput(backgroundSample(), { turnId: 'sample', index: 0 });
+    return input.canonBase.find((c) => c.名字 === '谢艺').身份;
+  },
+  '星月湖旧部',
+);
+knownLeak(
+  '后台审计从关系表直接取旧档关系',
+  () => buildAuditInput([], summarizeState(backgroundSample())),
+  '星月湖旧识',
+);
+
 const trigger = section(
   'public async triggerMemorySummary(',
   'const summaryText = sanitizePersistedMemoryEntry(response)',
 ).replace("await import('@/services/aiService')", 'service');
 assert.ok(!trigger.includes('import('));
 const extract = section('private _extractEssentialDataForSummary(', '\n  /**');
+// 第 2 批转安全断言时须穿透 tavern.ts → aiService.ts，只替换底层传输并核对拒发不扣中期记忆。
 async function summary(save, useRawMode) {
   const requests = [];
   const capture = (request) => {
@@ -837,7 +1077,11 @@ const mainCode = declarations(read('src/components/dashboard/MainGamePanel.vue')
   'currentNarrative',
 ]);
 function displayed(save) {
-  const gameStateStore = { narrativeHistory: save.系统.历史.叙事, memory: save.社交.记忆, toSaveData: () => save };
+  const gameStateStore = {
+    narrativeHistory: save.系统.历史.叙事,
+    memory: save.社交.记忆,
+    toSaveData: () => save,
+  };
   return compile(
     mainCode,
     {
@@ -954,7 +1198,7 @@ test('旧档首帧与重读后的正文、相识、两路提示、总结和可�
     s = reload(s);
     noHan(s);
     assert.equal(displayed(s).content, '我刚走到桥边。');
-    assert.equal(rt(s).acquaintances[zhi].identityAtMeeting, '侍奴');
+    assert.equal(rt(s).acquaintances[zhi], undefined);
     assert.ok(story(s).includes('入宫替代赵合德'));
     assert.ok(modulePrompt(s, [zhao]).includes(pill));
     const { single, book } = await detail(s, zhao).exports();
