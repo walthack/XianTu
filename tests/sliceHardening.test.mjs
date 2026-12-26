@@ -1,4 +1,5 @@
 // 8095 切片 · 第二轮返修的五处加固：存档失败不报成功｜必选确认与旧卡｜静态文件逐个授权｜额度未知持续降级｜迟到响应不动新场景。
+// 第三轮补：额度命令出错判未知、并发争最后一个外发名额。壳调用层的换场交错在 sliceShellRace.test.mjs。
 // 直读源码：注入源码数据源、假裁判与假执笔、临时档目录、替身额度查询。不读 dist-slice、不启动真实模型、不碰玩家存档。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import { createSource, tempDirs } from './loadSliceHarness.mjs';
 import { createSliceServer, lockAssets } from '../scripts/slice/server.mjs';
 import { createStore } from '../scripts/slice/store.mjs';
 import { createModels } from '../scripts/slice/models.mjs';
-import { bootMain, hookShell, NEW_KEY, OLD_KEY } from '../scripts/slice/compat.mjs';
+import { bootMain, NEW_KEY, OLD_KEY } from '../scripts/slice/compat.mjs';
 
 const TENT = 'v7:lvji_tent', ENDING = 'art/endings/lv_zhi_backlash_be.png';
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -271,6 +272,71 @@ test('额度闸：低于下限即停用云端；每 10 次外发复核时查不�
   assert.deepEqual([m.calls.cloud, m.calls.quota], [11, 4]);
 });
 
+// —— 第三轮返修：额度命令出错一律判未知；最后一个外发名额不会被两边同时占走
+test('额度闸：额度命令出错（退出码非 0、被信号终止、超时、起不来），输出再像样也判未知、不缓存、走本地；命令正常且数据有效才恢复', async () => {
+  const GOOD = JSON.stringify({ model_remains: [{ model_name: 'general', current_interval_remaining_percent: 80, current_weekly_remaining_percent: 90 }] });
+  const errs = [
+    Object.assign(new Error('Command failed: mmx quota'), { code: 1 }),
+    Object.assign(new Error('Command failed: mmx quota'), { killed: true, signal: 'SIGTERM', code: null }), // execFile 的超时就是这样报的
+    Object.assign(new Error('Command failed: mmx quota'), { signal: 'SIGKILL', code: null }),
+    Object.assign(new Error('spawn mmx ENOENT'), { code: 'ENOENT' }),
+  ];
+  const calls = { exec: 0, cloud: 0, local: 0 };
+  let err = errs[0];
+  const res = (obj) => ({ status: 200, text: async () => JSON.stringify(obj) });
+  const models = createModels({ MINIMAX_API_KEY: 'test-key', MINIMAX_API_HOST: 'http://cloud.invalid', OLLAMA_URL: 'http://local.invalid' }, {
+    execFile: (cmd, args, opts, cb) => { calls.exec++; assert.deepEqual([cmd, args], ['mmx', ['quota']]); setImmediate(() => cb(err, GOOD, '')); }, // 每次都带着能解析的有效输出
+    fetch: async (url) => (String(url).startsWith('http://cloud.invalid') ? (calls.cloud++, res({ choices: [{ message: { content: '{"f_route":"talk"}' }, finish_reason: 'stop' }] })) : (calls.local++, res({ message: { content: '{"f_route":"talk"}' }, done_reason: 'stop' }))),
+  });
+  const judge = () => models.callJudge({ provider: 'minimax', messages: [], schema: {}, numPredict: 10 });
+  for (let i = 0; i < errs.length * 2; i++) { // 每种错连着两手：第二手不能吃到第一手的缓存
+    err = errs[Math.floor(i / 2)];
+    const r = await judge();
+    assert.deepEqual([r.provider, r.degraded.errorClass, calls.cloud, calls.exec, calls.local], ['local', 'QUOTA_UNKNOWN', 0, i + 1, i + 1], `命令出错（${err.message}）：第 ${i + 1} 手走本地、没有外发云端、下一手重查`);
+    assert.deepEqual([models.judgeStats().minimax.quota, models.judgeStats().minimax.outbound], [null, 0], '没有把这次输出记成可用额度');
+  }
+  err = null;
+  const ok = await judge();
+  assert.deepEqual([ok.provider, ok.degraded, calls.cloud, calls.exec], ['minimax', null, 1, errs.length * 2 + 1], '命令正常、两项百分比有效：恢复云端');
+  assert.equal(models.judgeStats().minimax.quota.ok, true);
+  // 已经缓存了可用额度之后，复核时命令出错：缓存清掉，持续走本地
+  for (let i = 0; i < 9; i++) assert.equal((await judge()).provider, 'minimax');
+  err = errs[0];
+  for (let i = 0; i < 2; i++) { const r = await judge(); assert.deepEqual([r.provider, r.degraded.errorClass, calls.cloud, models.judgeStats().minimax.quota], ['local', 'QUOTA_UNKNOWN', 10, null]); }
+});
+
+test('额度闸：两个档同时争最后一个外发名额（V7_MINIMAX_MAX_CALLS=1），云端最多外发一次，另一个走本地', async () => {
+  const calls = { quota: 0, cloud: 0, local: 0 }, reply = JSON.stringify(JUDGE.talk);
+  const res = (obj) => ({ status: 200, text: async () => JSON.stringify(obj) });
+  const models = createModels({ MINIMAX_API_KEY: 'test-key', MINIMAX_API_HOST: 'http://cloud.invalid', OLLAMA_URL: 'http://local.invalid', V7_MINIMAX_MAX_CALLS: '1' }, {
+    quota: async () => { calls.quota++; await settle(30); return { ok: true, intervalPct: 80, weeklyPct: 90 }; }, // 两边都查到有效额度，且都要等一会儿
+    fetch: async (url) => { const cloud = String(url).startsWith('http://cloud.invalid'); calls[cloud ? 'cloud' : 'local']++; await settle(10); return cloud ? res({ choices: [{ message: { content: reply }, finish_reason: 'stop' }] }) : res({ message: { content: reply }, done_reason: 'stop' }); },
+  });
+  const s = await start({ callJudge: models.callJudge, judgeStats: models.judgeStats });
+  const one = await s.api('open', { scene: TENT }), two = await s.api('open', { scene: TENT });
+  assert.notEqual(one.save, two.save);
+  const say = (save) => s.api('act', { save, text: '臣给太后问安。', judge: 'minimax' });
+  const [r1, r2] = await Promise.all([say(one.save), say(two.save)]);
+  assert.deepEqual([r1.ok, r2.ok, calls.quota], [true, true, 2], '两个档的两手都成了，也确实同时在等额度查询');
+  assert.ok(calls.cloud <= 1, `云端外发 ${calls.cloud} 次，不得超过上限 1`);
+  assert.deepEqual([calls.cloud, calls.local, models.judgeStats().minimax.outbound, models.judgeStats().minimax.disabled], [1, 1, 1, 'CALL_CAP'], '一个走云端，另一个明确降级到本地');
+  assert.deepEqual([r1.judge.used, r2.judge.used].sort(), ['local', 'minimax']);
+  // 直接并发四手再争：上限已满，全部走本地
+  await Promise.all([0, 1, 2, 3].map(() => models.callJudge({ provider: 'minimax', messages: [], schema: {}, numPredict: 10 })));
+  assert.deepEqual([calls.cloud, models.judgeStats().minimax.outbound], [1, 1]);
+});
+
+test('额度闸：占了名额但请求没能发出去，名额退回，不算一次外发', async () => {
+  const m = fakeModels([{ ok: true, intervalPct: 80, weeklyPct: 90 }], { V7_MINIMAX_MAX_CALLS: '1' });
+  const bad = await m.models.callJudge({ provider: 'minimax', messages: [{ role: 'user', content: 1n }], schema: {}, numPredict: 10 }).catch(e => e); // 请求体序列化不了：云端与本地都发不出去
+  assert.ok(bad instanceof Error || bad.ok === false);
+  assert.deepEqual([m.calls.cloud, m.models.judgeStats().minimax.outbound, m.models.judgeStats().minimax.disabled], [0, 0, ''], '没发出去：名额退回，上限没有被这一次占掉');
+  const ok = await m.judge();
+  assert.deepEqual([ok.provider, m.calls.cloud, m.models.judgeStats().minimax.outbound], ['minimax', 1, 1], '退回的名额还能用');
+  assert.equal((await m.judge()).degraded.errorClass, 'CALL_CAP');
+  assert.equal(m.calls.cloud, 1);
+});
+
 // ======================== 5 迟到响应与回地图 ========================
 function fakeWindow() {
   const data = new Map();
@@ -327,6 +393,7 @@ test('迟到响应：并发进两场只认后发的；票对不上档或场、�
   const snap = JSON.stringify(d);
   assert.deepEqual(B.seen('act', res(dynOf('a', 'aaaaaa', { ver: 5 })), B.ticket('act', { save: 'bbbbbb' })), STALE, '回包里的档不是请求的那个档');
   assert.deepEqual(B.seen('open', res(dynOf('b', 'cccccc')), (B.ticket('open', { scene: 'a' }))), STALE, '回包里的场不是请求的那一场');
+  assert.deepEqual(B.seen('view?save=bbbbbb', res(dynOf('a', 'bbbbbb')), B.ticket('view?save=bbbbbb', undefined, 'b')), STALE, '读档进场：回包里的场不是调用方要进的那一场');
   assert.deepEqual(B.seen('act', res(dynOf('b', 'bbbbbb', { ver: 9 }))), STALE, '没有票：不放行');
   assert.equal(JSON.stringify(d), snap);
   const peek = res(dynOf('a', 'aaaaaa', { ver: 9 }));
@@ -353,17 +420,4 @@ test('回地图：撤掉当幕动态值（只留城内落点），回到场面�
   B.mode('map');
   B.seen('open', res(dynOf('b', 'bbbbbb')), B.ticket('open', { scene: 'b' })); B.mode('scene');
   assert.deepEqual([d.art.a.node, d.art.a.bg, d.intro.a, d.intro.b[0].scene], [['nodeA0'], ['bgA'], undefined, 'b 开场'], '进了别的场：上一场留在地图上的落点也撤掉');
-});
-
-test('外置壳接线：请求票与模式通知的锚点各命中一次，缺了或多了都拒绝构建', () => {
-  const shell = ['(function () {', '  async function api(path, body) {', '    try {', '      const j = await (await fetch(path)).json();', '      return j && typeof j === "object" ? window.__SL_BOOT.seen(path, j) : { ok: false };', '    } catch { return { ok: false }; }', '  }', '  function setMode(mode) {', '    st.mode = mode;', '  }', '})();'].join('\n');
-  const out = hookShell(shell);
-  assert.ok(out.includes('async function api(path, body) {\n    const tk = window.__SL_BOOT.ticket(path, body);'), '请求发出前先取票');
-  assert.ok(out.includes('window.__SL_BOOT.seen(path, j, tk)') && !out.includes('seen(path, j)'), '响应带着票过闸');
-  assert.ok(out.includes('function setMode(mode) {\n    window.__SL_BOOT.mode(mode);'), '切换模式先通知启动脚本');
-  assert.ok(out.indexOf('ticket(path, body)') < out.indexOf('fetch(path)'), '取票在请求发出之前');
-  assert.doesNotThrow(() => new Function(out));
-  assert.throws(() => hookShell(shell.replace('function setMode(mode) {', 'function setView(mode) {')), /「地图与场面切换」命中 0 次/);
-  assert.throws(() => hookShell(shell.replace('async function api(path, body) {', 'async function api(path) {')), /「接口请求入口」命中 0 次/);
-  assert.throws(() => hookShell(out), /命中 0 次/, '已经接过线的壳不重复接');
 });

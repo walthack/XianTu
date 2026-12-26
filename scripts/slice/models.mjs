@@ -44,7 +44,7 @@ async function postJson(url, body, signal, headers = {}, doFetch = fetch) {
   return { status: r.status, text: await r.text() };
 }
 
-/** deps 只给测试用：quota（替身额度查询）、fetch（替身云端请求）。 */
+/** deps 只给测试用：quota（替身额度查询）、execFile（替身额度命令）、fetch（替身云端请求）。 */
 export function createModels(env = process.env, deps = {}) {
   const OLLAMA = (env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
   const LLM_TIMEOUT_MS = Number(env.LLM_TIMEOUT_MS || 45000);
@@ -67,7 +67,8 @@ export function createModels(env = process.env, deps = {}) {
 
   // 订阅额度：调本机 mmx quota（它自己读密钥），只取 general 的 5 小时窗与周窗剩余百分比
   const mmxQuota = deps.quota || (() => new Promise((resolve) => {
-    execFile("mmx", ["quota"], { timeout: 15000, env: { ...env, PATH: `${env.HOME}/.local/bin:/opt/homebrew/bin:${env.PATH}` } }, (err, stdout) => {
+    (deps.execFile || execFile)("mmx", ["quota"], { timeout: 15000, env: { ...env, PATH: `${env.HOME}/.local/bin:/opt/homebrew/bin:${env.PATH}` } }, (err, stdout) => {
+      if (err) { resolve({ ok: false }); return; } // 命令出错（退出码非 0、被信号终止、超时、起不来）：输出再像样也不认，按未知处理
       try {
         const g = JSON.parse(stdout).model_remains.find(m => m.model_name === "general");
         resolve({ ok: true, intervalPct: g.current_interval_remaining_percent, weeklyPct: g.current_weekly_remaining_percent });
@@ -76,6 +77,7 @@ export function createModels(env = process.env, deps = {}) {
   }));
   const pct = (v) => typeof v === "number" && Number.isFinite(v);
 
+  // 过闸即占一个外发名额：最后的上限检查与记数在同一段同步代码里，中间没有等待，几个档同时来也不会一起挤过最后一个名额
   async function minimaxGuard() {
     const m = JSTAT.minimax;
     if (!mmKey()) return "NO_KEY";
@@ -88,21 +90,29 @@ export function createModels(env = process.env, deps = {}) {
       m.quota = q; m.quotaAt = m.outbound;
       if (Math.min(q.intervalPct, q.weeklyPct) < MM.floorPct) return (m.disabled = "QUOTA_FLOOR");
     }
+    if (m.disabled) return m.disabled; // 等额度查询的这段时间里，别的请求可能已经把云端停了、或占走了最后的名额
+    if (m.outbound >= MM.maxCalls) return (m.disabled = "CALL_CAP");
+    m.outbound += 1;
     return "";
   }
 
   async function minimaxOnce({ messages, numPredict }) {
     const t0 = Date.now(), m = JSTAT.minimax;
     const a = { provider: "minimax", model: MM.model, httpStatus: null, finishReason: null, errorClass: null, refusal: null, ms: 0 };
-    m.outbound += 1;
-    let r;
+    let r, sent = false; // 名额已在额度闸里占好；sent：请求有没有真的交给网络
+    const send = (...args) => { sent = true; return (deps.fetch || fetch)(...args); };
     try {
-      r = await postJson(`${MM.host}/v1/chat/completions`, { model: MM.model, messages, temperature: 0.1, max_tokens: numPredict + 2500, stream: false, response_format: { type: "json_object" }, reasoning_effort: "low" }, AbortSignal.timeout(MM.timeoutMs), { Authorization: `Bearer ${mmKey()}` }, deps.fetch);
+      r = await postJson(`${MM.host}/v1/chat/completions`, { model: MM.model, messages, temperature: 0.1, max_tokens: numPredict + 2500, stream: false, response_format: { type: "json_object" }, reasoning_effort: "low" }, AbortSignal.timeout(MM.timeoutMs), { Authorization: `Bearer ${mmKey()}` }, send);
     } catch (e) {
       a.ms = Date.now() - t0;
+      if (!sent) { // 还没发出去就出了错：退回占着的名额（因为它才停用的上限也一并解除），不算一次外发
+        m.outbound -= 1; if (m.disabled === "CALL_CAP") m.disabled = "";
+        a.errorClass = "NOT_SENT";
+        return { a, content: "", sent };
+      }
       a.errorClass = e && (e.name === "AbortError" || e.name === "TimeoutError") ? "TIMEOUT" : "NETWORK";
       m[a.errorClass === "TIMEOUT" ? "timeout" : "network"] += 1;
-      return { a, content: "" };
+      return { a, content: "", sent };
     }
     a.ms = Date.now() - t0; a.httpStatus = r.status;
     let j = null;
@@ -122,7 +132,7 @@ export function createModels(env = process.env, deps = {}) {
     if (!a.errorClass && !stripThink(content)) { a.errorClass = "EMPTY"; m.empty += 1; }
     if (!a.errorClass) m.ok += 1;
     a.promptTokens = (j && j.usage && j.usage.prompt_tokens) || null; a.completionTokens = (j && j.usage && j.usage.completion_tokens) || null;
-    return { a, content };
+    return { a, content, sent };
   }
 
   async function localJudgeOnce({ messages, schema, numPredict }) {
@@ -150,8 +160,8 @@ export function createModels(env = process.env, deps = {}) {
       const guard = await minimaxGuard();
       if (guard) out.degraded = { from: "minimax", errorClass: guard, httpStatus: null };
       else {
-        const { a, content } = await minimaxOnce({ messages, numPredict });
-        out.attempts.push(a); out.outbound += 1;
+        const { a, content, sent } = await minimaxOnce({ messages, numPredict });
+        out.attempts.push(a); if (sent) out.outbound += 1;
         if (!a.errorClass) return { ...out, ok: true, provider: "minimax", model: MM.model, content, promptTokens: a.promptTokens };
         out.degraded = { from: "minimax", errorClass: a.errorClass, httpStatus: a.httpStatus, finishReason: a.finishReason, refusal: a.refusal || null };
       }
