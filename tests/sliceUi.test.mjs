@@ -75,16 +75,31 @@ test('六场十三幕仅四处挂事件图，长立绘和头像路径均已锁�
   )
 })
 
+test('切片启动未配置素材根时明确告警，仍允许无外置图片运行', async () => {
+  const { releaseAssets } = await import('../scripts/slice/server.mjs')
+  const warnings = []
+  assert.deepEqual(releaseAssets({}, {}, (message) => warnings.push(message)), {})
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /SLICE_ASSET_ROOT.*图片.*皮肤/)
+})
+
 test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首批素材', async () => {
   const { releaseAssets } = await import('../scripts/slice/server.mjs')
   const { tempDirs } = await import('./loadSliceHarness.mjs')
   const dir = tempDirs('release-assets')
   const assets = { version: 1, files: { 'art/lead/lv_ji.webp': 'abc' } }
   const env = { SLICE_ASSET_ROOT: dir.pub }
-  assert.equal(releaseAssets({ assets }, env).assetLock, assets)
+  const warnings = []
+  const warn = (message) => warnings.push(message)
+  assert.equal(releaseAssets({ assets }, env, warn).assetLock, assets)
+  assert.match(warnings[0], /assets\.lock\.json.*构建内置素材锁/)
+  assert.throws(() => releaseAssets({}, env), /构建清单缺少素材锁/)
+  assert.throws(() => releaseAssets({ assets }, { SLICE_ASSET_ROOT: dir.pub + '/missing' }), /SLICE_ASSET_ROOT/)
+  assert.throws(() => releaseAssets({ assets }, { ...env, SLICE_ASSET_LOCK: dir.pub + '/missing.json' }), /missing.json/)
   const shared = { version: 1, files: { ...assets.files, 'art/lead/draft.webp': 'def' } }
   dir.write('public/assets.lock.json', JSON.stringify(shared))
-  assert.deepEqual(releaseAssets({ assets }, env).assetLock.files, assets.files)
+  assert.deepEqual(releaseAssets({ assets }, env, warn).assetLock.files, assets.files)
+  assert.equal(warnings.length, 1, '部署锁正常时不新增告警')
   dir.write('public/assets.lock.json', JSON.stringify({ version: 1, files: {} }))
   assert.throws(() => releaseAssets({ assets }, env), /清单与构建不一致/)
 })

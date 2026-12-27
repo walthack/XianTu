@@ -229,11 +229,15 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
       };
     },
 
-    /** 常驻公开目录：只有入口所需的公开名称、空占位与公开资源键；切幕换档不清。 */
+    /** 常驻目录只用公开展示资料，身份和简介可跨幕保留，关系与近况必须按幕下发。 */
     publicCatalog() {
       const names = (key: string, sc: ScopeScene) => getRegistryNamesById(getRegistryCanonicalId(sc.cast.find(c => c.key === key)!.characterId) || '')[0] || key;
       const people: Record<string, Json> = {};
-      for (const sc of SCOPE.scenes) for (const c of sc.cast) if (PRESENT.people[c.key] && !people[c.key]) people[c.key] = { ...PRESENT.people[c.key], name: names(c.key, sc), role: '', tie: '', edge: '', brief: '', state: '' };
+      for (const sc of SCOPE.scenes) for (const c of sc.cast) {
+        const card = PRESENT.people[c.key];
+        if (!card || people[c.key]) continue;
+        people[c.key] = { role: '', brief: '', ...card, name: names(c.key, sc), tie: '', edge: '', state: '' };
+      }
       const open: Record<string, string[]> = {};
       for (const sc of SCOPE.scenes) if (sc.entry === 'city') (open[sc.locationId] ||= []).push(sc.id);
       // 场面美术：目录里只有入口要用的所在城、立绘键、场名与第一幕的背景；后幕的背景、城内落点与换幕提示随当幕动态表给
@@ -258,7 +262,12 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
         const base = text.people[key] || {};
         const main = key === SCENES[sc.id].npc;
         const other = (SCENES[sc.id].others || []).find(o => o.id === key);
-        people[key] = { role: base.role || '', tie: base.tie || '', edge: main ? relationLabel : '', brief: main ? String(SCENES[sc.id].npcBrief || '') : '', state: other ? String(other.state || '') : '' };
+        const card = PRESENT.people[key];
+        people[key] = {
+          role: base.role || card?.role || '', tie: base.tie || '', edge: main ? relationLabel : '',
+          brief: (main && SCENES[sc.id].npcBrief) || card?.brief || '',
+          state: other ? String(base.state || other.state || '') : '',
+        };
       }
       const scene = INSPECT.scenes[act.inspectRef] || {};
       const art = PRESENT.art[act.presentationRef] || {};

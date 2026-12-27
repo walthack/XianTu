@@ -4,7 +4,7 @@
 // createSliceServer(deps) 只组装、不监听、不读环境变量：测试注入源码数据源、假模型和临时档目录。
 // 直接运行本文件才是正式启动：读 dist-slice/private 的打包数据源与清单、部署区的角色提示、独立档与日志目录。
 import http from "node:http";
-import { createReadStream, existsSync, readFileSync, realpathSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
@@ -150,17 +150,30 @@ export function loadAssetLock(file) {
 }
 
 /** 正式服务和冒烟用同一清单。兼容部署区显式锁，没有单独发锁时使用此次构建带的锁。 */
-export function releaseAssets(manifest, env) {
+export function releaseAssets(manifest, env, warn = message => process.stderr.write(`切片服务告警：${message}\n`)) {
   const assetRoot = env.SLICE_ASSET_ROOT;
-  if (!assetRoot) return {};
+  if (!assetRoot) {
+    warn("未设置 SLICE_ASSET_ROOT，外置图片和界面皮肤不可用。请按 docs/slice-8095.md 配置素材目录。");
+    return {};
+  }
+  if (!statSync(assetRoot, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error(`SLICE_ASSET_ROOT 不是有效的素材目录：${assetRoot}`);
+  }
+  if (!manifest.assets?.files || !Object.keys(manifest.assets.files).length) {
+    throw new Error("构建清单缺少素材锁，请检查 scripts/slice/assets.lock.json 并重新运行 npm run build:slice");
+  }
   const file = path.join(assetRoot, "assets.lock.json");
   const override = env.SLICE_ASSET_LOCK || (existsSync(file) && file);
-  const assetLock = override ? loadAssetLock(override) : manifest.assets;
-  for (const [name, hash] of Object.entries(manifest.assets?.files || {})) {
-    if (assetLock.files[name] !== hash) throw new Error("部署区素材清单与构建不一致：" + name);
+  if (!override) {
+    warn(`未找到 ${file}，使用构建内置素材锁。请将 scripts/slice/assets.lock.json 复制到素材根目录。`);
+  } else {
+    const assetLock = loadAssetLock(override);
+    for (const [name, hash] of Object.entries(manifest.assets.files)) {
+      if (assetLock.files[name] !== hash) throw new Error("部署区素材清单与构建不一致：" + name);
+    }
   }
   // 部署区可共用更大的素材库，本站只发本次构建核准的文件。
-  return { assetRoot, assetLock: manifest.assets || assetLock };
+  return { assetRoot, assetLock: manifest.assets };
 }
 
 /** 生成素材清单锁。list 是逐个核准过的相对路径；不在素材目录下、类型不放行、真实路径跑出素材根的，直接抛错。 */
