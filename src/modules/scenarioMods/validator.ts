@@ -861,6 +861,10 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
         validateConditions(consequence.when, `${consequencePath}.when`, add, runtimeLedger);
         const problem = checkBeatConsequence(consequence, { characterIds });
         if (problem) add(consequencePath, 'invalid_consequence', problem);
+        // 拍后果只在玩家走结构化动作完成这一拍时结算；没有完成合同的拍永远结算不到，好感清单挂上去等于没挂。
+        if (consequence.kind === 'affinityGrant' && !isRecord(entity.playerCompletionContract)) {
+          add(consequencePath, 'invalid_consequence', 'affinityGrant only settles when the beat is completed through playerCompletionContract; this event has none.');
+        }
       });
       forEachRecord(entity.narrativeVariants, `${entity.__path}.narrativeVariants`, (variant, variantPath) => {
         // 变体不许 unlock.*（2026-10-27 定；2026-11-28 变体求值已传存档，item.*.held / attr.* / favor.* 可用，unlock.* 按用户意见仍不放开）
