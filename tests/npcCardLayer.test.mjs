@@ -175,7 +175,9 @@ test('(c) 按钮回合卡片按 id 解析出名字与画像字段，不再把 id
   assert.equal(ningyu.name, '凝羽');
   assert.ok(ningyu.traits.length > 0 && ningyu.appearance && ningyu.role, JSON.stringify(ningyu));
   assert.ok(ningyu.speechStyle, 'speech style comes from the registry when the stage profile has none');
-  assert.ok(ningyu.card.length >= 3);
+  // 关系姿态＋相关重大事件。连续玩到这里时，新关预填的共同记忆不并进已认识的人，所以没有「最近记忆」行（跨关方案第 4 步）。
+  assert.ok(ningyu.card.length >= 2);
+  assert.ok(!ningyu.card.some(line => line.startsWith("最近记忆：")), "走查存档里凝羽没有本局攒下的记忆");
 });
 
 test('(d) 低好感与高好感立场行不同（同一角色、同一输入）', async () => {

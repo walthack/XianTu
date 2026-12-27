@@ -15,11 +15,12 @@ const now = computeResidualSnapshot();
 const count = o => Object.keys(o).length;
 
 // PR-A 有意移除吕雉、月霜上限；保留原始快照，只在内存中删两条并重排探针索引。
+// 2026-12-27 跨关方案第 2 步（用户定案：剑玉姬、泉玉姬上限放开到 100）同样处理：再删这两条。
 const affinitySnapshot = structuredClone(snap.affinityCaps);
-const removedCapIndices = affinitySnapshot.AFFINITY_CAPS.flatMap((c, i) => c.names.some(n => ['吕雉', '月霜'].includes(n)) ? [i] : []);
+const removedCapIndices = affinitySnapshot.AFFINITY_CAPS.flatMap((c, i) => c.names.some(n => ['吕雉', '月霜', '剑玉姬', '泉玉姬'].includes(n)) ? [i] : []);
 const removedCapProbes = new Set([
   ...removedCapIndices.flatMap(i => affinitySnapshot.AFFINITY_CAPS[i].names),
-  'liuchao.character.lv_zhi', 'lcq.character.yue_shuang',
+  'liuchao.character.lv_zhi', 'lcq.character.yue_shuang', 'liuchao.character.jian_yu_ji', 'liuchao.character.quan_yu_ji',
 ]);
 const reindexCap = index => index === null ? null : index - removedCapIndices.filter(i => i < index).length;
 affinitySnapshot.AFFINITY_CAPS = affinitySnapshot.AFFINITY_CAPS.filter((_, i) => !removedCapIndices.includes(i));
@@ -59,7 +60,7 @@ test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 �
 
 test('affinityCaps：AFFINITY_CAPS 深快照（cap 已解析成数值）＋每个名字／id × 关系标签的 affinityCapFor／formatAffinityCap', () => {
   assert.deepStrictEqual(now.affinityCaps, affinitySnapshot);
-  assert.equal(now.affinityCaps.AFFINITY_CAPS.length, 11);
+  assert.equal(now.affinityCaps.AFFINITY_CAPS.length, 9);
   assert.ok(snap.affinityCaps.AFFINITY_CAPS.every(c => typeof c.cap === 'number'));
   assert.equal(snap.affinityCaps.capFor['liuchao.character.__b0_none__|<undefined>'], null, '表外实体无上限');
 });
