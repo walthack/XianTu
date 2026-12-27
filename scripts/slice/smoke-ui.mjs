@@ -205,6 +205,20 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   for (const menu of ['hero', 'bag', 'rel', 'quest', 'save', 'settings']) {
     await page.locator(`[data-menu=${menu}]`).click()
     await page.locator('#modal-close').waitFor()
+    if (menu === 'hero') {
+      for (const [id, role, brief] of [
+        ['cheng_zongyang', '你扮演的人', '从别处来到六朝的人'],
+        ['lv_ji', '襄邑侯', '襄邑侯吕冀是太后吕雉之弟'],
+      ]) {
+        await page.locator(`[data-hero=${id}]`).click()
+        const head = page.locator(`[data-person=${id}] .sl-phead`)
+        check(
+          '人物卡身份与简介 · ' + role,
+          (await head.locator('small').innerText()).includes(role) &&
+            (await head.locator('p').innerText()).includes(brief),
+        )
+      }
+    }
     if (menu === 'settings') {
       const roll = page.getByTestId('set-roll-card')
       check('判定卡默认开启', await roll.isChecked())
@@ -292,4 +306,9 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     '更多进入练习场',
     (await page.locator('#sc-box').isVisible()) && (await page.locator('#more').isHidden()),
   )
+  await page.locator('[data-menu=hero]').click()
+  await page.locator('[data-hero=lv_ji]').click()
+  const detail = await page.getByTestId('hero-detail').innerText()
+  check('离开营帐后保留吕冀简介，撤下当幕伤情', detail.includes('襄邑侯吕冀是太后吕雉之弟') && !detail.includes('重伤卧床'))
+  await page.locator('#modal-close').click()
 }

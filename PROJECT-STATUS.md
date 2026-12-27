@@ -888,3 +888,10 @@
 - [素材清单锁](scripts/slice/assets.lock.json) 核准 56 张外置图片，含四张事件图、云苍峰和吕冀立绘、吕冀头像。构建与服务指定同一 `SLICE_ASSET_ROOT`，素材目录保持外置，授权仍按档检查结局。
 - [服务端](scripts/slice/dm.mjs) 单进程按档等写后读，冲突写返回 BUSY，换幕校验 expectedStage，待确认卡须先处理。[壳](src/slice/api.js) 在提交结果未知时核对存档，失败保持锁定。[断线测试](tests/sliceShellRace.test.mjs) 让服务收齐请求并占档后断开连接，验证重进不越幕、原卡不丢。
 - 本地证据见 `slice-merge-plan-20261226/pr2-gates/`。全量 5259 过／0 败／13 跳／36 待办，切片源码 79 过，带素材的 Chrome 临时实例 69 过，主入口模块与基线一致，冻结三文件零差异。真实模型、线上切换和全量正典集成留待后续。
+
+## 2026-12-27 SLICE8095-PR3-PREP · 切流前置修复
+
+- Mac Codex 在 `feat/slice8095-pr3-prep` 从 `ce4634bf`（#292）接续。范围仅含程宗扬与吕冀人物卡、素材启动告警、部署说明和回归验证。只开 PR，不切流、不迁档。
+- [卡片投影](src/slice/backend/source.ts) 使用[展示表](mod-kit/slice8095/presentation.json)中两人的公开身份和简介。吕冀伤情在营帐第一幕显示，退场撤销，关系标签仍按原有规则下发。
+- [服务启动](scripts/slice/server.mjs) 在未配置素材根或缺默认部署锁时告警。部署步骤见[素材说明](docs/slice-8095.md)。仓内壳为本次构建来源，demo 仅读取文案和核准图片。Vue 拆分仍待单独排期。
+- 本地切片测试 81 过，Chrome 临时服务带图 72 过、无图 56 过，56 项素材摘要一致。TypeScript、改动代码 ESLint 通过，冻结三文件零差异。未做线上验收和真实模型回合。

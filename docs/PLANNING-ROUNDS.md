@@ -1059,3 +1059,10 @@ PROJECT-STATUS改为当前真相→P0/P1负责人状态→简要交付→文档�
 - [实现记录](../PROJECT-STATUS.md) · [切片壳](../src/slice/shell.js) · [浏览器验证](../scripts/slice/smoke-ui.mjs) · [并发与断线回归](../tests/sliceShellRace.test.mjs)。保留最新 DOM/SVG 壳的过渡版，独立构建，五组件 Vue 拆分未做。
 - 成熟度为本地集成。切片源码测试 79 过，隔离服务真浏览器冒烟 69 过，模拟裁判与执笔。未测真实模型、正式部署、线上档案迁移。
 - 依赖与下轮建议为准备与 [清单](../scripts/slice/assets.lock.json) 匹配的外置素材和私有角色提示，再做候选环境验收。全量正典构建需另备三书源树。
+
+### SLICE8095-PR3-PREP-20261227 · 切流前置修复
+
+- 目标为补齐程宗扬与吕冀的公开身份、简介，保留按幕隔离，补素材目录告警和部署步骤。沿用仓内壳，不改系统或剧情策划。
+- 交付见[实现记录](../PROJECT-STATUS.md)、[素材说明](slice-8095.md)、[卡片回归](../tests/sliceSource.test.mjs)、[告警回归](../tests/sliceUi.test.mjs)和[浏览器检查](../scripts/slice/smoke-ui.mjs)。
+- 本地集成通过。源码 81 过，临时端口 Chrome 冒烟带图 72 过、无图 56 过，模拟裁判与执笔。未测真实模型、线上切换与存档迁移。
+- 下轮建议使用与构建锁匹配的独立素材目录及核准的私有角色提示做候选实例验收。Vue 拆分另议。

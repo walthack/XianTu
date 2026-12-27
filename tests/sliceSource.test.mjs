@@ -73,10 +73,26 @@ test('地图：例外登记的源值一旦变了，漂移检测报出来', () =>
   assert.equal(sourceModule.sliceMap.buildSliceMap({ ...args, entries: [entry(ex.expect.x + 1)] }).drift.length, 1);
 });
 
+test('程宗扬和吕冀的公开身份与简介对齐试玩版，吕冀的伤情只在营帐当幕展示', () => {
+  const { people } = src.publicCatalog();
+  const hero = people.cheng_zongyang, lv = people.lv_ji;
+  assert.equal(hero.role, '你扮演的人');
+  assert.equal(hero.brief, '从别处来到六朝的人，如今行商为官，周旋在各方之间。试玩版里你扮演他。');
+  assert.equal(lv.role, '襄邑侯');
+  assert.equal(lv.brief, '襄邑侯吕冀是太后吕雉之弟，吕氏族人。');
+  const tent = src.dynamicFor('v7:lvji_tent', 0).people.lv_ji;
+  assert.deepEqual([tent.role, tent.brief], [lv.role, lv.brief], '当幕表不能清空公开卡');
+  assert.equal(tent.state, '被中行说刺了十七刀，重伤卧床。');
+  assert.equal(src.dynamicFor('v7:lvji_tent', 1).people.lv_ji, undefined);
+});
+
 test('公开目录与当幕动态表：只有入口所需的公开内容，不带后幕', () => {
   const cat = src.publicCatalog(), catText = JSON.stringify(cat);
   for (const [id, a] of Object.entries(cat.art)) { assert.ok(a.bg.length <= 1 && a.node.length <= 1 && a.next.length === 0, `${id} 的目录美术只到第一幕`); }
-  for (const p of Object.values(cat.people)) assert.deepEqual([p.role, p.tie, p.edge, p.brief, p.state], ['', '', '', '', ''], '目录里的人物只有名字与资源键');
+  for (const [key, p] of Object.entries(cat.people)) {
+    assert.deepEqual([p.tie, p.edge, p.state], ['', '', ''], '关系与近况不常驻');
+    if (!['cheng_zongyang', 'lv_ji'].includes(key)) assert.deepEqual([p.role, p.brief], ['', '']);
+  }
   for (const sc of SCOPE.scenes) {
     const intro = PRESENT.stageText.intro[sc.id] || [];
     for (const [i, page] of intro.entries()) for (const text of Object.values(page || {})) {
