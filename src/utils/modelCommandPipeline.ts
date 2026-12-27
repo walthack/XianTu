@@ -2,6 +2,7 @@ import { localTimeCommandViolation } from './timeCommandGuard';
 import { guardScenarioModCommands } from '@/modules/scenarioMods/canonGuard';
 import { guardRelationTitleWrite } from '@/modules/scenarioMods/affinityLadder';
 import { relationshipOf, resolveRelationshipId } from '@/modules/scenarioMods/ledger/affinityIdentity';
+import { gateModelAffinityAdd, settleJudgedAffinity } from '@/modules/scenarioMods/affinityJudge';
 import type { TavernCommand } from '@/types/AIGameMaster';
 import type { SaveData } from '@/types/game';
 import { debugLog } from '@/modules/diagnostics/debugLog';
@@ -47,6 +48,14 @@ export async function validateModelCommandPipeline(commands: unknown[], saveData
     if (decision.command === null) { titleRejected.push({ command: cmd, errors: [decision.warning || '模型不得写入亲密名分'] }); return []; }
     if (decision.warning) warnings.push(decision.warning);
     return [decision.command];
+  });
+  // 好感统一结算（人物关系方案 PR-B）：走到这里时作者事件本拍的结算已写完、模型指令还没执行。先结这一拍收集到的裁判档位，
+  // 再让模型的好感 add 过同一本账：进了裁判路径的拍一律不收模型 add；旧通道上作者本拍已动过的人也不收。
+  const judged = settleJudgedAffinity(saveData);
+  commands = commands.filter(cmd => {
+    const reason = gateModelAffinityAdd(saveData, cmd, judged.entered);
+    if (reason) titleRejected.push({ command: cmd, errors: [`好感统一结算：本拍不收模型的好感 add（${reason}）`] });
+    return !reason;
   });
   const timeRejected = commands.filter(cmd => localTimeCommandViolation(cmd));
   const scenarioGuardResult = guardScenarioModCommands(saveData, commands.filter(cmd => !timeRejected.includes(cmd)) as any[]);

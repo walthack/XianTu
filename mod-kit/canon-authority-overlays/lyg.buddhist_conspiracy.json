@@ -1884,6 +1884,114 @@
           ]
         }
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_01_beat]",
+      "afterKey": "worldActor",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_02_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_03_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_lore_nuclear_treaty]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_04_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_05_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_06_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_07_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_08_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_09_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_10_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyg.event.buddhist_conspiracy_11_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

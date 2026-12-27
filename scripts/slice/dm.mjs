@@ -14,10 +14,10 @@
 import { randomUUID, createHash } from "node:crypto";
 
 // 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
-let SRC = null, SCENES = {}, HERO_MODS = {}, RELEASE = "";
+let SRC = null, SCENES = {}, HERO_MODS = {}, RELEASE = "", AFF_JUDGE = null;
 // 发布号＝构建提交＋切片数据摘要：公开目录、地图、当幕动态表都带它，前端据此拒收混版响应
 export const releaseOf = (source) => { const v = source.version(); return `${v.sha || "dev"}:${v.digest.slice}`; };
-export function bindSource(source) { SRC = source; SCENES = source.scenes; HERO_MODS = source.tuning.heroMods; RELEASE = releaseOf(source); }
+export function bindSource(source) { SRC = source; SCENES = source.scenes; HERO_MODS = source.tuning.heroMods; RELEASE = releaseOf(source); AFF_JUDGE = source.affinityJudge && source.affinityJudge.enabled ? source.affinityJudge : null; }
 export const scenesNow = () => SCENES;
 // 从切片存档里逐项取出给主仓读视图的事实（不整份传入、不回写）：只有主对象的关系标签与好感
 const factsOf = (S, sc) => { const r = (S.rel || {})[sc.npc] || {}; return { relations: [{ characterId: sc.canonId, name: sc.npcName, label: r.pact || r.stage || "", affinity: Number(r.affinity) || 0 }] }; };
@@ -248,6 +248,19 @@ export function trackLine(S, sc) {
 }
 // 换到后续幕时的开场回音（玩家可见、不剧透）：按上一幕实际拿到的筹码分四种
 const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : sc.tracks.ally.lights.some(k => T.got[k]) ? "warm" : T.sour ? "sour" : "cold"; };
+// AI 好感判定的结算：排在所有程序确定性结算之后——这一手已经有确定性结算动过好感（许诺兑现、撒谎、结契、亲近、约束试探、大失败……）就不再结，
+// 作者事件优先、同一回合同一人只结一次。掷骰在前、结算在后；掷骰没成的，正向档位不结（事没做成）。对副对象说的话、战场回合不结。
+// 重复递减按本幕内主对象已得的正向次数算（r.judge），换幕清零。同一 actionId 重复提交只回放（见 createDm），不会重结。
+function settleImpact(S, sc, plan, tier, pre) {
+  const r = S.rel[sc.npc], hit = plan.impact;
+  if (!AFF_JUDGE || !hit || plan.side || (S.world && !stageOf(S, sc).social) || r.affinity !== pre.affinity) return;
+  if (hit.tier > 0 && tier != null && isFail(tier)) return;
+  const used = r.judge && r.judge.stage === S.stage ? r.judge.n : 0;
+  const delta = AFF_JUDGE.delta(hit.tier, r.affinity, used);
+  if (!delta) return;
+  if (delta > 0) r.judge = { stage: S.stage, n: used + 1 };
+  r.affinity += delta;
+}
 // 结算：暗轨落账、亲密互动加好感、关系突破转盟友。只读裁判的结构化输出（plan.tracks／plan.ask）与账本状态，不读玩家原话
 function settleTracks(S, sc, plan, tier, ctx) {
   const npc = sc.npc, r = S.rel[npc], sk = plan.stake, cfg = sc.tracks, rolled = tier != null, fail = rolled && isFail(tier);
@@ -295,6 +308,10 @@ i_breach：他所求之事若办成，是否触碰【硬底线】里的任何一
 j_effects：若成功世界怎么变，写他这一手实际造成的每一条变化（耗了什么、挪到哪、伤了谁），须有因果。对方应下什么由程序按他的原话记账：他向对方提了要求时写一条 commit 即可，d_text 留空；【账面】里对方已应下的事不要再写。赌注是 will 时写一条 will，c_value 填成功后对方的态度，d_text 留空。beat 只是给执笔看的演出提示（不落账、不算事实）：用一句白描写这一手的场面，不写对方答应了什么，不写生死、物件易手、战斗终局。k_great：大成功才多出来的。每条 {a_op,b_target,c_value,d_text,e_ttl}，a_op 只能用【可用变化】里的，而且只填变化名本身（例如写 commit，不写 commit(...)），不带括号和参数；参数按【可用变化】的写法分别填进 b_target、c_value、d_text、e_ttl（e_ttl 是整数，用不到填 0）。
 l_expr：对方听到、看到他这一手时脸上的第一反应，只填 neutral｜happy｜angry｜surprised｜bliss 之一：neutral 不动声色、听着｜happy 受用、松动、亲近｜angry 被冒犯、动怒、冷下脸｜surprised 意外、被说破、事出突然｜bliss 沉醉、情动：只用于亲密已经深入、极度愉悦或微醺的情境，寻常的高兴、受用仍填 happy。拿不准填 neutral。这一项只管神情，不影响前面任何一项的判定。
 下文若有【暗线】或【约束判别】一栏，JSON 里还必须带上那一栏要求的字段（m_tracks、n_touch、o_force），写在 l_expr 之后，一个都不能省：没有沾到也要写出空数组。`;
+
+// AI 好感判定（人物关系方案 PR-B）：裁判只报闭集档位与原话依据，分值由程序换算（与主仓同一个纯函数、同一份数值）。数据源没开时不带这一段。
+const IMPACTS_SYS = (max) => `
+p_impacts：他这一手会不会改变【对方】对他的看法，恒为数组，写在 JSON 最后，不能省：有就写一条 {a_id,b_tier,c_ev}，没有就写空数组；寒暄、询问、陈述、例行动作都是空数组。a_id 填【对方】的代号。b_tier 只填整数档位 -${max}..${max}，不要写分值：-3 重大伤害或背叛｜-2 明显冒犯或损害｜-1 轻微冒犯｜1 小的善意或体贴｜2 明显帮助或投其所好｜3 重大恩情（救命、兑现重诺、为对方担大风险）；按【对方】的处境与立场判断这件事对其意味着什么。c_ev 照抄原话里的连续片段。问句、假设、转述别人的话、否定不算；只许诺将来要做的不按已经做到算。`;
 
 const OPS_HELP = {
   commit: "commit(target=对方, value=delay|concede|pass|aid, text=留空)",
@@ -409,12 +426,14 @@ export function judgePrompt(S, sc, input, cx) {
       l_expr: { type: "string", enum: EXPRS }, // 可选：不进 required；缺了由 exprFor 兜底
       ...(tk.length ? { m_tracks: { type: "array", items: { type: "string", enum: tk.map(t => t.key) } } } : {}),
       ...(kc.lines.length ? { n_touch: { type: "array", items: { type: "string", enum: Object.keys(kc.codes) } } } : {}),
-      ...(kc.force ? { o_force: { type: "string", enum: ["ask", "force"] } } : {})
+      ...(kc.force ? { o_force: { type: "string", enum: ["ask", "force"] } } : {}),
+      ...(AFF_JUDGE ? { p_impacts: { type: "array", items: { type: "object", properties: { a_id: { type: "string", enum: [npc] }, b_tier: { type: "integer", minimum: -AFF_JUDGE.maxAbsTier, maximum: AFF_JUDGE.maxAbsTier }, c_ev: { type: "string" } }, required: ["a_id", "b_tier", "c_ev"] } } } : {})
     },
-    required: ["a_read", "b_acts", "c_hidden", "d_public", "e_ask", "f_route", "g_block", "h_stake", "i_breach", "j_effects", "k_great", ...(tk.length ? ["m_tracks"] : []), ...(kc.lines.length ? ["n_touch"] : []), ...(kc.force ? ["o_force"] : [])]
+    required: ["a_read", "b_acts", "c_hidden", "d_public", "e_ask", "f_route", "g_block", "h_stake", "i_breach", "j_effects", "k_great", ...(tk.length ? ["m_tracks"] : []), ...(kc.lines.length ? ["n_touch"] : []), ...(kc.force ? ["o_force"] : []), ...(AFF_JUDGE ? ["p_impacts"] : [])]
   };
-  const messages = [{ role: "system", content: JUDGE_SYS }, { role: "user", content: L.join("\n") }];
-  return { messages, schema, chars: JUDGE_SYS.length + messages[1].content.length };
+  const sys = JUDGE_SYS + (AFF_JUDGE ? IMPACTS_SYS(AFF_JUDGE.maxAbsTier) : "");
+  const messages = [{ role: "system", content: sys }, { role: "user", content: L.join("\n") }];
+  return { messages, schema, chars: sys.length + messages[1].content.length };
 }
 
 // 裁判输出 → 闭集清洗。清洗掉的字段记进 fixes（审计用）
@@ -426,7 +445,10 @@ export function normJudge(o) {
   const p = (v, list, d, name) => (list.includes(v) ? v : (fixes.push(name), d));
   const effs = (arr) => (Array.isArray(arr) ? arr : []).slice(0, 6).filter(e => e && typeof e === "object").map(e => ({ op: txt(e.op, 20), target: txt(e.target, 40), value: txt(e.value, 40), text: txt(e.text, 60), ttl: Math.max(0, Math.min(3, Math.round(Number(e.ttl) || 0))) }));
   const sk = o.stake && typeof o.stake === "object" ? o.stake : {};
+  // impacts：缺字段或不是数组记 null（按无影响处理，不回退别的加分）；条目只做形状清洗，对象与依据在 buildPlan 核对
+  const impacts = Array.isArray(o.impacts) ? o.impacts.slice(0, 4).filter(x => x && typeof x === "object").map(x => ({ id: txt(x.id, 40), tier: Number(x.tier), ev: String(x.ev == null ? "" : x.ev).slice(0, 120) })) : null;
   return {
+    impacts,
     route: p(o.route, ["talk", "auto", "check", "impossible"], "talk", "route"),
     block: pick(o.block, Object.keys(BLOCK_TEXT), "none"),
     read: txt(o.read, 160),
@@ -506,6 +528,18 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   const plan = { actionId: randomUUID(), ver: S.ver, input, publicText: J.hidden && J.public ? J.public : input, hiddenIntent: !!J.hidden, route: J.route, block: J.block, acts: [], confirms: [], stake: { ...J.stake }, effects: [], great: [], rec, auto: false, expr: J.expr || "" };
   // 裁判报的暗轨代号：只留本幕此刻确实还开着的（闭集之外、已达成的、别的幕的一律丢掉）
   { const okKeys = [...openTracks(S, sc).map(t => t.key), ...(allyOpen(S, sc) ? [sc.tracks.ally.key] : [])]; plan.tracks = [...new Set((J.tracks || []).filter(k => okKeys.includes(k)))]; for (const k of (J.tracks || [])) if (!okKeys.includes(k)) note(`track:${k}`, "blocked", "不是本幕此刻还开着的暗线"); }
+
+  // 裁判报的好感影响：只留对主对象、档位在闭集内、依据确是原话连续片段的一条；其余归零并记进核账对照
+  plan.impact = null;
+  if (AFF_JUDGE) {
+    const flat = (t) => String(t).normalize("NFKC").replace(/\s+/g, "");
+    if (!J.impacts) note("impacts", "blocked", "裁判没有给出 impacts，按无影响处理");
+    for (const x of (J.impacts || [])) {
+      const why = x.id !== npc ? "对象不是在场的主对象" : !Number.isInteger(x.tier) || Math.abs(x.tier) > AFF_JUDGE.maxAbsTier ? "档位不在闭集内" : x.tier === 0 ? "" : flat(x.ev).length < 2 || !flat(input).includes(flat(x.ev)) ? "依据不是原话里的连续片段" : plan.impact ? "每人每回合最多一条" : "";
+      if (why) note(`impact:${x.id}`, "blocked", why);
+      else if (x.tier !== 0) plan.impact = { id: npc, tier: x.tier, ev: x.ev.slice(0, AFF_JUDGE.evidenceChars) };
+    }
+  }
 
   const bare = (t) => String(t).replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
   for (const a of J.acts) {
@@ -1168,6 +1202,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   // 后台暗轨、亲密互动的好感、关系突破转盟友（判定卡上的预告不算：掷骰前不剧透）
   if (plan.cons && plan.cons.mode === "residual") { const x = consNow(S, sc).find(y => y.id === plan.cons.id); if (x && x.p.now) ctx.consNote.push(x.p.now); }
   if (!choice.preview) settleTracks(S, sc, plan, tier, ctx);
+  if (!choice.preview) settleImpact(S, sc, plan, tier, pre);
   r.affinity = Math.max(AFF_MIN, Math.min(AFF_MAX, r.affinity));
   // 好感升降的显性提示：本回合前后一对照，变了就给一句「某某好感 +X」（不进执笔的【已定】，只进结果条）
   const dAff = r.affinity - pre.affinity, tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...ctx.tips];

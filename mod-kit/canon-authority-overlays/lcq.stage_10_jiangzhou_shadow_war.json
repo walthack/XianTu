@@ -338,6 +338,132 @@
           "role": "侍女"
         }
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_01_jiangzhou_order]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_02_yeying_pass]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_03_ninja_trace]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_04_left_army_review]",
+      "afterKey": "worldActor",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_05_war_funds]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_06_ruined_temple]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_07_preemptive_strike]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_08_lair_reversal]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_09_yin_yang_fish]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s10_10_xiaozi_crisis]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yeying_seat_struggle]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_interrogated]",
+      "afterKey": "exploration",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.blacksea_vault_split]",
+      "afterKey": "exploration",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.yuanxingjian_disposed]",
+      "afterKey": "evidence",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

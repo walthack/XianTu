@@ -85,7 +85,8 @@ test('1 s01_06：builtins 与 overlay 同步、Demo 不再追加、短语 ≤8',
   const { applyCanonAuthorityOverlay } = await import('../scripts/canon-authority-overlay.mjs');
   const overlay = json('mod-kit/canon-authority-overlays/lcq.stage_01.json');
   const ops = overlay.ops.filter(o => o.path.startsWith(`scenario.events[id=${S0106}]`));
-  assert.equal(ops.length, 3);
+  // 3 条是这次修的；第 4 条是 PR-B 给这一拍加的 sharedExperience: suppress 标记（现内置关里已有，重放时原样跳过）。
+  assert.equal(ops.length, 4);
   const replay = oldStage01();
   applyCanonAuthorityOverlay(replay, { ...overlay, ops });
   assert.equal(JSON.stringify(replay), JSON.stringify(stage), 'overlay op 套在改前 builtins 上得到现 builtins');

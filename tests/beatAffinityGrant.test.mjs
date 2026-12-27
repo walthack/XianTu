@@ -1,6 +1,7 @@
 // 人物关系与好感跨关方案第 3 步：拍后果 affinityGrant（国家线关键大事按清单加好感）。
 // 这里只验证机制，用真实运行时走清羽记第一关末拍 lcq.event.s01_05（王哲），清单只在内存里临时挂——
 // 哪些拍、给谁、给哪一档用户还没定，内置关的数据一条都没加（最后一条测试钉着）。
+// PR-B 起，没进清单的事件在数据上逐条标了 sharedExperience: suppress，一刀切共历不再自动发（规则库 R-063）。
 // 冻结文件 runtime.ts 不改：结算入口是它现成的 settleBeatConsequences 调用；一刀切共历加分靠「登记成已结算」让开。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,15 +63,24 @@ const toNextStage = save => withFixedHost(async () => {
   return result.saveData;
 });
 
-test('现状对照（没挂清单）：末拍完成当轮不加；要再推进一轮，一刀切共历才给王哲加一档——这就是末拍漏发的来源', async () => {
-  const done = await finish(W.before);
-  assert.ok(rt(done.save).completedEventIds.includes(BEAT) || rt(done.save).eventActionStates?.[BEAT]);
-  assert.equal(fav(done.save), START, '完成当轮没有加');
-  assert.deepEqual(done.grants.filter(g => g.characterId === WZ), []);
-  let save = done.save, total = [];
-  for (let n = 0; n < 3; n++) { const out = await advance(save); save = out.saveData; total.push(...(out.affinityGrants || [])); }
-  assert.equal(fav(save), START + CRITICAL, '多推进几轮后，一刀切共历给了关键拍那一档');
-  assert.equal(total.filter(g => g.characterId === WZ && g.eventId === BEAT).length, 1);
+test('没挂清单的拍（数据上标了 sharedExperience: suppress）：完成当轮、之后再推进都不加；拿掉标记，一刀切共历照旧给一档（机制和数值没动）', async () => {
+  assert.equal(beatOf(W.before).sharedExperience, 'suppress', '内置关的这一拍已标 suppress');
+  const walk = async start => {
+    const done = await finish(start);
+    assert.ok(rt(done.save).completedEventIds.includes(BEAT) || rt(done.save).eventActionStates?.[BEAT]);
+    assert.equal(fav(done.save), START, '完成当轮没有加');
+    assert.deepEqual(done.grants.filter(g => g.characterId === WZ), []);
+    let save = done.save; const total = [];
+    for (let n = 0; n < 3; n++) { const out = await advance(save); save = out.saveData; total.push(...(out.affinityGrants || [])); }
+    return { save, total };
+  };
+  const marked = await walk(W.before);
+  assert.equal(fav(marked.save), START, '标了 suppress：多推进几轮也不加');
+  assert.deepEqual(marked.total.filter(g => g.characterId === WZ), []);
+  const bare = clone(W.before); delete beatOf(bare).sharedExperience;
+  const unmarked = await walk(bare);
+  assert.equal(fav(unmarked.save), START + CRITICAL, '没标的拍：一刀切共历仍给关键拍那一档');
+  assert.equal(unmarked.total.filter(g => g.characterId === WZ && g.eventId === BEAT).length, 1);
 });
 
 test('挂了清单：这一拍完成的当下就结算，档位值取数值表，变化进玩家可见的好感流，回执记下', async () => {
@@ -233,17 +243,29 @@ test('内容检查：不存在的人物、数值表里没有的档位、写错�
   assert.ok(bare.some(message => /only settles when the beat is completed through playerCompletionContract/.test(message)), JSON.stringify(bare));
 });
 
-test('内置关和内容包里一条 affinityGrant 都没挂，也没有新增 sharedExperience: suppress：清单和数值等用户定', () => {
+test('内置关和内容包里一条 affinityGrant 都没挂；没进作者奖励清单、还会自动发共历加分的事件都标了 sharedExperience: suppress（PR-B），只剩合规待裁定的七拍和人物线的拍', () => {
   const dir = new URL('../src/modules/scenarioMods/builtins/data/', import.meta.url);
-  let suppressed = 0;
   for (const file of readdirSync(dir).filter(name => name.endsWith('.json'))) {
     const events = JSON.parse(readFileSync(new URL(file, dir), 'utf8')).scenario?.events || [];
-    for (const event of events) {
-      assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${file} ${event.id}`);
-      if (event.sharedExperience === 'suppress') suppressed++;
-    }
+    for (const event of events) assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${file} ${event.id}`);
   }
-  for (const mod of W.mods) for (const event of mod.scenario.events) assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${mod.manifest.id} ${event.id}`);
-  // 关卡文件里原有 3 处 suppress，这次没有动；给全库事件打 suppress 属于「关掉一刀切共历」的内容决定，不在这次改动里。
-  assert.equal(suppressed, 3);
+  // 按游戏实际装载的关卡（内置关＋内容包整拍替换）核对：有关联人物、没标 suppress 的事件。
+  const open = [];
+  for (const mod of W.mods) for (const event of mod.scenario.events) {
+    assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${mod.manifest.id} ${event.id}`);
+    // 人物线的拍不用标：好感只由线自己的回执写，完成时已登记成「共历已发」（questLineEffects）。
+    if (event.sharedExperience !== 'suppress' && (event.relatedCharacterIds || []).length && !event.questLineBeatId) open.push(`${mod.manifest.id}:${event.id}`);
+  }
+  // 这七拍标着【合规项·待用户裁定】，一个字不动、补丁表也不加 op（mergedStepBatch3／4／5／7），所以没有标；它们仍走一刀切共历，等用户裁定。
+  assert.deepEqual(open.sort(), [
+    'lcq.stage_02:lcq.event.charge_sudaji_fee',
+    'lyl.han_palace_endgame:lyl.event.lvji_defiles_consort',
+    'lyl.luoyang_coup:lyl.event.s06_01b',
+    'lyl.luoyang_coup:lyl.event.s06_05',
+    'lyl.taiquan_afterfall:lyl.event.pan_yu_tentacle_clash',
+    'lyl.taiquan_afterfall:lyl.event.xiaozi_binds_yu_sisters',
+    'lyl.taiquan_afterfall:lyl.event.xingyin_beast_traps',
+  ]);
+  // 数值表没有调成 0：机制还在，作者清单挂上去照发。
+  assert.ok(GAME_NUMBERS.affinity.eventGrant.normal > 0 && GAME_NUMBERS.affinity.eventGrant.critical > 0);
 });

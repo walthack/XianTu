@@ -201,8 +201,8 @@ test('P1-2 内置关预填的关系名没有一条被写入判定当成名分（
   assert.deepEqual([...new Set(labels.filter(label => A.claimsIntimateTitle(label)))], []);
 });
 
-test('P1-2 两个写入口同一套判定：模型指令链、国家线拍后果（检查与结算）都拦肯定句、放否定句；国家线对「主仆」的原保护还在', async () => {
-  for (const [label, written] of [['夫妾', false], ['妻子', false], ['小妾', false], ['不是朋友而是正妻', false], ['不再是情人', true], ['前任未婚妻', true], ['仆从', true], ['主仆', true]]) {
+test('P1-2 两个写入口同一套判定：模型指令链、国家线拍后果（检查与结算）都拦肯定句、放否定句；主仆、仆从两个入口都不许写', async () => {
+  for (const [label, written] of [['夫妾', false], ['妻子', false], ['小妾', false], ['不是朋友而是正妻', false], ['不再是情人', true], ['前任未婚妻', true], ['仆从', false], ['主仆', false], ['不是主仆', true]]) {
     const save = loadLikeGame('han-mid');
     await runModelCommands(save, [{ action: 'set', key: '社交.关系.孙寿.与玩家关系', value: label }]);
     assert.equal(recordOf(save, SUN_SHOU).与玩家关系, written ? label : '虚与委蛇', `模型写「${label}」`);
@@ -215,7 +215,7 @@ test('P1-2 两个写入口同一套判定：模型指令链、国家线拍后果
     assert.equal(BC.settleBeatConsequences(save, { worldTurn: 1 }, { id: 'test.event', consequences: [consequence(label)] }, 'act', 'success', () => true), 0, label);
     assert.equal(save.社交.关系[SUN_SHOU].与玩家关系, '虚与委蛇', label);
   }
-  // 主仆涉及归属解锁：国家线校验原有的 JOINED_RELATION_RE 保护不因这次修名分取消。
+  // 主仆涉及归属解锁：国家线校验原有的 JOINED_RELATION_RE 保护不因这次修名分取消；模型一侧 PR-B 起同样拒写（上面的「仆从」「主仆」）。
   assert.match(String(BC.checkBeatConsequence(consequence('主仆'), known)), /joined\/settled/);
   assert.match(String(BC.checkBeatConsequence(consequence('投靠'), known)), /joined\/settled/);
   assert.equal(BC.checkBeatConsequence(consequence('被救'), known), undefined);
@@ -472,22 +472,23 @@ async function reload(save) {
 }
 const settle = (save, effect) => BC.settleBeatConsequences(save, rtOf(save), { id: 'r2.event', consequences: [effect] }, 'act', 'success', () => true);
 
-test('R2 A 模型和国家线检查、结算同判名分，国家线另禁归属', async () => {
+test('R2 A 模型和国家线检查、结算同判名分，归属两边都禁', async () => {
   for (const [label, allowed] of [['结发之妻', false], ['程宗扬的结发之妻', false], ['不是朋友乃是正妻', false],
-    ['朋友而非情人', true], ['不再是情人', true], ['吕冀之妻', true], ['秦桧之妻', true], ['主仆', true]]) {
+    ['朋友而非情人', true], ['不再是情人', true], ['吕冀之妻', true], ['秦桧之妻', true], ['主仆', false], ['投靠为主仆', false]]) {
     const save = loadLikeGame('han-mid');
     const npc = recordOf(save, SUN_SHOU);
     const before = npc.与玩家关系;
     const commands = await runModelCommands(save, [{ action: 'set', key: '社交.关系.孙寿.与玩家关系', value: label }]);
     assert.equal(commands.length, Number(allowed), label);
     assert.equal(npc.与玩家关系, allowed ? label : before, label);
-    if (!allowed) {
+    // 「主仆」两个字提示词的写入规则里本来就有，原文泄露只查名分那几条。
+    if (!allowed && !label.includes('主仆')) {
       assert.ok(!buildScenarioStoryPrompt(save, '孙寿').includes(label), label);
       assert.ok(!cardText(save, SUN_SHOU).includes(label), label);
     }
     npc.与玩家关系 = before;
     const effect = { kind: 'relationLabel', characterId: SUN_SHOU, relation: label };
-    const country = allowed && label !== '主仆';
+    const country = allowed;
     assert.equal(BC.checkBeatConsequence(effect, { characterIds: new Set([SUN_SHOU]) }) === undefined, country, label);
     assert.equal(settle(save, effect), Number(country), label);
     assert.equal(npc.与玩家关系, country ? label : before, label);
@@ -518,7 +519,9 @@ test('R2 C 惊理无回执和否定名分都不解除 19 上限，模型分批�
     const save = loadLikeGame('han-mid');
     const npc = recordOf(save, JING_LI);
     Object.assign(npc, { 好感度: 19, 与玩家关系: '相识' });
-    if (label === '情人') npc.与玩家关系 = label;
+    // 心腹是归属标签：模型写不进（PR-B），这里直接摆进存档，只看标签本身对上限的作用。
+    if (label === '心腹') assert.equal((await runModelCommands(clone(save), [{ action: 'set', key: '社交.关系.惊理.与玩家关系', value: label }])).length, 0, '模型写「心腹」被拒');
+    if (label === '情人' || label === '心腹') npc.与玩家关系 = label;
     else await runModelCommands(save, [{ action: 'set', key: '社交.关系.惊理.与玩家关系', value: label }]);
     assert.equal(npc.与玩家关系, label);
     const other = clone(save);

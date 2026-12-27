@@ -591,7 +591,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.yang_yuhuan_report",
@@ -646,7 +647,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.jia_wenhe_plan",
@@ -701,7 +703,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.soul_summoning",
@@ -758,7 +761,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.bai_nichang_defeat",
@@ -813,7 +817,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.liangzhou_victory",
@@ -868,7 +873,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.release_jingnian",
@@ -925,7 +931,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.su_sha_identified",
@@ -982,7 +989,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.xiao_zi_departure",
@@ -1032,7 +1040,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_crisis_final",
@@ -1084,7 +1093,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

@@ -8,6 +8,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -43,8 +44,8 @@ const MERGED = {
 const KEPT = { [S5]: ['s05_10', 's05_12', 's05_13', 's05_15', 'debut_xiaozi'].map(E), [S6]: [] };
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
-const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
-const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, JSON.parse(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
+const BEFORE = Object.fromEntries(STAGES.map(s => [s, parseSansSuppress(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
+const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, parseSansSuppress(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
 const OLD_EVENT = Object.fromEntries(STAGES.flatMap(s => BEFORE[s].scenario.events.map(e => [e.id, e])));
 const OLD = Object.fromEntries(Object.entries(OLD_EVENT).map(([id, e]) => [id, e.playerCompletionContract]));
 const eventOf = id => NOW[MERGED[id]?.stage || STAGES.find(s => KEPT[s].includes(id))].scenario.events.find(e => e.id === id);
@@ -131,14 +132,14 @@ test('第六批保留的拍（该留①）与两关其余部分：和并步前�
   const twins = ['lcq.stage_04b_lingfei_baiyi_crisis', 'lcq.stage_05b'];
   // 用户 2026-12-02 21:19（裁定 #249）：05b 揭开身份一拍的收尾按钮改了三处文字（tests/shanghouLabelAfterReveal.test.mjs 钉着新字），抹掉这三处后整份逐字比
   const sansRevealText = text => {
-    const doc = JSON.parse(text);
+    const doc = parseSansSuppress(text);
     const confirm = doc.scenario.events.find(e => e.id === 'lcq.event.shanghou_revealed').playerCompletionContract.actions.find(x => x.id === 'confirm_zhu_is_shanghou');
     confirm.label = confirm.actionText = confirm.outcomeText.success = '';
     return doc;
   };
   // 藻丝一拍并步（剧情策划 2026-12-04 选乙，mergedStepAlgaeSilk.test.mjs 钉）：04b 抹掉这一拍的合同后整份逐字比
   const sansAlgae = text => {
-    const doc = JSON.parse(text);
+    const doc = parseSansSuppress(text);
     doc.scenario.events.find(e => e.id === 'lcq.event.side_biling_algae_silk').playerCompletionContract = null;
     return doc;
   };

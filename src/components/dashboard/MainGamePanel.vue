@@ -1124,6 +1124,7 @@ import { tickRareEncounters } from '@/modules/scenarioMods/rareEncounters';
 import { logError, logEvent } from '@/modules/diagnostics/log';
 import { summarizeError, summarizeList } from '@/modules/diagnostics/errorSummary';
 import { issueFreeActionJudgement, settleFreeActionTurn } from '@/modules/scenarioMods/freeAction/turn';
+import { noteJudgeBeat, type JudgedImpacts } from '@/modules/scenarioMods/affinityJudge';
 import { settleSelfConsumable, settleButtonUses, renderSelfConsumableBlock, renderSelfConsumableReceipt } from '@/modules/scenarioMods/freeAction/selfConsumable';
 import { freeActionConfig } from '@/modules/scenarioMods/freeAction/config';
 import { finishCombatNarrative } from '@/modules/sceneModule/host/combatWriteback';
@@ -2765,6 +2766,8 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   let routedBeatIntent: { certainty: string; evidenceLength: number } | undefined;
   // 掷骰来源第二档：没落到作者动作的自由句，模型报的动作风险（路由已复核类别与证据）。
   let routedModelRisk: { kind: string; source: string } | undefined;
+  // 好感判定：这一趟发过行动识别请求才有（裁判路径）；没有＝旧通道。
+  let routedAffinityJudge: JudgedImpacts | undefined;
   // 判定确认后的二次执行：票取自判定回执，不再重跑 intent。
   const followUpFreeAction = execution?.resolution?.authorityReceipt?.kind === 'free_action_judgement';
   // 拍子判定判中开放世界问题行动、先出了判定卡：确认后的二次执行沿用当初判中的选择，不再重跑意图（REPORT-8091 P1-1）。
@@ -2850,6 +2853,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
       skipKeywordPreflightFromIntent = intent.skipKeywordPreflight;
       freeTextStatusResolution = intent.freeTextStatusResolution;
       intentRoute = { kind: intent.kind, usedModel: intent.usedModel, skipKeywordPreflight: intent.skipKeywordPreflight, ...(intent.reason ? { reason: intent.reason } : {}) };
+      routedAffinityJudge = intent.affinityJudge;
       if (intent.kind === 'free') {
         routedFreeText = true;
         routedFreeActionTickets = intent.freeActionTickets ?? [];
@@ -2899,6 +2903,9 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
       }
     }
   }
+  // 好感判定（人物关系方案 PR-B）：把这一拍的裁判结果记进存档——只收集，结算在模型指令校验链里（作者事件之后、模型 add 之前）。
+  // 没进裁判路径的发送清掉上一拍的记录（旧通道）；判定确认后的二次执行不重记，沿用签发那一回合记下的同一回执。
+  if (saveData && !isFollowUpExecution && noteJudgeBeat(saveData as any, routedAffinityJudge, inputText.value.trim())) await persistJudgementSave(saveData);
   // 重要桥段推进卡片：输入框里的话被识别为要推进卡片动作时，只高亮卡片提示确认，不推进。
   // 判定确认后的二次执行沿用当初点卡片的确认。
   const keyBeatAttempt = [routedIntentAction, buttonSelected ? selectedScenarioEngineAction.value : undefined]

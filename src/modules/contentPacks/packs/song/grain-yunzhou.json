@@ -92,7 +92,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.junzhou"
+        "locationId": "liuchao.location.junzhou",
+        "sharedExperience": "suppress"
       }
     ],
     "chapterBindings": {

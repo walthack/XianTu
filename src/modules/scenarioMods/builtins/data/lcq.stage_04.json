@@ -2193,7 +2193,8 @@
               "dayPart": "夜"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_02",
@@ -2729,7 +2730,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_03",
@@ -2838,7 +2840,8 @@
               "dayPart": "白天"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_04",
@@ -2944,7 +2947,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.yeao_village"
+        "locationId": "lcq.location.yeao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_05",
@@ -3195,7 +3199,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_06",
@@ -3273,7 +3278,8 @@
               "previousBeat": "易虎被洪水卷走，易彪磕头送别。"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_07",
@@ -3374,7 +3380,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04_03_ins_le_mingzhu_pan_secret",

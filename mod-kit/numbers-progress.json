@@ -1010,6 +1010,38 @@
     },
     "caps": {
       "liftForRomanceLineOwners": true
+    },
+    "judge": {
+      "note": "AI 好感判定（人物关系方案 PR-B，2026-12-27 用户批准落地）：裁判请求（行动识别）只报闭集档位 -3..+3 与玩家原话依据，代码换算分值。分值＝tierBase[|档位|] × 正向阻力 × 重复递减；负向不打折、不递减。取整：对绝对值四舍五入（逢 .5 进位），非零档位在重复系数不为 0 时至少变动 minAppliedAbs，深度敌对阶段不会被取整成 0；重复系数为 0（窗口内同一人正向次数用尽）才是 0，窗口过后恢复。数值为起始值，待真模型校准。",
+      "enabled": true,
+      "maxAbsTier": 3,
+      "tierBase": {
+        "1": 2,
+        "2": 5,
+        "3": 10
+      },
+      "resistance": {
+        "lowStance": 0.5,
+        "deepHostileAtOrBelow": -60,
+        "deepHostile": 0.25
+      },
+      "minAppliedAbs": 1,
+      "repeat": {
+        "windowMinutes": 1440,
+        "factors": [
+          1,
+          0.5,
+          0.25,
+          0
+        ]
+      },
+      "evidenceChars": 30,
+      "context": {
+        "memories": 2,
+        "memoryChars": 40,
+        "motiveChars": 60
+      },
+      "statsKeep": 40
     }
   },
   "reputation": {

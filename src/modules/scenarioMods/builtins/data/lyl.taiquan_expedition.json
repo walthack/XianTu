@@ -1004,7 +1004,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.reconnoiter",
@@ -1061,7 +1062,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.du_zong_raid",
@@ -1115,7 +1117,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.fruit_conflict",
@@ -1173,7 +1176,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.escape_taiquan",
@@ -1230,7 +1234,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

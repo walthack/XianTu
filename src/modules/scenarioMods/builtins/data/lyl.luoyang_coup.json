@@ -4970,7 +4970,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_01b",
@@ -5130,7 +5131,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_03",
@@ -5231,7 +5233,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_04",
@@ -5314,7 +5317,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_04b",
@@ -5399,7 +5403,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_05",
@@ -5597,7 +5602,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

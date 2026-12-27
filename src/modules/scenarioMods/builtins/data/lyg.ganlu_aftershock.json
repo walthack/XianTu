@@ -5306,7 +5306,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_02_beat",
@@ -5346,7 +5347,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_03_beat",
@@ -5732,7 +5734,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_04_beat",
@@ -5772,7 +5775,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_05_beat",
@@ -5812,7 +5816,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_06_beat",
@@ -5852,7 +5857,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_07_beat",
@@ -5892,7 +5898,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_08_beat",
@@ -5932,7 +5939,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.ganlu_aftershock_09_beat",
@@ -5972,7 +5980,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

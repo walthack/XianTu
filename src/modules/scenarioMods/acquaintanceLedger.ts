@@ -148,6 +148,17 @@ export function claimsIntimateTitle(label: unknown): boolean {
   return claimsCurrentRelation(label, TITLE_CLAIM_RE);
 }
 
+/** 主仆一类的归属说法里，NON_TITLE_JOINED_RE 之外模型也不许写的几个词（仆从是归属，裁定簿 #259）。 */
+const SERVANT_CLAIM_RE = /仆从|奴仆|仆人|家仆|家奴|认主|效命|收服/;
+const JOINED_CLAIM_RE = new RegExp(`${NON_TITLE_JOINED_RE.source}|${SERVANT_CLAIM_RE.source}`, 'g');
+/**
+ * 这段关系文字有没有**声称**主仆或归属（主仆、主从、仆从、部属、效忠、投靠、归顺……）。写入口用的严判定，口径同 claimsIntimateTitle：
+ * 只看同一小段内肯定的当前说法，否定、过去不算。归属会放开好感上限、算作已入伙，只由事件落地，模型指令不许写（人物关系方案 PR-B）。
+ */
+export function claimsJoinedRelation(label: unknown): boolean {
+  return AFFIRMED_JOINED_LABELS.has(String(label ?? '').trim()) || claimsCurrentRelation(label, JOINED_CLAIM_RE);
+}
+
 /** 去掉关系文字里声称名分的那几段，别的原样留下（「下属/情人」→「下属」）。没有声称名分的原文返回。 */
 export function withoutTitleClaims(label: unknown): string {
   const text = String(label ?? '');

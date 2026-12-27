@@ -2649,7 +2649,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_02",
@@ -2702,7 +2703,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_03",
@@ -2755,7 +2757,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_04",
@@ -3241,7 +3244,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_05",
@@ -3292,7 +3296,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_06",
@@ -3342,7 +3347,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_07",
@@ -3393,7 +3399,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_08",
@@ -3444,7 +3451,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_09",
@@ -3528,7 +3536,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_10",
@@ -3583,7 +3592,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_11",
@@ -3660,7 +3670,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_12",
@@ -3715,7 +3726,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_13",
@@ -3795,7 +3807,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_14",
@@ -3874,7 +3887,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.south_wild_valley"
+        "locationId": "liuchao.location.south_wild_valley",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_15",
@@ -3926,7 +3940,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.biyu_village"
+        "locationId": "liuchao.location.biyu_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_16",
@@ -3975,7 +3990,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.biyu_village"
+        "locationId": "liuchao.location.biyu_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_17",
@@ -4039,7 +4055,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.biyu_village"
+        "locationId": "liuchao.location.biyu_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_18",
@@ -4091,7 +4108,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.biyu_village"
+        "locationId": "liuchao.location.biyu_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_19",
@@ -4186,7 +4204,8 @@
             }
           ]
         },
-        "locationId": "liuchao.location.biyu_village"
+        "locationId": "liuchao.location.biyu_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.haishen_hall_merfolk",
@@ -4239,7 +4258,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.xieyi_biling_war",
@@ -4295,7 +4315,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.weapon_deal_with_geluo",
@@ -4406,7 +4427,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.guiwangdong_coop_pact",
@@ -4490,7 +4512,8 @@
               "sceneLocation": "南荒山谷"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ice_gu_coercion",
@@ -4552,7 +4575,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.persuade_wuerlang",
@@ -4599,7 +4623,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.spot_dong_informant",
@@ -4667,7 +4692,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ruins_ghost_warriors",
@@ -4735,7 +4761,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.enter_dong_with_migu",
@@ -4905,7 +4932,8 @@
               "locationId": "liuchao.location.guiwang_dong"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.xiaozi_first_appears",
@@ -5000,7 +5028,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.pull_harpoon_lemingzhu",
@@ -5053,7 +5082,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.regroup_caravan_envoy",
@@ -5168,7 +5198,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.wuerlang_slays_dagu",
@@ -5259,7 +5290,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.yiyang_repels_yinsha",
@@ -5334,7 +5366,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.biling_bay_stance",
@@ -5435,7 +5468,8 @@
               "fallbackText": "你赶到海湾，黑舌已被巨蚌夹住双脚，溺死在水下。蛇傀命令焚村，你把他交给武二郎应对。武二郎斩杀蛇傀，将头颅钉在竹架上，众人阻止了焚村。"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.huamiao_coop_boundary",
@@ -5499,7 +5533,8 @@
         },
         "presentation": {
           "playerLine": "我跟云苍峰谈清进鬼王峒的合作边界。"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_xi_furen_trade_route",
@@ -5552,7 +5587,8 @@
           ],
           "settleBy": "outcome"
         },
-        "locationId": "liuchao.location.baiyi"
+        "locationId": "liuchao.location.baiyi",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.zhu88_heimohai_chat",
@@ -5653,7 +5689,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.side_biling_algae_silk",

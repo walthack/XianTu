@@ -52,7 +52,8 @@
               "sceneLocation": "海神殿"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.biling_bay_stance",
@@ -118,7 +119,8 @@
               "sceneLocation": "碧鲮海湾"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.wuerlang_slays_dagu",
@@ -182,7 +184,8 @@
               "sceneLocation": "古道秘营"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.yiyang_repels_yinsha",
@@ -236,7 +239,8 @@
               "sceneLocation": "南荒山谷"
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },
@@ -304,7 +308,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   }

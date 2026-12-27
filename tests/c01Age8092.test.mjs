@@ -505,6 +505,8 @@ const guardedSave = () => {
   const s = fresh();
   R.enforceScenarioNpcAdulthood(s);
   s.社交.关系.临时路人 = { 名字: '临时路人', 好感度: 0 };
+  // 夹具停在 s02_02 刚完成、共历加分还没发的那一刻；好感统一结算会让模型 add 给作者加分让位，这里先登记成已发，只测年龄护栏。
+  rt(s).affinityGrantedEventIds.push(...rt(s).completedEventIds.filter(id => !rt(s).affinityGrantedEventIds.includes(id)));
   return s;
 };
 const runOne = async (s, cmd) => PIPE.validateModelCommandPipeline([structuredClone(cmd)], s);

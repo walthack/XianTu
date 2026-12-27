@@ -4068,7 +4068,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_02_cement_fortress",
@@ -4451,7 +4452,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_03_protect_yueshuang",
@@ -4493,7 +4495,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_04_xingyue_appears",
@@ -4876,7 +4879,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_05_wangtao_breaks",
@@ -4918,7 +4922,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_06_snow_battle",
@@ -4960,7 +4965,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_07_camp_falls",
@@ -5002,7 +5008,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_08_jiangzhou_lockdown",
@@ -5042,7 +5049,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_09_grain_plan",
@@ -5082,7 +5090,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s11_10_sanchuankou_defeat",
@@ -5122,7 +5131,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.qiushaojun_breaks_with_linzhilan",
@@ -5183,7 +5193,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.sanchuankou_result_rumor",
@@ -5255,7 +5266,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

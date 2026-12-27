@@ -15,6 +15,8 @@ import { logGateRefusal } from './refusalLog';
 import { scenarioPlayerId } from '../playerIdentity';
 import { selfConsumableTarget } from '../selfConsumableIntent';
 import { isRegistryPerson } from '../characterResolver';
+import { tierOf } from '../affinityLadder';
+import { GAME_NUMBERS } from '../../sceneModule/numbers';
 
 export interface FreeActionTicket {
   actionClass: ActionClass;
@@ -221,4 +223,71 @@ export function localTargetlessTickets(playerText: string, existing: readonly Fr
     out.push({ actionClass: spec.actionClass as ActionClass, variant: spec.variant, targetId: null, degree: local.degree, performed: 'yes', evidence: [...word].slice(0, cfg.ticket.evidenceChars).join(''), itemId: null });
   }
   return out;
+}
+
+// ───────────── 好感影响 impacts（AI 好感判定协议，人物关系方案 PR-B） ─────────────
+/**
+ * 裁判请求（行动识别）顺带报的好感影响：恒为数组，空数组＝这一句对谁都没有影响；每人每轮最多一条。
+ * 模型只报闭集档位（-maxAbsTier..+maxAbsTier 的整数）和玩家原话依据，不报分值；分值由代码换算（affinityJudge.tierAffinityDelta）。
+ * 这里只做名单与校验：依据只核对「确是玩家原话里的连续片段」，不按关键词判善恶；问句、假设、转述由模型按提示不列。
+ */
+export interface AffinityImpact { id: string; tier: number; ev: string }
+export interface ImpactDiscard { reason: string; id?: string }
+/** ok＝拿到数组（可以是空的）；missing_field＝回包没有 impacts 字段；bad_shape＝不是数组。后两种一律按没有影响算，不回退旧通道。 */
+export type ImpactStatus = 'ok' | 'missing_field' | 'bad_shape';
+export interface ImpactValidation { status: ImpactStatus; impacts: AffinityImpact[]; discards: ImpactDiscard[] }
+
+const IMPACT_KEYS = ['id', 'tier', 'ev'];
+export const affinityJudgeConfig = () => GAME_NUMBERS.affinity.judge;
+const clip = (text: unknown, chars: number): string => [...String(text ?? '')].slice(0, chars).join('');
+
+/** 裁判请求用的精简人物上下文：立场（好感档与当前关系名）、动机（本关身份）、近期关键记忆。只读存档，不带内部备注。 */
+export function affinityPeopleOf(save: SaveData): Array<{ id: string; name: string; stance: string; relation?: string; motive?: string; memories?: string[] }> {
+  const cfg = affinityJudgeConfig().context;
+  return freeActionRosterOf(save).map(entry => {
+    const profile = relationshipOf(save as any, entry.id)?.profile as { 好感度?: unknown; 与玩家关系?: unknown; 记忆?: unknown } | undefined;
+    const tier = tierOf(Number(profile?.好感度) || 0);
+    const canon = canonCharacterOf(save, entry.id) as { role?: unknown } | undefined;
+    const memories = (Array.isArray(profile?.记忆) ? profile.记忆 : []).filter((item): item is string => typeof item === 'string' && item.trim() !== '').slice(-cfg.memories).map(item => clip(item, cfg.memoryChars));
+    return {
+      id: entry.id, name: entry.name, stance: `${tier.name}：${tier.gist}`,
+      ...(typeof profile?.与玩家关系 === 'string' && profile.与玩家关系 ? { relation: profile.与玩家关系 } : {}),
+      ...(typeof canon?.role === 'string' && canon.role ? { motive: clip(canon.role, cfg.motiveChars) } : {}),
+      ...(memories.length ? { memories } : {}),
+    };
+  });
+}
+
+/** 追加到 intent 提示里的 impacts 说明与人物上下文。affinity.judge.enabled 关闭时不调用。 */
+export function impactsPromptSection(save: SaveData): { system: string; payload: { affinityPeople: ReturnType<typeof affinityPeopleOf> } } {
+  const cfg = affinityJudgeConfig(), max = cfg.maxAbsTier;
+  const system = [
+    '好感影响impacts（必填，恒为数组）：玩家这一句里确实对affinityPeople里某人做了或说了什么、足以改变对方对玩家看法的，才列一条{"id","tier","ev"}，不许有别的字段；没有就返回空数组。寒暄、问路、打听、观察、例行公事一律不列。',
+    `id只能取affinityPeople里的id，每人最多一条。tier只填整数档位-${max}..${max}，不要输出分值：-3重大伤害或背叛，-2明显冒犯或损害，-1轻微冒犯，1小的善意或体贴，2明显帮助或投其所好，3重大恩情（救命、履行重诺、为对方担大风险）。`,
+    '按affinityPeople里此人的motive、stance和memories判断这件事对他意味着什么，同一件事对不同的人档位可以不同。',
+    `ev必须逐字摘自玩家原话的连续片段（不超过${cfg.evidenceChars}字）。问句、假设、转述别人的话、否定、只是想想的不列；只许诺将来要做的不按已经做到算。`,
+  ].join('');
+  return { system, payload: { affinityPeople: affinityPeopleOf(save) } };
+}
+
+/** 校验模型报来的 impacts；不合格的条目归零并留原因（调用方记统计），不追问、不回退。名单从存档重新算。 */
+export function validateAffinityImpacts(raw: unknown, playerText: string, save: SaveData): ImpactValidation {
+  if (raw === undefined) return { status: 'missing_field', impacts: [], discards: [{ reason: 'missing_field' }] };
+  if (!Array.isArray(raw)) return { status: 'bad_shape', impacts: [], discards: [{ reason: 'not_array' }] };
+  const cfg = affinityJudgeConfig(), roster = new Set(freeActionRosterOf(save).map(entry => entry.id));
+  const impacts = new Map<string, AffinityImpact>(), discards: ImpactDiscard[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) { discards.push({ reason: 'bad_item' }); continue; }
+    const row = item as Record<string, unknown>, id = typeof row.id === 'string' ? row.id : undefined;
+    const drop = (reason: string) => { discards.push({ reason, ...(id ? { id } : {}) }); };
+    if (Object.keys(row).some(key => !IMPACT_KEYS.includes(key))) { drop('extra_fields'); continue; }
+    if (IMPACT_KEYS.some(key => !(key in row))) { drop('missing_fields'); continue; }
+    if (!id || !roster.has(id)) { drop('unknown_target'); continue; }
+    if (typeof row.tier !== 'number' || !Number.isInteger(row.tier) || Math.abs(row.tier) > cfg.maxAbsTier) { drop('bad_tier'); continue; }
+    if (row.tier === 0) continue; // 模型明说「无影响」：不算丢弃
+    if (typeof row.ev !== 'string' || !evidenceBelongs(playerText, row.ev)) { drop('bad_evidence'); continue; }
+    if (impacts.has(id)) { drop('duplicate_target'); continue; }
+    impacts.set(id, { id, tier: row.tier, ev: clip(row.ev, cfg.evidenceChars) });
+  }
+  return { status: 'ok', impacts: [...impacts.values()], discards };
 }

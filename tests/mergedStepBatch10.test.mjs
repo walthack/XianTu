@@ -12,6 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
 import { sansDecoupledText, sansDecoupling, sansPrefill } from './nationDecoupleExempt.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -37,8 +38,8 @@ const MUST = ['在汉廷朝会上听完', '御史王温舒攻击丞相韦玄成'
 const file = `src/modules/scenarioMods/builtins/data/${AF}.json`;
 // 「飞羽族」统一改成「羽族」（裁定 #252，2026-12-17）：比对前把旧版里的这个词换掉，别的仍逐字比。
 const RENAMED = text => text.replaceAll('飞羽族', '羽族');
-const BEFORE = JSON.parse(RENAMED(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString()));
-const NOW = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
+const BEFORE = parseSansSuppress(RENAMED(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString()));
+const NOW = parseSansSuppress(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
 const OLD_EVENT = BEFORE.scenario.events.find(e => e.id === GRAIN);
 const OLD = OLD_EVENT.playerCompletionContract;
 const NOW_EVENT = NOW.scenario.events.find(e => e.id === GRAIN);

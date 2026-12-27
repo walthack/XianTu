@@ -137,7 +137,8 @@
             }
           }
         ]
-      }
+      },
+      "sharedExperience": "suppress"
     },
     {
       "id": "lcq.event.s07_05_eight_steeds_informed",
@@ -387,7 +388,8 @@
             }
           }
         ]
-      }
+      },
+      "sharedExperience": "suppress"
     }
   ]
 }

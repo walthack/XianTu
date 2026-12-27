@@ -2053,7 +2053,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s01_02",
@@ -2138,7 +2139,8 @@
             "第一支箭钉进你脚边的泥里，箭羽还在抖。段强就在开阔处，背对着那个方向。"
           ]
         },
-        "playerPresence": "required"
+        "playerPresence": "required",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s01_03",
@@ -2208,7 +2210,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s01_04",
@@ -2690,7 +2693,8 @@
             "兽蛮的包围圈在收紧，你和伤者被压向一处低洼；能退的方向正一个个消失。",
             "有人在远处高声喝止，声音穿过喊杀压过来——但你不知道那是冲着谁来的。"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s01_05",
@@ -2760,7 +2764,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s01_06",
@@ -2842,7 +2847,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.debut_yueshuang",
@@ -2886,7 +2892,8 @@
             }
           ]
         },
-        "axisSeq": 9
+        "axisSeq": 9,
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

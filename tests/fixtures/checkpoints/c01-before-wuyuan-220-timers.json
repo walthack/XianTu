@@ -341,8 +341,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "好友",
-              "好感度": 88,
               "当前位置": {
                 "locationId": "lcq.location.grassland",
                 "描述": "草原",
@@ -358,16 +356,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [
-                "和程宗扬是从小的死党，九岁起就认定世上有穿越这回事",
-                "为了找穿越点，下雨天不打伞，在电梯里一层层开门看，还天天爬学校那扇窗",
-                "家里的企业迟早归自己，没工作也不愁，刚买了一辆黄色保时捷",
-                "约程宗扬打篮球时听说他下午飞上海面试，当场决定一起去：北纬三十度，坐飞机穿越的几率高一倍",
-                "带了一大袋穿越用品：帐篷、睡袋、防虫剂、药品、太阳能充电器、讲基础制作的书，还有潜水衣，塞进了头顶行李舱",
-                "飞机上和程宗扬玩“穿越只能带三样东西”，自己选的是《军工制造》、历史年表和一挺重机枪",
-                "飞机遇上雷暴，一道紫色电光从舷窗射进来，打在程宗扬右边太阳穴上",
-                "在飞机上讨论穿越"
-              ],
               "当前外貌状态": "刚从草地上爬起来，还穿着乘机时的便服",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -377,7 +365,19 @@
               },
               "实时关注": true,
               "原关系键": "lcq.character.duan_qiang",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "好友",
+              "好感度": 80,
+              "记忆": [
+                "和程宗扬是从小的死党，九岁起就认定世上有穿越这回事",
+                "为了找穿越点，下雨天不打伞，在电梯里一层层开门看，还天天爬学校那扇窗",
+                "家里的企业迟早归自己，没工作也不愁，刚买了一辆黄色保时捷",
+                "约程宗扬打篮球时听说他下午飞上海面试，当场决定一起去：北纬三十度，坐飞机穿越的几率高一倍",
+                "带了一大袋穿越用品：帐篷、睡袋、防虫剂、药品、太阳能充电器、讲基础制作的书，还有潜水衣，塞进了头顶行李舱",
+                "飞机上和程宗扬玩“穿越只能带三样东西”，自己选的是《军工制造》、历史年表和一挺重机枪",
+                "飞机遇上雷暴，一道紫色电光从舷窗射进来，打在程宗扬右边太阳穴上",
+                "在飞机上讨论穿越"
+              ]
             },
             "lcq.character.yue_shuang": {
               "角色ID": "lcq.character.yue_shuang",
@@ -441,8 +441,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "仇人/施救者",
-              "好感度": -2,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -473,9 +471,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [
-                "在左武军担任骑手"
-              ],
               "当前外貌状态": "女扮男装，英气逼人",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -485,7 +480,12 @@
               },
               "实时关注": true,
               "原关系键": "lcq.character.yue_shuang",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "仇人/施救者",
+              "好感度": -10,
+              "记忆": [
+                "在左武军担任骑手"
+              ]
             },
             "lcq.character.wang_zhe": {
               "角色ID": "lcq.character.wang_zhe",
@@ -546,8 +546,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "恩人/受托者",
-              "好感度": 63,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -581,7 +579,6 @@
                 "护犊如子，宁耗真元不止",
                 "治军有责，明知凶险亦战"
               ],
-              "记忆": [],
               "当前外貌状态": "左武军大将军、太乙真宗掌教，尚在军中",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -591,7 +588,10 @@
               },
               "实时关注": true,
               "原关系键": "lcq.character.wang_zhe",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "恩人/受托者",
+              "好感度": 55,
+              "记忆": []
             },
             "liuchao.character.su_daji": {
               "角色ID": "liuchao.character.su_daji",
@@ -658,8 +658,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "契约主人（程宗扬受其契约约束）",
-              "好感度": 10,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -678,9 +676,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [
-                "在五原城经营白湖商馆"
-              ],
               "当前外貌状态": "妖艳绝伦",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -690,7 +685,12 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.su_daji",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "契约主人（程宗扬受其契约约束）",
+              "好感度": 10,
+              "记忆": [
+                "在五原城经营白湖商馆"
+              ]
             },
             "liuchao.character.ning_yu": {
               "角色ID": "liuchao.character.ning_yu",
@@ -754,8 +754,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "被施救者",
-              "好感度": 5,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -778,7 +776,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [],
               "当前外貌状态": "身姿矫健，神色冷峻",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -788,7 +785,10 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.ning_yu",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "被施救者",
+              "好感度": 5,
+              "记忆": []
             },
             "liuchao.character.lin_cai_quan": {
               "角色ID": "liuchao.character.lin_cai_quan",
@@ -848,8 +848,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "欣赏",
-              "好感度": 13,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -869,7 +867,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [],
               "当前外貌状态": "状态正常",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -879,7 +876,10 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.lin_cai_quan",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "欣赏",
+              "好感度": 5,
+              "记忆": []
             },
             "liuchao.character.zhuo_yunjun": {
               "角色ID": "liuchao.character.zhuo_yunjun",
@@ -935,8 +935,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "太乙真宗御教·烈火法术救下程宗扬(恩人/盟友)",
-              "好感度": 48,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -959,7 +957,6 @@
                 "白天强撑维护太乙真宗名声与仙姑高洁尊严",
                 "不愿外人窥见自己的黑暗/受虐一面"
               ],
-              "记忆": [],
               "当前外貌状态": "状态正常",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -969,7 +966,10 @@
               },
               "实时关注": true,
               "原关系键": "liuchao.character.zhuo_yunjun",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "太乙真宗御教·烈火法术救下程宗扬(恩人/盟友)",
+              "好感度": 40,
+              "记忆": []
             },
             "lcq.character.han_geng": {
               "角色ID": "lcq.character.han_geng",
@@ -1030,8 +1030,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "陌生人",
-              "好感度": 0,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -1060,7 +1058,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [],
               "当前外貌状态": "状态正常",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -1070,7 +1067,10 @@
               },
               "实时关注": true,
               "原关系键": "lcq.character.han_geng",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "陌生人",
+              "好感度": 0,
+              "记忆": []
             },
             "lcq.character.np001": {
               "角色ID": "lcq.character.np001",
@@ -1132,8 +1132,6 @@
                 },
                 "寿元上限": 100
               },
-              "与玩家关系": "陌生人",
-              "好感度": 8,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -1153,7 +1151,6 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [],
               "当前外貌状态": "状态正常",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -1163,7 +1160,10 @@
               },
               "实时关注": true,
               "原关系键": "lcq.character.np001",
-              "首见年": 220
+              "首见年": 220,
+              "与玩家关系": "陌生人",
+              "好感度": 0,
+              "记忆": []
             },
             "lcq.character.agamenon": {
               "角色ID": "lcq.character.agamenon",
@@ -6256,7 +6256,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.s02_02",
@@ -6424,7 +6425,8 @@
                         ]
                       }
                     }
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.s02_03",
@@ -6494,7 +6496,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.s02_04",
@@ -6550,7 +6553,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.s02_05",
@@ -6609,7 +6613,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.s02_06",
@@ -6666,7 +6671,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.baihu_shangguan_escape",
@@ -6719,7 +6725,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.sudaji_south_pact",
@@ -6815,7 +6822,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.wuerlang_joins",
@@ -6915,7 +6923,8 @@
                         "走投无路"
                       ]
                     }
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.ningyu_regicide_offer",
@@ -7087,7 +7096,8 @@
                         "冰蛊"
                       ]
                     }
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.gamble_bond_signed",
@@ -7177,7 +7187,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.charge_sudaji_fee",
@@ -7359,7 +7370,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.iron_bridge_ambush",
@@ -7437,7 +7449,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.rainforest_black_shoal",
@@ -7483,7 +7496,8 @@
                       }
                     ],
                     "settleBy": "outcome"
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.ningyu_enters_gamble",
@@ -7590,7 +7604,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.zixi_taiyi_intercept",
@@ -7637,7 +7652,8 @@
                       }
                     ],
                     "settleBy": "outcome"
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.silent_sheyi_village",
@@ -7719,7 +7735,8 @@
                         "血符"
                       ]
                     }
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lcq.event.charge_sudaji_fee_ins_baihu_price",
@@ -8455,24 +8472,6 @@
                   "name": "黛姬雪娜"
                 }
               },
-              "freeAction": {
-                "log": [],
-                "settled": {},
-                "affinityTurn": {
-                  "lcq.character.duan_qiang": 1,
-                  "lcq.character.yue_shuang": 1,
-                  "liuchao.character.lin_cai_quan": 1,
-                  "lcq.character.np001": 1,
-                  "liuchao.character.zhuo_yunjun": 1,
-                  "lcq.character.wang_zhe": 1
-                },
-                "transferBudget": {},
-                "cooldowns": {
-                  "transfer_qi:lcq.character.yue_shuang": 114048645
-                },
-                "drainLedger": {},
-                "repeatLedger": {}
-              },
               "chronicle": [
                 {
                   "id": "chronicle.lcq.stage_01.lcq.event.s01_01",
@@ -8632,11 +8631,7 @@
                   "stance": "high"
                 },
                 "lcq.character.yue_shuang": {
-                  "stance": "low",
-                  "pending": {
-                    "stance": "mid",
-                    "sinceDay": 79201
-                  }
+                  "stance": "low"
                 },
                 "lcq.character.wang_zhe": {
                   "stance": "high"
@@ -8846,6 +8841,17 @@
                     "药效生效：感官亢奋"
                   ]
                 }
+              },
+              "freeAction": {
+                "log": [],
+                "settled": {},
+                "affinityTurn": {},
+                "transferBudget": {},
+                "cooldowns": {
+                  "transfer_qi:lcq.character.yue_shuang": 114048645
+                },
+                "drainLedger": {},
+                "repeatLedger": {}
               }
             }
           }

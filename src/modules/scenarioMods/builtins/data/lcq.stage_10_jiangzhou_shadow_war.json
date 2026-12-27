@@ -4072,7 +4072,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_02_yeying_pass",
@@ -4112,7 +4113,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_03_ninja_trace",
@@ -4152,7 +4154,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_04_left_army_review",
@@ -4751,7 +4754,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_05_war_funds",
@@ -4791,7 +4795,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_06_ruined_temple",
@@ -4831,7 +4836,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_07_preemptive_strike",
@@ -4871,7 +4877,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_08_lair_reversal",
@@ -4914,7 +4921,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_09_yin_yang_fish",
@@ -4954,7 +4962,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s10_10_xiaozi_crisis",
@@ -4995,7 +5004,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.yeying_seat_struggle",
@@ -5039,7 +5049,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.yuanxingjian_interrogated",
@@ -5097,7 +5108,8 @@
         },
         "exploration": {
           "role": "investigate"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.blacksea_vault_split",
@@ -5152,7 +5164,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.yuanxingjian_disposed",
@@ -5206,7 +5219,8 @@
           ],
           "settleBy": "outcome"
         },
-        "evidence": "正典依据：MiniMax 第246章·粮战「程宗扬告知元行健是自己所杀，秋少君称算自己杀的」。⚠ **来源是台词而非叙述**——但说话的是主角本人在承认自己杀人（无自保动机），秋少君「算自己杀的」构成旁证；且**元行健之死本身两份抽取都有**（deepseek idx 463「因元行健之死与师兄林之澜反目」，只是没说谁杀的）。故本拍成立。正典陈述了事实但未演这场戏（关押处、看守、动手场合两份都没写），故不编那些细节。写作约束（不进提示词）：不得写成他人动手；不得在此提前演秋少君与林之澜翻脸（那是 seq 463）。"
+        "evidence": "正典依据：MiniMax 第246章·粮战「程宗扬告知元行健是自己所杀，秋少君称算自己杀的」。⚠ **来源是台词而非叙述**——但说话的是主角本人在承认自己杀人（无自保动机），秋少君「算自己杀的」构成旁证；且**元行健之死本身两份抽取都有**（deepseek idx 463「因元行健之死与师兄林之澜反目」，只是没说谁杀的）。故本拍成立。正典陈述了事实但未演这场戏（关押处、看守、动手场合两份都没写），故不编那些细节。写作约束（不进提示词）：不得写成他人动手；不得在此提前演秋少君与林之澜翻脸（那是 seq 463）。",
+        "sharedExperience": "suppress"
       }
     ]
   },
