@@ -28,8 +28,17 @@ const resolveCharacter = async (name, stageId) => {
 };
 const resolve = async (name, stageId) => ((await resolveCharacter(name, stageId)).profile?.notes || []).join('\n');
 
-/** 最小存档：一位人物在某关的静态还原结果＋存档里的关系标签＋相识账本。两个出提示词的入口都吃得下。 */
-const saveFor = (character, stageId, { label, ledgerKind } = {}) => ({
+/**
+ * 名分确认＝关系标签＋确认回执（PR #293 复审 P1-3，裁定簿 #261）：没有回执的名分标签原文留着，但不算名分确立。
+ * 这里的测试管的是「关系到了哪一档，提示词放什么」，所以给存档里现有的关系标签逐个补上回执；回执本身的规矩在 relationReviewR1.test.mjs。
+ */
+const confirmTitles = save => {
+  save.世界.状态.剧本模组.lineRelationLabels = Object.fromEntries(Object.entries(save.社交.关系).filter(([, npc]) => npc?.与玩家关系)
+    .map(([key, npc]) => [npc.角色ID || key, { label: npc.与玩家关系, atTurn: 0, textId: 'test', lineId: 'test', eventId: 'test', receiptId: 'test' }]));
+  return save;
+};
+/** 最小存档：一位人物在某关的静态还原结果＋存档里的关系标签（带确认回执）＋相识账本。两个出提示词的入口都吃得下。 */
+const saveFor = (character, stageId, { label, ledgerKind } = {}) => confirmTitles({
   社交: { 关系: label === undefined ? {} : { [character.id]: { 角色ID: character.id, 名字: character.name, 好感度: 30, 与玩家关系: label } } },
   世界: { 状态: { 剧本模组: {
     modId: stageId, events: [], activeEventIds: [], completedEventIds: [], failedEventIds: [], availableEventIds: [], lockedEventIds: [],
@@ -340,13 +349,14 @@ test('B2 白名单：认不出的标签不算名分也不算归入，相识账�
     assert.equal(relationStandingFrom(label, {}, SUN_SHOU), 'joined', label);
     assert.equal(sync(label), 'joined', label);
   }
-  // 明确肯定的当前名分：直接读取 bonded。
+  // 明确肯定的当前名分：有效关系标签（有确认回执）直接读取 bonded。
   const bondedLabels = ['侍妾', '情人', '未婚妻', '道侣', '伴侣', '程宗扬的侍婢', '内宅侍婢', '后宫侍妾', '主角的情人', '侍妾/下属', '侍妾（内宅）'];
   for (const label of bondedLabels) assert.equal(relationStandingFrom(label, {}, SUN_SHOU), 'bonded', label);
   // 两侧同一口径：账本按标签记了 joined 的，直接读取不会还是「未归入」（原先「同行伴侣」账本记 joined、直接读取不算）。
   for (const label of [...UNCONFIRMED_LABELS, ...bondedLabels, '下属', '主仆'])
     if (sync(label) === 'joined') assert.notEqual(relationStandingFrom(label, {}, SUN_SHOU), 'unattached', `${label}：两侧口径须一致`);
-  assert.equal(sync('伴侣'), 'joined');
+  // 账本同步看不到确认回执，不凭名分词记「已归入」（PR #293 复审 P1-3，裁定簿 #261）；标签里另有归属词的照记。
+  for (const label of bondedLabels) assert.equal(sync(label), label === '侍妾/下属' ? 'joined' : undefined, `${label}：账本同步`);
   assert.equal(sync('同行伴侣'), undefined);
 });
 
@@ -470,7 +480,7 @@ test('B1 汉宫事件 emperor_death_spreads：赵飞燕、赵合德名分未确�
 
   // 名分确认后（存档关系标签写明），称呼照常出现
   const bonded = structuredClone(save);
-  for (const id of [ZHAO_FEIYAN, ZHAO_HE_DE]) relationOf(bonded, id).与玩家关系 = '侍妾';
+  for (const id of [ZHAO_FEIYAN, ZHAO_HE_DE]) relationOf(bonded, id).与玩家关系 = '侍妾'; confirmTitles(bonded);
   const after = modulePrompts(packet, bonded, eventId);
   assert.match(after.capsule.presentActors.find(item => item.characterId === ZHAO_FEIYAN).称呼.对主角, /对程宗扬称‘夫君’/);
   assert.match(after.capsule.presentActors.find(item => item.characterId === ZHAO_HE_DE).称呼.对主角, /对程宗扬称‘好哥哥’、‘夫君’/);
@@ -504,7 +514,7 @@ test('B1 孙寿：她所在各关按预填关系开档，两个入口整段提�
       for (const [entry, text] of entries(other)) assert.doesNotMatch(text, /老公|夫君/, `${stageId} ${entry}「${label}」`);
     }
     const bonded = structuredClone(save);
-    relationOf(bonded, SUN_SHOU).与玩家关系 = '侍妾';
+    relationOf(bonded, SUN_SHOU).与玩家关系 = '侍妾'; confirmTitles(bonded);
     for (const [entry, text] of entries(bonded)) assert.match(text, /对主角撒娇用「寿儿」「老公」等淫昵称呼/, `${stageId} ${entry}：名分确立后姿态层原样发`);
   }
   assert.deepEqual([...labels].sort(), ['主仆', '救命恩人与被救者', '虚与委蛇'].sort(), '九关的预填关系');
@@ -527,7 +537,7 @@ test('B1 孙寿：她所在各关按预填关系开档，两个入口整段提�
     }
   }
   const bonded = structuredClone(save);
-  relationOf(bonded, SUN_SHOU).与玩家关系 = '侍妾';
+  relationOf(bonded, SUN_SHOU).与玩家关系 = '侍妾'; confirmTitles(bonded);
   for (const text of modulePrompts(packet, bonded, eventId).texts) {
     assert.match(text, /对主角撒娇用「寿儿」「老公」等淫昵称呼/, '名分确立后姿态层原样发');
     assert.match(text, /对程宗扬称‘老公’、‘夫君大人’/, '名分确立后场景称呼原样发');
@@ -614,6 +624,7 @@ const relabelAll = (save, label) => {
     if (!record) save.社交.关系[character.name] = record = { 角色ID: character.id, 名字: character.name, 好感度: 0 };
     record.与玩家关系 = label;
   }
+  confirmTitles(save);
   return cast;
 };
 /**
@@ -729,6 +740,7 @@ test('B1-2 别名取到别人的档案：襄城君（独立 id）拿孙寿的姿
   const withLabels = labels => {
     const other = structuredClone(save);
     for (const [id, name] of [[XIANG, '襄城君'], [SUN_SHOU, '孙寿']]) if (labels[id]) other.社交.关系[id] = { 角色ID: id, 名字: name, 好感度: 30, 与玩家关系: labels[id] }; // 存档按人物 id 记关系
+    confirmTitles(other);
     return [['人物卡', JSON.stringify(readNpcCard(other, XIANG))], ['旧提示词', buildScenarioStoryPrompt(other, '襄城君')]];
   };
   for (const label of ['旧识', '下属', '侍妾']) {
@@ -918,6 +930,7 @@ const borrowedSave = async (base, name, labels) => {
   runtime.acquaintances = {};
   if (labels.probe) save.社交.关系[PROBE_ID] = { 角色ID: PROBE_ID, 名字: name, 好感度: 30, 与玩家关系: labels.probe };
   if (labels.owner && ownerId) save.社交.关系[ownerId] = { 角色ID: ownerId, 名字: `${name}本人`, 好感度: 30, 与玩家关系: labels.owner };
+  confirmTitles(save);
   return { save, probe, ownerId, resolved };
 };
 
@@ -1006,6 +1019,7 @@ test('确认名分后全员恢复：38 关每个人物各入口的最终输出�
     // 按显示名取到别人档案的（襄城君→孙寿等，见上面「B1-2 全库」），档案主人也要确认才算
     const owners = [...new Set(cast.flatMap(character => stanceProfileOwnerIds(character.name)).filter(id => !cast.some(character => character.id === id)))];
     for (const id of owners) save.社交.关系[id] = { 角色ID: id, 名字: id, 好感度: 0, 与玩家关系: '侍妾' };
+    confirmTitles(save);
     const everyone = [...cast.map(character => character.id), ...owners];
     for (const character of cast) {
       const bonded = (await finalOutputs(packet, save, character)).texts;
@@ -1064,7 +1078,7 @@ test('B4-1 同名关系回退不串人：孙寿的记录名字写成「襄城君
     for (const [key, record] of Object.entries(save.社交.关系)) if ([XIANG_CHENG_JUN, SUN_SHOU].includes(record.角色ID)) delete save.社交.关系[key];
     save.世界.状态.剧本模组.acquaintances = {};
     Object.assign(save.社交.关系, records);
-    return save;
+    return confirmTitles(save);
   };
   // 复审给的复现：襄城君没有关系记录，只有孙寿的记录，名字写成「襄城君」（孙寿在总表登记的别名）
   for (const [what, records] of [
@@ -1189,6 +1203,7 @@ test('B4-4 吕雉高好感、未确认名分：亲密档案不发「太后之尊
     runtime.acquaintances = {};
     runtime.opening.featuredCharacterIds = [...new Set([...(runtime.opening.featuredCharacterIds || []), LV_ZHI])];
     Object.assign(relationOf(save, LV_ZHI), { 与玩家关系: label, 好感度: favor });
+    confirmTitles(save);
     return { save, block: ownBlock(buildScenarioStoryPrompt(save, `吕雉 ${intimateInput}`), '吕雉') };
   };
   const ESTABLISHED = /太后之尊与奴婢之实|自称转为"奴婢"|绝境求庇后委身|在主角身下战栗/;

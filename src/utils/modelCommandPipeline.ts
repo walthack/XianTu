@@ -1,5 +1,7 @@
 import { localTimeCommandViolation } from './timeCommandGuard';
 import { guardScenarioModCommands } from '@/modules/scenarioMods/canonGuard';
+import { guardRelationTitleWrite } from '@/modules/scenarioMods/affinityLadder';
+import { relationshipOf, resolveRelationshipId } from '@/modules/scenarioMods/ledger/affinityIdentity';
 import type { TavernCommand } from '@/types/AIGameMaster';
 import type { SaveData } from '@/types/game';
 import { debugLog } from '@/modules/diagnostics/debugLog';
@@ -29,11 +31,27 @@ export async function validateModelCommandPipeline(commands: unknown[], saveData
   const protectionMode = await readCommandProtectionMode();
   // 路径规范化先于时间／剧情／权限护栏，点与括号写法受同一套检查。
   normalizeCommandPaths(commands);
+  const warnings: string[] = [];
+  // 亲密名分复核（规则库 R-033 2026-12-25、R-087）：预处理阶段的命令门按原始路径认字段，认不出的写法（如 社交['关系'].<人>.与玩家关系）
+  // 归一化之后在这里按最终路径和载荷再判一次，单字段、整人、父容器都管。判定与命令门同一个函数。
+  const titleRejected: Array<{ command: unknown; errors: string[] }> = [];
+  const canonCharacters = (saveData as any)?.世界?.状态?.剧本模组?.canon?.characters || [];
+  const currentLabelOf = (npcRef: string): string | undefined => {
+    const id = resolveRelationshipId(saveData as any, npcRef, canonCharacters) || npcRef;
+    const label = (relationshipOf(saveData as any, id)?.profile as { 与玩家关系?: unknown } | undefined)?.与玩家关系;
+    return typeof label === 'string' ? label : undefined;
+  };
+  commands = commands.flatMap(cmd => {
+    if (!cmd || typeof cmd !== 'object' || Array.isArray(cmd)) return [cmd];
+    const decision = guardRelationTitleWrite(cmd as Record<string, unknown>, currentLabelOf);
+    if (decision.command === null) { titleRejected.push({ command: cmd, errors: [decision.warning || '模型不得写入亲密名分'] }); return []; }
+    if (decision.warning) warnings.push(decision.warning);
+    return [decision.command];
+  });
   const timeRejected = commands.filter(cmd => localTimeCommandViolation(cmd));
   const scenarioGuardResult = guardScenarioModCommands(saveData, commands.filter(cmd => !timeRejected.includes(cmd)) as any[]);
   const validCommands: TavernCommand[] = [];
-  const rejectedCommands = timeRejected.map(command => ({ command, errors: ['LCQ-SAV-037：模型不得写入日历或时间回执'] })).concat(scenarioGuardResult.rejected.map(item => ({ command: item.command, errors: [item.reason] })));
-  const warnings: string[] = [];
+  const rejectedCommands = titleRejected.concat(timeRejected.map(command => ({ command, errors: ['LCQ-SAV-037：模型不得写入日历或时间回执'] }))).concat(scenarioGuardResult.rejected.map(item => ({ command: item.command, errors: [item.reason] })));
   const { validateAndRepairCommandValue } = await import('./commandValueValidator');
 
   scenarioGuardResult.accepted.forEach((cmd, index) => {

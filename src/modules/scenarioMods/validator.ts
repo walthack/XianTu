@@ -2261,6 +2261,9 @@ function validatePlayerRelationships(value: unknown, path: string, add: AddIssue
     requireString(entry.relation, `${itemPath}.relation`, add);
     validateScore(entry.favorability, `${itemPath}.favorability`, add);
     validateStringArray(entry.memories, `${itemPath}.memories`, add);
+    if (entry.establishedBeforeStart !== undefined && typeof entry.establishedBeforeStart !== 'boolean') {
+      add(`${itemPath}.establishedBeforeStart`, 'invalid_type', `${itemPath}.establishedBeforeStart must be a boolean.`);
+    }
   });
 }
 

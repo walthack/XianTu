@@ -79,28 +79,67 @@ const AFFIRMED_JOINED_LABELS = new Set(['下属/情报来源', '主仆（命令�
  */
 export function affirmsRelation(label: unknown, re: RegExp): boolean {
   const text = String(label ?? '').trim();
-  if (re === JOINED_RELATION_RE && AFFIRMED_JOINED_LABELS.has(text)) return true;
+  if ((re === JOINED_RELATION_RE || re === NON_TITLE_JOINED_RE) && AFFIRMED_JOINED_LABELS.has(text)) return true;
   const segments = text.split(LABEL_SEPARATOR_RE).filter(Boolean);
   const any = new RegExp(`^${AFFIRMED_PREFIX}(?:${JOINED_RELATION_RE.source}|${INTIMATE_TITLE_RE.source})$`);
   const wanted = new RegExp(`^${AFFIRMED_PREFIX}(?:${re.source})$`);
   return segments.length > 0 && segments.every(segment => any.test(segment)) && segments.some(segment => wanted.test(segment));
 }
 
-/** 只是字面带名分词、说的不是名分的写法（「知情人」里的「情人」）。 */
-const TITLE_LOOKALIKE_RE = /知情人/g;
-/** 名分词前面带这些说法的不算声称：否定、未成、过去、假扮。只看同一段内、名分词之前的文字。 */
-const TITLE_DISCLAIMER_RE = /不是|并非|而非|绝非|尚未|未曾|还没|没有成为|拒绝|不愿|不肯|不得|禁止|曾是|曾为|曾经|昔日|从前|已故|假扮|假称|假冒|冒充|伪装|名义上|[前旧]$/;
+/**
+ * 只是字面带名分词、说的不是名分的写法：「知情人」里的「情人」、「老公公」里的「老公」、「大丈夫」里的「丈夫」；
+ * 「同行伴侣」只是同路而行（内置关预填里凝羽、乐明珠的写法，白名单 affirmsRelation 同样不认它是名分）。
+ */
+const TITLE_LOOKALIKE_RE = /知情人|老公公|大丈夫|同行伴侣/g;
+/**
+ * 写入口认的名分写法：白名单词表（INTIMATE_TITLE_RE）之外，同样是在声称名分的称谓（「夫妾」「妻子」「小妾」……，
+ * 旧档对照表 legacyRelationText.json 里出现过的写法都在内）。**只用来拦写，不用来授予**：名分算不算数看确认回执，不看这张词表。
+ */
+const TITLE_CLAIM_RE = new RegExp(`${INTIMATE_TITLE_RE.source}|妻|妾|宠姬|爱姬|老婆|老公|丈夫|夫婿|夫妇|情侣|爱侣|眷侣|爱人|情郎|姘头|外室|侧室|正室|通房|房中人|枕边人|内宅|(?:程宗扬|主角|玩家|你|我)的(?:女人|男人)`, 'g');
+
+/**
+ * 归属词里不是亲密名分的那一部分（主仆、部属、效忠……；「内宅」算名分一侧）。没有确认回执的名分标签不算数（见 lineRelationLabels.ts），
+ * 「已归入」只能凭这一部分认：仆从、主从是归属，不是亲密名分（用户 2026-12-25 定，裁定簿 #259）。
+ */
+export const NON_TITLE_JOINED_RE = new RegExp(JOINED_RELATION_RE.source.split('|').filter(word => !new RegExp(TITLE_CLAIM_RE.source).test(word)).join('|'));
+/** 名分词前面带这些说法的不算声称：否定、未成、过去、假扮、名义。只看同一小段内、名分词之前的文字。 */
+const TITLE_DISCLAIMER_RE = /不是|并非|而非|绝非|不再|不算|尚未|未曾|还没|没有成为|拒绝|不愿|不肯|不得|禁止|曾是|曾为|曾经|昔日|从前|已故|假扮|假称|假冒|冒充|伪装|名义上|名为|表面上|(?:前任|[前旧])$/;
+/** 分句符号。括号里的补充说明也按一句算。 */
+const TITLE_CLAUSE_RE = /[\/／、，,；;：:|｜·・（）()。！!？?\n]+/;
+/** 转折：否定只管到转折之前（「不是朋友而是正妻」后半句照样是在声称名分）。 */
+const TITLE_TURN_RE = /而是|却是|但是|可是|实为|实则|实是|其实|更是|而|却|但/;
+
+/** 把关系文字拆成一小段一小段：先按分句符号，再按转折。否定、过去这类说法只在同一小段里有效。 */
+function titleSegments(text: string): string[] {
+  return text.split(TITLE_CLAUSE_RE).flatMap(clause => clause.split(TITLE_TURN_RE)).filter(Boolean);
+}
+/** 「吕冀之妻」这类写的是别人的配偶：名分词前紧跟「某某之」，而某某不是主角。 */
+const othersSpouse = (before: string): boolean => /.之$/.test(before) && !/(?:程宗扬|主角|玩家|你|我|自己)之$/.test(before);
+const segmentClaimsTitle = (segment: string): boolean => {
+  const text = segment.replace(TITLE_LOOKALIKE_RE, match => '\u0000'.repeat(match.length));
+  return [...text.matchAll(TITLE_CLAIM_RE)].some(match => {
+    const before = text.slice(0, match.index);
+    return !TITLE_DISCLAIMER_RE.test(before) && !othersSpouse(before);
+  });
+};
 
 /**
  * 这段关系文字有没有**声称**一个亲密名分（规则库 R-033 2026-12-25、R-087）。写入口用的严判定：
  * 模型指令、国家线拍后果想往 `与玩家关系` 里写东西时拿它拦——亲密名分只由独立人物线的确认事件写入。
  * 比 affirmsRelation 宽：那个是白名单，认「标签现在算不算名分已确立」，宁可漏认；这个是拦写，
- * 「已是情人」「程宗扬的爱妾·正妻」这类白名单认不出的写法也要拦住。带否定、过去、假扮说法的不拦。
+ * 「已是情人」「程宗扬的爱妾·正妻」「夫妾」这类白名单认不出的写法也要拦住。
+ * 否定、过去、假扮的说法不拦，但只管到本小段：「不再是情人」「前任未婚妻」不拦，「不是朋友而是正妻」拦。
+ * 仆从、主仆、主从是归属，不是亲密名分，不在这里拦。
  */
 export function claimsIntimateTitle(label: unknown): boolean {
-  const text = String(label ?? '').replace(TITLE_LOOKALIKE_RE, '');
-  return text.split(/[\/／、，,；;|｜·・（）()。\n]+/).some(segment =>
-    [...segment.matchAll(new RegExp(INTIMATE_TITLE_RE.source, 'g'))].some(match => !TITLE_DISCLAIMER_RE.test(segment.slice(0, match.index))));
+  return titleSegments(String(label ?? '')).some(segmentClaimsTitle);
+}
+
+/** 去掉关系文字里声称名分的那几段，别的原样留下（「下属/情人」→「下属」）。没有声称名分的原文返回。 */
+export function withoutTitleClaims(label: unknown): string {
+  const text = String(label ?? '');
+  if (!claimsIntimateTitle(text)) return text;
+  return text.split(TITLE_CLAUSE_RE).filter(clause => clause && !clause.split(TITLE_TURN_RE).some(segmentClaimsTitle)).join('/');
 }
 
 /**
@@ -246,7 +285,9 @@ export function syncAcquaintanceLedger(input: LedgerSyncInput): number {
       const characterId = idByName.get(name) || idByName.get(key);
       if (!characterId) continue;
       const label = String((npc as { 与玩家关系?: unknown }).与玩家关系 || '');
-      if (!affirmsRelation(label, JOINED_RELATION_RE)) continue;
+      // 只凭不是亲密名分的归属词（主仆、部属……）记「已归入」。名分标签算不算数要看确认回执，这里看不到回执：
+      // 人物线确认事件、开局前既定的初始关系写下名分时自己记这一笔（lineRelationLabels.noteLineRelationLabel）。
+      if (!affirmsRelation(label, NON_TITLE_JOINED_RE)) continue;
       note(characterId, 'joined');
     }
   }

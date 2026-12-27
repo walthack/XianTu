@@ -17,6 +17,7 @@
 import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { relationshipOf } from './ledger/affinityIdentity';
+import { effectiveRelationLabel } from './lineRelationLabels';
 import { formatRelationStance } from './relationStance';
 import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingOf, weakestStanding } from './relationStanding';
 import { formatAffinityCap } from './affinityCaps';
@@ -78,9 +79,10 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const cfg = GAME_NUMBERS.npcCard;
   const profile = character.profile || {};
   const record = relationshipOf(saveData as any, characterId)?.profile as any;
-  const canonFav = runtime.canon?.playerRelationships?.find((item: any) => item.characterId === characterId)?.favorability;
-  const fav = Number(record?.好感度 ?? canonFav ?? 0) || 0;
-  const label = String(record?.与玩家关系 ?? '');
+  // 好感只读存档这条记录，没有记录就不写姿态：本关静态预填不在读的时候拿来补（与 storyContext.formatFocusedCharacter 同一口径）。
+  const fav = Number(record?.好感度 ?? 0) || 0;
+  // 有效关系标签：声称名分而没有确认回执的那几段不算数，也不写进卡里（lineRelationLabels.ts）。
+  const label = effectiveRelationLabel(saveData, characterId);
   const rawNotes: string[] = Array.isArray(profile.notes) ? profile.notes.map((note: unknown) => String(note)) : [];
   // 关系身份门禁按存档关系状态留、收窄或撤（R-087）；静态还原出来的备注永远带原禁令。
   const standingOf = (id: string) => relationStandingOf(saveData, id);
@@ -91,7 +93,7 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
 
   // 顺序即优先级：超出 maxCardChars 时从末尾开始丢。
   const lines: string[] = [];
-  if (record || canonFav !== undefined) {
+  if (record) {
     lines.push(formatRelationStance(character.name, {
       favorability: fav,
       relationLabel: label,

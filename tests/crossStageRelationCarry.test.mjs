@@ -13,7 +13,7 @@ const init = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
 const opening = await loadTs('../src/modules/scenarioMods/qingyuOpeningPlaytest.ts');
 const pack = await loadTs('../src/modules/contentPacks/index.ts');
 const { buildScenarioStoryPrompt } = await loadTs('../src/modules/scenarioMods/storyContext.ts');
-const { noteLineRelationLabel, relationLabelConfirmedByLine } = await loadTs('../src/modules/scenarioMods/lineRelationLabels.ts');
+const { noteLineRelationLabel, relationLabelConfirmed } = await loadTs('../src/modules/scenarioMods/lineRelationLabels.ts');
 const legacy = JSON.parse(await readFile(new URL('../src/modules/scenarioMods/legacyRelationText.json', import.meta.url)));
 
 const read = async id => pack.applyContentPackOverlays(JSON.parse(await readFile(new URL(`../src/modules/scenarioMods/builtins/data/${id}.json`, import.meta.url))));
@@ -111,22 +111,32 @@ test('漏点④：人物线写下的名分回执跟着切关走，确认过的�
   const start = saveAtFirst();
   rec(start, NING_YU).与玩家关系 = '侍妾';
   noteLineRelationLabel(rt(start), NING_YU, { label: '侍妾', textId: 't', lineId: 'l', eventId: 'e', receiptId: 'r', atTurn: 1 });
-  assert.equal(relationLabelConfirmedByLine(start, NING_YU), true, '前提：回执已记');
+  assert.equal(relationLabelConfirmed(start, NING_YU), true, '前提：回执已记');
   const after = transition(start);
   assert.equal(rec(after, NING_YU).与玩家关系, '侍妾');
-  assert.equal(relationLabelConfirmedByLine(after, NING_YU), true);
+  assert.equal(relationLabelConfirmed(after, NING_YU), true);
 });
 
 test('漏点④：R-087 之前的旧静态名分在切关时按已知旧文投影掉；玩家自己改的、好感都不动', () => {
   const [legacyId, entry] = Object.entries(legacy.characters).find(([, value]) => value.relation && Object.values(value.relation)[0]);
   const [oldLabel, newLabel] = Object.entries(entry.relation)[0];
   const start = saveAtFirst();
-  start.社交.关系[legacyId] = { ...clone(rec(start, NING_YU)), 名字: '旧档人物', 角色ID: legacyId, 与玩家关系: oldLabel, 好感度: 66, 记忆: [] };
-  rec(start, NING_YU).与玩家关系 = '玩家自己写的关系';
-  const after = transition(start);
+  const withLegacy = (evidence) => {
+    const start = saveAtFirst();
+    start.社交.关系[legacyId] = { ...clone(rec(start, NING_YU)), 名字: '旧档人物', 角色ID: legacyId, 与玩家关系: oldLabel, 好感度: 66, 记忆: [] };
+    // 来源证据：这份存档自己烘焙的静态预填里，这个人的关系名还是那句旧文（PR #293 复审 P1-4）。
+    if (evidence) rt(start).canon.playerRelationships.push({ characterId: legacyId, relation: oldLabel, favorability: 66, memories: [] });
+    rec(start, NING_YU).与玩家关系 = '玩家自己写的关系';
+    return transition(start);
+  };
+  const after = withLegacy(true);
   assert.equal(rec(after, legacyId).与玩家关系, newLabel);
   assert.equal(rec(after, legacyId).好感度, 66);
   assert.equal(rec(after, NING_YU).与玩家关系, '玩家自己写的关系');
+  // 没有来源证据的同文标签（可能是玩家后来自己写的）：原文带过去，不改；算不算名分由确认回执管。
+  const kept = withLegacy(false);
+  assert.equal(rec(kept, legacyId).与玩家关系, oldLabel);
+  assert.equal(rec(kept, legacyId).好感度, 66);
 });
 
 test('旧提示词「共同记忆」按存档写：连续玩到第四关不出现没经历过的预填记忆，直接开档照旧出现', () => {

@@ -19,9 +19,10 @@ for (const entity of overrides.entities) for (const alias of entity.aliases.filt
 
 export function splitRecordPath(path: string): string[] {
   // Canon ids contain dots: bracket notation preserves them as one property.
+  // 单引号括号（社交['关系']）与双引号同样算一个属性：执行器（lodash toPath）两种都认，这里漏认的话命令门就看不出写的是哪个字段。
   const parts: string[] = [];
-  const pattern = /\["((?:\\.|[^"\\])*)"\]|[^.\[\]]+/g;
-  for (const hit of path.matchAll(pattern)) parts.push(hit[1] === undefined ? hit[0] : JSON.parse('"' + hit[1] + '"'));
+  const pattern = /\["((?:\\.|[^"\\])*)"\]|\['((?:\\.|[^'\\])*)'\]|[^.\[\]]+/g;
+  for (const hit of path.matchAll(pattern)) parts.push(hit[1] !== undefined ? JSON.parse('"' + hit[1] + '"') : hit[2] !== undefined ? hit[2].replace(/\\(.)/g, '$1') : hit[0]);
   return parts;
 }
 export function npcRecordPath(id: string, field = ''): string {

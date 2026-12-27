@@ -97,16 +97,16 @@ test('人物线效果 relationLabel：写标签并留回执；回执只认与现
   assert.throws(() => handler.validate(effect, ctx({ ...own, kind: 'side' })), /only for a character line's own owner/);
   assert.throws(() => handler.validate(effect, ctx({ ...own, ownerCharacterIds: ['test.other'] })), /only for a character line's own owner/);
   assert.throws(() => handler.validate({ ...effect, actorId: 'test.absent' }, ctx({ ...own, ownerCharacterIds: ['test.absent'] })), /line owner missing/);
-  assert.equal(L.relationLabelConfirmedByLine(save, OWNER), false);
+  assert.equal(L.relationLabelConfirmed(save, OWNER), false);
   handler.validate(effect, ctx(own));
   handler.apply(effect, ctx(own));
   assert.equal(save.社交.关系[OWNER].与玩家关系, label);
   assert.equal(save.社交.关系[OWNER].好感度, 85, '写名分不动好感');
   assert.deepEqual(r.lineRelationLabels[OWNER], { label, textId, lineId: 'line.test.title', eventId: 'test.event', receiptId: 'line.test.event.act', atTurn: 7 });
-  assert.equal(L.relationLabelConfirmedByLine(save, OWNER), true);
+  assert.equal(L.relationLabelConfirmed(save, OWNER), true);
   // 之后标签被改成别的：回执还在，但不再算「人物线确认过的就是现在这条」。
   save.社交.关系[OWNER].与玩家关系 = '仇人';
-  assert.equal(L.relationLabelConfirmedByLine(save, OWNER), false);
+  assert.equal(L.relationLabelConfirmed(save, OWNER), false);
 });
 
 // ---- 旧档定向投影（PR #286 合并复核 P1-1、P1-2）----
@@ -221,7 +221,8 @@ test('投影只动逐字对上的已知旧文：别人身上的同一句话、�
   assert.deepEqual(rt.canon.playerRelationships[0], { characterId: XIAO_ZI, relation: '同行搭档', favorability: 90, memories: ['小紫此时正在渭水闭关'] });
   assert.equal(save.社交.关系[XIAO_ZI].与玩家关系, '同行搭档');
   assert.equal(save.社交.关系[XIAO_ZI].好感度, 96);
-  assert.deepEqual(save.社交.关系[XIAO_ZI].记忆, ['小紫此时正在渭水闭关', '玩家自己记下的一句：她是我的正妻']);
+  // 现文档里已经有一条：命中的旧文直接去掉，别的记录顺序不动（PR #293 复审 P1-4）。
+  assert.deepEqual(save.社交.关系[XIAO_ZI].记忆, ['玩家自己记下的一句：她是我的正妻', '小紫此时正在渭水闭关']);
   // 不在表里的人、NPC 之间的关系、多一个空格的标签：一个字不动。
   assert.deepEqual(rt.canon.characters[1], before.世界.状态.剧本模组.canon.characters[1]);
   assert.deepEqual(rt.canon.playerRelationships[1], before.世界.状态.剧本模组.canon.playerRelationships[1]);

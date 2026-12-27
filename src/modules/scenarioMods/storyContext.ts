@@ -13,6 +13,7 @@ import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
 import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom, weakestStanding } from './relationStanding';
+import { effectiveRelationLabelFrom } from './lineRelationLabels';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
 import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
@@ -427,7 +428,8 @@ function formatCharacterRelationship(
   const lines: string[] = [];
   const playerRelation = playerRelationships?.find(item => item.characterId === character.id);
   if (playerRelation) {
-    lines.push(`与玩家：${playerRelation.relation}（好感 ${playerRelation.favorability}）`);
+    // 存档里没有关系名（被删、或只是没确认的名分）时只写好感，不拿别的文字顶上。
+    lines.push(playerRelation.relation ? `与玩家：${playerRelation.relation}（好感 ${playerRelation.favorability}）` : `与玩家：好感 ${playerRelation.favorability}`);
     const memories = formatList(playerRelation.memories, 2);
     if (memories) lines.push(`共同记忆：${memories}`);
   }
@@ -623,8 +625,9 @@ function formatFocusedCharacter(
   const memories = formatList(profile.memories, 5);
   if (memories) lines.push(`  记忆：${memories}`);
   // 底线门控：未入队且好感未达阈值 → 隐去【底线】，改提示 LLM"尚未摸透，勿臆断"
-  const canonFav = runtime.canon?.playerRelationships?.find(item => item.characterId === character.id)?.favorability;
-  const fav = Number(live?.fav ?? canonFav ?? 0) || 0;
+  // 好感、关系名、共同记忆各自只读存档这条记录，缺哪一项就不写哪一项：本关静态预填只是开档时的起点（直接开档时已经写进存档），
+  // 不在读的时候拿来补——连续玩到这一关的人没有拿过这份预填，补上就成了没发生过的关系和往事（规则库 R-063）。
+  const fav = Number(live?.fav ?? 0) || 0;
   const reveal = shouldRevealBottomLine(fav, label);
   const rawNotes: string[] = applyRelationGate(
     Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [],
@@ -663,10 +666,11 @@ function formatFocusedCharacter(
   }
   const relation = formatCharacterRelationship(
     character,
-    // 存档里有这个人的当前关系时，「与玩家」按存档写：预填关系只是开档时的起点，不得与阶段门、姿态层各说各的。
-    // 「共同记忆」同理：只写存档这条记录里还留着的预填记忆。连续玩到这一关时预填记忆不进存档（见 strictInitializer 的切关合并），
-    // 这里照静态预填写就成了没经历过的共同往事。
-    live ? runtime.canon?.playerRelationships?.map(item => item.characterId === character.id ? { ...item, ...(live.label ? { relation: live.label, favorability: live.fav } : {}), memories: (item.memories || []).filter(memory => live.memories?.includes(memory)) } : item) : runtime.canon?.playerRelationships,
+    // 「与玩家」按存档写：关系名用有效关系标签（没有就只写好感），好感用存档的数，不得与阶段门、姿态层各说各的。
+    // 「共同记忆」只写存档这条记录里还留着的预填记忆。连续玩到这一关时预填记忆不进存档（见 strictInitializer 的切关合并），
+    // 照静态预填写就成了没经历过的共同往事。存档里没有这个人的记录时整行不写；本关没给这个人预填关系的照旧不写这一行（关系名在姿态层）。
+    (runtime.canon?.playerRelationships || []).filter(item => live && item.characterId === character.id)
+      .map(item => ({ ...item, relation: label, favorability: fav, memories: (item.memories || []).filter(memory => live?.memories?.includes(memory)) })),
     runtime.canon?.relationships,
     (runtime.canon?.characters || []).filter(other => !formatSealedCharacter(other, runtime, false)),
   );
@@ -681,7 +685,7 @@ function formatFocusedCharacter(
   //   ② 必须确实存在关系数据——素未谋面的路人不该被注入"好感 0＝陌路"，那是默认值
   //      不是真实态度，属虚假精确。
 
-  const hasRelationData = live !== undefined || canonFav !== undefined;
+  const hasRelationData = live !== undefined;
   if (!isProtagonist && hasRelationData) {
     // 姿态取**持久化的滞回结果**，而非当场按好感算——否则 40／-10 边界上 1 点变化
     // 就会立刻翻档，正是路线图 G1 要防的。状态由 advanceScenarioRuntime 推进。
@@ -1021,7 +1025,9 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   if (relations && typeof relations === 'object') {
     for (const [key, npc] of Object.entries(relations)) {
       if (!npc || typeof npc !== 'object') continue;
-      const entry = { fav: Number(npc.好感度) || 0, label: String(npc.与玩家关系 || ''), firstSeenYear: npc.首见年, id: npc.角色ID ? String(npc.角色ID) : undefined, memories: Array.isArray((npc as any).记忆) ? (npc as any).记忆.map(String) : [] };
+      const id = npc.角色ID ? String(npc.角色ID) : undefined;
+      // label 是有效关系标签：声称名分而没有确认回执的那几段不算数（lineRelationLabels.ts），下游的关系状态、底线、姿态、「与玩家」都按它写。
+      const entry = { fav: Number(npc.好感度) || 0, label: effectiveRelationLabelFrom(runtime, id || key, npc.与玩家关系), firstSeenYear: npc.首见年, id, memories: Array.isArray((npc as any).记忆) ? (npc as any).记忆.map(String) : [] };
       favByName.set(key, entry);
       if (npc.名字) favByName.set(String(npc.名字), entry);
     }

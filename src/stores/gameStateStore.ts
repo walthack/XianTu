@@ -4,6 +4,7 @@ import {difficultySettings as readDifficultySettings} from '../modules/scenarioM
 import {migrateLegacyE01Ending} from '@/modules/scenarioMods/endingPresentation';
 import {assertEntitySaveFormat} from '@/modules/scenarioMods/entitySaveFormat';
 import { backfillRelationshipIds, resolveRelationshipId } from '@/modules/scenarioMods/ledger/affinityIdentity';
+import { projectLegacyStaticRelations } from '@/modules/scenarioMods/legacyRelationText';
 /**
  * 仙途 (XianTu) - 游戏状态管理
  * @author 千夜 | GitHub: qianye60 | Bilibili: 477576651
@@ -377,6 +378,8 @@ export const useGameStateStore = defineStore('gameState', {
       assertEntitySaveFormat(saveData);
       migrateLegacyE01Ending((saveData as any).世界?.状态?.剧本模组?.gameOver);
       backfillRelationshipIds(saveData, (saveData as any).世界?.状态?.剧本模组?.canon?.characters);
+      // 旧静态名分投影（幂等）。读档修补里已经做过一次；「上次对话」回滚等不经读档修补的入口也从这里进，在补完人物 ID 之后兜一次。
+      projectLegacyStaticRelations(saveData);
       migrateCalendar(saveData);
       const v3 = (isSaveDataV3(saveData) ? saveData : migrateSaveDataToLatest(saveData).migrated) as any;
 

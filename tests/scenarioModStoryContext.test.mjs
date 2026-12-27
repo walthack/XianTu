@@ -699,7 +699,9 @@ test('角色档案私密层：本轮输入/激活拍入口、在场与关系门�
     personality: ['冷静'], notes: ['【软肋】测试软肋', '【底线】测试底线', '【真身特征】测试真身——仅显露时可见'],
   } });
   runtime.opening.featuredCharacterIds = [id];
-  runtime.canon.playerRelationships = [{ characterId: id, favorability: AFFINITY_THRESHOLDS.intimacyShallow }];
+  // 好感只读存档里的关系记录（PR #293 复审 P1-6）：本关预填只是开档起点，建档时已写进存档，读的时候不拿它补。
+  ((save.社交 ||= {}).关系 ||= {})[id] = { 角色ID: id, 名字: '凝羽', 好感度: AFFINITY_THRESHOLDS.intimacyShallow };
+  const record = save.社交.关系[id];
   const assertLimits = prompt => {
     for (const limit of profile.hardLimits) assert.ok(prompt.includes(limit));
     assert.ok(prompt.includes('测试软肋'));
@@ -714,11 +716,11 @@ test('角色档案私密层：本轮输入/激活拍入口、在场与关系门�
   assert.ok(prompt.includes('身体：' + profile.physical));
   assertLimits(prompt);
 
-  runtime.canon.playerRelationships[0].favorability = AFFINITY_THRESHOLDS.intimacyShallow - 1;
+  record.好感度 = AFFINITY_THRESHOLDS.intimacyShallow - 1;
   prompt = buildScenarioStoryPrompt(save, '亲吻');
   assert.ok(!prompt.includes('身体：' + profile.physical));
   assertLimits(prompt);
-  runtime.canon.playerRelationships[0].favorability = AFFINITY_THRESHOLDS.intimacyShallow;
+  record.好感度 = AFFINITY_THRESHOLDS.intimacyShallow;
   runtime.events[0].scene = { intimate: true, characters: [id] };
   assert.ok(buildScenarioStoryPrompt(save, '闲聊').includes('身体：' + profile.physical));
   delete runtime.events[0].scene.characters;

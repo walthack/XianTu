@@ -11,7 +11,7 @@ import {canonicalEntityId} from './namedEntities';
 import {ENTITY_SAVE_FORMAT} from './entitySaveFormat';
 import { catalogItem, resolveScenarioContent } from './entityCatalog';
 import { sameCanonicalLocation } from './travel/locationIds';
-import { backfillRelationshipIds, migrateRuntimePersonRecords } from './ledger/affinityIdentity';
+import { backfillRelationshipIds, migrateRuntimePersonRecords, relationshipOf } from './ledger/affinityIdentity';
 import type { PlayerLocation, SaveData, WorldInfo } from '@/types/game';
 
 import type { ScenarioMod } from './schema';
@@ -21,7 +21,7 @@ import { withNativeScenarioLocationType } from './locationTypes';
 import { advanceScenarioRuntime, createScenarioProgress, getInitialScenarioChapterId, type ScenarioProgressState, type ScenarioChronicleEntry } from './runtime';
 import { applyScenarioRelationshipsToSave } from './relationships';
 import { projectLegacyStaticRelations } from './legacyRelationText';
-import { relationLabelConfirmedByLine } from './lineRelationLabels';
+import { noteLineRelationLabel } from './lineRelationLabels';
 import { claimsIntimateTitle } from './acquaintanceLedger';
 import { getCanonRailProfile, isDefaultLineQuarantinedStageId } from './canonRail';
 import { overlayQingyuStage02Opening } from './qingyuOpeningPlaytest';
@@ -282,10 +282,10 @@ export function applyStrictScenarioInitializationToSave(
       mode: initialization.runtimeState.mode,
     },
   };
-  return applyScenarioRelationshipsToSave(next, {
+  return noteEstablishedRelations(applyScenarioRelationshipsToSave(next, {
     ...initialization.runtimeState.canon,
     opening: initialization.runtimeState.opening,
-  }, initialization.worldInfo.生成时间, grantStarterInventory);
+  }, initialization.worldInfo.生成时间, grantStarterInventory));
 }
 
 export async function resolveInitialWorldInfo(
@@ -416,6 +416,22 @@ function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
     }
   }
   return pending;
+}
+
+/**
+ * R-087 唯一例外：开局前就已成立、不依赖玩家选择的既定初始关系。关卡预填关系标了 establishedBeforeStart 的，
+ * 建档把预填写进存档时留一条初始回执（lineRelationLabels.ts），这条关系名才算确认过的名分。没标的预填照旧写进存档，但不算确认。
+ * 只认存档标签此刻与预填逐字相同的。切关也经过这里，哪些回执作数由切关那边筛（只留连续游玩中第一次登记的人的）。
+ */
+function noteEstablishedRelations(save: SaveData): SaveData {
+  const runtime = (save as any).世界?.状态?.剧本模组;
+  for (const declared of runtime?.canon?.playerRelationships || []) {
+    if (declared?.establishedBeforeStart !== true) continue;
+    const npc = relationshipOf(save as any, declared.characterId)?.profile as { 与玩家关系?: unknown; 名字?: unknown } | undefined;
+    if (!npc || npc.与玩家关系 !== declared.relation) continue;
+    noteLineRelationLabel(runtime, declared.characterId, { label: declared.relation, atTurn: Math.max(0, Number(runtime.worldTurn) || 0), initialStageId: String(runtime.modId || '') }, typeof npc.名字 === 'string' ? npc.名字 : undefined);
+  }
+  return save;
 }
 
 /** 切关内部推进只激活剧情；恢复的待结算奖励仍由玩家下一次推进发放。 */
@@ -627,19 +643,31 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   const next = applyStrictScenarioInitializationToSave(saveData, initialization, false, false);
   // 回填累积关系：旧值(好感/关系/记忆等)优先，新关正典只补新增字段
   const relations = (next as any).社交.关系 as Record<string, any>;
-  // 连续游玩中第一次登记的人（晚登场）：新关预填是按「玩家照原著走过前面」写的，不能直接当成本局事实（规则库 R-063：
-  // 不预填正向好感、不预填记忆，负向预填保留）。正向预填好感归 0，预填的共同记忆不写；预填的关系名声称亲密名分的换成「相识」
-  // （名分只由人物线确认事件写入）。直接从这一关开档不走这里，预填照旧。
-  const declaredById = new Map((mod.canon?.playerRelationships || []).map(item => [item.characterId, item]));
+  // 连续游玩中第一次登记的人（晚登场）：新关的人物卡和预填是按「玩家照原著走过前面」写的，不能直接当成本局事实（规则库 R-063：
+  // 不预填正向好感、不预填记忆，负向预填保留）。
+  //   - 记忆清空：这条记录刚由建档建出来，里面只有两类静态文字——人物卡自带的记忆（profile.memories）和预填共同记忆。
+  //     背景留在人物资料层（canon.characters[].profile），之后真的发生的事和互动照常往这里写。有没有预填关系都一样（只在 NPC 关系边里的人也清）。
+  //   - 正向预填好感归 0。
+  //   - 预填的关系名声称亲密名分的换成「相识」（名分只由人物线确认事件写入）；标了开局前既定的例外（R-087），留初始回执、原文保留。
+  // 直接从这一关开档不走这里，预填照旧。
+  const declaredIds = new Set((mod.canon?.playerRelationships || []).map(item => item.characterId));
+  // 新关建档时给所有标了开局前既定的预填都留了初始回执（并在新关的相识账本记了一笔）；只有晚登场的人的作数。
+  const freshRuntime = (next as any).世界.状态.剧本模组;
+  const freshReceipts: Record<string, any> = freshRuntime.lineRelationLabels || {};
+  delete freshRuntime.lineRelationLabels;
+  const established: Record<string, any> = {};
+  const lateIds = new Set<string>();
   for (const [key, npc] of Object.entries<any>(relations)) {
     if (!npc || typeof npc !== 'object' || knownRelationIds.has(key) || (npc.角色ID && knownRelationIds.has(String(npc.角色ID)))) continue;
-    const declared = declaredById.get(String(npc.角色ID || key)) || declaredById.get(key);
-    if (!declared) continue;
-    if ((Number(npc.好感度) || 0) > 0) npc.好感度 = 0;
-    const prefilled = new Set(declared.memories || []);
-    if (prefilled.size && Array.isArray(npc.记忆)) npc.记忆 = npc.记忆.filter((memory: unknown) => !prefilled.has(memory as string));
-    if (claimsIntimateTitle(npc.与玩家关系) && !relationLabelConfirmedByLine(next, String(npc.角色ID || key))) npc.与玩家关系 = '相识';
+    const id = String(npc.角色ID || key);
+    lateIds.add(id);
+    npc.记忆 = [];
+    if ((declaredIds.has(id) || declaredIds.has(key)) && (Number(npc.好感度) || 0) > 0) npc.好感度 = 0;
+    if (freshReceipts[id]?.label === npc.与玩家关系) established[id] = freshReceipts[id];
+    else if (claimsIntimateTitle(npc.与玩家关系)) npc.与玩家关系 = '相识';
   }
+  // 已登记的人沿用旧档关系：新关给他们留的初始回执、相识账本那一笔都不作数（旧档的相识账本随后整本带过来）。
+  for (const id of Object.keys(freshReceipts)) if (!lateIds.has(id)) delete freshRuntime.acquaintances?.[id];
   for (const [name, old] of Object.entries<any>(relationSnapshot)) {
     if (relations[name]) {
       const fresh = relations[name];
@@ -665,6 +693,8 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   newRuntime.reconciledRegistryVersion = rt.reconciledRegistryVersion;
   if (divergenceSnapshot.length) newRuntime.divergences = divergenceSnapshot;
   for (const field of ['locationLoot', 'sceneLedger', 'personIdentities', 'beatConsequenceReceipts', 'partyStandby', 'lineRelationLabels']) if ((rt as any)[field]) (newRuntime as any)[field] = structuredClone((rt as any)[field]);
+  // 晚登场的人里开局前既定的初始关系：回执并进带过来的回执账（两边的人不重叠）。
+  if (Object.keys(established).length) (newRuntime as any).lineRelationLabels = { ...((newRuntime as any).lineRelationLabels || {}), ...established };
   const freeActionLedger = carriedFreeActionState(rt);
   if (freeActionLedger) (newRuntime as any).freeAction = freeActionLedger;
   if (chronicleSnapshot.length) newRuntime.chronicle = chronicleSnapshot;

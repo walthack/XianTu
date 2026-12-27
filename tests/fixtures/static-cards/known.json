@@ -19824,6 +19824,7 @@
       ["prompt","formatWorldActorContract","literal",[],"”的既定结果，不得提前演出后续事件或秘密。"],
       ["prompt","formatCharacterRelationship","literal",[],"与玩家："],
       ["prompt","formatCharacterRelationship","literal",[],"（好感"],
+      ["prompt","formatCharacterRelationship","literal",[],"与玩家：好感"],
       ["prompt","formatCharacterRelationship","literal",[],"共同记忆："],
       ["prompt","formatCharacterRelationship","literal",[],"人物关系："],
       ["prompt","BOTTOMLINE_HIDDEN_NOTE","literal",[],"【底线】（尚未与其深交，未摸透此人底线/原则；按其性格与当前立场行事即可，勿臆断其道德红线）"],

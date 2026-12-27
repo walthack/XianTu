@@ -111,7 +111,7 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
     apply: (e, c) => {
       const label = lineText(e.textId);
       (relationshipOf(c.save, e.actorId)!.profile as any).与玩家关系 = label;
-      noteLineRelationLabel(c.r, e.actorId, { label, textId: e.textId, lineId: c.line.id, eventId: c.event.id, receiptId: c.receiptId, atTurn: Number(c.r.worldTurn) || 0 });
+      noteLineRelationLabel(c.r, e.actorId, { label, textId: e.textId, lineId: c.line.id, eventId: c.event.id, receiptId: c.receiptId, atTurn: Number(c.r.worldTurn) || 0 }, runtimeEntityName(c.r, e.actorId));
     },
   },
   status: {

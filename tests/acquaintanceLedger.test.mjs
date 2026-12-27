@@ -124,10 +124,17 @@ test('相识程度升级时刷新相遇时点，但不倒退', async () => {
     metCharacterIds: new Map([['liuchao.character.sun_shou', 'lyl.event.s04_02']]),
     stageId: 'lyl.taiquan_sacred_fruit',
   });
-  // 后续升级为 joined
+  // 名分标签（内宅侍婢）没有确认回执时不凭它记「已归入」（PR #293 复审 P1-3）：账本同步看不到回执，只认主仆、部属这类归属词。
   syncAcquaintanceLedger({
     ledger, characterNames: NAMES,
     relations: { 孙寿: { 名字: '孙寿', 与玩家关系: '内宅侍婢' } },
+    stageId: 'lyg.changgan_begins',
+  });
+  assert.equal(acquaintanceByName(ledger, '孙寿').kind, 'encountered');
+  // 后续升级为 joined
+  syncAcquaintanceLedger({
+    ledger, characterNames: NAMES,
+    relations: { 孙寿: { 名字: '孙寿', 与玩家关系: '主仆' } },
     stageId: 'lyg.changgan_begins',
   });
   const record = acquaintanceByName(ledger, '孙寿');

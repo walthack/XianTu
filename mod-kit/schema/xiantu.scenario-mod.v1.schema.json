@@ -497,6 +497,10 @@
         },
         "memories": {
           "$ref": "#/$defs/stringArray"
+        },
+        "establishedBeforeStart": {
+          "type": "boolean",
+          "description": "规则库 R-087 唯一例外：这条关系在游戏开局前就已成立、不依赖玩家选择。只有标了它，预填的关系名才算确认过的名分。"
         }
       },
       "additionalProperties": false
