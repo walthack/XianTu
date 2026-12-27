@@ -545,7 +545,7 @@ export function formatSealedCharacter(
 function formatFocusedCharacter(
   character: ScenarioModCharacter,
   runtime: StoryRuntime,
-  favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>,
+  favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string; memories?: string[] }>,
   intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number },
   playerName?: string,
   presentNames?: Set<string>,
@@ -664,7 +664,9 @@ function formatFocusedCharacter(
   const relation = formatCharacterRelationship(
     character,
     // 存档里有这个人的当前关系时，「与玩家」按存档写：预填关系只是开档时的起点，不得与阶段门、姿态层各说各的。
-    live?.label ? runtime.canon?.playerRelationships?.map(item => item.characterId === character.id ? { ...item, relation: live.label, favorability: live.fav } : item) : runtime.canon?.playerRelationships,
+    // 「共同记忆」同理：只写存档这条记录里还留着的预填记忆。连续玩到这一关时预填记忆不进存档（见 strictInitializer 的切关合并），
+    // 这里照静态预填写就成了没经历过的共同往事。
+    live ? runtime.canon?.playerRelationships?.map(item => item.characterId === character.id ? { ...item, ...(live.label ? { relation: live.label, favorability: live.fav } : {}), memories: (item.memories || []).filter(memory => live.memories?.includes(memory)) } : item) : runtime.canon?.playerRelationships,
     runtime.canon?.relationships,
     (runtime.canon?.characters || []).filter(other => !formatSealedCharacter(other, runtime, false)),
   );
@@ -741,7 +743,7 @@ function reputationTier(value: number): string {
   return '籍籍无名';
 }
 
-function buildFocusedCharacterPrompt(runtime: StoryRuntime, activeEvents: ScenarioModEvent[], contextText = '', favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>, intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number }, playerName?: string, presentNames?: Set<string>): string {
+function buildFocusedCharacterPrompt(runtime: StoryRuntime, activeEvents: ScenarioModEvent[], contextText = '', favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string; memories?: string[] }>, intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number }, playerName?: string, presentNames?: Set<string>): string {
   const characters = runtime.canon?.characters || [];
   if (!characters.length) return '';
   const focusedIds = new Set<string>();
@@ -1015,11 +1017,11 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   }> | undefined;
   // 玩家名：关系姿态层据此显式排除主角（见 formatFocusedCharacter 的两道门）。
   const playerName = String(readPath(saveData, ['角色', '身份', '名字']) || '').trim() || undefined;
-  const favByName = new Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>();
+  const favByName = new Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string; memories?: string[] }>();
   if (relations && typeof relations === 'object') {
     for (const [key, npc] of Object.entries(relations)) {
       if (!npc || typeof npc !== 'object') continue;
-      const entry = { fav: Number(npc.好感度) || 0, label: String(npc.与玩家关系 || ''), firstSeenYear: npc.首见年, id: npc.角色ID ? String(npc.角色ID) : undefined };
+      const entry = { fav: Number(npc.好感度) || 0, label: String(npc.与玩家关系 || ''), firstSeenYear: npc.首见年, id: npc.角色ID ? String(npc.角色ID) : undefined, memories: Array.isArray((npc as any).记忆) ? (npc as any).记忆.map(String) : [] };
       favByName.set(key, entry);
       if (npc.名字) favByName.set(String(npc.名字), entry);
     }

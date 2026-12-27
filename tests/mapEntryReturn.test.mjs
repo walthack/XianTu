@@ -162,6 +162,20 @@ test('A0 ⚠核实：rail-end 读入后 hasPendingProductionCriticalEvent 为假
   assert.deepEqual(rt(save).activeEventIds, []);
 });
 
+test('返回出发关：入口关里的自由行动账（重复递减、已结算回执）和人物线名分回执带回来，不退回入关前的快照', async () => {
+  const save = await load('qin-rail-end');
+  const cur = save.世界.状态.剧本模组, base = save.系统.扩展.mapEntryResume.runtime;
+  base.freeAction = { settled: ['old'], repeatLedger: { 'gift|x': [{ at: 1 }] }, focus: { characterId: 'stale' } };
+  cur.freeAction = { settled: ['old', 'new'], repeatLedger: { 'gift|x': [{ at: 1 }, { at: 2 }] }, focus: { characterId: 'now' } };
+  base.lineRelationLabels = { a: { label: '甲', textId: 't', lineId: 'l', eventId: 'e', receiptId: 'r', atTurn: 1 } };
+  cur.lineRelationLabels = { ...base.lineRelationLabels, b: { label: '乙', textId: 't', lineId: 'l', eventId: 'e2', receiptId: 'r2', atTurn: 2 } };
+  const result = await quiet(async () => S.transitionFromMapEntryStage(save, MODS));
+  assert.equal(result.ok, true, result.reason);
+  const after = result.saveData.世界.状态.剧本模组;
+  assert.deepEqual(after.freeAction, { settled: ['old', 'new'], repeatLedger: { 'gift|x': [{ at: 1 }, { at: 2 }] } });
+  assert.deepEqual(Object.keys(after.lineRelationLabels).sort(), ['a', 'b']);
+});
+
 test('A qin-rail-end 读入 → 返回出发关', async () => {
   const save = await load('qin-rail-end');
   const before = structuredClone(save);
