@@ -7,6 +7,7 @@
 // 搬迁后只允许换读取来源，期望一律不改；探针集合变了（新增／少了事件、动作、结局）会变红，须人工确认后单独补快照。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { loadTs } from './loadTs.mjs';
 import { readFileSync } from 'node:fs';
 import { computeResidualSnapshot, FIXTURE_URL } from './residualTablesSnapshot.export.mjs';
 
@@ -14,29 +15,8 @@ const snap = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
 const now = computeResidualSnapshot();
 const count = o => Object.keys(o).length;
 
-// PR-A 有意移除吕雉、月霜上限；保留原始快照，只在内存中删两条并重排探针索引。
-// 2026-12-27 跨关方案第 2 步（用户定案：剑玉姬、泉玉姬上限放开到 100）同样处理：再删这两条。
-const affinitySnapshot = structuredClone(snap.affinityCaps);
-const removedCapIndices = affinitySnapshot.AFFINITY_CAPS.flatMap((c, i) => c.names.some(n => ['吕雉', '月霜', '剑玉姬', '泉玉姬'].includes(n)) ? [i] : []);
-const removedCapProbes = new Set([
-  ...removedCapIndices.flatMap(i => affinitySnapshot.AFFINITY_CAPS[i].names),
-  'liuchao.character.lv_zhi', 'lcq.character.yue_shuang', 'liuchao.character.jian_yu_ji', 'liuchao.character.quan_yu_ji',
-]);
-const reindexCap = index => index === null ? null : index - removedCapIndices.filter(i => i < index).length;
-affinitySnapshot.AFFINITY_CAPS = affinitySnapshot.AFFINITY_CAPS.filter((_, i) => !removedCapIndices.includes(i));
-affinitySnapshot.capTiers = affinitySnapshot.capTiers.filter((_, i) => !removedCapIndices.includes(i));
-for (const field of ['capFor', 'format', 'displayFallback']) {
-  affinitySnapshot[field] = Object.fromEntries(Object.entries(affinitySnapshot[field])
-    .filter(([key]) => !removedCapProbes.has(key.split('|')[0]))
-    .map(([key, value]) => [key, field === 'format' ? value : reindexCap(value)]));
-}
-// 探针只传原文，不提供确认回执。未确认「后宫」与「相识」的上限、说明相同。
-for (const key of Object.keys(affinitySnapshot.capFor).filter(key => key.endsWith('|后宫'))) {
-  const neutral = key.replace(/后宫$/, '相识');
-  affinitySnapshot.capFor[key] = affinitySnapshot.capFor[neutral];
-  if (affinitySnapshot.format[neutral]) affinitySnapshot.format[key] = affinitySnapshot.format[neutral];
-}
-affinitySnapshot.probeCount = count(affinitySnapshot.capFor);
+// PR-C 保留历史上限快照作为名字、别名、ID 和关系标签的固定探针集。
+const { affinityCapFor, formatAffinityCap } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
 
 // 2026-12-26 旧抽取误伤清洗：角色总表删掉 5 个错挂／泛称别名（殇侯「山长」实指严君平；尹馥兰「兰姑」是另一个人；成光「贱婢」、秦桧「秦某」、贾文和「贾某」是泛称或自称，不是别名）。
 // 保留原始快照，只在内存中删这 5 个名字及其探针，其余逐项照比。
@@ -64,11 +44,17 @@ test('stanceProfiles：STANCE_PROFILES 深快照（含顺序）＋全部名字 �
   assert.equal(snap.stanceProfiles.hasStanceProfile['__b0_无档案者__'], false);
 });
 
-test('affinityCaps：AFFINITY_CAPS 深快照（cap 已解析成数值）＋每个名字／id × 关系标签的 affinityCapFor／formatAffinityCap', () => {
-  assert.deepStrictEqual(now.affinityCaps, affinitySnapshot);
-  assert.equal(now.affinityCaps.AFFINITY_CAPS.length, 9);
-  assert.ok(snap.affinityCaps.AFFINITY_CAPS.every(c => typeof c.cap === 'number'));
-  assert.equal(snap.affinityCaps.capFor['liuchao.character.__b0_none__|<undefined>'], null, '表外实体无上限');
+test('affinityCaps：旧表全部探针都不再截断好感或注入上限说明', () => {
+  assert.deepEqual(now.affinityCaps.AFFINITY_CAPS, []);
+  for (const key of Object.keys(snap.affinityCaps.capFor)) {
+    const [name, raw] = key.split('|');
+    const label = raw === '<undefined>' ? undefined : raw;
+    assert.equal(affinityCapFor(name, label), null, key);
+    assert.equal(formatAffinityCap(name, label), '', key);
+  }
+  for (const name of Object.keys(snap.affinityCaps.displayFallback)) {
+    assert.equal(affinityCapFor('liuchao.character.__b0_none__', undefined, name), null, name);
+  }
 });
 
 test('divergenceLedger：五条分支规则（后果规则为空）的命中／不命中、落账 flags、幂等、提示词各分支', () => {
@@ -139,10 +125,10 @@ test('persistentLineEntries 缺口：algaeCollected 各依据（拍回执／路�
 });
 
 // ───────────── 反例自测：改内存里的拷贝，证明比对会红（不改 src）─────────────
-test('反例：改动一条姿态档案文案／好感上限数值／一条锁文案，比对必须红', () => {
+test('反例：改动一条姿态档案文案／新增好感上限／一条锁文案，比对必须红', () => {
   const mutate = fn => { const copy = structuredClone(now); fn(copy); return copy; };
-  assert.throws(() => assert.deepStrictEqual(mutate(c => { c.stanceProfiles.STANCE_PROFILES[0].constant[0] += '·'; }).stanceProfiles, snap.stanceProfiles));
-  assert.throws(() => assert.deepStrictEqual(mutate(c => { c.affinityCaps.AFFINITY_CAPS[0].cap += 1; }).affinityCaps, affinitySnapshot));
+  assert.throws(() => assert.deepStrictEqual(mutate(c => { c.stanceProfiles.STANCE_PROFILES[0].constant[0] += '·'; }).stanceProfiles, stanceSnapshot));
+  assert.throws(() => assert.deepStrictEqual(mutate(c => { c.affinityCaps.AFFINITY_CAPS.push({ cap: 19 }); }).affinityCaps, now.affinityCaps));
   assert.throws(() => assert.deepStrictEqual(mutate(c => { const k = c.branchDecision.lockedOrder[0]; c.branchDecision.LOCKED_DECISIONS[k][0][1] = '改过'; }).branchDecision, snap.branchDecision));
 });
 

@@ -513,7 +513,7 @@ test('R2 B 读档后残缺、混合、错人回执不解锁，完整提示词不
   }
 });
 
-test('R2 C 惊理无回执和否定名分都不解除 19 上限，模型分批写入亦然', async () => {
+test('R2 C 惊理无论名分是否确认，模型和事件都可越过原 19 上限', async () => {
   for (const label of ['相识', '情人', '不再是情人', '朋友而非情人', '不是主仆', '心腹']) {
     const save = loadLikeGame('han-mid');
     const npc = recordOf(save, JING_LI);
@@ -524,7 +524,7 @@ test('R2 C 惊理无回执和否定名分都不解除 19 上限，模型分批�
     const other = clone(save);
     await runModelCommands(save, [{ action: 'add', key: '社交.关系.惊理.好感度', value: 3 }]);
     settle(other, { kind: 'affinityGrant', characterId: JING_LI, grade: 'normal', requirePresent: false });
-    for (const data of [save, other]) assert.equal(recordOf(data, JING_LI).好感度, label === '心腹' ? 22 : 19, label);
+    for (const data of [save, other]) assert.equal(recordOf(data, JING_LI).好感度, 22, label);
   }
 });
 
@@ -577,7 +577,7 @@ test('R2 E 先删除再切关、再读档，两路提示词都不恢复预填，
   }
 });
 
-test('R2 B/C 同一人物线的完成拍、线主人、动作和文字必须吻合，确认后方可解除自身上限', async () => {
+test('R2 B/C 同一人物线的完成拍、线主人、动作和文字必须吻合，名分确认与好感增长独立', async () => {
   const original = loadLikeGame('han-mid');
   const rt = rtOf(original);
   Object.assign(recordOf(original, JING_LI), { 好感度: 19, 与玩家关系: '情人' });
@@ -599,8 +599,9 @@ test('R2 B/C 同一人物线的完成拍、线主人、动作和文字必须吻�
   rt.lineRelationLabels[JING_LI] = valid;
   delete rt.questLineState.receipts[valid.lineId];
   assert.equal(L.relationLabelConfirmed(original, JING_LI), false);
-  assert.equal(settle(original, grant), 0);
-  assert.equal(recordOf(original, JING_LI).好感度, 19);
+  assert.notEqual(relationStandingOf(original, JING_LI), 'bonded');
+  assert.equal(settle(original, grant), 1);
+  assert.equal(recordOf(original, JING_LI).好感度, 22);
 });
 
 test('R2 B 初始回执核对声明、本人和签发关，携带到下一关仍有效', async () => {

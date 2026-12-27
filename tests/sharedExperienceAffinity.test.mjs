@@ -126,18 +126,17 @@ test('每个事件只结算一次（completedEventIds 是累积的）', async ()
   assert.deepEqual(granted, ['e1'], '已结算事件须留痕');
 });
 
-test('结算仍受 cap 约束：立场先于情感者不会被共历事件突破', async () => {
+test('共历事件完整结算，义姁从 38 越过旧上限', async () => {
   const { advanceScenarioRuntime } = await runtimePromise;
-  // 义姁 cap = 39（相识上限）。当前 38，critical 给 +8 应止步于 39。
   const save = baseSave({
     completed: ['e1'],
     granted: [],
     events: [{ id: 'e1', name: '同谋', critical: true, relatedCharacterIds: ['c.yixu'] }],
   });
-  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '义姁'), 39, '应被 cap 截住');
+  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '义姁'), 46, '关键事件完整增加 8 点');
 });
 
-test('已达上限者直接跳过，不写入', async () => {
+test('原先已到 39 的旧档也能继续增长', async () => {
   const { advanceScenarioRuntime } = await runtimePromise;
   const save = baseSave({
     completed: ['e1'],
@@ -145,7 +144,7 @@ test('已达上限者直接跳过，不写入', async () => {
     events: [{ id: 'e1', name: '同谋', critical: true, relatedCharacterIds: ['c.yixu'] }],
     relations: { 义姁: { 名字: '义姁', 好感度: 39, 与玩家关系: '政治盟友' } },
   });
-  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '义姁'), 39);
+  assert.equal(favOf(advanceScenarioRuntime(save).saveData, '义姁'), 47);
 });
 
 test('关系表里没有的角色不会被凭空创建', async () => {

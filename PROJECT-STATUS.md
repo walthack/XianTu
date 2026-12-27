@@ -5,6 +5,10 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-28 PR-C 与人物包纠偏
+
+Codex 在 `feat/rel-v2-prc-charfix` 处理九人旧好感上限、姿态备注与三处登场核查。基线 `1ebfea05`，不改国家线门槛。
+
 ## 2026-12-27 PR #293 第二轮复审
 
 Mac Codex 在 `feat/rel-cross-act-steps24` 完成 A–E，覆盖名分写入、回执、好感上限、旧档身份和跨关缺字段。[回归测试](tests/relationReviewR1.test.mjs) 32 项通过，全量 5326 通过、0 失败、13 跳过、36 TODO。类型、构建、内容包和 canon:validate 通过，ESLint 0 错误，冻结三文件零差异。canon:build 缺本树的 qingyu/stages 源目录，未完成。PR 待复审。
