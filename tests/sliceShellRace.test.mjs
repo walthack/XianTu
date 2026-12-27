@@ -1,16 +1,14 @@
 // 8095 切片 · 第三、四轮返修：壳调用层的换场交错、同档重进与在途写请求、重复撤回。
-// 走的是壳自己的 enter、api、act、resolve、nextStage（经 hookShell 接线后的原函数），接口打到进程内的源码服务，只把回包的交付顺序握在手里。
-// 默认用仓库里的替身壳（tests/fixtures/sliceShellStandin.js，调用路径与锚点同外置壳）；给了 SLICE_COMPAT_ROOT 时，再用锁定的外置壳各跑一遍。
+// 仓内浏览器模块直接接临时 HTTP 服务，控制请求断线与回包顺序。
 // 不读 dist-slice、不启动真实模型、不碰玩家存档。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createShell } from '../src/slice/shell.js';
 import { createSource, tempDirs } from './loadSliceHarness.mjs';
 import { createSliceServer } from '../scripts/slice/server.mjs';
-import { bootMain, hookShell, loadCompat, NEW_KEY, OLD_KEY } from '../scripts/slice/compat.mjs';
+import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
 const A = 'v7:lvji_tent', B = 'v7:lvzhi_chain';
-const STANDIN = readFileSync(new URL('./fixtures/sliceShellStandin.js', import.meta.url), 'utf8');
 const CHECK = { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: '请太后示下' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
@@ -28,13 +26,12 @@ function anything(fixed = {}) {
   return p;
 }
 
-/** 起源码服务 ＋ 启动脚本 ＋ 一份壳。scripts 是按顺序执行的壳脚本文本（最后一份是交互脚本）。 */
-async function page(scripts) {
+async function page({ judgeGate, writerGate } = {}) {
   const dirs = tempDirs('race');
   const server = createSliceServer({
     source: createSource(), publicDir: dirs.pub, saveDir: dirs.saves, logDir: dirs.logs, storyWaitMs: 2000, log: () => {},
-    callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(CHECK), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
-    writerStream: async ({ onChunk }) => { const text = '帐中一时无人说话，只听得见炭火轻响。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' }; },
+    callJudge: async () => { if (judgeGate) await judgeGate(); return ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(CHECK), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }); },
+    writerStream: async ({ onChunk }) => { if (writerGate) await writerGate(); const text = '帐中一时无人说话，只听得见炭火轻响。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' }; },
     judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake',
   });
   servers.push(server);
@@ -43,36 +40,31 @@ async function page(scripts) {
   const direct = async (p) => (await fetch(base + p)).json();
 
   // 回包闸：请求照常立刻打到服务端，只是命中 hold 的那一条先不交给壳，等放行
-  const holds = [], sent = [], streams = [], broken = [];
+  const holds = [], sent = [], streams = [], broken = [], lost = [];
   const hold = (pred) => { let open; const h = { pred, gate: new Promise(r => { open = r; }) }; holds.push(h); return () => { holds.splice(holds.indexOf(h), 1); open(); }; };
-  const stubFetch = async (url, init) => {
+  const stubFetch = (url, init) => {
     const path = String(url).replace('./api/v7/', ''), body = init && init.body ? JSON.parse(init.body) : null;
     if (broken.some((f, i) => f(path, body) && broken.splice(i, 1))) throw new Error('断网'); // 这一条根本没到服务端
     sent.push({ path, body });
     const h = holds.find(x => x.pred(path, body));
-    const j = await (await fetch(base + path, init)).json();
-    if (h) await h.gate;
-    return { json: async () => j };
+    return fetch(base + path, init).then(async response => {
+      const j = await response.json();
+      if (lost.some((f, i) => f(path, body) && lost.splice(i, 1))) throw new Error('回包中断');
+      if (h) await h.gate;
+      return { json: async () => j };
+    });
   };
   const data = new Map();
   const W = anything({
     localStorage: { getItem: k => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)) },
     document: anything({ baseURI: 'http://slice.test/', getElementById: () => anything(), querySelectorAll: () => [], activeElement: null }),
     location: { search: '', reload() {} }, confirm: () => false, fetch: stubFetch,
-    EventSource: function (url) { streams.push(url); this.close = () => {}; },
+    EventSource: function (url) { this.url = url; streams.push(this); this.close = () => { this.closed = true; }; },
     setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, matchMedia: () => ({ matches: false }),
   });
   const boot = bootMain(W, { NEW_KEY, OLD_KEY, manual: true });
   boot.build(await direct('scenes'), await direct('map'));
-  boot.start = () => {}; // 启动回调只管地图初始化与键盘绑定，这里不走
-  // 壳脚本里的裸名字（document、fetch、localStorage……）都落到页面替身上；语言自带的全局照旧
-  const scope = new Proxy({}, { has: (_, k) => typeof k === 'string' && (k === 'window' || k in W || !(k in globalThis)), get: (_, k) => (k === 'window' ? W : typeof k === 'string' ? W[k] : undefined) });
-  const last = scripts.length - 1;
-  scripts.forEach((code, i) => {
-    if (i === last) { const end = code.lastIndexOf('})();'); assert.ok(end > 0, '交互脚本是一个立即执行的闭包'); code = `${code.slice(0, end)}  window.__T = { st, store, enter, act, resolve, nextStage, setMode };\n${code.slice(end)}`; }
-    new Function('scope', `with (scope) {\n${code}\n}`)(scope);
-  });
-  const T = W.__T;
+  const T = createShell(W, boot);
   /** 档号、动态表、待确认卡是否都指着同一场：壳状态、启动脚本的当幕表、服务端的档三方对照。 */
   const consistent = async (scene, why) => {
     const sv = T.store.saves[scene], srv = (await direct(`view?save=${sv}&peek=1`)).view, other = scene === A ? B : A;
@@ -88,24 +80,27 @@ async function page(scripts) {
     return at;
   };
   const server$ = async (scene) => (await direct(`view?save=${T.store.saves[scene]}&peek=1`)).view;
-  return { T, boot, hold, sent, streams, direct, consistent, synced, server$, breakNext: (pred) => broken.push(pred) };
+  return { T, boot, server, base, hold, sent, streams, direct, consistent, synced, server$, breakNext: (pred) => broken.push(pred), loseNext: (pred) => lost.push(pred) };
 }
-const until = async (cond) => { while (!(await cond())) await new Promise(r => setTimeout(r, 5)); };
+const until = async (cond) => {
+  const deadline = Date.now() + 5000;
+  while (!(await cond())) {
+    if (Date.now() >= deadline) throw new Error('等待请求交错超时');
+    await new Promise(r => setTimeout(r, 5));
+  }
+};
 const pause = (ms = 80) => new Promise(r => setTimeout(r, ms));
 const SAY = '臣有一事想请太后明示。', SAY2 = '臣还有一事，想再请太后明示。';
 
-const SHELLS = [['替身壳', () => [hookShell(STANDIN)]]];
-if (process.env.SLICE_COMPAT_ROOT) SHELLS.push(['锁定的外置壳', () => { const { files } = loadCompat(process.env.SLICE_COMPAT_ROOT); return [files['shell-data.js'], files['shell-inspect.js'], hookShell(files['shell.js'])]; }]);
-test('外置壳交错用例：给了 SLICE_COMPAT_ROOT 才用锁定的外置壳再跑一遍', { skip: process.env.SLICE_COMPAT_ROOT ? false : '没有给 SLICE_COMPAT_ROOT：以下用例只跑了替身壳' }, () => { assert.equal(SHELLS.length, 2); });
-
-for (const [name, scripts] of SHELLS) {
+{
+  const name = '仓内壳';
   test(`壳交错·${name}：进 B 的回包还在路上时从 A 发出的行动，迟到后不能把 B 盖成 A`, async () => {
-    const { T, hold, sent, streams, direct, consistent } = await page(scripts());
+    const { T, hold, sent, streams, direct, consistent } = await page();
     await T.enter(A);
     await consistent(A, '进了 A');
     const freeB = hold((p, b) => p === 'open' && b.scene === B), freeAct = hold(p => p === 'act');
     const goB = T.enter(B);                                         // 从「更多」进 B：回包先扣着
-    while (!sent.some(x => x.path === 'open' && x.body.scene === B)) await new Promise(r => setImmediate(r)); // 等进场请求真的发出去（外置壳进场前还要先等场目录）
+    await until(() => sent.some(x => x.path === 'open' && x.body.scene === B));
     const lateA = T.act('臣想请太后明示，刘建一事朝廷打算如何处置？'); // 人还在 A：发出一手要判定的行动
     await new Promise(r => setTimeout(r, 150));                     // 两条请求都已到服务端并处理完，回包都扣着
     const aSave = T.store.saves[A];
@@ -131,7 +126,7 @@ for (const [name, scripts] of SHELLS) {
   });
 
   test(`壳交错·${name}：A 的撤回回包等进了 B 才到（STALE_RESPONSE），不清 B 的卡、不清 B 的忙状态`, async () => {
-    const { T, hold, sent, consistent } = await page(scripts());
+    const { T, hold, sent, consistent } = await page();
     await T.enter(B); await T.act('臣有一事想请太后明示。');
     await T.enter(A); await T.act('臣想请太后明示，刘建一事朝廷打算如何处置？');
     const aCard = T.st.card.actionId, aSave = T.store.saves[A], bSave = T.store.saves[B];
@@ -158,7 +153,7 @@ for (const [name, scripts] of SHELLS) {
   });
 
   test(`壳交错·${name}：A 的换幕回包等进了 B 才到，不动 B 的视图与忙状态`, async () => {
-    const { T, hold, consistent } = await page(scripts());
+    const { T, hold, consistent } = await page();
     await T.enter(A);
     const freeStage = hold(p => p === 'stage');
     const stage = T.nextStage();
@@ -173,7 +168,7 @@ for (const [name, scripts] of SHELLS) {
 
   // —— 第四轮：同档重进与在途写请求。全程不手动改忙状态；enter、nextStage、act、resolve 就是「更多」、换幕、发送、卡上三个按钮各自调的那个函数，各自的忙与卡判断原样生效
   test(`同档重进·${name}：重进的读档回包先交付、换幕回包后交付，页面与服务端一致停在第二幕，再换幕不跳幕`, async () => {
-    const { T, hold, sent, synced, server$ } = await page(scripts());
+    const { T, hold, sent, synced, server$ } = await page();
     await T.enter(B);
     assert.deepEqual(await synced(B, '进了连续场第一幕'), [0, 1]);
     const views = () => sent.filter(x => x.path.startsWith('view?') && !x.path.includes('peek')).length, v0 = views();
@@ -193,7 +188,7 @@ for (const [name, scripts] of SHELLS) {
   });
 
   test(`同档重进·${name}：重进的读档回包先交付、行动回包后交付，页面显示服务端那张待确认卡，下一手换不掉它`, async () => {
-    const { T, hold, sent, synced, server$ } = await page(scripts());
+    const { T, hold, sent, synced, server$ } = await page();
     await T.enter(B);
     const views = () => sent.filter(x => x.path.startsWith('view?') && !x.path.includes('peek')).length, v0 = views();
     const freeView = hold(p => p.startsWith('view?') && !p.includes('peek')), freeAct = hold(p => p === 'act');
@@ -216,7 +211,7 @@ for (const [name, scripts] of SHELLS) {
   });
 
   test(`同档重进·${name}：撤回还没回来就重进这一场，读档排在撤回之后，拿到的是撤回后的状态`, async () => {
-    const { T, hold, sent, synced } = await page(scripts());
+    const { T, hold, sent, synced } = await page();
     await T.enter(B); await T.act(SAY);
     const views = () => sent.filter(x => x.path.startsWith('view?') && !x.path.includes('peek')).length, v0 = views();
     const freeRevise = hold(p => p === 'resolve');
@@ -231,12 +226,13 @@ for (const [name, scripts] of SHELLS) {
   });
 
   test(`同档重进·${name}：写请求没发出去（断网）也放开排队与互斥，之后照常重进、照常放弃`, async () => {
-    const { T, synced, breakNext } = await page(scripts());
+    const { T, synced, breakNext } = await page();
     await T.enter(B); await T.act(SAY);
     const card = T.st.card.actionId;
     breakNext(p => p === 'resolve');
     await T.resolve('revise');                                       // 这一条没到服务端
-    assert.equal(T.st.card, null, '壳按原样收起这张卡并给出提示');
+    assert.equal(T.st.card.actionId, card, '明确没发出，仍可操作原卡');
+    assert.match(T.st.banner, /未发送/);
     await T.enter(B);                                                // 没有卡死；服务端的卡还在，重进后回到页面上
     assert.equal(T.st.card && T.st.card.actionId, card);
     await T.resolve('abandon');                                      // 互斥已放开
@@ -246,7 +242,7 @@ for (const [name, scripts] of SHELLS) {
 
   // —— 第四轮：同一场内重复撤回。第一次撤回的回包扣着，再点第二次；三条用例分别接着换幕出新卡、出新卡并确认、同幕出新卡
   const dupRevise = async () => {
-    const pg = await page(scripts()), { T, hold, server$ } = pg;
+    const pg = await page(), { T, hold, server$ } = pg;
     await T.enter(B); await T.act(SAY);
     const first = T.st.card.actionId;
     let n = 0;
@@ -293,35 +289,137 @@ for (const [name, scripts] of SHELLS) {
   });
 
   test(`重复撤回·${name}：回包认请求身份——换了场，或页面上已不是那张卡，都轮不到它清卡`, async () => {
-    const { T, boot } = await page(scripts());
+    const { T, boot } = await page();
     await T.enter(B); await T.act(SAY);
     const card = T.st.card, rq = boot.claim(card.actionId);
     assert.deepEqual([boot.mine(rq, card), boot.mine(rq, { actionId: 'other' }), boot.mine(rq, null), boot.mine(null, card)], [true, false, false, false]);
+    const newer = boot.claim(card.actionId);
+    assert.ok(boot.mine(newer, card));
+    assert.equal(boot.mine(rq, card), false);
     await T.enter(B);                                                // 重进：算进了新的一场
-    assert.equal(boot.mine(rq, T.st.card), false, '重进之前发出的请求不再管重进之后的卡');
+    assert.equal(boot.mine(newer, T.st.card), false, '重进之前发出的请求不再管重进之后的卡');
     assert.equal(T.st.card.actionId, card.actionId);
   });
 }
 
-test('外置壳接线：请求票、预期的场、归属核对与模式通知的锚点各命中一次，缺了或多了都拒绝构建', () => {
-  const out = hookShell(STANDIN);
-  assert.ok(out.includes('async function api(path, body, want) { return window.__SL_BOOT.call(path, body, want, api0); }\n  async function api0(path, body) {'), '每个请求都经启动脚本的 call 发出（取票、同档读写排序、带票过闸）');
-  assert.ok(out.includes('return j && typeof j === "object" ? j : { ok: false') && !out.includes('__SL_BOOT.seen('), '壳原来的请求函数只管收发');
-  assert.ok(out.includes('await api(`view?save=${store.saves[sceneId]}`, undefined, sceneId)'), '读档进场带着预期的场');
-  assert.ok(out.includes('function setMode(mode) {\n    window.__SL_BOOT.mode(mode);'), '切换模式先通知启动脚本');
-  for (const [call, first] of [['act', 'st.busy = "";\n    if (r.view) st.view = r.view;'], ['stage', 'st.busy = ""; if (r.view) st.view = r.view;']]) {
-    assert.ok(out.includes(`const at = window.__SL_BOOT.at(); const r = await api("${call}", `), `${call}：发出前记下已进入的是第几场`);
-    assert.ok(out.includes(`    if (window.__SL_BOOT.left(at)) return;\n    ${first}`), `${call}：改忙状态、清卡、写视图之前先核对归属`);
-  }
-  assert.equal(out.split('window.__SL_BOOT.left(at)').length - 1, 2);
-  assert.ok(out.includes('const c = st.card; if (!c || st.busy) return;\n    const at = window.__SL_BOOT.claim(c.actionId); if (!at) return;'), '确认、撤回、放弃：改忙状态、发请求之前先领请求身份，已有一条在途就不发');
-  assert.ok(out.includes('    if (!window.__SL_BOOT.mine(at, st.card)) return;\n    st.busy = ""; st.card = null;'), '确认、撤回、放弃：清卡、清忙状态之前先核对请求身份');
-  assert.ok(out.indexOf('__SL_BOOT.claim(') < out.indexOf('st.busy = "落账中…"'), '领身份在占忙状态之前');
-  assert.doesNotThrow(() => new Function(out));
-  assert.throws(() => hookShell(STANDIN.replace('function setMode(mode) {', 'function setView(mode) {')), /「地图与场面切换」命中 0 次/);
-  assert.throws(() => hookShell(STANDIN.replace('async function api(path, body) {', 'async function api(path) {')), /「接口请求入口」命中 0 次/);
-  assert.throws(() => hookShell(STANDIN.replace('st.busy = ""; st.card = null;', 'st.card = null; st.busy = "";')), /「确认与撤回回包的归属核对」命中 0 次/);
-  assert.throws(() => hookShell(STANDIN.replace('const r = await api("act", ', 'const res = await api("act", ')), /「行动请求」命中 0 次/);
-  assert.throws(() => hookShell(STANDIN.replace('const c = st.card; if (!c || st.busy) return;', 'const c = st.card; if (!c) return;')), /「确认与撤回请求（领请求身份）」命中 0 次/);
-  assert.throws(() => hookShell(out), /命中 0 次/, '已经接过线的壳不重复接');
+// r4：服务端收齐 POST 并占用该档后切断 socket，让真正的 fetch 失败。
+// 重进的旧 view 已在路上。自动核对必须等落账，不能只等浏览器的 Promise。
+for (const op of ['act', 'stage']) {
+  test(`已收包后断线 · ${op} · 同档等待，异档可读，重试不越幕、不换卡`, { timeout: 8000 }, async () => {
+    let release;
+    const gate = new Promise(done => { release = done; });
+    const { T, server, base, hold, sent, synced, server$ } = await page({
+      [op === 'act' ? 'judgeGate' : 'writerGate']: () => gate,
+    });
+    const post = async (path, body) => (await fetch(base + path, { method: 'POST', body: JSON.stringify(body) })).json();
+    await T.enter(A);
+    await T.enter(B);
+    if (op === 'stage') { await T.act(SAY); await T.resolve('roll'); }
+    const save = T.st.view.save;
+    const views = () => sent.filter(x => x.path === 'view?save=' + save).length;
+    const unhold = hold(path => path === 'view?save=' + save);
+    let response;
+    server.prependListener('request', (req, res) => {
+      if (req.url === '/api/v7/' + op && !response) response = res;
+    });
+    try {
+      const entering = T.enter(B);
+      await until(() => views() === 1);
+      await pause(30);
+      const writing = op === 'act' ? T.act(SAY) : T.nextStage();
+      await until(() => response?.req.complete);
+      // 直接的并发请求也已看到写锁，原请求尚未开始回包。
+      assert.equal((await post('notice', { save })).code, 'BUSY');
+      assert.equal(response.headersSent, false);
+      response.destroy();
+      await until(() => T.st.syncing);
+      unhold();
+      await until(() => views() >= 2);
+      const peek = server$(B);
+      assert.equal((await server$(A)).scene, A);
+      assert.equal(await Promise.race([peek.then(() => 'stale'), pause().then(() => 'waiting')]), 'waiting');
+      await T.act(SAY2); await T.nextStage();
+      assert.match(T.st.busy, /核对/);
+      assert.equal(sent.filter(x => x.path === op).length, 1);
+      release();
+      await Promise.all([writing, entering, peek]);
+      assert.equal(T.st.busy, '');
+      if (op === 'stage') {
+        assert.deepEqual(await synced(B, '只过一幕'), [1, 3]);
+        const retry = sent.find(x => x.path === op).body;
+        assert.equal(retry.expectedStage, 0);
+        for (const payload of [retry, { save }]) assert.equal((await post('stage', payload)).code, 'STALE_STAGE');
+        assert.deepEqual(await synced(B, '旧请求重放'), [1, 3]);
+      } else {
+        assert.deepEqual(await synced(B, '出卡不涨版本'), [0, 1]);
+        const id = T.st.card.actionId;
+        await T.act(SAY2);
+        assert.equal(sent.filter(x => x.path === op).length, 1);
+        for (const path of ['act', 'stage']) {
+          const r = await post(path, { save, text: SAY2, expectedStage: 0 });
+          assert.equal(r.code, 'PENDING_CARD');
+          assert.equal(r.view.pending.actionId, id);
+        }
+        await T.resolve('abandon');
+        assert.equal((await server$(B)).pending, null);
+      }
+    } finally { release(); }
+  });
+}
+
+test('提交结果未知且回读失败：保持待核对，确认、撤回、行动、换幕均不可发，重进成功后恢复', async () => {
+  const { T, sent, synced, loseNext, breakNext } = await page();
+  await T.enter(B);
+  await T.act(SAY);
+  loseNext(path => path === 'resolve');
+  breakNext(path => path.startsWith('view?'));
+  await T.resolve('abandon');
+  assert.match(T.st.busy, /尚未核对/);
+  const before = sent.length;
+  await T.resolve('roll');
+  await T.resolve('revise');
+  await T.act(SAY2);
+  await T.nextStage();
+  assert.equal(sent.length, before);
+  await T.enter(B);
+  assert.equal(T.st.busy, '');
+  assert.equal(T.st.card, null);
+  await T.act(SAY2);
+  assert.ok(T.st.card);
+  await synced(B, '核对后可以继续');
+});
+
+test('同档确认后重进，正文按 actionId 重订，旧流收尾不写进新流', async () => {
+  let release;
+  const gate = new Promise(done => { release = done; });
+  const { T, streams } = await page({ writerGate: () => gate });
+  try {
+    await T.enter(B);
+    await T.act(SAY);
+    await T.resolve('roll');
+    await T.enter(B);
+    const [old, current] = streams;
+    assert.equal(old.closed, true);
+    assert.equal(current.url, old.url);
+    old.onmessage({ data: JSON.stringify({ done: true, text: '旧正文' }) });
+    old.onerror();
+    assert.equal(T.st.stream.text, '');
+    current.onmessage({ data: JSON.stringify({ done: true, text: '正文' }) });
+    assert.equal(T.st.view.feed.at(-1).text, '正文');
+  } finally { release(); }
+});
+
+test('已改选别档时取消旧进场等待，撤回的迟到响应不改新场', async () => {
+  const { T, hold, synced } = await page();
+  await T.enter(B);
+  await T.act(SAY);
+  const allow = hold(path => path === 'resolve');
+  const writing = T.resolve('revise');
+  const waiting = T.enter(B);
+  try {
+    await T.enter(A);
+    assert.equal(await Promise.race([waiting.then(() => true), pause(300).then(() => false)]), true);
+  } finally { allow(); }
+  await writing;
+  await synced(A, '换档完成');
 });

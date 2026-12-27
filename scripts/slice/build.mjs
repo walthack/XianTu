@@ -1,16 +1,15 @@
-// 六朝仙途 · 8095 切片 —— 构建
-//   npm run build:slice                      打服务端数据源（dist-slice/private）＋ 组公开目录（dist-slice/public，需要 SLICE_COMPAT_ROOT 指向提取好的外置壳）
-//   npm run build:slice -- --backend-only    只打服务端数据源（没有外置壳的环境做产物检查用）
-//   SLICE_EXTRACT_COMPAT=1 SLICE_COMPAT_ROOT=<核准模板目录> SLICE_COMPAT_OUT=<外置壳目录> npm run build:slice    首次提取外置壳（只做这一件事）
+// npm run build:slice 生成独立浏览器和服务端产物。--backend-only 仅构建服务端。
+// 外置图片按 assets.lock.json 单独发布，给 SLICE_ASSET_ROOT 可在构建时校验实物。
 //   SLICE_LOCK_ASSETS=1 SLICE_ASSET_ROOT=<素材根> SLICE_ASSET_LIST=<核准清单.json：相对路径数组> SLICE_ASSET_LOCK=<输出的清单锁> npm run build:slice    生成素材清单锁（只做这一件事）
 // 只读校验内容包目录是否过期；不重建内置关、不改任何仓库文件。
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import webpack from "webpack";
 import config from "../../webpack.slice-node.config.js";
-import { buildPublic, extractCompat } from "./compat.mjs";
+import browser from "../../webpack.slice.config.js";
+import { createHash } from "node:crypto";
 import { lockAssets } from "./server.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -19,12 +18,6 @@ const env = process.env, backendOnly = process.argv.includes("--backend-only");
 const say = (t) => process.stdout.write(`${t}\n`);
 const fail = (t) => { process.stderr.write(`切片构建失败：${t}\n`); process.exit(1); };
 const git = (...a) => { try { return execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return ""; } }; // 不在 git 里：版本留空
-
-if (env.SLICE_EXTRACT_COMPAT === "1") {
-  try { const lock = extractCompat({ root: env.SLICE_COMPAT_ROOT, out: env.SLICE_COMPAT_OUT }); say(`外置壳已提取到 ${env.SLICE_COMPAT_OUT}（${Object.keys(lock.files).length} 个文件，带摘要锁）`); }
-  catch (e) { fail(e.message); }
-  process.exit(0);
-}
 
 if (env.SLICE_LOCK_ASSETS === "1") {
   try {
@@ -36,7 +29,6 @@ if (env.SLICE_LOCK_ASSETS === "1") {
 }
 
 if (spawnSync(process.execPath, ["scripts/content-packs.mjs", "--check"], { cwd: ROOT, stdio: "inherit" }).status !== 0) fail("内容包目录校验没过（node scripts/content-packs.mjs --check）");
-if (!backendOnly && !env.SLICE_COMPAT_ROOT) fail("没有指定 SLICE_COMPAT_ROOT（提取好的外置壳目录）。只想打服务端数据源请加 --backend-only");
 
 rmSync(PRIV, { recursive: true, force: true }); rmSync(PUB, { recursive: true, force: true });
 mkdirSync(PRIV, { recursive: true });
@@ -52,8 +44,26 @@ const manifest = {
   backendOnly, public: null,
 };
 if (!backendOnly) {
-  try { manifest.public = buildPublic({ compatRoot: env.SLICE_COMPAT_ROOT, outDir: PUB, repoRoot: ROOT }); }
-  catch (e) { fail(e.message); }
+  const web = await new Promise((resolve, reject) => webpack(browser, (err, s) => err ? reject(err) : resolve(s)));
+  if (web.hasErrors()) fail(web.toString({ all: false, errors: true }));
+  const files = {};
+  for (const [name, source] of Object.entries({
+    "slice.js": null, "slice.html": "slice/index.html", "slice.css": "slice/slice.css",
+    "ui-new.css": "styles/ui-new.css", "ui-new-skin.css": "styles/ui-new-skin.css",
+    "liuchao-world-map.jpg": "assets/world-map/liuchao-world-map.jpg",
+  })) {
+    const target = path.join(PUB, name);
+    if (source) copyFileSync(path.join(ROOT, "src", source), target);
+    files[name] = createHash("sha256").update(readFileSync(target)).digest("hex");
+  }
+  manifest.public = { files };
+  manifest.assets = JSON.parse(readFileSync(new URL("./assets.lock.json", import.meta.url), "utf8"));
+  const list = Object.keys(manifest.assets.files);
+  if (env.SLICE_ASSET_ROOT) {
+    const lock = lockAssets({ root: env.SLICE_ASSET_ROOT, list });
+    for (const name of list) if (lock.files[name] !== manifest.assets.files[name]) fail("素材摘要不一致：" + name);
+    say("外置素材校验通过：" + list.length);
+  }
 }
 writeFileSync(path.join(PRIV, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 say(`切片构建完成：${info.modules.length} 个模块 → dist-slice/private/source.cjs${backendOnly ? "（只打了服务端数据源）" : `；公开目录 ${Object.keys(manifest.public.files).length} 个文件`}`);

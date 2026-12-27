@@ -10,7 +10,7 @@ import { createSource, tempDirs } from './loadSliceHarness.mjs';
 import { createSliceServer, lockAssets } from '../scripts/slice/server.mjs';
 import { createStore } from '../scripts/slice/store.mjs';
 import { createModels } from '../scripts/slice/models.mjs';
-import { bootMain, NEW_KEY, OLD_KEY } from '../scripts/slice/compat.mjs';
+import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
 const TENT = 'v7:lvji_tent', ENDING = 'art/endings/lv_zhi_backlash_be.png';
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -117,7 +117,7 @@ test('存档失败·不出卡的一手与换幕：都不生效，重试成功', 
   s.state.failSave = true;
   const talk = await act(s, open.save, JUDGE.talk);
   assert.deepEqual([talk.ok, talk.code], [false, 'SAVE_FAILED']);
-  const stage = await s.api('stage', { save: open.save });
+  const stage = await s.api('stage', { save: open.save, expectedStage: 0 });
   assert.deepEqual([stage.ok, stage.code, stage.view], [false, 'SAVE_FAILED', undefined]);
   await settle();
   assert.equal(s.state.writerCalls, 0);
@@ -125,7 +125,7 @@ test('存档失败·不出卡的一手与换幕：都不生效，重试成功', 
   const mem = await s.view(open.save);
   assert.deepEqual([mem.stage.index, mem.feed.length], [0, s.saved(open.save).feed.length], '内存里仍是第一幕、没有多出记录');
   s.state.failSave = false;
-  const next = await s.api('stage', { save: open.save });
+  const next = await s.api('stage', { save: open.save, expectedStage: 0 });
   assert.deepEqual([next.ok, next.view.stage.index, s.saved(open.save).stage], [true, 1, 1]);
 });
 
@@ -355,7 +355,7 @@ const dynOf = (scene, save, over = {}) => ({ release: 'r1', save, scene, stage: 
 function boot() {
   const B = bootMain(fakeWindow(), { NEW_KEY, OLD_KEY, manual: true });
   B.build({ ok: true, release: 'r1', allowForceRoll: false, catalog: structuredClone(CATALOG) }, { ok: true, release: 'r1', entries: [], displayNation: {}, hideWorldMark: [], width: 10, height: 5 });
-  B.mode('map'); // 旧壳启动后先在地图上
+  B.mode('map'); // 仓内壳启动后先在地图上
   const res = (dyn, more = {}) => ({ ok: true, view: { dyn }, ...more });
   return { B, d: B.data, res };
 }
@@ -374,7 +374,7 @@ test('迟到响应：换档之后，旧档迟到的响应整条挡掉，新场�
   assert.deepEqual([d.intro.a, d.intro.b, d.people.p.brief, d.people.q.brief], [undefined, [{ scene: 'b 开场' }], '', 'b 简介']);
   // A 的三条迟到响应：notice、act（带新版本的 view）、以及不带当幕表的失败回包
   assert.deepEqual(B.seen('notice', res(dynOf('a', 'aaaaaa', { ver: 2 }), { kind: 'notice', lines: ['x'] }), lateNotice), STALE);
-  assert.deepEqual(B.seen('act', res(dynOf('a', 'aaaaaa', { ver: 3 }), { kind: 'result' }), lateAct), STALE, '连 view 也不交给旧壳');
+  assert.deepEqual(B.seen('act', res(dynOf('a', 'aaaaaa', { ver: 3 }), { kind: 'result' }), lateAct), STALE, '连 view 也不交给仓内壳');
   assert.deepEqual(B.seen('act', { ok: false, code: 'BUSY' }, lateAct), STALE);
   assert.equal(JSON.stringify(d), snap, 'B 场的动态表原样');
   // B 场自己的后续响应照常放行
