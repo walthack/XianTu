@@ -243,7 +243,7 @@ test('内容检查：不存在的人物、数值表里没有的档位、写错�
   assert.ok(bare.some(message => /only settles when the beat is completed through playerCompletionContract/.test(message)), JSON.stringify(bare));
 });
 
-test('内置关和内容包里一条 affinityGrant 都没挂；没进作者奖励清单、还会自动发共历加分的事件都标了 sharedExperience: suppress（PR-B），只剩合规待裁定的七拍和人物线的拍', () => {
+test('内置关和内容包里一条 affinityGrant 都没挂；没进作者奖励清单、还会自动发共历加分的事件都标了 sharedExperience: suppress（PR-B），只剩人物线的拍', () => {
   const dir = new URL('../src/modules/scenarioMods/builtins/data/', import.meta.url);
   for (const file of readdirSync(dir).filter(name => name.endsWith('.json'))) {
     const events = JSON.parse(readFileSync(new URL(file, dir), 'utf8')).scenario?.events || [];
@@ -256,16 +256,69 @@ test('内置关和内容包里一条 affinityGrant 都没挂；没进作者奖�
     // 人物线的拍不用标：好感只由线自己的回执写，完成时已登记成「共历已发」（questLineEffects）。
     if (event.sharedExperience !== 'suppress' && (event.relatedCharacterIds || []).length && !event.questLineBeatId) open.push(`${mod.manifest.id}:${event.id}`);
   }
-  // 这七拍标着【合规项·待用户裁定】，一个字不动、补丁表也不加 op（mergedStepBatch3／4／5／7），所以没有标；它们仍走一刀切共历，等用户裁定。
-  assert.deepEqual(open.sort(), [
-    'lcq.stage_02:lcq.event.charge_sudaji_fee',
-    'lyl.han_palace_endgame:lyl.event.lvji_defiles_consort',
-    'lyl.luoyang_coup:lyl.event.s06_01b',
-    'lyl.luoyang_coup:lyl.event.s06_05',
-    'lyl.taiquan_afterfall:lyl.event.pan_yu_tentacle_clash',
-    'lyl.taiquan_afterfall:lyl.event.xiaozi_binds_yu_sisters',
-    'lyl.taiquan_afterfall:lyl.event.xingyin_beast_traps',
-  ]);
+  // 原先留着没标的七拍（标【合规项·待用户裁定】）：复核第 1 轮 B8 起也标了——只加这一个结算标记，文案、合同一个字不动（下一条测试钉着）。
+  assert.deepEqual(open, []);
   // 数值表没有调成 0：机制还在，作者清单挂上去照发。
   assert.ok(GAME_NUMBERS.affinity.eventGrant.normal > 0 && GAME_NUMBERS.affinity.eventGrant.critical > 0);
+});
+
+// PR-B 复核第 1 轮 B8：标【合规项·待用户裁定】的七拍。旧测试只要求它们的文案、合同一个字不动，不等于批准它们继续一刀切发共历加分。
+const SEVEN = {
+  'lcq.stage_02': ['lcq.event.charge_sudaji_fee'],
+  'lyl.han_palace_endgame': ['lyl.event.lvji_defiles_consort'],
+  'lyl.luoyang_coup': ['lyl.event.s06_01b', 'lyl.event.s06_05'],
+  'lyl.taiquan_afterfall': ['lyl.event.xingyin_beast_traps', 'lyl.event.pan_yu_tentacle_clash', 'lyl.event.xiaozi_binds_yu_sisters'],
+};
+
+test('B8 七拍只加了结算标记：与 PR-B 基线逐字段比，除 sharedExperience 外完全相同（文案、合同、关联人物都没动）；补丁表只多一条只写这个字段的 op', async () => {
+  const { execSync } = await import('node:child_process');
+  const BASE = '1ebfea05';
+  for (const [stage, ids] of Object.entries(SEVEN)) {
+    const file = `src/modules/scenarioMods/builtins/data/${stage}.json`;
+    const before = JSON.parse(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString()).scenario.events;
+    const now = JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).scenario.events;
+    const overlay = JSON.parse(readFileSync(new URL(`../mod-kit/canon-authority-overlays/${stage}.json`, import.meta.url), 'utf8'));
+    for (const id of ids) {
+      const old = before.find(e => e.id === id), cur = clone(now.find(e => e.id === id));
+      assert.equal(old.sharedExperience, undefined, `${id} 基线没有标记`);
+      assert.equal(cur.sharedExperience, 'suppress', id);
+      assert.equal(Object.keys(cur).at(-1), 'sharedExperience', `${id} 标记加在末尾，原有键的顺序不变`);
+      delete cur.sharedExperience;
+      assert.equal(JSON.stringify(cur), JSON.stringify(old), `${id} 其余内容逐字相同`);
+      const ops = overlay.ops.filter(op => op.path === `scenario.events[id=${id}]` && op.op === 'insertKeys');
+      assert.deepEqual(ops.map(op => op.entries), [{ sharedExperience: 'suppress' }], `${id} 补丁表`);
+    }
+  }
+});
+
+test('B8 七拍实际发奖路径：完成后走运行时的共历结算，关联人物一分不加、事件照样登记成已结算；拿掉标记就是原来的一人一档（对照）', async () => {
+  // 拿第二关的真实存档当载体，把七拍的事件原样（关卡数据里的对象）放进运行时，补上关联人物的档案，标成已完成，交给冻结 runtime 的共历结算。
+  const hero = 'liuchao.character.cheng_zongyang';
+  const run = (stage, id, strip) => withFixedHost(async () => {
+    const mod = W.mods.find(m => m.manifest.id === stage), event = clone(mod.scenario.events.find(e => e.id === id));
+    let save = R.advanceScenarioRuntime(formalNewSave(W.mods.find(m => m.manifest.id === 'lcq.stage_02'))).saveData;
+    const r = rt(save);
+    if (strip) delete event.sharedExperience;
+    r.events = [...r.events.filter(e => e.id !== id), event];
+    const people = (event.relatedCharacterIds || []).filter(cid => cid !== hero);
+    for (const cid of people) {
+      const name = mod.canon.characters.find(c => c.id === cid)?.name;
+      assert.ok(name, `${id} 关联人物 ${cid} 在本关正典里`);
+      if (!r.canon.characters.some(c => c.id === cid)) r.canon.characters.push({ id: cid, name });
+      for (const [key, npc] of Object.entries(save.社交.关系)) if (npc?.角色ID === cid || key === name) delete save.社交.关系[key];
+      save.社交.关系[name] = { 角色ID: cid, 名字: name, 好感度: 0, 与玩家关系: '相识' };
+    }
+    r.affinityGrantedEventIds = [...(r.completedEventIds || [])];
+    r.completedEventIds = [...(r.completedEventIds || []), id];
+    const out = R.advanceScenarioRuntime(save);
+    return { people, grants: (out.affinityGrants || []).filter(g => g.eventId === id), registered: rt(out.saveData).affinityGrantedEventIds.includes(id) };
+  });
+  for (const [stage, ids] of Object.entries(SEVEN)) for (const id of ids) {
+    const marked = await run(stage, id, false);
+    assert.ok(marked.people.length > 0, `${id} 有关联人物`);
+    assert.deepEqual(marked.grants, [], `${id} 标了 suppress：不发共历加分`);
+    assert.equal(marked.registered, true, `${id} 仍登记成已结算，不会留到以后补发`);
+    const bare = await run(stage, id, true);
+    assert.ok(bare.grants.length > 0 && bare.grants.every(g => g.to - g.from === CRITICAL || g.to - g.from === NORMAL), `${id} 对照：没有标记时按人发 ${JSON.stringify(bare.grants.map(g => [g.name, g.to - g.from]))}`);
+  }
 });

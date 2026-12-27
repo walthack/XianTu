@@ -710,7 +710,7 @@
               "原关系键": "liuchao.character.su_daji",
               "首见年": 220,
               "与玩家关系": "契约主人（程宗扬受其契约约束）",
-              "好感度": 18,
+              "好感度": 10,
               "记忆": [
                 "在五原城经营白湖商馆"
               ]
@@ -18931,7 +18931,8 @@
                         ]
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lyl.event.pan_yu_tentacle_clash",
@@ -18993,7 +18994,8 @@
                         ]
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lyl.event.rescue_yu_sisters",
@@ -19103,7 +19105,8 @@
                         ]
                       }
                     ]
-                  }
+                  },
+                  "sharedExperience": "suppress"
                 },
                 {
                   "id": "lyl.event.pan_settlement_clash",
@@ -21202,17 +21205,6 @@
                 "liuchao.character.mo_feng_lin": {
                   "name": "墨枫林"
                 }
-              },
-              "freeAction": {
-                "log": [],
-                "settled": {},
-                "affinityTurn": {
-                  "liuchao.character.su_daji": 3
-                },
-                "transferBudget": {},
-                "cooldowns": {},
-                "drainLedger": {},
-                "repeatLedger": {}
               },
               "chronicle": [
                 {

@@ -3622,7 +3622,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.free_ajiman",

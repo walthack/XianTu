@@ -2,7 +2,7 @@
 // 换算（档位 → 分值）、impacts 校验、裁判路径的覆盖边界（进了就关旧 add）、统一结算的优先级与去重、模型写主仆被拒。全部离线，模型用假回包。
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DUAN_QIANG, NING_YU, WANG_ZHE, advanceTurn, makeSave, mods, profileOf, runtimeOf } from './freeActionFixture.mjs';
+import { DUAN_QIANG, NING_YU, WANG_ZHE, itemEntry, makeSave, mods, profileOf, runtimeOf, ticket } from './freeActionFixture.mjs';
 import { load } from './freeActionFixture.mjs';
 
 const J = await load('../src/modules/scenarioMods/affinityJudge.ts');
@@ -19,13 +19,23 @@ const impact = (id, tier, ev) => ({ id, tier, ev });
 const addCmd = (id, value) => ({ action: 'add', key: mods.affinity.npcRecordPath(id, '好感度'), value });
 const intent = (save, text, generate) => quiet(() => mods.router.resolveNaturalIntent({ saveData: save, playerText: text, selected: null, generate }));
 
-/** 一个完整回合：行动识别 → 记下本拍裁判结果 → 模型指令校验链（裁判档位在这里结算、模型 add 在这里过账）→ 执行放行的 add → 回合推进。 */
-async function turn(save, text, raw, commands = [], { judged = true } = {}) {
+const turnOf = save => save.系统.历史.叙事.length;
+/** 叙事入史：getNarrativeTurn 从这里起加一。真实回合里它夹在作者事件之后、模型指令校验链之前。 */
+const narrate = save => { save.系统.历史.叙事.push({ role: 'assistant', content: '…' }); };
+/** 回合末：引擎（advanceScenarioRuntime）取走待发的好感变化流。 */
+const endBeat = save => { delete runtimeOf(save).pendingLineAffinityGrants; };
+/**
+ * 一个完整回合，按生产调用顺序：行动识别 → 记下本拍裁判结果 → 作者事件／自由行动票（author，叙事入史之前）→ 叙事入史 →
+ * 模型指令校验链（裁判档位在这里结算、模型 add 在这里过账）→ 执行放行的 add → 回合末。
+ */
+async function turn(save, text, raw, commands = [], { judged = true, author } = {}) {
   const result = judged ? await intent(save, text, typeof raw === 'function' ? raw : async () => raw) : { kind: 'button' };
   J.noteJudgeBeat(save, result.affinityJudge, text);
+  const authored = author?.(save, result);
+  narrate(save);
   const piped = await pipe(save, commands);
-  advanceTurn(save);
-  return { result, ...piped };
+  endBeat(save);
+  return { result, authored, ...piped };
 }
 async function pipe(save, commands) {
   const out = await quiet(() => validateModelCommandPipeline(structuredClone(commands), save));
@@ -106,7 +116,7 @@ test('impacts 校验：缺字段、不是数组、虚构对象、依据不是原
   assert.equal(V([impact(NING_YU, -2, '把水囊递给凝羽')]).impacts.length, 1);
 });
 
-test('协议：行动识别请求带 impacts 说明与精简人物上下文（立场、动机、近期记忆）；回包示例里有 impacts；不新增模型调用', async () => {
+test('协议：行动识别请求带 impacts 说明与精简人物上下文（立场、身份、近期记忆）；回包示例里有 impacts；不新增模型调用', async () => {
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 45 } });
   profileOf(save, NING_YU).记忆 = ['旧事一', '旧事二', '程宗扬替她挡过一刀'];
   const calls = [];
@@ -118,7 +128,8 @@ test('协议：行动识别请求带 impacts 说明与精简人物上下文（�
   const people = JSON.parse(calls[0].userPrompt).affinityPeople;
   const ningyu = people.find(p => p.id === NING_YU);
   assert.ok(ningyu.stance.startsWith(LADDER.tierOf(45).name), ningyu.stance);
-  assert.ok(typeof ningyu.motive === 'string' && ningyu.motive.length > 0 && ningyu.motive.length <= cfg().context.motiveChars);
+  assert.ok(typeof ningyu.identity === 'string' && ningyu.identity.length > 0 && ningyu.identity.length <= cfg().context.motiveChars);
+  assert.equal(ningyu.motive, undefined, '没有登记图谋就不带动机，不拿身份顶替（B7）');
   assert.deepEqual(ningyu.memories, ['旧事二', '程宗扬替她挡过一刀'], '只带最近几条');
   assert.deepEqual(result.affinityJudge, { status: 'ok', impacts: [impact(NING_YU, 1, '把水囊递给凝羽')], discards: [] });
   // 开关关掉：提示词不带、结果不带，回到旧通道
@@ -205,8 +216,8 @@ test('验收：重试、断线恢复、确认卡重放不重复结算——同�
   J.noteJudgeBeat(save, again.affinityJudge, text);
   assert.deepEqual(J.settleJudgedAffinity(save).rows.map(r => r.reason), ['replayed']);
   assert.equal(favorOf(save, NING_YU), 20);
-  // 校验链被别的入口再跑一次：这一拍的记录已处理过，不再结、也不再当成裁判拍
-  assert.deepEqual(J.settleJudgedAffinity(save), { entered: false, rows: [] });
+  // 校验链被别的入口再跑一次：这一拍的记录已处理过，不再结；仍然是裁判拍（旧通道不重开，见 B2 回归）
+  assert.deepEqual(J.settleJudgedAffinity(save), { entered: true, rows: [] });
   assert.equal(favorOf(save, NING_YU), 20);
 });
 
@@ -314,7 +325,8 @@ test('裁判覆盖边界：没进裁判路径的拍（按钮、试玩范围外�
   // 快路径（点按钮原句）同样不带
   const fast = mods.router.resolveNaturalIntentFastPath(save, '走', { playerLine: '走' });
   assert.deepEqual([fast.kind, fast.affinityJudge], ['button', undefined]);
-  // 旧通道也过同一本账：这一拍自由行动已经动过段强，模型 add 不再叠加
+  // 旧通道也过同一本账：下一拍自由行动已经动过段强，模型 add 不再叠加
+  narrate(save);
   runtimeOf(save).pendingLineAffinityGrants = [{ characterId: DUAN_QIANG, from: 0, to: 3 }];
   out = await pipe(save, [addCmd(DUAN_QIANG, 5), addCmd(NING_YU, 1)]);
   assert.deepEqual(out.validCommands.map(c => mods.affinity.splitRecordPath(c.key)[2]), [NING_YU]);
@@ -350,4 +362,279 @@ test('核心提示词不再有「好感变化就 add」的说法', async () => {
     assert.doesNotMatch(code, /好感变化 → add|好感\/记忆变化 → add 好感度|好感add\//, file);
     assert.match(code, /好感度?由系统/, file);
   }
+});
+
+// ───────────── Codex 交叉复核第 1 轮必改项回归（B1～B4、B6、B7；B5 在 sliceAffinityImpacts，B8 在 beatAffinityGrant） ─────────────
+const SWAP = await load('../src/modules/scenarioMods/partySwapRules.ts');
+const PRESENCE = await load('../src/modules/scenarioMods/presence.ts');
+const TICKET = mods.ticket;
+const HELP = '我替凝羽挡下那一刀', HELP_EV = '替凝羽挡下那一刀';
+const critical = () => N.GAME_NUMBERS.affinity.eventGrant.critical;
+const grantEvent = (id, grade = 'critical') => ({ id, name: '作者拍', consequences: [{ kind: 'affinityGrant', characterId: NING_YU, grade }] });
+
+test('B1 生产顺序下连续四拍同一人 +2 档：累计 5、8、9、9——上一拍结的分不占下一拍', async () => {
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
+  const seen = [];
+  for (let beat = 0; beat < 4; beat++) {
+    await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)]));
+    seen.push(favorOf(save, NING_YU));
+  }
+  assert.deepEqual(seen, [5, 8, 9, 9]);
+  assert.deepEqual([stats(save).applied, stats(save).worn, stats(save).beat_taken], [3, 1, undefined], '第四次是重复用尽，没有一次是被上一拍挡掉');
+  // 负向连续三拍：每拍都结，不递减
+  const rude = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 } });
+  const down = [];
+  for (let beat = 0; beat < 3; beat++) { await turn(rude, '我当众讥讽凝羽', reply([impact(NING_YU, -2, '当众讥讽凝羽')])); down.push(favorOf(rude, NING_YU)); }
+  assert.deepEqual(down, [25, 20, 15]);
+});
+
+test('B1 上一拍的裁判分不挤掉下一拍的作者奖励：下一拍入史前发的关键拍奖励照给，同拍裁判档位让位；再下一拍裁判照结', async () => {
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
+  await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)]));
+  assert.equal(favorOf(save, NING_YU), 5);
+  // 下一拍：作者事件在叙事入史之前结算
+  const next = await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)]), [], {
+    author: s => BC.settleBeatConsequences(s, runtimeOf(s), grantEvent('test.event.next'), 'act', 'success', () => true),
+  });
+  assert.equal(next.authored, 1, '作者奖励写成了，没有被上一拍的裁判分记成 beat_taken');
+  assert.equal(favorOf(save, NING_YU), 5 + critical(), '只有作者的关键拍奖励，裁判档位让位');
+  assert.equal(stats(save).beat_taken, 1);
+  const receipts = Object.values(runtimeOf(save).beatConsequenceReceipts || {});
+  assert.ok(!JSON.stringify(receipts).includes('beat_taken'), JSON.stringify(receipts));
+  // 再下一拍没有作者事件：作者上一拍记的账不挡这一拍的裁判
+  await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)]));
+  assert.equal(favorOf(save, NING_YU), 5 + critical() + 3, '窗口内第二次正向 ×0.5');
+});
+
+test('B1 上一拍的裁判分不挤掉下一拍的自由行动票；上一拍回合末的共历加分（账上记在入史后的回合号）也不挡这一拍的裁判', async () => {
+  const GIFT = 'test.item.gift';
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 }, items: { [GIFT]: itemEntry(GIFT, { 数量: 2 }) } });
+  await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)]));
+  assert.equal(favorOf(save, NING_YU), 35);
+  // 下一拍：票在叙事入史之前按结果结算
+  const gave = await turn(save, '我把礼物送给凝羽', reply([]), [], { author: s => mods.turn.settleFreeActionTurn(s, [ticket('give', 'gift', NING_YU, { itemId: GIFT })], undefined) });
+  assert.equal(gave.authored.givenFacts.length, 1);
+  assert.ok(favorOf(save, NING_YU) > 35, `票的好感照结：${favorOf(save, NING_YU)}`);
+  // 共历加分由冻结的 runtime 在回合末写，账上记的是入史之后的回合号——正好等于下一拍识别时的回合号
+  const shared = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 } });
+  narrate(shared);
+  mods.state.writableFreeActionState(shared).affinityTurn[NING_YU] = turnOf(shared);
+  await turn(shared, HELP, reply([impact(NING_YU, 2, HELP_EV)]));
+  assert.equal(favorOf(shared, NING_YU), 35);
+  assert.deepEqual(runtimeOf(shared).affinityJudge.beat.prior, [NING_YU], '识别时已在账上的记成上一拍留下的');
+});
+
+test('B1 本拍末尾的共历排重保留：裁判结过的人挂在待发的好感变化流里，回合末共历查得到；回合末取走后不再占位', async () => {
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 } });
+  const result = await intent(save, HELP, async () => reply([impact(NING_YU, 2, HELP_EV)]));
+  J.noteJudgeBeat(save, result.affinityJudge, HELP);
+  narrate(save);
+  await pipe(save, []);
+  assert.equal(favorOf(save, NING_YU), 35);
+  assert.equal(mods.state.affinityBeatTaken(save, NING_YU, turnOf(save)), true, '冻结 runtime 的共历结算用入史后的回合号查这本账');
+  endBeat(save);
+  assert.equal(mods.state.affinityBeatTaken(save, NING_YU, turnOf(save)), false, '下一拍的作者事件、自由行动票不被挡');
+});
+
+test('B2 裁判覆盖状态跟着行动回执：同一拍带命令重放、读档重放都不重开旧通道；新行动同一句话是新回执；真正的快路径才放行', async () => {
+  let save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 10 } });
+  const hello = '凝羽，早';
+  const result = await intent(save, hello, async () => reply([]));
+  J.noteJudgeBeat(save, result.affinityJudge, hello);
+  narrate(save);
+  const first = await pipe(save, [addCmd(NING_YU, 3)]);
+  const again = await pipe(save, [addCmd(NING_YU, 3)]);
+  assert.deepEqual([first.validCommands.length, again.validCommands.length], [0, 0], '同一存档连续两次给校验链相同的 +3，都不收');
+  assert.match(again.rejectedCommands[0].errors[0], /closed_by_judge/);
+  // 读档重放（存档序列化往返）
+  save = JSON.parse(JSON.stringify(save));
+  assert.equal((await pipe(save, [addCmd(NING_YU, 3)])).validCommands.length, 0);
+  assert.equal(favorOf(save, NING_YU), 10);
+  assert.equal(stats(save).model_add_closed_by_judge, 3);
+  endBeat(save);
+  // 有档位的拍同理：结过一次，重放不再发分、也不放模型 add
+  const receipt1 = (await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)])), runtimeOf(save).affinityJudge.beat.receiptId);
+  assert.equal(favorOf(save, NING_YU), 15);
+  assert.equal((await pipe(save, [addCmd(NING_YU, 3)])).validCommands.length, 0);
+  assert.equal(favorOf(save, NING_YU), 15);
+  // 新行动、同一句话：回执不同，照常结（窗口内第二次 ×0.5）
+  await turn(save, HELP, reply([impact(NING_YU, 2, HELP_EV)]));
+  assert.notEqual(runtimeOf(save).affinityJudge.beat.receiptId, receipt1);
+  assert.equal(favorOf(save, NING_YU), 18);
+  // 之后真正的快路径（按钮）：界面记下「这一拍没进裁判路径」，旧通道才放行
+  const fast = await turn(save, '（点按钮）', '', [addCmd(NING_YU, 3)], { judged: false });
+  assert.equal(fast.validCommands.length, 1);
+  assert.equal(favorOf(save, NING_YU), 21);
+});
+
+test('B3 旧通道的模型 add 按人汇成一笔：重复指令、换别名再写只收一条并记回执；校验链重入不再收；下一拍照常', async () => {
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 10, [DUAN_QIANG]: 0 } });
+  J.noteJudgeBeat(save, undefined, '（点按钮）');
+  narrate(save);
+  const byName = { action: 'add', key: '社交.关系.凝羽.好感度', value: 3 };
+  const pool = J.poolModelAffinityAdds(save, [addCmd(NING_YU, 3), addCmd(NING_YU, 3), byName, addCmd(DUAN_QIANG, 2), { action: 'set', key: '角色.位置.描述', value: '帐外' }], false);
+  assert.deepEqual(pool.rejected.map(item => item.reason), ['duplicate_target', 'duplicate_target'], '同一人第二条、换成名字再写一条');
+  assert.equal(pool.commands.length, 3, '每人一条，别的指令原样留下');
+  assert.ok(mods.state.readFreeActionState(save).settled[`ma.t${turnOf(save)}.${NING_YU}`], '放行的记回执');
+  // 整条校验链：同一回合再跑一遍，不再收
+  const replay = await pipe(save, [addCmd(NING_YU, 3)]);
+  assert.equal(replay.validCommands.length, 0);
+  assert.match(replay.rejectedCommands[0].errors[0], /replayed/);
+  assert.equal(favorOf(save, NING_YU), 10, '这个测试里第一批没有执行，重放也没有写');
+  endBeat(save);
+  // 下一拍（新回合号）：照常收一条
+  const next = await turn(save, '（点按钮）', '', [addCmd(NING_YU, 3), addCmd(NING_YU, 3)], { judged: false });
+  assert.equal(next.validCommands.length, 1);
+  assert.equal(favorOf(save, NING_YU), 13);
+  assert.deepEqual([stats(save).model_add_duplicate_target, stats(save).model_add_replayed], [3, 1]);
+});
+
+test('B3 旧通道与裁判共用目标资格：已死、权威缺席、待命的人不收模型 add；没有剧本运行时的存档不核对', async t => {
+  const fresh = () => { const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 10 } }); J.noteJudgeBeat(save, undefined, '（点按钮）'); narrate(save); return save; };
+  const reasonOf = async save => { const out = await pipe(save, [addCmd(NING_YU, 3)]); assert.equal(favorOf(save, NING_YU), 10); return out.rejectedCommands[0]?.errors[0]; };
+  // 已记为死亡
+  const dead = fresh();
+  runtimeOf(dead).sceneLedger = { ...(runtimeOf(dead).sceneLedger || {}), actors: { ...(runtimeOf(dead).sceneLedger?.actors || {}), [NING_YU]: { characterId: NING_YU, status: 'dead' } } };
+  assert.match(await reasonOf(dead), /dead/);
+  // 移出现场：场上登记着在场人物，她不在其中
+  const gone = fresh(), scene = runtimeOf(gone).events.find(e => e.id === 'lcq.event.s01_02');
+  scene.relatedCharacterIds = scene.relatedCharacterIds.filter(id => id !== NING_YU);
+  assert.match(await reasonOf(gone), /absent/);
+  // 待命（新换人规则）：按缺席处理、不拿好感
+  t.after(() => SWAP.setPartySwapRulesForTest());
+  SWAP.setPartySwapRulesForTest({ ...SWAP.partySwapRules(), enabled: true });
+  const standby = fresh(), rt = runtimeOf(standby);
+  rt.pathReceipts ||= {};
+  rt.chronicle = [...(rt.chronicle || []), { id: 'chronicle.prev.lcq.event.s02_06', type: 'event', stageId: 'prev', sequence: 0 }];
+  assert.equal(SWAP.dismissToStandby(rt, NING_YU).ok, true, '前提：凝羽在队，可以解散去待命');
+  assert.ok(PRESENCE.authoritativeAbsentCharacterIds(rt).includes(NING_YU), '前提：待命的人在权威缺席名单里');
+  assert.match(await reasonOf(standby), /absent/);
+  // 同一个人，裁判档位同样不结（同一个判定）
+  const judged = makeSave({ present: [NING_YU], favor: { [NING_YU]: 10 } }), jr = runtimeOf(judged);
+  const result = await intent(judged, HELP, async () => reply([impact(NING_YU, 3, HELP_EV)]));
+  J.noteJudgeBeat(judged, result.affinityJudge, HELP);
+  jr.pathReceipts ||= {};
+  jr.chronicle = [...(jr.chronicle || []), { id: 'chronicle.prev.lcq.event.s02_06', type: 'event', stageId: 'prev', sequence: 0 }];
+  assert.equal(SWAP.dismissToStandby(jr, NING_YU).ok, true);
+  narrate(judged);
+  assert.deepEqual(J.settleJudgedAffinity(judged).rows.map(row => row.reason), ['absent']);
+  SWAP.setPartySwapRulesForTest();
+  // 活着、在场：照收
+  const ok = fresh();
+  assert.equal((await pipe(ok, [addCmd(NING_YU, 3)])).validCommands.length, 1);
+  // 没有剧本运行时的存档：不核对、不记回执，原样放行
+  const bare = { 社交: { 关系: { 某人: { 名字: '某人', 好感度: 0 } } }, 系统: { 历史: { 叙事: [] } } };
+  const cmds = [{ action: 'add', key: '社交.关系.某人.好感度', value: 1 }, { action: 'add', key: '社交.关系.某人.好感度', value: 1 }];
+  assert.deepEqual(J.poolModelAffinityAdds(bare, cmds, false), { commands: cmds, rejected: [] });
+});
+
+test('B4 明确拒绝的赠礼不冒领成功奖励：票因物品不在背包被拒，同一对象的正向档位不结；负向照留；真送出去的由票结', async () => {
+  const GIFT = 'test.item.gift', text = '我把金钗送给凝羽', ev = '金钗送给凝羽';
+  const giftTicket = itemId => [{ actionClass: 'give', variant: 'gift', targetId: NING_YU, degree: 'normal', performed: 'yes', evidence: ev, itemId }];
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
+  const refused = await turn(save, text, reply([impact(NING_YU, 2, ev)], { tickets: giftTicket('test.item.not_owned') }));
+  assert.equal(refused.result.freeActionRefusals.length, 1, '前提：路由给出「这一下没有成事」');
+  assert.deepEqual(refused.result.freeActionRefusedTargets, [NING_YU]);
+  assert.deepEqual(refused.result.affinityJudge.impacts, []);
+  assert.deepEqual(refused.result.affinityJudge.discards, [{ reason: 'action_refused', id: NING_YU }]);
+  assert.equal(favorOf(save, NING_YU), 0, '没送成，好感不动（原来 0→5）');
+  assert.equal(stats(save).action_refused, 1);
+  // 负向档位不看那件事成没成（话已出口）
+  const rude = await intent(makeSave({ present: [NING_YU] }), text, async () => reply([impact(NING_YU, -1, ev)], { tickets: giftTicket('test.item.not_owned') }));
+  assert.deepEqual(rude.affinityJudge.impacts.map(item => item.tier), [-1]);
+  // 真有这件东西：票成立，好感由票按结果结一次，裁判档位让位
+  const owned = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 }, items: { [GIFT]: itemEntry(GIFT) } });
+  const given = await turn(owned, text, reply([impact(NING_YU, 2, ev)], { tickets: giftTicket(GIFT) }), [], {
+    author: (s, result) => mods.turn.settleFreeActionTurn(s, result.freeActionTickets, undefined),
+  });
+  assert.deepEqual(given.result.affinityJudge.discards, [{ reason: 'covered_by_ticket', id: NING_YU }]);
+  assert.equal(given.authored.givenFacts.length, 1);
+  const grants = mods.state.readFreeActionState(owned).log.filter(row => row.targetId === NING_YU && row.delta);
+  assert.equal(grants.length, 1, '只结了票那一笔');
+  assert.equal(grants[0].actionClass, 'give');
+});
+
+test('B4 掷骰的结果决定影响：失败、大失败不给正向分，负向照结；成功照给；撤回判定不结算', async () => {
+  const text = '我冒险替凝羽引开追兵，又骂了段强一句', raw = reply([impact(NING_YU, 2, '替凝羽引开追兵'), impact(DUAN_QIANG, -1, '骂了段强一句')]);
+  const issue = async () => {
+    const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 10, [DUAN_QIANG]: 10 } });
+    const result = await intent(save, text, async () => raw);
+    J.noteJudgeBeat(save, result.affinityJudge, text); // 判定卡待确认：这一回合到此为止
+    return save;
+  };
+  const confirm = async (save, outcome) => { J.noteJudgeOutcome(save, outcome); narrate(save); const out = await pipe(save, []); endBeat(save); return out; };
+  for (const outcome of ['failure', 'critical_failure']) {
+    const save = await issue();
+    await confirm(save, outcome);
+    assert.deepEqual([favorOf(save, NING_YU), favorOf(save, DUAN_QIANG)], [10, 8], outcome);
+    assert.equal(stats(save).action_failed, 1, outcome);
+  }
+  for (const outcome of ['partial', 'success', 'great_success']) {
+    const save = await issue();
+    await confirm(save, outcome);
+    assert.deepEqual([favorOf(save, NING_YU), favorOf(save, DUAN_QIANG)], [15, 8], outcome);
+  }
+  // 结果先记成失败、重掷改判成功（同一回执）：按最后的结果
+  const changed = await issue();
+  assert.equal(J.noteJudgeOutcome(changed, 'failure'), true);
+  assert.equal(J.noteJudgeOutcome(changed, 'failure'), false, '没变不重写存档');
+  await confirm(changed, 'success');
+  assert.equal(favorOf(changed, NING_YU), 15);
+  // 撤回判定：没有二次执行，不走校验链；下一次行动换掉这条记录，旧档位不会补结
+  const cancelled = await issue();
+  await turn(cancelled, '凝羽，早', reply([]));
+  assert.deepEqual([favorOf(cancelled, NING_YU), favorOf(cancelled, DUAN_QIANG)], [10, 10]);
+});
+
+test('B6 明确的主仆与归属称谓被拒（单字段、整人、父容器）；普通同伴、第三方、否定、过去、原样重写不拦', () => {
+  const current = { npc: '同行' };
+  const guard = (key, value, action = 'set') => LADDER.guardRelationTitleWrite({ action, key, value }, ref => current[ref]);
+  for (const label of ['主人', '主子', '主人的忠仆', '归属玩家', '程宗扬的忠仆', '奉程宗扬为主', '已认主人', '家臣', '奴才', '归附', '程宗扬麾下']) {
+    const single = guard('社交.关系.npc.与玩家关系', label);
+    assert.equal(single.command, null, label);
+    assert.match(single.warning, /主仆／归属/, label);
+    assert.deepEqual(guard('社交.关系.npc', { 与玩家关系: label, 当前外貌状态: '神色如常' }).command.value, { 当前外貌状态: '神色如常' }, `整人：${label}`);
+    assert.deepEqual(guard('社交.关系', { npc: { 与玩家关系: label, 好感度: 5 } }).command.value, { npc: { 好感度: 5 } }, `父容器：${label}`);
+    assert.deepEqual(guard('社交', { 关系: { npc: { 与玩家关系: label, 好感度: 5 } } }).command.value, { 关系: { npc: { 好感度: 5 } } }, `社交整体：${label}`);
+  }
+  for (const label of ['同伴', '朋友', '战友', '盟友', '同行', '敌对', '客栈店主人', '追随者', '不是主人', '并非主子', '曾是忠仆', '前主人', '拒绝认主', '不再归属', '吕冀的忠仆', '以大局为主要考量']) {
+    assert.notEqual(guard('社交.关系.npc.与玩家关系', label).command, null, label);
+  }
+  current.npc = '主人的忠仆';
+  assert.notEqual(guard('社交.关系.npc.与玩家关系', '主人的忠仆').command, null, '与存档现有标签逐字相同：没有写入新东西');
+  assert.equal(guard('社交.关系.npc.与玩家关系', '主人').command, null, '换一种归属写法仍是新写入');
+  assert.notEqual(guard('社交.关系.npc.与玩家关系', '主人', 'delete').command, null);
+});
+
+test('B7 裁判上下文：动机取此人眼下登记的图谋，没有就不带、不拿身份顶替；关键记忆不被近期闲事挤掉；不带约束与底线', async () => {
+  const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 45 } });
+  const bare = TICKET.affinityPeopleOf(save).find(p => p.id === NING_YU);
+  assert.equal(bare.motive, undefined, '没有登记图谋：不带 motive');
+  assert.ok(bare.identity, '身份单列在 identity');
+  // 图谋：当前锚点事件世界行动合同里登记在她名下的目标
+  const rt = runtimeOf(save), anchor = rt.events.find(e => e.id === 'lcq.event.s01_02');
+  anchor.worldActor = { ...(anchor.worldActor || {}), agendas: [
+    { id: 'agenda.other', characterId: DUAN_QIANG, goal: '找到回去的路' },
+    { id: 'agenda.ningyu', characterId: NING_YU, goal: '查清商队里是谁走漏了行程' },
+  ] };
+  // 大事记忆一条，之后攒了五条近期闲事
+  rt.actorEngine = { ...(rt.actorEngine || {}), actorMemory: { ...(rt.actorEngine?.actorMemory || {}), [NING_YU]: { relationships: {}, knowledge: [], updatedAtTurn: 3, episodes: [
+    { id: 'ep.minor', eventId: 'x', summary: '在营地打过照面', tags: [], salience: 10, occurredAtTurn: 1 },
+    { id: 'ep.major', eventId: 'x', summary: '程宗扬替她挡过一刀', tags: ['major_episode'], salience: 90, occurredAtTurn: 2 },
+  ] } } };
+  profileOf(save, NING_YU).记忆 = ['程宗扬替她挡过一刀', '闲事一', '闲事二', '闲事三', '闲事四', '闲事五'];
+  const person = TICKET.affinityPeopleOf(save).find(p => p.id === NING_YU);
+  assert.equal(person.motive, '查清商队里是谁走漏了行程');
+  assert.notEqual(person.motive, person.identity);
+  assert.equal(TICKET.affinityPeopleOf(save).find(p => p.id === DUAN_QIANG).motive, '找到回去的路', '各人取各人名下的');
+  assert.deepEqual(person.keyMemories, ['程宗扬替她挡过一刀'], '大事留着');
+  assert.deepEqual(person.memories, ['闲事四', '闲事五'], '近期记忆照旧只带最近几条，不重复大事');
+  assert.ok(person.keyMemories.length <= cfg().context.keyMemories && person.memories.length <= cfg().context.memories);
+  assert.deepEqual(Object.keys(person).sort(), ['id', 'identity', 'keyMemories', 'memories', 'motive', 'name', 'relation', 'stance'].filter(key => key in person).sort(), '只有这些栏：不带底线、约束原因、解除条件');
+  // 请求里带的是同一份；系统提示讲清动机与身份的区别
+  const calls = [];
+  await intent(save, HELP, async input => { calls.push(input); return reply([]); });
+  assert.deepEqual(JSON.parse(calls[0].userPrompt).affinityPeople.find(p => p.id === NING_YU), person);
+  assert.match(calls[0].systemPrompt, /不要拿identity当动机/);
+  assert.match(calls[0].systemPrompt, /keyMemories/);
 });

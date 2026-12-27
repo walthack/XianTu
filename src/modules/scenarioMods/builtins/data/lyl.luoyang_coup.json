@@ -5043,7 +5043,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_02",
@@ -5503,7 +5504,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s06_06",

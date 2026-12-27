@@ -80,6 +80,8 @@ export interface NaturalIntentResult {
   freeActionTickets?: FreeActionTicket[];
   /** 自由行动票：证据通过但目标/物品无效的“未发生”事实行（没有可结算的票时也会带）。 */
   freeActionRefusals?: string[];
+  /** 自由行动票：票在校验时就确定没成事的对象 id（好感判定据此不给正向分）。 */
+  freeActionRefusedTargets?: string[];
   /** 自由行动票：模型明确报了“其他”（有此动作但无结算规则）的张数；界面给持久回执。 */
   freeActionOthers?: number;
   /** 识别降级（模型超时/坏 JSON）：本回合没有任何本地结算，界面须告诉叙事“未发生”。 */
@@ -554,7 +556,24 @@ function withLocalTickets(input: NaturalIntentInput, result: NaturalIntentResult
 }
 
 export async function resolveNaturalIntent(input: NaturalIntentInput): Promise<NaturalIntentResult> {
-  return withLocalTickets(input, await resolveNaturalIntentByModel(input));
+  return yieldImpactsToTickets(withLocalTickets(input, await resolveNaturalIntentByModel(input)));
+}
+
+/**
+ * 好感判定与自由行动票对账，放在路由的最后一步、按最终结果做（票可能中途被拍子判定取代，那时档位要留着）：
+ * - 最终结果里还有票的对象：好感由那张票按实际结果结算（要掷骰的等确认后才结；闸门拒绝、没做成就是不加分），裁判档位让位；
+ * - 票在校验时就确定没成事的对象（手段物品不在背包等）：那件事没发生，正向档位不结；负向档位照留。
+ */
+function yieldImpactsToTickets(result: NaturalIntentResult): NaturalIntentResult {
+  const judged = result.affinityJudge;
+  if (!judged?.impacts.length) return result;
+  const ticketed = new Set((result.freeActionTickets || []).flatMap(ticket => ticket.targetId ? [ticket.targetId] : []));
+  const refused = new Set(result.freeActionRefusedTargets || []);
+  const yields = (item: { id: string; tier: number }): string | undefined =>
+    ticketed.has(item.id) ? 'covered_by_ticket' : refused.has(item.id) && item.tier > 0 ? 'action_refused' : undefined;
+  const dropped = judged.impacts.flatMap(item => { const reason = yields(item); return reason ? [{ reason, id: item.id }] : []; });
+  if (!dropped.length) return result;
+  return { ...result, affinityJudge: { ...judged, impacts: judged.impacts.filter(item => !yields(item)), discards: [...judged.discards, ...dropped] } };
 }
 
 /** 只有没落到作者动作的自由回合带模型风险。 */
@@ -621,7 +640,7 @@ async function resolveNaturalIntentByModel(input: NaturalIntentInput): Promise<N
 /**
  * 发行动识别请求＝这一拍进了裁判路径：结果一律带上好感判定（affinityJudge）。
  * 请求失败、坏 JSON 记 failed；回包缺 impacts 字段、不是数组、条目不合格都按没有影响算，不回退旧的模型 add。
- * 同一句里已经出了自由行动票的对象，好感由那张票按结果档结算（要掷骰的等确认后才结），这里的档位让位。
+ * 与自由行动票的对账不在这里做：票可能随后被拍子判定取代，等路由出了最终结果再对（yieldImpactsToTickets）。
  */
 async function classifyByIntentModel(
   input: NaturalIntentInput,
@@ -631,13 +650,7 @@ async function classifyByIntentModel(
 ): Promise<NaturalIntentResult> {
   const result = await classifyByIntentModelOnce(input, candidates, fingerprint, classifierFailure);
   if (!affinityJudgeEnabled()) return result;
-  const judged: JudgedImpacts = result.affinityJudge ?? { status: 'failed', impacts: [], discards: [{ reason: 'failed' }] };
-  const ticketed = new Set((result.freeActionTickets || []).flatMap(ticket => ticket.targetId ? [ticket.targetId] : []));
-  return { ...result, affinityJudge: {
-    ...judged,
-    impacts: judged.impacts.filter(item => !ticketed.has(item.id)),
-    discards: [...judged.discards, ...judged.impacts.filter(item => ticketed.has(item.id)).map(item => ({ reason: 'covered_by_ticket', id: item.id }))],
-  } };
+  return result.affinityJudge ? result : { ...result, affinityJudge: { status: 'failed', impacts: [], discards: [{ reason: 'failed' }] } };
 }
 
 async function classifyByIntentModelOnce(
@@ -690,7 +703,7 @@ async function classifyByIntentModelOnce(
       hold: true, skipKeywordPreflight: true, usedModel: true, freeTextStatusResolution,
     };
     // 票只在“没有命中任何作者动作”的自由回合收：模型说 none / 缺动作 / 不确定。其余 free 原因（候选被否决）不收。
-    const withTickets = (): Pick<NaturalIntentResult, 'freeActionTickets' | 'freeActionRefusals' | 'freeActionOthers'> => {
+    const withTickets = (): Pick<NaturalIntentResult, 'freeActionTickets' | 'freeActionRefusals' | 'freeActionRefusedTargets' | 'freeActionOthers'> => {
       if (!freeActionConfig().enabled) return {};
       if (parsed.tickets === undefined) {
         notePlayerText(input.saveData, { site: 'ticket_validation', text: input.playerText, reported: null, reasons: ['tickets_field_missing'] });
@@ -708,6 +721,7 @@ async function classifyByIntentModelOnce(
       return {
         ...(checked.tickets.length ? { freeActionTickets: checked.tickets } : {}),
         ...(checked.refusals.length ? { freeActionRefusals: checked.refusals } : {}),
+        ...(checked.refusedTargets.length ? { freeActionRefusedTargets: checked.refusedTargets } : {}),
         ...(checked.others ? { freeActionOthers: checked.others } : {}),
       };
     };

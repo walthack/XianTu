@@ -675,7 +675,7 @@
               "原关系键": "liuchao.character.su_daji",
               "首见年": 220,
               "与玩家关系": "契约主人（程宗扬受其契约约束）",
-              "好感度": 18,
+              "好感度": 10,
               "记忆": [
                 "在五原城经营白湖商馆"
               ]
@@ -19717,17 +19717,6 @@
                 "liuchao.character.ruan_xiang_ning": {
                   "name": "阮香凝"
                 }
-              },
-              "freeAction": {
-                "log": [],
-                "settled": {},
-                "affinityTurn": {
-                  "liuchao.character.su_daji": 3
-                },
-                "transferBudget": {},
-                "cooldowns": {},
-                "drainLedger": {},
-                "repeatLedger": {}
               },
               "chronicle": [
                 {

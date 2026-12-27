@@ -1836,6 +1836,33 @@
       "entries": {
         "sharedExperience": "suppress"
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.xingyin_beast_traps]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.pan_yu_tentacle_clash]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.xiaozi_binds_yu_sisters]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

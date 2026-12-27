@@ -6704,7 +6704,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.pan_yu_tentacle_clash",
@@ -6766,7 +6767,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.rescue_yu_sisters",
@@ -6876,7 +6878,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.pan_settlement_clash",

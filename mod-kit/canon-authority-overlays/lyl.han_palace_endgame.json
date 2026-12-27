@@ -1286,6 +1286,15 @@
       "entries": {
         "sharedExperience": "suppress"
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.lvji_defiles_consort]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

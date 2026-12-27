@@ -606,6 +606,8 @@ test('完整管线：点／括号路径等价——称号、NPC出生日期、�
   ]) {
     const executed = [];
     for (const key of keys) {
+      // 两种写法各算一次行动（各占一个叙事回合）：同一回合里对同一人的第二条好感 add 按重放拒收（PR-B 复核 B3），不是这里要测的。
+      ((s.系统 ||= {}).历史 ||= {}).叙事 = [...(s.系统.历史.叙事 || []), { role: 'assistant', content: '…' }];
       const result = await runOne(s, { action: 'add', key, value: 1 });
       assert.equal(result.validCommands.length, 1, key);
       executed.push(result.validCommands[0].key);

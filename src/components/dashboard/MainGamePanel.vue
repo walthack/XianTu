@@ -1124,7 +1124,7 @@ import { tickRareEncounters } from '@/modules/scenarioMods/rareEncounters';
 import { logError, logEvent } from '@/modules/diagnostics/log';
 import { summarizeError, summarizeList } from '@/modules/diagnostics/errorSummary';
 import { issueFreeActionJudgement, settleFreeActionTurn } from '@/modules/scenarioMods/freeAction/turn';
-import { noteJudgeBeat, type JudgedImpacts } from '@/modules/scenarioMods/affinityJudge';
+import { noteJudgeBeat, noteJudgeOutcome, type JudgedImpacts } from '@/modules/scenarioMods/affinityJudge';
 import { settleSelfConsumable, settleButtonUses, renderSelfConsumableBlock, renderSelfConsumableReceipt } from '@/modules/scenarioMods/freeAction/selfConsumable';
 import { freeActionConfig } from '@/modules/scenarioMods/freeAction/config';
 import { finishCombatNarrative } from '@/modules/sceneModule/host/combatWriteback';
@@ -3016,6 +3016,11 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
       toast.info('此行动存在风险，请先确认判定');
       return;
     }
+  }
+  // 好感判定按实际结果结算：这一行动的掷骰结果已出（判定确认后的二次执行、合同判定当场出结果）就记在本拍的裁判记录上，没做成的正向档位不结。
+  if (saveData && contractedJudgementResolution) {
+    const outcomeSave = gameStateStore.toSaveData();
+    if (outcomeSave && noteJudgeOutcome(outcomeSave as any, contractedJudgementResolution.outcome)) await persistJudgementSave(outcomeSave);
   }
   // 判定没过（或判了失败档）不结算；没出判定卡（原话不含风险）照常结算。结算在主叙事成功之后。
   const beatOpenWorldSettles = Boolean(beatOpenWorldAction)

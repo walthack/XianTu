@@ -148,8 +148,12 @@ export function claimsIntimateTitle(label: unknown): boolean {
   return claimsCurrentRelation(label, TITLE_CLAIM_RE);
 }
 
-/** 主仆一类的归属说法里，NON_TITLE_JOINED_RE 之外模型也不许写的几个词（仆从是归属，裁定簿 #259）。 */
-const SERVANT_CLAIM_RE = /仆从|奴仆|仆人|家仆|家奴|认主|效命|收服/;
+/**
+ * 主仆一类的归属说法里，NON_TITLE_JOINED_RE 之外模型也不许写的词（仆从是归属，裁定簿 #259）。
+ * 主人、主子、主银与 relationStanding.JOINED_TERM_RE 同一批称呼（要已归入才成立）；忠仆、奴才、家臣、归属、归附、麾下、「认／奉／拜……为主」是同一件事的别的写法。
+ * 「主人」前面是店、房、屋、船的（店主人、房主人……）是营生或物主，不算。
+ */
+const SERVANT_CLAIM_RE = /仆从|奴仆|仆人|家仆|家奴|忠仆|奴才|家臣|认主|效命|收服|(?<![店房屋船])主人|主子|主银|归属|归附|麾下|[认奉拜][^，。；]{0,8}为主(?!要)/;
 const JOINED_CLAIM_RE = new RegExp(`${NON_TITLE_JOINED_RE.source}|${SERVANT_CLAIM_RE.source}`, 'g');
 /**
  * 这段关系文字有没有**声称**主仆或归属（主仆、主从、仆从、部属、效忠、投靠、归顺……）。写入口用的严判定，口径同 claimsIntimateTitle：

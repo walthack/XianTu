@@ -248,13 +248,19 @@ export function trackLine(S, sc) {
 }
 // 换到后续幕时的开场回音（玩家可见、不剧透）：按上一幕实际拿到的筹码分四种
 const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : sc.tracks.ally.lights.some(k => T.got[k]) ? "warm" : T.sour ? "sour" : "cold"; };
-// AI 好感判定的结算：排在所有程序确定性结算之后——这一手已经有确定性结算动过好感（许诺兑现、撒谎、结契、亲近、约束试探、大失败……）就不再结，
-// 作者事件优先、同一回合同一人只结一次。掷骰在前、结算在后；掷骰没成的，正向档位不结（事没做成）。对副对象说的话、战场回合不结。
+// AI 好感判定的结算：排在所有程序确定性结算之后。作者事件优先、同一回合同一人只结一次：
+// ・这一手归程序的确定性规则管的，不再结——哪怕规则给的是零分。触到未解除的现实约束（plan.cons.gate：试探、冷却、警告、反噬）时，
+//   好感由约束矩阵独占（同一条约束只给一次 +2，大成功 +3；之后、冷却、失败都是规则明定的不给），裁判档位不得顶上去；
+//   其余确定性结算（许诺兑现、撒谎、结契、亲近、大失败……）动过好感的同理。
+// ・按实际结果结：掷骰没成的，正向档位不结；原话里要交到对方手里的东西实际没有交出去（玩家在确认卡上选了「只是嘴上说」、
+//   或账上本来就没有这件东西）的，交付没发生，正向档位不结。负向档位照结（话已经出口）。
+// ・对副对象说的话、战场回合不结。
 // 重复递减按本幕内主对象已得的正向次数算（r.judge），换幕清零。同一 actionId 重复提交只回放（见 createDm），不会重结。
-function settleImpact(S, sc, plan, tier, pre) {
+function settleImpact(S, sc, plan, tier, pre, ctx) {
   const r = S.rel[sc.npc], hit = plan.impact;
-  if (!AFF_JUDGE || !hit || plan.side || (S.world && !stageOf(S, sc).social) || r.affinity !== pre.affinity) return;
-  if (hit.tier > 0 && tier != null && isFail(tier)) return;
+  if (!AFF_JUDGE || !hit || plan.side || (S.world && !stageOf(S, sc).social)) return;
+  if ((plan.cons && plan.cons.gate) || r.affinity !== pre.affinity) return;
+  if (hit.tier > 0 && ((tier != null && isFail(tier)) || plan.unheld || ctx.withheld)) return;
   const used = r.judge && r.judge.stage === S.stage ? r.judge.n : 0;
   const delta = AFF_JUDGE.delta(hit.tier, r.affinity, used);
   if (!delta) return;
@@ -445,8 +451,9 @@ export function normJudge(o) {
   const p = (v, list, d, name) => (list.includes(v) ? v : (fixes.push(name), d));
   const effs = (arr) => (Array.isArray(arr) ? arr : []).slice(0, 6).filter(e => e && typeof e === "object").map(e => ({ op: txt(e.op, 20), target: txt(e.target, 40), value: txt(e.value, 40), text: txt(e.text, 60), ttl: Math.max(0, Math.min(3, Math.round(Number(e.ttl) || 0))) }));
   const sk = o.stake && typeof o.stake === "object" ? o.stake : {};
-  // impacts：缺字段或不是数组记 null（按无影响处理，不回退别的加分）；条目只做形状清洗，对象与依据在 buildPlan 核对
-  const impacts = Array.isArray(o.impacts) ? o.impacts.slice(0, 4).filter(x => x && typeof x === "object").map(x => ({ id: txt(x.id, 40), tier: Number(x.tier), ev: String(x.ev == null ? "" : x.ev).slice(0, 120) })) : null;
+  // impacts：缺字段或不是数组记 null（按无影响处理，不回退别的加分）。条目按原始类型收：档位必须本来就是数字（true、"2"、[3] 不转换，记成 NaN，
+  // 在 buildPlan 按「档位不在闭集内」归零留痕）；依据原样保留、不在这里截断——先整段核对是不是原话，核对过了才截；不是对象的条目同样留一条坏条目，不悄悄丢。
+  const impacts = Array.isArray(o.impacts) ? o.impacts.slice(0, 4).map(x => (x && typeof x === "object" && !Array.isArray(x) ? x : {})).map(x => ({ id: typeof x.id === "string" ? x.id.trim() : "", tier: typeof x.tier === "number" ? x.tier : NaN, ev: typeof x.ev === "string" ? x.ev : "" })) : null;
   return {
     impacts,
     route: p(o.route, ["talk", "auto", "check", "impossible"], "talk", "route"),
@@ -536,7 +543,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     if (!J.impacts) note("impacts", "blocked", "裁判没有给出 impacts，按无影响处理");
     for (const x of (J.impacts || [])) {
       const why = x.id !== npc ? "对象不是在场的主对象" : !Number.isInteger(x.tier) || Math.abs(x.tier) > AFF_JUDGE.maxAbsTier ? "档位不在闭集内" : x.tier === 0 ? "" : flat(x.ev).length < 2 || !flat(input).includes(flat(x.ev)) ? "依据不是原话里的连续片段" : plan.impact ? "每人每回合最多一条" : "";
-      if (why) note(`impact:${x.id}`, "blocked", why);
+      if (why) note(`impact:${x.id || "∅"}`, "blocked", why);
       else if (x.tier !== 0) plan.impact = { id: npc, tier: x.tier, ev: x.ev.slice(0, AFF_JUDGE.evidenceChars) };
     }
   }
@@ -549,7 +556,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const F = S.facts.find(f => f.id === ref), P = S.props[ref];
     const act = { type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null };
     if (type === "show" || type === "give") {
-      if (!F || F.holder !== HERO || !F.exists) { note(`act:${type} ${ref || "∅"}`, "fixed", "账上没有这件东西：改记为口头声称持有（空手虚指），不产生出示"); type = act.type = "claim_hold"; ref = ""; }
+      if (!F || F.holder !== HERO || !F.exists) { note(`act:${type} ${ref || "∅"}`, "fixed", "账上没有这件东西：改记为口头声称持有（空手虚指），不产生出示"); if (type === "give") plan.unheld = true; type = act.type = "claim_hold"; ref = ""; }
       else if (F.kind === "ability") { act.type = "deed"; act.fact = F.id; note(`act:${type} ${F.id}`, "fixed", "本事不是物件：按当场施展处理"); }
       else if (F.kind === "event" || F.kind === "state") { act.type = "claim"; type = "claim"; note(`act:show ${F.id}`, "fixed", "这是一件事而非可出示之物：按口头主张处理"); }
       else { act.fact = F.id; act.ref = F.id; if (type === "give" || !(F.shownTo || []).includes(npc)) plan.confirms.push({ id: `${type}:${F.id}`, kind: type, optional: true, label: type === "show" ? `同时当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${name}手里？`, decline: "只是嘴上说" }); }
@@ -1096,7 +1103,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   for (const a of plan.acts) {
     let type = a.type, evidence = "verbal";
     const F = a.fact && S.facts.find(f => f.id === a.fact);
-    if ((type === "show" || type === "give") && !yes(`${type}:${a.fact}`)) type = "claim_hold";
+    if ((type === "show" || type === "give") && !yes(`${type}:${a.fact}`)) { if (type === "give") ctx.withheld = true; type = "claim_hold"; }
     if (F && (type === "show" || type === "give" || type === "deed")) {
       evidence = type === "give" ? "handed" : "shown";
       if (!F.shownTo.includes(npc)) F.shownTo.push(npc);
@@ -1202,7 +1209,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   // 后台暗轨、亲密互动的好感、关系突破转盟友（判定卡上的预告不算：掷骰前不剧透）
   if (plan.cons && plan.cons.mode === "residual") { const x = consNow(S, sc).find(y => y.id === plan.cons.id); if (x && x.p.now) ctx.consNote.push(x.p.now); }
   if (!choice.preview) settleTracks(S, sc, plan, tier, ctx);
-  if (!choice.preview) settleImpact(S, sc, plan, tier, pre);
+  if (!choice.preview) settleImpact(S, sc, plan, tier, pre, ctx);
   r.affinity = Math.max(AFF_MIN, Math.min(AFF_MAX, r.affinity));
   // 好感升降的显性提示：本回合前后一对照，变了就给一句「某某好感 +X」（不进执笔的【已定】，只进结果条）
   const dAff = r.affinity - pre.affinity, tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...ctx.tips];

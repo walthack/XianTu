@@ -655,6 +655,24 @@
       "entries": {
         "sharedExperience": "suppress"
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.s06_01b]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.s06_05]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

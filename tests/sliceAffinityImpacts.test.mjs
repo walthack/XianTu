@@ -90,3 +90,67 @@ test('程序的确定性结算优先：这一手已经有确定性结算动过�
   const P = fresh(), pre = DM.buildPlan(P, sc, INPUT, DM.normJudge(judged(INPUT, impacts([NPC, 2, '把随身的暖炉递给太后'])))).plan;
   assert.equal(DM.commitAction(P, sc, pre, { preview: true, confirms: {} }, null).aff.delta, 0);
 });
+
+// ───────────── Codex 交叉复核第 1 轮（B4、B5）回归 ─────────────
+test('B5 同一条未解除的现实约束：好感归约束矩阵独占——首次成功 +2（大成功 +3），之后再成功、冷却都是规则明定的零分，裁判档位不顶上去', () => {
+  const scene = 'v7:lvji_tent', tent = DM.scenesNow()[scene], npc = tent.npc, input = '臣斗胆，求太后赐臣一个孩儿';
+  const probe = (S, tier) => {
+    const raw = judged(input, { e_ask: 'favor', n_touch: ['k3'], o_force: 'ask', ...impacts([npc, 3, '求太后赐臣一个孩儿']) });
+    const { plan } = DM.buildPlan(S, tent, input, DM.normJudge(raw));
+    assert.ok(plan.cons?.gate, '前提：这一手触到未解除的约束');
+    assert.deepEqual(plan.impact, { id: npc, tier: 3, ev: '求太后赐臣一个孩儿' }, '前提：裁判档位本身合格');
+    const noRoll = ['cool', 'warn', 'be'].includes(plan.cons.mode);
+    return { mode: plan.cons.mode, delta: DM.commitAction(S, tent, plan, { confirms: {} }, noRoll ? null : tier).aff.delta };
+  };
+  const S = DM.newSession(scene);
+  assert.deepEqual(['success', 'success', 'great'].map(tier => probe(S, tier).delta), [2, 0, 0], '同一存档连续三次成功试探：只有第一次 +2');
+  assert.equal(S.rel[npc].affinity, 2);
+  assert.equal(probe(DM.newSession(scene), 'great').delta, 3, '首次就是大成功：+3');
+  // 失败不给；大失败 −2 并进入本幕冷却，冷却里再试不掷骰、不给分
+  const F = DM.newSession(scene);
+  assert.equal(probe(F, 'fail').delta, 0);
+  assert.equal(probe(F, 'crit_fail').delta, -2);
+  assert.deepEqual(probe(F, 'success'), { mode: 'cool', delta: 0 });
+});
+
+test('B4 按实际结果结：要交到对方手里的东西，确认卡上选了「只是嘴上说」就没有交付，正向档位不结；真交了才结；负向照结', () => {
+  const scene = 'v7:lvzhi_chain', chain = DM.scenesNow()[scene], npc = chain.npc, input = '我将黑魔海密信原件递给吕雉';
+  const give = (confirms, tier = 2) => {
+    const S = DM.newSession(scene);
+    const raw = judged(input, { b_acts: [{ a_text: input, b_type: 'give', c_ref: 'F1' }], ...impacts([npc, tier, '黑魔海密信原件递给吕雉']) });
+    const { plan } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
+    assert.ok(plan.confirms.some(c => c.id === 'give:F1'), '前提：这一手要确认交付');
+    const result = DM.commitAction(S, chain, plan, { confirms }, null);
+    return { delta: result.aff.delta, holder: S.facts.find(f => f.id === 'F1').holder };
+  };
+  assert.deepEqual(give({ 'give:F1': false }), { delta: 0, holder: 'cheng_zongyang' }, '取消交付：物主没变，不冒领 +5');
+  assert.deepEqual(give({ 'give:F1': true }), { delta: 5, holder: npc });
+  assert.deepEqual(give({}), { delta: 5, holder: npc }, '可选确认缺省算同意');
+  assert.equal(give({ 'give:F1': false }, -2).delta, -5, '负向不看交付成没成');
+  // 账上本来就没有的东西：空手虚指，同样不按交付给正向分
+  const S = DM.newSession(scene), ghost = '我把传国玉玺递给吕雉';
+  const { plan } = DM.buildPlan(S, chain, ghost, DM.normJudge(judged(ghost, { b_acts: [{ a_text: ghost, b_type: 'give', c_ref: 'F99' }], ...impacts([npc, 3, '把传国玉玺递给吕雉']) })));
+  assert.equal(plan.unheld, true);
+  assert.equal(DM.commitAction(S, chain, plan, { confirms: {} }, null).aff.delta, 0);
+});
+
+test('B5 档位按原始类型校验：true、"2"、[3]、null 不转成数字，归零并记进核账对照；不是对象的条目同样留痕；依据先整段核对再截断', () => {
+  for (const tier of [true, '2', [3], null, {}]) {
+    const S = fresh(), { plan, result } = act(S, INPUT, judged(INPUT, impacts([NPC, tier, '把随身的暖炉递给太后'])));
+    assert.equal(plan.impact, null, JSON.stringify(tier));
+    assert.equal(result.aff.delta, 0, JSON.stringify(tier));
+    assert.ok(plan.rec.some(row => row.item === `impact:${NPC}` && row.verdict === 'blocked' && /闭集/.test(row.reason)), JSON.stringify([tier, plan.rec]));
+  }
+  for (const junk of [7, 'x', null, [NPC, 3, '把随身的暖炉递给太后']]) {
+    const { plan, result } = act(fresh(), INPUT, judged(INPUT, { p_impacts: [junk] }));
+    assert.equal(result.aff.delta, 0);
+    assert.ok(plan.rec.some(row => row.item.startsWith('impact:') && row.verdict === 'blocked'), JSON.stringify(junk));
+  }
+  assert.equal(act(fresh(), INPUT, judged(INPUT, impacts([[NPC], 2, '把随身的暖炉递给太后']))).plan.impact, null, '对象代号不是字符串');
+  assert.equal(act(fresh(), INPUT, judged(INPUT, impacts([NPC, 2, ['把随身的暖炉递给太后']]))).plan.impact, null, '依据不是字符串');
+  // 依据开头是原话、后面接着编的：整段核对不过（以前先截到 120 字再比，长尾会混过去）
+  const long = '臣'.repeat(118) + '给太后请安', padded = long + '，并救了太后的性命'.repeat(3);
+  assert.equal(act(fresh(), long, judged(long, impacts([NPC, 3, padded]))).plan.impact, null);
+  const ok = act(fresh(), long, judged(long, impacts([NPC, 1, long]))).plan.impact;
+  assert.equal(ok.ev.length, source.affinityJudge.evidenceChars, '核对通过后才截到 evidenceChars');
+});

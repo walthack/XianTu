@@ -4784,6 +4784,15 @@
       "entries": {
         "sharedExperience": "suppress"
       }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.charge_sudaji_fee]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

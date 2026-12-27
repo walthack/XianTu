@@ -35,6 +35,8 @@ export interface TicketDiscard { reason: string; key?: string }
 /** refusals：证据已核对通过、但目标或手段物品无效的票——不结算，只留一行“未发生”事实给叙事与界面回执。 */
 export interface TicketValidation {
   tickets: FreeActionTicket[]; discards: TicketDiscard[]; refusals: string[];
+  /** 票已核对是玩家做的事、对象也在场，但没成事（手段物品不在背包等）的对象：好感判定据此不按做成了给正向分。 */
+  refusedTargets: string[];
   /** 模型明确报了“其他”（performed=yes）的票数：没有结算规则，只作叙述；界面据此给一条持久回执。 */
   others: number;
 }
@@ -64,6 +66,11 @@ export function freeActionRosterOf(save: SaveData): RosterEntry[] {
     if (roster.length >= freeActionConfig().ticket.rosterMax) break;
   }
   return roster;
+}
+
+/** 此刻在场的人物 id（不受名单人数上限限制）；场景没有登记在场人物时为空集。 */
+export function presentCharacterIdsOf(save: SaveData): Set<string> {
+  return new Set(readLocalMemoryCapsule(save, undefined, []).presentActors.flatMap(actor => actor.characterId ? [actor.characterId] : []));
 }
 
 /** 背包里数量>0 的物品（物品 id → 名称、是否已装备）。 */
@@ -131,7 +138,7 @@ export function ticketPromptSection(save: SaveData): { system: string; payload: 
  * 名单一律从存档重新算，不信提示里发过的那份。
  */
 export function validateFreeActionTickets(raw: unknown, playerText: string, save: SaveData): TicketValidation {
-  const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], others: 0 };
+  const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], refusedTargets: [], others: 0 };
   const drop = (reason: string, key?: string) => { result.discards.push({ reason, ...(key ? { key } : {}) }); };
   const slots = { player: String((save as any)?.角色?.身份?.名字 || '你'), target: '' };
   const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key?: string) => {
@@ -179,7 +186,7 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     // 不需要物品的变体：模型顺手带的 itemId 直接置空，不让整张票作废。
     let itemId = t.itemId === 'null' || t.itemId === '' ? null : t.itemId ?? null;
     if (!spec.needsItem) itemId = null;
-    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label); continue; }
+    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label); if (targetId && !result.refusedTargets.includes(targetId)) result.refusedTargets.push(targetId); continue; }
     // 每个目标最多一张：同一人被报了几张，留分量最重的（变体行的好感基础点绝对值最大者；并列取先报的），其余丢弃。无对象的票按类去重。
     const pickKey = targetId ?? `class:${spec.actionClass}`, weight = Math.abs(spec.base ?? 0), prior = picked.get(pickKey);
     // 被挤掉的那张证据已核对、确是玩家做的事：不结算，但要留一行“未发生”，否则叙事会把它写成已成。
@@ -241,18 +248,57 @@ const IMPACT_KEYS = ['id', 'tier', 'ev'];
 export const affinityJudgeConfig = () => GAME_NUMBERS.affinity.judge;
 const clip = (text: unknown, chars: number): string => [...String(text ?? '')].slice(0, chars).join('');
 
-/** 裁判请求用的精简人物上下文：立场（好感档与当前关系名）、动机（本关身份）、近期关键记忆。只读存档，不带内部备注。 */
-export function affinityPeopleOf(save: SaveData): Array<{ id: string; name: string; stance: string; relation?: string; motive?: string; memories?: string[] }> {
+export interface AffinityPerson {
+  id: string; name: string; stance: string; relation?: string;
+  /** 此人眼下在图谋的事（本拍世界行动合同里登记在他名下的目标）；没有登记就不带，不拿身份顶替。 */
+  motive?: string;
+  /** 本关身份。只说明他是谁，不是动机。 */
+  identity?: string;
+  /** 与玩家之间的大事（大事记忆，最近的在后）：不被近期闲事挤掉。 */
+  keyMemories?: string[];
+  /** 最近几条个人记忆。 */
+  memories?: string[];
+}
+
+/** 此人眼下的图谋：当前锚点事件的世界行动合同里登记在他名下的目标（正在推进的那条优先）。只读；合同里没有他就返回空。 */
+function agendaGoalOf(save: SaveData, id: string): string | undefined {
+  const runtime = runtimeOf(save);
+  const events = (runtime?.events || []) as Array<{ id: string; worldActor?: { agendas?: Array<{ id: string; characterId?: string; goal?: unknown }> } }>;
+  const anchorId = runtime?.actorEngine?.anchorEventId, activeId = runtime?.actorEngine?.activeAgendaId;
+  const anchored = events.filter(event => event.worldActor?.agendas?.length && (event.id === anchorId || (runtime?.activeEventIds || []).includes(event.id)));
+  const mine = anchored.flatMap(event => event.worldActor!.agendas!).filter(agenda => agenda.characterId === id && typeof agenda.goal === 'string' && agenda.goal.trim() !== '');
+  const picked = mine.find(agenda => agenda.id === activeId) || mine[0];
+  return picked ? String(picked.goal).trim() : undefined;
+}
+
+/** 此人身上的大事记忆（actorMemory 里带 major_episode 标签的：自由行动的大幅好感变化、人物线回应里的大事），按发生先后。 */
+function majorEpisodeSummariesOf(save: SaveData, id: string): string[] {
+  const episodes = (runtimeOf(save)?.actorEngine?.actorMemory?.[id]?.episodes || []) as Array<{ id?: string; summary?: unknown; tags?: unknown; occurredAtTurn?: number }>;
+  return episodes.filter(item => Array.isArray(item?.tags) && item.tags.includes('major_episode') && typeof item.summary === 'string' && item.summary.trim() !== '')
+    .sort((x, y) => (Number(x.occurredAtTurn) || 0) - (Number(y.occurredAtTurn) || 0) || (String(x.id) < String(y.id) ? -1 : 1))
+    .map(item => String(item.summary));
+}
+
+/**
+ * 裁判请求用的精简人物上下文：立场（好感档与当前关系名）、动机（眼下的图谋）、身份、关键记忆与近期记忆。只读存档。
+ * 不带内部备注、底线、现实约束的原因与解除条件。
+ */
+export function affinityPeopleOf(save: SaveData): AffinityPerson[] {
   const cfg = affinityJudgeConfig().context;
   return freeActionRosterOf(save).map(entry => {
     const profile = relationshipOf(save as any, entry.id)?.profile as { 好感度?: unknown; 与玩家关系?: unknown; 记忆?: unknown } | undefined;
     const tier = tierOf(Number(profile?.好感度) || 0);
     const canon = canonCharacterOf(save, entry.id) as { role?: unknown } | undefined;
-    const memories = (Array.isArray(profile?.记忆) ? profile.记忆 : []).filter((item): item is string => typeof item === 'string' && item.trim() !== '').slice(-cfg.memories).map(item => clip(item, cfg.memoryChars));
+    const motive = agendaGoalOf(save, entry.id);
+    const keyMemories = majorEpisodeSummariesOf(save, entry.id).slice(-cfg.keyMemories).map(item => clip(item, cfg.memoryChars));
+    const memories = (Array.isArray(profile?.记忆) ? profile.记忆 : []).filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+      .map(item => clip(item, cfg.memoryChars)).filter(item => !keyMemories.includes(item)).slice(-cfg.memories);
     return {
       id: entry.id, name: entry.name, stance: `${tier.name}：${tier.gist}`,
       ...(typeof profile?.与玩家关系 === 'string' && profile.与玩家关系 ? { relation: profile.与玩家关系 } : {}),
-      ...(typeof canon?.role === 'string' && canon.role ? { motive: clip(canon.role, cfg.motiveChars) } : {}),
+      ...(motive ? { motive: clip(motive, cfg.motiveChars) } : {}),
+      ...(typeof canon?.role === 'string' && canon.role ? { identity: clip(canon.role, cfg.motiveChars) } : {}),
+      ...(keyMemories.length ? { keyMemories } : {}),
       ...(memories.length ? { memories } : {}),
     };
   });
@@ -264,7 +310,7 @@ export function impactsPromptSection(save: SaveData): { system: string; payload:
   const system = [
     '好感影响impacts（必填，恒为数组）：玩家这一句里确实对affinityPeople里某人做了或说了什么、足以改变对方对玩家看法的，才列一条{"id","tier","ev"}，不许有别的字段；没有就返回空数组。寒暄、问路、打听、观察、例行公事一律不列。',
     `id只能取affinityPeople里的id，每人最多一条。tier只填整数档位-${max}..${max}，不要输出分值：-3重大伤害或背叛，-2明显冒犯或损害，-1轻微冒犯，1小的善意或体贴，2明显帮助或投其所好，3重大恩情（救命、履行重诺、为对方担大风险）。`,
-    '按affinityPeople里此人的motive、stance和memories判断这件事对他意味着什么，同一件事对不同的人档位可以不同。',
+    '按affinityPeople里此人的motive（他眼下在图谋的事，没有这一项就是没有登记，不要拿identity当动机）、identity（身份）、stance、keyMemories（与玩家之间的大事）和memories（近期记忆）判断这件事对他意味着什么，同一件事对不同的人档位可以不同。',
     `ev必须逐字摘自玩家原话的连续片段（不超过${cfg.evidenceChars}字）。问句、假设、转述别人的话、否定、只是想想的不列；只许诺将来要做的不按已经做到算。`,
   ].join('');
   return { system, payload: { affinityPeople: affinityPeopleOf(save) } };
