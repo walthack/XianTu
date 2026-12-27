@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>六朝仙途 · 试玩版</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./ui-new.css" />
+  <link rel="stylesheet" href="./ui-new-skin.css" />
+  <link rel="stylesheet" href="./slice.css" />
+</head>
+<body>
+  <div id="shell" class="ui-new ui-new-shell" data-testid="ui-new-shell">
+    <!-- 右上角：裁判模型切换（低调小字） -->
+    <div class="sl-judge" id="sl-judge" title="裁判模型。作家固定用本地 35B。"></div>
+
+    <div class="un-stage-slot">
+      <!-- 大地图页（照原体 UiNewMap：大框＋字框） -->
+      <section class="un-panel un-framed un-inv un-map" id="map-panel" data-testid="ui-new-map">
+        <i class="un-orn-c tl"></i><i class="un-orn-c tr"></i><i class="un-orn-c bl"></i><i class="un-orn-c br"></i><i class="un-orn-m mt"></i><i class="un-orn-m mb"></i>
+        <div class="un-panel-ttl"><span class="pq on sl-ttl" id="map-ttl">六朝大地图</span></div>
+        <div class="un-pane">
+          <div class="un-map-body no-popup">
+            <div class="game-map-panel">
+              <!-- 世界层：先看国，点开再看城。商旅与飞鸟画在 map-inner 里，随拖动缩放一起动 -->
+              <div class="sl-world" id="map-world">
+                <div class="map-container" id="map-vp" data-tier="world">
+                  <div class="sl-map-inner" id="map-inner">
+                    <img class="sl-map-img" src="./liuchao-world-map.jpg" alt="六朝大地图" draggable="false" />
+                    <div id="map-routes" aria-hidden="true"></div>
+                    <div id="map-marks"></div>
+                  </div>
+                </div>
+                <nav class="sl-nidx" id="nation-index" aria-label="六朝诸国"></nav>
+                <div class="map-legend sl-legend" id="map-legend"></div>
+              </div>
+              <!-- 城内层：示意图，按公开地点与城内节点绘制 -->
+              <div class="sl-city-vp" id="city-vp" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="un-box un-inv-box un-map-box" id="map-box" data-testid="ui-new-map-box"></div>
+
+      <!-- 场景页（照原体 MainGamePanel 新摆法：场景框＋立绘＋字框） -->
+      <div class="un-main" id="scene-view" data-testid="ui-new-main" hidden></div>
+
+      <!-- 功能弹层（人物／背包／关系／任务／存档／设置／回看） -->
+      <div class="un-modal" id="modal" hidden></div>
+    </div>
+
+    <nav class="un-cmd" id="cmd" aria-label="菜单"></nav>
+    <div class="un-more" id="more" hidden></div>
+    <footer class="un-bar" id="bar" data-testid="ui-new-bar"></footer>
+    <div class="sl-toast" id="toast" hidden></div>
+  </div>
+  <script src="./slice.js"></script>
+</body>
+</html>

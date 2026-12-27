@@ -1,4 +1,4 @@
-// 8095 切片 · 回合与兼容壳：注入源码数据源、假裁判与假执笔、临时档目录；兼容壳用内存里的最小模板。
+// 8095 切片 · 回合与仓内壳，注入源码数据源、假裁判与假执笔、临时档目录。
 // 不启动真实模型、不读 dist-slice、不读旧目录、不碰玩家存档。
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { createSource, tempDirs, PERSONA_SENTINEL } from './loadSliceHarness.mjs';
 import { createSliceServer } from '../scripts/slice/server.mjs';
 import { scrubAudit, createStore } from '../scripts/slice/store.mjs';
-import { sanitizeShell, replaceOnce, replaceConstLiteral, bootMain, NEW_KEY, OLD_KEY } from '../scripts/slice/compat.mjs';
+import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
 const TENT = 'v7:lvji_tent';
 const SECRET_INPUT = '臣想请太后明示，刘建一事朝廷打算如何处置？暗号·QWERTY-INPUT-0042';
@@ -135,10 +135,12 @@ test('存档：档号校验、坏档当作没有、换幕带出新一幕的动�
   const store = createStore({ saveDir: s.dirs.saves, logDir: s.dirs.logs });
   assert.throws(() => store.save({ id: '../x', scene: TENT, stage: 0 }), /档号不合法/);
   const open = await s.api('open', { scene: TENT }), intro0 = JSON.stringify(open.view.dyn.intro);
-  const next = await s.api('stage', { save: open.save });
+  const next = await s.api('stage', { save: open.save, expectedStage: 0 });
   assert.equal(next.ok, true);
   assert.deepEqual([next.view.dyn.stage, next.view.stage.index, next.view.stage.next], [1, 1, '']);
   assert.notEqual(JSON.stringify(next.view.dyn.intro), intro0);
+  assert.deepEqual(open.view.pastIntros, []);
+  assert.deepEqual(next.view.pastIntros, [open.view.dyn.intro]);
   assert.deepEqual(Object.keys(next.view.dyn.people).sort(), ['lv_zhi'], '入夜只剩在场的人');
   assert.ok(next.view.dyn.ver > open.view.dyn.ver);
 });
@@ -158,56 +160,6 @@ test('静态与来源：只出公开白名单，私有路径 403，根路径带�
   const cross = await s.raw('/api/v7/scenes', { headers: { Origin: 'http://evil.example' } });
   assert.equal(cross.status, 403);
   assert.equal((await s.raw('/api/v7/nope')).status, 404);
-});
-
-// ======================== 兼容壳（内存里的最小模板） ========================
-const TEMPLATE = {
-  'index.html': ['<head>', '  <!-- 外壳样式照搬 orig-ui/ 的复制件 -->', '  <link rel="stylesheet" href="./orig-ui/ui-new.css" />', '  <link rel="stylesheet" href="./orig-ui/ui-new-skin.css" />', '</head><body>',
-    '<img class="sl-map-img" src="./real-data/liuchao-world-map.jpg" />', '  <script src="./shell-data.js"></script>', '  <script src="./shell-inspect.js"></script>', '  <script src="./shell.js"></script>', '</body>'].join('\n'),
-  'shell.js': ['(function () {', '  const KEY = "liuchao.v7.ui"; // 旧键', '  let store = {};', '  try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { store = {}; }',
-    '  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 忽略 */ } };', '  const PREFER = ["甲城"];', '  const SKIP = ["some.location"]; // 旧说明',
-    '  const TYPE_CLS = { 秘境: "blessed" };', '  const TYPE_NAME = { landmark: "地标" };', '  const MAP_W = 100, MAP_H = 50, MAX_S = 2.6;',
-    '  // 内部备注：这里以前读 real-data',
-    '  async function loadLocs() { let entries = []; try { entries = (await (await fetch("./real-data/locations.json")).json()).entries || []; } catch { toast("地点数据读不到"); } return entries; }',
-    '  async function api(path) { const j = {}; return j && typeof j === "object" ? j : { ok: false, message: "代理返回异常" }; }',
-    '  async function enter(sceneId, fresh) { if (!ok) { toast("后端不可用：请经 node server.mjs 打开本页"); return; } let v = null; if (!fresh && store.saves[sceneId]) { const r = await api(`view?save=${store.saves[sceneId]}`); if (r.ok) v = r.view; } }',
-    '  async function loadOthers() { const r = await api(`view?save=${store.saves[id]}`); st.others[id] = r.ok ? r.view : null; }',
-    '  const card = (c) => `${c.check ? `<button type="button" class="sl-force-roll" id="v7-force-great">必大成功</button>` : ""}`;',
-    '  window.addEventListener("DOMContentLoaded", async () => { await loadLocs(); });', '})();'].join('\n'),
-  'shell.css': '/* 来自 orig-ui/ 的说明 */\n.sl-map { color: red; }\n',
-  'shell-data.js': ['window.SL_DATA = (function () {', '  const JK = "a.location.one", LY = "b.location.two";', '  const NATIONS = [{ id: "han", brief: "内嵌简介；带分号 ] } 的字符串" }];', '  const NATION_FIX = { "x": "jin" };',
-    '  const BRIEF = { [LY]: "内嵌城市简介" };', '  const ROUTES = ["M0 0"];', '  const CITY = { /* 注释里的 } */ a: { nodes: [] } };', '  const ART = { s: { bg: ["x"] } };', '  const OPEN = { [JK]: ["s"] };', '  const EXTRA = ["t"]; // 说明',
-    '  const GOAL = { s: { arc: "内嵌目标", step: ["一"] } };', '  const goalFor = (scene) => GOAL[scene] || null;', '  const INTRO = { s: [{ scene: `内嵌剧情 ${1 + 1} 段` }] };', '  const PEOPLE = { p: { name: "内嵌人物", brief: "人物推断" } };',
-    '  const FACTIONS = { f: "派" };', '  const CAST = { s: { who: [] } };', '  const TOPICS = { s: [["内嵌话头"]] };', '  const EXPRS = ["neutral"];', '  return { GOAL, goalFor, JK, LY, NATIONS, PEOPLE };', '})();'].join('\n'),
-  'shell-inspect.js': ['window.SL_INSPECT = (function () {', '  const D = window.SL_DATA;', '  const HUMANOID = { body: [0, 0, 1, 1] };', '  const LV_ATTIRE = (where) => [`内嵌衣着文案 ${where}`];', '  const CHARS = { p: { head: { text: ["内嵌热区文案"] } } };',
-    '  const PALACE_HALL = [.1, .2, .3, .4], STREET_ARCH = [.5, .5, .6, .7];', '  const SCENES = { s: { stages: [{ bg: ["内嵌场景文案"] }] } };', '  const clampI = (i, n) => Math.max(0, Math.min(i | 0, n - 1));', '  return { HUMANOID, CHARS, SCENES, clampI };', '})();'].join('\n'),
-};
-
-test('兼容壳：模板里的数据表全部剥掉、锚点全部换好，纯函数保留', () => {
-  const out = sanitizeShell(TEMPLATE), all = Object.values(out).join('\n');
-  assert.deepEqual(Object.keys(out), ['slice.html', 'shell.js', 'shell.css', 'shell-data.js', 'shell-inspect.js']);
-  for (const gone of ['内嵌', '人物推断', 'orig-ui', 'real-data', 'server.mjs', '内部备注', 'a.location.one', 'some.location', `"${OLD_KEY}"`]) assert.ok(!all.includes(gone), `外置壳里没有「${gone}」`);
-  assert.ok(out['slice.html'].includes('<script src="./boot.js"></script>') && !out['slice.html'].includes('shell-data.js'));
-  assert.ok(out['slice.html'].includes('href="./ui-new.css"') && out['slice.html'].includes('src="./liuchao-world-map.jpg"'));
-  assert.ok(out['shell.js'].includes(`const KEY = "${NEW_KEY}"`) && out['shell.js'].includes('window.__SL_BOOT.loadStore(KEY)') && out['shell.js'].includes('window.__SL_BOOT.saveStore(KEY, store)'));
-  assert.ok(out['shell.js'].includes('c.check && window.__SL_BOOT.allowForceRoll === true ?'), '强骰按钮只在授权时渲染');
-  assert.ok(out['shell.js'].includes('window.__SL_BOOT.reopen(sceneId, r, store)'), '已有槽读档失败不自动另开');
-  assert.ok(out['shell.js'].includes('&peek=1`'), '跨场只读摘要带标记');
-  assert.ok(out['shell-data.js'].includes('const goalFor = (scene) => GOAL[scene] || null;') && out['shell-inspect.js'].includes('const clampI ='), '纯函数原样保留');
-  assert.ok(out['shell-data.js'].includes('const CITY = B.city;') && out['shell-inspect.js'].includes('const SCENES = B.inspect.scenes;'));
-  for (const f of ['shell.js', 'shell-data.js', 'shell-inspect.js']) assert.doesNotThrow(() => new Function(out[f]), `${f} 仍是合法脚本`);
-});
-
-test('兼容壳：锚点未命中或多命中都拒绝构建', () => {
-  const broken = (file, from, to) => ({ ...TEMPLATE, [file]: TEMPLATE[file].replace(from, to) });
-  assert.throws(() => sanitizeShell(broken('shell.js', 'const KEY = "liuchao.v7.ui";', 'const KEY = "other";')), /命中 0 次/);
-  assert.throws(() => sanitizeShell(broken('shell.js', '  const SKIP = ["some.location"]; // 旧说明', '  const SKIP = ["a"];\n  const SKIP = ["b"];')), /命中 2 次/);
-  assert.throws(() => sanitizeShell(broken('shell-data.js', '  const TOPICS = ', '  const TOPICZ = ')), /TOPICS 命中 0 次/);
-  assert.throws(() => sanitizeShell(broken('shell-data.js', '  const EXPRS = ["neutral"];', '  const EXPRS = ["neutral"')), /不是完整的字面量/);
-  assert.throws(() => sanitizeShell(broken('shell.js', '})();', '  const leftover = "./real-data/x.json";\n})();')), /还留着旧路径/);
-  assert.throws(() => sanitizeShell({ ...TEMPLATE, 'shell.css': undefined }), /缺模板文件/);
-  assert.throws(() => replaceOnce('a b a', 'a', 'c', '甲'), /命中 2 次/);
-  assert.equal(replaceConstLiteral('  const X = { a: "}", b: [1, { c: `]` }] };\n  const Y = 1;', 'X', 'B.x'), '  const X = B.x;\n  const Y = 1;');
 });
 
 // —— 启动脚本：在假的浏览器环境里跑
@@ -232,7 +184,7 @@ const dyn = (over = {}) => ({ release: 'r1', save: 'aaaaaa', scene: 's', stage: 
   art: { bg: 'bg0', node: 'n0', next: '等到入夜' }, cast: { env: { label: '四周', text: '环境一' }, who: [{ id: 'p', main: true, look: '样子一' }, { id: 'q', main: false, look: '乙的样子' }] },
   people: { p: { role: '身份', tie: '称呼', edge: '初识', brief: '简介一', state: '' }, q: { role: '乙身份', tie: '', edge: '', brief: '', state: '伤着' } }, inspect: { chars: { p: { head: {} } }, scene: { stage: { name: '一' }, hotspots: [] } }, ...over });
 const boot = (initial) => { const env = fakeWindow(initial); const B = bootMain(env.W, { NEW_KEY, OLD_KEY, manual: true }); B.build(structuredClone(SCENES_RES), structuredClone(MAP_RES)); return { ...env, B }; };
-// 旧壳的一次接口往返：发出时取票，回来时带票过闸（body 缺省时从响应里取档号与场次，等于「请求的就是这个档」）
+// 仓内壳的一次接口往返：发出时取票，回来时带票过闸（body 缺省时从响应里取档号与场次，等于「请求的就是这个档」）
 const call = (B, path, j, body) => { const d = j.view.dyn, name = path.split('?')[0]; return B.seen(path, j, B.ticket(path, body || (name === 'open' ? { scene: d.scene } : name === 'view' ? undefined : { save: d.save }))); };
 
 test('启动脚本：新键不存在时只读导入旧键一次；旧键从不写删', () => {
@@ -303,11 +255,25 @@ test('启动脚本：当幕动态表原位换入，换幕先撤销；迟到、�
   assert.ok(d.intro === refs.intro && d.people === refs.people && d.cast === refs.cast && d.art === refs.art && d.inspect.chars === refs.chars, '表对象本身没换（旧闭包拿着引用）');
 });
 
-test('启动脚本：场目录与地图不同版、或取不到，就停在重试，不启动旧壳', async () => {
+test('启动脚本：场目录与地图不同版、或取不到，就停在重试，不启动仓内壳', async () => {
   const env = fakeWindow({}), B = bootMain(env.W, { NEW_KEY, OLD_KEY, manual: true });
   assert.throws(() => B.build(structuredClone(SCENES_RES), { ...MAP_RES, release: 'r2' }));
   assert.equal(B.data, null);
   assert.equal(await B.boot(), false);
   assert.ok(env.notes.some(t => /没有取到/.test(t)));
   assert.equal(B.allowForceRoll, false, '缺字段视为不允许强骰');
+});
+
+test('服务端按 JS length 拒绝超过 200 的请求，首尾空白也计入', async () => {
+  const s = await start();
+  const { save } = await s.api('open', { scene: TENT });
+  for (const text of ['字'.repeat(201), '字'.repeat(199) + '😀', ' ' + '字'.repeat(200)]) {
+    const r = await s.api('act', { save, text });
+    assert.deepEqual([r.code, r.length], ['INPUT_TOO_LONG', 201]);
+  }
+  assert.equal(s.state.judgeCalls, 0);
+  for (const text of ['字'.repeat(199), '字'.repeat(198) + '😀']) {
+    assert.equal((await s.api('act', { save, text })).ok, true);
+  }
+  await settle();
 });
