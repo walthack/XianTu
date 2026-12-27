@@ -40,7 +40,7 @@ export const DEBUG_CATEGORIES = [
   {
     // host/combatWriteback.ts 的统一战斗写回归此类；持久日志 LCQ-SAV-055/056 沿用 sceneModule。
     id: 'combat', label: '战斗与场面',
-    paths: ['modules/sceneModule/', 'utils/judgement*.ts', 'utils/diceRoller.ts', 'utils/narratedDamage.ts', 'utils/playerVitalGuard.ts', 'dev/combatTrial/', ...sm('randomEncounter.ts', 'whiteTailLeopard.ts', 'rareEncounters.ts')],
+    paths: ['modules/sceneModule/', 'utils/judgement*.ts', 'utils/diceRoller.ts', 'utils/narratedDamage.ts', 'utils/playerVitalGuard.ts', 'dev/combatTrial/', 'slice/', ...sm('randomEncounter.ts', 'whiteTailLeopard.ts', 'rareEncounters.ts')],
   },
   {
     id: 'npc', label: '人物与关系',

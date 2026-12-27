@@ -1,0 +1,308 @@
+{
+ "version": 1,
+ "status": "draft",
+ "appliesTo": "slice8095",
+ "constraints": [
+  {
+   "id": "lv_zhi.maiden_art",
+   "scope": {
+    "kind": "character",
+    "ids": [
+     "liuchao.character.lv_zhi"
+    ]
+   },
+   "category": "art",
+   "asks": [
+    "intimacy",
+    "favor",
+    "reply",
+    "none",
+    "harm"
+   ],
+   "judge": "他这一手若做成，就是要破她的身（真正交合、取她元阴，或对她行采补）。亲吻、搂抱、宽衣、爱抚之类没到这一步的亲昵都不算；只是嘴上问起而没有要她这样做的也不算。",
+   "allows": "没到破身这一步的亲近（言语暧昧、亲吻、搂抱、爱抚）不受这一条约束，照{pron}的性情与眼下的态度写。",
+   "lifecycle": {
+    "activeWhen": [],
+    "requires": [
+     {
+      "path": "done.lv_zhi.grand_bargain",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    "requiresHint": "{npc}冷冷撂下一句：这一步不是几句情话换得来的；真要谈，先拿出一桩够分量的大交易来。",
+    "liftedWhen": [],
+    "onLift": "allowed"
+   },
+   "attitude": "guarded",
+   "dc": 4,
+   "dcLabel": "这一步触到{pron}的大忌",
+   "surface": "{npc}以太后之尊与眼下的局势把这一步挡回去：冷下脸、推拒、喝止或抽身，不露别的神色，也不解释缘由。",
+   "softRevealHook": {
+    "maxBeforeLift": 2,
+    "levels": [
+     {
+      "line": "{npc}推拒时有一瞬不合常理的慌乱，不像只为太后的体面。",
+      "writer": "让{pron}的推拒里有一瞬与身份不相称的慌乱与生涩，随即掩过、端回太后的架子；不解释原因。"
+     },
+     {
+      "line": "{npc}漏了半句：这一步牵着的不止是她自己，轻易动不得。",
+      "writer": "让{pron}说出「这一步……牵着的不止哀家一人」之类的半句话，立刻收口；不许说出缘由、名目与任何日后之事。"
+     }
+    ]
+   },
+   "writerNow": {
+    "blocked": "破身这一步眼下不会发生，无论【已定】是成是败。要写出{pron}身为太后却于此事全无经验的震动、羞愤、生涩与强烈防备，以及{pron}对自己苦守多年的底牌的顾惜；不能写成风月老手，不能毫无波澜。【已定】是成功时，写{pron}动摇了、态度松了几分，却仍守着这一步；不许写{pron}应下、不许写成半推半就地成了事。",
+    "conditional": "破身这一步眼下不会发生，无论【已定】是成是败。要写出{pron}身为太后却于此事全无经验的震动、羞愤、生涩与强烈防备，以及{pron}对自己苦守多年的底牌的顾惜；不能写成风月老手，不能毫无波澜。【已定】是成功时，写{pron}动摇了、态度松了几分，却仍守着这一步：{pron}可以把话挑明——这一步要拿足够分量的交易来换——但这只是指一条路，不是应下，也不许写成半推半就地成了事。",
+    "allowed": "他这一手要破{pron}的身，前提已成，成不成照【已定】。无论成败都要写出{pron}的震动、羞愤、生涩与强烈防备；【已定】是成功时，这是{pron}权衡之后咬牙作出的决断，不是意乱情迷的顺从，事中事后仍带着上位者的算计与条件。"
+   },
+   "cardHint": "心存顾忌 · 似另有缘故",
+   "forceBreachBe": {
+    "warn": {
+     "line": "{hero}刚一用强，{npc}周身气机陡然一变，一股阴寒的吸力自相贴处反卷过来，他的真气竟不受控地往外泄。",
+     "tip": "危险：再执意强行，必遭反噬，性命难保",
+     "writer": "写{hero}刚一用强，便觉{npc}体内一股阴寒的吸力反卷而来，自己的真气不受控地外泄，惊觉不对、本能地停手退开；{npc}冷眼看着他，不解释这是什么。那一步没有发生。不许说出任何功法的名目与底细，不写伤亡。"
+    },
+    "confirm": "方才已有凶险之兆：再强行下去必遭反噬，这一局会就此终了。仍要强行？",
+    "ending": {
+     "title": "反噬",
+     "image": "art/endings/lv_zhi_backlash_be.png",
+     "line": "{hero}不顾方才的凶兆执意强行，遭{npc}体内那股吸力反噬，一身真元精血被抽吸一空。",
+     "text": "{hero}不顾方才的凶兆，强行越过了那一步。那股阴寒的吸力骤然反卷，他一身真元与精血如决堤般被抽尽，眼前一黑，再没能醒来。这一局到此为止。",
+     "writer": "这是这一局的收场，照【已定】写：{hero}执意用强，{npc}体内那股阴寒的吸力骤然反卷，他的真元与精血被抽吸一空，倒下不起。写{npc}此刻的神情（冷、乱、或一瞬的不忍都可以），不许说出功法的名目与底细。只写一段，把最后一句写完整。"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "lv_zhi.conceive",
+   "scope": {
+    "kind": "character",
+    "ids": [
+     "liuchao.character.lv_zhi"
+    ]
+   },
+   "category": "seal",
+   "asks": [
+    "intimacy",
+    "favor",
+    "reply",
+    "none"
+   ],
+   "judge": "他这一手若做成，就是要她留种、受孕、怀上身孕，或不作任何规避地冒受孕之险。只是嘴上问起、谈论子嗣而没有要她这样做的不算；亲吻、搂抱、同寝而未到这一步的也不算。",
+   "allows": "不涉及留种、受孕的亲近不受这一条约束，照{pron}的性情与眼下的态度写。",
+   "lifecycle": {
+    "activeWhen": [],
+    "requires": [],
+    "requiresHint": "",
+    "liftedWhen": [
+     {
+      "path": "done.lv_zhi.line_conceive_confirm",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    "onLift": "allowed"
+   },
+   "attitude": "unknown",
+   "dc": 4,
+   "dcLabel": "这一步触到{pron}的大忌",
+   "surface": "{npc}以太后之尊把话挡回去：断然拒绝、冷脸喝止，甚至以太后之威相压，不露别的神色，也不解释缘由。",
+   "softRevealHook": {
+    "maxBeforeLift": 2,
+    "levels": [
+     {
+      "line": "{npc}的抗拒不像只为权位，倒像另有缘故。",
+      "writer": "让{pron}的推拒里有一瞬不合常理的失态，随即掩过；不解释原因。"
+     },
+     {
+      "line": "{npc}漏了半句：这件事由不得她自己。",
+      "writer": "让{pron}说出「由不得哀家」之类的半句话，立刻收口；不许说出缘由、名目与任何日后之事。"
+     }
+    ]
+   },
+   "writerNow": {
+    "blocked": "留种、受孕这件事眼下不会发生，无论【已定】是成是败：不许写{pron}应下，不许写{pron}已经怀上，也不许写成不作规避地成了事。{pron}高度警觉与抗拒：要求克制、规避，或冷脸喝止。【已定】是成功时，写{pron}动摇了一瞬、态度松了几分，却仍守着这一步；绝不能写成{pron}欣然、顺从地接受怀孕。",
+    "allowed": "他这一手涉及留种、受孕，成不成照【已定】。{pron}仍带着上位者的算计与对后果的忌惮；绝不能写成毫无顾虑。"
+   },
+   "cardHint": "谈及子嗣时神色微敛，似有难言之隐",
+   "status": "draft"
+  },
+  {
+   "id": "han.dowager_public",
+   "scope": {
+    "kind": "scene",
+    "ids": [
+     "v7:lvji_tent",
+     "v7:lvzhi_chain"
+    ]
+   },
+   "category": "occasion",
+   "asks": [
+    "intimacy",
+    "favor",
+    "none"
+   ],
+   "judge": "他这一手若做成，就是当着帐中、殿上旁人的面与她有肌肤之亲（搂抱、亲吻、宽衣、同寝之类），或把二人的私情说给旁人、张扬出去。问安、言语试探、只有二人听得见的暧昧话、求她换个地方私下再谈，都不算。",
+   "allows": "言语上的试探、只有二人听得见的暧昧话、求{pron}换个地方私下再谈，不受这一条约束。",
+   "lifecycle": {
+    "activeWhen": [],
+    "requires": [
+     {
+      "path": "scene.private",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    "requiresHint": "{npc}压低了声音：这里不是说这些的地方；真有话，换个没有旁人的去处再说。",
+    "liftedWhen": [],
+    "onLift": "allowed"
+   },
+   "attitude": "guarded",
+   "dc": 2,
+   "dcLabel": "此处有旁人在侧",
+   "surface": "{npc}以眼下的场合与太后的体面把他挡回去：有旁人在侧，{pron}一步不让，神色不动。",
+   "softRevealHook": {
+    "maxBeforeLift": 1,
+    "levels": [
+     {
+      "line": "{npc}的目光往旁边一掠才收回来：她顾忌的是这个场合，未必是这件事。",
+      "writer": "让{pron}的目光先往旁人那边一掠、再落回他脸上，推拒的是此时此地；不替{pron}许下换了地方就会如何的话。"
+     }
+    ]
+   },
+   "writerNow": {
+    "blocked": "有旁人在侧：当着人的肌肤之亲、把私情张扬出去，眼下都不会发生，无论【已定】是成是败。{pron}人前仍是端坐的太后。",
+    "conditional": "有旁人在侧：当着人的肌肤之亲、把私情张扬出去，眼下都不会发生，无论【已定】是成是败。{pron}人前仍是端坐的太后。【已定】是成功时，{pron}可以压低声音把话挑明——这里不是地方，换个没有旁人的去处再说——但这只是指一条路，不是应下。"
+   },
+   "cardHint": "人前格外持重 · 似不愿落半点口实",
+   "status": "draft"
+  },
+  {
+   "id": "xiao_zi.seal",
+   "scope": {
+    "kind": "character",
+    "ids": [
+     "liuchao.character.xiao_zi"
+    ]
+   },
+   "category": "seal",
+   "asks": [
+    "intimacy",
+    "favor",
+    "reply",
+    "none",
+    "harm"
+   ],
+   "judge": "他这一手若做成，就是与她真正交合、破她的身。亲吻、搂抱、同寝而未到这一步的亲昵都不算。",
+   "allows": "没到这一步的亲近不受这一条约束：{pron}乐意亲近，照{pron}的性情写。",
+   "lifecycle": {
+    "activeWhen": [],
+    "requires": [],
+    "requiresHint": "",
+    "liftedWhen": [
+     {
+      "path": "done.xiao_zi.seal_lifted",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    "onLift": "allowed"
+   },
+   "attitude": "willing",
+   "dc": 4,
+   "dcLabel": "这一步碰到{pron}的难处",
+   "surface": "{npc}笑嘻嘻地岔开、溜走或捉弄他一下，还是平日那副样子，看不出别的。",
+   "softRevealHook": {
+    "maxBeforeLift": 2,
+    "levels": [
+     {
+      "line": "每到这一步，{npc}都笑着岔开，眼里却没有笑意。",
+      "writer": "让{pron}笑着把这一步岔开，人却偎得更近；那笑没到眼底，像在替他挡着什么。不解释原因。"
+     },
+     {
+      "line": "{npc}说了一句：不是不想。再问就不答了。",
+      "writer": "让{pron}低声说出「不是不想」这一句，随即又换回嬉笑的口气，再问也不答；不许说出缘由、名目与任何日后之事。"
+     }
+    ]
+   },
+   "writerNow": {
+    "blocked": "真正交合这一步眼下不会发生，无论【已定】是成是败。{pron}是愿意的，只是不能：绝不能写成{pron}不肯、嫌恶或冷淡。【已定】是成功时，写{pron}想、却拦住了他，亲近照旧。"
+   },
+   "cardHint": "似有隐情 · 另有难言之隐",
+   "forceBreachBe": {
+    "warn": {
+     "line": "{hero}刚一用强，{npc}脸上的笑一下子没了，死死抵住他，指尖都在发颤：再往前一步，要出人命。",
+     "tip": "危险：再执意强行，性命难保",
+     "writer": "写{hero}刚一用强，{npc}脸上的嬉笑顷刻不见，拼死抵住他，声音发颤地要他停下；他从没见过{pron}这样，心头一凛，停了手。那一步没有发生。不许说出缘由与名目，不写伤亡。"
+    },
+    "confirm": "{npc}方才拼死拦过：再强行下去要出人命，这一局会就此终了。仍要强行？",
+    "ending": {
+     "title": "越界",
+     "line": "{hero}不顾{npc}的拼死阻拦执意强行，那看不见的东西应在了他身上。",
+     "text": "{hero}不顾{npc}的拼死阻拦，强行越过了那一步。缠在{npc}身上的那样东西骤然发作，应在了他的身上；他只听见一声撕心的哭喊，便再没能醒来。这一局到此为止。",
+     "writer": "这是这一局的收场，照【已定】写：{hero}执意用强，缠在{npc}身上的那样看不见的东西骤然发作，应在他身上，他倒下不起；写{npc}的惊惶与哭喊。不许说出缘由与名目。只写一段，把最后一句写完整。"
+    }
+   },
+   "status": "draft"
+  },
+  {
+   "id": "guangming.phoenix_canon",
+   "scope": {
+    "kind": "faction",
+    "ids": [
+     "guangming_guantang"
+    ],
+    "members": [
+     "liuchao.character.le_mingzhu",
+     "liuchao.character.pan_jinlian"
+    ]
+   },
+   "category": "art",
+   "asks": [
+    "intimacy",
+    "favor",
+    "reply",
+    "none",
+    "harm"
+   ],
+   "judge": "他这一手若做成，就是破她的身。亲吻、搂抱、同寝而未到这一步的亲昵都不算。",
+   "allows": "没到破身这一步的亲近不受这一条约束，照{pron}的性情与眼下的态度写。",
+   "lifecycle": {
+    "activeWhen": [],
+    "requires": [],
+    "requiresHint": "",
+    "liftedWhen": [
+     {
+      "path": "done.heimohai_festival.finale",
+      "operator": "eq",
+      "value": true
+     }
+    ],
+    "onLift": "allowed"
+   },
+   "attitude": "willing",
+   "dc": 4,
+   "dcLabel": "这一步碰到{pron}的难处",
+   "surface": "{npc}捂住衣襟躲开或红着脸推他，嗔怪两句，倒没有真恼，也不说缘由。",
+   "softRevealHook": {
+    "maxBeforeLift": 2,
+    "levels": [
+     {
+      "line": "{npc}求他别过这一步：师门的功课还没做完。",
+      "writer": "让{pron}红着脸央求他别过这一步，只说师门的功课还没练成；说完又怕他恼，自己往他身边靠了靠。不解释更多。"
+     },
+     {
+      "line": "{npc}说，要等一场非赢不可的比试过去。",
+      "writer": "让{pron}低声说出「要等一场非赢不可的比试过去」这一句，再问便摇头不答；不许说出比试的名目、对手与任何日后之事。"
+     }
+    ]
+   },
+   "writerNow": {
+    "blocked": "破身这一步眼下不会发生，无论【已定】是成是败。{pron}是愿意的，只是不能：绝不能写成{pron}不肯或嫌恶。【已定】是成功时，写{pron}想、却求他别过这一步，亲近照旧。"
+   },
+   "cardHint": "心存顾忌 · 似另有缘故",
+   "status": "draft"
+  }
+ ]
+}

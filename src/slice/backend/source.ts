@@ -1,0 +1,305 @@
+/**
+ * 8095 切片 · 服务端数据入口（Node 专用；独立 Webpack 构建的入口，测试经 jiti 直读）。
+ *
+ * 单向只读主仓：内置关（BUILTIN_SCENARIO_MODS，沿用 builtins/index.ts 的物化顺序，不二次拼包）、轨道与合同（canonRail）、
+ * 内容包目录（CONTENT_PACKS／NATION_LINES／packText）、角色总表版本、地点表、四档判定（sceneModule/tiers）。
+ * 切片自己的范围、场面增量、展示、热区、参数与试验约束全部在 mod-kit 的 JSON 里，这里不写任何事件或地点 id。
+ *
+ * createSliceSource 建一份只读索引并做接管前校验：缺关、缺必需角色、真实事件不是恰好命中一次、声明为轨道拍却不在轨道或没有合同、
+ * 约束表不合格、角色提示缺失，任何一项都抛错（拒绝接管）。不注册内容包、不写 catalog、不触碰主游戏运行时。
+ */
+import { createHash } from 'node:crypto';
+import { BUILTIN_SCENARIO_MODS, BUILTIN_VERSION } from '@/modules/scenarioMods/builtins';
+import { CONTENT_PACKS, NATION_LINES, packText } from '@/modules/contentPacks';
+import { CANON_RAIL_PROFILES, getCanonRailContract, getCanonRailProfile } from '@/modules/scenarioMods/canonRail';
+import { REGISTRY_VERSION, getRegistryCanonicalId, getRegistryNamesById } from '@/modules/scenarioMods/characterResolver';
+import { BONDED_TERM_RE } from '@/modules/scenarioMods/relationStanding';
+import { canonicalLocationId } from '@/modules/scenarioMods/travel/locationIds';
+import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
+import { resolveCheck, resolveSettings } from '@/modules/sceneModule/tiers';
+import type { ScenarioMod } from '@/modules/scenarioMods/schema';
+import locationsJson from '../../../mod-kit/entity-catalog/locations.json';
+import constraintsJson from '../../../mod-kit/npc-constraints.json';
+import inspectJson from '../../../mod-kit/slice8095/inspect.json';
+import presentationJson from '../../../mod-kit/slice8095/presentation.json';
+import scenesJson from '../../../mod-kit/slice8095/scenes.json';
+import scopeJson from '../../../mod-kit/slice8095/scope.json';
+import tuningJson from '../../../mod-kit/slice8095/tuning.json';
+import { buildSliceMap, type LocationEntry, type LocationException, type MapConfig, type NationDef, type SliceMap } from './map';
+import {
+  activeConstraints, findForbiddenText, projectForJudge, projectForWriter, sanitizeConstraintTable, strictestBoundary,
+  type ActiveConstraint, type ConstraintTable, type Names, type Snapshot,
+} from './npcConstraints';
+import { buildSaveView, cardLine, personaLine, projectAct, type ActProjection, type CastMember, type PersonaInput, type SaveViewInput } from './projection';
+
+export * as npcConstraints from './npcConstraints';
+export * as sliceMap from './map';
+export * as projection from './projection';
+
+type SourceKind = 'rail' | 'event' | 'affair' | 'continuation' | 'fixture';
+interface ScopeAct {
+  id: string; sourceKind: SourceKind; modId: string; eventId: string | null; affairId?: string; contextFrom: string | null;
+  presentIds: string[]; private: boolean | null; nodeId: string | null;
+  sceneRef: { scene: string; stage: number }; presentationRef: string; inspectRef: string; assetRefs: string[]; tuningRef: string;
+}
+interface ScopeScene { id: string; kind: string; lineId: string; locationId: string; entry: 'city' | 'more'; cast: CastMember[]; acts: ScopeAct[] }
+type Json = Record<string, unknown>;
+
+const SCOPE = scopeJson as unknown as { version: number; scenes: ScopeScene[] };
+const SCENES = scenesJson as unknown as Record<string, Json & { npc: string; stages: Json[]; others?: Array<Json & { id: string }>; personaKey?: string }>;
+const PRESENT = presentationJson as unknown as {
+  map: MapConfig; locationExceptions: LocationException[]; nations: NationDef[]; decorRoutes: unknown[]; city: Record<string, Json>; locationBrief: Record<string, string>;
+  art: Record<string, Json & { bg?: unknown[]; node?: unknown[]; next?: unknown[] }>; factions: Json; exprs: string[]; people: Record<string, Json>; cast: Record<string, { who: Array<{ id: string; main: boolean }> }>;
+  stageText: { goal: Record<string, { arc: string; step: string[] }>; intro: Record<string, unknown[]>; topics: Record<string, unknown[]>; cast: Record<string, { env?: Json; who?: Array<Json & { id: string }> }>; people: Record<string, Json> };
+};
+const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tiers: string[]; humanoid: Json; chars: Record<string, Json>; scenes: Record<string, { stages?: unknown[]; hotspots?: Array<Json & { when?: { stages?: number[] } }> }> };
+const TUNING = tuningJson as unknown as Record<string, { tiers: Json; heroMods: Record<string, number>; inputMax: number }>;
+const LOCATIONS = (locationsJson as unknown as { entries: LocationEntry[] }).entries;
+
+const SOURCE_LABEL: Record<SourceKind, string> = { rail: '真实拍', event: '真实拍', affair: '真实城务', continuation: '续幕', fixture: '连续因果补测桩' };
+const REAL_KINDS: SourceKind[] = ['rail', 'event'];
+const TIER_OUT = { great_success: 'great', success: 'success', failure: 'fail', critical_failure: 'crit_fail' } as const;
+export type SliceTier = typeof TIER_OUT[keyof typeof TIER_OUT];
+
+const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
+const short = (text: string): string => sha(text).slice(0, 16);
+const atStage = (value: unknown, stage: number): unknown => (Array.isArray(value) ? value[Math.min(stage, value.length - 1)] ?? null : value ?? null);
+
+export interface SliceSourceOptions {
+  /** 服务端角色提示（部署区只读输入；按场景的 personaKey 取）。测试传合成哨兵。 */
+  personas?: Record<string, PersonaInput>;
+  /** 构建信息：只进 version 投影。 */
+  build?: { sha?: string; builtAt?: string };
+}
+
+/** 校验范围表并返回问题清单（空＝可接管）。 */
+export function validateScope(mods: readonly ScenarioMod[]): string[] {
+  const bad: string[] = [];
+  const modById = new Map(mods.map(m => [m.manifest.id, m]));
+  const sceneIds = new Set<string>(), actIds = new Set<string>();
+  for (const sc of SCOPE.scenes) {
+    if (sceneIds.has(sc.id)) bad.push(`场 id 重复：${sc.id}`);
+    sceneIds.add(sc.id);
+    if (!NATION_LINES.some(l => l.lineId === sc.lineId)) bad.push(`${sc.id}：国家线 ${sc.lineId} 不在主仓注册表里`);
+    if (!LOCATIONS.some(e => e.definition?.id === canonicalLocationId(sc.locationId))) bad.push(`${sc.id}：入口地点不在主仓地点表里`);
+    if (!PRESENT.city[sc.locationId]) bad.push(`${sc.id}：入口地点没有城内图`);
+    const data = SCENES[sc.id];
+    if (!data) { bad.push(`${sc.id}：缺场面数据`); continue; }
+    const keys = new Set(sc.cast.map(c => c.key));
+    if (sc.cast.filter(c => c.role === 'hero').length !== 1 || sc.cast.filter(c => c.role === 'main').length !== 1) bad.push(`${sc.id}：名单须恰有一位主角与一位主对象`);
+    for (const c of sc.cast) if (!getRegistryNamesById(getRegistryCanonicalId(c.characterId) || c.characterId).length) bad.push(`${sc.id}：必需角色 ${c.key} 不在角色总表里`);
+    if (sc.cast.find(c => c.role === 'main')?.key !== data.npc) bad.push(`${sc.id}：主对象与场面数据不一致`);
+    if (sc.acts.length !== data.stages.length) bad.push(`${sc.id}：幕数与场面数据不一致`);
+    if (data.personaKey && !keys.has(data.personaKey)) bad.push(`${sc.id}：personaKey 不在名单里`);
+    const nodes = new Set(((PRESENT.city[sc.locationId]?.nodes || []) as Array<{ id: string }>).map(n => n.id));
+    sc.acts.forEach((act, i) => {
+      if (actIds.has(act.id)) bad.push(`幕 id 重复：${act.id}`);
+      if (act.sceneRef.scene !== sc.id || act.sceneRef.stage !== i) bad.push(`${act.id}：sceneRef 与位置不符`);
+      for (const k of act.presentIds) if (!keys.has(k)) bad.push(`${act.id}：在场的 ${k} 不在本场名单里`);
+      if (!act.presentIds.includes(data.npc)) bad.push(`${act.id}：主对象不在场`);
+      // 只向前文引用、无环：contextFrom 必须是同场更早的一幕
+      if (act.contextFrom !== null && !sc.acts.slice(0, i).some(a => a.id === act.contextFrom)) bad.push(`${act.id}：contextFrom 没有指向同场更早的一幕`);
+      if (act.sourceKind === 'continuation' && act.contextFrom === null) bad.push(`${act.id}：续幕须写 contextFrom`);
+      if (sc.entry === 'city' && act.nodeId !== null && !nodes.has(act.nodeId)) bad.push(`${act.id}：城内节点 ${act.nodeId} 不在城内图里`);
+      if (!PRESENT.art[act.presentationRef] || !INSPECT.scenes[act.inspectRef] || !TUNING[act.tuningRef]) bad.push(`${act.id}：展示、热区或参数引用解析不了`);
+      for (const ref of act.assetRefs) if (!/^(?:scene|lead):[\w-]+$/.test(ref)) bad.push(`${act.id}：资源键 ${ref} 不合法`);
+      const mod = modById.get(act.modId);
+      if (!mod) { bad.push(`${act.id}：缺关 ${act.modId}`); actIds.add(act.id); return; }
+      if (REAL_KINDS.includes(act.sourceKind)) {
+        const hits = (mod.scenario.events || []).filter(e => e.id === act.eventId).length;
+        if (!act.eventId || hits !== 1) bad.push(`${act.id}：真实事件须在指定关里恰好命中一次（实际 ${hits} 次）`);
+        if (act.sourceKind === 'rail' && act.eventId) {
+          const profile = CANON_RAIL_PROFILES.find(p => p.modId === act.modId) || null;
+          if (!profile || !profile.orderedEventIds.includes(act.eventId)) bad.push(`${act.id}：声明为轨道拍，却不在同一关的轨道里`);
+          else if (!getCanonRailContract(profile, act.eventId)) bad.push(`${act.id}：轨道拍没有合同`);
+        }
+      } else if (act.eventId !== null) bad.push(`${act.id}：续幕、城务与练习的 eventId 必须显式为 null`);
+      actIds.add(act.id);
+    });
+  }
+  return bad;
+}
+
+export function createSliceSource(options: SliceSourceOptions = {}) {
+  const mods = BUILTIN_SCENARIO_MODS;
+  const modById = new Map(mods.map(m => [m.manifest.id, m]));
+  const problems = validateScope(mods);
+  for (const [name, data] of Object.entries({ scope: SCOPE, scenes: SCENES, presentation: PRESENT, inspect: INSPECT, tuning: TUNING })) {
+    problems.push(...findForbiddenText(data, name));
+  }
+  if (problems.length) throw new Error(`切片数据源拒绝接管：${[...new Set(problems)].join('；')}`);
+  const constraints: ConstraintTable = sanitizeConstraintTable(constraintsJson, {
+    lateWords: BONDED_TERM_RE,
+    knownSubject: id => getRegistryNamesById(getRegistryCanonicalId(id) || id).length > 0,
+  });
+  const personas = options.personas || {};
+  for (const sc of SCOPE.scenes) {
+    const key = SCENES[sc.id].personaKey;
+    const p = key ? personas[key] : undefined;
+    if (key && !(p && typeof p.judge === 'string' && p.judge && typeof p.writer === 'string' && p.writer)) throw new Error(`切片数据源拒绝接管：${sc.id} 需要的服务端角色提示（${key}）缺失或不完整`);
+  }
+
+  const scopeById = new Map(SCOPE.scenes.map(sc => [sc.id, sc]));
+  const emptySave = (modId: string) => buildSaveView({ modId });
+  const actOf = (sceneId: string, stage: number): { sc: ScopeScene; act: ScopeAct; mod: ScenarioMod } => {
+    const sc = scopeById.get(sceneId);
+    const act = sc?.acts[stage];
+    const mod = act ? modById.get(act.modId) : undefined;
+    if (!sc || !act || !mod) throw new Error(`没有这一幕：${sceneId}#${stage}`);
+    return { sc, act, mod };
+  };
+
+  // 引擎用的场面对象：范围表的绑定 ＋ 场面增量 ＋ 主仓人名与称谓。每份都是新克隆，引擎可以在上面挂运行时字段。
+  const engineScenes: Record<string, Json> = {};
+  for (const sc of SCOPE.scenes) {
+    const data = structuredClone(SCENES[sc.id]) as Json & { stages: Json[]; others?: Array<Json & { id: string }> };
+    const first = projectAct(modById.get(sc.acts[0].modId)!, sc.cast, sc.cast.map(c => c.key), emptySave(sc.acts[0].modId));
+    const main = sc.cast.find(c => c.role === 'main')!;
+    const truth = first.truth.find(t => t.key === main.key)!;
+    const dm = first.writer.find(v => v.key === main.key);
+    const hero = first.truth.find(t => t.castRole === 'hero')!;
+    const real = sc.acts.some(a => REAL_KINDS.includes(a.sourceKind) || a.sourceKind === 'affair');
+    data.stages.forEach((st, i) => { st.private = sc.acts[i].private; st.actId = sc.acts[i].id; st.sourceKind = sc.acts[i].sourceKind; });
+    for (const o of data.others || []) { o.canonId = sc.cast.find(c => c.key === o.id)?.characterId || ''; o.name = first.truth.find(t => t.key === o.id)?.name || String(o.name || ''); }
+    engineScenes[sc.id] = {
+      ...data, id: sc.id, kind: sc.kind, tag: real ? 'real' : 'stub', lineId: sc.lineId, source: SOURCE_LABEL[sc.acts[0].sourceKind], note: '',
+      canonId: truth.id, npcName: truth.name || main.key, pron: truth.pron, heroName: hero.name,
+      voice: dm?.speech || '古风白话', address: dm?.address || '',
+    };
+  }
+
+  const sliceDigest = short(JSON.stringify([SCOPE, SCENES, PRESENT, INSPECT, TUNING, constraints]));
+  const railDigest = Object.fromEntries([...new Set(SCOPE.scenes.flatMap(sc => sc.acts.map(a => a.modId)))].sort().map(modId => {
+    const p = CANON_RAIL_PROFILES.find(x => x.modId === modId);
+    return [modId, p ? { beats: p.orderedEventIds.length, digest: short(JSON.stringify([p.orderedEventIds, p.contracts])) } : null];
+  }));
+
+  const tierSettings = (ref = 'default') => resolveSettings({ tiers: TUNING[ref].tiers } as Parameters<typeof resolveSettings>[0]);
+
+  return {
+    /** 六场的引擎场面对象（场 id → 场面）。 */
+    scenes: engineScenes,
+    sceneIds: SCOPE.scenes.map(sc => sc.id),
+    scope: SCOPE,
+    tuning: { heroMods: { ...TUNING.default.heroMods }, inputMax: TUNING.default.inputMax },
+    diceSides: GAME_NUMBERS.judgement.dice.sides,
+
+    /** 四档判定：切片阈值覆盖主仓默认，再交主仓的 resolveCheck。grounded 只影响自然 20 的开关。 */
+    resolveTier(face: number, modifier: number, difficulty: number, grounded = true, ref = 'default'): SliceTier {
+      return TIER_OUT[resolveCheck({ face, modifier, difficulty, grounded }, tierSettings(ref)).tier];
+    },
+    tierSettings,
+
+    constraints: {
+      table: constraints,
+      active: (input: { cast?: string[]; sceneId?: string; snap?: Snapshot }): ActiveConstraint[] => activeConstraints(constraints.constraints, input),
+      projectForJudge,
+      projectForWriter: (entry: ActiveConstraint, names?: Names) => projectForWriter(entry, names),
+      strictestBoundary,
+    },
+
+    /** 一幕的后台上下文：四套投影、提示词用的各栏。facts 由调用方从切片存档里逐项取出。 */
+    actContext(sceneId: string, stage: number, facts: Omit<SaveViewInput, 'modId'> = {}): {
+      actId: string; projection: ActProjection; card: { judge: string; writer: string }; rail: string; relations: string; persona: { judge: string; writer: string };
+    } {
+      const { sc, act, mod } = actOf(sceneId, stage);
+      // 完成证据：同场更早、绑了真实事件的幕
+      const done = sc.acts.slice(0, stage).map(a => a.eventId).filter((x): x is string => !!x);
+      const save = buildSaveView({ ...facts, modId: act.modId, completedEventIds: [...(facts.completedEventIds || []), ...done] });
+      const projection = projectAct(mod, sc.cast, act.presentIds, save);
+      const mainKey = sc.cast.find(c => c.role === 'main')!.key;
+      const name = projection.truth.find(t => t.key === mainKey)?.name || mainKey;
+      const persona = personas[SCENES[sc.id].personaKey || ''];
+      const line = NATION_LINES.find(l => l.lineId === sc.lineId);
+      const lineName = line ? `${packText(`lineCompass.${line.lineId}.name`)}线` : '';
+      let rail = '';
+      if (lineName) {
+        const profile = act.eventId ? getCanonRailProfile({ modId: act.modId }) : null;
+        const index = profile && act.eventId ? profile.orderedEventIds.indexOf(act.eventId) : -1;
+        const pos = index >= 0 ? `对应主仓这一关的轨道第 ${index + 1} 拍（共 ${profile!.orderedEventIds.length} 拍）。这一拍之后的事都还没有发生：不提前演出、不预告、不暗示后续剧情与人物结局；本幕成败仍只照掷骰与硬底线。`
+          : act.eventId ? '对应主仓这一关的一件事（不在主线轨道上）。此后的事都还没有发生：不提前演出、不预告。'
+            : '这一幕不对应主仓的任何一拍（城务、续幕或练习）：不要自行接到后续剧情上。';
+        rail = `【国家线位置（只读取自主仓；后台参考，玩家不可见，不要复述）】本场属${lineName}。${pos}`;
+      }
+      return {
+        actId: act.id, projection,
+        card: { judge: cardLine(projection.judge, mainKey), writer: cardLine(projection.writer, mainKey) },
+        rail, relations: projection.relations,
+        persona: { judge: personaLine(persona, name, 'judge'), writer: personaLine(persona, name, 'writer') },
+      };
+    },
+
+    /** 常驻公开目录：只有入口所需的公开名称、空占位与公开资源键；切幕换档不清。 */
+    publicCatalog() {
+      const names = (key: string, sc: ScopeScene) => getRegistryNamesById(getRegistryCanonicalId(sc.cast.find(c => c.key === key)!.characterId) || '')[0] || key;
+      const people: Record<string, Json> = {};
+      for (const sc of SCOPE.scenes) for (const c of sc.cast) if (PRESENT.people[c.key] && !people[c.key]) people[c.key] = { ...PRESENT.people[c.key], name: names(c.key, sc), role: '', tie: '', edge: '', brief: '', state: '' };
+      const open: Record<string, string[]> = {};
+      for (const sc of SCOPE.scenes) if (sc.entry === 'city') (open[sc.locationId] ||= []).push(sc.id);
+      // 场面美术：目录里只有入口要用的所在城、立绘键、场名与第一幕的背景；后幕的背景、城内落点与换幕提示随当幕动态表给
+      const art = Object.fromEntries(Object.entries(PRESENT.art).map(([id, a]) => [id, { loc: a.loc, lead: a.lead, name: a.name, bg: (a.bg || []).slice(0, 1), node: (a.node || []).slice(0, 1), next: [] }]));
+      const cities = [...new Set(SCOPE.scenes.filter(sc => sc.entry === 'city').map(sc => sc.locationId))];
+      return structuredClone({
+        cities, nations: PRESENT.nations, decorRoutes: PRESENT.decorRoutes, city: PRESENT.city, locationBrief: PRESENT.locationBrief, art, open,
+        extra: SCOPE.scenes.filter(sc => sc.entry === 'more').map(sc => sc.id), people, factions: PRESENT.factions, cast: PRESENT.cast, exprs: PRESENT.exprs,
+        map: PRESENT.map,
+        inspect: { alphaMin: INSPECT.alphaMin, canvas: INSPECT.canvas, tiers: INSPECT.tiers, humanoid: INSPECT.humanoid },
+        sceneKeys: SCOPE.scenes.map(sc => ({ id: sc.id, stages: sc.acts.length })),
+      });
+    },
+
+    /** 当幕动态表：只含这一幕的公开开场、话头、目标、可见角色细节与热区；不含任何后幕内容。 */
+    dynamicFor(sceneId: string, stage: number, relationLabel = '') {
+      const { sc, act } = actOf(sceneId, stage);
+      const text = PRESENT.stageText, goal = text.goal[sc.id];
+      const castText = text.cast[sc.id] || {};
+      const people: Record<string, Json> = {};
+      for (const key of act.presentIds) {
+        const base = text.people[key] || {};
+        const main = key === SCENES[sc.id].npc;
+        const other = (SCENES[sc.id].others || []).find(o => o.id === key);
+        people[key] = { role: base.role || '', tie: base.tie || '', edge: main ? relationLabel : '', brief: main ? String(SCENES[sc.id].npcBrief || '') : '', state: other ? String(other.state || '') : '' };
+      }
+      const scene = INSPECT.scenes[act.inspectRef] || {};
+      const art = PRESENT.art[act.presentationRef] || {};
+      return structuredClone({
+        scene: sc.id, stage, stages: sc.acts.length,
+        intro: atStage(text.intro[sc.id], stage), topics: (text.topics[sc.id] || [])[stage] ?? null,
+        goal: goal ? { arc: goal.arc, step: atStage(goal.step, stage) } : null,
+        art: { bg: atStage(art.bg, stage) ?? '', node: atStage(art.node, stage) ?? '', next: (art.next || [])[stage] ?? '' },
+        cast: {
+          env: castText.env ? { label: atStage(castText.env.label, stage), text: atStage(castText.env.text, stage) } : null,
+          who: (castText.who || []).filter(w => act.presentIds.includes(w.id)).map(w => ({ id: w.id, main: !!w.main, look: atStage(w.look, stage) })),
+        },
+        people,
+        inspect: {
+          chars: Object.fromEntries(act.presentIds.filter(k => INSPECT.chars[k]).map(k => [k, INSPECT.chars[k]])),
+          scene: { stage: atStage(scene.stages, stage), hotspots: (scene.hotspots || []).filter(h => !h.when?.stages || h.when.stages.includes(stage)) },
+        },
+      });
+    },
+
+    /** 公开地图：权威地点 ＋ 六处例外的展示投影。 */
+    map(): SliceMap {
+      return buildSliceMap({ entries: LOCATIONS, config: PRESENT.map, nations: PRESENT.nations, exceptions: PRESENT.locationExceptions, playableIds: [...new Set(SCOPE.scenes.filter(sc => sc.entry === 'city').map(sc => sc.locationId))] });
+    },
+
+    /** 公开版本投影：只有版本、计数与摘要，没有任何正文。 */
+    version() {
+      return {
+        sha: options.build?.sha || '', builtAt: options.build?.builtAt || '',
+        builtinVersion: BUILTIN_VERSION, catalogVersion: CONTENT_PACKS.version, registryVersion: REGISTRY_VERSION,
+        counts: { mods: mods.length, scenes: SCOPE.scenes.length, acts: SCOPE.scenes.reduce((n, sc) => n + sc.acts.length, 0), locations: LOCATIONS.length, constraints: constraints.constraints.length, nationLines: NATION_LINES.length },
+        digest: { slice: sliceDigest, rails: short(JSON.stringify(railDigest)) },
+        compat: 'v7-shell-1',
+      };
+    },
+
+    /** 诊断用（不进公开接口）：各关轨道拍数与合同摘要、已装载的关与事件集。 */
+    diagnostics() {
+      return { rails: railDigest, mods: Object.fromEntries(mods.map(m => [m.manifest.id, (m.scenario.events || []).map(e => e.id)])) };
+    },
+  };
+}
+
+export type SliceSource = ReturnType<typeof createSliceSource>;
