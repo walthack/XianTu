@@ -440,7 +440,8 @@ function advanceWithDeferredEventGrants(saveData: SaveData, pending: PendingEven
 function carriedFreeActionState(runtime: any): Record<string, unknown> | undefined {
   const state = runtime?.freeAction;
   if (!state || typeof state !== 'object' || Array.isArray(state)) return undefined;
-  const { focus: _focus, ...ledger } = structuredClone(state) as Record<string, unknown>;
+  const ledger = structuredClone(state) as Record<string, unknown>;
+  delete ledger.focus;
   return ledger;
 }
 
