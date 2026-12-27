@@ -45,6 +45,7 @@ export const mods = {
   injuries: await load('../src/modules/sceneModule/host/injuries.ts'),
   statusRead: await load('../src/modules/scenarioMods/actorStatusRead.ts'),
   router: await load('../src/modules/scenarioMods/naturalIntentRouter.ts'),
+  acquaintance: await load('../src/modules/scenarioMods/acquaintanceLedger.ts'),
   realm: await load('../src/utils/realmUtils.ts'),
   diag: await load('../src/services/requestLifecycleDiagnostics.ts'),
 };

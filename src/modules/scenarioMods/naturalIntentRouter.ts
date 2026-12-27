@@ -32,7 +32,7 @@ import { logEvent } from '../diagnostics/log';
 import { freeActionConfig } from './freeAction/config';
 import { JUDGEMENT_KINDS } from '@/utils/judgementEngine';
 import { impactsPromptSection, localTargetlessTickets, ticketPromptSection, validateAffinityImpacts, validateFreeActionTickets, type FreeActionTicket } from './freeAction/ticket';
-import { affinityJudgeEnabled, evidenceOverlaps, type JudgedImpacts } from './affinityJudge';
+import { affinityJudgeEnabled, type JudgedImpacts } from './affinityJudge';
 import { freeActionOwnerOf } from './freeAction/legacyGuard';
 import { notePlayerText, reportedTicketLabels } from './freeAction/playerTextDebug';
 
@@ -562,24 +562,20 @@ export async function resolveNaturalIntent(input: NaturalIntentInput): Promise<N
 }
 
 /**
- * 好感判定与自由行动票对账，放在路由的最后一步、按最终结果做（票可能中途被拍子判定取代，那时档位要留着）：
- * - 最终结果里还有票的对象：好感由那张票按实际结果结算（要掷骰的等确认后才结；闸门拒绝、没做成就是不加分），裁判档位让位；
- * - 票在校验时就确定没成事的动作（对象不在场、手段物品不在背包）：那件事没发生。正向档位的依据与那个动作的原话证据重叠的，不论报在谁名下
- *   （收礼人、旁观者）都不结；依据落在别处的（同一句里另外说出口的话）与负向档位照留。只比原话片段的位置，不按字面判断。
- * 另把这句话里要判定成败的动作的原话证据（最终的票、命中的作者动作、模型报的风险）带给结算（acts）：那个动作掷骰没成、被闸门拒掉时同样按重叠对账。
+ * 把这句话里与好感判定有关的动作事实带给结算，放在路由的最后一步、按最终结果带（票可能中途被拍子判定取代，那时档位要留着）。
+ * 这里不取舍档位——票成没成此刻还不知道（要过闸门、要掷骰），对账只在最终结算做（affinityJudge.settleJudgedAffinity）：
+ * - ticketed：最终结果里出了票的对象和那张票的原话证据。票成了事，他的好感由票结、裁判档位让位；票没成事，他另外说出口的话照结。
+ * - unmet：识别时就确定没成事的动作的原话证据（对象不在场、手段物品不在背包、被同一对象的另一张票挤掉）。
+ * - acts：要判定成败的动作的原话证据（最终的票、命中的作者动作、模型报的风险）：那个动作掷骰没成、被闸门拒掉时按重叠对账。
  */
 function yieldImpactsToTickets(input: NaturalIntentInput, result: NaturalIntentResult): NaturalIntentResult {
   const judged = result.affinityJudge;
   if (!judged) return result;
-  const text = String(input.playerText || '');
   const acts = [...new Set([...(result.freeActionTickets || []).map(ticket => ticket.evidence), ...(result.actionEvidence || [])].filter(Boolean))];
-  const ticketed = new Set((result.freeActionTickets || []).flatMap(ticket => ticket.targetId ? [ticket.targetId] : []));
-  const refused = result.freeActionRefusedEvidence || [];
-  const yields = (item: { id: string; tier: number; ev: string }): string | undefined =>
-    ticketed.has(item.id) ? 'covered_by_ticket' : item.tier > 0 && refused.some(span => evidenceOverlaps(text, span, item.ev)) ? 'action_refused' : undefined;
-  const dropped = judged.impacts.flatMap(item => { const reason = yields(item); return reason ? [{ reason, id: item.id }] : []; });
-  if (!dropped.length && !acts.length) return result;
-  return { ...result, affinityJudge: { ...judged, impacts: judged.impacts.filter(item => !yields(item)), discards: [...judged.discards, ...dropped], ...(acts.length ? { acts } : {}) } };
+  const ticketed = (result.freeActionTickets || []).flatMap(ticket => ticket.targetId ? [{ id: ticket.targetId, ev: ticket.evidence }] : []);
+  const unmet = result.freeActionRefusedEvidence || [];
+  if (!acts.length && !ticketed.length && !unmet.length) return result;
+  return { ...result, affinityJudge: { ...judged, ...(acts.length ? { acts } : {}), ...(unmet.length ? { unmet: [...unmet] } : {}), ...(ticketed.length ? { ticketed } : {}) } };
 }
 
 /** 只有没落到作者动作的自由回合带模型风险。 */

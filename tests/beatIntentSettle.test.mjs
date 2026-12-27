@@ -478,6 +478,7 @@ test('B4 票被拍子判定取代：好感档位留着（没有票可让位了�
   const kept = await run({ id: 'none', c: 'high', ev: '', neg: false });
   assert.equal(kept.result.kind, 'free');
   assert.equal(kept.result.freeActionTickets.length, 1);
-  assert.deepEqual(kept.result.affinityJudge.impacts, []);
-  assert.deepEqual(kept.result.affinityJudge.discards, [{ reason: 'covered_by_ticket', id: kept.target.id }]);
+  // 没被取代：票留着。路由不提前取舍，把「对谁出了票」带给最终结算（票成了事才让位，见 affinityJudge 的 M3 回归）
+  assert.deepEqual(kept.result.affinityJudge.impacts, [{ id: kept.target.id, tier: 1, ev }]);
+  assert.deepEqual(kept.result.affinityJudge.ticketed, [{ id: kept.target.id, ev: kept.result.freeActionTickets[0].evidence }]);
 }));

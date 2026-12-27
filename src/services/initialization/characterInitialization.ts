@@ -1,3 +1,4 @@
+import { beginBypassAction, resumeBypassAction } from '@/modules/scenarioMods/affinityJudge';
 import {levelName} from '../../utils/realmUtils';
 import { newLocalCharacterId, backfillRelationshipIds } from '@/modules/scenarioMods/ledger/affinityIdentity';
 /**
@@ -694,6 +695,8 @@ async () => {
 
 
   const aiSystem = AIBidirectionalSystem;
+  // 好感判定：开局生成不经主发送流程，是一次旁路行动——登记并按号认领，开局回包里的好感 add 才有行动号可记。
+  resumeBypassAction(saveData, beginBypassAction(saveData));
   const { saveData: saveDataAfterCommands, stateChanges } = await aiSystem.processGmResponse(initialMessageResponse as GM_Response, saveData, true);
 
   // 🔥 [关键修复] 用AI生成的具体内容替换"随机"选项

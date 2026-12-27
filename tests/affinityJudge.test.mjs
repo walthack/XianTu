@@ -233,7 +233,7 @@ test('验收：重试、断线恢复、重放不重复结算——同一行动�
   assert.equal(favorOf(save, NING_YU), 20);
   const actionId = runtimeOf(save).affinityJudge.beat.actionId;
   // 同一行动再跑校验链（重放、别的入口重入）：这一拍的记录已处理过，不再结；仍然是裁判拍（旧通道不重开，见 B2 回归）
-  assert.deepEqual(J.settleJudgedAffinity(save), { entered: true, rows: [], actionId });
+  assert.deepEqual(J.settleJudgedAffinity(save), { entered: true, rows: [], actionId, main: true });
   // 断线恢复（存档序列化往返）、本拍占位被清、展示历史又长了两条之后再放同一份回包：仍只结一次，模型 add 也不收
   save = JSON.parse(JSON.stringify(save));
   delete runtimeOf(save).pendingLineAffinityGrants;
@@ -269,8 +269,17 @@ test('同一句里已经出了自由行动票的对象：好感由票按结果�
   const tickets = [{ actionClass: 'physical', variant: 'attack', targetId: NING_YU, degree: 'normal', performed: 'yes', evidence: '一拳打向凝羽', itemId: null }];
   const result = await intent(save, text, async () => reply([impact(NING_YU, -2, '一拳打向凝羽'), impact(DUAN_QIANG, -1, '一拳打向凝羽')], { tickets }));
   assert.equal(result.freeActionTickets.length, 1);
-  assert.deepEqual(result.affinityJudge.impacts.map(i => i.id), [DUAN_QIANG]);
-  assert.deepEqual(result.affinityJudge.discards, [{ reason: 'covered_by_ticket', id: NING_YU }]);
+  // 路由不提前取舍（票成没成此刻还不知道），只把「对谁出了票、票的原话证据」带给结算
+  assert.deepEqual(result.affinityJudge.impacts.map(i => i.id), [NING_YU, DUAN_QIANG]);
+  assert.deepEqual(result.affinityJudge.ticketed, [{ id: NING_YU, ev: '一拳打向凝羽' }]);
+  assert.deepEqual(result.affinityJudge.discards, []);
+  // 最终结算：票没有记成没成事，凝羽的好感归票结，裁判档位让位；段强的照结
+  const before = favorOf(save, DUAN_QIANG);
+  note(save, result.affinityJudge, text);
+  narrate(save);
+  await pipe(save, []);
+  assert.deepEqual([favorOf(save, NING_YU), favorOf(save, DUAN_QIANG) - before], [10, -2]);
+  assert.equal(stats(save).covered_by_ticket, 1);
 });
 
 test('作者事件优先于裁判档位：这一拍作者的 affinityGrant 已经给了的人，裁判档位不再结', async () => {
@@ -568,19 +577,19 @@ test('B4 明确拒绝的赠礼不冒领成功奖励：票因物品不在背包�
   const refused = await turn(save, text, reply([impact(NING_YU, 2, ev)], { tickets: giftTicket('test.item.not_owned') }));
   assert.equal(refused.result.freeActionRefusals.length, 1, '前提：路由给出「这一下没有成事」');
   assert.deepEqual(refused.result.freeActionRefusedEvidence, [ev], '没成事的动作留下它的原话证据');
-  assert.deepEqual(refused.result.affinityJudge.impacts, []);
-  assert.deepEqual(refused.result.affinityJudge.discards, [{ reason: 'action_refused', id: NING_YU }]);
+  assert.deepEqual(refused.result.affinityJudge.unmet, [ev], '没成事的证据带给最终结算');
   assert.equal(favorOf(save, NING_YU), 0, '没送成，好感不动（原来 0→5）');
-  assert.equal(stats(save).action_refused, 1);
+  assert.equal(stats(save).action_failed, 1);
   // 负向档位不看那件事成没成（话已出口）
-  const rude = await intent(makeSave({ present: [NING_YU] }), text, async () => reply([impact(NING_YU, -1, ev)], { tickets: giftTicket('test.item.not_owned') }));
-  assert.deepEqual(rude.affinityJudge.impacts.map(item => item.tier), [-1]);
+  const rudeSave = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
+  await turn(rudeSave, text, reply([impact(NING_YU, -1, ev)], { tickets: giftTicket('test.item.not_owned') }));
+  assert.equal(favorOf(rudeSave, NING_YU), -2);
   // 真有这件东西：票成立，好感由票按结果结一次，裁判档位让位
   const owned = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 }, items: { [GIFT]: itemEntry(GIFT) } });
   const given = await turn(owned, text, reply([impact(NING_YU, 2, ev)], { tickets: giftTicket(GIFT) }), [], {
     author: (s, result) => mods.turn.settleFreeActionTurn(s, result.freeActionTickets, undefined),
   });
-  assert.deepEqual(given.result.affinityJudge.discards, [{ reason: 'covered_by_ticket', id: NING_YU }]);
+  assert.equal(stats(owned).covered_by_ticket, 1);
   assert.equal(given.authored.givenFacts.length, 1);
   const grants = mods.state.readFreeActionState(owned).log.filter(row => row.targetId === NING_YU && row.delta);
   assert.equal(grants.length, 1, '只结了票那一笔');
@@ -735,12 +744,15 @@ test('R2-1 旁路调用不代结另一行动：主流程行动待确认或已生
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } });
   const result = await intent(save, text, async () => reply([impact(NING_YU, 2, '替凝羽引开追兵')]));
   const card = issueCard(save, result, text);
-  // 宗门面板等旁路入口：先登记旁路行动，再处理它自己的回包（不追加叙事）
-  assert.equal(J.beginBypassAction(save), true);
+  // 宗门面板等旁路入口：发起时登记旁路行动、拿到行动号，处理回包时按号认领（不追加叙事）
+  const sect = J.beginBypassAction(save);
+  assert.equal(typeof sect, 'string');
+  assert.equal(J.resumeBypassAction(save, sect), true);
   let out = await pipe(save, [addCmd(DUAN_QIANG, 2)]);
   assert.deepEqual([favorOf(save, NING_YU), favorOf(save, DUAN_QIANG)], [0, 2], '主流程的候选没被代结；旁路自己的 add 走旧通道');
-  assert.equal(runtimeOf(save).affinityJudge.bypass, undefined, '旁路标记在校验链里用掉');
+  assert.equal(runtimeOf(save).affinityJudge.bypass, undefined, '认领标记在校验链里用掉');
   assert.equal(runtimeOf(save).affinityJudge.beat.done, undefined);
+  assert.ok(mods.state.readFreeActionState(save).settled[`ma.${sect}.${DUAN_QIANG}`], '回执挂在旁路行动号上');
   // 主流程随后确认：照常结自己的
   confirmCard(save, card, 'success');
   narrate(save);
@@ -750,15 +762,25 @@ test('R2-1 旁路调用不代结另一行动：主流程行动待确认或已生
   const armed = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
   const again = await intent(armed, HELP, async () => reply([impact(NING_YU, 2, HELP_EV)]));
   note(armed, again.affinityJudge, HELP);
-  J.beginBypassAction(armed);
+  J.resumeBypassAction(armed, J.beginBypassAction(armed));
   await pipe(armed, []);
   assert.equal(favorOf(armed, NING_YU), 0);
   narrate(armed);
   await pipe(armed, []);
   assert.equal(favorOf(armed, NING_YU), 5, '主流程自己的校验链才结');
-  // 两次旁路调用各是各的行动：同一人各收一条
+  // 两次真正独立的旁路行动（各登记一次）：同一人各收一条
   const twice = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
-  for (const want of [1, 2]) { J.beginBypassAction(twice); await pipe(twice, [addCmd(NING_YU, 1)]); assert.equal(favorOf(twice, NING_YU), want); }
+  for (const want of [1, 2]) { J.resumeBypassAction(twice, J.beginBypassAction(twice)); await pipe(twice, [addCmd(NING_YU, 1)]); assert.equal(favorOf(twice, NING_YU), want); }
+  // 没登记过的号、空号不认领；没有剧本运行时的存档不登记
+  assert.equal(J.resumeBypassAction(twice, 'aj.t0.made.up.1'), false);
+  assert.equal(J.resumeBypassAction(twice, undefined), false);
+  assert.equal(runtimeOf(twice).affinityJudge?.bypass, undefined);
+  // 认领后回包处理没走到校验链：调用方用空号清掉标记，不留给下一份回包
+  J.resumeBypassAction(twice, J.beginBypassAction(twice));
+  assert.ok(runtimeOf(twice).affinityJudge.bypass);
+  J.resumeBypassAction(twice, undefined);
+  assert.equal(runtimeOf(twice).affinityJudge.bypass, undefined);
+  assert.equal(J.beginBypassAction({}), undefined);
 });
 
 test('R2-1 行动号分开独立行动、认出同一行动：原话与历史长度相同的两次快路径各收一条；结完后只多一条展示历史、没记新行动，重放不放行', async () => {
@@ -803,7 +825,14 @@ test('R2-1 界面接线：记行动排在「只提示点卡片」出口之后；
   assert.ok(at('armJudgeBeat(armSave as any)') < at('const preTurnSave = '), '生效在发送之前');
   assert.equal(panel.split('releaseJudgeBeat(save as any, pendingJudgement.value.id)').length - 1, 2, '撤回、换做法');
   const sect = await readFile(new URL('../src/components/dashboard/components/SectManagementContent.vue', import.meta.url), 'utf8');
-  assert.ok(sect.indexOf('beginBypassAction(saveData)') >= 0 && sect.indexOf('beginBypassAction(saveData)') < sect.indexOf('AIBidirectionalSystem.processGmResponse('));
+  // 旁路：发起请求之前登记拿号（两处发起各一次），处理回包之前按这个号认领
+  const launches = sect.split('const bypassActionId = beginBypassAction(saveData);\n    const raw = await generateWithRawPrompt(').length - 1;
+  assert.equal(launches, 2, '两处发起都在发请求之前登记');
+  assert.equal(sect.split('await applyGmResponse(raw, saveData, bypassActionId);').length - 1, 2, '处理时带着发起时拿到的号');
+  assert.equal(sect.split('beginBypassAction(').length - 1, 2, '处理回包的地方不再登记新号');
+  assert.ok(sect.indexOf('resumeBypassAction(saveData, bypassActionId)') >= 0 && sect.indexOf('resumeBypassAction(saveData, bypassActionId)') < sect.indexOf('AIBidirectionalSystem.processGmResponse('));
+  const init = await readFile(new URL('../src/services/initialization/characterInitialization.ts', import.meta.url), 'utf8');
+  assert.ok(init.indexOf('resumeBypassAction(saveData, beginBypassAction(saveData))') >= 0 && init.indexOf('resumeBypassAction(saveData, beginBypassAction(saveData))') < init.indexOf('aiSystem.processGmResponse(initialMessageResponse'));
 });
 
 test('R2-3 旧通道先校验再选定：坏首条不占位，后面的合法 +3 照收；别名、整批被拒后同一行动重试、成功后重放', async () => {
@@ -852,19 +881,22 @@ test('R2-4 拒绝结果按动作证据对账：缺物的赠礼不给旁观者发
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } });
   const refused = await turn(save, text, reply([impact(DUAN_QIANG, 2, '金钗送给凝羽')], { tickets: gift('test.item.not_owned') }));
   assert.equal(refused.result.freeActionRefusals.length, 1, '前提：路由给出「这一下没有成事」');
-  assert.deepEqual(refused.result.affinityJudge.discards, [{ reason: 'action_refused', id: DUAN_QIANG }]);
+  assert.deepEqual(refused.result.affinityJudge.unmet, ['金钗送给凝羽']);
   assert.deepEqual([favorOf(save, NING_YU), favorOf(save, DUAN_QIANG)], [0, 0], '失败事实不给旁观者发成功分（原来段强 0→5）');
+  assert.equal(stats(save).action_failed, 1);
   // 依据只是与那次赠礼部分重叠，同样算
-  const partial = await intent(makeSave({ present: [NING_YU] }), text, async () => reply([impact(DUAN_QIANG, 1, '我把金钗送')], { tickets: gift('test.item.not_owned') }));
-  assert.deepEqual(partial.affinityJudge.impacts, []);
+  const partial = makeSave({ present: [NING_YU], favor: { [DUAN_QIANG]: 0 } });
+  await turn(partial, text, reply([impact(DUAN_QIANG, 1, '我把金钗送')], { tickets: gift('test.item.not_owned') }));
+  assert.equal(favorOf(partial, DUAN_QIANG), 0);
   // 同一句里独立说出口的话：对收礼人本人、对旁人的都照结；负向照留
   const mixed = '我把金钗送给凝羽，又夸凝羽剑法好，还替段强说了句公道话';
   const both = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } });
   const out = await turn(both, mixed, reply([impact(NING_YU, 1, '夸凝羽剑法好'), impact(DUAN_QIANG, 2, '替段强说了句公道话')], { tickets: gift('test.item.not_owned') }));
   assert.deepEqual(out.result.affinityJudge.impacts.map(i => i.id), [NING_YU, DUAN_QIANG]);
   assert.deepEqual([favorOf(both, NING_YU), favorOf(both, DUAN_QIANG)], [2, 5], '没发生的是赠礼，说出口的话是另一件事');
-  const rude = await intent(makeSave({ present: [NING_YU] }), text, async () => reply([impact(DUAN_QIANG, -1, '金钗送给凝羽')], { tickets: gift('test.item.not_owned') }));
-  assert.deepEqual(rude.affinityJudge.impacts.map(i => i.tier), [-1]);
+  const rude = makeSave({ present: [NING_YU], favor: { [DUAN_QIANG]: 0 } });
+  await turn(rude, text, reply([impact(DUAN_QIANG, -1, '金钗送给凝羽')], { tickets: gift('test.item.not_owned') }));
+  assert.equal(favorOf(rude, DUAN_QIANG), -2, '负向照结');
 });
 
 test('R2-4 票过了校验、在闸门或掷骰上没成事：依据落在那张票上的旁观者正向分不结，独立的话照结', async () => {

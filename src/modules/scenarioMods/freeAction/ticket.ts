@@ -35,7 +35,7 @@ export interface TicketDiscard { reason: string; key?: string }
 /** refusals：证据已核对通过、但目标或手段物品无效的票——不结算，只留一行“未发生”事实给叙事与界面回执。 */
 export interface TicketValidation {
   tickets: FreeActionTicket[]; discards: TicketDiscard[]; refusals: string[];
-  /** 票已核对是玩家原话里的事，但没成事（对象不在场、手段物品不在背包）：那个动作的原话证据。好感判定据此不给依据落在它上面的正向分。 */
+  /** 票已核对是玩家原话里的事，但没成事（对象不在场、手段物品不在背包、被同一对象的另一张票挤掉）：那个动作的原话证据。好感判定据此不给依据落在它上面的正向分。 */
   refusedEvidence: string[];
   /** 模型明确报了“其他”（performed=yes）的票数：没有结算规则，只作叙述；界面据此给一条持久回执。 */
   others: number;
@@ -107,6 +107,18 @@ export function evidenceBelongs(playerText: string, evidence: string): boolean {
   return needle.length >= 2 && squash(playerText).includes(needle);
 }
 
+/** 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交就算）。只比位置，不看字面意思。 */
+export function evidenceOverlaps(playerText: string, a: string, b: string): boolean {
+  const hay = squash(playerText), spans = (needle: string): Array<[number, number]> => {
+    const n = squash(needle), out: Array<[number, number]> = [];
+    if (!n) return out;
+    for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]);
+    return out;
+  };
+  const left = spans(a), right = spans(b);
+  return left.some(([s1, e1]) => right.some(([s2, e2]) => s1 < e2 && s2 < e1));
+}
+
 /** 追加到 intent 提示里的票说明（由 config 生成：只列启用的变体）。freeAction 关闭时不调用。 */
 export function ticketPromptSection(save: SaveData): { system: string; payload: Record<string, unknown> } {
   const cfg = freeActionConfig();
@@ -140,10 +152,12 @@ export function ticketPromptSection(save: SaveData): { system: string; payload: 
 export function validateFreeActionTickets(raw: unknown, playerText: string, save: SaveData): TicketValidation {
   const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], refusedEvidence: [], others: 0 };
   const drop = (reason: string, key?: string) => { result.discards.push({ reason, ...(key ? { key } : {}) }); };
+  /** 被同一对象的另一张票挤掉的票的原话证据：那个动作同样没有执行，留到最后与留下的票对一遍再记（见函数末尾）。 */
+  const crowded: string[] = [];
   const slots = { player: String((save as any)?.角色?.身份?.名字 || '你'), target: '' };
   const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key?: string, evidence?: unknown) => {
     drop(discard, key);
-    if (reason !== 'dropped' && typeof evidence === 'string' && !result.refusedEvidence.includes(evidence)) result.refusedEvidence.push(evidence);
+    if (typeof evidence === 'string') (reason === 'dropped' ? crowded : result.refusedEvidence).push(evidence);
     logGateRefusal(reason, 'ticket', undefined, { discard, ...(key ? { ticketKey: key } : {}) });
     const text = gateText(reason, slots);
     if (!result.refusals.includes(text)) result.refusals.push(text);
@@ -191,8 +205,8 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     // 每个目标最多一张：同一人被报了几张，留分量最重的（变体行的好感基础点绝对值最大者；并列取先报的），其余丢弃。无对象的票按类去重。
     const pickKey = targetId ?? `class:${spec.actionClass}`, weight = Math.abs(spec.base ?? 0), prior = picked.get(pickKey);
     // 被挤掉的那张证据已核对、确是玩家做的事：不结算，但要留一行“未发生”，否则叙事会把它写成已成。
-    if (prior && prior.weight >= weight) { refuse('dropped', 'duplicate_target', label); continue; }
-    if (prior) refuse('dropped', 'duplicate_target', `${prior.ticket.actionClass}.${prior.ticket.variant}`);
+    if (prior && prior.weight >= weight) { refuse('dropped', 'duplicate_target', label, t.evidence); continue; }
+    if (prior) refuse('dropped', 'duplicate_target', `${prior.ticket.actionClass}.${prior.ticket.variant}`, prior.ticket.evidence);
     // 好感浮动位：不是有限数字就当没报（不作废整张票）；先钳到单拍上限。
     const floated = !targetless && !foe && typeof t.affinityDelta === 'number' && Number.isFinite(t.affinityDelta)
       ? Math.max(-cfg.affinity.perBeatCap, Math.min(cfg.affinity.perBeatCap, Math.round(t.affinityDelta))) : undefined;
@@ -206,6 +220,10 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     });
   }
   result.tickets = [...picked.values()].map(entry => entry.ticket);
+  // 被挤掉的票：证据与留下的票不重叠的，是另一件没有执行的事（「把金钗送给她，再把玉佩送给她」的玉佩），记进没成事的证据；
+  // 与留下的票重叠的是同一段原话报了两种读法，成没成跟着留下的那张走，不单记。
+  for (const evidence of crowded) if (!result.tickets.some(kept => evidenceOverlaps(playerText, kept.evidence, evidence))) result.refusedEvidence.push(evidence);
+  result.refusedEvidence = [...new Set(result.refusedEvidence)];
   return result;
 }
 

@@ -257,11 +257,18 @@ const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : s
 //   依据落在别处的（同一句里另外说出口的话）照结。负向档位照结（话已经出口）。只比原话片段的位置，不按字面判断。
 // ・对副对象说的话、战场回合不结。
 // 重复递减按本幕内主对象已得的正向次数算（r.judge），换幕清零。同一 actionId 重复提交只回放（见 createDm），不会重结。
+// 原话片段的位置映射：出处校验（这条言行、这条依据是不是原话里的连续片段）与重叠判断（依据是不是落在没发生的那条言行上）共用这一套坐标——
+// 统一成 NFKC、去掉空白与标点之后的位置。两处各用各的归一化的话，裁判抄原话时省掉的引号能过出处校验，却在对账时找不到这段话。
+const bare = (t) => String(t).normalize("NFKC").replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
+// 片段在原话里出现的各处位置 [起, 止)
+function spansIn(input, piece) {
+  const hay = bare(input), n = bare(piece), out = [];
+  if (n) for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]);
+  return out;
+}
 // 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交就算）
 function spansOverlap(input, a, b) {
-  const flat = (t) => String(t).normalize("NFKC").replace(/\s+/g, ""), hay = flat(input);
-  const spans = (t) => { const n = flat(t), out = []; if (n) for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]); return out; };
-  const A = spans(a), B = spans(b);
+  const A = spansIn(input, a), B = spansIn(input, b);
   return A.some(([s1, e1]) => B.some(([s2, e2]) => s1 < e2 && s2 < e1));
 }
 function settleImpact(S, sc, plan, tier, pre, ctx) {
@@ -547,20 +554,18 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   // 裁判报的好感影响：只留对主对象、档位在闭集内、依据确是原话连续片段的一条；其余归零并记进核账对照
   plan.impact = null;
   if (AFF_JUDGE) {
-    const flat = (t) => String(t).normalize("NFKC").replace(/\s+/g, "");
     if (!J.impacts) note("impacts", "blocked", "裁判没有给出 impacts，按无影响处理");
     for (const x of (J.impacts || [])) {
-      const why = x.id !== npc ? "对象不是在场的主对象" : !Number.isInteger(x.tier) || Math.abs(x.tier) > AFF_JUDGE.maxAbsTier ? "档位不在闭集内" : x.tier === 0 ? "" : flat(x.ev).length < 2 || !flat(input).includes(flat(x.ev)) ? "依据不是原话里的连续片段" : plan.impact ? "每人每回合最多一条" : "";
+      const why = x.id !== npc ? "对象不是在场的主对象" : !Number.isInteger(x.tier) || Math.abs(x.tier) > AFF_JUDGE.maxAbsTier ? "档位不在闭集内" : x.tier === 0 ? "" : bare(x.ev).length < 2 || !spansIn(input, x.ev).length ? "依据不是原话里的连续片段" : plan.impact ? "每人每回合最多一条" : "";
       if (why) note(`impact:${x.id || "∅"}`, "blocked", why);
       else if (x.tier !== 0) plan.impact = { id: npc, tier: x.tier, ev: x.ev.slice(0, AFF_JUDGE.evidenceChars) };
     }
   }
 
-  const bare = (t) => String(t).replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
   for (const a of J.acts) {
     let { type, text, ref } = a;
     // 出处校验：每条言行都得能在玩家原话里逐字找到；找不到的是裁判自己添的，不许带编号、不许当主张
-    if (!bare(text) || !bare(input).includes(bare(text))) { note(`act:${type} ${ref || "∅"}`, "blocked", "这条言行在玩家原话里找不到出处（裁判自己添的或改写的）：不记入"); continue; }
+    if (!spansIn(input, text).length) { note(`act:${type} ${ref || "∅"}`, "blocked", "这条言行在玩家原话里找不到出处（裁判自己添的或改写的）：不记入"); continue; }
     const F = S.facts.find(f => f.id === ref), P = S.props[ref];
     const act = { type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null };
     if (type === "show" || type === "give") {

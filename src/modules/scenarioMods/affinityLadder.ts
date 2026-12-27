@@ -237,8 +237,10 @@ export function createAffinityCommandGate(context: AffinityGateContext = {}) {
       return { command: null, warning: `拒绝模型对好感度执行 ${String(cmd.action)}（只允许 add，写入权归引擎）：${key}` };
     }
 
-    const delta = Number(cmd.value);
-    if (!Number.isFinite(delta)) return { command: cmd };
+    // 只有原生的有限数字才是候选：字符串 "15"、数组 [15]、缺字段这类不转型、不占额度、也不改写——原样交给校验链拒掉（commitModelAffinityAdds 记 bad_value）。
+    // 先转型再占额度的话，坏首条会把同一人后面合法的那条挤掉，甚至被钳成一个合法数值写进去。
+    if (typeof cmd.value !== 'number' || !Number.isFinite(cmd.value)) return { command: cmd };
+    const delta = cmd.value;
 
     const npc = matched[1];
     const used = budget.get(npc) ?? 0;
@@ -299,7 +301,7 @@ export function guardRelationTitleWrite(command: Record<string, unknown>, curren
   const tokens = splitRecordPath(typeof command.key === 'string' ? command.key : '');
   if (tokens[0] !== '社交' || (tokens.length > 1 && tokens[1] !== '关系') || !tokens.length) return { command };
   if (command.action === 'delete' || command.action === 'unset') return { command };
-  const blocked = (npcRef: string, value: unknown) => (claimsIntimateTitle(value) || claimsJoinedRelation(value)) && value !== currentLabelOf(npcRef);
+  const blocked = (npcRef: string, value: unknown) => (claimsIntimateTitle(value) || claimsJoinedRelation(value, npcRef)) && value !== currentLabelOf(npcRef);
   if (tokens.length >= 4) {
     if (tokens[3] !== '与玩家关系' || !blocked(tokens[2], command.value)) return { command };
     if (!claimsIntimateTitle(command.value)) return { command: null, warning: `拒绝模型写入主仆／归属标签「${String(command.value)}」（归属只由事件落地）：${String(command.key)}` };

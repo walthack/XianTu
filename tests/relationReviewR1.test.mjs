@@ -78,10 +78,13 @@ if (typeof globalThis.window === 'undefined') globalThis.window = globalThis;
 if (!globalThis.window.location) globalThis.window.location = { hostname: 'localhost', href: 'http://localhost/' };
 const { AIBidirectionalSystem } = await jiti.import(new URL('../src/utils/AIBidirectionalSystem.ts', import.meta.url).pathname);
 const { validateModelCommandPipeline } = await jiti.import(new URL('../src/utils/modelCommandPipeline.ts', import.meta.url).pathname);
+const JUDGE = await jiti.import(new URL('../src/modules/scenarioMods/affinityJudge.ts', import.meta.url).pathname);
 
 /** 真实模型指令链：预处理 → 校验链 → 执行。返回执行后的存档和进了执行器的指令。 */
 async function runModelCommands(save, commands) {
   return quiet(async () => {
+    // 按一次主发送行动走：界面先记行动并生效（没有行动号的回包，好感 add 一律不收——PR-B 复核第三轮 M1）。
+    JUDGE.noteJudgeBeat(save, undefined, ''); JUDGE.armJudgeBeat(save);
     const pre = AIBidirectionalSystem._preprocessCommands(clone(commands), save);
     const { validCommands } = await validateModelCommandPipeline(pre, save);
     for (const command of validCommands) AIBidirectionalSystem.executeCommand(command, save);

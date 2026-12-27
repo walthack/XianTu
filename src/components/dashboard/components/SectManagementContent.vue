@@ -89,7 +89,7 @@ import { toast } from '@/utils/toast';
 import { generateWithRawPrompt } from '@/utils/tavernCore';
 import { parseJsonFromText } from '@/utils/jsonExtract';
 import { AIBidirectionalSystem } from '@/utils/AIBidirectionalSystem';
-import { beginBypassAction } from '@/modules/scenarioMods/affinityJudge';
+import { beginBypassAction, resumeBypassAction } from '@/modules/scenarioMods/affinityJudge';
 import { rollD20 } from '@/utils/diceRoller';
 import { detectPlayerSectLeadership, isLeaderPosition } from '@/utils/sectLeadershipUtils';
 import type { GM_Response } from '@/types/AIGameMaster';
@@ -161,17 +161,23 @@ function formatDeltas(d: Record<string, number>): string {
     .join('，');
 }
 
-async function applyGmResponse(rawText: string, saveData: any) {
+// 好感判定：这是不经主发送流程的入口。发起请求时登记旁路行动、拿到行动号（beginBypassAction），处理回包（含重试）按这个号认领——
+// 不结算、不占用主流程那次行动的候选和回执；同一个号重放不重收。
+async function applyGmResponse(rawText: string, saveData: any, bypassActionId: string | undefined) {
   const parsed = parseJsonFromText(rawText) as Partial<GM_Response>;
-  // 好感判定：这是不经主发送流程的入口，登记成自己的旁路行动——不结算、不占用主流程那次行动的候选和回执。
-  beginBypassAction(saveData);
-  const { saveData: updated } = await AIBidirectionalSystem.processGmResponse(
-    parsed as GM_Response,
-    saveData,
-    false,
-    undefined,
-    { appendNarrativeHistory: false }
-  );
+  resumeBypassAction(saveData, bypassActionId);
+  let updated: unknown;
+  try {
+    ({ saveData: updated } = await AIBidirectionalSystem.processGmResponse(
+      parsed as GM_Response,
+      saveData,
+      false,
+      undefined,
+      { appendNarrativeHistory: false }
+    ));
+  } finally {
+    resumeBypassAction(saveData, undefined); // 处理用的是存档副本：传进去的这份上不留认领标记（成功、中断都一样）
+  }
   gameStateStore.loadFromSaveData(updated as any);
   await characterStore.saveCurrentGame();
 }
@@ -259,8 +265,9 @@ async function initManagement() {
 ${JSON.stringify(sectProfile).slice(0, 1200)}
     `.trim();
 
+    const bypassActionId = beginBypassAction(saveData);
     const raw = await generateWithRawPrompt('初始化宗门经营', prompt, false, 'sect_generation');
-    await applyGmResponse(raw, saveData);
+    await applyGmResponse(raw, saveData, bypassActionId);
     toast.success('宗门经营数据已更新');
   } catch (e) {
     console.error('[SectManage] init failed', e);
@@ -315,8 +322,9 @@ d20=${d20}
 ${JSON.stringify(management.value).slice(0, 1200)}
     `.trim();
 
+    const bypassActionId = beginBypassAction(saveData);
     const raw = await generateWithRawPrompt('宗门经营-结算一旬', prompt, false, 'sect_generation');
-    await applyGmResponse(raw, saveData);
+    await applyGmResponse(raw, saveData, bypassActionId);
     toast.success('已结算一旬');
   } catch (e) {
     console.error('[SectManage] settle failed', e);

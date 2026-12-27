@@ -14,11 +14,15 @@
  * 行动 ID（同一行动一个号，贯穿候选、判定卡、确认、模型 add 与重放）：界面每记一次行动（noteJudgeBeat）发一个新号，随存档走；
  * 同一句话、同一回合号上的两次行动也是两个号。记录要「生效」（armJudgeBeat：主发送流程确实要发叙事请求了）才可结算：
  * 出了判定卡的行动绑着卡号（holdJudgeBeat），卡还没确认、被撤回或换做法（releaseJudgeBeat）就不生效；只提示点卡片的发送不记行动。
- * 不经主发送流程的入口（宗门面板等）先登记自己的旁路行动（beginBypassAction），校验链据此不碰主流程那次行动的候选。
- * 同一行动号下每人只结一次（回执键带行动号）：读档、展示历史变长之后再放同一份回包也不重结。
+ * 不经主发送流程的入口（宗门面板、开局生成）是旁路行动：发起请求时登记、拿到行动号（beginBypassAction），处理回包和重试时按原号认领（resumeBypassAction）。
+ * 校验链每一趟只认一个行动：认领了旁路号的只认那个旁路行动，否则只认已生效的主行动；两边的候选和回执各记各的。
+ * 没有行动号的回包（没登记、号不在账上、主行动待确认或已撤回）一律不收模型 add，也不结裁判档位——不退回按回合号记账。
+ * 同一行动号下每人只结一次（回执键带行动号）：读档、展示历史变长之后再放同一份回包也不重结；主行动的回包处理过一次就收口（done），之后没有行动号的回包借不到它。
  *
- * 按实际发生的事结算：没成事的动作（票被拒、闸门不过、掷骰没成）记下它的原话证据；正向档位的依据与它重叠的，是在拿没发生的事领分，不结。
- * 依据落在别处的（同一句里另外说出口的话）照结；负向档位照结（话已经出口）。只比原话片段的位置，不按字面判善恶。
+ * 按实际发生的事结算，对账只在最终结算这一处做（路由只把事实带过来，不提前取舍）：
+ * - 没成事的动作（票被拒、被同一对象的另一张票挤掉、闸门不过、掷骰没成）连同它的原话证据留到结算；正向档位的依据与它重叠的，是在拿没发生的事领分，不结。
+ *   依据落在别处的（同一句里另外说出口的话）照结；负向档位照结（话已经出口）。只比原话片段的位置，不按字面判善恶。
+ * - 这句话里对某人出了自由行动票（ticketed）：那张票成了事，他的好感由票结，裁判档位让位（同一人同一行动不叠发）；票没成事，裁判档位照上一条对账。
  *
  * 计账时点（同一行动一个口径）：一次行动从识别到回合末，叙事回合号会跨一格（识别与作者事件在叙事入史之前，校验链与回合末共历在之后）。
  * 所以「本拍谁已经动过」不拿回合号直接比：识别时账上已经记在当前回合号上的人，是上一拍末尾写的（记在 beat.prior），不算本拍；
@@ -43,17 +47,24 @@ import { recordedDead } from './partyAbsenceRules';
 import { authoritativeAbsentCharacterIds } from './presence';
 import { withEncounteredTarget } from './freeAction/encounter';
 import { noteSettled, readFreeActionState, runtimeOf, writableFreeActionState } from './freeAction/state';
-import { freeActionRosterOf, presentCharacterIdsOf, squash, type AffinityImpact, type ImpactDiscard } from './freeAction/ticket';
+import { evidenceOverlaps, freeActionRosterOf, presentCharacterIdsOf, squash, type AffinityImpact, type ImpactDiscard } from './freeAction/ticket';
 
 const judgeConfig = () => GAME_NUMBERS.affinity.judge;
 export const affinityJudgeEnabled = (): boolean => judgeConfig().enabled === true;
 export { tierAffinityDelta, type TierDelta } from './affinityTier';
+export { evidenceOverlaps } from './freeAction/ticket';
 
 /**
  * 行动识别这一趟的好感判定结果；failed＝请求超时、报错、坏 JSON。
  * acts＝这句话里要判定成败的动作的原话证据（自由行动票、命中的作者动作、模型报的动作风险）；那个动作没做成时，依据与它重叠的正向档位不结。
  */
-export interface JudgedImpacts { status: 'ok' | 'missing_field' | 'bad_shape' | 'failed'; impacts: AffinityImpact[]; discards: ImpactDiscard[]; acts?: string[] }
+export interface JudgedImpacts {
+  status: 'ok' | 'missing_field' | 'bad_shape' | 'failed'; impacts: AffinityImpact[]; discards: ImpactDiscard[]; acts?: string[];
+  /** 识别时就确定没成事的动作的原话证据（票被拒、被同一对象的另一张票挤掉）。 */
+  unmet?: string[];
+  /** 这句话里出了自由行动票的对象和那张票的原话证据：票成没成，结算时才知道。 */
+  ticketed?: Array<{ id: string; ev: string }>;
+}
 export interface JudgeBeatRecord {
   /** 行动 ID：界面每记一次行动发一个新号。回执键都带它——同一行动重放不重结，另一次行动（哪怕同一句话、同一回合号）另算。 */
   actionId: string;
@@ -64,8 +75,10 @@ export interface JudgeBeatRecord {
   /** 玩家原话：核对依据片段与没成事的动作有没有重叠用。 */
   text?: string;
   acts?: string[];
-  /** 没成事的动作的原话证据（票被拒、闸门不过）。 */
+  /** 没成事的动作的原话证据（票被拒、被挤掉、闸门不过）。 */
   unmet?: string[];
+  /** 出了自由行动票的对象和票的原话证据。 */
+  ticketed?: Array<{ id: string; ev: string }>;
   /** 识别时账上已经记在这个回合号上的人：上一拍末尾（共历加分）写的，不算本拍作者动过。 */
   prior?: string[];
   /** 这一行动出了待确认的判定卡：卡号。卡确认（resolved）之前不生效；撤回的永不生效。 */
@@ -74,9 +87,10 @@ export interface JudgeBeatRecord {
   armed?: boolean;
   /** 这一行动掷骰的结果是没做成（失败、大失败）。 */
   failed?: boolean;
-  /** 已在校验链里结算过：同一行动再跑校验链不再发分；旧通道仍关着，直到记下一次行动。 */
+  /** 这一行动的回包已在校验链里处理过：再跑校验链不再发分、不再收模型 add，直到记下一次行动。 */
   done?: boolean;
 }
+/** bypass＝这一趟校验链被哪个旁路行动认领了（resumeBypassAction 写，校验链用掉）。 */
 interface JudgeState { beat?: JudgeBeatRecord; bypass?: { actionId: string }; stats?: Record<string, number> }
 
 /** 只计数、不进票丢弃诊断通道的原因（不是丢弃）。 */
@@ -128,7 +142,8 @@ export function noteJudgeBeat(save: SaveData, judged: JudgedImpacts | undefined,
   const prior = Object.entries(readFreeActionState(save).affinityTurn).flatMap(([id, at]) => typeof at === 'number' && at >= turn ? [id] : []);
   (runtime.affinityJudge ||= {}).beat = {
     actionId, turn, status: judged.status, impacts: judged.impacts.map(item => ({ ...item })), text: String(playerText ?? ''),
-    ...(judged.acts?.length ? { acts: [...judged.acts] } : {}), ...(prior.length ? { prior } : {}),
+    ...(judged.acts?.length ? { acts: [...judged.acts] } : {}), ...(judged.unmet?.length ? { unmet: [...judged.unmet] } : {}),
+    ...(judged.ticketed?.length ? { ticketed: judged.ticketed.map(item => ({ ...item })) } : {}), ...(prior.length ? { prior } : {}),
   } satisfies JudgeBeatRecord;
   return true;
 }
@@ -165,14 +180,32 @@ export function armJudgeBeat(save: SaveData): boolean {
   return true;
 }
 
+/** 旁路行动在账上的登记键（与回执同一本账，同样按上限修剪：修剪掉的号就是过期）。 */
+const bypassKey = (actionId: string): string => `bp.${actionId}`;
+
 /**
- * 不经主发送流程的入口（宗门面板等）在处理模型回包之前登记自己的旁路行动：这一次校验链只认它，
- * 不结算、不占用主流程那次行动的候选和回执；它自己的模型 add 走旧通道，回执挂在旁路行动号上。标记在校验链里用掉。
+ * 不经主发送流程的入口（宗门面板、开局生成）在**发起请求时**登记自己的旁路行动，返回行动号——调用方留着它，处理回包和每次重试都用这个号认领。
+ * 每调用一次就是一次新的旁路行动；重放、重试不要再登记（那是另一次行动）。没有剧本运行时的存档不登记，返回空。
  */
-export function beginBypassAction(save: SaveData): boolean {
+export function beginBypassAction(save: SaveData): string | undefined {
+  if (!runtimeOf(save)) return undefined;
+  const actionId = newActionId(getNarrativeTurn(save), 'bypass');
+  noteSettled(writableFreeActionState(save), bypassKey(actionId), { facts: [], resultKey: 'issued' });
+  return actionId;
+}
+
+/**
+ * 旁路入口在处理回包（含重试、重放）之前按原行动号认领这一趟校验链：这一趟只认它，不结算、不占用主流程那次行动的候选和回执；
+ * 它自己的模型 add 走旧通道，回执挂在这个行动号上（同号重放不重收）。号不在账上（没登记过、已过期）的不认领，返回 false——这一趟就是没有行动号的回包。
+ * 认领标记在校验链里用掉；回包处理没走到校验链就中断的，调用方用空号再调一次把标记清掉（不认领的调用一律清掉旧标记），免得留给下一份回包。
+ */
+export function resumeBypassAction(save: SaveData, actionId: string | undefined): boolean {
   const runtime = runtimeOf(save);
   if (!runtime) return false;
-  ((runtime.affinityJudge ||= {}) as JudgeState).bypass = { actionId: newActionId(getNarrativeTurn(save), 'bypass') };
+  const state = (runtime.affinityJudge ||= {}) as JudgeState;
+  delete state.bypass;
+  if (!actionId || !readFreeActionState(save).settled[bypassKey(actionId)]) return false;
+  state.bypass = { actionId };
   return true;
 }
 
@@ -200,26 +233,25 @@ export function noteJudgeUnmet(save: SaveData, evidence: readonly string[]): boo
   return true;
 }
 
-/** 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交就算）。只比位置，不看字面意思。 */
-export function evidenceOverlaps(playerText: string, a: string, b: string): boolean {
-  const hay = squash(playerText), spans = (needle: string): Array<[number, number]> => {
-    const n = squash(needle), out: Array<[number, number]> = [];
-    if (!n) return out;
-    for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]);
-    return out;
-  };
-  const left = spans(a), right = spans(b);
-  return left.some(([s1, e1]) => right.some(([s2, e2]) => s1 < e2 && s2 < e1));
-}
-
 /**
  * 这条正向档位是不是在拿没发生的事领分：依据与没成事的动作（unmet），或与掷骰没成的那个动作（acts）重叠。
  * 掷骰没成而这句话没有更细的动作证据（旧风险词表出的卡）时，被判定的就是整句。
  */
 function claimsUnmetAction(beat: JudgeBeatRecord, impact: AffinityImpact): boolean {
-  const text = beat.text ?? '';
   if (beat.failed && !beat.acts?.length) return true;
-  return [...(beat.unmet || []), ...(beat.failed ? beat.acts || [] : [])].some(span => evidenceOverlaps(text, span, impact.ev));
+  return unmetSpansOf(beat).some(span => evidenceOverlaps(beat.text ?? '', span, impact.ev));
+}
+/** 这次行动里没成事的动作的原话证据：识别时就定了的、闸门上拒的，加上掷骰没成时被判定的那些动作。 */
+const unmetSpansOf = (beat: JudgeBeatRecord): string[] => [...(beat.unmet || []), ...(beat.failed ? beat.acts || [] : [])];
+/**
+ * 这个人的好感是不是归自由行动票结：这句话里对他出了票，而且那张票没有记成没成事（成了，或者结果不归这里知道）。
+ * 他名下的票全都没成事（被拒、闸门不过、掷骰没成）时不归票——那件事没发生，裁判档位按依据另行对账。
+ */
+function coveredByTicket(beat: JudgeBeatRecord, id: string): boolean {
+  const mine = (beat.ticketed || []).filter(item => item.id === id);
+  if (!mine.length || (beat.failed && !beat.acts?.length)) return false;
+  const unmet = unmetSpansOf(beat);
+  return mine.some(item => !unmet.includes(item.ev));
 }
 
 /**
@@ -260,14 +292,21 @@ export interface JudgeSettlement {
   /** 这一拍进了裁判路径：调用方据此关掉模型 add。 */
   entered: boolean;
   rows: JudgeSettleRow[];
-  /** 这一趟校验链属于哪次行动（模型 add 的回执挂在它名下）；没有登记行动的入口为空，回执退回按回合号记。 */
+  /** 这一趟校验链属于哪次行动（模型 add 的回执挂在它名下）；为空＝没有行动号的回包，模型 add 一律不收。 */
   actionId?: string;
+  /** 这一趟属于主行动（不是旁路）。 */
+  main?: boolean;
+  /** 主行动的回包此前已经处理过（重放）：模型 add 不再收。 */
+  spent?: boolean;
+  /** 这一趟里见到的好感 add 候选数、放行数（收口用，见 commitModelAffinityAdds）。 */
+  seen?: number;
 }
 
 /**
  * 结算这次行动收集到的裁判档位。只在模型指令校验链里调一次（作者事件已写完之后）。
- * 先认这一趟属于哪次行动：登记了旁路行动的只认旁路；主流程的记录要已生效、绑着的判定卡已确认才认——待确认、撤回、没登记的入口都不结，也不算进了裁判路径。
- * 每条依次核对：同一行动已结过（重放）→ 不在场／待命／已死／没有关系记录（没实际受影响）→ 依据落在没成事的动作上 → 作者本拍已动过或待发 → 换算为 0（重复用尽）→ 已到上限。
+ * 先认这一趟属于哪次行动：按号认领了旁路行动的只认旁路（号不在账上的不认，按没有行动号处理）；主流程的记录要已生效、绑着的判定卡已确认才认——
+ * 待确认、撤回、没登记的入口都不结，也不算进了裁判路径，返回里没有行动号。
+ * 每条依次核对：同一行动已结过（重放）→ 不在场／待命／已死／没有关系记录（没实际受影响）→ 此人的票成了事（归票结）→ 依据落在没成事的动作上 → 作者本拍已动过或待发 → 换算为 0（重复用尽）→ 已到上限。
  * 写成的进玩家可见的好感变化流（pendingLineAffinityGrants，本拍的占位由它承担）和幂等键（settled）。
  */
 export function settleJudgedAffinity(save: SaveData): JudgeSettlement {
@@ -275,23 +314,24 @@ export function settleJudgedAffinity(save: SaveData): JudgeSettlement {
   if (state?.bypass) {
     const actionId = state.bypass.actionId;
     delete state.bypass;
-    return { entered: false, rows: [], actionId };
+    return readFreeActionState(save).settled[bypassKey(actionId)] ? { entered: false, rows: [], actionId } : { entered: false, rows: [] };
   }
   const beat = beatOf(save);
   if (!beat || !beat.armed) return { entered: false, rows: [] };
-  const actionId = beat.actionId;
-  if (beat.status === 'legacy') return { entered: false, rows: [], actionId };
-  // 同一行动再跑校验链（重放、读档、展示历史变长之后再放）：不再发分，旧通道照样关着。
-  if (beat.done) return { entered: true, rows: [], actionId };
   // 绑着判定卡的行动：卡在判定账里不是已确认（还挂着、被撤回）就不消费，哪怕生效标记被误置。
   if (beat.judgementId && !judgementResolved(save, beat.judgementId)) return { entered: false, rows: [] };
+  const actionId = beat.actionId;
+  // 旧通道行动：回包处理过一次（done）之后再来的是重放，模型 add 不再收。收口在 commitModelAffinityAdds。
+  if (beat.status === 'legacy') return { entered: false, rows: [], actionId, main: true, spent: beat.done === true };
+  // 同一行动再跑校验链（重放、读档、展示历史变长之后再放）：不再发分，旧通道照样关着。
+  if (beat.done) return { entered: true, rows: [], actionId, main: true };
   beat.done = true;
   const rows: JudgeSettleRow[] = [];
   const skip = (impact: AffinityImpact, reason: string): JudgeSettleRow => { noteJudgeStat(save, reason, impact.id); return { id: impact.id, tier: impact.tier, applied: false, reason }; };
   for (const impact of beat.impacts) {
     rows.push(withEncounteredTarget(save, impact.id, () => settleOne(save, beat, impact, skip), row => row.applied));
   }
-  return { entered: true, rows, actionId };
+  return { entered: true, rows, actionId, main: true };
 }
 
 function settleOne(save: SaveData, beat: JudgeBeatRecord, impact: AffinityImpact, skip: (impact: AffinityImpact, reason: string) => JudgeSettleRow): JudgeSettleRow {
@@ -301,6 +341,8 @@ function settleOne(save: SaveData, beat: JudgeBeatRecord, impact: AffinityImpact
   if (!profile) return skip(impact, 'no_record');
   const unaffected = unaffectedReason(save, id) || (freeActionRosterOf(save).some(entry => entry.id === id) ? undefined : 'absent');
   if (unaffected) return skip(impact, unaffected);
+  // 这句话里对他出了票、票也成了事：好感由票结，同一人同一行动不叠发。票没成事的往下按依据对账。
+  if (coveredByTicket(beat, id)) return skip(impact, 'covered_by_ticket');
   // 没成事的动作不按做成了给正向分——只管依据落在那个动作上的；同一句里另外说出口的话、负向（冒犯已经出口）照结。
   if (impact.tier > 0 && claimsUnmetAction(beat, impact)) return skip(impact, 'action_failed');
   const taken = takenByAuthor(save, id, beat);
@@ -338,16 +380,20 @@ function affinityAddRef(command: unknown): string | undefined {
 
 export interface ModelAddPool { commands: unknown[]; rejected: Array<{ command: unknown; reason: string }> }
 
-const modelAddKey = (save: SaveData, settlement: JudgeSettlement, id: string): string =>
-  `ma.${settlement.actionId || `t${getNarrativeTurn(save)}`}.${id}`;
+const modelAddKey = (settlement: JudgeSettlement, id: string): string => `ma.${settlement.actionId}.${id}`;
+/** 好感 add 的值是不是原生的有限数字。字符串 "15"、数组 [15] 这类不转型——转了型就能绕过限幅。 */
+const nativeAmount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const stableIdOf = (save: SaveData, ref: string): string => resolveRelationshipId(save as any, ref, runtimeOf(save)?.canon?.characters || []) || ref;
 
 /**
  * 模型 add 过同一本账，第一步：资格。只看 `社交.关系.<人>.好感度` 的 add，别的指令原样留下。这一步不选定、不记回执——指令合不合法此时还没校验。
+ * - 值写了但不是原生的有限数字（字符串、数组、对象、NaN）：拒（bad_value）。排在格式校验之前——那一步会把 "15" 转成 15；没有剧本运行时的存档同样拒。
+ *   缺 value 字段的留给格式校验拒。
  * - 这一拍进了裁判路径：一律拒（closed_by_judge），不看裁判有没有给出有效档位；
- * - 没进裁判路径（旧通道）：同一行动已经放行过的（校验链重入、重放）拒（replayed）；已死、权威缺席（暂留、被留下、待命）、
+ * - 这一趟没有行动号（没登记的入口、号不在账上的旁路、主行动待确认或已撤回）：拒（no_action），不退回按回合号记账；
+ * - 没进裁判路径（旧通道）：同一行动已经放行过的、主行动的回包已处理过的（校验链重入、重放）拒（replayed）；已死、权威缺席（暂留、被留下、待命）、
  *   场上登记了在场人物而他不在其中的人拒——与裁判档位同一个判定；作者本拍已动过（好感变化流里挂着）、或作者的共历加分等着发的人拒。
- * 没有剧本运行时的存档不核对，照旧放行。
+ * 没有剧本运行时的存档不核对这些，照旧放行。
  */
 export function screenModelAffinityAdds(save: SaveData, commands: unknown[], settlement: JudgeSettlement): ModelAddPool {
   const runtime = runtimeOf(save), pool: ModelAddPool = { commands: [], rejected: [] };
@@ -360,11 +406,15 @@ export function screenModelAffinityAdds(save: SaveData, commands: unknown[], set
   };
   for (const command of commands) {
     const ref = affinityAddRef(command);
-    if (ref === undefined || (!runtime && !settlement.entered)) { pool.commands.push(command); continue; }
-    const id = stableIdOf(save, ref);
+    if (ref === undefined) { pool.commands.push(command); continue; }
+    settlement.seen = (settlement.seen || 0) + 1;
+    const id = stableIdOf(save, ref), value = (command as { value?: unknown }).value;
+    if (value !== undefined && !nativeAmount(value)) { noteJudgeStat(save, 'model_add_bad_value', id); pool.rejected.push({ command, reason: 'bad_value' }); continue; }
+    if (!runtime && !settlement.entered) { pool.commands.push(command); continue; }
     // 旧通道不比回合号：校验链跑在叙事入史之后，本拍作者动过的人都还挂在待发的好感变化流里（引擎回合末才清），看它就够。
     const reason = settlement.entered ? 'closed_by_judge'
-      : readFreeActionState(save).settled[modelAddKey(save, settlement, id)] ? 'replayed'
+      : !settlement.actionId ? 'no_action'
+      : settlement.spent || readFreeActionState(save).settled[modelAddKey(settlement, id)] ? 'replayed'
       : unaffectedReason(save, id) || (offScene(id) ? 'absent' : pendingGrantFor(save, id) ? 'beat_taken' : sharedExperiencePending(save, id) ? 'author_pending' : undefined);
     if (reason) { noteJudgeStat(save, `model_add_${reason}`, id); pool.rejected.push({ command, reason }); continue; }
     pool.commands.push(command);
@@ -377,18 +427,24 @@ export function screenModelAffinityAdds(save: SaveData, commands: unknown[], set
  * 值不是有限数字的拒（bad_value）；按人物稳定 ID 汇到一起，每人放行第一条有效的，其余拒（duplicate_target：重复指令、换个名字或别名再写一条）。
  * 放行的才记回执（settled：`ma.<行动号>.<人>`）——前面被拒的坏指令不占位，整批被拒不会留下已发记录，同一行动补发合法指令仍可放行一次。
  * 放行的 add 不占作者的位（它排在最后，占了位会让回合末才跑的共历加分被跳过）。单回合净变化与上限仍由命令门（createAffinityCommandGate）钳制。
+ * 主行动（旧通道）的收口也在这里：这一趟回包处理完就记 done，之后没有行动号的回包借不到它；只有「带了好感 add、却一条都没放行」的那一趟不收口
+ * （整批被拒不算处理过，同一行动补发合法指令仍可放行一次）。
  */
 export function commitModelAffinityAdds<T>(save: SaveData, commands: T[], settlement: JudgeSettlement): { commands: T[]; rejected: Array<{ command: T; reason: string }> } {
   const runtime = runtimeOf(save), out = { commands: [] as T[], rejected: [] as Array<{ command: T; reason: string }> }, seen = new Set<string>();
   for (const command of commands) {
     const ref = affinityAddRef(command);
-    if (ref === undefined || !runtime) { out.commands.push(command); continue; }
+    if (ref === undefined) { out.commands.push(command); continue; }
     const id = stableIdOf(save, ref), value = (command as { value?: unknown }).value;
-    const reason = typeof value !== 'number' || !Number.isFinite(value) ? 'bad_value' : seen.has(id) ? 'duplicate_target' : undefined;
+    const reason = !nativeAmount(value) ? 'bad_value' : !runtime ? undefined : !settlement.actionId ? 'no_action' : seen.has(id) ? 'duplicate_target' : undefined;
     if (reason) { noteJudgeStat(save, `model_add_${reason}`, id); out.rejected.push({ command, reason }); continue; }
-    seen.add(id);
-    noteSettled(writableFreeActionState(save), modelAddKey(save, settlement, id), { facts: [], resultKey: `add${value}` });
+    if (runtime) {
+      seen.add(id);
+      noteSettled(writableFreeActionState(save), modelAddKey(settlement, id), { facts: [], resultKey: `add${value}` });
+    }
     out.commands.push(command);
   }
+  const beat = settlement.main ? beatOf(save) : undefined;
+  if (beat && beat.actionId === settlement.actionId && beat.status === 'legacy' && !beat.done && !(settlement.seen && !seen.size)) beat.done = true;
   return out;
 }

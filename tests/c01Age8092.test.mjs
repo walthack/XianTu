@@ -509,7 +509,9 @@ const guardedSave = () => {
   rt(s).affinityGrantedEventIds.push(...rt(s).completedEventIds.filter(id => !rt(s).affinityGrantedEventIds.includes(id)));
   return s;
 };
-const runOne = async (s, cmd) => PIPE.validateModelCommandPipeline([structuredClone(cmd)], s);
+const JUDGE = await loadTs('../src/modules/scenarioMods/affinityJudge.ts');
+// 每条指令按一次主发送行动走：界面先记行动并生效（没有行动号的回包，好感 add 一律不收——PR-B 复核第三轮 M1）。
+const runOne = async (s, cmd) => { JUDGE.noteJudgeBeat(s, undefined, ''); JUDGE.armJudgeBeat(s); return PIPE.validateModelCommandPipeline([structuredClone(cmd)], s); };
 
 test('完整管线：祖先容器删除／置空／非对象替换不能抹掉寿命缓存、首见年；合法合并与数值写入照常', async () => {
   const s = guardedSave();
