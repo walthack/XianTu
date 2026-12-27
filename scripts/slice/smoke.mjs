@@ -1,4 +1,5 @@
 // 六朝仙途 · 8095 切片 —— 冒烟检查
+//   npm run smoke:slice                                    临时端口、模拟模型、实测仓内页面。给 SLICE_ASSET_ROOT 再验图片
 //   npm run smoke:slice -- --artifact-only                  只查产物：模块清单、冷启动、六场投影、一次假结算（不要浏览器、不调真模型）
 //   npm run smoke:slice -- --base=http://127.0.0.1:18095    对着一个已启动的候选实例查接口与页面（只读；有 playwright-core 可用的浏览器时再开页面）
 import { spawnSync } from "node:child_process";
@@ -45,17 +46,21 @@ async function artifact() {
 
   // 一次假结算：打包产物 ＋ 服务工厂 ＋ 假裁判／假执笔 ＋ 临时档
   const { createSliceSource } = createRequire(import.meta.url)(BUNDLE);
-  const { createSliceServer } = await import("./server.mjs");
+  const { createSliceServer, releaseAssets } = await import("./server.mjs");
   const tmp = mkdtempSync(path.join(tmpdir(), "xiantu-slice-smoke-"));
   const judge = { n_read: "冒烟", f_route: "talk", a_acts: [{ type: "say", text: "问候" }], d_public: "你开口问候。", n_touch: [] };
+  const manifest = JSON.parse(readFileSync(path.join(PRIV, "manifest.json"), "utf8"));
+  const assetRoot = !manifest.backendOnly && process.env.SLICE_ASSET_ROOT;
   const server = createSliceServer({
-    source: createSliceSource({ personas: PERSONAS, build: { sha: "smoke" } }), publicDir: path.join(tmp, "public"), saveDir: path.join(tmp, "saves"), logDir: path.join(tmp, "logs"),
+    publicFiles: manifest.public?.files, ...(assetRoot ? releaseAssets(manifest, process.env) : {}),
+    source: createSliceSource({ personas: PERSONAS, build: manifest }), publicDir: path.join(ROOT, "dist-slice/public"), saveDir: path.join(tmp, "saves"), logDir: path.join(tmp, "logs"),
     callJudge: async () => ({ ok: true, provider: "local", model: "fake", content: JSON.stringify(judge), attempts: [{ provider: "local", model: "fake", httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
     writerStream: async ({ onChunk }) => { onChunk("（冒烟正文）"); return { text: "（冒烟正文）", promptTokens: null, evalCount: 1, doneReason: "stop" }; },
     judgeStats: () => ({ localModel: "fake", writerModel: "fake" }), writerModel: "fake",
   });
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   const at = `http://127.0.0.1:${server.address().port}`;
+  process.stdout.write(`临时服务 ${at}，模拟裁判和执笔\n`);
   const call = async (p, body) => { const r = await fetch(`${at}/api/v7/${p}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); return { status: r.status, json: await r.json() }; };
   try {
     const scenes = await call("scenes");
@@ -68,10 +73,20 @@ async function artifact() {
     check("未授权强骰被拒（403）", forced.status === 403);
     const priv = await fetch(`${at}/private/source.cjs`);
     check("私有路径不可取（403）", priv.status === 403);
+    if (!args.includes("--artifact-only")) {
+      if (assetRoot) {
+        const files = Object.keys(manifest.assets.files).filter(f => !f.startsWith("art/endings/"));
+        const missing = [];
+        for (const file of files) if (!(await fetch(at + "/" + file, { method: "HEAD" })).ok) missing.push(file);
+        check(`素材清单逐项校验 ${files.length} 张`, !missing.length, missing.join(", "));
+        check("未达结局不能取图", (await fetch(at + "/art/endings/lv_zhi_backlash_be.png?save=" + open.json.save)).status === 403);
+      }
+      await live(at, judge);
+    }
   } finally { server.closeAllConnections(); await new Promise(r => server.close(r)); rmSync(tmp, { recursive: true, force: true }); }
 }
 
-async function live() {
+async function live(base, mockJudge = null) {
   const get = async (p) => { const r = await fetch(`${base}${p}`, { redirect: "manual" }); let json = null; try { json = await r.clone().json(); } catch { json = null; } return { status: r.status, json, headers: r.headers }; }; // 非 JSON 的响应只看状态码
   const version = await get("/api/v7/version");
   check("version：ready 并带版本与计数", version.status === 200 && version.json && version.json.ready === true && version.json.counts && version.json.counts.scenes === 6, version.json ? `sha=${String(version.json.sha).slice(0, 8) || "dev"}` : "");
@@ -95,9 +110,14 @@ async function live() {
     await page.waitForSelector("#map-marks .sl-mk, #map-marks .sl-nt", { timeout: 15000 });
     check("页面：大地图画出标记，没有脚本报错", errors.length === 0, errors.slice(0, 2).join("；"));
     check("页面：缺省不渲染强骰按钮", (await page.locator("#v7-force-great").count()) === 0);
+    if (mockJudge) {
+      const { checkShell } = await import("./smoke-ui.mjs");
+      await checkShell(page, base, check, !!process.env.SLICE_ASSET_ROOT, mockJudge);
+      check("交互过程没有页面异常", !errors.length, errors.join("；"));
+    }
   } finally { await browser.close(); }
 }
 
-try { if (base) await live(); else if (args.includes("--artifact-only")) await artifact(); else { process.stderr.write("用法：--artifact-only 或 --base=http://127.0.0.1:18095\n"); process.exit(2); } }
+try { if (base) await live(base); else if (!args.length || args.includes("--artifact-only")) await artifact(); else throw new Error("未知参数"); }
 catch (e) { check("冒烟检查中途出错", false, e && e.message); }
 finish();

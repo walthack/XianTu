@@ -1484,6 +1484,8 @@ export function viewFor(S, sc) {
     offers: S.offers.filter(o => o.state === "open" || o.state === "sealed").map(o => ({ id: o.id, share: cheng(o.share), text: o.text, state: o.state === "sealed" ? "已成交" : "待你答复" })),
     attitudes: Object.entries(S.will).map(([k, x]) => ({ topic: k, value: x })),
     hooks: S.hooks.map(h => h.text),
+    // 回看只补已经走完的开场，不能把当幕的动态表当成上一幕正文。
+    pastIntros: Array.from({ length: S.stage }, (_, i) => SRC.dynamicFor(sc.id, i).intro),
     feed: S.feed, pending: S.pending ? S.pending.card : null,
     hint: S.revises >= 3 ? "同一局面已改口多次：相同方案会沿用已有判定，不会重新评估。" : "",
     examples: sc.examples,
@@ -1621,7 +1623,25 @@ export function createDm(deps) {
   };
   // 存档：每一步都在副本（draft）上算，原子写盘成功后才把副本换进内存（commit）；写不成就返回 false，内存里仍是上一份已落盘的档，调用方回 SAVE_FAILED。
   // 「正在处理」是进程内状态，单独记，不进存档。读不到、校验不过、场次不在范围表里的一律当作没有这个档
-  const busy = new Set();
+  // 只在收全请求体后按档占用。锁跟着服务端事务走，客户端断线不提前释放。
+  // 写冲突不排队重放玩家意图，读请求等到写入（包括失败回滚）结束再取最新快照。
+  const writes = new Map();
+  async function write(req, res, handle) {
+    const b = await body(req), S = b && load(b.save);
+    if (!S) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" });
+    if (writes.has(S.id)) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
+    let release;
+    writes.set(S.id, new Promise(done => { release = done; }));
+    try {
+      if (S.pending && handle !== handleResolve) {
+        return sendJson(res, 200, { ok: false, code: "PENDING_CARD", message: "请先处理上一张判定卡", view: viewFor(S, SCENES[S.scene]) });
+      }
+      await handle(b, S, res);
+    } finally {
+      writes.delete(S.id);
+      release();
+    }
+  }
   const draft = (S) => structuredClone(S);
   const commit = (W) => { try { store.save(W); } catch (e) { log(`v7 save FAIL ${(e && e.code) || "ERR"}`); return false; } sessions.set(W.id, W); return true; };
   const saveFailed = (res) => sendJson(res, 200, { ok: false, code: "SAVE_FAILED", message: "存档没有写成，这一步没有生效，请再试一次。" });
@@ -1785,24 +1805,20 @@ export function createDm(deps) {
 
   const pubJudge = (info) => ({ requested: info.requested, used: info.used, degraded: info.degraded ? { from: info.degraded.from, reason: info.degraded.errorClass, httpStatus: info.degraded.httpStatus || null } : null, ms: info.ms, cached: info.cached });
 
-  async function handleAct(req, res) {
-    const b = await body(req), S0 = b && load(b.save);
-    if (!S0) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档，请重新开场" });
+  async function handleAct(b, S0, res) {
     let S = S0; // 裁判答复之前只读；之后换成副本
-    const sc = SCENES[S.scene], rawLen = String(b.text == null ? "" : b.text).trim().length, input = txt(b.text, INPUT_MAX);
+    const sc = SCENES[S.scene], rawLen = String(b.text == null ? "" : b.text).length, input = txt(b.text, INPUT_MAX);
     if (rawLen > INPUT_MAX) return sendJson(res, 200, { ok: false, code: "INPUT_TOO_LONG", message: `一次最多输入 ${INPUT_MAX} 字，请缩短后再发送`, max: INPUT_MAX, length: rawLen });
     if (!input) return sendJson(res, 400, { ok: false, code: "EMPTY_INPUT", message: "请写下要说的话或要做的事" });
-    if (busy.has(S.id)) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
     if (S.ended) return sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S, sc) });
     if (S.stageDone && S.world && !stageOf(S, sc).social) return sendJson(res, 200, { ok: false, code: "STAGE_OVER", message: "这一幕已经收场，请推进到下一幕或重开。" });
-    busy.add(S.id);
     const tTurn = Date.now();
     try {
       const waited = await waitStory(S);
       S = sessions.get(S.id); // 上一段正文可能刚补进来
       const cx = stageCtx(S, sc), ver0 = S.ver, stage0 = S.stage;
-      // 取副本并作废上一张没确认的卡。从这里到写盘之间没有等待点，别的请求插不进来
-      const begin = () => { S = draft(sessions.get(S.id)); if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; } };
+      // 取最新副本。从这里到写盘之间没有等待点，别的请求插不进来
+      const begin = () => { S = draft(sessions.get(S.id)); };
       const side = b.target && b.target !== sc.npc ? sidePlan(S, sc, input, String(b.target)) : null;
       if (side) { // 对副对象：不过裁判，只作叙述
         begin();
@@ -1843,19 +1859,16 @@ export function createDm(deps) {
       log(`v7 act ERROR ${e && e.stack}`);
       audit({ ...baseRec(S, sc), input, errors: [`server:${e && e.message}`] });
       sendJson(res, 200, { ok: false, code: "SERVER_ERROR", message: "服务端结算出错，已记入审计日志。" });
-    } finally { busy.delete(S.id); }
+    }
   }
 
-  async function handleResolve(req, res) {
-    const b = await body(req), S0 = b && load(b.save);
-    if (!S0) return sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" });
+  async function handleResolve(b, S0, res) {
     // 强骰是测试权限：没有授权的实例在任何落账之前就拒绝，不看卡的状态
     if (b.forceRoll != null && !allowForceRoll) return sendJson(res, 403, { ok: false, code: "FORCE_ROLL_FORBIDDEN", message: "这个实例不允许指定骰果" });
     const sc = SCENES[S0.scene], id = String(b.actionId || ""), A0 = S0.actions[id];
     if (!A0) return sendJson(res, 200, { ok: false, code: "NO_ACTION", message: "没有这张判定卡" });
     if (A0.status === "resolved") return sendJson(res, 200, { ok: true, ...A0.result, replay: true, view: viewFor(S0, sc) }); // 幂等：只回放，不重掷
     if (A0.status !== "pending" || !S0.pending || S0.pending.plan.actionId !== id) return sendJson(res, 200, { ok: true, kind: A0.status, replay: true, view: viewFor(S0, sc) });
-    if (busy.has(S0.id)) return sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" });
     const S = draft(S0), A = S.actions[id], { plan, rec, tTurn, judge, cx } = S.pending;
     // 旧卡不照旧结算：账本版本、发布版本、约束状态任何一样对不上，这张卡作废，玩家重新行动（重新预检）
     if (plan.ver !== S.ver || S.pending.release !== RELEASE || !consStill(S, sc, plan)) {
@@ -1894,7 +1907,7 @@ export function createDm(deps) {
     req.on("close", () => job.subs.delete(sub)); // 浏览器断开不影响落账，也不中断作家：重连可续看
   }
 
-  // 公开地图：服务端已按展示投影算好；entries 是给兼容壳的最小地点定义（只有公开字段），例外的展示国别与隐藏标记单列，前端只消费这一份
+  // 公开地图：服务端已按展示投影算好；entries 是给浏览器的最小地点定义（只有公开字段），例外的展示国别与隐藏标记单列，前端只消费这一份
   let mapCache = null;
   const publicMap = () => {
     if (mapCache) return mapCache;
@@ -1903,6 +1916,35 @@ export function createDm(deps) {
     return (mapCache = { width: m.width, height: m.height, coordScale: m.coordScale, points: m.points, entries, hideWorldMark: m.hideWorldMark, displayNation: m.displayNation, nationCounts: m.nationCounts, drift: m.drift });
   };
 
+  function handleNotice(b, S0, res) {
+    const sc = SCENES[S0.scene];
+    if (S0.ended) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S0, sc) }); return; }
+    const S = draft(S0), r = noticeLook(S, sc, String(b.key || ""), Number(b.n) || 0);
+    if (!r.lines.length) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S0, sc) }); return; } // 没看出什么：副本丢掉
+    if (!commit(S)) return saveFailed(res);
+    audit({ ...baseRec(S, sc), kind: "notice", key: String(b.key), tracks: r.gained, publicLines: r.lines, ledgerVer: S.ver });
+    sendJson(res, 200, { ok: true, kind: "notice", lines: r.lines, view: viewFor(S, sc) });
+  }
+
+  async function handleStage(b, S0, res) {
+    const sc = SCENES[S0.scene];
+    if (b.expectedStage !== S0.stage) {
+      return sendJson(res, 200, { ok: false, code: "STALE_STAGE", message: "请核对当前幕次后再推进", view: viewFor(S0, sc) });
+    }
+    if (S0.ended) { sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S0, sc) }); return; }
+    await waitStory(S0);
+    const S = draft(sessions.get(S0.id)), before = core(S);
+    const r = nextStage(S, sc);
+    if (!r) { sendJson(res, 200, { ok: false, code: "LAST_STAGE", message: "已经是最后一幕" }); return; }
+    if (!commit(S)) return saveFailed(res);
+    audit({ ...baseRec(S, sc), kind: "stage", ledgerVer: S.ver, stageTitle: sc.stages[S.stage].title, publicLines: r.lines, privateNotes: r.priv, diff: ledgerDiff(before, core(S)) });
+    sendJson(res, 200, { ok: true, kind: "stage", lines: r.lines, expr: normExpr(S.expr), view: viewFor(S, sc) });
+  }
+
+  const mutations = new Map([
+    ["/api/v7/act", handleAct], ["/api/v7/resolve", handleResolve],
+    ["/api/v7/stage", handleStage], ["/api/v7/notice", handleNotice],
+  ]);
   const route = async function route(pathname, req, res) {
     if (!pathname.startsWith("/api/v7/")) return false;
     const url = new URL(req.url, "http://localhost");
@@ -1915,46 +1957,16 @@ export function createDm(deps) {
       sendJson(res, 200, { ok: true, save: S.id, view: viewFor(S, SCENES[S.scene]) }); return true;
     }
     if (pathname === "/api/v7/view" && req.method === "GET") {
-      const S = load(url.searchParams.get("save"));
+      const id = url.searchParams.get("save");
+      while (writes.has(id)) await writes.get(id);
+      const S = load(id);
       sendJson(res, 200, S ? { ok: true, view: viewFor(S, SCENES[S.scene]) } : { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true;
     }
     if (pathname === "/api/v7/map" && req.method === "GET") { sendJson(res, 200, { ok: true, release: RELEASE, ...publicMap() }); return true; }
     if (pathname === "/api/v7/version" && req.method === "GET") { sendJson(res, 200, { ok: true, ready: true, release: RELEASE, ...source.version(), allowForceRoll, degraded: deps.degraded ? deps.degraded() : [] }); return true; }
-    if (pathname === "/api/v7/act" && req.method === "POST") { await handleAct(req, res); return true; }
-    if (pathname === "/api/v7/resolve" && req.method === "POST") { await handleResolve(req, res); return true; }
+    const handler = mutations.get(pathname);
+    if (handler && req.method === "POST") { await write(req, res, handler); return true; }
     if (pathname === "/api/v7/stream" && req.method === "GET") { handleStream(url, req, res); return true; }
-    // 「查看」看出端倪：前端把玩家看到第几层的目标报上来，由这里对场景数据核对后落账（只认场景里登记了 look 的暗轨；达成后不重复）
-    if (pathname === "/api/v7/notice" && req.method === "POST") {
-      const b = await body(req), S0 = b && load(b.save);
-      if (!S0) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
-      const sc = SCENES[S0.scene];
-      if (busy.has(S0.id) || S0.pending) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
-      if (S0.ended) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S0, sc) }); return true; }
-      const S = draft(S0), r = noticeLook(S, sc, String(b.key || ""), Number(b.n) || 0);
-      if (!r.lines.length) { sendJson(res, 200, { ok: true, kind: "notice", lines: [], view: viewFor(S0, sc) }); return true; } // 没看出什么：副本丢掉
-      if (!commit(S)) { saveFailed(res); return true; }
-      audit({ ...baseRec(S, sc), kind: "notice", key: String(b.key), tracks: r.gained, publicLines: r.lines, ledgerVer: S.ver });
-      sendJson(res, 200, { ok: true, kind: "notice", lines: r.lines, view: viewFor(S, sc) }); return true;
-    }
-    if (pathname === "/api/v7/stage" && req.method === "POST") {
-      const b = await body(req), S0 = b && load(b.save);
-      if (!S0) { sendJson(res, 400, { ok: false, code: "BAD_SAVE", message: "没有这个存档" }); return true; }
-      const sc = SCENES[S0.scene];
-      if (busy.has(S0.id)) { sendJson(res, 200, { ok: false, code: "BUSY", message: "上一步还在处理" }); return true; }
-      if (S0.ended) { sendJson(res, 200, { ok: false, code: "GAME_OVER", message: "这一局已经终了，请重开这一场。", view: viewFor(S0, sc) }); return true; }
-      busy.add(S0.id);
-      let S, r, before;
-      try {
-        await waitStory(S0); // 换幕也排在上一段正文之后：旧任务先把自己那条补完，再清场
-        S = draft(sessions.get(S0.id)); before = core(S);
-        if (S.pending) { S.actions[S.pending.plan.actionId].status = "superseded"; S.pending = null; }
-        r = nextStage(S, sc);
-      } finally { busy.delete(S0.id); }
-      if (!r) { sendJson(res, 200, { ok: false, code: "LAST_STAGE", message: "已经是最后一幕" }); return true; }
-      if (!commit(S)) { saveFailed(res); return true; }
-      audit({ ...baseRec(S, sc), kind: "stage", ledgerVer: S.ver, stageTitle: sc.stages[S.stage].title, publicLines: r.lines, privateNotes: r.priv, diff: ledgerDiff(before, core(S)) });
-      sendJson(res, 200, { ok: true, kind: "stage", lines: r.lines, expr: normExpr(S.expr), view: viewFor(S, sc) }); return true;
-    }
     sendJson(res, 404, { ok: false, code: "NOT_FOUND", message: "没有这个接口" });
     return true;
   };

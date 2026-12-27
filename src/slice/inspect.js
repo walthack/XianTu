@@ -1,0 +1,281 @@
+export function createInspect(D, B) {
+  const ALPHA_MIN = B.inspect.alphaMin
+
+  const HUMANOID = B.inspect.humanoid
+
+  const CHARS = B.inspect.chars
+
+  const SCENES = B.inspect.scenes
+  const BG_CAP = '四下又看了一圈。眼下再细看，也发现不了新的内容了。'
+  const HOT_CAP = '{name}已经看得够仔细了。眼下再细看，也发现不了新的内容了。'
+
+  const clampI = (i, n) => Math.max(0, Math.min(i | 0, n - 1))
+  const inRect = (r, u, v) => u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3]
+  const inRects = (rs, u, v) => (rs || []).some((r) => inRect(r, u, v))
+  const fill = (t, vars) =>
+    String(t == null ? '' : t).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : ''))
+  const slotOf = (clock) =>
+    String(clock || '')
+      .split('·')
+      .pop()
+
+  function mergeZone(base, over) {
+    if (!over) return base
+    const out = { ...base, ...over }
+    const bt = base && base.text,
+      ot = over.text
+    if (ot && !Array.isArray(ot)) out.text = { ...(Array.isArray(bt) ? { neutral: bt } : bt || {}), ...ot }
+    return out
+  }
+  function charCfg(id, sceneId, stage) {
+    const sc = SCENES[sceneId],
+      stg = sc ? sc.stages[clampI(stage, sc.stages.length)] : null
+    const layers = [CHARS[id], stg && stg.chars && stg.chars[id]].filter(Boolean)
+    const cfg = {
+      id,
+      body: HUMANOID.body,
+      special: [],
+      head: HUMANOID.head,
+      hands: HUMANOID.hands,
+      neck: HUMANOID.neck,
+      attire: HUMANOID.attire,
+      figure: HUMANOID.figure,
+      cap: HUMANOID.cap,
+      custom: !!CHARS[id],
+    }
+    for (const L of layers) {
+      for (const z of ['head', 'hands', 'neck', 'attire', 'figure']) cfg[z] = mergeZone(cfg[z], L[z])
+      if (L.special) cfg.special = L.special
+      if (L.cap) cfg.cap = L.cap
+      if (L.body) cfg.body = L.body
+    }
+    return cfg
+  }
+  const TIERS = B.inspect.tiers,
+    PACT_RE = /定约|盟约/
+  function tierFor(view) {
+    const v = view || {},
+      rel = String((v.npc && v.npc.relation) || ''),
+      will = (Array.isArray(v.attitudes) ? v.attitudes : []).map((a) => a && a.value)
+    if (v.expr === 'angry') return 'cold'
+    if (v.expr === 'bliss') return 'warm'
+    if (will.includes('愿配合') || PACT_RE.test(rel)) return 'warm'
+    if (v.field || will.includes('拒绝') || (rel === '敌对' && !will.includes('议价'))) return 'cold'
+    return 'plain'
+  }
+  function neckDef(def, t, v) {
+    const k = v && TIERS.includes(v.tier) && (!v.npc || v.npc === t.id) ? v.tier : 'plain',
+      o = def && def.tiers && def.tiers[k]
+    return o ? { ...def, ...o } : def
+  }
+  function zoneAt(cfg, u, v) {
+    for (const s of cfg.special || []) if (inRects(s.rects, u, v)) return { zone: `special:${s.id}`, def: s }
+    if (inRects(cfg.head.rects, u, v)) return { zone: 'head', def: cfg.head }
+    if (inRects(cfg.hands.rects, u, v)) return { zone: 'hands', def: cfg.hands }
+    if (cfg.neck && inRects(cfg.neck.rects, u, v)) return { zone: 'neck', def: cfg.neck }
+    return { zone: 'attire', def: cfg.attire }
+  }
+  function sceneCfg(sceneId, stage, clock) {
+    const sc = SCENES[sceneId],
+      cast = D.CAST[sceneId],
+      at = (x) => (Array.isArray(x) ? x[clampI(stage, x.length)] : x)
+    const stg = sc ? sc.stages[clampI(stage, sc.stages.length)] : null
+    const slot = slotOf(clock)
+    const hotspots = (sc ? sc.hotspots || [] : []).filter(
+      (h) =>
+        !h.when ||
+        ((!h.when.stages || h.when.stages.includes(stage)) && (!h.when.slots || h.when.slots.includes(slot))),
+    )
+    return {
+      name: (stg && stg.name) || (cast && at(cast.env.label)) || '四周',
+      bg: stg ? stg.bg : null,
+      cap: (stg && stg.cap) || BG_CAP,
+      hotspots,
+      custom: !!stg,
+    }
+  }
+
+  function imgPoint(box, nat, fit, pos, x, y) {
+    if (!box || !nat || !(box.width > 0) || !(box.height > 0) || !(nat.w > 0) || !(nat.h > 0)) return null
+    const kx = box.width / nat.w,
+      ky = box.height / nat.h
+    let sx = kx,
+      sy = ky
+    if (fit === 'cover') sx = sy = Math.max(kx, ky)
+    else if (fit === 'contain') sx = sy = Math.min(kx, ky)
+    else if (fit === 'none') sx = sy = 1
+    const dw = nat.w * sx,
+      dh = nat.h * sy
+    const ox = (box.width - dw) * pos[0],
+      oy = (box.height - dh) * pos[1]
+    const px = x - box.left,
+      py = y - box.top
+    if (px < 0 || py < 0 || px > box.width || py > box.height) return null // 被元素框裁掉的部分看不见，不算
+    const u = (px - ox) / dw,
+      v = (py - oy) / dh
+    return u < 0 || v < 0 || u > 1 || v > 1 ? null : [u, v]
+  }
+  function imgRect(box, nat, fit, pos, r) {
+    const kx = box.width / nat.w,
+      ky = box.height / nat.h
+    let sx = kx,
+      sy = ky
+    if (fit === 'cover') sx = sy = Math.max(kx, ky)
+    else if (fit === 'contain') sx = sy = Math.min(kx, ky)
+    else if (fit === 'none') sx = sy = 1
+    const dw = nat.w * sx,
+      dh = nat.h * sy,
+      ox = (box.width - dw) * pos[0],
+      oy = (box.height - dh) * pos[1]
+    return { left: ox + r[0] * dw, top: oy + r[1] * dh, width: (r[2] - r[0]) * dw, height: (r[3] - r[1]) * dh }
+  }
+
+  const nameOf = (id) => (D.PEOPLE[id] || {}).name || '那人'
+  function hitTest(o) {
+    const { scene, stage, clock, x, y } = o
+    for (const f of o.figs || []) {
+      if (f.sil) {
+        if (f.hit && f.hit(x, y))
+          return { key: `char:${f.id}:figure`, kind: 'char', id: f.id, zone: 'figure', label: nameOf(f.id), fig: f }
+        continue
+      }
+      const p = imgPoint(f.box, f.nat, f.fit, f.pos, x, y)
+      if (!p) continue
+      const cfg = charCfg(f.id, scene, stage),
+        a = f.alpha ? f.alpha(p[0], p[1]) : null
+      if (a == null ? !inRect(cfg.body, p[0], p[1]) : a <= ALPHA_MIN) continue // 透明：穿到下一层
+      const z = zoneAt(cfg, p[0], p[1])
+      return {
+        key: `char:${f.id}:${z.zone}`,
+        kind: 'char',
+        id: f.id,
+        zone: z.zone,
+        label: `${nameOf(f.id)}${z.def.tag ? `·${z.def.tag}` : ''}`,
+        rects: z.def.rects || null,
+        fig: f,
+      }
+    }
+    const p = o.pic ? imgPoint(o.pic.box, o.pic.nat, 'cover', [0.5, 0.5], x, y) : null
+    if (!p) return null
+    const sc = sceneCfg(scene, stage, clock)
+    for (const h of sc.hotspots)
+      if (inRects(h.rects, p[0], p[1]))
+        return { key: `scene:${h.id}`, kind: 'hot', id: h.id, label: h.name, rects: h.rects }
+    return { key: 'scene:bg', kind: 'bg', label: sc.name }
+  }
+
+  const NOBODY = [
+    '你打量了对方一眼，一时看不出什么。',
+    '再看一眼，对方身上仍没有特别惹眼的地方。',
+    '看得再久，这个人也只是寻常模样，没有值得记下的东西。',
+  ] // 连人物资料都没有：给几句通用的，不留空
+  const tidy = (arr, vars, fb) => {
+    const out = [...new Set((arr || []).map((x) => fill(x, vars)).filter(Boolean))]
+    return out.length ? out : [fb]
+  }
+  function layersFor(t, v, vars) {
+    const stage = v.stage
+    if (t.kind === 'char') {
+      const p = D.PEOPLE[t.id] || {},
+        cfg = charCfg(t.id, v.scene, stage),
+        cast = D.CAST[v.scene]
+      const w = cast && cast.who.find((x) => x.id === t.id),
+        look = w ? (Array.isArray(w.look) ? w.look[clampI(stage, w.look.length)] : w.look) : ''
+      const pv = {
+        name: p.name || '那人',
+        she: p.she || '对方',
+        role: p.role || '',
+        brief: p.brief || '',
+        look: look || p.brief || '',
+        ...vars,
+      }
+      let def = t.zone.startsWith('special:')
+        ? cfg.special.find((s) => `special:${s.id}` === t.zone) || cfg.attire
+        : cfg[t.zone] || cfg.attire
+      if (t.zone === 'neck') def = neckDef(def, t, v) // 颈肩身段按态度档位取文案与封顶提示
+      const cap = fill(def.cap || cfg.cap, pv) // 部位自己有封顶提示的（颈肩身段）用自己的
+      if (!D.PEOPLE[t.id]) return { layers: NOBODY, cap }
+      let text = def.text
+      if (text && !Array.isArray(text))
+        text = text[v.expr] || (v.expr === 'bliss' && text.happy) || text.neutral || Object.values(text)[0]
+      return { layers: tidy(text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
+    }
+    const sc = sceneCfg(v.scene, stage, v.clock)
+    if (t.kind === 'hot') {
+      const h = sc.hotspots.find((x) => x.id === t.id) || {}
+      return {
+        layers: tidy(h.text, vars, `${t.label}。眼下看不出特别之处。`),
+        cap: fill(h.cap || HOT_CAP, { name: h.name || t.label }),
+      }
+    }
+    if (sc.bg) return { layers: tidy(sc.bg, vars, '四下看了一圈，一时没有特别惹眼的东西。'), cap: sc.cap }
+    const cast = D.CAST[v.scene],
+      intro = (D.INTRO[v.scene] || [])[clampI(stage, (D.INTRO[v.scene] || []).length || 1)] || {}
+    const env = cast && cast.env.text ? cast.env.text[clampI(stage, cast.env.text.length)] : ''
+    return {
+      layers: tidy([env || intro.scene, intro.now], vars, '四下看了一圈，一时没有特别惹眼的东西。'),
+      cap: sc.cap,
+    }
+  }
+  const depthFor = (t, v, vars) => layersFor(t, v || {}, vars).layers.length
+  function textFor(t, n, v, vars) {
+    const L = layersFor(t, v, vars)
+    return n > L.layers.length ? L.cap : L.layers[Math.max(1, n | 0) - 1]
+  }
+
+  const scopeKey = (v) => `${v.scene}|${v.stage}|${v.clock}`
+  function look(seen, t, v, vars) {
+    const k = `${scopeKey(v)}|${t.key}`,
+      had = seen[k] || 0,
+      L = layersFor(t, v, vars),
+      depth = L.layers.length,
+      capped = had >= depth
+    if (!capped) seen[k] = had + 1
+    const n = capped ? depth + 1 : had + 1
+    return {
+      n,
+      capped,
+      title: `查看 · ${t.kind === 'char' ? nameOf(t.id) : t.label}`,
+      text: capped ? L.cap : L.layers[n - 1],
+    }
+  }
+
+  function advance(seen, cur, v, vars) {
+    return !cur || !cur.t || cur.capped || cur.n > depthFor(cur.t, v, vars) ? null : look(seen, cur.t, v, vars)
+  }
+  function reactFor(t, n, v) {
+    if (!t || t.kind !== 'char' || t.zone !== 'neck') return ''
+    const r = neckDef(charCfg(t.id, v.scene, v.stage).neck, t, v).react || []
+    return r[Math.min(n, r.length) - 1] || ''
+  }
+
+  const CANVAS = B.inspect.canvas
+  function fitScale(vw, vh) {
+    const k = Math.min(vw / CANVAS.w, vh / CANVAS.h)
+    return { k, left: (vw - CANVAS.w * k) / 2, top: (vh - CANVAS.h * k) / 2 }
+  }
+
+  return {
+    ALPHA_MIN,
+    HUMANOID,
+    CHARS,
+    SCENES,
+    CANVAS,
+    charCfg,
+    zoneAt,
+    sceneCfg,
+    imgPoint,
+    imgRect,
+    hitTest,
+    textFor,
+    layersFor,
+    depthFor,
+    scopeKey,
+    look,
+    advance,
+    reactFor,
+    tierFor,
+    TIERS,
+    fitScale,
+  }
+}
