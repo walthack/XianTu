@@ -47,7 +47,9 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
   assert.deepEqual(differences(known, actual).map(describe), []);
   // S 中的 22 项只计首批汉线优先提级项，未穷尽全库结构 P0。
   assert.equal(known.filter((r) => r.class === 'S' && r.severity === 'P0').length, 22);
-  assert.equal(actual.length, 23987);
+  // 23987 → 23985：剑玉姬、泉玉姬两条好感上限按定案移除（规则库 R-033／R-063，上限放开到 100），它们的 affinityCaps.reason 随之从来源清单里消失。
+  // 23985 → 23986：旧提示词「与玩家」一行在存档没有关系名时只写好感（PR #293 复审 P1-6），多一条固定文字「与玩家：好感」。
+  assert.equal(actual.length, 23986);
   assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 551]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
   assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);
@@ -598,13 +600,17 @@ test('先唐空档 → 入档 → 定陶 → 返回 → 旧版重读，保留社
     s = result.saveData;
     assert.equal(rt(s).modId, id);
     assert.ok(!facts(s).slice(3).some(Boolean));
-    for (const who of [zhao, ji]) assert.equal(person(s, who).记忆.filter((x) => x === legacy.text).length, 1);
+    // 赵合德开档时就在，人物卡记忆是随建档写进存档的，跨关保留、不重复。
+    assert.equal(person(s, zhao).记忆.filter((x) => x === legacy.text).length, 1);
+    // 吕冀连续玩到汉线才第一次登记：人物卡静态记忆不进本局记忆（规则库 R-063；PR #293 复审 P1-5），背景留在人物资料层。
+    assert.deepEqual(person(s, ji).记忆, []);
   }
   rt(s).reconciledRegistryVersion = 'old';
   const old = advance(reload(s));
   const second = advance(twice(old));
   assert.deepEqual(accounts(second), accounts(old));
-  for (const who of [zhao, ji]) assert.ok(person(second, who).记忆.includes(legacy.text));
+  assert.ok(person(second, zhao).记忆.includes(legacy.text));
+  assert.ok(!person(second, ji).记忆.includes(legacy.text));
 });
 
 function knownLeak(name, observe, forbidden) {

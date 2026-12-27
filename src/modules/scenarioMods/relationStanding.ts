@@ -7,6 +7,8 @@
  *   - 已归入、未确立名分（joined）：换成收窄版——可以当作主角一方的人，名分仍不许写；
  *   - 关系标签已含名分（bonded）：撤掉，否则禁令与存档自相矛盾。
  * 只读 `社交.关系[id].与玩家关系` 和相识账本，不读总表文字，也不按章节或好感推断。
+ * 标签先过「有效关系标签」（lineRelationLabels.effectiveRelationLabel）：声称名分而没有确认回执的那几段不算数——
+ * 原文留在存档里，但不凭它授予名分（规则库 R-033 2026-12-25：名分唯一来源是人物线确认事件；R-087 唯一例外是开局前既定的初始关系）。
  * 标签只认明确肯定的当前名分（白名单，见 acquaintanceLedger.affirmsRelation）：只是包含名分字样的（「知情人」「同行伴侣」）、
  * 带否定、过去、未定说法的（「不是情人」「拒绝成为侍妾」「尚未成为侍妾」「前未婚妻」）都不算，保护照旧。
  *
@@ -15,7 +17,7 @@
  */
 import type { SaveData } from '@/types/game';
 import { INTIMATE_TITLE_RE, JOINED_RELATION_RE, acquaintanceOf, affirmsRelation, type AcquaintanceLedger } from './acquaintanceLedger';
-import { relationshipOf } from './ledger/affinityIdentity';
+import { effectiveRelationLabel } from './lineRelationLabels';
 import gatedClauses from './relationGatedClauses.json';
 
 export type RelationStanding = 'unattached' | 'joined' | 'bonded';
@@ -36,7 +38,7 @@ const STANDING_GATE_RE = /后宫|侍妾|妾室|情人|内宅|阵营|从属|归�
  */
 const SERVANT_LABELS = new Set(['主人/忠诚仆从', '为主子效命']);
 
-/** 关系标签＋相识账本 → 这个人对玩家现在算什么。 */
+/** 有效关系标签＋相识账本 → 这个人对玩家现在算什么。label 要传有效关系标签（effectiveRelationLabel），不是存档原文。 */
 export function relationStandingFrom(label: unknown, ledger: AcquaintanceLedger | undefined, characterId: string | undefined): RelationStanding {
   if (affirmsRelation(label, INTIMATE_TITLE_RE)) return 'bonded';
   if (affirmsRelation(label, JOINED_RELATION_RE) || SERVANT_LABELS.has(String(label ?? '').trim()) || (characterId && acquaintanceOf(ledger, characterId)?.kind === 'joined')) return 'joined';
@@ -44,8 +46,7 @@ export function relationStandingFrom(label: unknown, ledger: AcquaintanceLedger 
 }
 
 export function relationStandingOf(saveData: SaveData, characterId: string): RelationStanding {
-  const label = (relationshipOf(saveData as any, characterId)?.profile as any)?.与玩家关系;
-  return relationStandingFrom(label, (saveData as any)?.世界?.状态?.剧本模组?.acquaintances, characterId);
+  return relationStandingFrom(effectiveRelationLabel(saveData, characterId), (saveData as any)?.世界?.状态?.剧本模组?.acquaintances, characterId);
 }
 
 const CLAUSES = gatedClauses as {

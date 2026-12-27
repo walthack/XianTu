@@ -11,7 +11,7 @@ import {canonicalEntityId} from './namedEntities';
 import {ENTITY_SAVE_FORMAT} from './entitySaveFormat';
 import { catalogItem, resolveScenarioContent } from './entityCatalog';
 import { sameCanonicalLocation } from './travel/locationIds';
-import { backfillRelationshipIds, migrateRuntimePersonRecords } from './ledger/affinityIdentity';
+import { backfillRelationshipIds, migrateRuntimePersonRecords, relationshipOf } from './ledger/affinityIdentity';
 import type { PlayerLocation, SaveData, WorldInfo } from '@/types/game';
 
 import type { ScenarioMod } from './schema';
@@ -20,6 +20,9 @@ import { settleNanhuangStageTransition, currentTravelCompanions, reconcileLastCa
 import { withNativeScenarioLocationType } from './locationTypes';
 import { advanceScenarioRuntime, createScenarioProgress, getInitialScenarioChapterId, type ScenarioProgressState, type ScenarioChronicleEntry } from './runtime';
 import { applyScenarioRelationshipsToSave } from './relationships';
+import { projectLegacyStaticRelations } from './legacyRelationText';
+import { noteLineRelationLabel } from './lineRelationLabels';
+import { claimsIntimateTitle } from './acquaintanceLedger';
 import { getCanonRailProfile, isDefaultLineQuarantinedStageId } from './canonRail';
 import { overlayQingyuStage02Opening } from './qingyuOpeningPlaytest';
 import { overlayXingyuehuQuestPlaytestStage, XINGYUEHU_QUEST_PLAYTEST_KIND } from './xingyuehuQuestPlaytest';
@@ -279,10 +282,10 @@ export function applyStrictScenarioInitializationToSave(
       mode: initialization.runtimeState.mode,
     },
   };
-  return applyScenarioRelationshipsToSave(next, {
+  return noteEstablishedRelations(applyScenarioRelationshipsToSave(next, {
     ...initialization.runtimeState.canon,
     opening: initialization.runtimeState.opening,
-  }, initialization.worldInfo.生成时间, grantStarterInventory);
+  }, initialization.worldInfo.生成时间, grantStarterInventory));
 }
 
 export async function resolveInitialWorldInfo(
@@ -415,6 +418,22 @@ function restoreChronicleEventProgress(runtime: ScenarioModRuntimeState & {
   return pending;
 }
 
+/**
+ * R-087 唯一例外：开局前就已成立、不依赖玩家选择的既定初始关系。关卡预填关系标了 establishedBeforeStart 的，
+ * 建档把预填写进存档时留一条初始回执（lineRelationLabels.ts），这条关系名才算确认过的名分。没标的预填照旧写进存档，但不算确认。
+ * 只认存档标签此刻与预填逐字相同的。切关也经过这里，哪些回执作数由切关那边筛（只留连续游玩中第一次登记的人的）。
+ */
+function noteEstablishedRelations(save: SaveData): SaveData {
+  const runtime = (save as any).世界?.状态?.剧本模组;
+  for (const declared of runtime?.canon?.playerRelationships || []) {
+    if (declared?.establishedBeforeStart !== true) continue;
+    const npc = relationshipOf(save as any, declared.characterId)?.profile as { 与玩家关系?: unknown; 名字?: unknown } | undefined;
+    if (!npc || npc.与玩家关系 !== declared.relation) continue;
+    noteLineRelationLabel(runtime, declared.characterId, { label: declared.relation, atTurn: Math.max(0, Number(runtime.worldTurn) || 0), initialStageId: String(runtime.modId || ''), characterId: declared.characterId, establishedBeforeStart: true }, typeof npc.名字 === 'string' ? npc.名字 : undefined);
+  }
+  return save;
+}
+
 /** 切关内部推进只激活剧情；恢复的待结算奖励仍由玩家下一次推进发放。 */
 function advanceWithDeferredEventGrants(saveData: SaveData, pending: PendingEventGrants): ReturnType<typeof advanceScenarioRuntime> {
   const next = structuredClone(saveData);
@@ -427,6 +446,19 @@ function advanceWithDeferredEventGrants(saveData: SaveData, pending: PendingEven
     advancedRuntime[field] = (advancedRuntime[field] || []).filter(id => !pending[field].has(id));
   }
   return advanced;
+}
+
+/**
+ * 自由行动账里属于「本局经济规则」的部分，切关、地图入口往返都带着走：已结算的幂等键、同一拍同一人只动一次的记录、
+ * 同类重复递减的窗口、传功预算与冷却、夺取递减。它们按游戏时间和叙事回合记，这两个钟不随切关重置；不带的话换一关
+ * 重复行为又拿到首次数值。focus（本回合被作用的人）是当前场景的临时状态，不带。
+ */
+function carriedFreeActionState(runtime: any): Record<string, unknown> | undefined {
+  const state = runtime?.freeAction;
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return undefined;
+  const ledger = structuredClone(state) as Record<string, unknown>;
+  delete ledger.focus;
+  return ledger;
 }
 
 /**
@@ -462,9 +494,14 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
     });
   }
   base.chronicle = chronicle;
-  for (const field of ['playerIdentities', 'acquaintances', 'stanceStates', 'playerKnowledge', 'pathReceipts', 'npcPrivateKnowledge']) {
+  // lineRelationLabels：人物线写下的名分回执，是玩家历史，入口关里新写的要带回来。
+  for (const field of ['playerIdentities', 'acquaintances', 'stanceStates', 'playerKnowledge', 'pathReceipts', 'npcPrivateKnowledge', 'lineRelationLabels']) {
+    if (base[field] === undefined && cur[field] === undefined) continue;
     base[field] = { ...(base[field] || {}), ...(cur[field] || {}) };
   }
+  // 自由行动的重复递减、已结算回执等以入口关当前值为准（入关时就是从出发关带过去的），不退回入关前的快照。
+  const freeActionLedger = carriedFreeActionState(cur);
+  if (freeActionLedger) base.freeAction = freeActionLedger;
   for (const field of ['divergences', 'questLineState', 'inventoryTransferReceipts', 'locationLoot', 'sceneLedger', 'personIdentities', 'reconciledRegistryVersion', 'baihuGambleRefusal', 'beatConsequenceReceipts', 'partyStandby']) {
     if (cur[field] !== undefined) base[field] = structuredClone(cur[field]);
   }
@@ -549,7 +586,11 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   // 补同步可能让进度期限到期并按 onDue 结束本局（补充设计稿 2026-10-26 §10-T10）：不切关，否则 gameOver 留在旧关、due 锁存却被新关继承
   if (rt.gameOver) return { saveData, ok: false, reason: '本局已结束' };
   backfillRelationshipIds(saveData, rt.canon?.characters);
+  // 跨关带走的关系标签要有来路：R-087 之前的旧静态名分先按已知旧文投影掉（读档时也做，这里兜住没经过读档修补的存档），见 legacyRelationText.ts。
+  projectLegacyStaticRelations(saveData);
   const relationSnapshot = structuredClone((saveData as any)?.社交?.关系 || {});
+  // 本局已经登记过的人（按记录键和人物 id 都认）：切关后他们一律用旧档的关系，新关的预填与他们无关。
+  const knownRelationIds = new Set<string>(Object.entries<any>(relationSnapshot).flatMap(([key, npc]) => [key, ...(npc?.角色ID ? [String(npc.角色ID)] : [])]));
   // 世界线分歧是玩家历史，不是当前关卡模板数据。切关时必须跨关携带；
   // 关内进度先按模板初始化，目标关已有的编年史事件在首次推进前恢复。
   const divergenceSnapshot = structuredClone(Array.isArray(rt.divergences) ? rt.divergences : []);
@@ -600,13 +641,40 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
     : undefined;
   const initialization = buildStrictScenarioInitialization(mod);
   const next = applyStrictScenarioInitializationToSave(saveData, initialization, false, false);
-  // 回填累积关系：旧值(好感/关系/记忆等)优先，新关正典只补新增字段与新记忆
+  // 回填累积关系：旧值(好感/关系/记忆等)优先，新关正典只补新增字段
   const relations = (next as any).社交.关系 as Record<string, any>;
+  // 连续游玩中第一次登记的人（晚登场）：新关的人物卡和预填是按「玩家照原著走过前面」写的，不能直接当成本局事实（规则库 R-063：
+  // 不预填正向好感、不预填记忆，负向预填保留）。
+  //   - 记忆清空：这条记录刚由建档建出来，里面只有两类静态文字——人物卡自带的记忆（profile.memories）和预填共同记忆。
+  //     背景留在人物资料层（canon.characters[].profile），之后真的发生的事和互动照常往这里写。有没有预填关系都一样（只在 NPC 关系边里的人也清）。
+  //   - 正向预填好感归 0。
+  //   - 预填的关系名声称亲密名分的换成「相识」（名分只由人物线确认事件写入）；标了开局前既定的例外（R-087），留初始回执、原文保留。
+  // 直接从这一关开档不走这里，预填照旧。
+  const declaredIds = new Set((mod.canon?.playerRelationships || []).map(item => item.characterId));
+  // 新关建档时给所有标了开局前既定的预填都留了初始回执（并在新关的相识账本记了一笔）；只有晚登场的人的作数。
+  const freshRuntime = (next as any).世界.状态.剧本模组;
+  const freshReceipts: Record<string, any> = freshRuntime.lineRelationLabels || {};
+  delete freshRuntime.lineRelationLabels;
+  const established: Record<string, any> = {};
+  const lateIds = new Set<string>();
+  for (const [key, npc] of Object.entries<any>(relations)) {
+    if (!npc || typeof npc !== 'object' || knownRelationIds.has(key) || (npc.角色ID && knownRelationIds.has(String(npc.角色ID)))) continue;
+    const id = String(npc.角色ID || key);
+    lateIds.add(id);
+    npc.记忆 = [];
+    if ((declaredIds.has(id) || declaredIds.has(key)) && (Number(npc.好感度) || 0) > 0) npc.好感度 = 0;
+    if (freshReceipts[id]?.label === npc.与玩家关系) established[id] = freshReceipts[id];
+    else if (claimsIntimateTitle(npc.与玩家关系)) npc.与玩家关系 = '相识';
+  }
+  // 已登记的人沿用旧档关系：新关给他们留的初始回执、相识账本那一笔都不作数（旧档的相识账本随后整本带过来）。
+  for (const id of Object.keys(freshReceipts)) if (!lateIds.has(id)) delete freshRuntime.acquaintances?.[id];
   for (const [name, old] of Object.entries<any>(relationSnapshot)) {
     if (relations[name]) {
       const fresh = relations[name];
-      const mergedMemories = [...new Set([...(old?.记忆 || []), ...(fresh?.记忆 || [])])];
-      relations[name] = { ...fresh, ...old, 名字: fresh.名字, 境界: (levelOf(fresh.境界)??-1)>(levelOf(old.境界)??-1)?fresh.境界:old.境界||fresh.境界, 记忆: mergedMemories }; // 人物id不变；本关显示名不能被旧档覆盖
+      // 已登记者的关系、好感和记忆是存档独有的字段。先移除模板值，连缺失状态一起继承。
+      const defaults = { ...fresh };
+      for (const field of ['与玩家关系', '好感度', '记忆']) delete defaults[field];
+      relations[name] = { ...defaults, ...old, 名字: fresh.名字, 境界: (levelOf(fresh.境界)??-1)>(levelOf(old.境界)??-1)?fresh.境界:old.境界||fresh.境界 };
     } else {
       relations[name] = old; // 跨关携带旧 NPC（后宫/同行者不因换关消失）
     }
@@ -625,7 +693,11 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   }
   newRuntime.reconciledRegistryVersion = rt.reconciledRegistryVersion;
   if (divergenceSnapshot.length) newRuntime.divergences = divergenceSnapshot;
-  for (const field of ['locationLoot', 'sceneLedger', 'personIdentities', 'beatConsequenceReceipts', 'partyStandby']) if ((rt as any)[field]) (newRuntime as any)[field] = structuredClone((rt as any)[field]);
+  for (const field of ['locationLoot', 'sceneLedger', 'personIdentities', 'beatConsequenceReceipts', 'partyStandby', 'lineRelationLabels']) if ((rt as any)[field]) (newRuntime as any)[field] = structuredClone((rt as any)[field]);
+  // 晚登场的人里开局前既定的初始关系：回执并进带过来的回执账（两边的人不重叠）。
+  if (Object.keys(established).length) (newRuntime as any).lineRelationLabels = { ...((newRuntime as any).lineRelationLabels || {}), ...established };
+  const freeActionLedger = carriedFreeActionState(rt);
+  if (freeActionLedger) (newRuntime as any).freeAction = freeActionLedger;
   if (chronicleSnapshot.length) newRuntime.chronicle = chronicleSnapshot;
   if (Object.keys(acquaintanceSnapshot).length) {
     newRuntime.acquaintances = { ...(newRuntime.acquaintances || {}), ...acquaintanceSnapshot };
@@ -700,6 +772,12 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   const pendingGrants = !entry ? restoreChronicleEventProgress(newRuntime, [rt]) : undefined;
   // 立即推进一轮：激活新关首章/首批事件
   const advanced = pendingGrants ? advanceWithDeferredEventGrants(next, pendingGrants) : advanceScenarioRuntime(next);
+  // 首轮推进做记忆格式修补时会将缺字段物化为空数组。只还原这种空值，保留新事件实际写入的记忆。
+  const advancedRelations = advanced.saveData.社交?.关系;
+  for (const [id, old] of Object.entries<any>(relationSnapshot)) {
+    const npc = advancedRelations?.[id];
+    if (old && !Object.hasOwn(old, '记忆') && Array.isArray(npc?.记忆) && !npc.记忆.length) delete npc.记忆;
+  }
   const advancedRuntime = (advanced.saveData as any)?.世界?.状态?.剧本模组;
   if (advancedRuntime) {
     advancedRuntime.stageEntryPresentation = {

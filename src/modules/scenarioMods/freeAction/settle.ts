@@ -296,7 +296,7 @@ function writeAffinity(save: SaveData, targetId: string, delta: number, turn: nu
   const profile = relationshipOf(save as any, targetId)!.profile as any, from = Number(profile.好感度) || 0;
   const blocked = affinityBeatTaken(save, targetId, turn);
   if (delta === 0 || blocked) return { from, to: from, applied: false, blocked };
-  const cap = affinityCapFor(targetId, typeof profile.与玩家关系 === 'string' ? profile.与玩家关系 : undefined, runtimeEntityName(runtimeOf(save), targetId))?.cap ?? 100;
+  const cap = affinityCapFor(targetId, typeof profile.与玩家关系 === 'string' ? profile.与玩家关系 : undefined, runtimeEntityName(runtimeOf(save), targetId), runtimeOf(save))?.cap ?? 100;
   const to = clampAffinity(delta > 0 ? Math.max(from, Math.min(cap, from + delta)) : from + delta);
   profile.好感度 = to;
   writableFreeActionState(save).affinityTurn[targetId] = turn;

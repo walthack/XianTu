@@ -442,7 +442,7 @@
                 "寿元上限": 100
               },
               "与玩家关系": "仇人/施救者",
-              "好感度": 6,
+              "好感度": -2,
               "当前位置": {
                 "描述": "位置未定"
               },
@@ -474,8 +474,7 @@
               },
               "人格底线": [],
               "记忆": [
-                "在左武军担任骑手",
-                "程宗扬与月霜发生关系并治愈其寒毒"
+                "在左武军担任骑手"
               ],
               "当前外貌状态": "女扮男装，英气逼人",
               "当前内心想法": "依照剧本关系与当前事件行动。",
@@ -582,9 +581,7 @@
                 "护犊如子，宁耗真元不止",
                 "治军有责，明知凶险亦战"
               ],
-              "记忆": [
-                "王哲为程宗扬筑基并传九阳神功口诀"
-              ],
+              "记忆": [],
               "当前外貌状态": "左武军大将军、太乙真宗掌教，尚在军中",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -1063,9 +1060,7 @@
                 "修炼功法": null
               },
               "人格底线": [],
-              "记忆": [
-                "韩庚是王哲最出色的弟子"
-              ],
+              "记忆": [],
               "当前外貌状态": "状态正常",
               "当前内心想法": "依照剧本关系与当前事件行动。",
               "头像": "",
@@ -8460,6 +8455,24 @@
                   "name": "黛姬雪娜"
                 }
               },
+              "freeAction": {
+                "log": [],
+                "settled": {},
+                "affinityTurn": {
+                  "lcq.character.duan_qiang": 1,
+                  "lcq.character.yue_shuang": 1,
+                  "liuchao.character.lin_cai_quan": 1,
+                  "lcq.character.np001": 1,
+                  "liuchao.character.zhuo_yunjun": 1,
+                  "lcq.character.wang_zhe": 1
+                },
+                "transferBudget": {},
+                "cooldowns": {
+                  "transfer_qi:lcq.character.yue_shuang": 114048645
+                },
+                "drainLedger": {},
+                "repeatLedger": {}
+              },
               "chronicle": [
                 {
                   "id": "chronicle.lcq.stage_01.lcq.event.s01_01",
@@ -8811,20 +8824,6 @@
                 "toStageName": "六朝清羽记·第9章·传功",
                 "enteredAtTurn": 1,
                 "text": "帅帐里灯火压得很低。\n\n帐外还能听见远处的喊杀，但这里已经静下来了。案上有一只未拆的锦囊，对面的人还坐着，像是有话要当面说完。\n\n帐帘刚落下。你站在门槛里。"
-              },
-              "freeAction": {
-                "log": [],
-                "settled": {},
-                "affinityTurn": {
-                  "lcq.character.wang_zhe": 1,
-                  "lcq.character.yue_shuang": 1
-                },
-                "transferBudget": {},
-                "cooldowns": {
-                  "transfer_qi:lcq.character.yue_shuang": 114048645
-                },
-                "drainLedger": {},
-                "repeatLedger": {}
               },
               "lastSettledBeat": {
                 "eventId": "lcq.event.s02_02",

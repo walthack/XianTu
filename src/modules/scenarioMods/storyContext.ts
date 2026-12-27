@@ -13,9 +13,10 @@ import { findIntimacyProfile } from './intimacyProfiles';
 import { beatIntimateFor, fieldLayer, intimateInputHit, privateAgeBlocked, privateAgeConstraint, privateGateOpen, projectIntimacyLines, projectProfileNotes } from './promptLayers';
 import { formatRelationStance } from './relationStance';
 import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandingFrom, weakestStanding } from './relationStanding';
+import { effectiveRelationLabelFrom } from './lineRelationLabels';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
-import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
+import { claimsCurrentRelation, formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
 import {
   AFFINITY_THRESHOLDS,
   MISMATCH_HOSTILE_ABOVE,
@@ -427,7 +428,8 @@ function formatCharacterRelationship(
   const lines: string[] = [];
   const playerRelation = playerRelationships?.find(item => item.characterId === character.id);
   if (playerRelation) {
-    lines.push(`与玩家：${playerRelation.relation}（好感 ${playerRelation.favorability}）`);
+    // 存档里没有关系名（被删、或只是没确认的名分）时只写好感，不拿别的文字顶上。
+    lines.push(playerRelation.relation ? `与玩家：${playerRelation.relation}（好感 ${playerRelation.favorability}）` : `与玩家：好感 ${playerRelation.favorability}`);
     const memories = formatList(playerRelation.memories, 2);
     if (memories) lines.push(`共同记忆：${memories}`);
   }
@@ -446,7 +448,7 @@ const BOTTOMLINE_REVEAL_FAVOR = AFFINITY_THRESHOLDS.bottomLineReveal;
 const ALLY_RELATION = /同伴|伙伴|队友|道侣|伴侣|挚友|知己|情人|爱慕|恋|妾|后宫|侍妾|奴|婢|主仆|仆|结义|亲密|归顺|臣服|忠/;
 export const BOTTOMLINE_HIDDEN_NOTE = '【底线】（尚未与其深交，未摸透此人底线/原则；按其性格与当前立场行事即可，勿臆断其道德红线）';
 export function shouldRevealBottomLine(fav: number, label: string): boolean {
-  return fav >= BOTTOMLINE_REVEAL_FAVOR || ALLY_RELATION.test(label || '');
+  return fav >= BOTTOMLINE_REVEAL_FAVOR || claimsCurrentRelation(label, ALLY_RELATION);
 }
 
 function privateFactUnlocked(runtime: StoryRuntime, fact: ScenarioNpcPrivateKnowledgeFact): boolean {
@@ -545,7 +547,7 @@ export function formatSealedCharacter(
 function formatFocusedCharacter(
   character: ScenarioModCharacter,
   runtime: StoryRuntime,
-  favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>,
+  favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string; memories?: string[] }>,
   intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number },
   playerName?: string,
   presentNames?: Set<string>,
@@ -623,8 +625,9 @@ function formatFocusedCharacter(
   const memories = formatList(profile.memories, 5);
   if (memories) lines.push(`  记忆：${memories}`);
   // 底线门控：未入队且好感未达阈值 → 隐去【底线】，改提示 LLM"尚未摸透，勿臆断"
-  const canonFav = runtime.canon?.playerRelationships?.find(item => item.characterId === character.id)?.favorability;
-  const fav = Number(live?.fav ?? canonFav ?? 0) || 0;
+  // 好感、关系名、共同记忆各自只读存档这条记录，缺哪一项就不写哪一项：本关静态预填只是开档时的起点（直接开档时已经写进存档），
+  // 不在读的时候拿来补——连续玩到这一关的人没有拿过这份预填，补上就成了没发生过的关系和往事（规则库 R-063）。
+  const fav = Number(live?.fav ?? 0) || 0;
   const reveal = shouldRevealBottomLine(fav, label);
   const rawNotes: string[] = applyRelationGate(
     Array.isArray(profile.notes) ? profile.notes.map((n: unknown) => String(n)) : [],
@@ -663,8 +666,11 @@ function formatFocusedCharacter(
   }
   const relation = formatCharacterRelationship(
     character,
-    // 存档里有这个人的当前关系时，「与玩家」按存档写：预填关系只是开档时的起点，不得与阶段门、姿态层各说各的。
-    live?.label ? runtime.canon?.playerRelationships?.map(item => item.characterId === character.id ? { ...item, relation: live.label, favorability: live.fav } : item) : runtime.canon?.playerRelationships,
+    // 「与玩家」按存档写：关系名用有效关系标签（没有就只写好感），好感用存档的数，不得与阶段门、姿态层各说各的。
+    // 「共同记忆」只写存档这条记录里还留着的预填记忆。连续玩到这一关时预填记忆不进存档（见 strictInitializer 的切关合并），
+    // 照静态预填写就成了没经历过的共同往事。存档里没有这个人的记录时整行不写；本关没给这个人预填关系的照旧不写这一行（关系名在姿态层）。
+    (runtime.canon?.playerRelationships || []).filter(item => live && item.characterId === character.id)
+      .map(item => ({ ...item, relation: label, favorability: fav, memories: (item.memories || []).filter(memory => live?.memories?.includes(memory)) })),
     runtime.canon?.relationships,
     (runtime.canon?.characters || []).filter(other => !formatSealedCharacter(other, runtime, false)),
   );
@@ -679,7 +685,7 @@ function formatFocusedCharacter(
   //   ② 必须确实存在关系数据——素未谋面的路人不该被注入"好感 0＝陌路"，那是默认值
   //      不是真实态度，属虚假精确。
 
-  const hasRelationData = live !== undefined || canonFav !== undefined;
+  const hasRelationData = live !== undefined;
   if (!isProtagonist && hasRelationData) {
     // 姿态取**持久化的滞回结果**，而非当场按好感算——否则 40／-10 边界上 1 点变化
     // 就会立刻翻档，正是路线图 G1 要防的。状态由 advanceScenarioRuntime 推进。
@@ -690,7 +696,7 @@ function formatFocusedCharacter(
       gate: { standingOf, characterId: character.id },
     }));
     // 关系上限：说明这份距离感的由来，让模型演得出而不是硬顶着不亲近。
-    const capLine = formatAffinityCap(character.name, label);
+    const capLine = formatAffinityCap(character.name, label, runtime, character.id);
     if (capLine) lines.push(capLine);
   }
   // 在场门槛：档案照常注入（防 OOC），但不在场者不得登场——挡住"玩家点个名就把人召唤出来"。
@@ -741,7 +747,7 @@ function reputationTier(value: number): string {
   return '籍籍无名';
 }
 
-function buildFocusedCharacterPrompt(runtime: StoryRuntime, activeEvents: ScenarioModEvent[], contextText = '', favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>, intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number }, playerName?: string, presentNames?: Set<string>): string {
+function buildFocusedCharacterPrompt(runtime: StoryRuntime, activeEvents: ScenarioModEvent[], contextText = '', favByName?: Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string; memories?: string[] }>, intimacyGate?: { sceneText: string; activeEvents: ScenarioModEvent[]; currentYear?: number }, playerName?: string, presentNames?: Set<string>): string {
   const characters = runtime.canon?.characters || [];
   if (!characters.length) return '';
   const focusedIds = new Set<string>();
@@ -1015,11 +1021,13 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   }> | undefined;
   // 玩家名：关系姿态层据此显式排除主角（见 formatFocusedCharacter 的两道门）。
   const playerName = String(readPath(saveData, ['角色', '身份', '名字']) || '').trim() || undefined;
-  const favByName = new Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string }>();
+  const favByName = new Map<string, { fav: number; label: string; firstSeenYear?: number; id?: string; memories?: string[] }>();
   if (relations && typeof relations === 'object') {
     for (const [key, npc] of Object.entries(relations)) {
       if (!npc || typeof npc !== 'object') continue;
-      const entry = { fav: Number(npc.好感度) || 0, label: String(npc.与玩家关系 || ''), firstSeenYear: npc.首见年, id: npc.角色ID ? String(npc.角色ID) : undefined };
+      const id = npc.角色ID ? String(npc.角色ID) : undefined;
+      // label 是有效关系标签：声称名分而没有确认回执的那几段不算数（lineRelationLabels.ts），下游的关系状态、底线、姿态、「与玩家」都按它写。
+      const entry = { fav: Number(npc.好感度) || 0, label: effectiveRelationLabelFrom(runtime, id || key, npc.与玩家关系), firstSeenYear: npc.首见年, id, memories: Array.isArray((npc as any).记忆) ? (npc as any).记忆.map(String) : [] };
       favByName.set(key, entry);
       if (npc.名字) favByName.set(String(npc.名字), entry);
     }
@@ -1148,11 +1156,11 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   if (relations && typeof relations === 'object') {
     for (const [key, npc] of Object.entries(relations)) {
       if (!npc || typeof npc !== 'object') continue;
-      const label = String(npc.与玩家关系 || '');
+      const label = effectiveRelationLabelFrom(runtime, npc.角色ID || key, npc.与玩家关系);
       const fav = Number(npc.好感度);
       if (!label || !Number.isFinite(fav)) continue;
       const hostile = /敌对|仇|死敌|敌人/.test(label);
-      const intimate = /亲密|爱慕|情人|道侣|挚友|伴侣|主仆|主从|侍妾|后宫|夫妻|夫君|奴婢/.test(label);
+      const intimate = claimsCurrentRelation(label, /亲密|爱慕|情人|道侣|挚友|伴侣|主仆|主从|侍妾|后宫|夫妻|夫君|奴婢/);
       if ((hostile && fav > MISMATCH_HOSTILE_ABOVE) || (intimate && fav <= MISMATCH_INTIMATE_AT_OR_BELOW)) mismatches.push(`${(npc as { 名字?: string }).名字 || key}（${label}，好感 ${fav}，${tierOf(fav).name}）`);
       if (mismatches.length >= 4) break;
     }
@@ -1161,7 +1169,7 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
     ? `【关系-好感失配修正】以下 NPC 的关系标签与好感度明显失配：${mismatches.join('、')}。本轮起以角色内方式收敛：要么让关系随剧情演进并用 set 更新 社交.关系.["角色ID"].与玩家关系（如"敌对"→"亦敌亦友/表面敌对暗生情愫"），要么在叙事中交代表里不一的原因并把标签改为体现这种复杂性的表述。此后好感度跨档变化时必须同步演进关系标签，不得让标签僵死。`
     : '';
   // 好感不等于关系身份；只要求已发生的关系变化得到记忆与标签承认。
-  const relationshipEvolutionLine = '【关系演进】人物答应了什么、拒绝了什么与关系身份分别记录。若本轮双方明确确认新的关系身份，用 set 更新既有人物的 社交.关系.["角色ID"].与玩家关系，并补充其记忆；只作了承诺或仍未确认名分则沿用现有身份，在记忆中记录已发生的变化。不得仅凭好感上涨、玩家单方面表白、询问或模型自行推测授予恋人/情人身份。玩家选择安静交谈或休息时，可以让该场景完整展开；外部异动只按真实到期事件与当前压力出现，不必每轮插入。';
+  const relationshipEvolutionLine = '【关系演进】人物答应了什么、拒绝了什么与关系身份分别记录。若本轮双方明确确认新的关系身份，用 set 更新既有人物的 社交.关系.["角色ID"].与玩家关系，并补充其记忆；只作了承诺或仍未确认名分则沿用现有身份，在记忆中记录已发生的变化。不得仅凭好感上涨、玩家单方面表白、询问或模型自行推测授予恋人/情人身份。妻妾、情人、侍奴这类亲密名分只由人物线的确认事件写入：不要用 set 把 与玩家关系 写成这类名分（写了不生效），双方已经说定的事记进记忆即可。玩家选择安静交谈或休息时，可以让该场景完整展开；外部异动只按真实到期事件与当前压力出现，不必每轮插入。';
   const divergenceLine = formatDivergencePrompt((runtime as { divergences?: any[] }).divergences);
 
   // 即兴目标槽（跨轮追踪，读档不翻转的治本一环）

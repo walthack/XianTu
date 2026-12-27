@@ -19824,6 +19824,7 @@
       ["prompt","formatWorldActorContract","literal",[],"”的既定结果，不得提前演出后续事件或秘密。"],
       ["prompt","formatCharacterRelationship","literal",[],"与玩家："],
       ["prompt","formatCharacterRelationship","literal",[],"（好感"],
+      ["prompt","formatCharacterRelationship","literal",[],"与玩家：好感"],
       ["prompt","formatCharacterRelationship","literal",[],"共同记忆："],
       ["prompt","formatCharacterRelationship","literal",[],"人物关系："],
       ["prompt","BOTTOMLINE_HIDDEN_NOTE","literal",[],"【底线】（尚未与其深交，未摸透此人底线/原则；按其性格与当前立场行事即可，勿臆断其道德红线）"],
@@ -19967,7 +19968,7 @@
       ["prompt","buildScenarioStoryPrompt","literal",[],"，好感"],
       ["prompt","buildScenarioStoryPrompt","relationLine",[],"【关系-好感失配修正】以下 NPC 的关系标签与好感度明显失配："],
       ["prompt","buildScenarioStoryPrompt","relationLine",[],"。本轮起以角色内方式收敛：要么让关系随剧情演进并用 set 更新 社交.关系.[\"角色ID\"].与玩家关系（如\"敌对\"→\"亦敌亦友/表面敌对暗生情愫\"），要么在叙事中交代表里不一的原因并把标签改为体现这种复杂性的表述。此后好感度跨档变化时必须同步演进关系标签，不得让标签僵死。"],
-      ["prompt","buildScenarioStoryPrompt","relationshipEvolutionLine",[],"【关系演进】人物答应了什么、拒绝了什么与关系身份分别记录。若本轮双方明确确认新的关系身份，用 set 更新既有人物的 社交.关系.[\"角色ID\"].与玩家关系，并补充其记忆；只作了承诺或仍未确认名分则沿用现有身份，在记忆中记录已发生的变化。不得仅凭好感上涨、玩家单方面表白、询问或模型自行推测授予恋人/情人身份。玩家选择安静交谈或休息时，可以让该场景完整展开；外部异动只按真实到期事件与当前压力出现，不必每轮插入。"],
+      ["prompt","buildScenarioStoryPrompt","relationshipEvolutionLine",[],"【关系演进】人物答应了什么、拒绝了什么与关系身份分别记录。若本轮双方明确确认新的关系身份，用 set 更新既有人物的 社交.关系.[\"角色ID\"].与玩家关系，并补充其记忆；只作了承诺或仍未确认名分则沿用现有身份，在记忆中记录已发生的变化。不得仅凭好感上涨、玩家单方面表白、询问或模型自行推测授予恋人/情人身份。妻妾、情人、侍奴这类亲密名分只由人物线的确认事件写入：不要用 set 把 与玩家关系 写成这类名分（写了不生效），双方已经说定的事记进记忆即可。玩家选择安静交谈或休息时，可以让该场景完整展开；外部异动只按真实到期事件与当前压力出现，不必每轮插入。"],
       ["prompt","buildScenarioStoryPrompt","improvGoals",[],"系统"],
       ["prompt","buildScenarioStoryPrompt","improvGoals",[],"扩展"],
       ["prompt","buildScenarioStoryPrompt","improvGoals",[],"任务追踪"],
@@ -23746,13 +23747,11 @@
       ["stance","liuchao.character.he_yilian","stance.bands.low",[],"礼数周到、笑脸不减，但每件事先讲清价钱和风险；受过的恩她认，却不会因此拿洛帮替你押注。"],
       ["stance","liuchao.character.yi_xin","affinityCaps.reason",[],"她是医者，主君是太后而不是你；医事上可以尽心，私人关系到此为止。"],
       ["stance","liuchao.character.hu_fu_ren","affinityCaps.reason",[],"坚守主仆名分、绝不逾矩攀附是她的原则；忠于太后，危及太后利益者必除。"],
-      ["stance","liuchao.character.jian_yu_ji","affinityCaps.reason",[],"黑魔海高层，与你和小紫是隔空博弈的对手；棋逢对手不等于站到你这边。"],
       ["stance","liuchao.character.qi_yu_xian","affinityCaps.reason",[],"曾以双面间谍身份混入，被小紫看穿反制后才被收服——这段前史让她的位置始终隔一层。"],
       ["stance","liuchao.character.su_daji","affinityCaps.reason",[],"与你是「驯兽师与妖魔」的拉锯，不是从属；她随时在算这笔账划不划算。"],
       ["stance","lyg.character.np060","affinityCaps.reason",[],"拜火教光明圣母，教门利益永远是她的第一顺位；她是合作者，不是你的人。"],
       ["stance","liuchao.character.a_jiman_bana,liuchao.character.a_jiman_bana,liuchao.character.a_jiman_bana","affinityCaps.reason",[],"你撕毁卖身契还了她自由，她因此敬重你——但她的路在自己族人那边，正典中她其后离开去寻家园。"],
-      ["stance","lcq.enemy.gui_wu_wang","affinityCaps.reason",[],"主线敌人，自视为南荒救世主，视他人为需要被赐予秩序的一类；不存在与你交好的路径。"],
-      ["stance","liuchao.character.quan_yu_ji,liuchao.character.quan_yu_ji","affinityCaps.reason",[],"尚未被收服。此前她是六扇门派来伪装教坊女子的监视者，立场在对面。"]
+      ["stance","lcq.enemy.gui_wu_wang","affinityCaps.reason",[],"主线敌人，自视为南荒救世主，视他人为需要被赐予秩序的一类；不存在与你交好的路径。"]
     ],
     "mod-kit/entity-ledger/overrides.json":[
       ["ledgerOverride","entities.naming.source","entities.naming.source",[],"28-南荒人物称呼核对.md / 用户2026-10-05 09:54–10:31"],

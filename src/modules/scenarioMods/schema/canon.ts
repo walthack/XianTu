@@ -103,6 +103,12 @@ export interface ScenarioModPlayerRelationship {
   relation: string;
   favorability: number;
   memories?: string[];
+  /**
+   * 规则库 R-087 唯一例外：这条关系在游戏开局前就已成立、不依赖玩家选择。标了它，预填的关系名才算确认过的名分
+   * （建档时留初始回执，见 strictInitializer.noteEstablishedRelations）；没标的预填关系名只是原文，不授予名分。
+   * 哪些关系算开局前既定是剧情内容，要用户定；内置关目前一条没标。
+   */
+  establishedBeforeStart?: boolean;
 }
 
 export interface ScenarioModCharacterRelationship {

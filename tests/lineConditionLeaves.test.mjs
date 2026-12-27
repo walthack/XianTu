@@ -17,7 +17,10 @@ const line = (extra = {}, beats = [beat('test.b1'), beat('test.b2')]) => ({ id: 
 const parse = l => Q.parseQuestLines({ version: 1, lines: [l] });
 
 test('太泉进线档上逐种求值，和同义的账本条件结果一致（成立、不成立各一例）', () => {
-  const save = fixture(), r = rt(save), ctx = C.questLineContext(save);
+  const save = fixture(), r = rt(save);
+  // 进线档是连续走出来的：小紫晚登场，不再拿新关的正向预填好感（跨关方案第 4 步）。这条只验两套求值口径一致，好感在这里直接给。
+  Object.values(save.社交.关系).find(npc => npc?.角色ID === XIAO_ZI).好感度 = 80;
+  const ctx = C.questLineContext(save);
   const ledger = (path, operator, value) => L.evaluateLedgerCondition({ path, operator, value }, r, save) === true;
   const cases = [
     [{ partyMember: XIAO_ZI }, `party.${XIAO_ZI}`, 'eq', true, true],

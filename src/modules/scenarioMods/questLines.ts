@@ -33,7 +33,10 @@ type LineEffectBody = {kind:'affinityGrant';actorId:string;weightId:string}|{kin
  {kind:'reveal';factId:string;source:'told_privately'|'heard'|'seen'}|{kind:'itemGrant';itemId:string;quantity:number}|
  {kind:'status';actorId:string;statusId:string}|{kind:'ending';endingId:string;actorId?:string;textId?:string}|{kind:'npcKnowledge';actorIds:string[];factId:string}|{kind:'setReceipt';receiptId:string;mutexGroupId?:string;consumeAtEventIds:string[]}|{kind:'setState';stateId:string;value:string|number|boolean}|
  /** 身份账（身份账设计稿 §3.4）：eventId 取本拍 event.id；whenHeld 同规则表，缺省 reinforce。 */
- {kind:'identityGrant';identityId:string;whenHeld?:'reinforce'|'redirect';redirectIdentityId?:string}|{kind:'identityRevoke';identityId:string};
+ {kind:'identityGrant';identityId:string;whenHeld?:'reinforce'|'redirect';redirectIdentityId?:string}|{kind:'identityRevoke';identityId:string}|
+ /** 关系名分（规则库 R-033 2026-12-25、R-087）：把线主人的 与玩家关系 写成文本表里的 textId，并留回执（runtime.lineRelationLabels）。
+  * 亲密名分只有这一个写入口；只许人物线（kind=character）对自己的线主人用。写什么名分是剧情内容，在线数据里定。 */
+ {kind:'relationLabel';actorId:string;textId:string};
 export type LineRole='load_bearing'|'choice'|'color'|'transition';
 /** Optional authoring cards. Unset fields keep the old behaviour. */
 export interface LineCard {previous:string;tension:string;options:string[]}
@@ -72,7 +75,7 @@ function condition(x:unknown,where:string,depth=0):asserts x is LineCondition {
 }
 function effect(x:unknown,where:string):asserts x is LineEffect {
  if(!object(x))throw Error(`${where}: invalid effect`);
- const allowed:Record<string,string[]>={affinityGrant:['actorId','weightId'],memoryTicket:['actorId','episodeTemplateId'],reveal:['factId','source'],itemGrant:['itemId','quantity'],status:['actorId','statusId'],ending:['endingId','actorId','textId'],npcKnowledge:['actorIds','factId'],setReceipt:['receiptId','mutexGroupId','consumeAtEventIds'],setState:['stateId','value'],identityGrant:['identityId','whenHeld','redirectIdentityId'],identityRevoke:['identityId']};
+ const allowed:Record<string,string[]>={affinityGrant:['actorId','weightId'],memoryTicket:['actorId','episodeTemplateId'],reveal:['factId','source'],itemGrant:['itemId','quantity'],status:['actorId','statusId'],ending:['endingId','actorId','textId'],npcKnowledge:['actorIds','factId'],setReceipt:['receiptId','mutexGroupId','consumeAtEventIds'],setState:['stateId','value'],identityGrant:['identityId','whenHeld','redirectIdentityId'],identityRevoke:['identityId'],relationLabel:['actorId','textId']};
  const keys=allowed[x.kind];if(!keys)throw Error(`${where}: effect not whitelisted`);fields(x,['kind','when',...keys],where);if(x.when!==undefined)condition(x.when,`${where}.when`);
  for(const k of keys)if(k.endsWith('Id')&&x[k]!==undefined&&!id(x[k]))throw Error(`${where}: invalid ${k}`);
  if(x.kind==='npcKnowledge'&&(!Array.isArray(x.actorIds)||!x.actorIds.every(id)))throw Error('invalid knowledge actors');
@@ -92,18 +95,24 @@ export function relationStageLadder(line:{beats:Array<{keyStage?:string}>}):Rela
  const tags=line.beats.map(b=>b.keyStage).filter(Boolean) as string[];
  return !tags.length?undefined:tags[0].startsWith('S')?RELATION_STAGE_LADDERS.S:RELATION_STAGE_LADDERS.R;
 }
+/** 这一阶段在本线有没有关键拍。没有的阶段到不了：线还没写到那里，好感再高也停在前一个有关键拍的阶段。 */
+export function relationStageKeyed(line:{beats:Array<{keyStage?:string}>},stage:RelationStage):boolean {return line.beats.some(b=>b.keyStage===stage);}
 /** 「本线已到某阶段」展开成的条件：该阶段及之前各阶段的关键拍都完成＋对线主人（ownerCharacterIds 第一个）的好感达到该阶段门槛。 */
 export function relationStageCondition(line:{id:string;ownerCharacterIds:string[];beats:Array<{id:string;keyStage?:string}>},stage:RelationStage):LineCondition {
  const ladder=relationStageLadder(line),config=GAME_NUMBERS.story.relationStages as {default:{thresholds:Record<string,number>};twoStage:{thresholds:Record<string,number>};byLine:Record<string,{thresholds:Record<string,number>}>};
  if(!ladder?.includes(stage))throw Error(`${line.id}: stage ${stage} is not on this line's ladder (tag key beats with keyStage first)`);
- const upTo=ladder.slice(0,ladder.indexOf(stage)+1),value=(config.byLine[line.id]??(ladder===RELATION_STAGE_LADDERS.S?config.twoStage:config.default)).thresholds[stage];
+ const upTo=ladder.slice(0,ladder.indexOf(stage)+1);
+ // 升阶段要好感和关键拍两样都够（规则库 R-033）：这一阶段或之前某阶段在本线还没有关键拍，这个阶段就到不了，不能只凭好感升上去。
+ const unkeyed=upTo.find(s=>!relationStageKeyed(line,s));
+ if(unkeyed)throw Error(`${line.id}: stage ${stage} is unreachable until ${unkeyed} has a key beat on this line (affinity alone never raises a stage)`);
+ const value=(config.byLine[line.id]??(ladder===RELATION_STAGE_LADDERS.S?config.twoStage:config.default)).thresholds[stage];
  if(!Number.isFinite(value))throw Error(`${line.id}: no affinity threshold for ${stage}`);
  return {all:[...line.beats.filter(b=>upTo.includes(b.keyStage as RelationStage)).map(b=>({beatDone:b.id})),{affinityAtLeast:{actorId:line.ownerCharacterIds[0],value}}]};
 }
-/** 现算这条线眼下的关系阶段；还没到第一阶段、或这条线没标关键拍时返回 undefined。 */
+/** 现算这条线眼下的关系阶段；还没到第一阶段、或这条线没标关键拍时返回 undefined。走到第一个没有关键拍的阶段为止（与 relationStageCondition 同一口径）。 */
 export function relationStageOf(line:QuestLine,ctx:LineContext):RelationStage|undefined {
  let reached:RelationStage|undefined;
- for(const stage of relationStageLadder(line)||[]){if(!lineConditionMet(relationStageCondition(line,stage),ctx))break;reached=stage;}
+ for(const stage of relationStageLadder(line)||[]){if(!relationStageKeyed(line,stage)||!lineConditionMet(relationStageCondition(line,stage),ctx))break;reached=stage;}
  return reached;
 }
 /** parseQuestLines 用：检查 keyStage 的写法，把本线条件里的 stageAtLeast 展开掉。 */
@@ -148,6 +157,9 @@ export function parseQuestLines(raw:unknown,textLookup:(id:string)=>string=lineT
    for(const rc of completionReceipts(beat)){const r=rc.eventActionReceipt;if(!object(r)||r.eventId!==beat.eventId||!id(r.actionId))throw Error('insertion must use its own action receipt');}
    for(const es of Object.values(beat.byAction||{})) (es as unknown[]).forEach(e=>effect(e,beat.id));
    beat.onComplete.forEach((e:unknown)=>effect(e,beat.id));if(beat.endingId!==undefined&&!id(beat.endingId))throw Error('invalid ending id');
+   // 关系名分只许人物线写给自己的线主人；别的线（支线、次线）和过期效果都不许。
+   for(const e of [...beat.onComplete,...Object.values(beat.byAction||{}).flat()] as any[])if(e.kind==='relationLabel'){if(line.kind!=='character'||!line.ownerCharacterIds.includes(e.actorId))throw Error(`${beat.id}: relationLabel is only for a character line's own owner`);if(!id(e.textId))throw Error(`${beat.id}: invalid textId`);textLookup(e.textId);}
+
   }
   expandRelationStages(line);
   // beatDone 只读本线的拍（不读别的线）
@@ -206,6 +218,6 @@ export function validateQuestLineReferences(table:QuestLineTable,has:ReferenceLo
  const cond=(c:LineCondition):void=>{if('all'in c){c.all.forEach(cond);return;}if('any'in c){c.any.forEach(cond);return;}if('not'in c){cond(c.not);return;}
   if('canonChapterAtLeast'in c)return;else if('eventActive'in c)ref('event',c.eventActive);else if('eventDone'in c)ref('event',c.eventDone);else if('presentActor'in c)ref('character',c.presentActor);else if('knownFact'in c)ref('fact',c.knownFact);else if('atLocation'in c)ref('location',c.atLocation);else if('chapterAtLeast'in c)ref('chapter',c.chapterAtLeast);else if('affinityAtLeast'in c)ref('character',c.affinityAtLeast.actorId);else if('stateScoreAtLeast'in c)c.stateScoreAtLeast.terms.forEach(t=>ref('state',t.stateId));else if('preparationDone'in c)ref('event',c.preparationDone.eventId);else if('partyMember'in c)ref('character',c.partyMember);else if('actorStatus'in c)ref('character',c.actorStatus.actorId);else if('acquaintedAtLeast'in c)ref('character',c.acquaintedAtLeast.actorId);else if('affinityTierAtLeast'in c)ref('character',c.affinityTierAtLeast.actorId);else if('itemHeld'in c)ref('item',c.itemHeld);else if('hasIdentity'in c)ref('identity',c.hasIdentity);else if('beatDone'in c)return;else ref('flag',c.flag.id);};
  for(const l of table.lines){l.ownerCharacterIds.forEach(i=>ref('character',i));cond(l.entry);if(l.closeWhen)cond(l.closeWhen);if(l.resolution?.endingId)ref('ending',l.resolution.endingId);for(const b of l.beats){if(b.hostEventId)ref('event',b.hostEventId);if(b.sceneLocationId)ref('location',b.sceneLocationId);ref('event',b.eventId);for(const r of completionReceipts(b))ref('action',r.eventActionReceipt.actionId,b.eventId);for(const a of b.steps||[]){ref('text',a.labelId);ref('text',a.intentId);if(a.previousId)ref('text',a.previousId);(a.requiresPresentActors||[]).forEach((id:string)=>ref('character',id));}for(const v of Object.values(b.echo?.variants||{})){if(v.previousId)ref('text',v.previousId);for(const t of Object.values(v.outcomeIds||{}))ref('text',t);}if(b.closeWhen)cond(b.closeWhen);if(b.requires)cond(b.requires);if(b.endingId)ref('ending',b.endingId);
- for(const e of [...b.onComplete,...Object.values(b.byAction||{}).flat(),...(b.onExpire||[])]){if(e.when)cond(e.when);if('actorId'in e&&e.actorId)ref('character',e.actorId);if(e.kind==='affinityGrant')ref('affinityWeight',e.weightId);if(e.kind==='memoryTicket')ref('memoryTemplate',e.episodeTemplateId);if(e.kind==='ending'&&e.textId)ref('text',e.textId as string);if(e.kind==='reveal')ref('fact',e.factId);if(e.kind==='itemGrant')ref('item',e.itemId);if(e.kind==='status')ref('status',e.statusId);if(e.kind==='ending')ref('ending',e.endingId);if(e.kind==='npcKnowledge'){e.actorIds.forEach(id=>ref('character',id));ref('fact',e.factId);}if(e.kind==='setState')ref('state',e.stateId);if(e.kind==='identityGrant'||e.kind==='identityRevoke')ref('identity',e.identityId);if(e.kind==='identityGrant'&&e.redirectIdentityId)ref('identity',e.redirectIdentityId);if(e.kind==='setReceipt'){ref('receipt',e.receiptId);e.consumeAtEventIds.forEach(id=>ref('event',id));}}}}
+ for(const e of [...b.onComplete,...Object.values(b.byAction||{}).flat(),...(b.onExpire||[])]){if(e.when)cond(e.when);if('actorId'in e&&e.actorId)ref('character',e.actorId);if(e.kind==='affinityGrant')ref('affinityWeight',e.weightId);if(e.kind==='memoryTicket')ref('memoryTemplate',e.episodeTemplateId);if(e.kind==='ending'&&e.textId)ref('text',e.textId as string);if(e.kind==='relationLabel')ref('text',e.textId);if(e.kind==='reveal')ref('fact',e.factId);if(e.kind==='itemGrant')ref('item',e.itemId);if(e.kind==='status')ref('status',e.statusId);if(e.kind==='ending')ref('ending',e.endingId);if(e.kind==='npcKnowledge'){e.actorIds.forEach(id=>ref('character',id));ref('fact',e.factId);}if(e.kind==='setState')ref('state',e.stateId);if(e.kind==='identityGrant'||e.kind==='identityRevoke')ref('identity',e.identityId);if(e.kind==='identityGrant'&&e.redirectIdentityId)ref('identity',e.redirectIdentityId);if(e.kind==='setReceipt'){ref('receipt',e.receiptId);e.consumeAtEventIds.forEach(id=>ref('event',id));}}}}
  return [...new Set(errors)];
 }

@@ -14,15 +14,15 @@ import { canonicalIdentityName } from './ledger/affinityIdentity';
  * cap 由 `createAffinityCommandGate` 在命令层执行——模型加好感时超出部分直接削掉，
  * 而不是让数值涨上去再在表现层假装不亲近（那样存档与叙事会脱节）。
  *
- * 解除方式：**看关系标签**。当 `与玩家关系` 已表明其归属（阵营/后宫/心腹等），
- * 说明正典事件已经发生，cap 自动失效。不另建 flag，因为标签本来就是这件事的既有载体。
+ * 解除方式：肯定归属或有回执的当前名分。只传原文的调用点不能凭名分解除上限。
  *
- * 数据：11 条上限在人物包 `contentPacks/packs/characters/profiles.json` 的 `affinityCaps`，
+ * 数据：9 条上限在人物包 `contentPacks/packs/characters/profiles.json` 的 `affinityCaps`，
  * 权威来源是那份 JSON；`TS_AFFINITY_CAPS` 为空表，导出名与查询函数不变。
  */
 
 import { AFFINITY_TIERS } from './affinityLadder';
-import { JOINED_RELATION_RE as SETTLED_RELATION_RE } from './acquaintanceLedger';
+import { effectiveRelationLabelFrom } from './lineRelationLabels';
+import { JOINED_RELATION_RE, INTIMATE_TITLE_RE, affirmsRelation } from './acquaintanceLedger';
 import { CONTENT_PACKS } from '../contentPacks';
 import type { PackAffinityCap } from '../contentPacks/coreFormats';
 import { packEntityNames } from './stanceProfiles';
@@ -66,21 +66,21 @@ const ROMANCE_LINE_OWNER_NAMES = romanceLineOwnerNames([...lineSource.lines, ...
 /**
  * 取该角色当前的好感上限。返回 `null` 表示无上限。
  *
- * `relationLabel` 传入存档里的 `与玩家关系`：一旦标签已表明归属，说明正典加入事件
- * 已经发生，cap 自动失效——避免"人都进后宫了好感还卡在陌路"这种自相矛盾。
+ * 不带运行时证据的调用只认非名分归属；否定句、历史称呼均不解锁。
  */
-export function affinityCapFor(name: string, relationLabel?: string, displayName?: string): AffinityCap | null {
+export function affinityCapFor(name: string, relationLabel?: string, displayName?: string, runtime?: unknown): AffinityCap | null {
   const identityName = canonicalIdentityName(name) || displayName || name;
   if (GAME_NUMBERS.affinity.caps.liftForRomanceLineOwners && ROMANCE_LINE_OWNER_NAMES.has(identityName)) return null;
   const entry = AFFINITY_CAPS.find(item => item.names.includes(identityName));
   if (!entry) return null;
-  if (relationLabel && SETTLED_RELATION_RE.test(relationLabel)) return null;
+  const label = effectiveRelationLabelFrom(runtime, name, relationLabel);
+  if (affirmsRelation(label, JOINED_RELATION_RE) || affirmsRelation(label, INTIMATE_TITLE_RE)) return null;
   return entry;
 }
 
 /** 供 prompt 注入：说明这份距离感的由来，让模型演得出而不是硬顶着。 */
-export function formatAffinityCap(name: string, relationLabel?: string): string {
-  const entry = affinityCapFor(name, relationLabel);
+export function formatAffinityCap(name: string, relationLabel?: string, runtime?: unknown, characterId?: string): string {
+  const entry = affinityCapFor(characterId || name, relationLabel, name, runtime);
   if (!entry) return '';
   const tier = AFFINITY_TIERS.find(t => entry.cap >= t.min && entry.cap <= t.max);
   return `  【关系上限】当前最多到「${tier?.name || ''}」（好感 ${entry.cap}）：${entry.reason}再多的好意也只会停在这条线上——不得写成她已归属于你，也不得让她主动越过这层。`;

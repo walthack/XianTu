@@ -1,6 +1,7 @@
 import { gameTimeMinutes } from '@/utils/time';
 import { splitRecordPath } from './ledger/affinityIdentity';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { claimsIntimateTitle } from './acquaintanceLedger';
 /**
  * 好感阶梯（R3-9 / R3 项 5「好感分阶段化」）——`社交.关系.<NPC>.好感度` 的**单一真值源**。
  *
@@ -203,6 +204,8 @@ export interface AffinityGateDecision {
  * · `add` 受单回合净变化上限约束，且**按 NPC 跨命令累计**——只钳单条的话，
  *   模型拆成三条 +15 就绕过去了。
  *
+ * · 同一道门也拦模型写亲密名分（`与玩家关系`）：名分只由人物线确认事件写入，见门内注释。
+ *
  * 只作用于 LLM 命令通道；引擎自身不经过此门。
  */
 export interface AffinityGateContext {
@@ -219,6 +222,10 @@ export function createAffinityCommandGate(context: AffinityGateContext = {}) {
     const cmd = command as Record<string, unknown>;
     const key = typeof cmd.key === 'string' ? cmd.key : '';
     const tokens=splitRecordPath(key);
+    // 同一道门也拦模型写亲密名分，判定见 guardRelationTitleWrite。整条 `set 社交.关系.<NPC> = {…}` 在到这里之前已被拆成逐字段 set。
+    if (tokens[0]==='社交'&&tokens[1]==='关系'&&tokens.length===4&&tokens[3]==='与玩家关系') {
+      return guardRelationTitleWrite(cmd, name => context.lookup?.(name)?.relationLabel);
+    }
     const matched=tokens[0]==='社交'&&tokens[1]==='关系'&&tokens.length===4&&tokens[3]==='好感度' ? [key,tokens[2]] : null;
     if (!matched) return { command: cmd };
 
@@ -273,6 +280,45 @@ export function createAffinityCommandGate(context: AffinityGateContext = {}) {
       warning: `好感度单回合净变化钳制 ${delta} → ${allowed}（${key}，本回合已用 ${used}）`,
     };
   };
+}
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * 模型不得往 `与玩家关系` 里写亲密名分（规则库 R-033 2026-12-25「好感与名分独立双轴」、R-087）：名分只由独立人物线的确认事件写入。
+ * 模型可以改普通关系名（朋友、同伴、敌对、主从……）。值与存档现有标签逐字相同的放行（没有写入新东西）；删除、改成普通关系名不拦。
+ *
+ * 两处用同一个判定：每回合的命令门（预处理阶段，见 createAffinityCommandGate），以及校验链在路径归一化之后的复核
+ * （modelCommandPipeline.ts）——预处理认不出的路径写法，归一化之后在这里照样拦住。按最终路径和载荷判，三种写法都管：
+ *   - 单字段 `社交.关系.<人>.与玩家关系`：整条丢弃；
+ *   - 整人 `社交.关系.<人> = {…}`、父容器 `社交.关系 = {<人>: {…}}`、`社交 = {关系: {…}}`：只去掉名分那一项，其余字段照写。
+ * currentLabelOf：按指令里写的人物键（id 或名字）取存档现有标签。
+ */
+export function guardRelationTitleWrite(command: Record<string, unknown>, currentLabelOf: (npcRef: string) => string | undefined): AffinityGateDecision {
+  const tokens = splitRecordPath(typeof command.key === 'string' ? command.key : '');
+  if (tokens[0] !== '社交' || (tokens.length > 1 && tokens[1] !== '关系') || !tokens.length) return { command };
+  if (command.action === 'delete' || command.action === 'unset') return { command };
+  const blocked = (npcRef: string, value: unknown) => claimsIntimateTitle(value) && value !== currentLabelOf(npcRef);
+  if (tokens.length >= 4) {
+    if (tokens[3] !== '与玩家关系' || !blocked(tokens[2], command.value)) return { command };
+    return { command: null, warning: `拒绝模型写入亲密名分「${String(command.value)}」（名分只由人物线确认事件写入）：${String(command.key)}` };
+  }
+  // 整人、父容器：在载荷里找到每个人的 与玩家关系，只去掉声称名分的那一项。
+  const dropped: string[] = [];
+  const stripPerson = (npcRef: string, person: unknown): unknown => {
+    if (!isPlainObject(person) || !blocked(npcRef, person.与玩家关系)) return person;
+    dropped.push(`${npcRef}「${String(person.与玩家关系)}」`);
+    const rest = { ...person };
+    delete rest.与玩家关系;
+    return rest;
+  };
+  const stripRelations = (relations: unknown): unknown =>
+    isPlainObject(relations) ? Object.fromEntries(Object.entries(relations).map(([npcRef, person]) => [npcRef, stripPerson(npcRef, person)])) : relations;
+  const value = tokens.length === 3 ? stripPerson(tokens[2], command.value)
+    : tokens.length === 2 ? stripRelations(command.value)
+    : isPlainObject(command.value) && '关系' in command.value ? { ...command.value, 关系: stripRelations(command.value.关系) } : command.value;
+  if (!dropped.length) return { command };
+  return { command: { ...command, value }, warning: `拒绝模型写入亲密名分 ${dropped.join('、')}（名分只由人物线确认事件写入），其余字段照写：${String(command.key)}` };
 }
 
 const STANCE_LABEL: Record<AffinityStance, string> = {

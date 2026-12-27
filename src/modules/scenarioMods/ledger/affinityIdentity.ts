@@ -19,9 +19,10 @@ for (const entity of overrides.entities) for (const alias of entity.aliases.filt
 
 export function splitRecordPath(path: string): string[] {
   // Canon ids contain dots: bracket notation preserves them as one property.
+  // 单引号括号（社交['关系']）与双引号同样算一个属性：执行器（lodash toPath）两种都认，这里漏认的话命令门就看不出写的是哪个字段。
   const parts: string[] = [];
-  const pattern = /\["((?:\\.|[^"\\])*)"\]|[^.\[\]]+/g;
-  for (const hit of path.matchAll(pattern)) parts.push(hit[1] === undefined ? hit[0] : JSON.parse('"' + hit[1] + '"'));
+  const pattern = /\["((?:\\.|[^"\\])*)"\]|\['((?:\\.|[^'\\])*)'\]|[^.\[\]]+/g;
+  for (const hit of path.matchAll(pattern)) parts.push(hit[1] !== undefined ? JSON.parse('"' + hit[1] + '"') : hit[2] !== undefined ? hit[2].replace(/\\(.)/g, '$1') : hit[0]);
   return parts;
 }
 export function npcRecordPath(id: string, field = ''): string {
@@ -30,6 +31,16 @@ export function npcRecordPath(id: string, field = ''): string {
 function uniqueId(name: string, characters: Character[]): string | undefined {
   const current = characters.filter(c => c.name === name || c.id === name);
   const candidates = new Set(current.length ? current.map(c=>c.id) : names.get(name) || []);
+  return candidates.size === 1 ? [...candidates][0] : undefined;
+}
+/** 旧关系的键和显示名必须共同指向唯一候选。只读投影和补 ID 共用。 */
+export function legacyRelationshipId(key: string, name: unknown, characters: Character[]): string | undefined {
+  const candidates = new Set<string>();
+  for (const ref of [key, name]) {
+    if (typeof ref !== 'string' || !ref) continue;
+    const id = uniqueId(ref, characters);
+    if (id) candidates.add(id);
+  }
   return candidates.size === 1 ? [...candidates][0] : undefined;
 }
 export function resolveRelationshipId(save: Save, reference: string, characters: Character[] = []): string | undefined {
@@ -63,13 +74,7 @@ export function backfillRelationshipIds(save: Save, characters: Character[] = []
     const profile = value as Profile & { 原关系键?: string; 身份待核?: boolean; 原角色ID?: string };
     let id = profile.角色ID;
     if (id && (claimed.get(id)||0)>1) { profile.原角色ID=id; id=undefined; profile.身份待核=true; }
-    if (!id && !profile.身份待核) {
-      const candidates = new Set<string>();
-      for (const name of new Set([key,profile.名字].filter((x): x is string => Boolean(x)))) {
-        const found=uniqueId(name,characters); if(found) candidates.add(found);
-      }
-      if(candidates.size===1) id=[...candidates][0];
-    }
+    if (!id && !profile.身份待核) id = legacyRelationshipId(key, profile.名字, characters);
     if (!id || (records[id] && id !== key && records[id] !== value)) {
       profile.身份待核=true;
       id=newLocalCharacterId();
