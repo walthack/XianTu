@@ -100,7 +100,7 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
       stance: runtime.stanceStates?.[characterId]?.stance || runtime.stanceStates?.[character.name]?.stance,
       gate: { standingOf, characterId },
     }));
-    const cap = formatAffinityCap(character.name, label);
+    const cap = formatAffinityCap(character.name, label, runtime, characterId);
     if (cap) lines.push(cap.trim());
   }
   const gates = notes

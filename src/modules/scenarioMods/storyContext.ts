@@ -16,7 +16,7 @@ import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandin
 import { effectiveRelationLabelFrom } from './lineRelationLabels';
 import { formatAffinityCap } from './affinityCaps';
 import { computePresentNames, departedPresentNames, formatAbsenceGuard, partyPresentNames } from './presence';
-import { formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
+import { claimsCurrentRelation, formatAcquaintance, type AcquaintanceLedger } from './acquaintanceLedger';
 import {
   AFFINITY_THRESHOLDS,
   MISMATCH_HOSTILE_ABOVE,
@@ -448,7 +448,7 @@ const BOTTOMLINE_REVEAL_FAVOR = AFFINITY_THRESHOLDS.bottomLineReveal;
 const ALLY_RELATION = /同伴|伙伴|队友|道侣|伴侣|挚友|知己|情人|爱慕|恋|妾|后宫|侍妾|奴|婢|主仆|仆|结义|亲密|归顺|臣服|忠/;
 export const BOTTOMLINE_HIDDEN_NOTE = '【底线】（尚未与其深交，未摸透此人底线/原则；按其性格与当前立场行事即可，勿臆断其道德红线）';
 export function shouldRevealBottomLine(fav: number, label: string): boolean {
-  return fav >= BOTTOMLINE_REVEAL_FAVOR || ALLY_RELATION.test(label || '');
+  return fav >= BOTTOMLINE_REVEAL_FAVOR || claimsCurrentRelation(label, ALLY_RELATION);
 }
 
 function privateFactUnlocked(runtime: StoryRuntime, fact: ScenarioNpcPrivateKnowledgeFact): boolean {
@@ -696,7 +696,7 @@ function formatFocusedCharacter(
       gate: { standingOf, characterId: character.id },
     }));
     // 关系上限：说明这份距离感的由来，让模型演得出而不是硬顶着不亲近。
-    const capLine = formatAffinityCap(character.name, label);
+    const capLine = formatAffinityCap(character.name, label, runtime, character.id);
     if (capLine) lines.push(capLine);
   }
   // 在场门槛：档案照常注入（防 OOC），但不在场者不得登场——挡住"玩家点个名就把人召唤出来"。
@@ -1156,11 +1156,11 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   if (relations && typeof relations === 'object') {
     for (const [key, npc] of Object.entries(relations)) {
       if (!npc || typeof npc !== 'object') continue;
-      const label = String(npc.与玩家关系 || '');
+      const label = effectiveRelationLabelFrom(runtime, npc.角色ID || key, npc.与玩家关系);
       const fav = Number(npc.好感度);
       if (!label || !Number.isFinite(fav)) continue;
       const hostile = /敌对|仇|死敌|敌人/.test(label);
-      const intimate = /亲密|爱慕|情人|道侣|挚友|伴侣|主仆|主从|侍妾|后宫|夫妻|夫君|奴婢/.test(label);
+      const intimate = claimsCurrentRelation(label, /亲密|爱慕|情人|道侣|挚友|伴侣|主仆|主从|侍妾|后宫|夫妻|夫君|奴婢/);
       if ((hostile && fav > MISMATCH_HOSTILE_ABOVE) || (intimate && fav <= MISMATCH_INTIMATE_AT_OR_BELOW)) mismatches.push(`${(npc as { 名字?: string }).名字 || key}（${label}，好感 ${fav}，${tierOf(fav).name}）`);
       if (mismatches.length >= 4) break;
     }

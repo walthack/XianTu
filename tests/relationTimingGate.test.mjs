@@ -1,3 +1,4 @@
+import { confirmedReceipt } from './relationReceiptFixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -34,7 +35,7 @@ const resolve = async (name, stageId) => ((await resolveCharacter(name, stageId)
  */
 const confirmTitles = save => {
   save.世界.状态.剧本模组.lineRelationLabels = Object.fromEntries(Object.entries(save.社交.关系).filter(([, npc]) => npc?.与玩家关系)
-    .map(([key, npc]) => [npc.角色ID || key, { label: npc.与玩家关系, atTurn: 0, textId: 'test', lineId: 'test', eventId: 'test', receiptId: 'test' }]));
+    .map(([key, npc]) => [npc.角色ID || key, confirmedReceipt(save.世界.状态.剧本模组, npc.角色ID || key, npc.与玩家关系)]));
   return save;
 };
 /** 最小存档：一位人物在某关的静态还原结果＋存档里的关系标签（带确认回执）＋相识账本。两个出提示词的入口都吃得下。 */

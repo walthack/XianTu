@@ -30,6 +30,12 @@ for (const field of ['capFor', 'format', 'displayFallback']) {
     .filter(([key]) => !removedCapProbes.has(key.split('|')[0]))
     .map(([key, value]) => [key, field === 'format' ? value : reindexCap(value)]));
 }
+// 探针只传原文，不提供确认回执。未确认「后宫」与「相识」的上限、说明相同。
+for (const key of Object.keys(affinitySnapshot.capFor).filter(key => key.endsWith('|后宫'))) {
+  const neutral = key.replace(/后宫$/, '相识');
+  affinitySnapshot.capFor[key] = affinitySnapshot.capFor[neutral];
+  if (affinitySnapshot.format[neutral]) affinitySnapshot.format[key] = affinitySnapshot.format[neutral];
+}
 affinitySnapshot.probeCount = count(affinitySnapshot.capFor);
 
 // 2026-12-26 旧抽取误伤清洗：角色总表删掉 5 个错挂／泛称别名（殇侯「山长」实指严君平；尹馥兰「兰姑」是另一个人；成光「贱婢」、秦桧「秦某」、贾文和「贾某」是泛称或自称，不是别名）。

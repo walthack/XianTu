@@ -17,16 +17,16 @@
  * 里，这个人的预填关系名还是同一句旧文。证据不在的（静态预填已经是现文）原文留着不动，它算不算数由确认回执管（lineRelationLabels.ts）。
  * 记忆只换逐字命中的那几条，别的记录的顺序和次数不动。
  *
- * 关系记录按人物 id 找；姓名键、没写角色 ID 的旧记录按键或名字唯一对上这个人也认，不会漏。
+ * 关系记录按人物 id 找；没写角色 ID 时复用补 ID 的唯一候选判断。
  *
  * 相识账本：旧预填标签里带归属词的（「情人」「夫妻」「侍妾」），当初被账本当成「已归入」记了一笔。标签投影成不再表示归属的文字时，
- * 这一笔跟着降回「见过」（encountered）——账本里「已归入」只可能来自关系标签，而这条标签就是那句旧预填。
+ * 只修正没有独立事件或后续回合证据的旧预填账。
  *
  * 对照表 legacyRelationText.json 由国家线解耦（PR #285）之前与现在的关卡文件逐关比对得出，范围见表头 note。
  */
 import type { SaveData } from '@/types/game';
 import table from './legacyRelationText.json';
-import { relationshipOf, resolveRelationshipId } from './ledger/affinityIdentity';
+import { legacyRelationshipId } from './ledger/affinityIdentity';
 import { relationLabelMatchesReceipt } from './lineRelationLabels';
 import { JOINED_RELATION_RE, affirmsRelation } from './acquaintanceLedger';
 
@@ -68,18 +68,18 @@ function projectMemories(list: unknown, known: TextMap | undefined): { list: unk
   return { list: changed ? next : list, changed };
 }
 
-type RelationRecord = { 角色ID?: unknown; 名字?: unknown; 与玩家关系?: unknown; 记忆?: unknown };
-const NO_RECORDS = { 社交: { 关系: {} } };
-/**
- * 这个人的关系记录。按角色 ID 找；找不到时再认姓名键、没写角色 ID 的旧记录（读档修补在补人物 ID 之前跑）：
- * 记录键或名字唯一对上这个人、且这样的记录只有一条才算。只读，不在这里补 ID。
- */
-function recordOf(save: any, characterId: string, characters: Array<{ id: string; name: string }>): RelationRecord | undefined {
-  const byId = relationshipOf(save, characterId)?.profile as RelationRecord | undefined;
-  if (byId) return byId;
-  const named = (Object.entries(save?.社交?.关系 || {}) as Array<[string, RelationRecord]>).filter(([key, npc]) => npc && typeof npc === 'object' && !npc.角色ID
-    && [key, npc.名字].some(name => typeof name === 'string' && resolveRelationshipId(NO_RECORDS, name, characters) === characterId));
-  return named.length === 1 ? named[0][1] : undefined;
+type RelationRecord = { 角色ID?: string; 身份待核?: boolean; 名字?: unknown; 与玩家关系?: unknown; 记忆?: unknown };
+
+/** 投影在补 ID 前也会执行。先收集唯一记录，待核和重复认领一律不动。 */
+function uniqueRecords(save: any): Map<string, RelationRecord | undefined> {
+  const characters = save?.世界?.状态?.剧本模组?.canon?.characters || [];
+  const records = new Map<string, RelationRecord | undefined>();
+  for (const [key, npc] of Object.entries<RelationRecord>(save?.社交?.关系 || {})) {
+    if (!npc || typeof npc !== 'object' || npc.身份待核) continue;
+    const id = npc.角色ID || legacyRelationshipId(key, npc.名字, characters);
+    if (id) records.set(id, records.has(id) ? undefined : npc);
+  }
+  return records;
 }
 
 /** 一份运行时的 canon：人物归属职分、预填关系名、预填共同记忆。seen 收下投影前各人的预填关系名（社交层标签的来源证据）。 */
@@ -89,7 +89,7 @@ function projectRuntimeCanon(runtime: any, seen: Map<string, Set<string>>): numb
   for (const declared of Array.isArray(runtime?.canon?.playerRelationships) ? runtime.canon.playerRelationships : []) {
     const entry = own(LEGACY, declared?.characterId);
     if (!entry) continue;
-    const relation = own(entry.relation, declared.relation);
+    const relation = declared.establishedBeforeStart === true ? undefined : own(entry.relation, declared.relation);
     if (relation !== undefined) {
       seen.set(declared.characterId, (seen.get(declared.characterId) || new Set<string>()).add(declared.relation));
       declared.relation = relation; changed++;
@@ -109,14 +109,16 @@ export function projectLegacyStaticRelations(save: SaveData): number {
   let changed = projectRuntimeCanon(anySave?.世界?.状态?.剧本模组, prefilled);
   // 地图入口关里存着出发关的运行时快照，返回时原样恢复：一并投影。
   changed += projectRuntimeCanon(anySave?.系统?.扩展?.mapEntryResume?.runtime, prefilled);
-  const characters = anySave?.世界?.状态?.剧本模组?.canon?.characters || [];
+  const records = uniqueRecords(anySave);
   for (const [characterId, entry] of Object.entries(LEGACY)) {
-    const profile = recordOf(anySave, characterId, characters);
+    const profile = records.get(characterId);
     if (!profile) continue;
     const relation = own(entry.relation, profile.与玩家关系);
     if (relation !== undefined && prefilled.get(characterId)?.has(String(profile.与玩家关系)) && !relationLabelMatchesReceipt(anySave?.世界?.状态?.剧本模组, characterId, profile.与玩家关系)) {
       const acquaintance = anySave?.世界?.状态?.剧本模组?.acquaintances?.[characterId];
-      if (acquaintance?.kind === 'joined' && affirmsRelation(profile.与玩家关系, JOINED_RELATION_RE) && !affirmsRelation(relation, JOINED_RELATION_RE)) acquaintance.kind = 'encountered';
+      if (acquaintance?.kind === 'joined' && acquaintance.characterId === characterId
+        && !acquaintance.atEventId && !acquaintance.atWorldTurn
+        && affirmsRelation(profile.与玩家关系, JOINED_RELATION_RE) && !affirmsRelation(relation, JOINED_RELATION_RE)) acquaintance.kind = 'encountered';
       profile.与玩家关系 = relation;
       changed++;
     }

@@ -589,7 +589,7 @@ test('关系标签表明已归属时上限自动失效（正典事件已发生�
   const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
   assert.ok(affinityCapFor('惊理', '陌生人'), '未入队时应有上限');
   assert.equal(affinityCapFor('惊理', '心腹'), null, '已归属则上限失效');
-  assert.equal(affinityCapFor('蛇夫人', '后宫'), null);
+  assert.equal(affinityCapFor('蛇夫人', '后宫')?.cap, 19, '只传原文不能确认名分');
   assert.equal(affinityCapFor('泉玉姬', '奴婢'), null);
 });
 

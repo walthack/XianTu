@@ -12,6 +12,7 @@ if (!globalThis.localStorage || typeof globalThis.localStorage.getItem !== 'func
   globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: key => values.delete(key), clear: () => values.clear() };
 }
 
+const { confirmedReceipt } = await import('./relationReceiptFixture.mjs');
 const A = await loadTs('../src/modules/scenarioMods/acquaintanceLedger.ts');
 const BC = await loadTs('../src/modules/scenarioMods/beatConsequences.ts');
 const L = await loadTs('../src/modules/scenarioMods/lineRelationLabels.ts');
@@ -150,12 +151,12 @@ test('P1-1 校验链自己再核一次（不靠预处理）：归一化后的单
   assert.equal((await run([{ action: 'set', key: '社交.关系.孙寿.与玩家关系', value: '亦敌亦友' }])).validCommands.length, 1);
   assert.equal((await run([{ action: 'delete', key: '社交.关系.孙寿.与玩家关系' }])).validCommands.length, 1);
   const same = await run([{ action: 'set', key: '社交.关系.孙寿.与玩家关系', value: '情人' }], save => {
-    recordOf(save, SUN_SHOU).与玩家关系 = '情人'; rtOf(save).lineRelationLabels = { [SUN_SHOU]: lineReceipt('情人') };
+    recordOf(save, SUN_SHOU).与玩家关系 = '情人'; rtOf(save).lineRelationLabels = { [SUN_SHOU]: confirmedReceipt(rtOf(save), SUN_SHOU, '情人') };
   });
   assert.equal(same.validCommands.length, 1);
   // 多一个空格就不是同文。
   const padded = await run([{ action: 'set', key: '社交.关系.孙寿.与玩家关系', value: '情人 ' }], save => {
-    recordOf(save, SUN_SHOU).与玩家关系 = '情人'; rtOf(save).lineRelationLabels = { [SUN_SHOU]: lineReceipt('情人') };
+    recordOf(save, SUN_SHOU).与玩家关系 = '情人'; rtOf(save).lineRelationLabels = { [SUN_SHOU]: confirmedReceipt(rtOf(save), SUN_SHOU, '情人') };
   });
   assert.equal(padded.validCommands.length, 0);
 });
@@ -243,7 +244,7 @@ test('P1-3 跨关：没有回执的名分标签原文留着，但不算名分确
 test('P1-3 跨关：人物线回执确认过的同一条标签照旧算名分确立，两路提示词按它写', () => {
   const start = saveAtFirst();
   recordOf(start, NING_YU).与玩家关系 = '正妻';
-  L.noteLineRelationLabel(rtOf(start), NING_YU, lineReceipt('正妻'));
+  L.noteLineRelationLabel(rtOf(start), NING_YU, confirmedReceipt(rtOf(start), NING_YU, '正妻'));
   const after = transition(start);
   assert.equal(L.relationLabelConfirmed(after, NING_YU), true);
   assert.equal(L.effectiveRelationLabel(after, NING_YU), '正妻');
@@ -262,7 +263,7 @@ test('P1-3 读档：han-mid 孙寿标签改成没有回执的名分，两路提�
     assert.equal(relationStandingOf(save, SUN_SHOU), 'unattached', label);
     assert.doesNotMatch(buildScenarioStoryPrompt(save, '孙寿'), /老公/, label);
     assert.doesNotMatch(cardText(save, SUN_SHOU), /老公/, label);
-    rtOf(save).lineRelationLabels = { [SUN_SHOU]: lineReceipt(label) };
+    rtOf(save).lineRelationLabels = { [SUN_SHOU]: confirmedReceipt(rtOf(save), SUN_SHOU, label) };
     assert.equal(relationStandingOf(save, SUN_SHOU), 'bonded', `${label}（有回执）`);
     assert.match(buildScenarioStoryPrompt(save, '孙寿'), /老公/, `${label}（有回执）`);
   }
@@ -278,7 +279,7 @@ test('P1-3 有效关系标签：只去掉没确认的名分那一段，别的原
   assert.equal(relationStandingOf(save('主仆'), SUN_SHOU), 'joined');
   assert.equal(relationStandingOf(save('情人'), SUN_SHOU), 'unattached');
   const confirmed = save('情人');
-  rtOf(confirmed).lineRelationLabels = { [SUN_SHOU]: lineReceipt('情人') };
+  rtOf(confirmed).lineRelationLabels = { [SUN_SHOU]: confirmedReceipt(rtOf(confirmed), SUN_SHOU, '情人') };
   assert.equal(L.relationLabelConfirmed(confirmed, SUN_SHOU), true);
   for (const drift of ['情人 ', ' 情人', '情人\n']) {
     recordOf(confirmed, SUN_SHOU).与玩家关系 = drift;
@@ -454,4 +455,193 @@ test('P1-6 对照：直接开档预填已经写进存档，两路提示词照旧
   assert.ok(block.includes(`与玩家：${declared.relation}（好感 ${declared.favorability}）`), block);
   assert.ok(block.includes(`共同记忆：${declared.memories[0].slice(0, 12)}`));
   assert.match(cardText(direct, WU_ER_LANG), new RegExp(`好感 ${declared.favorability}`));
+});
+
+// PR #293 第二轮，复用第一轮的真实命令链、关卡和两路提示词。
+const { validateLoadedSave } = await loadTs('../src/utils/saveLoadFallback.ts');
+const JING_LI = 'liuchao.character.jing_li';
+async function reload(save) {
+  const result = await validateLoadedSave('r2', 'slot', JSON.parse(JSON.stringify(save)), { keep: 0, readBackup: async () => null });
+  assert.equal(result.status, 'ok');
+  const data = result.data;
+  LR.applyLoadRepairs(data);
+  ID.backfillRelationshipIds(data, rtOf(data).canon.characters, () => {});
+  LEGACY.projectLegacyStaticRelations(data);
+  resolveScenarioCharacters(rtOf(data).canon.characters, rtOf(data).modId);
+  return data;
+}
+const settle = (save, effect) => BC.settleBeatConsequences(save, rtOf(save), { id: 'r2.event', consequences: [effect] }, 'act', 'success', () => true);
+
+test('R2 A 模型和国家线检查、结算同判名分，国家线另禁归属', async () => {
+  for (const [label, allowed] of [['结发之妻', false], ['程宗扬的结发之妻', false], ['不是朋友乃是正妻', false],
+    ['朋友而非情人', true], ['不再是情人', true], ['吕冀之妻', true], ['秦桧之妻', true], ['主仆', true]]) {
+    const save = loadLikeGame('han-mid');
+    const npc = recordOf(save, SUN_SHOU);
+    const before = npc.与玩家关系;
+    const commands = await runModelCommands(save, [{ action: 'set', key: '社交.关系.孙寿.与玩家关系', value: label }]);
+    assert.equal(commands.length, Number(allowed), label);
+    assert.equal(npc.与玩家关系, allowed ? label : before, label);
+    if (!allowed) {
+      assert.ok(!buildScenarioStoryPrompt(save, '孙寿').includes(label), label);
+      assert.ok(!cardText(save, SUN_SHOU).includes(label), label);
+    }
+    npc.与玩家关系 = before;
+    const effect = { kind: 'relationLabel', characterId: SUN_SHOU, relation: label };
+    const country = allowed && label !== '主仆';
+    assert.equal(BC.checkBeatConsequence(effect, { characterIds: new Set([SUN_SHOU]) }) === undefined, country, label);
+    assert.equal(settle(save, effect), Number(country), label);
+    assert.equal(npc.与玩家关系, country ? label : before, label);
+  }
+});
+
+test('R2 B 读档后残缺、混合、错人回执不解锁，完整提示词不泄露原文', async () => {
+  for (const receipt of [{ label: '正妻' }, { ...lineReceipt('正妻'), atTurn: -1 }, { ...lineReceipt('正妻'), textId: '' },
+    { ...lineReceipt('正妻'), characterId: NING_YU }, { ...lineReceipt('正妻'), initialStageId: 'lyl.han_palace_endgame' },
+    { label: '正妻', initialStageId: 'lyl.han_palace_endgame', atTurn: 0 }, undefined]) {
+    const original = loadLikeGame('han-mid');
+    const label = receipt ? '正妻' : '情人';
+    Object.assign(recordOf(original, SUN_SHOU), { 与玩家关系: label, 好感度: 0 });
+    rtOf(original).lineRelationLabels = { [SUN_SHOU]: receipt };
+    const save = await reload(original);
+    assert.equal(recordOf(save, SUN_SHOU).与玩家关系, label);
+    assert.equal(relationStandingOf(save, SUN_SHOU), 'unattached');
+    assert.doesNotMatch(buildScenarioStoryPrompt(save, '孙寿'), /老公|孙寿（(?:情人|正妻)，好感|与玩家：(?:情人|正妻)/);
+    const control = clone(save);
+    delete recordOf(control, SUN_SHOU).与玩家关系;
+    assert.equal(cardText(save, SUN_SHOU), cardText(control, SUN_SHOU));
+    assert.equal(buildScenarioStoryPrompt(save, '孙寿'), buildScenarioStoryPrompt(control, '孙寿'));
+  }
+});
+
+test('R2 C 惊理无回执和否定名分都不解除 19 上限，模型分批写入亦然', async () => {
+  for (const label of ['相识', '情人', '不再是情人', '朋友而非情人', '不是主仆', '心腹']) {
+    const save = loadLikeGame('han-mid');
+    const npc = recordOf(save, JING_LI);
+    Object.assign(npc, { 好感度: 19, 与玩家关系: '相识' });
+    if (label === '情人') npc.与玩家关系 = label;
+    else await runModelCommands(save, [{ action: 'set', key: '社交.关系.惊理.与玩家关系', value: label }]);
+    assert.equal(npc.与玩家关系, label);
+    const other = clone(save);
+    await runModelCommands(save, [{ action: 'add', key: '社交.关系.惊理.好感度', value: 3 }]);
+    settle(other, { kind: 'affinityGrant', characterId: JING_LI, grade: 'normal', requirePresent: false });
+    for (const data of [save, other]) assert.equal(recordOf(data, JING_LI).好感度, label === '心腹' ? 22 : 19, label);
+  }
+});
+
+test('R2 D 孙寿键与凝羽名字冲突、身份待核，投影和补 ID 均保留原文及历史', async () => {
+  for (const conflict of [true, false]) {
+    const save = loadFixture('han-mid');
+    const npc = recordOf(save, SUN_SHOU);
+    delete save.社交.关系[SUN_SHOU];
+    delete npc.角色ID;
+    delete npc.原关系键;
+    if (conflict) npc.名字 = '凝羽';
+    else npc.身份待核 = true;
+    npc.记忆 = ['本局记忆', '本局记忆'];
+    save.社交.关系.孙寿 = npc;
+    const ledger = clone(rtOf(save).acquaintances[SUN_SHOU]);
+    const after = await reload(save);
+    const local = Object.values(after.社交.关系).find(item => item.原关系键 === '孙寿');
+    assert.ok(local.身份待核);
+    assert.equal(local.与玩家关系, '情人');
+    assert.deepEqual(local.记忆, npc.记忆);
+    assert.deepEqual(rtOf(after).acquaintances[SUN_SHOU], ledger);
+  }
+});
+
+test('R2 D 旧预填同文仍保留有独立事件的 joined', async () => {
+  const save = loadFixture('han-mid');
+  const ledger = rtOf(save).acquaintances[SUN_SHOU];
+  ledger.atEventId = 'r2.join';
+  const after = await reload(save);
+  assert.equal(recordOf(after, SUN_SHOU).与玩家关系, '虚与委蛇');
+  assert.deepEqual(rtOf(after).acquaintances[SUN_SHOU], ledger);
+});
+
+test('R2 E 先删除再切关、再读档，两路提示词都不恢复预填，直接开档保留', async () => {
+  for (const target of [read('lcq.stage_02'), fourth]) {
+    const start = saveAtFirst(target);
+    const declared = prefill(target, NING_YU);
+    const commands = await runModelCommands(start, [{ action: 'delete', key: '社交.关系.凝羽.与玩家关系' }]);
+    assert.equal(commands.length, 1);
+    assert.equal(Object.hasOwn(recordOf(start, NING_YU), '与玩家关系'), false);
+    const after = transition(start, target);
+    for (const data of [after, await reload(after)]) {
+      assert.equal(Object.hasOwn(recordOf(data, NING_YU), '与玩家关系'), false);
+      assert.match(focusBlock(data, '凝羽'), /与玩家：好感 5/);
+      assert.ok(!cardText(data, NING_YU).includes(declared.relation));
+    }
+    const direct = directOpen(target);
+    assert.equal(recordOf(direct, NING_YU).与玩家关系, declared.relation);
+    assert.ok(focusBlock(direct, '凝羽').includes('与玩家：' + declared.relation));
+  }
+});
+
+test('R2 B/C 同一人物线的完成拍、线主人、动作和文字必须吻合，确认后方可解除自身上限', async () => {
+  const original = loadLikeGame('han-mid');
+  const rt = rtOf(original);
+  Object.assign(recordOf(original, JING_LI), { 好感度: 19, 与玩家关系: '情人' });
+  const valid = confirmedReceipt(rt, JING_LI, '情人');
+  rt.lineRelationLabels = { [JING_LI]: valid };
+  const save = await reload(original);
+  assert.equal(relationStandingOf(save, JING_LI), 'bonded');
+  const grant = { kind: 'affinityGrant', characterId: JING_LI, grade: 'normal', requirePresent: false };
+  assert.equal(settle(save, grant), 1);
+  assert.equal(recordOf(save, JING_LI).好感度, 22);
+  for (const patch of [{ atTurn: 2 }, { characterId: SUN_SHOU }, { eventId: '' }, { textId: 'other' },
+    { lineId: 'other' }, { receiptId: 'bad' }, { label: '情人 ' }, { initialStageId: rt.modId }]) {
+    rt.lineRelationLabels[JING_LI] = { ...valid, ...patch };
+    assert.equal(L.relationLabelConfirmed(original, JING_LI), false, JSON.stringify(patch));
+  }
+  rt.lineRelationLabels[SUN_SHOU] = valid;
+  recordOf(original, SUN_SHOU).与玩家关系 = valid.label;
+  assert.equal(L.relationLabelConfirmed(original, SUN_SHOU), false);
+  rt.lineRelationLabels[JING_LI] = valid;
+  delete rt.questLineState.receipts[valid.lineId];
+  assert.equal(L.relationLabelConfirmed(original, JING_LI), false);
+  assert.equal(settle(original, grant), 0);
+  assert.equal(recordOf(original, JING_LI).好感度, 19);
+});
+
+test('R2 B 初始回执核对声明、本人和签发关，携带到下一关仍有效', async () => {
+  const stage = clone(first);
+  Object.assign(prefill(stage, NING_YU), { relation: '正妻', establishedBeforeStart: true });
+  const original = directOpen(stage);
+  const rt = rtOf(original);
+  const receipt = rt.lineRelationLabels[NING_YU];
+  assert.equal(L.relationLabelConfirmed(original, NING_YU), true);
+  for (const patch of [{ characterId: SUN_SHOU }, { atTurn: 0.5 }, { initialStageId: 'unknown' }, { eventId: 'mixed' }, { label: '正妻 ' }]) {
+    rt.lineRelationLabels[NING_YU] = { ...receipt, ...patch };
+    assert.equal(L.relationLabelConfirmed(original, NING_YU), false);
+  }
+  rt.lineRelationLabels[NING_YU] = receipt;
+  rt.nextStageId = rt.nextStageReadyId = fourth.manifest.id;
+  const after = await reload(transition(original));
+  assert.equal(L.relationLabelConfirmed(after, NING_YU), true);
+  assert.equal(relationStandingOf(after, NING_YU), 'bonded');
+});
+
+test('R2 A/C 否定归属和第三人称谓不揭示底线，不触发失配；国家线不能绕写主仆', async () => {
+  const { shouldRevealBottomLine } = await loadTs('../src/modules/scenarioMods/storyContext.ts');
+  for (const label of ['不再是情人', '朋友而非情人', '不是主仆', '吕冀的情人']) {
+    assert.equal(shouldRevealBottomLine(0, label), false, label);
+    const save = loadLikeGame('han-mid');
+    Object.assign(recordOf(save, SUN_SHOU), { 好感度: 0, 与玩家关系: label });
+    assert.ok(!buildScenarioStoryPrompt(save, '孙寿').includes('孙寿（' + label + '，好感'));
+  }
+  assert.equal(shouldRevealBottomLine(0, '主仆'), true);
+  const save = loadLikeGame('han-mid');
+  const effect = { kind: 'relationLabel', characterId: SUN_SHOU, relation: '已是主仆' };
+  assert.match(BC.checkBeatConsequence(effect, { characterIds: new Set([SUN_SHOU]) }), /joined/);
+  assert.equal(settle(save, effect), 0);
+});
+
+test('R2 E 已登记者好感与记忆字段缺失，关系原文仍独立继承', () => {
+  const start = saveAtFirst();
+  const npc = recordOf(start, NING_YU);
+  delete npc.好感度;
+  delete npc.记忆;
+  const result = recordOf(transition(start), NING_YU);
+  assert.equal(result.与玩家关系, npc.与玩家关系);
+  for (const key of ['好感度', '记忆']) assert.equal(Object.hasOwn(result, key), false, key);
 });

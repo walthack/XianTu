@@ -95,7 +95,7 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
     apply: (e, c) => {
       const npc = relationshipOf(c.save, e.actorId)?.profile as any; if (!npc) throw Error(`line owner missing ${e.actorId}`);
       const delta = clampLineAffinityDelta(c.hostDelta ?? Number((LINE_RESOURCES.affinityWeights as any)[e.weightId])), from = Number(npc.好感度) || 0;
-      const cap = affinityCapFor(e.actorId, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, runtimeEntityName(c.r, e.actorId))?.cap ?? 100;
+      const cap = affinityCapFor(e.actorId, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, runtimeEntityName(c.r, e.actorId), { ...c.r, questLineState: c.state })?.cap ?? 100;
       const to = clampAffinity(delta > 0 ? Math.max(from, Math.min(cap, from + delta)) : from + delta); npc.好感度 = to;
       c.changes.push({ characterId: e.actorId, from, to, weightId: e.weightId, receiptId: c.receiptId, name: runtimeEntityName(c.r, e.actorId), eventId: c.event.id, eventName: c.event.name });
     },
@@ -111,7 +111,7 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
     apply: (e, c) => {
       const label = lineText(e.textId);
       (relationshipOf(c.save, e.actorId)!.profile as any).与玩家关系 = label;
-      noteLineRelationLabel(c.r, e.actorId, { label, textId: e.textId, lineId: c.line.id, eventId: c.event.id, receiptId: c.receiptId, atTurn: Number(c.r.worldTurn) || 0 }, runtimeEntityName(c.r, e.actorId));
+      noteLineRelationLabel(c.r, e.actorId, { label, textId: e.textId, lineId: c.line.id, eventId: c.event.id, receiptId: c.receiptId, atTurn: Number(c.r.worldTurn) || 0 }, runtimeEntityName(c.r, e.actorId), c.state);
     },
   },
   status: {

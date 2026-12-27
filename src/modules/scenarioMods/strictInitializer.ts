@@ -429,7 +429,7 @@ function noteEstablishedRelations(save: SaveData): SaveData {
     if (declared?.establishedBeforeStart !== true) continue;
     const npc = relationshipOf(save as any, declared.characterId)?.profile as { 与玩家关系?: unknown; 名字?: unknown } | undefined;
     if (!npc || npc.与玩家关系 !== declared.relation) continue;
-    noteLineRelationLabel(runtime, declared.characterId, { label: declared.relation, atTurn: Math.max(0, Number(runtime.worldTurn) || 0), initialStageId: String(runtime.modId || '') }, typeof npc.名字 === 'string' ? npc.名字 : undefined);
+    noteLineRelationLabel(runtime, declared.characterId, { label: declared.relation, atTurn: Math.max(0, Number(runtime.worldTurn) || 0), initialStageId: String(runtime.modId || ''), characterId: declared.characterId, establishedBeforeStart: true }, typeof npc.名字 === 'string' ? npc.名字 : undefined);
   }
   return save;
 }
@@ -671,9 +671,10 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   for (const [name, old] of Object.entries<any>(relationSnapshot)) {
     if (relations[name]) {
       const fresh = relations[name];
-      // 已登记的人只留本局真实攒下的记忆：新关预填的记忆（没经历过的共同往事、新关人物卡的背景）不并进来。
-      const keptMemories = Array.isArray(old?.记忆) ? old.记忆 : [];
-      relations[name] = { ...fresh, ...old, 名字: fresh.名字, 境界: (levelOf(fresh.境界)??-1)>(levelOf(old.境界)??-1)?fresh.境界:old.境界||fresh.境界, 记忆: keptMemories }; // 人物id不变；本关显示名不能被旧档覆盖
+      // 已登记者的关系、好感和记忆是存档独有的字段。先移除模板值，连缺失状态一起继承。
+      const defaults = { ...fresh };
+      for (const field of ['与玩家关系', '好感度', '记忆']) delete defaults[field];
+      relations[name] = { ...defaults, ...old, 名字: fresh.名字, 境界: (levelOf(fresh.境界)??-1)>(levelOf(old.境界)??-1)?fresh.境界:old.境界||fresh.境界 };
     } else {
       relations[name] = old; // 跨关携带旧 NPC（后宫/同行者不因换关消失）
     }
@@ -771,6 +772,12 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   const pendingGrants = !entry ? restoreChronicleEventProgress(newRuntime, [rt]) : undefined;
   // 立即推进一轮：激活新关首章/首批事件
   const advanced = pendingGrants ? advanceWithDeferredEventGrants(next, pendingGrants) : advanceScenarioRuntime(next);
+  // 首轮推进做记忆格式修补时会将缺字段物化为空数组。只还原这种空值，保留新事件实际写入的记忆。
+  const advancedRelations = advanced.saveData.社交?.关系;
+  for (const [id, old] of Object.entries<any>(relationSnapshot)) {
+    const npc = advancedRelations?.[id];
+    if (old && !Object.hasOwn(old, '记忆') && Array.isArray(npc?.记忆) && !npc.记忆.length) delete npc.记忆;
+  }
   const advancedRuntime = (advanced.saveData as any)?.世界?.状态?.剧本模组;
   if (advancedRuntime) {
     advancedRuntime.stageEntryPresentation = {

@@ -13,6 +13,7 @@ if (!globalThis.localStorage || typeof globalThis.localStorage.getItem !== 'func
   globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: key => values.delete(key), clear: () => values.clear() };
 }
 
+const { confirmedReceipt } = await import('./relationReceiptFixture.mjs');
 const A = await loadTs('../src/modules/scenarioMods/acquaintanceLedger.ts');
 const BC = await loadTs('../src/modules/scenarioMods/beatConsequences.ts');
 const Q = await loadTs('../src/modules/scenarioMods/questLines.ts');
@@ -85,7 +86,7 @@ test('人物线效果 relationLabel：只许人物线写给自己的线主人，
   assert.equal(Q.QUEST_LINES.flatMap(l => l.beats).flatMap(b => [...b.onComplete, ...Object.values(b.byAction || {}).flat()]).filter(e => e.kind === 'relationLabel').length, 0);
 });
 
-test('人物线效果 relationLabel：写标签并留回执；回执只认与现标签逐字相同', () => {
+test('人物线效果 relationLabel：写标签并留回执；回执只认与现标签逐字相同', t => {
   const textId = Object.keys(Q.LINE_RESOURCES.texts)[0], label = Q.lineText(textId);
   const save = { 社交: { 关系: { [OWNER]: { 角色ID: OWNER, 名字: '某人', 好感度: 85, 与玩家关系: '同伴' } } }, 世界: { 状态: { 剧本模组: { worldTurn: 7 } } } };
   const r = rtOf(save);
@@ -99,6 +100,10 @@ test('人物线效果 relationLabel：写标签并留回执；回执只认与现
   assert.throws(() => handler.validate({ ...effect, actorId: 'test.absent' }, ctx({ ...own, ownerCharacterIds: ['test.absent'] })), /line owner missing/);
   assert.equal(L.relationLabelConfirmed(save, OWNER), false);
   handler.validate(effect, ctx(own));
+  const fixture = lineWith([effect]).lines[0];
+  Q.QUEST_LINES.push(fixture);
+  t.after(() => Q.QUEST_LINES.splice(Q.QUEST_LINES.indexOf(fixture), 1));
+  r.questLineState = { version: 1, receipts: { 'beat.test.title': { receiptId: ctx(own).receiptId, turn: 7, outcome: 'success' } } };
   handler.apply(effect, ctx(own));
   assert.equal(save.社交.关系[OWNER].与玩家关系, label);
   assert.equal(save.社交.关系[OWNER].好感度, 85, '写名分不动好感');
@@ -177,7 +182,7 @@ test('旧预填未确认／人物线真实确认／玩家改写 三种状态：�
   assert.equal(recordOf(stale, SUN_SHOU).与玩家关系, '虚与委蛇');
   assert.equal(relationStandingOf(stale, SUN_SHOU), 'unattached');
   // ② 人物线确认事件写下的同文名分（有回执，标签与回执逐字相同）：保留，照旧算名分确立。
-  const confirmed = state(save => { rtOf(save).lineRelationLabels = { [SUN_SHOU]: { label: '情人', textId: 'test.title', lineId: 'line.test', eventId: 'test.event', receiptId: 'line.test.event.act', atTurn: 1 } }; });
+  const confirmed = state(save => { rtOf(save).lineRelationLabels = { [SUN_SHOU]: confirmedReceipt(rtOf(save), SUN_SHOU, '情人') }; });
   assert.equal(recordOf(confirmed, SUN_SHOU).与玩家关系, '情人');
   assert.equal(relationStandingOf(confirmed, SUN_SHOU), 'bonded');
   assert.equal(rtOf(confirmed).acquaintances[SUN_SHOU].kind, 'joined');

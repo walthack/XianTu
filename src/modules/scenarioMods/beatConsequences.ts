@@ -13,7 +13,7 @@ import type { SaveData } from '@/types/game';
 import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { RuntimeState } from './runtime';
 import { relationshipOf } from './ledger/affinityIdentity';
-import { JOINED_RELATION_RE, claimsIntimateTitle } from './acquaintanceLedger';
+import { NON_TITLE_JOINED_RE, claimsCurrentRelation, claimsIntimateTitle } from './acquaintanceLedger';
 import { applyPartyLeaveRecord } from './partyRejoinActions';
 import { debugLog } from '../diagnostics/debugLog';
 import { getNarrativeTurn } from '@/utils/actionGate';
@@ -76,20 +76,30 @@ const affinityGradeValue = (grade: unknown): number | undefined => {
 /** 读档补关系标签时，只有标签还是这些「没人写过」的值才补，免得盖掉之后剧情里已经变了的关系。 */
 const UNSET_RELATION_LABELS = new Set(['', '陌生人']);
 
+// 国家线在内容检查和实际执行时都禁发名分及肯定归属（含主仆）。否定、过去式不算。
+function forbiddenRelation(label: unknown) {
+  if (claimsIntimateTitle(label)) return 'intimate_title_not_allowed';
+  if (claimsCurrentRelation(label, NON_TITLE_JOINED_RE)) return 'joined_relation_not_allowed';
+  return undefined;
+}
+
 export const BEAT_CONSEQUENCE_HANDLERS: Record<string, Handler> = {
   relationLabel: {
     check: (c, known) => {
       if (typeof c.characterId !== 'string' || !known.characterIds.has(c.characterId)) return `unknown character "${String(c.characterId)}"`;
       if (typeof c.relation !== 'string' || !c.relation.trim()) return 'relation must be a non-empty string';
       // 表明「已归属」的标签会放开好感上限、算作已入伙（affinityCaps／acquaintanceLedger），不能靠这条后果顺带发出去。
-      if (JOINED_RELATION_RE.test(c.relation)) return `relation "${c.relation}" reads as joined/settled; it would lift affinity caps`;
+      const reason = forbiddenRelation(c.relation);
+      if (reason === 'joined_relation_not_allowed') return `relation "${c.relation}" reads as joined/settled; it would lift affinity caps`;
       // 国家线的拍不发亲密名分（规则库 R-033 2026-12-25、R-087）：名分只由独立人物线的确认事件写入（人物线效果 relationLabel）。
-      if (claimsIntimateTitle(c.relation)) return `relation "${c.relation}" claims an intimate title; only character-line confirmation beats may write one`;
+      if (reason) return `relation "${c.relation}" claims an intimate title; only character-line confirmation beats may write one`;
       return undefined;
     },
     apply: (c, { save, source }) => {
       // 结算时再拦一次：检查器只管内置内容，存档里烘焙的旧事件、外部模组的数据不一定过过检查。
-      if (claimsIntimateTitle(c.relation)) return 'intimate_title_not_allowed';
+      if (typeof c.relation !== 'string' || !c.relation.trim()) return 'invalid_relation';
+      const reason = forbiddenRelation(c.relation);
+      if (reason) return reason;
       const profile = relationshipOf(save as any, String(c.characterId))?.profile as { 与玩家关系?: unknown } | undefined;
       if (!profile) return 'no_relationship_record';
       if (source === 'load' && !UNSET_RELATION_LABELS.has(String(profile.与玩家关系 ?? ''))) return 'label_already_changed';
@@ -116,7 +126,7 @@ export const BEAT_CONSEQUENCE_HANDLERS: Record<string, Handler> = {
       if (affinityBeatTaken(save, id, turn)) return 'beat_taken';
       const from = Number(npc.好感度) || 0;
       const name = typeof npc.名字 === 'string' ? npc.名字 : undefined;
-      const ceiling = affinityCapFor(id, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, name)?.cap ?? GAME_NUMBERS.affinity.range.max;
+      const ceiling = affinityCapFor(id, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, name, runtime)?.cap ?? GAME_NUMBERS.affinity.range.max;
       if (delta > 0 && from >= ceiling) return 'at_ceiling';
       const to = clampAffinity(delta > 0 ? Math.min(ceiling, from + delta) : from + delta);
       if (to === from) return 'no_change';

@@ -1,3 +1,4 @@
+import { confirmedReceipt } from './relationReceiptFixture.mjs';
 // 人物关系与好感跨关方案第 4 步：切关（strictInitializer.transitionScenarioStage）时关系怎么带。
 // 四个漏点各一组：①新关预填记忆不并进已登记的人；②连续游玩晚登场的人不拿新关的正向预填；③自由行动账（重复递减、
 // 已结算回执等）跟着走；④带过去的关系标签有来路（旧静态名分投影、预填名分不直接生效、人物线回执跟着走）。
@@ -110,7 +111,7 @@ test('漏点④：新关预填的关系名声称亲密名分时，晚登场的�
 test('漏点④：人物线写下的名分回执跟着切关走，确认过的名分不丢', () => {
   const start = saveAtFirst();
   rec(start, NING_YU).与玩家关系 = '侍妾';
-  noteLineRelationLabel(rt(start), NING_YU, { label: '侍妾', textId: 't', lineId: 'l', eventId: 'e', receiptId: 'r', atTurn: 1 });
+  noteLineRelationLabel(rt(start), NING_YU, confirmedReceipt(rt(start), NING_YU, '侍妾'));
   assert.equal(relationLabelConfirmed(start, NING_YU), true, '前提：回执已记');
   const after = transition(start);
   assert.equal(rec(after, NING_YU).与玩家关系, '侍妾');

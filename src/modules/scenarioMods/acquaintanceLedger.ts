@@ -1,3 +1,5 @@
+import { resolveRelationshipId } from './ledger/affinityIdentity';
+
 /**
  * 相识账本（R3-12）——"玩家有没有在某个节点认识这个人"的持久事实。
  *
@@ -107,21 +109,32 @@ const TITLE_DISCLAIMER_RE = /不是|并非|而非|绝非|不再|不算|尚未|�
 /** 分句符号。括号里的补充说明也按一句算。 */
 const TITLE_CLAUSE_RE = /[\/／、，,；;：:|｜·・（）()。！!？?\n]+/;
 /** 转折：否定只管到转折之前（「不是朋友而是正妻」后半句照样是在声称名分）。 */
-const TITLE_TURN_RE = /而是|却是|但是|可是|实为|实则|实是|其实|更是|而|却|但/;
+const TITLE_TURN_RE = /而是|乃是|却是|但是|可是|实为|实则|实是|其实|更是|而(?!非)|却|但/;
 
 /** 把关系文字拆成一小段一小段：先按分句符号，再按转折。否定、过去这类说法只在同一小段里有效。 */
 function titleSegments(text: string): string[] {
   return text.split(TITLE_CLAUSE_RE).flatMap(clause => clause.split(TITLE_TURN_RE)).filter(Boolean);
 }
-/** 「吕冀之妻」这类写的是别人的配偶：名分词前紧跟「某某之」，而某某不是主角。 */
-const othersSpouse = (before: string): boolean => /.之$/.test(before) && !/(?:程宗扬|主角|玩家|你|我|自己)之$/.test(before);
-const segmentClaimsTitle = (segment: string): boolean => {
+/** 第三方须能唯一指向其他人物。「结发之」等修饰语没有这样的主体。 */
+function othersSpouse(before: string): boolean {
+  const subject = /^(?:是|为|乃)?(.+?)(?:之|的)(?:结发)?(?:之)?$/.exec(before)?.[1];
+  if (!subject || /^(?:程宗扬|主角|玩家|你|我|自己)$/.test(subject)) return false;
+  const id = resolveRelationshipId({}, subject);
+  return !!id && id !== resolveRelationshipId({}, '程宗扬');
+}
+function segmentClaims(segment: string, terms: RegExp): boolean {
   const text = segment.replace(TITLE_LOOKALIKE_RE, match => '\u0000'.repeat(match.length));
-  return [...text.matchAll(TITLE_CLAIM_RE)].some(match => {
+  return [...text.matchAll(terms)].some(match => {
     const before = text.slice(0, match.index);
     return !TITLE_DISCLAIMER_RE.test(before) && !othersSpouse(before);
   });
-};
+}
+
+/** 归属保护、底线揭示和关系失配检测都只看同一分句内肯定的当前关系。 */
+export function claimsCurrentRelation(label: unknown, terms: RegExp): boolean {
+  const pattern = terms.global ? terms : new RegExp(terms.source, 'g');
+  return titleSegments(String(label ?? '')).some(segment => segmentClaims(segment, pattern));
+}
 
 /**
  * 这段关系文字有没有**声称**一个亲密名分（规则库 R-033 2026-12-25、R-087）。写入口用的严判定：
@@ -132,14 +145,14 @@ const segmentClaimsTitle = (segment: string): boolean => {
  * 仆从、主仆、主从是归属，不是亲密名分，不在这里拦。
  */
 export function claimsIntimateTitle(label: unknown): boolean {
-  return titleSegments(String(label ?? '')).some(segmentClaimsTitle);
+  return claimsCurrentRelation(label, TITLE_CLAIM_RE);
 }
 
 /** 去掉关系文字里声称名分的那几段，别的原样留下（「下属/情人」→「下属」）。没有声称名分的原文返回。 */
 export function withoutTitleClaims(label: unknown): string {
   const text = String(label ?? '');
   if (!claimsIntimateTitle(text)) return text;
-  return text.split(TITLE_CLAUSE_RE).filter(clause => clause && !clause.split(TITLE_TURN_RE).some(segmentClaimsTitle)).join('/');
+  return text.split(TITLE_CLAUSE_RE).filter(clause => clause && !claimsIntimateTitle(clause)).join('/');
 }
 
 /**

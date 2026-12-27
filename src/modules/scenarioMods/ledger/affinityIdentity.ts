@@ -33,6 +33,16 @@ function uniqueId(name: string, characters: Character[]): string | undefined {
   const candidates = new Set(current.length ? current.map(c=>c.id) : names.get(name) || []);
   return candidates.size === 1 ? [...candidates][0] : undefined;
 }
+/** 旧关系的键和显示名必须共同指向唯一候选。只读投影和补 ID 共用。 */
+export function legacyRelationshipId(key: string, name: unknown, characters: Character[]): string | undefined {
+  const candidates = new Set<string>();
+  for (const ref of [key, name]) {
+    if (typeof ref !== 'string' || !ref) continue;
+    const id = uniqueId(ref, characters);
+    if (id) candidates.add(id);
+  }
+  return candidates.size === 1 ? [...candidates][0] : undefined;
+}
 export function resolveRelationshipId(save: Save, reference: string, characters: Character[] = []): string | undefined {
   const records = save?.社交?.关系 || {};
   if (Object.prototype.propertyIsEnumerable.call(records, reference)) {
@@ -64,13 +74,7 @@ export function backfillRelationshipIds(save: Save, characters: Character[] = []
     const profile = value as Profile & { 原关系键?: string; 身份待核?: boolean; 原角色ID?: string };
     let id = profile.角色ID;
     if (id && (claimed.get(id)||0)>1) { profile.原角色ID=id; id=undefined; profile.身份待核=true; }
-    if (!id && !profile.身份待核) {
-      const candidates = new Set<string>();
-      for (const name of new Set([key,profile.名字].filter((x): x is string => Boolean(x)))) {
-        const found=uniqueId(name,characters); if(found) candidates.add(found);
-      }
-      if(candidates.size===1) id=[...candidates][0];
-    }
+    if (!id && !profile.身份待核) id = legacyRelationshipId(key, profile.名字, characters);
     if (!id || (records[id] && id !== key && records[id] !== value)) {
       profile.身份待核=true;
       id=newLocalCharacterId();
