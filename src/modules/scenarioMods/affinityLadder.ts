@@ -1,6 +1,7 @@
 import { gameTimeMinutes } from '@/utils/time';
 import { splitRecordPath } from './ledger/affinityIdentity';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { claimsIntimateTitle } from './acquaintanceLedger';
 /**
  * 好感阶梯（R3-9 / R3 项 5「好感分阶段化」）——`社交.关系.<NPC>.好感度` 的**单一真值源**。
  *
@@ -203,6 +204,8 @@ export interface AffinityGateDecision {
  * · `add` 受单回合净变化上限约束，且**按 NPC 跨命令累计**——只钳单条的话，
  *   模型拆成三条 +15 就绕过去了。
  *
+ * · 同一道门也拦模型写亲密名分（`与玩家关系`）：名分只由人物线确认事件写入，见门内注释。
+ *
  * 只作用于 LLM 命令通道；引擎自身不经过此门。
  */
 export interface AffinityGateContext {
@@ -219,6 +222,17 @@ export function createAffinityCommandGate(context: AffinityGateContext = {}) {
     const cmd = command as Record<string, unknown>;
     const key = typeof cmd.key === 'string' ? cmd.key : '';
     const tokens=splitRecordPath(key);
+    // 亲密名分只由独立人物线的确认事件写入（规则库 R-033 2026-12-25「好感与名分独立双轴」、R-087）：
+    // 模型可以改普通关系名（朋友、同伴、敌对、主从……），不能自己往 与玩家关系 里写名分。
+    // 整条 `set 社交.关系.<NPC> = {…}` 在到这里之前已被拆成逐字段 set，同样经过这一条。
+    // 值与存档现有标签逐字相同的放行（没有写入新东西）；只拦声称名分的新值，删除、改成普通关系名不拦。
+    if (tokens[0]==='社交'&&tokens[1]==='关系'&&tokens.length===4&&tokens[3]==='与玩家关系') {
+      if (cmd.action !== 'delete' && cmd.action !== 'unset' && claimsIntimateTitle(cmd.value)
+        && String(cmd.value).trim() !== String(context.lookup?.(tokens[2])?.relationLabel ?? '').trim()) {
+        return { command: null, warning: `拒绝模型写入亲密名分「${String(cmd.value)}」（名分只由人物线确认事件写入）：${key}` };
+      }
+      return { command: cmd };
+    }
     const matched=tokens[0]==='社交'&&tokens[1]==='关系'&&tokens.length===4&&tokens[3]==='好感度' ? [key,tokens[2]] : null;
     if (!matched) return { command: cmd };
 

@@ -1176,17 +1176,6 @@
       "entities": [
         {
           "kind": "character",
-          "id": "liuchao.character.jian_yu_ji"
-        }
-      ],
-      "capTier": "acquainted",
-      "reason": "黑魔海高层，与你和小紫是隔空博弈的对手；棋逢对手不等于站到你这边。",
-      "liftedBy": "亲密线属正典留白，未开启前不解除（不得代为补全）。"
-    },
-    {
-      "entities": [
-        {
-          "kind": "character",
           "id": "liuchao.character.qi_yu_xian"
         }
       ],
@@ -1272,21 +1261,6 @@
       "capTier": "stranger",
       "reason": "尚未投奔。此前她是黑魔海边缘的老鸨兼情报贩子，见风使舵是本能，交情不构成理由。",
       "liftedBy": "正典加入事件：见你崛起到能与剑玉姬等分庭抗礼后，带姁奴与秘药财富主动投奔。"
-    },
-    {
-      "entities": [
-        {
-          "kind": "character",
-          "id": "liuchao.character.quan_yu_ji"
-        },
-        {
-          "kind": "character",
-          "id": "liuchao.character.quan_yu_ji"
-        }
-      ],
-      "capTier": "stranger",
-      "reason": "尚未被收服。此前她是六扇门派来伪装教坊女子的监视者，立场在对面。",
-      "liftedBy": "正典加入事件：被收服、魂丹被掌控之后。"
     }
   ]
 }

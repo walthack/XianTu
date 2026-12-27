@@ -32,8 +32,45 @@ test('四阶段：好感够、关键拍没做完不升；关键拍做完、好�
   assert.equal(Q.relationStageOf(l, ctx(100, ['k2a', 'k2b', 'k3'])), undefined, 'R1 的关键拍没做，后面的做了也不算');
   assert.equal(Q.relationStageOf(l, ctx(79, ['k1', 'k2a', 'k2b', 'k3'])), 'R2');
   assert.equal(Q.relationStageOf(l, ctx(80, ['k1', 'k2a', 'k2b', 'k3'])), 'R3');
-  assert.equal(Q.relationStageOf(l, ctx(99, ['k1', 'k2a', 'k2b', 'k3'])), 'R3', 'R4 没有关键拍，只看好感 100');
-  assert.equal(Q.relationStageOf(l, ctx(100, ['k1', 'k2a', 'k2b', 'k3'])), 'R4');
+  assert.equal(Q.relationStageOf(l, ctx(99, ['k1', 'k2a', 'k2b', 'k3'])), 'R3');
+  assert.equal(Q.relationStageOf(l, ctx(100, ['k1', 'k2a', 'k2b', 'k3'])), 'R3', 'R4 在本线没有关键拍：好感满了也停在 R3');
+  const full = parse(line([...FOUR().beats, beat('k4', { keyStage: 'R4' })]));
+  assert.equal(Q.relationStageOf(full, ctx(100, ['k1', 'k2a', 'k2b', 'k3'])), 'R3', 'R4 的关键拍没做');
+  assert.equal(Q.relationStageOf(full, ctx(99, ['k1', 'k2a', 'k2b', 'k3', 'k4'])), 'R3', 'R4 的关键拍做了，好感差 1');
+  assert.equal(Q.relationStageOf(full, ctx(100, ['k1', 'k2a', 'k2b', 'k3', 'k4'])), 'R4');
+});
+
+// 2026-12-27 修：某阶段在本线没有关键拍时，原先只剩好感门槛一道关，好感够了就升上去（实测凝羽线只有 R1、R2 关键拍，
+// 好感 100、两拍做完时算成 R4）。规则库 R-033：升阶段要关键剧情和好感两样都够。
+test('缺关键拍的阶段到不了：只凭好感升不上去，显示和条件求值同一口径；错过的关键拍补做后照常补阶段', () => {
+  const upToR2 = parse(line([beat('k1', { keyStage: 'R1' }), beat('k2', { keyStage: 'R2' })]));
+  assert.equal(Q.relationStageOf(upToR2, ctx(100, ['k1', 'k2'])), 'R2', '只写到 R2 的线，好感 100 也是 R2');
+  assert.equal(Q.relationStageKeyed(upToR2, 'R2'), true);
+  assert.equal(Q.relationStageKeyed(upToR2, 'R3'), false);
+  assert.throws(() => Q.relationStageCondition(upToR2, 'R3'), /unreachable until R3 has a key beat/);
+  assert.throws(() => Q.relationStageCondition(upToR2, 'R4'), /unreachable until R3 has a key beat/);
+  // 中间缺一段：R1、R3 有关键拍，R2 没有 → 停在 R1，R3 的条件写不出来。
+  const gap = parse(line([beat('k1', { keyStage: 'R1' }), beat('k3', { keyStage: 'R3' })]));
+  assert.equal(Q.relationStageOf(gap, ctx(100, ['k1', 'k3'])), 'R1');
+  assert.throws(() => Q.relationStageCondition(gap, 'R3'), /unreachable until R2 has a key beat/);
+  // 线数据里拿到不了的阶段当门槛，解析时就报错。
+  const raw = line([beat('k1', { keyStage: 'R1' }), beat('k2', { keyStage: 'R2' }), beat('free')]);
+  raw.beats[2].requires = { stageAtLeast: 'R3' };
+  assert.throws(() => parse(raw), /unreachable until R3 has a key beat/);
+  // 两阶段同理。
+  const s1 = parse(line([beat('s1', { keyStage: 'S1' })]));
+  assert.equal(Q.relationStageOf(s1, ctx(100, ['s1'])), 'S1');
+  // 真实线数据：凝羽线目前只有 R1、R2 的关键拍。
+  const ningyu = Q.QUEST_LINES.find(l => l.id === 'line.char.ning_yu');
+  const keyed = ningyu.beats.filter(b => b.keyStage);
+  assert.deepEqual([...new Set(keyed.map(b => b.keyStage))].sort(), ['R1', 'R2']);
+  const owner = ningyu.ownerCharacterIds[0];
+  const real = (affinity, done) => ({ ...ctx(0, done), affinity: { [owner]: affinity } });
+  assert.equal(Q.relationStageOf(ningyu, real(100, keyed.map(b => b.id))), 'R2', '凝羽好感 100、两拍做完：R2，不是 R4');
+  // 错过的关键拍补做（R-063）：回执补上就补阶段，这里只看回执，不看是不是补做的。
+  const r1 = keyed.filter(b => b.keyStage === 'R1').map(b => b.id);
+  assert.equal(Q.relationStageOf(ningyu, real(100, r1)), 'R1', 'R2 的关键拍错过未补');
+  assert.equal(Q.relationStageOf(ningyu, real(100, keyed.map(b => b.id))), 'R2', '补做之后升到 R2');
 });
 
 test('两阶段：关键拍标 S1／S2 的线按 30/70 算；一拍都没标的线没有阶段', () => {

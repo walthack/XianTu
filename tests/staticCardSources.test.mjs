@@ -47,7 +47,8 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
   assert.deepEqual(differences(known, actual).map(describe), []);
   // S 中的 22 项只计首批汉线优先提级项，未穷尽全库结构 P0。
   assert.equal(known.filter((r) => r.class === 'S' && r.severity === 'P0').length, 22);
-  assert.equal(actual.length, 23987);
+  // 23987 → 23985：剑玉姬、泉玉姬两条好感上限按定案移除（规则库 R-033／R-063，上限放开到 100），它们的 affinityCaps.reason 随之从来源清单里消失。
+  assert.equal(actual.length, 23985);
   assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 551]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
   assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);

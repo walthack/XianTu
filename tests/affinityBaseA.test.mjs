@@ -65,15 +65,16 @@ test('c: 同场事件、解蛊条件与三条相识入口保留', () => {
   }
 });
 
-test('d: 吕雉和月霜上限条目移除，其余十一条仍生效', () => {
+test('d: 吕雉、月霜、剑玉姬、泉玉姬上限条目移除，其余九条仍生效', () => {
   const caps = read('src/modules/contentPacks/packs/characters/profiles.json').affinityCaps;
-  assert.equal(caps.length, 11);
-  for (const [id, name] of [['liuchao.character.lv_zhi', '吕雉'], ['lcq.character.yue_shuang', '月霜']]) {
+  // 2026-12-27：剑玉姬（原 39，「亲密线属正典留白不解除」）、泉玉姬（原 19）按定案放开到 100（规则库 R-033／R-063，用户 2026-12-21、2026-12-25）。
+  assert.equal(caps.length, 9);
+  for (const [id, name] of [['liuchao.character.lv_zhi', '吕雉'], ['lcq.character.yue_shuang', '月霜'], ['liuchao.character.jian_yu_ji', '剑玉姬'], ['liuchao.character.quan_yu_ji', '泉玉姬']]) {
     assert.ok(!caps.some(c => c.entities.some(e => e.id === id)), id);
     assert.equal(A.affinityCapFor(name), null);
     assert.equal(A.affinityCapFor(id), null);
   }
-  for (const [name, cap] of [['义姁', 39], ['鬼巫王', -10], ['蛇夫人', 19], ['泉玉姬', 19]]) {
+  for (const [name, cap] of [['义姁', 39], ['鬼巫王', -10], ['蛇夫人', 19], ['惊理', 19]]) {
     assert.equal(A.affinityCapFor(name, '陌生人')?.cap, cap, name);
   }
 });

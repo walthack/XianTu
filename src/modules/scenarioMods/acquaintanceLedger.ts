@@ -86,6 +86,23 @@ export function affirmsRelation(label: unknown, re: RegExp): boolean {
   return segments.length > 0 && segments.every(segment => any.test(segment)) && segments.some(segment => wanted.test(segment));
 }
 
+/** 只是字面带名分词、说的不是名分的写法（「知情人」里的「情人」）。 */
+const TITLE_LOOKALIKE_RE = /知情人/g;
+/** 名分词前面带这些说法的不算声称：否定、未成、过去、假扮。只看同一段内、名分词之前的文字。 */
+const TITLE_DISCLAIMER_RE = /不是|并非|而非|绝非|尚未|未曾|还没|没有成为|拒绝|不愿|不肯|不得|禁止|曾是|曾为|曾经|昔日|从前|已故|假扮|假称|假冒|冒充|伪装|名义上|[前旧]$/;
+
+/**
+ * 这段关系文字有没有**声称**一个亲密名分（规则库 R-033 2026-12-25、R-087）。写入口用的严判定：
+ * 模型指令、国家线拍后果想往 `与玩家关系` 里写东西时拿它拦——亲密名分只由独立人物线的确认事件写入。
+ * 比 affirmsRelation 宽：那个是白名单，认「标签现在算不算名分已确立」，宁可漏认；这个是拦写，
+ * 「已是情人」「程宗扬的爱妾·正妻」这类白名单认不出的写法也要拦住。带否定、过去、假扮说法的不拦。
+ */
+export function claimsIntimateTitle(label: unknown): boolean {
+  const text = String(label ?? '').replace(TITLE_LOOKALIKE_RE, '');
+  return text.split(/[\/／、，,；;|｜·・（）()。\n]+/).some(segment =>
+    [...segment.matchAll(new RegExp(INTIMATE_TITLE_RE.source, 'g'))].some(match => !TITLE_DISCLAIMER_RE.test(segment.slice(0, match.index))));
+}
+
 /**
  * 关系类身份——**依赖玩家轨迹**，未相识时不成立。
  * 与 JOINED_RELATION_RE 区分：那个判"标签是否表明已归属"，这个判"投影身份是否属于关系类"。

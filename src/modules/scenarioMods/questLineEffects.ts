@@ -30,6 +30,7 @@ import { injuryStore, renderInjuryViews, sceneTime } from '../sceneModule/host/i
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { applyGrantRule, revokePlayerIdentity, type LedgerOpContext, type PlayerIdentityLedger } from './identityLedger';
 import { playerIdentityDef } from './playerLedgerRules';
+import { noteLineRelationLabel } from './lineRelationLabels';
 
 export type { ActorResolution };
 
@@ -99,6 +100,20 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
       c.changes.push({ characterId: e.actorId, from, to, weightId: e.weightId, receiptId: c.receiptId, name: runtimeEntityName(c.r, e.actorId), eventId: c.event.id, eventName: c.event.name });
     },
   },
+  // 关系名分（规则库 R-033 2026-12-25、R-087）：亲密名分唯一的写入口。写 与玩家关系，并在 runtime.lineRelationLabels 留回执，
+  // 之后凭回执认「这个名分是人物线确认过的」（读档对旧静态名分的定向修补、跨关继承都看它）。写什么名分由线数据的 textId 定。
+  relationLabel: {
+    validate: (e, c) => {
+      if (c.line.kind !== 'character' || !c.line.ownerCharacterIds.includes(e.actorId)) throw Error(`relationLabel is only for a character line's own owner (${c.line.id})`);
+      if (!relationshipOf(c.save, e.actorId)) throw Error('line owner missing');
+      if (!lineText(e.textId).trim()) throw Error(`empty relation label text ${e.textId}`);
+    },
+    apply: (e, c) => {
+      const label = lineText(e.textId);
+      (relationshipOf(c.save, e.actorId)!.profile as any).与玩家关系 = label;
+      noteLineRelationLabel(c.r, e.actorId, { label, textId: e.textId, lineId: c.line.id, eventId: c.event.id, receiptId: c.receiptId, atTurn: Number(c.r.worldTurn) || 0 });
+    },
+  },
   status: {
     validate: e => { if (!(statusCatalog as any[]).some(d => d.id === e.statusId)) throw Error('unknown line status'); },
     apply: (e, c) => {
@@ -149,6 +164,8 @@ export function settleQuestLineEffects(
     if (settle.skipOwnerLineProgress && owners.some(id => leftHere.has(id))) {
       delete plan.state.receipts[offer.beat.id];
       plan.effects = plan.effects.filter((e: LineEffect) => e.kind !== 'ending' || Boolean((e as { actorId?: string }).actorId && !leftHere.has((e as { actorId?: string }).actorId!)));
+      // 这一拍的人物线进度没算给他，名分也不写（名分跟着确认事件走，回执没记就不成立）。
+      plan.effects = plan.effects.filter((e: LineEffect) => !(e.kind === 'relationLabel' && leftHere.has(e.actorId)));
     }
     const kinds = new Set(settle.skipEffectKinds ?? []);
     plan.effects = plan.effects.filter((e: LineEffect) => !(kinds.has(e.kind) && 'actorId' in e && leftHere.has(String((e as { actorId?: string }).actorId))));

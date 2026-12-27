@@ -11,7 +11,7 @@ import type { SaveData } from '@/types/game';
 import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { RuntimeState } from './runtime';
 import { relationshipOf } from './ledger/affinityIdentity';
-import { JOINED_RELATION_RE } from './acquaintanceLedger';
+import { JOINED_RELATION_RE, claimsIntimateTitle } from './acquaintanceLedger';
 import { applyPartyLeaveRecord } from './partyRejoinActions';
 import { debugLog } from '../diagnostics/debugLog';
 
@@ -49,9 +49,13 @@ export const BEAT_CONSEQUENCE_HANDLERS: Record<string, Handler> = {
       if (typeof c.relation !== 'string' || !c.relation.trim()) return 'relation must be a non-empty string';
       // 表明「已归属」的标签会放开好感上限、算作已入伙（affinityCaps／acquaintanceLedger），不能靠这条后果顺带发出去。
       if (JOINED_RELATION_RE.test(c.relation)) return `relation "${c.relation}" reads as joined/settled; it would lift affinity caps`;
+      // 国家线的拍不发亲密名分（规则库 R-033 2026-12-25、R-087）：名分只由独立人物线的确认事件写入（人物线效果 relationLabel）。
+      if (claimsIntimateTitle(c.relation)) return `relation "${c.relation}" claims an intimate title; only character-line confirmation beats may write one`;
       return undefined;
     },
     apply: (c, { save, source }) => {
+      // 结算时再拦一次：检查器只管内置内容，存档里烘焙的旧事件、外部模组的数据不一定过过检查。
+      if (claimsIntimateTitle(c.relation)) return 'intimate_title_not_allowed';
       const profile = relationshipOf(save as any, String(c.characterId))?.profile as { 与玩家关系?: unknown } | undefined;
       if (!profile) return 'no_relationship_record';
       if (source === 'load' && !UNSET_RELATION_LABELS.has(String(profile.与玩家关系 ?? ''))) return 'label_already_changed';

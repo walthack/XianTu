@@ -593,9 +593,21 @@ test('关系标签表明已归属时上限自动失效（正典事件已发生�
   assert.equal(affinityCapFor('泉玉姬', '奴婢'), null);
 });
 
+test('剑玉姬、泉玉姬没有好感上限：什么关系标签下都能涨到 100；全表没有「未确立名分前最多 79」这类上限', async () => {
+  const { affinityCapFor, AFFINITY_CAPS } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
+  const { createAffinityCommandGate } = await ladderPromise;
+  for (const name of ['剑玉姬', '泉玉姬', 'liuchao.character.jian_yu_ji', 'liuchao.character.quan_yu_ji']) {
+    for (const label of [undefined, '陌生人', '宿敌', '主从']) assert.equal(affinityCapFor(name, label), null, `${name}／${label}`);
+  }
+  // 现有上限全是「立场先于情感」「未触发加入事件」两类，最高到信任档；没有卡在亲厚档顶（79）的。
+  assert.ok(AFFINITY_CAPS.every(entry => entry.cap < 60), JSON.stringify(AFFINITY_CAPS.map(entry => [entry.names[0], entry.cap])));
+  const gate = createAffinityCommandGate({ lookup: () => ({ favorability: 75, relationLabel: '同行搭档' }), capOf: affinityCapFor });
+  assert.equal(gate({ action: 'add', key: '社交.关系.剑玉姬.好感度', value: 10 }).command.value, 10, '没有名分，好感照样越过 80');
+});
+
 test('未触发加入事件的非承重角色上限压在「陌路」', async () => {
   const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
-  for (const name of ['惊理', '蛇夫人', '泉玉姬']) {
+  for (const name of ['惊理', '蛇夫人']) {
     const entry = affinityCapFor(name, '陌生人');
     assert.equal(entry.cap, 19, `${name} 未入队上限应为陌路上界`);
     assert.match(entry.liftedBy, /正典加入事件/, `${name} 须写明解除所需的正典事件`);
@@ -670,4 +682,35 @@ test('低立场判断不变：不共戴天／积怨已久／敌意／戒备均�
     trusted: '知心朋友，彼此信得过', close: '相当亲近，托付得起的人', sworn: '情感羁绊至深，灵魂伴侣或生死之交',
   };
   for (const tier of AFFINITY_TIERS) assert.equal(tier.desc, expected[tier.id], `${tier.id} 描述`);
+});
+
+// 名分写入收口（规则库 R-033 2026-12-25「好感与名分独立双轴」、R-087）：亲密名分只由人物线确认事件写入，模型指令写不进去。
+test('模型写亲密名分被拒：与玩家关系 的新值声称名分就丢弃；普通关系名、否定说法、删除、原样重写都放行', async () => {
+  const { createAffinityCommandGate } = await ladderPromise;
+  const labels = { 孙寿: '虚与委蛇', 小紫: '同行搭档', 黛绮丝: '主人/忠诚仆从', 已确立: '侍妾' };
+  const gate = createAffinityCommandGate({ lookup: name => (name in labels ? { favorability: 90, relationLabel: labels[name] } : undefined) });
+  const set = (name, value, action = 'set') => gate({ action, key: `社交.关系.${name}.与玩家关系`, value });
+  for (const title of ['情人', '侍妾', '正妻', '夫妻', '未婚妻', '道侣', '程宗扬的侍妾', '内宅侍婢', '已是情人', '同行搭档/情人', '恋人（已确认）', '后宫']) {
+    const decision = set('孙寿', title);
+    assert.equal(decision.command, null, title);
+    assert.match(decision.warning, /拒绝模型写入亲密名分/);
+  }
+  // 好感再高也一样：名分不看好感。
+  assert.equal(set('小紫', '夫妻').command, null);
+  // 存档里还没有的人（模型新建人物时顺手写名分）同样拦。
+  assert.equal(set('新人物', '情人').command, null);
+  // 带点号的 id 写法（社交.关系.["角色ID"].与玩家关系）同样认得。
+  assert.equal(gate({ action: 'set', key: '社交.关系.["liuchao.character.sun_shou"].与玩家关系', value: '情人' }).command, null);
+  // 普通关系名、归属但不是名分的（仆从、主从）、否定或过去的说法：放行，原命令不动。
+  for (const label of ['朋友', '同伴', '敌对', '亦敌亦友', '主从', '下属', '主人/忠诚仆从', '表面敌对暗生情愫', '知情人', '不是情人', '拒绝成为侍妾', '前未婚妻', '盟友']) {
+    const command = { action: 'set', key: '社交.关系.孙寿.与玩家关系', value: label };
+    assert.deepEqual(gate(command), { command }, label);
+  }
+  // 已有名分的人：模型原样重写不算新写入；换成另一个名分仍拦；改回普通关系名、删除不拦（关系可以变坏）。
+  assert.deepEqual(set('已确立', '侍妾').command, { action: 'set', key: '社交.关系.已确立.与玩家关系', value: '侍妾' });
+  assert.equal(set('已确立', '正妻').command, null);
+  assert.ok(set('已确立', '仇人').command);
+  assert.ok(set('已确立', undefined, 'delete').command);
+  // 这道门不占、也不受好感额度影响。
+  assert.equal(gate({ action: 'add', key: '社交.关系.孙寿.好感度', value: 10 }).command.value, 10);
 });

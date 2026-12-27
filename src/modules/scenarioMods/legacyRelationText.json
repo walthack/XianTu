@@ -1,0 +1,261 @@
+{
+ "note": "规则库 R-087 之前随建档写进存档的静态文字 → 现在的文字；null＝现在已删。由国家线解耦（PR #285）之前的关卡文件与现在的关卡文件逐关比对得出：各关人物归属职分、预填关系名、预填共同记忆里被 PR #285／#286 改掉或删掉的那些。整条预填被删掉的人，只收预填关系名是亲密名分的（关系名投影成「相识」，随它预填的共同记忆删掉）。只作旧档读档与跨关时的逐字匹配（legacyRelationText.ts），不是规则。",
+ "characters": {
+  "liuchao.character.bai_nichang": {
+   "affiliationRole": {
+    "lyg.faction.wuyang_houfu": {
+     "侍姬": "客居"
+    }
+   },
+   "relation": {
+    "夫君与侍姬": "相识"
+   },
+   "memory": {
+    "已收白霓裳为侍姬，多次双修": null
+   }
+  },
+  "liuchao.character.cheng_guang": {
+   "relation": {
+    "主人/女奴": "看管者与阶下囚"
+   }
+  },
+  "liuchao.character.he_yilian": {
+   "affiliationRole": {
+    "liuchao.faction.x2d33e1eaf9": {
+     "侍奴/从侍奴": "洛水船运合作伙伴"
+    }
+   }
+  },
+  "liuchao.character.huo_zi_meng": {
+   "memory": {
+    "霍同意做媒": null
+   }
+  },
+  "liuchao.character.jin_mi_di": {
+   "memory": {
+    "金默认婚礼": "金默许不干涉帝统"
+   }
+  },
+  "liuchao.character.jing_li": {
+   "affiliationRole": {
+    "liuchao.faction.xe6bd0066c9": {
+     "被擒后收为侍奴": "被擒后收为手下"
+    }
+   }
+  },
+  "liuchao.character.lv_zhi": {
+   "affiliationRole": {
+    "liuchao.faction.wuyang_hou": {
+     "侍奴": null
+    }
+   },
+   "relation": {
+    "主奴": "胁迫与合作者",
+    "主仆（主人与侍奴）": "胁迫与合作者"
+   },
+   "memory": {
+    "吕雉在永巷裸身求情后被迫成为侍奴": null,
+    "程宗扬令她在车内品箫并多次羞辱": null,
+    "永巷收其为侍奴": null,
+    "吕雉被迫品箫": null
+   }
+  },
+  "liuchao.character.meng_niang": {
+   "affiliationRole": {
+    "liuchao.faction.xe6bd0066c9": {
+     "奴婢": "侍女"
+    }
+   }
+  },
+  "liuchao.character.ning_yu": {
+   "relation": {
+    "性伴侣": "同行护卫"
+   },
+   "memory": {
+    "多次交合": null
+   }
+  },
+  "liuchao.character.pan_jinlian": {
+   "memory": {
+    "在长安街头被程宗扬吹口哨、飞吻戏弄": null
+   }
+  },
+  "liuchao.character.quan_yu_ji": {
+   "relation": {
+    "主从与性伴侣": "主从"
+   }
+  },
+  "liuchao.character.ruan_xiang_lin": {
+   "affiliationRole": {
+    "lyg.faction.wuyang_houfu": {
+     "侍妾": null
+    }
+   },
+   "relation": {
+    "侍妾": "同行旧识",
+    "夫妾": "旧识"
+   }
+  },
+  "liuchao.character.sun_nuan": {
+   "affiliationRole": {
+    "liuchao.faction.cheng_shi_shang_hui": {
+     "侍奴": null
+    },
+    "liuchao.faction.x2d33e1eaf9": {
+     "侍婢/依附者": "依附者"
+    }
+   }
+  },
+  "liuchao.character.sun_shou": {
+   "affiliationRole": {
+    "liuchao.faction.x2d33e1eaf9": {
+     "奴婢": null
+    }
+   },
+   "relation": {
+    "情人": "虚与委蛇"
+   }
+  },
+  "liuchao.character.xiao_zi": {
+   "affiliationRole": {
+    "lyg.faction.wuyang_houfu": {
+     "正妻": null
+    },
+    "liuchao.faction.wuyang_hou": {
+     "女主人": null
+    }
+   },
+   "relation": {
+    "夫妻": "同行搭档",
+    "伴侣": "同行搭档",
+    "未婚妻与行动搭档": "行动搭档"
+   },
+   "memory": {
+    "小紫是程宗扬的正妻，此时正在渭水闭关": "小紫此时正在渭水闭关"
+   }
+  },
+  "liuchao.character.yi_xin": {
+   "relation": {
+    "性关系": "受控线人"
+   }
+  },
+  "liuchao.character.ying_su_nv": {
+   "affiliationRole": {
+    "liuchao.faction.xe6bd0066c9": {
+     "侍奴": "手下"
+    }
+   }
+  },
+  "liuchao.character.yun_cang_feng": {
+   "relation": {
+    "盟友/姻亲": "盟友"
+   }
+  },
+  "liuchao.character.yun_dan_liu": {
+   "relation": {
+    "暧昧争吵": "时常抬杠的同伴",
+    "情人": "同伴"
+   },
+   "memory": {
+    "两人已有肌肤之亲": null
+   }
+  },
+  "liuchao.character.yun_ru_yao": {
+   "affiliationRole": {
+    "liuchao.faction.x2d33e1eaf9": {
+     "妻室": null
+    },
+    "liuchao.faction.wuyang_hou": {
+     "未婚妻": null
+    }
+   },
+   "relation": {
+    "未婚夫": "相识",
+    "未婚夫妻": "相识"
+   },
+   "memory": {
+    "约定完婚": null,
+    "车内亲热": null,
+    "云家定亲，云如瑶来洛都": null
+   }
+  },
+  "liuchao.character.zhao_feiyan": {
+   "memory": {
+    "皇后允婚": null
+   }
+  },
+  "liuchao.character.zhao_he_de": {
+   "affiliationRole": {
+    "liuchao.faction.x2d33e1eaf9": {
+     "内眷/妾室": null
+    }
+   },
+   "relation": {
+    "情侣/主人与妾": "保护者/同盟"
+   }
+  },
+  "liuchao.character.zhou_fei": {
+   "memory": {
+    "周飞觊觎程宗扬的女人，欲借凉州盟生事": "周飞与程宗扬结怨，欲借凉州盟生事"
+   }
+  },
+  "liuchao.character.zhuo_yunjun": {
+   "affiliationRole": {
+    "liuchao.faction.hei_mo_hai": {
+     "奴婢": null
+    },
+    "liuchao.faction.pan_jiang_cheng": {
+     "奴婢": null
+    },
+    "liuchao.faction.x2d33e1eaf9": {
+     "侍奴": null
+    },
+    "lyl.faction.pengyi": {
+     "侍奴": null
+    }
+   },
+   "relation": {
+    "真正臣服的母狗侍奴": "受制随行",
+    "仍摇摆不甘·未真臣服": "受制随行·仍摇摆不甘"
+   },
+   "memory": {
+    "收服卓云君为侍奴": null
+   }
+  },
+  "lyg.character.li_jinxiang": {
+   "relation": {
+    "秘密情人": "秘密合作者",
+    "情人/合作者": "秘密合作者"
+   },
+   "memory": {
+    "在太泉共历生死，已有肌肤之亲": "在太泉共历生死"
+   }
+  },
+  "lyg.character.she_fu_ren": {
+   "affiliationRole": {
+    "liuchao.faction.pan_jiang_cheng": {
+     "侍奴": null
+    },
+    "liuchao.faction.xe6bd0066c9": {
+     "侍奴": "手下"
+    },
+    "liuchao.faction.x2d33e1eaf9": {
+     "奴婢/侍奴": "管事/心腹"
+    },
+    "liuchao.faction.yun_shi_shang_hui": {
+     "贴身奴婢": "贴身侍女"
+    }
+   },
+   "relation": {
+    "侍奴": "下属"
+   }
+  },
+  "lyl.character.np060": {
+   "affiliationRole": {
+    "liuchao.faction.x2d33e1eaf9": {
+     "内眷（期夫人）": null
+    }
+   }
+  }
+ }
+}

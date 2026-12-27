@@ -1,4 +1,5 @@
 import promptLayers from '../../../mod-kit/prompt-layers.json';
+import { projectLegacyAffiliationRoles } from './legacyRelationText';
 import { stripSpeakerMarks } from '@/utils/speakerMarks';
 
 import {entityAliases} from './namedEntities';
@@ -379,6 +380,8 @@ function repairLegacyCardText(character: any): void {
   // 只认映射自身的键：人物 id 或来历文字碰上 constructor、__proto__ 这类原型键时不得取到继承来的东西。
   const known = typeof origin === 'string' && Object.hasOwn(LEGACY_ORIGIN, String(character.id)) ? LEGACY_ORIGIN[character.id].origin : undefined;
   if (known && Object.hasOwn(known, origin)) character.profile.origin = known[origin];
+  // 归属职分同理（「舞阳侯府(正妻)」等，PR #286 复核 P1-1）：逐字等于已知旧文才换。
+  projectLegacyAffiliationRoles(character);
 }
 
 function resolveOne(character: any, stageId: string): boolean {

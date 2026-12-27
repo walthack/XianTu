@@ -17,7 +17,7 @@ import { canonicalIdentityName } from './ledger/affinityIdentity';
  * 解除方式：**看关系标签**。当 `与玩家关系` 已表明其归属（阵营/后宫/心腹等），
  * 说明正典事件已经发生，cap 自动失效。不另建 flag，因为标签本来就是这件事的既有载体。
  *
- * 数据：11 条上限在人物包 `contentPacks/packs/characters/profiles.json` 的 `affinityCaps`，
+ * 数据：9 条上限在人物包 `contentPacks/packs/characters/profiles.json` 的 `affinityCaps`，
  * 权威来源是那份 JSON；`TS_AFFINITY_CAPS` 为空表，导出名与查询函数不变。
  */
 

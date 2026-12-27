@@ -28,6 +28,7 @@ import { isRegistryPerson, getRegistryCanonicalId, registryPersonIdsInText } fro
 import { updateLifespanFromGameTime, lifespanCacheEnabled, enableLifespanCache, 计算起始年 } from '@/utils/lifespanCalculator';
 import { debugLog } from '../diagnostics/debugLog';
 import { settleBeatConsequences } from './beatConsequences';
+import { projectLegacyStaticRelations } from './legacyRelationText';
 import stage01 from './builtins/data/lcq.stage_01.json';
 import { CONTENT_PACKS } from '../contentPacks';
 import { advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
@@ -358,6 +359,9 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairHanLuoduRoute(rt);
   repairTaiquanCrater(rt);
   repairTaiquanCoreSharedCompletion(rt);
+  // R-087 之前写进存档的旧静态名分（归属职分、预填关系名、预填共同记忆）：逐字对上已知旧文才换，见 legacyRelationText.ts。
+  const legacyRelations = projectLegacyStaticRelations(save);
+  if (legacyRelations) debugLog('save', `读档投影旧静态关系文字：${legacyRelations} 处`, { modId: rt.modId, changed: legacyRelations });
   backfillBeatConsequences(save);
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
