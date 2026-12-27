@@ -14,7 +14,7 @@ import { gateText } from './facts';
 import { logGateRefusal } from './refusalLog';
 import { scenarioPlayerId } from '../playerIdentity';
 import { selfConsumableTarget } from '../selfConsumableIntent';
-import { isRegistryPerson } from '../characterResolver';
+import { getRegistryCanonicalId, isRegistryPerson } from '../characterResolver';
 import { tierOf } from '../affinityLadder';
 import { GAME_NUMBERS } from '../../sceneModule/numbers';
 
@@ -35,8 +35,8 @@ export interface TicketDiscard { reason: string; key?: string }
 /** refusals：证据已核对通过、但目标或手段物品无效的票——不结算，只留一行“未发生”事实给叙事与界面回执。 */
 export interface TicketValidation {
   tickets: FreeActionTicket[]; discards: TicketDiscard[]; refusals: string[];
-  /** 票已核对是玩家做的事、对象也在场，但没成事（手段物品不在背包等）的对象：好感判定据此不按做成了给正向分。 */
-  refusedTargets: string[];
+  /** 票已核对是玩家原话里的事，但没成事（对象不在场、手段物品不在背包）：那个动作的原话证据。好感判定据此不给依据落在它上面的正向分。 */
+  refusedEvidence: string[];
   /** 模型明确报了“其他”（performed=yes）的票数：没有结算规则，只作叙述；界面据此给一条持久回执。 */
   others: number;
 }
@@ -138,11 +138,12 @@ export function ticketPromptSection(save: SaveData): { system: string; payload: 
  * 名单一律从存档重新算，不信提示里发过的那份。
  */
 export function validateFreeActionTickets(raw: unknown, playerText: string, save: SaveData): TicketValidation {
-  const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], refusedTargets: [], others: 0 };
+  const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], refusedEvidence: [], others: 0 };
   const drop = (reason: string, key?: string) => { result.discards.push({ reason, ...(key ? { key } : {}) }); };
   const slots = { player: String((save as any)?.角色?.身份?.名字 || '你'), target: '' };
-  const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key?: string) => {
+  const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key?: string, evidence?: unknown) => {
     drop(discard, key);
+    if (reason !== 'dropped' && typeof evidence === 'string' && !result.refusedEvidence.includes(evidence)) result.refusedEvidence.push(evidence);
     logGateRefusal(reason, 'ticket', undefined, { discard, ...(key ? { ticketKey: key } : {}) });
     const text = gateText(reason, slots);
     if (!result.refusals.includes(text)) result.refusals.push(text);
@@ -179,14 +180,14 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     if (!targetless && !foe) {
       // 自服（「服下朱箓蛇丹」）不是给人：交 selfConsumable 本地结算，这张没对象的给予票直接丢，不出「未发生」（05e63d31 真机 MED1）。
       if (spec.actionClass === 'give' && (typeof reported !== 'string' || !roster.has(reported)) && selfConsumableTarget(save, playerText)) { drop('self_use', label); continue; }
-      if (typeof reported !== 'string' || !roster.has(reported)) { refuse('target_unavailable', 'target_not_present', label); continue; }
-      if (!relationshipOf(save as any, reported) && !canonCharacterOf(save, reported)) { refuse('target_unavailable', 'target_no_record', label); continue; }
+      if (typeof reported !== 'string' || !roster.has(reported)) { refuse('target_unavailable', 'target_not_present', label, t.evidence); continue; }
+      if (!relationshipOf(save as any, reported) && !canonCharacterOf(save, reported)) { refuse('target_unavailable', 'target_no_record', label, t.evidence); continue; }
     }
     const targetId = targetless || foe ? null : reported as string;
     // 不需要物品的变体：模型顺手带的 itemId 直接置空，不让整张票作废。
     let itemId = t.itemId === 'null' || t.itemId === '' ? null : t.itemId ?? null;
     if (!spec.needsItem) itemId = null;
-    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label); if (targetId && !result.refusedTargets.includes(targetId)) result.refusedTargets.push(targetId); continue; }
+    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label, t.evidence); continue; }
     // 每个目标最多一张：同一人被报了几张，留分量最重的（变体行的好感基础点绝对值最大者；并列取先报的），其余丢弃。无对象的票按类去重。
     const pickKey = targetId ?? `class:${spec.actionClass}`, weight = Math.abs(spec.base ?? 0), prior = picked.get(pickKey);
     // 被挤掉的那张证据已核对、确是玩家做的事：不结算，但要留一行“未发生”，否则叙事会把它写成已成。
@@ -260,13 +261,25 @@ export interface AffinityPerson {
   memories?: string[];
 }
 
-/** 此人眼下的图谋：当前锚点事件的世界行动合同里登记在他名下的目标（正在推进的那条优先）。只读；合同里没有他就返回空。 */
+/**
+ * 此人眼下的图谋：当前锚点事件（没有锚点时看活跃事件）的世界行动合同里登记在他名下的目标摘要。只读。
+ * 现行合同在 worldActor.decisionCore.actors[]（按人物稳定 ID 认人）的 agendas[].goal；旧结构 worldActor.agendas[]（条目自带 characterId）兼容。
+ * 只取 goal 这一句：合同里的私有知情（knowledge、knowledgeFacts）、约束与解除条件、资源、性格、关系、叙事护栏等内部决策依据一概不带。合同里没有他就返回空。
+ */
 function agendaGoalOf(save: SaveData, id: string): string | undefined {
   const runtime = runtimeOf(save);
-  const events = (runtime?.events || []) as Array<{ id: string; worldActor?: { agendas?: Array<{ id: string; characterId?: string; goal?: unknown }> } }>;
+  type Agenda = { id?: string; characterId?: string; goal?: unknown };
+  const events = (runtime?.events || []) as Array<{ id: string; worldActor?: { agendas?: Agenda[]; decisionCore?: { actors?: Array<{ characterId?: string; agendas?: Agenda[] }> } } }>;
   const anchorId = runtime?.actorEngine?.anchorEventId, activeId = runtime?.actorEngine?.activeAgendaId;
-  const anchored = events.filter(event => event.worldActor?.agendas?.length && (event.id === anchorId || (runtime?.activeEventIds || []).includes(event.id)));
-  const mine = anchored.flatMap(event => event.worldActor!.agendas!).filter(agenda => agenda.characterId === id && typeof agenda.goal === 'string' && agenda.goal.trim() !== '');
+  const stable = (ref: unknown): string | undefined => typeof ref === 'string' && ref ? getRegistryCanonicalId(ref) || ref : undefined;
+  const me = stable(id);
+  const mineIn = (event: (typeof events)[number]): Agenda[] => [
+    ...(event.worldActor?.decisionCore?.actors || []).filter(actor => stable(actor?.characterId) === me).flatMap(actor => actor.agendas || []),
+    ...(event.worldActor?.agendas || []).filter(agenda => stable(agenda?.characterId) === me),
+  ].filter(agenda => typeof agenda?.goal === 'string' && agenda.goal.trim() !== '');
+  // 锚点事件优先；它的合同里没有此人，再看其余活跃事件。
+  const anchored = events.filter(event => event.id === anchorId), active = events.filter(event => event.id !== anchorId && (runtime?.activeEventIds || []).includes(event.id));
+  const mine = [...anchored, ...active].map(mineIn).find(list => list.length) || [];
   const picked = mine.find(agenda => agenda.id === activeId) || mine[0];
   return picked ? String(picked.goal).trim() : undefined;
 }

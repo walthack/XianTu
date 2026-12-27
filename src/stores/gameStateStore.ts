@@ -5,6 +5,7 @@ import {migrateLegacyE01Ending} from '@/modules/scenarioMods/endingPresentation'
 import {assertEntitySaveFormat} from '@/modules/scenarioMods/entitySaveFormat';
 import { backfillRelationshipIds, resolveRelationshipId } from '@/modules/scenarioMods/ledger/affinityIdentity';
 import { projectLegacyStaticRelations } from '@/modules/scenarioMods/legacyRelationText';
+import { backfillSharedExperienceSuppress } from '@/modules/scenarioMods/sharedExperienceBackfill';
 /**
  * 仙途 (XianTu) - 游戏状态管理
  * @author 千夜 | GitHub: qianye60 | Bilibili: 477576651
@@ -380,6 +381,8 @@ export const useGameStateStore = defineStore('gameState', {
       backfillRelationshipIds(saveData, (saveData as any).世界?.状态?.剧本模组?.canon?.characters);
       // 旧静态名分投影（幂等）。读档修补里已经做过一次；「上次对话」回滚等不经读档修补的入口也从这里进，在补完人物 ID 之后兜一次。
       projectLegacyStaticRelations(saveData);
+      // 旧档内置事件补「共历加分已停发」标记（幂等，只补字段）：同样兜住不经读档修补的入口。
+      backfillSharedExperienceSuppress(saveData);
       migrateCalendar(saveData);
       const v3 = (isSaveDataV3(saveData) ? saveData : migrateSaveDataToLatest(saveData).migrated) as any;
 

@@ -1124,7 +1124,7 @@ import { tickRareEncounters } from '@/modules/scenarioMods/rareEncounters';
 import { logError, logEvent } from '@/modules/diagnostics/log';
 import { summarizeError, summarizeList } from '@/modules/diagnostics/errorSummary';
 import { issueFreeActionJudgement, settleFreeActionTurn } from '@/modules/scenarioMods/freeAction/turn';
-import { noteJudgeBeat, noteJudgeOutcome, type JudgedImpacts } from '@/modules/scenarioMods/affinityJudge';
+import { armJudgeBeat, holdJudgeBeat, noteJudgeBeat, noteJudgeOutcome, releaseJudgeBeat, type JudgedImpacts } from '@/modules/scenarioMods/affinityJudge';
 import { settleSelfConsumable, settleButtonUses, renderSelfConsumableBlock, renderSelfConsumableReceipt } from '@/modules/scenarioMods/freeAction/selfConsumable';
 import { freeActionConfig } from '@/modules/scenarioMods/freeAction/config';
 import { finishCombatNarrative } from '@/modules/sceneModule/host/combatWriteback';
@@ -2903,9 +2903,6 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
       }
     }
   }
-  // 好感判定（人物关系方案 PR-B）：把这一拍的裁判结果记进存档——只收集，结算在模型指令校验链里（作者事件之后、模型 add 之前）。
-  // 没进裁判路径的发送清掉上一拍的记录（旧通道）；判定确认后的二次执行不重记，沿用签发那一回合记下的同一回执。
-  if (saveData && !isFollowUpExecution && noteJudgeBeat(saveData as any, routedAffinityJudge, inputText.value.trim())) await persistJudgementSave(saveData);
   // 重要桥段推进卡片：输入框里的话被识别为要推进卡片动作时，只高亮卡片提示确认，不推进。
   // 判定确认后的二次执行沿用当初点卡片的确认。
   const keyBeatAttempt = [routedIntentAction, buttonSelected ? selectedScenarioEngineAction.value : undefined]
@@ -2917,6 +2914,9 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
     persistAIProcessingState();
     return;
   }
+  // 好感判定（人物关系方案 PR-B）：记下这一次行动（发一个行动号）和它的裁判结果——只收集，结算在模型指令校验链里（作者事件之后、模型 add 之前）。
+  // 排在「只提示点卡片」的出口之后：那种发送什么都没做，不留候选。没进裁判路径的发送记成旧通道行动；判定确认后的二次执行不重记，沿用签发那一回合的同一行动号。
+  if (saveData && !isFollowUpExecution && noteJudgeBeat(saveData as any, routedAffinityJudge, inputText.value.trim())) await persistJudgementSave(saveData);
   const preflightGambleRefusalAction = selectedScenarioEngineAction.value?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
     ? selectedScenarioEngineAction.value
     : routedIntentAction?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
@@ -2942,6 +2942,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   if (saveData && routedFreeActionTickets.length) {
     const issue = issueFreeActionJudgement(saveData, routedFreeActionTickets);
     if (issue.issued) {
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
       await persistJudgementSave(saveData);
       uiStore.setAIProcessing(false);
       persistAIProcessingState();
@@ -2950,6 +2951,8 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
     }
     freeActionRefusalBlock += issue.refusalBlock;
     freeActionRefusedFacts.push(...issue.refusedFacts);
+    // 闸门不过的票：没成事的动作已记到这次行动上（好感判定按它对账），随存档落盘。
+    if (issue.refusedFacts.length) await persistJudgementSave(saveData);
   }
   // 识别降级、或原话归自由行动变体（如传功）却没出票：本地什么都没结算，必须告诉叙事“未发生”，否则会照样写成功。
   const typedText = inputText.value.trim();
@@ -2977,6 +2980,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
       getNarrativeTurn(saveData),
     );
     if (prepared.kind === 'issued' || prepared.kind === 'pending') {
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
       await persistJudgementSave(saveData);
       uiStore.setAIProcessing(false);
       persistAIProcessingState();
@@ -2996,6 +3000,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
     if (proposal) {
       persistPendingJudgement(saveData, proposal);
       rememberBeatOpenWorldJudgement({ judgementId: proposal.id, selection: beatOpenWorldAction, beatIntent: routedBeatIntent });
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
       await persistJudgementSave(saveData);
       uiStore.setAIProcessing(false);
       persistAIProcessingState();
@@ -3010,6 +3015,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
     const proposal = buildModelRiskJudgementPreflight(routedModelRisk.kind as JudgementKind, judgementAction, saveData, getNarrativeTurn(saveData));
     if (proposal) {
       persistPendingJudgement(saveData, proposal);
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
       await persistJudgementSave(saveData);
       uiStore.setAIProcessing(false);
       persistAIProcessingState();
@@ -3039,12 +3045,20 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
     const proposal = buildLocalJudgementPreflight(judgementAction, saveData, getNarrativeTurn(saveData));
     if (proposal) {
       persistPendingJudgement(saveData, proposal);
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
       await persistJudgementSave(saveData);
       uiStore.setAIProcessing(false);
       persistAIProcessingState();
       toast.info('此行动存在风险，请先确认判定');
       return;
     }
+  }
+
+  // 好感判定：所有「停下等确认」的出口都过了，这次行动确实要发叙事请求——到这里才生效（校验链只结已生效的行动）。
+  // 绑着判定卡的行动要那张卡已确认才生效；撤回、换做法的记录已作废。
+  if (saveData) {
+    const armSave = gameStateStore.toSaveData();
+    if (armSave && armJudgeBeat(armSave as any)) await persistJudgementSave(armSave);
   }
 
   // 回合失败不得部分提交（真机 69ab 127 补测：闭关回合解析失败，判定已写的境界 +10% 却留下）：
@@ -3745,6 +3759,7 @@ const changePendingJudgement = async () => {
   if (!save) return;
   const actionText = pendingJudgement.value.actionText;
   cancelStoredJudgement(save, pendingJudgement.value.id, getNarrativeTurn(save));
+  releaseJudgeBeat(save as any, pendingJudgement.value.id); // 好感判定：这次行动没有发生，候选作废
   await persistJudgementSave(save);
   inputText.value = actionText;
   inputRef.value?.focus();
@@ -3755,6 +3770,7 @@ const cancelPendingJudgement = async () => {
   const save = gameStateStore.toSaveData();
   if (!save) return;
   cancelStoredJudgement(save, pendingJudgement.value.id, getNarrativeTurn(save));
+  releaseJudgeBeat(save as any, pendingJudgement.value.id); // 好感判定：这次行动没有发生，候选作废
   await persistJudgementSave(save);
   toast.success('已撤回行动判定');
 };

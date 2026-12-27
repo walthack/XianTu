@@ -89,6 +89,7 @@ import { toast } from '@/utils/toast';
 import { generateWithRawPrompt } from '@/utils/tavernCore';
 import { parseJsonFromText } from '@/utils/jsonExtract';
 import { AIBidirectionalSystem } from '@/utils/AIBidirectionalSystem';
+import { beginBypassAction } from '@/modules/scenarioMods/affinityJudge';
 import { rollD20 } from '@/utils/diceRoller';
 import { detectPlayerSectLeadership, isLeaderPosition } from '@/utils/sectLeadershipUtils';
 import type { GM_Response } from '@/types/AIGameMaster';
@@ -162,6 +163,8 @@ function formatDeltas(d: Record<string, number>): string {
 
 async function applyGmResponse(rawText: string, saveData: any) {
   const parsed = parseJsonFromText(rawText) as Partial<GM_Response>;
+  // 好感判定：这是不经主发送流程的入口，登记成自己的旁路行动——不结算、不占用主流程那次行动的候选和回执。
+  beginBypassAction(saveData);
   const { saveData: updated } = await AIBidirectionalSystem.processGmResponse(
     parsed as GM_Response,
     saveData,

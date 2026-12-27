@@ -252,15 +252,23 @@ const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : s
 // ・这一手归程序的确定性规则管的，不再结——哪怕规则给的是零分。触到未解除的现实约束（plan.cons.gate：试探、冷却、警告、反噬）时，
 //   好感由约束矩阵独占（同一条约束只给一次 +2，大成功 +3；之后、冷却、失败都是规则明定的不给），裁判档位不得顶上去；
 //   其余确定性结算（许诺兑现、撒谎、结契、亲近、大失败……）动过好感的同理。
-// ・按实际结果结：掷骰没成的，正向档位不结；原话里要交到对方手里的东西实际没有交出去（玩家在确认卡上选了「只是嘴上说」、
-//   或账上本来就没有这件东西）的，交付没发生，正向档位不结。负向档位照结（话已经出口）。
+// ・按实际结果结：掷骰没成的，正向档位不结；原话里要出示或交给对方的东西实际没有出示、没有交出去（玩家在确认卡上选了「只是嘴上说」、
+//   或账上本来就没有这件东西）的，那个动作没发生——依据与那条言行的原话重叠的正向档位不结，出示与交付同一口径；
+//   依据落在别处的（同一句里另外说出口的话）照结。负向档位照结（话已经出口）。只比原话片段的位置，不按字面判断。
 // ・对副对象说的话、战场回合不结。
 // 重复递减按本幕内主对象已得的正向次数算（r.judge），换幕清零。同一 actionId 重复提交只回放（见 createDm），不会重结。
+// 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交就算）
+function spansOverlap(input, a, b) {
+  const flat = (t) => String(t).normalize("NFKC").replace(/\s+/g, ""), hay = flat(input);
+  const spans = (t) => { const n = flat(t), out = []; if (n) for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]); return out; };
+  const A = spans(a), B = spans(b);
+  return A.some(([s1, e1]) => B.some(([s2, e2]) => s1 < e2 && s2 < e1));
+}
 function settleImpact(S, sc, plan, tier, pre, ctx) {
   const r = S.rel[sc.npc], hit = plan.impact;
   if (!AFF_JUDGE || !hit || plan.side || (S.world && !stageOf(S, sc).social)) return;
   if ((plan.cons && plan.cons.gate) || r.affinity !== pre.affinity) return;
-  if (hit.tier > 0 && ((tier != null && isFail(tier)) || plan.unheld || ctx.withheld)) return;
+  if (hit.tier > 0 && ((tier != null && isFail(tier)) || [...(plan.unmet || []), ...(ctx.unmet || [])].some(text => spansOverlap(plan.input, text, hit.ev)))) return;
   const used = r.judge && r.judge.stage === S.stage ? r.judge.n : 0;
   const delta = AFF_JUDGE.delta(hit.tier, r.affinity, used);
   if (!delta) return;
@@ -556,7 +564,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const F = S.facts.find(f => f.id === ref), P = S.props[ref];
     const act = { type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null };
     if (type === "show" || type === "give") {
-      if (!F || F.holder !== HERO || !F.exists) { note(`act:${type} ${ref || "∅"}`, "fixed", "账上没有这件东西：改记为口头声称持有（空手虚指），不产生出示"); if (type === "give") plan.unheld = true; type = act.type = "claim_hold"; ref = ""; }
+      if (!F || F.holder !== HERO || !F.exists) { note(`act:${type} ${ref || "∅"}`, "fixed", "账上没有这件东西：改记为口头声称持有（空手虚指），不产生出示"); (plan.unmet ||= []).push(text); type = act.type = "claim_hold"; ref = ""; }
       else if (F.kind === "ability") { act.type = "deed"; act.fact = F.id; note(`act:${type} ${F.id}`, "fixed", "本事不是物件：按当场施展处理"); }
       else if (F.kind === "event" || F.kind === "state") { act.type = "claim"; type = "claim"; note(`act:show ${F.id}`, "fixed", "这是一件事而非可出示之物：按口头主张处理"); }
       else { act.fact = F.id; act.ref = F.id; if (type === "give" || !(F.shownTo || []).includes(npc)) plan.confirms.push({ id: `${type}:${F.id}`, kind: type, optional: true, label: type === "show" ? `同时当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${name}手里？`, decline: "只是嘴上说" }); }
@@ -1103,7 +1111,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   for (const a of plan.acts) {
     let type = a.type, evidence = "verbal";
     const F = a.fact && S.facts.find(f => f.id === a.fact);
-    if ((type === "show" || type === "give") && !yes(`${type}:${a.fact}`)) { if (type === "give") ctx.withheld = true; type = "claim_hold"; }
+    if ((type === "show" || type === "give") && !yes(`${type}:${a.fact}`)) { (ctx.unmet ||= []).push(a.text); type = "claim_hold"; }
     if (F && (type === "show" || type === "give" || type === "deed")) {
       evidence = type === "give" ? "handed" : "shown";
       if (!F.shownTo.includes(npc)) F.shownTo.push(npc);

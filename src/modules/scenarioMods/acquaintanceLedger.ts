@@ -148,19 +148,50 @@ export function claimsIntimateTitle(label: unknown): boolean {
   return claimsCurrentRelation(label, TITLE_CLAIM_RE);
 }
 
+/** 「与玩家关系」里指玩家一方的写法。 */
+const PLAYER_REF = '(?:程宗扬|主角|玩家|你|我)';
 /**
  * 主仆一类的归属说法里，NON_TITLE_JOINED_RE 之外模型也不许写的词（仆从是归属，裁定簿 #259）。
- * 主人、主子、主银与 relationStanding.JOINED_TERM_RE 同一批称呼（要已归入才成立）；忠仆、奴才、家臣、归属、归附、麾下、「认／奉／拜……为主」是同一件事的别的写法。
+ * 主人、主子、主银与 relationStanding.JOINED_TERM_RE 同一批称呼（要已归入才成立）；忠仆、奴才、家臣、随从、归属、归附、麾下、「认／奉／拜……为主」是同一件事的别的写法。
  * 「主人」前面是店、房、屋、船的（店主人、房主人……）是营生或物主，不算。
+ * 明确指着玩家表忠或投入其门下的写法同样算：「忠于程宗扬」「追随程宗扬」「程宗扬门下」「程宗扬的追随者／手下／亲信……」。
+ * 单独的「追随者」不指明跟的是谁，这里不拦（现状如此，不是豁免）。
  */
-const SERVANT_CLAIM_RE = /仆从|奴仆|仆人|家仆|家奴|忠仆|奴才|家臣|认主|效命|收服|(?<![店房屋船])主人|主子|主银|归属|归附|麾下|[认奉拜][^，。；]{0,8}为主(?!要)/;
+const SERVANT_CLAIM_RE = new RegExp([
+  '仆从|奴仆|仆人|家仆|家奴|忠仆|奴才|家臣|随从|认主|效命|收服|(?<![店房屋船])主人|主子|主银|归属|归附|麾下|[认奉拜][^，。；]{0,8}为主(?!要)',
+  `忠于(?:${PLAYER_REF}|主)`, `追随(?:于)?${PLAYER_REF}`, `${PLAYER_REF}(?:的)?门下`,
+  `${PLAYER_REF}的(?:追随者|跟班|手下|部下|亲信|门人|门客|侍从|人马|班底)`,
+].join('|'));
 const JOINED_CLAIM_RE = new RegExp(`${NON_TITLE_JOINED_RE.source}|${SERVANT_CLAIM_RE.source}`, 'g');
+/** 归属写法前面的否定，TITLE_DISCLAIMER_RE 之外再认这几种（只用在归属拦写上，不动名分与历史归属的判断）。只对归属词之前的文字判，「未」须紧贴归属词。 */
+const JOINED_NEGATION_RE = /并未|从未|未曾|并不|并没有?|没有|未$/;
+/** 去掉人名前后的虚字，看剩下的是不是唯一指向玩家以外的某个人物。 */
+function namesOtherCharacter(fragment: string): boolean {
+  const subject = fragment.replace(/^(?:已经|已|仍|只|是|为|乃|向|对|于|了|给)+/, '').replace(/(?:之|的|了)+$/, '');
+  if (!subject || new RegExp(`^${PLAYER_REF}$`).test(subject) || subject === '自己') return false;
+  const id = resolveRelationshipId({}, subject);
+  return !!id && id !== resolveRelationshipId({}, '程宗扬');
+}
+/**
+ * 这一处归属写法说的是不是别人的事：归属词前面（「吕冀的忠仆」「吕冀麾下」）、后面（「效忠吕冀」「投靠吕冀」）、
+ * 或「认／奉／拜……为主」中间（「认吕冀为主」）唯一指向玩家以外的某个人物。
+ */
+function joinedToOther(segment: string, match: RegExpMatchArray): boolean {
+  const at = match.index ?? 0, word = match[0];
+  const inner = /^[认奉拜](.+)为主$/.exec(word)?.[1] ?? '';
+  return [segment.slice(0, at), inner, segment.slice(at + word.length)].some(namesOtherCharacter);
+}
 /**
  * 这段关系文字有没有**声称**主仆或归属（主仆、主从、仆从、部属、效忠、投靠、归顺……）。写入口用的严判定，口径同 claimsIntimateTitle：
- * 只看同一小段内肯定的当前说法，否定、过去不算。归属会放开好感上限、算作已入伙，只由事件落地，模型指令不许写（人物关系方案 PR-B）。
+ * 只看同一小段内肯定的、当前的、归到玩家一方的说法——否定、过去不算，说的是别人的事（认吕冀为主、效忠吕冀）不算。
+ * 归属会放开好感上限、算作已入伙，只由事件落地，模型指令不许写（人物关系方案 PR-B）。
  */
 export function claimsJoinedRelation(label: unknown): boolean {
-  return AFFIRMED_JOINED_LABELS.has(String(label ?? '').trim()) || claimsCurrentRelation(label, JOINED_CLAIM_RE);
+  if (AFFIRMED_JOINED_LABELS.has(String(label ?? '').trim())) return true;
+  return titleSegments(String(label ?? '')).some(segment => [...segment.matchAll(JOINED_CLAIM_RE)].some(match => {
+    const before = segment.slice(0, match.index);
+    return !TITLE_DISCLAIMER_RE.test(before) && !JOINED_NEGATION_RE.test(before) && !joinedToOther(segment, match);
+  }));
 }
 
 /** 去掉关系文字里声称名分的那几段，别的原样留下（「下属/情人」→「下属」）。没有声称名分的原文返回。 */

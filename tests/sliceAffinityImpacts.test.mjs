@@ -130,7 +130,7 @@ test('B4 按实际结果结：要交到对方手里的东西，确认卡上选�
   // 账上本来就没有的东西：空手虚指，同样不按交付给正向分
   const S = DM.newSession(scene), ghost = '我把传国玉玺递给吕雉';
   const { plan } = DM.buildPlan(S, chain, ghost, DM.normJudge(judged(ghost, { b_acts: [{ a_text: ghost, b_type: 'give', c_ref: 'F99' }], ...impacts([npc, 3, '把传国玉玺递给吕雉']) })));
-  assert.equal(plan.unheld, true);
+  assert.deepEqual(plan.unmet, [ghost], '没成事的动作留下它的原话');
   assert.equal(DM.commitAction(S, chain, plan, { confirms: {} }, null).aff.delta, 0);
 });
 
@@ -153,4 +153,36 @@ test('B5 档位按原始类型校验：true、"2"、[3]、null 不转成数字�
   assert.equal(act(fresh(), long, judged(long, impacts([NPC, 3, padded]))).plan.impact, null);
   const ok = act(fresh(), long, judged(long, impacts([NPC, 1, long]))).plan.impact;
   assert.equal(ok.ev.length, source.affinityJudge.evidenceChars, '核对通过后才截到 evidenceChars');
+});
+
+test('R2-4 出示与交付同一口径：确认、取消、缺物都按那条言行实际有没有发生对账；同一句里另外说出口的话照结', () => {
+  const scene = 'v7:lvzhi_chain', chain = DM.scenesNow()[scene], npc = chain.npc;
+  const run = (kind, ref, input, actText, ev, confirms, tier = 2) => {
+    const S = DM.newSession(scene);
+    const raw = judged(input, { b_acts: [{ a_text: actText, b_type: kind, c_ref: ref }, ...(actText === input ? [] : [{ a_text: input.replace(actText, '').replace(/^[，,]/, ''), b_type: 'say', c_ref: '' }])], ...impacts([npc, tier, ev]) });
+    const { plan } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
+    const result = DM.commitAction(S, chain, plan, { confirms }, null);
+    const F1 = S.facts.find(f => f.id === 'F1');
+    return { delta: result.aff.delta, shown: F1.shownTo.includes(npc), holder: F1.holder, confirm: plan.confirms.map(c => c.id) };
+  };
+  // Codex 探针：出示，依据取整句
+  const show = '我向吕雉出示黑魔海密信原件';
+  assert.deepEqual(run('show', 'F1', show, show, show, { 'show:F1': false }), { delta: 0, shown: false, holder: 'cheng_zongyang', confirm: ['show:F1'] }, '取消出示：对方没看见，不冒领 +5');
+  assert.deepEqual(run('show', 'F1', show, show, show, { 'show:F1': true }), { delta: 5, shown: true, holder: 'cheng_zongyang', confirm: ['show:F1'] }, '确认出示');
+  assert.equal(run('show', 'F1', show, show, show, {}).delta, 5, '可选确认缺省算同意');
+  assert.deepEqual(run('show', 'F99', show, show, show, {}), { delta: 0, shown: false, holder: 'cheng_zongyang', confirm: [] }, '账上没有的东西：空手虚指，不按出示给分');
+  assert.equal(run('show', 'F1', show, show, show, { 'show:F1': false }, -2).delta, -5, '负向不看出示成没成');
+  // 交付：确认、取消、缺物
+  const give = '我将黑魔海密信原件递给吕雉';
+  assert.equal(run('give', 'F1', give, give, '黑魔海密信原件递给吕雉', { 'give:F1': false }).delta, 0);
+  assert.equal(run('give', 'F1', give, give, '黑魔海密信原件递给吕雉', { 'give:F1': true }).delta, 5);
+  assert.equal(run('give', 'F99', give, give, '黑魔海密信原件递给吕雉', {}).delta, 0);
+  // 同一句里独立说出口的话：出示／交付没发生，依据落在另一段话上的档位照结；依据落在没发生的那条言行上的不结
+  for (const [kind, actText] of [['show', '我向吕雉出示黑魔海密信原件'], ['give', '我将黑魔海密信原件递给吕雉']]) {
+    const mixed = `${actText}，又谢过她昨夜留灯`;
+    assert.equal(run(kind, 'F1', mixed, actText, '谢过她昨夜留灯', { [`${kind}:F1`]: false }).delta, 5, `${kind} 取消，道谢照结`);
+    assert.equal(run(kind, 'F99', mixed, actText, '谢过她昨夜留灯', {}).delta, 5, `${kind} 缺物，道谢照结`);
+    assert.equal(run(kind, 'F1', mixed, actText, '黑魔海密信原件', { [`${kind}:F1`]: false }).delta, 0, `${kind} 取消，拿那件东西当依据的不结`);
+    assert.equal(run(kind, 'F99', mixed, actText, '黑魔海密信原件', {}).delta, 0, `${kind} 缺物`);
+  }
 });
