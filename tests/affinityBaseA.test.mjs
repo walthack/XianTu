@@ -71,7 +71,7 @@ test('PR-C: 旧上限清空，九人防备留在姿态档案，苏妲己冲突�
   assert.deepEqual(A.AFFINITY_CAPS, []);
   const profile = id => stance.find(p => p.entities.some(e => e.id === id));
   for (const [id, name, guard] of [
-    ['liuchao.character.yi_xin', '义姁', /太后/],
+    ['liuchao.character.yi_xin', '义姁', /太后，不是主角.*医者而非后宫成员.*私下仍守分寸/],
     ['liuchao.character.hu_fu_ren', '胡夫人', /危及太后/],
     ['liuchao.character.qi_yu_xian', '齐羽仙', /双面间谍/],
     ['liuchao.character.su_daji', '苏妲己', /拉锯/],

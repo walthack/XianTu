@@ -534,6 +534,26 @@ test('R2 C 惊理无论名分是否确认，模型和事件都可越过原 19 �
   }
 });
 
+test('合成上限：模型 add 和事件奖励均截断，无回执名分不解除，肯定归属解除', async () => {
+  const { AFFINITY_CAPS } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
+  AFFINITY_CAPS.push({ names: ['惊理'], cap: 19, reason: '合成上限', liftedBy: '归属' });
+  try {
+    for (const [label, expected] of [['相识', 19], ['情人', 19], ['不是主仆', 19], ['心腹', 21]]) {
+      const save = loadLikeGame('han-mid');
+      Object.assign(recordOf(save, JING_LI), { 好感度: 18, 与玩家关系: label });
+      assert.equal(L.relationLabelConfirmed(save, JING_LI), false, label);
+      const other = clone(save);
+      const commands = await runModelCommands(save, [{ action: 'add', key: '社交.关系.惊理.好感度', value: 3 }]);
+      assert.deepEqual(commands.map(c => [c.action, c.value]), [['add', expected - 18]], label);
+      assert.equal(recordOf(save, JING_LI).好感度, expected, label);
+      settle(other, { kind: 'affinityGrant', characterId: JING_LI, grade: 'normal', requirePresent: false });
+      assert.equal(recordOf(other, JING_LI).好感度, expected, label);
+    }
+  } finally {
+    AFFINITY_CAPS.pop();
+  }
+});
+
 test('R2 D 孙寿键与凝羽名字冲突、身份待核，投影和补 ID 均保留原文及历史', async () => {
   for (const conflict of [true, false]) {
     const save = loadFixture('han-mid');

@@ -388,7 +388,7 @@ test('外显度由本色而非性别决定：同为女性，三人高档形态�
   assert.notEqual(ningyu, yueshuang);
 });
 
-test('第二批覆盖高频出场缺口，且不收录留白角色', async () => {
+test('第二批覆盖高频出场缺口，苏妲己日常姿态守住收编弧线留白', async () => {
   const { STANCE_PROFILES, hasStanceProfile } = await loadTs('../src/modules/scenarioMods/stanceProfiles.ts');
   // 按事件出场频率排出的 top 缺口，补齐后应全部在册
   for (const name of ['秦桧', '谢艺', '武二郎', '云苍峰', '孟非卿', '苏荔', '云丹琉', '杨玉环', '祁远', '潘金莲', '殇侯', '李师师', '赵飞燕', '袁天罡', '鬼巫王']) {
@@ -397,7 +397,10 @@ test('第二批覆盖高频出场缺口，且不收录留白角色', async () =>
   assert.ok(hasStanceProfile('苏妲己'), '日常姿态应正常收录');
   const sdj = STANCE_PROFILES.find(p => p.names.includes('苏妲己'));
   const sdjLines = [...sdj.constant, ...Object.values(sdj.bands).flat()];
-  assert.match(sdjLines.join(''), /不得凭好感推断或续写收编终局/);
+  const arcGuard = sdj.constant.find(line => line.includes('收编弧线'));
+  assert.match(arcGuard, /收编弧线尚未开放.*任何档位不得续写/, '整条收编弧线都不得续写');
+  assert.match(arcGuard, /不得暗示其终局.*不得凭好感推断/);
+  assert.doesNotMatch(arcGuard, /#113|C06/, '待裁定的冲突不进入模型指令');
   // 检查终局词时必须排除**所有禁令行**：禁令要写出"不得臣服/归顺""收编弧线留白"
   // 才能禁掉它们，否则禁令自己会命中禁词检测（本测试已因此返工两次）。
   const sdjBody = sdjLines.filter(l => !/不得|留白/.test(l)).join('');
