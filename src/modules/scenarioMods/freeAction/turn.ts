@@ -13,7 +13,7 @@ import { settleFreeAction, settleFromResolution, type SettleDeps } from './settl
 import type { FreeActionTicket } from './ticket';
 import { settleShiweimoAction, shiweimoLeaveRoll } from '../shiweimoRescue';
 import { getNarrativeTurn } from '@/utils/actionGate';
-import { noteJudgeOutcome, noteJudgeUnmet } from '../affinityJudge';
+import { noteJudgeOutcome, noteJudgeUnexecuted, noteJudgeUnmet } from '../affinityJudge';
 
 const routeOf = (ticket: FreeActionTicket) => variantSpecOf(ticket.actionClass, ticket.variant)?.route;
 
@@ -30,7 +30,11 @@ export function issueFreeActionJudgement(save: SaveData, tickets: FreeActionTick
   const refusals: string[] = [];
   for (const ticket of tickets.filter(t => routeOf(t) === 'judge')) {
     const prepared = prepareFreeAction(save, ticket, deps);
-    if (prepared.kind === 'issued') return { issued: prepared.proposal, refusalBlock: '', refusedFacts: [] };
+    if (prepared.kind === 'issued') {
+      // 只签这一张：这句话里其余的票（不掷骰的、排在后面的）都不执行，逐张记到这次行动上——卡确认成功也不能拿它们领好感。
+      noteJudgeUnexecuted(save, ticket.evidence, tickets.filter(other => other !== ticket).map(other => other.evidence));
+      return { issued: prepared.proposal, refusalBlock: '', refusedFacts: [] };
+    }
     // 闸门不过：这个动作没发生，记到这次行动上（好感判定不给依据落在它上面的正向分）。
     if (prepared.kind === 'refused') { refusals.push(...prepared.facts); noteJudgeUnmet(save, [ticket.evidence]); }
   }

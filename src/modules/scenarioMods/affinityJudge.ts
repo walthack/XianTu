@@ -15,7 +15,8 @@
  * 同一句话、同一回合号上的两次行动也是两个号。记录要「生效」（armJudgeBeat：主发送流程确实要发叙事请求了）才可结算：
  * 出了判定卡的行动绑着卡号（holdJudgeBeat），卡还没确认、被撤回或换做法（releaseJudgeBeat）就不生效；只提示点卡片的发送不记行动。
  * 不经主发送流程的入口（宗门面板、开局生成）是旁路行动：发起请求时登记、拿到行动号（beginBypassAction），处理回包和重试时按原号认领（resumeBypassAction）。
- * 校验链每一趟只认一个行动：认领了旁路号的只认那个旁路行动，否则只认已生效的主行动；两边的候选和回执各记各的。
+ * 校验链每一趟只认一个行动：存档上挂着旁路标记的这一趟归旁路——认领成功的只认那个旁路行动；认领失败（错号、过期）或发起后还没认领的，
+ * 这一趟按没有行动号处理，**不退回去消费主行动**；没有旁路标记的才认已生效的主行动。两边的候选和回执各记各的。
  * 没有行动号的回包（没登记、号不在账上、主行动待确认或已撤回）一律不收模型 add，也不结裁判档位——不退回按回合号记账。
  * 同一行动号下每人只结一次（回执键带行动号）：读档、展示历史变长之后再放同一份回包也不重结；主行动的回包处理过一次就收口（done），之后没有行动号的回包借不到它。
  *
@@ -90,8 +91,11 @@ export interface JudgeBeatRecord {
   /** 这一行动的回包已在校验链里处理过：再跑校验链不再发分、不再收模型 add，直到记下一次行动。 */
   done?: boolean;
 }
-/** bypass＝这一趟校验链被哪个旁路行动认领了（resumeBypassAction 写，校验链用掉）。 */
-interface JudgeState { beat?: JudgeBeatRecord; bypass?: { actionId: string }; stats?: Record<string, number> }
+/**
+ * bypass＝旁路标记：这份存档上接下来那一趟校验链归旁路入口，不归主行动（校验链用掉；没走到校验链的由调用方 clearBypassAction 清）。
+ * claimed＝按原号认领成功，那一趟认 actionId 这个旁路行动；没有 claimed（发起后还没认领、认领失败）＝那一趟没有行动号，好感一律不结。
+ */
+interface JudgeState { beat?: JudgeBeatRecord; bypass?: { actionId?: string; claimed?: boolean }; stats?: Record<string, number> }
 
 /** 只计数、不进票丢弃诊断通道的原因（不是丢弃）。 */
 const COUNT_ONLY = new Set(['entered', 'empty', 'applied']);
@@ -186,26 +190,40 @@ const bypassKey = (actionId: string): string => `bp.${actionId}`;
 /**
  * 不经主发送流程的入口（宗门面板、开局生成）在**发起请求时**登记自己的旁路行动，返回行动号——调用方留着它，处理回包和每次重试都用这个号认领。
  * 每调用一次就是一次新的旁路行动；重放、重试不要再登记（那是另一次行动）。没有剧本运行时的存档不登记，返回空。
+ * 登记的同时在这份存档上挂旁路标记（还没认领）：只登记、不认领就把回包送进处理入口的，那一趟按没有行动号拒收，不会落到主行动头上。
  */
 export function beginBypassAction(save: SaveData): string | undefined {
-  if (!runtimeOf(save)) return undefined;
+  const runtime = runtimeOf(save);
+  if (!runtime) return undefined;
   const actionId = newActionId(getNarrativeTurn(save), 'bypass');
   noteSettled(writableFreeActionState(save), bypassKey(actionId), { facts: [], resultKey: 'issued' });
+  ((runtime.affinityJudge ||= {}) as JudgeState).bypass = { actionId };
   return actionId;
 }
 
 /**
  * 旁路入口在处理回包（含重试、重放）之前按原行动号认领这一趟校验链：这一趟只认它，不结算、不占用主流程那次行动的候选和回执；
- * 它自己的模型 add 走旧通道，回执挂在这个行动号上（同号重放不重收）。号不在账上（没登记过、已过期）的不认领，返回 false——这一趟就是没有行动号的回包。
- * 认领标记在校验链里用掉；回包处理没走到校验链就中断的，调用方用空号再调一次把标记清掉（不认领的调用一律清掉旧标记），免得留给下一份回包。
+ * 它自己的模型 add 走旧通道，回执挂在这个行动号上（同号重放不重收）。
+ * 认领失败（空号、没登记过的号、已过期的号）返回 false，并且**阻断**这一趟的好感结算：标记留着、不带认领，校验链按没有行动号拒收——
+ * 这份回包是旁路入口送来的，不能因为认不出号就退回去当主行动的回包结。
+ * 标记在校验链里用掉；回包处理没走到校验链就中断的，调用方用 clearBypassAction 清掉，免得留给下一份回包。清标记和失败阻断是两件事。
  */
 export function resumeBypassAction(save: SaveData, actionId: string | undefined): boolean {
   const runtime = runtimeOf(save);
   if (!runtime) return false;
   const state = (runtime.affinityJudge ||= {}) as JudgeState;
+  const claimed = !!actionId && !!readFreeActionState(save).settled[bypassKey(actionId)];
+  state.bypass = claimed ? { actionId, claimed: true } : {};
+  return claimed;
+}
+
+/**
+ * 清掉这份存档上的旁路标记（不认领、不阻断）：旁路入口在请求或回包处理结束后调用（成功、失败、中断都一样），免得标记留给之后的主回包。返回存档有没有被改。
+ */
+export function clearBypassAction(save: SaveData): boolean {
+  const state = runtimeOf(save)?.affinityJudge as JudgeState | undefined;
+  if (!state?.bypass) return false;
   delete state.bypass;
-  if (!actionId || !readFreeActionState(save).settled[bypassKey(actionId)]) return false;
-  state.bypass = { actionId };
   return true;
 }
 
@@ -231,6 +249,16 @@ export function noteJudgeUnmet(save: SaveData, evidence: readonly string[]): boo
   if (!beat || beat.done || !fresh.length) return false;
   beat.unmet = [...(beat.unmet || []), ...fresh];
   return true;
+}
+
+/**
+ * 一句话里出了几张票、只签了其中一张判定卡：其余的票这一回合不执行（确认回合只结卡上那张，见 freeAction/turn.ts），逐张记成没成事。
+ * 证据与签卡那张重叠的是同一段原话的另一种读法，成没成跟着那张卡走，不单记。返回存档有没有被改。
+ */
+export function noteJudgeUnexecuted(save: SaveData, issuedEvidence: string, others: readonly string[]): boolean {
+  const beat = beatOf(save);
+  if (!beat) return false;
+  return noteJudgeUnmet(save, others.filter(evidence => !evidenceOverlaps(beat.text ?? '', issuedEvidence, evidence)));
 }
 
 /**
@@ -304,7 +332,7 @@ export interface JudgeSettlement {
 
 /**
  * 结算这次行动收集到的裁判档位。只在模型指令校验链里调一次（作者事件已写完之后）。
- * 先认这一趟属于哪次行动：按号认领了旁路行动的只认旁路（号不在账上的不认，按没有行动号处理）；主流程的记录要已生效、绑着的判定卡已确认才认——
+ * 先认这一趟属于哪次行动：挂着旁路标记的只归旁路（认领成功认那个旁路号；没认领、认领失败按没有行动号处理，不退回主行动）；主流程的记录要已生效、绑着的判定卡已确认才认——
  * 待确认、撤回、没登记的入口都不结，也不算进了裁判路径，返回里没有行动号。
  * 每条依次核对：同一行动已结过（重放）→ 不在场／待命／已死／没有关系记录（没实际受影响）→ 此人的票成了事（归票结）→ 依据落在没成事的动作上 → 作者本拍已动过或待发 → 换算为 0（重复用尽）→ 已到上限。
  * 写成的进玩家可见的好感变化流（pendingLineAffinityGrants，本拍的占位由它承担）和幂等键（settled）。
@@ -312,9 +340,10 @@ export interface JudgeSettlement {
 export function settleJudgedAffinity(save: SaveData): JudgeSettlement {
   const state = runtimeOf(save)?.affinityJudge as JudgeState | undefined;
   if (state?.bypass) {
-    const actionId = state.bypass.actionId;
+    // 这一趟归旁路入口：认领成功的认那个旁路号；发起后没认领、认领失败的没有行动号。两种都不看、不动主行动的记录。
+    const { actionId, claimed } = state.bypass;
     delete state.bypass;
-    return readFreeActionState(save).settled[bypassKey(actionId)] ? { entered: false, rows: [], actionId } : { entered: false, rows: [] };
+    return claimed && actionId && readFreeActionState(save).settled[bypassKey(actionId)] ? { entered: false, rows: [], actionId } : { entered: false, rows: [] };
   }
   const beat = beatOf(save);
   if (!beat || !beat.armed) return { entered: false, rows: [] };

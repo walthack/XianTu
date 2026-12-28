@@ -771,14 +771,16 @@ test('R2-1 旁路调用不代结另一行动：主流程行动待确认或已生
   // 两次真正独立的旁路行动（各登记一次）：同一人各收一条
   const twice = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
   for (const want of [1, 2]) { J.resumeBypassAction(twice, J.beginBypassAction(twice)); await pipe(twice, [addCmd(NING_YU, 1)]); assert.equal(favorOf(twice, NING_YU), want); }
-  // 没登记过的号、空号不认领；没有剧本运行时的存档不登记
+  // 没登记过的号、空号不认领；没有剧本运行时的存档不登记。认领失败是阻断（第 4 轮 M1）：标记留着、不带认领，那一趟按没有行动号拒收
   assert.equal(J.resumeBypassAction(twice, 'aj.t0.made.up.1'), false);
   assert.equal(J.resumeBypassAction(twice, undefined), false);
-  assert.equal(runtimeOf(twice).affinityJudge?.bypass, undefined);
-  // 认领后回包处理没走到校验链：调用方用空号清掉标记，不留给下一份回包
+  assert.deepEqual(runtimeOf(twice).affinityJudge.bypass, {});
+  // 清标记是另一件事：回包处理没走到校验链、请求失败，调用方用 clearBypassAction 清掉，不留给下一份回包
+  assert.equal(J.clearBypassAction(twice), true);
+  assert.equal(runtimeOf(twice).affinityJudge.bypass, undefined);
   J.resumeBypassAction(twice, J.beginBypassAction(twice));
-  assert.ok(runtimeOf(twice).affinityJudge.bypass);
-  J.resumeBypassAction(twice, undefined);
+  assert.equal(runtimeOf(twice).affinityJudge.bypass.claimed, true);
+  J.clearBypassAction(twice);
   assert.equal(runtimeOf(twice).affinityJudge.bypass, undefined);
   assert.equal(J.beginBypassAction({}), undefined);
 });
@@ -825,14 +827,16 @@ test('R2-1 界面接线：记行动排在「只提示点卡片」出口之后；
   assert.ok(at('armJudgeBeat(armSave as any)') < at('const preTurnSave = '), '生效在发送之前');
   assert.equal(panel.split('releaseJudgeBeat(save as any, pendingJudgement.value.id)').length - 1, 2, '撤回、换做法');
   const sect = await readFile(new URL('../src/components/dashboard/components/SectManagementContent.vue', import.meta.url), 'utf8');
-  // 旁路：发起请求之前登记拿号（两处发起各一次），处理回包之前按这个号认领
-  const launches = sect.split('const bypassActionId = beginBypassAction(saveData);\n    const raw = await generateWithRawPrompt(').length - 1;
-  assert.equal(launches, 2, '两处发起都在发请求之前登记');
-  assert.equal(sect.split('await applyGmResponse(raw, saveData, bypassActionId);').length - 1, 2, '处理时带着发起时拿到的号');
-  assert.equal(sect.split('beginBypassAction(').length - 1, 2, '处理回包的地方不再登记新号');
-  assert.ok(sect.indexOf('resumeBypassAction(saveData, bypassActionId)') >= 0 && sect.indexOf('resumeBypassAction(saveData, bypassActionId)') < sect.indexOf('AIBidirectionalSystem.processGmResponse('));
+  // 旁路：发起请求之前登记拿号（两处发起共用 requestAndApply），处理回包之前按这个号认领；处理与请求结束后清标记（第 4 轮 M1）
+  const order = (text, ...needles) => needles.map(needle => { const i = text.indexOf(needle); assert.ok(i >= 0, needle); return i; }).every((i, n, all) => n === 0 || all[n - 1] < i);
+  assert.ok(order(sect.slice(sect.indexOf('async function requestAndApply(')), 'const bypassActionId = beginBypassAction(saveData);', 'await generateWithRawPrompt(label, prompt', 'await applyGmResponse(raw, saveData, bypassActionId);', 'clearBypassAction(saveData);'), '发请求之前登记，处理时带着发起时拿到的号');
+  assert.equal(sect.split('await requestAndApply(').length - 1, 2, '两处发起都走同一条登记路径');
+  assert.equal(sect.split('beginBypassAction(').length - 1, 1, '处理回包的地方不再登记新号');
+  assert.ok(order(sect, 'resumeBypassAction(saveData, bypassActionId)', 'AIBidirectionalSystem.processGmResponse(', 'clearBypassAction(saveData);'));
   const init = await readFile(new URL('../src/services/initialization/characterInitialization.ts', import.meta.url), 'utf8');
-  assert.ok(init.indexOf('resumeBypassAction(saveData, beginBypassAction(saveData))') >= 0 && init.indexOf('resumeBypassAction(saveData, beginBypassAction(saveData))') < init.indexOf('aiSystem.processGmResponse(initialMessageResponse'));
+  assert.equal(init.includes('resumeBypassAction(saveData, beginBypassAction('), false, '开局不在收包之后现场发号');
+  assert.ok(order(init, 'const openingBypassActionId = beginBypassAction(saveData);', 'const initialMessageResponse = await robustAICall(', 'await applyOpeningResponse(initialMessageResponse as GM_Response, saveData, openingBypassActionId)'), '开局：发起请求之前登记，回包按原号认领');
+  assert.equal(init.split('beginBypassAction(').length - 1, 1);
 });
 
 test('R2-3 旧通道先校验再选定：坏首条不占位，后面的合法 +3 照收；别名、整批被拒后同一行动重试、成功后重放', async () => {

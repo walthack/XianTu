@@ -107,7 +107,12 @@ export function evidenceBelongs(playerText: string, evidence: string): boolean {
   return needle.length >= 2 && squash(playerText).includes(needle);
 }
 
-/** 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交就算）。只比位置，不看字面意思。 */
+/** 标点、符号：只是两段话之间的边界，不算话的内容。 */
+const isBoundaryMark = (ch: string): boolean => /^[\p{P}\p{S}]$/u.test(ch);
+/**
+ * 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交、且相交的那一截里有实字就算）。只比位置，不看字面意思。
+ * 只共用一个边界标点的不算（「金钗送给凝羽，」与「，再把玉佩送给凝羽」是相邻的两件事，不是同一件事）。
+ */
 export function evidenceOverlaps(playerText: string, a: string, b: string): boolean {
   const hay = squash(playerText), spans = (needle: string): Array<[number, number]> => {
     const n = squash(needle), out: Array<[number, number]> = [];
@@ -116,7 +121,7 @@ export function evidenceOverlaps(playerText: string, a: string, b: string): bool
     return out;
   };
   const left = spans(a), right = spans(b);
-  return left.some(([s1, e1]) => right.some(([s2, e2]) => s1 < e2 && s2 < e1));
+  return left.some(([s1, e1]) => right.some(([s2, e2]) => [...hay.slice(Math.max(s1, s2), Math.min(e1, e2))].some(ch => !isBoundaryMark(ch))));
 }
 
 /** 追加到 intent 提示里的票说明（由 config 生成：只列启用的变体）。freeAction 关闭时不调用。 */
@@ -220,7 +225,7 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     });
   }
   result.tickets = [...picked.values()].map(entry => entry.ticket);
-  // 被挤掉的票：证据与留下的票不重叠的，是另一件没有执行的事（「把金钗送给她，再把玉佩送给她」的玉佩），记进没成事的证据；
+  // 被挤掉的票：证据与留下的票不重叠（只共用边界标点也算不重叠）的，是另一件没有执行的事（「把金钗送给她，再把玉佩送给她」的玉佩），记进没成事的证据；
   // 与留下的票重叠的是同一段原话报了两种读法，成没成跟着留下的那张走，不单记。
   for (const evidence of crowded) if (!result.tickets.some(kept => evidenceOverlaps(playerText, kept.evidence, evidence))) result.refusedEvidence.push(evidence);
   result.refusedEvidence = [...new Set(result.refusedEvidence)];

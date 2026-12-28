@@ -172,17 +172,28 @@ const JOINED_NEGATION_RE = /并未|从未|未曾|并不|并没有?|没有|未$/;
  *   谓语前面其余的文字是主语和状语，不是归属对象——「凝羽效忠程宗扬」里的凝羽是表忠的人。
  * - 谓语是名词的（忠仆、随从、麾下、下属、主仆……）：归属对象是紧贴在它**前面**的定语（「吕冀的忠仆」「吕冀麾下」），定语之前是主语、状语和系词（「凝羽是吕冀的忠仆」）。
  * - 「认／奉／拜……为主」：归属对象夹在中间。词里自带玩家的写法（忠于程宗扬、加入程宗扬势力、程宗扬门下……）对象就是玩家。
+ * - 「收服」方向相反：归属对象是施事——被动句里由「被／受／由」引出（「被吕冀收服」），主动句里是谓语前面的主语（「吕冀收服凝羽」是吕冀收了人，「程宗扬收服凝羽」才是归到玩家一方）。
+ * - 「加入＋玩家」后面接「的＋不是势力的东西」（「加入程宗扬的谈话」）：加入的是那件事，不是归属。
+ * 否定与过去按谓语各管各的：一小段里有几个归属谓语时，每个谓语只看上一个谓语之后到它自己为止的那一截（「曾为吕冀的随从现已效忠程宗扬」里「曾为」管不到「效忠」）；
+ * 与上一个谓语直接并列的（中间只有「和、与、及、兼」或什么都没有）跟着上一个算。
  * 状语里紧贴谓语（或紧贴系词）的否定与过去（不、未、没、非、曾、原、昔，后面可以跟「再、肯、愿、是」这类助词）管着这个谓语；
  * 「不得不、无不」这类双重否定是肯定。
  */
 const JOINED_VERB_RE = /^(?:效忠|臣服|投靠|归顺|归附|归属|效命|认主|收服)$/;
+/** 归属对象是施事（主语或「被」字引出的人）的动词。 */
+const OWNER_AGENT_VERB_RE = /^收服$/;
+/** 「加入＋玩家＋的」后面接这些才是加入玩家一方（势力、门下、队伍……）；接别的（谈话、酒局、战局）是参与那件事。 */
+const PLAYER_GROUP_HEAD_RE = /^(?:势力|门下|麾下|帐下|旗下|阵营|一方|一行|队伍|团队|班底|人马|手下|部下|行列)/;
+/** 与上一个归属谓语直接并列。 */
+const COORDINATED_RE = /^[和与及兼]?$/;
 const JOINED_INNER_RE = /^[认奉拜](.+)为主$/;
 const PREPOSED_OBJECT_RE = /^(.*)(?:向|对|为|给|替|被|受|由)([^向对为给替被受由]+)$/s;
 const COPULA_TAIL_RE = /^(.*(?:是|为|乃|成|作|做|当))([^是为乃成作做当]*)$/s;
 const DOUBLE_NEGATION_RE = /不得不|不能不|不可不|不会不|无不|莫不/g;
 const GOVERNING_DISCLAIMER_RE = /(?:不|未|没|非|曾|原|昔)(?:愿意|打算|可能|真心|真正|[曾再肯愿会想能得该应算是有为经本先日]){0,3}$/;
 
-type AffiliationParty = 'player' | 'self' | 'other' | 'none';
+/** unrelated＝这一处说的不是归属（加入的是一场谈话）。 */
+type AffiliationParty = 'player' | 'self' | 'other' | 'none' | 'unrelated';
 /** 去掉人名前后的虚字，看这一段指的是谁：玩家、这条关系的当事人自己、唯一指向的另一个人物，或者谁也不是。 */
 function partyOf(fragment: string, selfId?: string): AffiliationParty {
   const subject = fragment.replace(/^(?:已经|已|仍|只|是|为|乃|向|对|于|了|给)+/, '').replace(/(?:之|的|了)+$/, '');
@@ -198,13 +209,21 @@ function readAffiliation(segment: string, match: RegExpMatchArray, selfId?: stri
   const at = match.index ?? 0, word = match[0], before = segment.slice(0, at), after = segment.slice(at + word.length);
   const inner = JOINED_INNER_RE.exec(word)?.[1];
   if (inner !== undefined) return { target: partyOf(inner, selfId), adverbial: before };
+  if (word.startsWith('加入') && after.startsWith('的') && !PLAYER_GROUP_HEAD_RE.test(after.slice(1))) return { target: 'unrelated', adverbial: before };
   if (new RegExp(PLAYER_REF).test(word) || word === '忠于主') return { target: 'player', adverbial: before };
   if (JOINED_VERB_RE.test(word)) {
-    const behind = partyOf(after, selfId);
+    const agentOwned = OWNER_AGENT_VERB_RE.test(word);
+    const behind = agentOwned ? 'none' : partyOf(after, selfId);
     if (behind !== 'none') return { target: behind, adverbial: before };
     const preposed = PREPOSED_OBJECT_RE.exec(before);
     const led = preposed ? partyOf(preposed[2], selfId) : 'none';
-    return led !== 'none' ? { target: led, adverbial: preposed![1] } : { target: 'none', adverbial: before };
+    if (led !== 'none') return { target: led, adverbial: preposed![1] };
+    // 主动的「收服」：谓语前面能认出的人是主语，也就是归属对象；主语之后到谓语之间是状语。
+    if (agentOwned) for (let cut = before.length; cut > 0; cut--) {
+      const subject = partyOf(before.slice(0, cut), selfId);
+      if (subject !== 'none') return { target: subject, adverbial: before.slice(cut) };
+    }
+    return { target: 'none', adverbial: before };
   }
   // 名词谓语：紧贴在前的定语是归属对象；系词之前是主语和状语。
   const copula = COPULA_TAIL_RE.exec(before), owner = partyOf(copula ? copula[2] : before, selfId);
@@ -222,12 +241,19 @@ function readAffiliation(segment: string, match: RegExpMatchArray, selfId?: stri
 export function claimsJoinedRelation(label: unknown, selfRef?: string): boolean {
   if (AFFIRMED_JOINED_LABELS.has(String(label ?? '').trim())) return true;
   const selfId = selfRef ? resolveRelationshipId({}, selfRef) || selfRef : undefined;
-  return titleSegments(String(label ?? '')).some(segment => [...segment.matchAll(JOINED_CLAIM_RE)].some(match => {
-    const before = segment.slice(0, match.index).replace(DOUBLE_NEGATION_RE, '');
-    if (TITLE_DISCLAIMER_RE.test(before) || JOINED_NEGATION_RE.test(before)) return false;
-    const read = readAffiliation(segment, match, selfId);
-    return read.target !== 'other' && !GOVERNING_DISCLAIMER_RE.test(read.adverbial.replace(DOUBLE_NEGATION_RE, ''));
-  }));
+  return titleSegments(String(label ?? '')).some(segment => {
+    // 否定、过去按谓语各管各的：只看上一个归属谓语之后到这个谓语为止的那一截；直接并列的跟着上一个算。
+    let scopeStart = 0, priorDisclaimed = false;
+    return [...segment.matchAll(JOINED_CLAIM_RE)].some(match => {
+      const at = match.index ?? 0, scope = segment.slice(scopeStart, at).replace(DOUBLE_NEGATION_RE, '');
+      const disclaimed = scopeStart > 0 && COORDINATED_RE.test(scope) ? priorDisclaimed : TITLE_DISCLAIMER_RE.test(scope) || JOINED_NEGATION_RE.test(scope);
+      scopeStart = at + match[0].length;
+      priorDisclaimed = disclaimed;
+      if (disclaimed) return false;
+      const read = readAffiliation(segment, match, selfId);
+      return read.target !== 'other' && read.target !== 'unrelated' && !GOVERNING_DISCLAIMER_RE.test(read.adverbial.replace(DOUBLE_NEGATION_RE, ''));
+    });
+  });
 }
 
 /** 去掉关系文字里声称名分的那几段，别的原样留下（「下属/情人」→「下属」）。没有声称名分的原文返回。 */
