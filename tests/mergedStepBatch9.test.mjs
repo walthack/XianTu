@@ -12,6 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
 import { sansDecoupledText, sansDecoupling, sansPrefill } from './nationDecoupleExempt.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -41,8 +42,8 @@ const LATER_EDITED = new Set(['lyl.event.char_he_yilian_submit', GRAIN, 'lyl.eve
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
 // 「飞羽族」统一改成「羽族」（裁定 #252，2026-12-17）：比对前把旧版里的这个词换掉，别的仍逐字比。
 const RENAMED = text => text.replaceAll('飞羽族', '羽族');
-const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(RENAMED(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString()))]));
-const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, JSON.parse(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
+const BEFORE = Object.fromEntries(STAGES.map(s => [s, parseSansSuppress(RENAMED(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString()))]));
+const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, parseSansSuppress(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
 const OLD_EVENT = Object.fromEntries(STAGES.flatMap(s => BEFORE[s].scenario.events.map(e => [e.id, e])));
 const OLD = Object.fromEntries(Object.entries(OLD_EVENT).map(([id, e]) => [id, e.playerCompletionContract]));
 const eventOf = id => NOW[MERGED[id].stage].scenario.events.find(e => e.id === id);
@@ -98,7 +99,7 @@ test('第九批数据：2 拍各一个入口、入口名对、原两步的话相
     assert.deepEqual(cRest, oldCRest, id);
   }
   // 后两拍的入口名＝现行版孪生拍现在的入口名
-  const CI = JSON.parse(RENAMED(execSync(`git show ${BASE}:${file(EXIT_SA)}`, { maxBuffer: 1e8 }).toString()));
+  const CI = parseSansSuppress(RENAMED(execSync(`git show ${BASE}:${file(EXIT_SA)}`, { maxBuffer: 1e8 }).toString()));
   const twinLabel = id => CI.scenario.events.find(e => e.id === id).playerCompletionContract.actions.map(a => a.label);
   assert.deepEqual(twinLabel('lyg.event.honglusi_amends'), [MERGED[S11].label]);
   assert.deepEqual(twinLabel('lyg.event.yuanzheng_globe'), [MERGED[S13].label]);
@@ -116,7 +117,7 @@ test('第九批包开（默认游戏）：2 拍合同同内置关；现行版孪
   for (const id of Object.keys(MERGED)) assert.deepEqual(liveEvent(id).playerCompletionContract, eventOf(id).playerCompletionContract, id);
   const f = file(EXIT_SA);
   // 2026-12-22 国家线人物关系解耦：孪生关里解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉
-  assert.deepEqual(sansDecoupling(JSON.parse(await readFile(new URL(`../${f}`, import.meta.url), 'utf8'))), sansDecoupling(JSON.parse(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()))));
+  assert.deepEqual(sansDecoupling(parseSansSuppress(await readFile(new URL(`../${f}`, import.meta.url), 'utf8'))), sansDecoupling(parseSansSuppress(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString()))));
 });
 
 test('第九批账本效果：2 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步；两关作者短语不变', () => {

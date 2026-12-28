@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -35,8 +36,8 @@ const MUST_TEXT = ['打听霓龙丝', '下单收购各色藻丝'];
 const MUST_OUTCOME = ['打听霓龙丝', '湿藻丝', '各色都要', '真金白银地收购', '交给你藻丝样品'];
 
 const file = `src/modules/scenarioMods/builtins/data/${STAGE}.json`;
-const BEFORE = JSON.parse(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString());
-const NOW = JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+const BEFORE = parseSansSuppress(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString());
+const NOW = parseSansSuppress(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
 const OLD_EVENT = BEFORE.scenario.events.find(e => e.id === EV);
 const OLD = OLD_EVENT.playerCompletionContract;
 const NOW_EVENT = NOW.scenario.events.find(e => e.id === EV);

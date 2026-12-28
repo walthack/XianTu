@@ -5314,7 +5314,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_02",
@@ -5374,7 +5375,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_03",
@@ -5423,7 +5425,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_04",
@@ -5470,7 +5473,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_05",
@@ -5518,7 +5522,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_06",
@@ -5564,7 +5569,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_07",
@@ -5612,7 +5618,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_08",
@@ -5667,7 +5674,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s06_09",
@@ -5714,7 +5722,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

@@ -72,6 +72,159 @@
       "path": "canon.characters[id=liuchao.character.qi_yuan].description",
       "from": "熟悉南荒与交易门道的白湖商馆老伙计。",
       "to": "白湖商馆的老行商，走过几次南荒；这一程替商队带路，管奴隶。"
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_01]",
+      "afterKey": "supersededBy",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_02]",
+      "afterKey": "supersededBy",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_03]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_07]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_04]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_06]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.debut_xiaozi]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_16]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_08]",
+      "afterKey": "supersededBy",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_05]",
+      "afterKey": "supersededBy",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_09]",
+      "afterKey": "supersededBy",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_10]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_11]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_12]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_13]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_14]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s05_15]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

@@ -3813,6 +3813,186 @@
           "role": "侍女"
         }
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.xiaoyaoyi_arrives]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_01_old_case]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_02_kill_wu]",
+      "afterKey": "worldActor",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_03_xiaozi_appears]",
+      "afterKey": "worldActor",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_04_zhuo_subdued]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_05_eight_steeds_informed]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_06_water_assassins]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_07_dragon_hall]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_08_palace_escape]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_09_hengtang_ambush]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_10_dragon_fang]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_debut_qinhui]",
+      "afterKey": "exploration",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_qinhui_join]",
+      "afterKey": "exploration",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.wangzhe_letter]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.xiao_opens_resources]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.palace_haunting_rumor]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.jin_panjiang_shaozhu]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_00a_shanghou_trading_house]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_00b_return_north]",
+      "afterKey": "narrativeVariants",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lcq.event.s07_00c_arrive_jiankang]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

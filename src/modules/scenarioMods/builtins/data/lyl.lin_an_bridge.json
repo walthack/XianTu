@@ -5332,7 +5332,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lin_an_bridge_01_beat",
@@ -5715,7 +5716,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lin_an_bridge_02_beat",
@@ -5755,7 +5757,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lin_an_bridge_03_beat",
@@ -5795,7 +5798,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lin_an_bridge_04_beat",
@@ -5835,7 +5839,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_yundanliu",
@@ -5872,7 +5877,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_yunruyao",
@@ -5909,7 +5915,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_zhaohede",
@@ -5946,7 +5953,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_yinfulan",
@@ -5983,7 +5991,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_jingli",
@@ -6020,7 +6029,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_jianyuji",
@@ -6057,7 +6067,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lin_an_bridge_xieyi_tomb",
@@ -6199,7 +6210,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.mingqingsi_lin_lu_meeting",
@@ -6244,7 +6256,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.blacksea_iron_puppet",
@@ -6290,7 +6303,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.siying_lane_saber_ambush",
@@ -6335,7 +6349,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.tail_li_shishi",
@@ -6387,7 +6402,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.evade_huangchengsi",
@@ -6433,7 +6449,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.libu_registration",
@@ -6493,7 +6510,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.leifeng_pagoda_invite",
@@ -6538,7 +6556,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.leifeng_repel_gao",
@@ -6584,7 +6603,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.weiyuan_extortion",
@@ -6630,7 +6650,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.ivory_visit_weiyuan",
@@ -6676,7 +6697,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.survey_wumu_mansion",
@@ -6722,7 +6744,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.decode_bianmenwa_note",
@@ -6783,7 +6806,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.meet_xue_yanshan",
@@ -6827,7 +6851,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.identify_xue_cold_poison",
@@ -6871,7 +6896,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.decide_chase_weiyuan",
@@ -6917,7 +6943,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.pass_kotian_stone",
@@ -6962,7 +6989,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xue_yanshan_slain",
@@ -7012,7 +7040,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

@@ -12,6 +12,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -50,8 +51,8 @@ const ON_ROUTE = ['zixi_taiyi_intercept', 'rainforest_black_shoal', 's03b_wanwu_
   'yeying_seat_struggle', 'jin_vacate_jiangzhou', 'tuntian_post', 'pengyi_takeover'].map(E);
 
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
-const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
-const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, JSON.parse(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
+const BEFORE = Object.fromEntries(STAGES.map(s => [s, parseSansSuppress(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString())]));
+const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, parseSansSuppress(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
 const OLD_EVENT = Object.fromEntries(STAGES.flatMap(s => BEFORE[s].scenario.events.map(e => [e.id, e])));
 const OLD = Object.fromEntries(Object.entries(OLD_EVENT).map(([id, e]) => [id, e.playerCompletionContract]));
 const eventOf = id => NOW[MERGED[id]?.stage || Object.keys(KEPT).find(s => KEPT[s].includes(id))].scenario.events.find(e => e.id === id);

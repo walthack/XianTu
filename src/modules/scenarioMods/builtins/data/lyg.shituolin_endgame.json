@@ -5348,7 +5348,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_02_beat",
@@ -5388,7 +5389,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_03_beat",
@@ -5428,7 +5430,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_04_beat",
@@ -5468,7 +5471,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_05_beat",
@@ -5508,7 +5512,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_06_beat",
@@ -5548,7 +5553,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_07_beat",
@@ -5588,7 +5594,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_08_beat",
@@ -5628,7 +5635,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_09_beat",
@@ -5668,7 +5676,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_10_beat",
@@ -5708,7 +5717,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_11_beat",
@@ -5748,7 +5758,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_12_beat",
@@ -5788,7 +5799,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_13_beat",
@@ -5828,7 +5840,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_14_beat",
@@ -5868,7 +5881,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_15_beat",
@@ -5908,7 +5922,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.shituolin_endgame_title_daduhu",
@@ -5948,7 +5963,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.claim_slew_demon",
@@ -6002,7 +6018,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

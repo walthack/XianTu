@@ -5430,7 +5430,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_02",
@@ -5470,7 +5471,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_03",
@@ -5510,7 +5512,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_04",
@@ -5550,7 +5553,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_05",
@@ -5601,7 +5605,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_06",
@@ -5641,7 +5646,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_07",
@@ -5737,7 +5743,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_08",
@@ -5777,7 +5784,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_sacred_fruit_09",
@@ -5817,7 +5825,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.char_he_yilian_canglan_alley",
@@ -6058,7 +6067,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.sacred_against_lin",
@@ -6104,7 +6114,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.sacred_jin_drought",
@@ -6149,7 +6160,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

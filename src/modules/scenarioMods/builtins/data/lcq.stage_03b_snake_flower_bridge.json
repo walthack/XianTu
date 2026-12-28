@@ -2357,7 +2357,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.sheyi_village"
+        "locationId": "lcq.location.sheyi_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_snake_flower_bridge_02",
@@ -2782,7 +2783,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.sheyi_village"
+        "locationId": "lcq.location.sheyi_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_snake_flower_bridge_03",
@@ -2845,7 +2847,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.sheyi_village"
+        "locationId": "lcq.location.sheyi_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_snake_flower_bridge_04",
@@ -3248,7 +3251,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.sheyi_village"
+        "locationId": "lcq.location.sheyi_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_snake_flower_bridge_05",
@@ -3311,7 +3315,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.giant_vine"
+        "locationId": "lcq.location.giant_vine",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_snake_flower_bridge_06",
@@ -3378,7 +3383,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.huamiao_village"
+        "locationId": "lcq.location.huamiao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_snake_flower_bridge_07",
@@ -3474,7 +3480,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.huamiao_village"
+        "locationId": "lcq.location.huamiao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.zixi_intercept",
@@ -3521,7 +3528,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_wanwu_night",
@@ -3604,7 +3612,8 @@
           "settleBy": "outcome"
         },
         "axisMethod": "reviewed-no-anchor",
-        "locationId": "lcq.location.huamiao_village"
+        "locationId": "lcq.location.huamiao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s03b_yinzhu_xiongerpu",
@@ -3854,7 +3863,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.huamiao_village"
+        "locationId": "lcq.location.huamiao_village",
+        "sharedExperience": "suppress"
       }
     ]
   },

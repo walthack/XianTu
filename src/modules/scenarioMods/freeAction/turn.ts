@@ -13,6 +13,7 @@ import { settleFreeAction, settleFromResolution, type SettleDeps } from './settl
 import type { FreeActionTicket } from './ticket';
 import { settleShiweimoAction, shiweimoLeaveRoll } from '../shiweimoRescue';
 import { getNarrativeTurn } from '@/utils/actionGate';
+import { noteJudgeOutcome, noteJudgeUnmet } from '../affinityJudge';
 
 const routeOf = (ticket: FreeActionTicket) => variantSpecOf(ticket.actionClass, ticket.variant)?.route;
 
@@ -29,8 +30,14 @@ export function issueFreeActionJudgement(save: SaveData, tickets: FreeActionTick
   const refusals: string[] = [];
   for (const ticket of tickets.filter(t => routeOf(t) === 'judge')) {
     const prepared = prepareFreeAction(save, ticket, deps);
-    if (prepared.kind === 'issued') return { issued: prepared.proposal, refusalBlock: '', refusedFacts: [] };
-    if (prepared.kind === 'refused') refusals.push(...prepared.facts);
+    if (prepared.kind === 'issued') {
+      // 只签这一张：这句话里其余的票（不掷骰的、排在后面的）都不执行，逐张记到这次行动上——卡确认成功也不能拿它们领好感。
+      // 其余的票各有各的对象或类别，是不同的动作：原话证据与签卡那张共用几个字也照记，不并进那张卡。
+      noteJudgeUnmet(save, tickets.filter(other => other !== ticket));
+      return { issued: prepared.proposal, refusalBlock: '', refusedFacts: [] };
+    }
+    // 闸门不过：这个动作没发生，记到这次行动上（好感判定不给依据落在它上面的正向分）。
+    if (prepared.kind === 'refused') { refusals.push(...prepared.facts); noteJudgeUnmet(save, [ticket]); }
   }
   return { refusalBlock: refusals.length ? renderRefusedBlock(refusals) : '', refusedFacts: refusals };
 }
@@ -69,11 +76,16 @@ export function settleFreeActionTurn(
     if (r.handled) { done.push(...r.facts); changed = true; }
     return !r.handled;
   });
-  if (resolution?.authorityReceipt?.kind === 'free_action_judgement') take(settleFromResolution(save, resolution, deps));
+  if (resolution?.authorityReceipt?.kind === 'free_action_judgement') {
+    const result = settleFromResolution(save, resolution, deps);
+    take(result);
+    // 确认之后在结算的闸门上没成事：同样记到这次行动上（好感判定按「那个动作没做成」对账）。
+    if (result && !result.ok && noteJudgeOutcome(save, 'failure')) changed = true;
+  }
   else for (const ticket of tickets.filter(t => routeOf(t) === 'table')) {
     const prepared = prepareFreeAction(save, ticket, deps);
-    if (prepared.kind === 'settled') take(prepared.result, ticket.actionClass);
-    else if (prepared.kind === 'refused') refused.push(...prepared.facts);
+    if (prepared.kind === 'settled') { take(prepared.result, ticket.actionClass); if (!prepared.result.ok && noteJudgeUnmet(save, [ticket])) changed = true; }
+    else if (prepared.kind === 'refused') { refused.push(...prepared.facts); if (noteJudgeUnmet(save, [ticket])) changed = true; }
   }
   return { changed, block: (done.length ? renderSettledBlock(done) : '') + (refused.length ? renderRefusedBlock(refused) : ''), refusedFacts: refused, givenFacts: given, affinityNotes };
 }

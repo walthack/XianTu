@@ -5239,7 +5239,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_02_beat",
@@ -5279,7 +5280,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_03_beat",
@@ -5319,7 +5321,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_04_beat",
@@ -5359,7 +5362,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_05_beat",
@@ -5399,7 +5403,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_06_beat",
@@ -5445,7 +5450,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_07_beat",
@@ -5491,7 +5497,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_08_beat",
@@ -5964,7 +5971,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_09_beat",
@@ -6004,7 +6012,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_succession_10_beat",
@@ -6044,7 +6053,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.dengji_yuzuo_yinhuan",
@@ -6088,7 +6098,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_yangyuhuan",
@@ -6125,7 +6136,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_quanyuji",
@@ -6162,7 +6174,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_bainichang",
@@ -6199,7 +6212,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

@@ -452,3 +452,33 @@ test('界面：模型风险出卡在合同判定之后、旧词表之前，且�
   // 风险词表本身不动。
   assert.match(read('src/utils/judgementPreflight.ts'), /\['escape', \/逃跑\|逃走\|逃离\|逃出去\|跑掉\|撤退\|脱身\|突围\|甩开\|摆脱\|冲出包围\|避开追兵\|/);
 });
+
+// PR-B 复核第 1 轮 B4：同一句里出了自由行动票、票又被拍子判定取代（按本拍动作结算）时，裁判报的好感档位不能跟着票一起丢。
+test('B4 票被拍子判定取代：好感档位留着（没有票可让位了）；没被取代时照旧让给票', () => withQuest(true, async () => {
+  const TK = await loadTs('../src/modules/scenarioMods/freeAction/ticket.ts');
+  const text = '我蹲下查看那个受伤军士的伤势。', ev = '查看那个受伤军士的伤势';
+  const run = async beatReply => {
+    const s = scopedLanding(saveAt(S01_03));
+    const target = TK.freeActionRosterOf(s)[0];
+    assert.ok(target, '前提：场上有可作用的人');
+    const reply = JSON.stringify({ actionId: 'none', certainty: 'high', evidence: '', statusProposals: [],
+      tickets: [{ actionClass: 'physical', variant: 'attack', targetId: target.id, degree: 'normal', performed: 'yes', evidence: ev, itemId: null }],
+      impacts: [{ id: target.id, tier: 1, ev }] });
+    const result = await NI.resolveNaturalIntent({
+      saveData: s, playerText: text, selected: null, resolveFromText: NI.resolveStoryEventActionFromText,
+      generate: async () => reply, generateBeat: async () => ({ raw: JSON.stringify(beatReply), inputTokens: 210, outputTokens: 30 }),
+    });
+    return { result, target };
+  };
+  const taken = await run({ id: 'advance_declared_objective', c: 'high', ev, neg: false });
+  assert.equal(taken.result.kind, 'matched');
+  assert.equal(taken.result.freeActionTickets, undefined, '票被拍子判定取代');
+  assert.deepEqual(taken.result.affinityJudge.impacts, [{ id: taken.target.id, tier: 1, ev }], '档位没有跟着票丢掉');
+  assert.deepEqual(taken.result.affinityJudge.discards, []);
+  const kept = await run({ id: 'none', c: 'high', ev: '', neg: false });
+  assert.equal(kept.result.kind, 'free');
+  assert.equal(kept.result.freeActionTickets.length, 1);
+  // 没被取代：票留着。路由不提前取舍，把「对谁出了票」带给最终结算（票成了事才让位，见 affinityJudge 的 M3 回归）
+  assert.deepEqual(kept.result.affinityJudge.impacts, [{ id: kept.target.id, tier: 1, ev }]);
+  assert.deepEqual(kept.result.affinityJudge.tickets.map(t => [t.targetId, t.ev, t.unmet]), [[kept.target.id, kept.result.freeActionTickets[0].evidence, undefined]]);
+}));

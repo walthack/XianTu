@@ -5559,7 +5559,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_02_beat",
@@ -5599,7 +5600,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_03_beat",
@@ -5639,7 +5641,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_04_beat",
@@ -5679,7 +5682,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_05_beat",
@@ -5719,7 +5723,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_06_beat",
@@ -5759,7 +5764,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_07_beat",
@@ -5799,7 +5805,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_08_beat",
@@ -6187,7 +6194,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_09_beat",
@@ -6227,7 +6235,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_palace_endgame_10_beat",
@@ -6267,7 +6276,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_jianyu_refused",
@@ -6315,7 +6325,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_power_vacuum",
@@ -6370,7 +6381,8 @@
             "operator": "neq",
             "value": true
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_sponsor_dingtao",
@@ -6451,7 +6463,8 @@
             "operator": "neq",
             "value": true
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.liujian_takes_nangong",
@@ -6506,7 +6519,8 @@
           ],
           "worldDelta": "刘建一方已经攻占南宫与武库，兵械和宫城通道易手，长秋宫危机随之升级。",
           "evidence": "R3-11 分支合同：本拍属于「玩家不在场也会发生」的宫变世界事件。等价合同原挂在隔离关 `lyl.luoyang_coup` 的原件上（默认路线静默跳过 → 永不触发），内容重建进 `lyl.han_palace_endgame` 时未跟随，此处补齐。"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lvji_defiles_consort",
@@ -6567,7 +6581,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.emperor_death_spreads",
@@ -6625,7 +6640,8 @@
           ],
           "worldDelta": "天子暴毙的消息已经传遍洛都，宫门、军营与豪门同时开始站队。",
           "evidence": "R3-11 分支合同：本拍属于「玩家不在场也会发生」的宫变世界事件。等价合同原挂在隔离关 `lyl.luoyang_coup` 的原件上（默认路线静默跳过 → 永不触发），内容重建进 `lyl.han_palace_endgame` 时未跟随，此处补齐。"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.arrange_escape_route",
@@ -6692,7 +6708,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.changqiu_palace_defense",
@@ -6764,7 +6781,8 @@
           ],
           "worldDelta": "长秋宫的守卫战已经打完，台阶前的尸首被抬走，宫门换了人把守。",
           "evidence": "R3-11 分支合同：本拍属于「玩家不在场也会发生」的宫变世界事件。等价合同原挂在隔离关 `lyl.luoyang_coup` 的原件上（默认路线静默跳过 → 永不触发），内容重建进 `lyl.han_palace_endgame` 时未跟随，此处补齐。"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.bounty_and_hu_cavalry",
@@ -6827,7 +6845,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.lvfengxian_breaks_line",
@@ -6885,7 +6904,8 @@
           ],
           "worldDelta": "吕奉先单骑破阵的事已经传开，阿阁一线的僵持被他一个人打破。",
           "evidence": "R3-11 分支合同：本拍属于「玩家不在场也会发生」的宫变世界事件。等价合同原挂在隔离关 `lyl.luoyang_coup` 的原件上（默认路线静默跳过 → 永不触发），内容重建进 `lyl.han_palace_endgame` 时未跟随，此处补齐。"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.zhao_sisters_flee_north_palace",
@@ -6942,7 +6962,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

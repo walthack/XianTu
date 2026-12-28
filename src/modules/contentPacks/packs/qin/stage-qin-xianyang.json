@@ -2394,7 +2394,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_enter_xianyang",
@@ -2478,7 +2479,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_entry_envoy",
@@ -2562,7 +2564,8 @@
         },
         "exploration": {
           "role": "position"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_find_xu",
@@ -2661,7 +2664,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_entry_camp",
@@ -2738,7 +2742,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_king_refuses",
@@ -2815,7 +2820,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_xu_auspice",
@@ -2893,7 +2899,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_yu_sisters_refuge",
@@ -2983,7 +2990,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_new_year_banquet",
@@ -3064,7 +3072,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_palace_sealed",
@@ -3144,7 +3153,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_succession_fight",
@@ -3224,7 +3234,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_purge_hunted",
@@ -3318,7 +3329,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_yu_sisters_act2",
@@ -3408,7 +3420,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_heimohai_message",
@@ -3488,7 +3501,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_ningyu_coldtrace",
@@ -3577,7 +3591,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_xiaoling_villa",
@@ -3671,7 +3686,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_bo_family",
@@ -3751,7 +3767,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "liuchao.event.qin_close_default",
@@ -3832,7 +3849,8 @@
         },
         "presentation": {
           "uiChapterId": "lyg.chapter.qin_xianyang_act3"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

@@ -89,6 +89,7 @@ import { toast } from '@/utils/toast';
 import { generateWithRawPrompt } from '@/utils/tavernCore';
 import { parseJsonFromText } from '@/utils/jsonExtract';
 import { AIBidirectionalSystem } from '@/utils/AIBidirectionalSystem';
+import { beginBypassAction, clearBypassAction, resumeBypassAction } from '@/modules/scenarioMods/affinityJudge';
 import { rollD20 } from '@/utils/diceRoller';
 import { detectPlayerSectLeadership, isLeaderPosition } from '@/utils/sectLeadershipUtils';
 import type { GM_Response } from '@/types/AIGameMaster';
@@ -160,17 +161,40 @@ function formatDeltas(d: Record<string, number>): string {
     .join('，');
 }
 
-async function applyGmResponse(rawText: string, saveData: any) {
-  const parsed = parseJsonFromText(rawText) as Partial<GM_Response>;
-  const { saveData: updated } = await AIBidirectionalSystem.processGmResponse(
-    parsed as GM_Response,
-    saveData,
-    false,
-    undefined,
-    { appendNarrativeHistory: false }
-  );
+// 好感判定：这是不经主发送流程的入口。发起请求时登记旁路行动、拿到行动号（beginBypassAction），处理回包（含重试）按这个号认领——
+// 不结算、不占用主流程那次行动的候选和回执；同一个号重放不重收。认领失败（错号、过期）时这份回包的好感一律不结（resumeBypassAction 阻断），
+// 不会退回去消费主流程已生效的行动；回包里别的指令照常处理。
+async function applyGmResponse(rawText: string, saveData: any, bypassActionId: string | undefined) {
+  let updated: unknown;
+  try {
+    const parsed = parseJsonFromText(rawText) as Partial<GM_Response>;
+    // 认领失败（错号、过期）由 resumeBypassAction 自己阻断这一趟的好感结算，拒收原因记在好感判定统计里；这里不看返回值。
+    resumeBypassAction(saveData, bypassActionId);
+    ({ saveData: updated } = await AIBidirectionalSystem.processGmResponse(
+      parsed as GM_Response,
+      saveData,
+      false,
+      undefined,
+      { appendNarrativeHistory: false }
+    ));
+  } finally {
+    // 清标记与失败阻断分开：处理结束（成功、中断都一样）后，传进去的这份和处理出来的这份上都不留旁路标记。
+    clearBypassAction(saveData);
+    if (updated) clearBypassAction(updated as any);
+  }
   gameStateStore.loadFromSaveData(updated as any);
   await characterStore.saveCurrentGame();
+}
+
+/** 一次宗门旁路请求：发起前登记拿号，回包按这个号处理；请求失败、解析失败时把登记时挂上的旁路标记清掉。 */
+async function requestAndApply(label: string, prompt: string, saveData: any) {
+  const bypassActionId = beginBypassAction(saveData);
+  try {
+    const raw = await generateWithRawPrompt(label, prompt, false, 'sect_generation');
+    await applyGmResponse(raw, saveData, bypassActionId);
+  } finally {
+    clearBypassAction(saveData);
+  }
 }
 
 async function ensureLeaderMembership() {
@@ -256,8 +280,7 @@ async function initManagement() {
 ${JSON.stringify(sectProfile).slice(0, 1200)}
     `.trim();
 
-    const raw = await generateWithRawPrompt('初始化宗门经营', prompt, false, 'sect_generation');
-    await applyGmResponse(raw, saveData);
+    await requestAndApply('初始化宗门经营', prompt, saveData);
     toast.success('宗门经营数据已更新');
   } catch (e) {
     console.error('[SectManage] init failed', e);
@@ -312,8 +335,7 @@ d20=${d20}
 ${JSON.stringify(management.value).slice(0, 1200)}
     `.trim();
 
-    const raw = await generateWithRawPrompt('宗门经营-结算一旬', prompt, false, 'sect_generation');
-    await applyGmResponse(raw, saveData);
+    await requestAndApply('宗门经营-结算一旬', prompt, saveData);
     toast.success('已结算一旬');
   } catch (e) {
     console.error('[SectManage] settle failed', e);

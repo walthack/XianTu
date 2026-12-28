@@ -1,3 +1,4 @@
+import { beginBypassAction, clearBypassAction, resumeBypassAction } from '@/modules/scenarioMods/affinityJudge';
 import {levelName} from '../../utils/realmUtils';
 import { newLocalCharacterId, backfillRelationshipIds } from '@/modules/scenarioMods/ledger/affinityIdentity';
 /**
@@ -419,6 +420,21 @@ async function generateWorld(baseInfo: CharacterBaseInfo, world: World): Promise
 }
 
 /**
+ * 处理开局回包：按发起请求时登记的旁路行动号认领这一趟（不在这里现场发号——收包后才发的号每次都是新行动，同一份回包重入会重复结好感）。
+ * 同一份回包按同一个号重入不重收；号认不出（错号、过期）时这份回包的好感不结。处理结束后两份存档上都不留旁路标记。
+ */
+export async function applyOpeningResponse(response: GM_Response, saveData: SaveData, bypassActionId: string | undefined) {
+  resumeBypassAction(saveData, bypassActionId);
+  try {
+    const processed = await AIBidirectionalSystem.processGmResponse(response, saveData, true);
+    clearBypassAction(processed.saveData as SaveData);
+    return processed;
+  } finally {
+    clearBypassAction(saveData);
+  }
+}
+
+/**
  * 生成开场剧情和初始状态
  * @param saveData - 当前存档数据
  * @param baseInfo - 角色
@@ -533,6 +549,8 @@ ${selectionsSummary}${scenarioOpening}${scenarioCanonPrompt ? `\n\n${scenarioCan
     );
   };
 
+  // 好感判定：开局生成不经主发送流程，是一次旁路行动——发起请求之前登记、绑定唯一的行动号，回包（含重入）按这个号认领（见 applyOpeningResponse）。
+  const openingBypassActionId = beginBypassAction(saveData);
   const openingStartedAt = Date.now();
   const initialMessageResponse = await robustAICall(
 async () => {
@@ -693,8 +711,7 @@ async () => {
   // =================================================================
 
 
-  const aiSystem = AIBidirectionalSystem;
-  const { saveData: saveDataAfterCommands, stateChanges } = await aiSystem.processGmResponse(initialMessageResponse as GM_Response, saveData, true);
+  const { saveData: saveDataAfterCommands, stateChanges } = await applyOpeningResponse(initialMessageResponse as GM_Response, saveData, openingBypassActionId);
 
   // 🔥 [关键修复] 用AI生成的具体内容替换"随机"选项
   const creationStore = useCharacterCreationStore();
