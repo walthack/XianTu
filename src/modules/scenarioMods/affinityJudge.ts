@@ -273,10 +273,12 @@ export function noteJudgeUnmet(save: SaveData, tickets: readonly TicketFact[]): 
  * 这条正向档位是不是在拿没发生的事领分。按这句话里每张票的执行事实对账（只比原话片段的实字位置）：
  * - 掷骰没成：被判定的动作（acts）和这句话里的票都没成事，依据与其中任何一个重叠就是；没有更细的动作证据（旧风险词表出的卡）时被判定的就是整句。
  * - 对他本人的票没成事（走到这里时他名下的票都没成事，见 coveredByTicket）：依据落在那张票上就是。
- * - 别人的票：成了事的和没成事的分开对账。依据里的每个实字归盖住它的票里证据摘得最窄的那张（那一段原话最确切说的是它）；
- *   一样窄的几张里有没成事的，按没成事算。依据里只要有一个实字归了没成事的票，就是。
- *   成了事的票摘得宽、把另一张没成事的票整个盖住（传功票「为凝羽传功，再把玉佩送给段强」盖住赠礼票「玉佩送给段强」）时，引赠礼那一段的仍归赠礼票，不被宽摘录抵消；
- *   反过来没成事的票摘得宽、盖住成了事的传功票时，引「为凝羽传功」的归传功票照结。两张票只共用几个字（「为凝羽传功，再」与「再把玉佩送给段强」）也照此各归各的。
+ * - 别人的票：成了事的和没成事的分开对账，看依据里每个实字落在哪张票上，再按整段依据定：
+ *   · 只被没成事的票盖住的字，或盖住它的没成事的票整个落在成了事的票里面（宽摘录把另一件事也摘了进去，两张摘得一模一样也算）——这个字说的是没成的事；依据里有一个这样的字就是。
+ *     传功票「为凝羽传功，再把玉佩送给段强」盖住赠礼票「玉佩送给段强」时，引赠礼那一段（多带上「再把」也一样）归赠礼票，不被宽摘录抵消。
+ *   · 只被成了事的票盖住的字，或盖住它的成了事的票整个落在没成事的票里面（反过来是没成事的票摘得宽）——这个字是成功动作独有的依据。
+ *   · 两张票互不包含、只在边上共用的字（「先凝神运气再为凝羽传功」与「传功，再把玉佩送给段强」共用「传功」）哪边都不归：依据里另有成功动作独有的字就照结
+ *     （引「为凝羽传功」，不管哪张票摘得长）；整段依据只有这种共用字时，归摘得最窄的那张，一样窄按没成事算。
  */
 function claimsUnmetAction(beat: JudgeBeatRecord, impact: AffinityImpact): boolean {
   if (beat.failed && !beat.acts?.length) return true;
@@ -288,11 +290,17 @@ function claimsUnmetAction(beat: JudgeBeatRecord, impact: AffinityImpact): boole
   if (!unmet.length) return false;
   // width＝这张票的证据本身有几个实字（不随它在原话里出现几处而变）。
   const spans = tickets.map(ticket => ({ unmet: !!ticket.unmet, at: evidencePositions(text, ticket.ev), width: evidencePositions(ticket.ev, ticket.ev).size }));
-  return [...cited].some(at => {
-    const over = spans.filter(span => span.at.has(at));
-    const narrowest = Math.min(...over.map(span => span.width));
-    return over.some(span => span.unmet && span.width === narrowest);
-  });
+  type Span = (typeof spans)[number];
+  const inside = (inner: Span, outer: Span): boolean => [...inner.at].every(at => outer.at.has(at));
+  let ownedByMet = false, sharedLeansUnmet = false;
+  for (const at of cited) {
+    const over = spans.filter(span => span.at.has(at)), bad = over.filter(span => span.unmet), good = over.filter(span => !span.unmet);
+    if (!bad.length) { ownedByMet ||= good.length > 0; continue; }
+    if (bad.some(span => good.every(met => inside(span, met)))) return true;
+    if (good.some(met => bad.every(span => inside(met, span)))) { ownedByMet = true; continue; }
+    sharedLeansUnmet ||= Math.min(...bad.map(span => span.width)) <= Math.min(...good.map(span => span.width));
+  }
+  return !ownedByMet && sharedLeansUnmet;
 }
 /**
  * 这个人的好感是不是归自由行动票结：这句话里对他出了票，而且有一张没有记成没成事（成了，或者结果不归这里知道）。
