@@ -179,7 +179,7 @@ test('M3 两张票的证据只共用一个边界逗号：不是同一件事—�
   // 金钗缺物被拒
   const refused = await turn(makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } }), text, reply([impact(DUAN_QIANG, 2, '玉佩送给凝羽')], { tickets: tickets(null) }));
   assert.deepEqual(refused.routed.freeActionTickets.map(t => t.evidence), ['金钗送给凝羽，'], '前提：留下先报的金钗票');
-  assert.deepEqual(refused.routed.affinityJudge.unmet, ['，再把玉佩送给凝羽'], '只共用逗号：玉佩票单独记成没成事');
+  assert.deepEqual(refused.routed.affinityJudge.tickets.filter(t => t.unmet).map(t => t.ev), ['，再把玉佩送给凝羽'], '只共用逗号：玉佩票单独记成没成事');
   assert.deepEqual([refused.settled.refusedFacts.length, refused.settled.givenFacts.length], [1, 0], '前提：金钗票因缺物被拒');
   assert.deepEqual([favorOf(refused.out, NING_YU), favorOf(refused.out, DUAN_QIANG)], [0, 0], '原来段强 0→5');
   // 金钗实际送成、玉佩未送
@@ -195,16 +195,16 @@ test('M3 两张票的证据只共用一个边界逗号：不是同一件事—�
   assert.equal(favorOf(rude.out, DUAN_QIANG), -2);
 });
 
-test('M3 重叠只比实字：只共用边界标点不算同一件事；同一段原话的两种读法（实字相交）仍算同一动作，不单记', () => {
+test('M3 重叠只比实字：只共用边界标点不算同一件事；同一动作的重复识别（做的什么、对谁、用什么都一样，证据一张落在另一张里）不单记', () => {
   const text = '我把金钗送给凝羽，再把玉佩送给凝羽';
   assert.equal(mods.ticket.evidenceOverlaps(text, '金钗送给凝羽，', '，再把玉佩送给凝羽'), false);
   assert.equal(mods.ticket.evidenceOverlaps(text, '金钗送给凝羽，再', '，再把玉佩送给凝羽'), true);
   assert.equal(mods.ticket.evidenceOverlaps(text, '金钗送给凝羽', '把金钗送给凝羽'), true);
   const save = makeSave({ present: [NING_YU] });
   const same = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，'), giftTicket('把金钗送给凝羽，')], text, save);
-  assert.deepEqual([same.tickets.length, same.refusedEvidence], [1, []], '同一动作重复识别：跟着留下的那张走');
+  assert.deepEqual([same.tickets.length, same.unexecuted], [1, []], '同一动作重复识别：跟着留下的那张走');
   const apart = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，'), giftTicket('，再把玉佩送给凝羽')], text, save);
-  assert.deepEqual([apart.tickets.length, apart.refusedEvidence], [1, ['，再把玉佩送给凝羽']]);
+  assert.deepEqual([apart.tickets.length, apart.unexecuted.map(t => t.evidence)], [1, ['，再把玉佩送给凝羽']]);
 });
 
 /** 多票里签第一张判定卡的生产顺序（MainGamePanel）：路由 → 记行动 → 签卡并绑卡 → 存档往返 → 确认 → 记结果、生效 → 二次执行按回执结算（票列表为空）→ 主回包。 */
@@ -231,7 +231,7 @@ async function judgedTurn(outcome, wangEvidence) {
 
 test('M3 多票只签第一张判定卡：确认成功的回执只结传功，没执行的赠礼票已逐张记成没成事——王哲只引「玉佩送给段强」不得 0→5', async () => {
   const done = await judgedTurn('success', '玉佩送给段强');
-  assert.deepEqual(done.beat.unmet, ['玉佩送给段强'], '签卡时显式记下其余未执行的票，随存档往返留着');
+  assert.deepEqual(done.beat.tickets.filter(t => t.unmet).map(t => [t.actionClass, t.targetId, t.ev]), [['give', DUAN_QIANG, '玉佩送给段强']], '签卡时显式记下其余未执行的票，随存档往返留着');
   assert.equal(done.settled.givenFacts.length, 0, '前提：成功回执只结了传功，赠礼没有执行');
   assert.ok(favorOf(done.out, NING_YU) > 60, '前提：传功成了，凝羽由票结');
   assert.equal(favorOf(done.out, WANG_ZHE), 0, '原来王哲 0→5');
@@ -243,13 +243,18 @@ test('M3 多票只签第一张判定卡：确认成功的回执只结传功，�
   assert.equal(favorOf((await judgedTurn('failure', '玉佩送给段强')).out, WANG_ZHE), 0);
 });
 
-test('M3 签卡时其余的票：与签卡那张是同一段原话两种读法的不单记，另一件事才记', () => {
+test('M3 签卡时其余的票按票记成没成事：按做的什么、对谁、用什么、原话证据认票，证据与签卡那张共用几个字也照记；重复记不改存档', () => {
   const text = '我为凝羽传功，再把玉佩送给段强';
   const save = makeSave({ present: [NING_YU] });
-  J.noteJudgeBeat(save, { status: 'ok', impacts: [], discards: [] }, text);
-  assert.equal(J.noteJudgeUnexecuted(save, '为凝羽传功', ['凝羽传功', '玉佩送给段强']), true);
-  assert.deepEqual(beatOf(save).unmet, ['玉佩送给段强']);
-  assert.equal(J.noteJudgeUnexecuted(save, '为凝羽传功', ['玉佩送给段强']), false, '重复记不改存档');
+  const cast = { actionClass: 'cast', variant: 'transfer_qi', targetId: NING_YU, itemId: null, evidence: '为凝羽传功，再' };
+  const gift = giftTicket('再把玉佩送给段强', null, DUAN_QIANG);
+  J.noteJudgeBeat(save, { status: 'ok', impacts: [], discards: [], tickets: [J.judgeTicketFact(cast), J.judgeTicketFact(gift)] }, text);
+  assert.equal(J.noteJudgeUnmet(save, [gift]), true);
+  assert.deepEqual(beatOf(save).tickets.map(t => [t.targetId, t.ev, t.unmet]), [[NING_YU, '为凝羽传功，再', undefined], [DUAN_QIANG, '再把玉佩送给段强', true]]);
+  assert.equal(J.noteJudgeUnmet(save, [gift]), false, '重复记不改存档');
+  // 同一段证据、不同对象的两张票各记各的：不按证据字符串连坐
+  assert.equal(J.noteJudgeUnmet(save, [{ ...gift, targetId: WANG_ZHE }]), true, '账上没有的票补记一张');
+  assert.equal(beatOf(save).tickets.find(t => t.targetId === NING_YU).unmet, undefined);
 });
 
 // ───────────────────────────── M4 归属方向与局部作用域 ─────────────────────────────

@@ -31,8 +31,8 @@ import { locationName, nextStageModOf, fallbackDepartureObjective, questActionGa
 import { logEvent } from '../diagnostics/log';
 import { freeActionConfig } from './freeAction/config';
 import { JUDGEMENT_KINDS } from '@/utils/judgementEngine';
-import { impactsPromptSection, localTargetlessTickets, ticketPromptSection, validateAffinityImpacts, validateFreeActionTickets, type FreeActionTicket } from './freeAction/ticket';
-import { affinityJudgeEnabled, type JudgedImpacts } from './affinityJudge';
+import { impactsPromptSection, localTargetlessTickets, ticketPromptSection, validateAffinityImpacts, validateFreeActionTickets, type FreeActionTicket, type TicketFact } from './freeAction/ticket';
+import { affinityJudgeEnabled, judgeTicketFact, type JudgedImpacts } from './affinityJudge';
 import { freeActionOwnerOf } from './freeAction/legacyGuard';
 import { notePlayerText, reportedTicketLabels } from './freeAction/playerTextDebug';
 
@@ -80,8 +80,8 @@ export interface NaturalIntentResult {
   freeActionTickets?: FreeActionTicket[];
   /** 自由行动票：证据通过但目标/物品无效的“未发生”事实行（没有可结算的票时也会带）。 */
   freeActionRefusals?: string[];
-  /** 自由行动票：票在校验时就确定没成事的动作的原话证据（好感判定据此不给依据落在它上面的正向分）。 */
-  freeActionRefusedEvidence?: string[];
+  /** 自由行动票：票在校验时就确定没成事的，逐张带做的什么、对谁、用什么和原话证据（好感判定据此不给依据落在它上面的正向分）。 */
+  freeActionUnexecuted?: TicketFact[];
   /** 命中作者动作、或模型报了动作风险时，体现那个动作的原话证据（已核对逐字出自原话）；那个动作掷骰没成时，好感判定据此只扣依据落在它上面的正向分。 */
   actionEvidence?: string[];
   /** 自由行动票：模型明确报了“其他”（有此动作但无结算规则）的张数；界面给持久回执。 */
@@ -564,18 +564,17 @@ export async function resolveNaturalIntent(input: NaturalIntentInput): Promise<N
 /**
  * 把这句话里与好感判定有关的动作事实带给结算，放在路由的最后一步、按最终结果带（票可能中途被拍子判定取代，那时档位要留着）。
  * 这里不取舍档位——票成没成此刻还不知道（要过闸门、要掷骰），对账只在最终结算做（affinityJudge.settleJudgedAffinity）：
- * - ticketed：最终结果里出了票的对象和那张票的原话证据。票成了事，他的好感由票结、裁判档位让位；票没成事，他另外说出口的话照结。
- * - unmet：识别时就确定没成事的动作的原话证据（对象不在场、手段物品不在背包、被同一对象的另一张票挤掉）。
+ * - tickets：这句话里的票逐张带过去（做的什么、对谁、用什么、原话证据）——最终结果里留下要执行的，和识别时就确定没成事的
+ *   （对象不在场、手段物品不在背包、被同一对象的另一张票挤掉，带 unmet）。票成了事，对象的好感由票结、裁判档位让位；票没成事，他另外说出口的话照结。
  * - acts：要判定成败的动作的原话证据（最终的票、命中的作者动作、模型报的风险）：那个动作掷骰没成、被闸门拒掉时按重叠对账。
  */
 function yieldImpactsToTickets(input: NaturalIntentInput, result: NaturalIntentResult): NaturalIntentResult {
   const judged = result.affinityJudge;
   if (!judged) return result;
   const acts = [...new Set([...(result.freeActionTickets || []).map(ticket => ticket.evidence), ...(result.actionEvidence || [])].filter(Boolean))];
-  const ticketed = (result.freeActionTickets || []).flatMap(ticket => ticket.targetId ? [{ id: ticket.targetId, ev: ticket.evidence }] : []);
-  const unmet = result.freeActionRefusedEvidence || [];
-  if (!acts.length && !ticketed.length && !unmet.length) return result;
-  return { ...result, affinityJudge: { ...judged, ...(acts.length ? { acts } : {}), ...(unmet.length ? { unmet: [...unmet] } : {}), ...(ticketed.length ? { ticketed } : {}) } };
+  const tickets = [...(result.freeActionTickets || []).map(ticket => judgeTicketFact(ticket)), ...(result.freeActionUnexecuted || []).map(ticket => judgeTicketFact(ticket, true))];
+  if (!acts.length && !tickets.length) return result;
+  return { ...result, affinityJudge: { ...judged, ...(acts.length ? { acts } : {}), ...(tickets.length ? { tickets } : {}) } };
 }
 
 /** 只有没落到作者动作的自由回合带模型风险。 */
@@ -705,7 +704,7 @@ async function classifyByIntentModelOnce(
       hold: true, skipKeywordPreflight: true, usedModel: true, freeTextStatusResolution,
     };
     // 票只在“没有命中任何作者动作”的自由回合收：模型说 none / 缺动作 / 不确定。其余 free 原因（候选被否决）不收。
-    const withTickets = (): Pick<NaturalIntentResult, 'freeActionTickets' | 'freeActionRefusals' | 'freeActionRefusedEvidence' | 'freeActionOthers'> => {
+    const withTickets = (): Pick<NaturalIntentResult, 'freeActionTickets' | 'freeActionRefusals' | 'freeActionUnexecuted' | 'freeActionOthers'> => {
       if (!freeActionConfig().enabled) return {};
       if (parsed.tickets === undefined) {
         notePlayerText(input.saveData, { site: 'ticket_validation', text: input.playerText, reported: null, reasons: ['tickets_field_missing'] });
@@ -723,7 +722,7 @@ async function classifyByIntentModelOnce(
       return {
         ...(checked.tickets.length ? { freeActionTickets: checked.tickets } : {}),
         ...(checked.refusals.length ? { freeActionRefusals: checked.refusals } : {}),
-        ...(checked.refusedEvidence.length ? { freeActionRefusedEvidence: checked.refusedEvidence } : {}),
+        ...(checked.unexecuted.length ? { freeActionUnexecuted: checked.unexecuted } : {}),
         ...(checked.others ? { freeActionOthers: checked.others } : {}),
       };
     };

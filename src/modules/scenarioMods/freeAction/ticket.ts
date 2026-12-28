@@ -29,14 +29,19 @@ export interface FreeActionTicket {
   /** 模型对这次举动好感变化的评估（可选）；只在代码基础值 ± affinity.floatBand 内生效，基础值为 0 时不采用。 */
   affinityDelta?: number;
 }
+/** 一张票的结构化事实：做的什么（类、变体）、对谁、用什么、原话证据。成没成由执行的地方另记（affinityJudge 的逐票执行事实）。 */
+export type TicketFact = Pick<FreeActionTicket, 'variant' | 'targetId' | 'itemId' | 'evidence'> & { actionClass: string };
 export interface RosterEntry { id: string; name: string }
 export interface ItemEntry { id: string; name: string }
 export interface TicketDiscard { reason: string; key?: string }
 /** refusals：证据已核对通过、但目标或手段物品无效的票——不结算，只留一行“未发生”事实给叙事与界面回执。 */
 export interface TicketValidation {
   tickets: FreeActionTicket[]; discards: TicketDiscard[]; refusals: string[];
-  /** 票已核对是玩家原话里的事，但没成事（对象不在场、手段物品不在背包、被同一对象的另一张票挤掉）：那个动作的原话证据。好感判定据此不给依据落在它上面的正向分。 */
-  refusedEvidence: string[];
+  /**
+   * 票已核对是玩家原话里的事，但没成事（对象不在场、手段物品不在背包、被同一对象的另一张票挤掉）：逐张留着做的什么、对谁、用什么和原话证据。
+   * 好感判定据此不给依据落在它上面的正向分。被挤掉的票只有确认与留下的那张是同一个动作的重复识别（sameTicketAction）才不单记。
+   */
+  unexecuted: TicketFact[];
   /** 模型明确报了“其他”（performed=yes）的票数：没有结算规则，只作叙述；界面据此给一条持久回执。 */
   others: number;
 }
@@ -107,21 +112,46 @@ export function evidenceBelongs(playerText: string, evidence: string): boolean {
   return needle.length >= 2 && squash(playerText).includes(needle);
 }
 
-/** 标点、符号：只是两段话之间的边界，不算话的内容。 */
-const isBoundaryMark = (ch: string): boolean => /^[\p{P}\p{S}]$/u.test(ch);
+/**
+ * 标点、符号所在的码点区间（去空白、NFKC 归一之后的文本）：ASCII 与 Latin-1 的标点符号、通用标点、各类符号块、中日韩标点、竖排与小写变体标点、全角半角符号。
+ * 它们只是两段话之间的边界，不算话的内容。按码点判断，不用正则。
+ */
+const BOUNDARY_MARK_RANGES: ReadonlyArray<readonly [number, number]> = [
+  [0x21, 0x2f], [0x3a, 0x40], [0x5b, 0x60], [0x7b, 0x7e], [0xa1, 0xbf], [0xd7, 0xd7], [0xf7, 0xf7],
+  [0x2000, 0x2bff], [0x2e00, 0x2e7f], [0x3000, 0x3004], [0x3008, 0x3020], [0x3030, 0x3030], [0x303d, 0x303f], [0x30fb, 0x30fb],
+  [0xfe10, 0xfe1f], [0xfe30, 0xfe6f], [0xff00, 0xff0f], [0xff1a, 0xff20], [0xff3b, 0xff40], [0xff5b, 0xff65], [0xffe0, 0xffee],
+];
+/** 低位代理项：一个字占两个位置时的后一半，不重复算。 */
+const isBoundaryCode = (code: number): boolean => (code >= 0xdc00 && code <= 0xdfff) || BOUNDARY_MARK_RANGES.some(([from, to]) => code >= from && code <= to);
+
+/** 一段原话片段在玩家原话里占的实字位置（每一处出现都算；边界标点不算）。只比位置，不看字面意思。 */
+export function evidencePositions(playerText: string, evidence: string): Set<number> {
+  const hay = squash(playerText), needle = squash(evidence), out = new Set<number>();
+  if (!needle) return out;
+  for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + 1)) {
+    for (let i = at; i < at + needle.length; i++) if (!isBoundaryCode(hay.codePointAt(i)!)) out.add(i);
+  }
+  return out;
+}
+
 /**
  * 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交、且相交的那一截里有实字就算）。只比位置，不看字面意思。
  * 只共用一个边界标点的不算（「金钗送给凝羽，」与「，再把玉佩送给凝羽」是相邻的两件事，不是同一件事）。
  */
 export function evidenceOverlaps(playerText: string, a: string, b: string): boolean {
-  const hay = squash(playerText), spans = (needle: string): Array<[number, number]> => {
-    const n = squash(needle), out: Array<[number, number]> = [];
-    if (!n) return out;
-    for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]);
-    return out;
-  };
-  const left = spans(a), right = spans(b);
-  return left.some(([s1, e1]) => right.some(([s2, e2]) => [...hay.slice(Math.max(s1, s2), Math.min(e1, e2))].some(ch => !isBoundaryMark(ch))));
+  const right = evidencePositions(playerText, b);
+  return [...evidencePositions(playerText, a)].some(at => right.has(at));
+}
+
+/**
+ * 两张票是不是同一个动作被识别了两遍：做的什么（类、变体）、对谁、用什么都一样，而且一张的原话证据整个落在另一张里面（「金钗送给凝羽」与「把金钗送给凝羽」）。
+ * 证据只是部分相交的（「金钗送给凝羽，再」与「，再把玉佩送给凝羽」共用一个「再」）不能确认是同一个动作，按两件事算。
+ */
+export function sameTicketAction(playerText: string, a: TicketFact, b: TicketFact): boolean {
+  if (a.actionClass !== b.actionClass || a.variant !== b.variant || a.targetId !== b.targetId || a.itemId !== b.itemId) return false;
+  const left = evidencePositions(playerText, a.evidence), right = evidencePositions(playerText, b.evidence);
+  const [inner, outer] = left.size <= right.size ? [left, right] : [right, left];
+  return inner.size > 0 && [...inner].every(at => outer.has(at));
 }
 
 /** 追加到 intent 提示里的票说明（由 config 生成：只列启用的变体）。freeAction 关闭时不调用。 */
@@ -155,14 +185,16 @@ export function ticketPromptSection(save: SaveData): { system: string; payload: 
  * 名单一律从存档重新算，不信提示里发过的那份。
  */
 export function validateFreeActionTickets(raw: unknown, playerText: string, save: SaveData): TicketValidation {
-  const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], refusedEvidence: [], others: 0 };
+  const cfg = freeActionConfig(), result: TicketValidation = { tickets: [], discards: [], refusals: [], unexecuted: [], others: 0 };
   const drop = (reason: string, key?: string) => { result.discards.push({ reason, ...(key ? { key } : {}) }); };
-  /** 被同一对象的另一张票挤掉的票的原话证据：那个动作同样没有执行，留到最后与留下的票对一遍再记（见函数末尾）。 */
-  const crowded: string[] = [];
+  /** 被同一对象的另一张票挤掉的票：那个动作同样没有执行，留到最后与留下的票对一遍再记（见函数末尾）。 */
+  const crowded: TicketFact[] = [];
   const slots = { player: String((save as any)?.角色?.身份?.名字 || '你'), target: '' };
-  const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key?: string, evidence?: unknown) => {
+  const idOrNull = (value: unknown): string | null => typeof value === 'string' && value !== '' && value !== 'null' ? value : null;
+  const clipped = (evidence: string): string => [...evidence].slice(0, cfg.ticket.evidenceChars).join('');
+  const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key: string | undefined, fact: TicketFact) => {
     drop(discard, key);
-    if (typeof evidence === 'string') (reason === 'dropped' ? crowded : result.refusedEvidence).push(evidence);
+    (reason === 'dropped' ? crowded : result.unexecuted).push(fact);
     logGateRefusal(reason, 'ticket', undefined, { discard, ...(key ? { ticketKey: key } : {}) });
     const text = gateText(reason, slots);
     if (!result.refusals.includes(text)) result.refusals.push(text);
@@ -182,6 +214,9 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     if (t.actionClass === 'other') { if (t.performed === 'yes') result.others += 1; continue; } // 观察、闲聊等：不结算，也不算丢弃
     const spec = typeof t.variant === 'string' ? variantSpecOf(t.actionClass as string, t.variant) : undefined;
     if (!spec) { drop('bad_variant', label); continue; }
+    /** 这张票报的事实（对象、物品按当时已核对到的填；没成事的票也照样留着）。 */
+    const factOf = (targetId: string | null, itemId: string | null): TicketFact =>
+      ({ actionClass: spec.actionClass, variant: spec.variant, targetId, itemId, evidence: clipped(t.evidence as string) });
     if (!spec.enabled || spec.route === 'none') { drop('variant_disabled', label); continue; }
     if (!cfg.degrees.includes(t.degree as Degree)) { drop('bad_degree', label); continue; }
     if (t.performed !== 'yes') { drop(cfg.performed.includes(String(t.performed)) ? 'not_performed' : 'bad_performed', label); continue; }
@@ -199,19 +234,19 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     if (!targetless && !foe) {
       // 自服（「服下朱箓蛇丹」）不是给人：交 selfConsumable 本地结算，这张没对象的给予票直接丢，不出「未发生」（05e63d31 真机 MED1）。
       if (spec.actionClass === 'give' && (typeof reported !== 'string' || !roster.has(reported)) && selfConsumableTarget(save, playerText)) { drop('self_use', label); continue; }
-      if (typeof reported !== 'string' || !roster.has(reported)) { refuse('target_unavailable', 'target_not_present', label, t.evidence); continue; }
-      if (!relationshipOf(save as any, reported) && !canonCharacterOf(save, reported)) { refuse('target_unavailable', 'target_no_record', label, t.evidence); continue; }
+      if (typeof reported !== 'string' || !roster.has(reported)) { refuse('target_unavailable', 'target_not_present', label, factOf(idOrNull(reported), idOrNull(t.itemId))); continue; }
+      if (!relationshipOf(save as any, reported) && !canonCharacterOf(save, reported)) { refuse('target_unavailable', 'target_no_record', label, factOf(reported, idOrNull(t.itemId))); continue; }
     }
     const targetId = targetless || foe ? null : reported as string;
     // 不需要物品的变体：模型顺手带的 itemId 直接置空，不让整张票作废。
     let itemId = t.itemId === 'null' || t.itemId === '' ? null : t.itemId ?? null;
     if (!spec.needsItem) itemId = null;
-    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label, t.evidence); continue; }
+    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label, factOf(targetId, idOrNull(itemId))); continue; }
     // 每个目标最多一张：同一人被报了几张，留分量最重的（变体行的好感基础点绝对值最大者；并列取先报的），其余丢弃。无对象的票按类去重。
     const pickKey = targetId ?? `class:${spec.actionClass}`, weight = Math.abs(spec.base ?? 0), prior = picked.get(pickKey);
     // 被挤掉的那张证据已核对、确是玩家做的事：不结算，但要留一行“未发生”，否则叙事会把它写成已成。
-    if (prior && prior.weight >= weight) { refuse('dropped', 'duplicate_target', label, t.evidence); continue; }
-    if (prior) refuse('dropped', 'duplicate_target', `${prior.ticket.actionClass}.${prior.ticket.variant}`, prior.ticket.evidence);
+    if (prior && prior.weight >= weight) { refuse('dropped', 'duplicate_target', label, factOf(targetId, itemId as string | null)); continue; }
+    if (prior) refuse('dropped', 'duplicate_target', `${prior.ticket.actionClass}.${prior.ticket.variant}`, prior.ticket);
     // 好感浮动位：不是有限数字就当没报（不作废整张票）；先钳到单拍上限。
     const floated = !targetless && !foe && typeof t.affinityDelta === 'number' && Number.isFinite(t.affinityDelta)
       ? Math.max(-cfg.affinity.perBeatCap, Math.min(cfg.affinity.perBeatCap, Math.round(t.affinityDelta))) : undefined;
@@ -219,16 +254,15 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
       weight,
       ticket: {
         actionClass: t.actionClass as ActionClass, variant: spec.variant, targetId, degree: t.degree as Degree,
-        performed: 'yes', evidence: [...t.evidence].slice(0, cfg.ticket.evidenceChars).join(''), itemId: itemId as string | null,
+        performed: 'yes', evidence: clipped(t.evidence), itemId: itemId as string | null,
         ...(floated !== undefined ? { affinityDelta: floated } : {}),
       },
     });
   }
   result.tickets = [...picked.values()].map(entry => entry.ticket);
-  // 被挤掉的票：证据与留下的票不重叠（只共用边界标点也算不重叠）的，是另一件没有执行的事（「把金钗送给她，再把玉佩送给她」的玉佩），记进没成事的证据；
-  // 与留下的票重叠的是同一段原话报了两种读法，成没成跟着留下的那张走，不单记。
-  for (const evidence of crowded) if (!result.tickets.some(kept => evidenceOverlaps(playerText, kept.evidence, evidence))) result.refusedEvidence.push(evidence);
-  result.refusedEvidence = [...new Set(result.refusedEvidence)];
+  // 被挤掉的票：只有确认与留下的某张票是同一个动作的重复识别（做的什么、对谁、用什么都一样，证据一张整个落在另一张里），成没成才跟着留下的那张走、不单记；
+  // 其余的都是另一件没有执行的事（「把金钗送给她，再把玉佩送给她」的玉佩——哪怕两段证据共用了一个「再」字），逐张记进没成事的票。
+  for (const fact of crowded) if (!result.tickets.some(kept => sameTicketAction(playerText, kept, fact))) result.unexecuted.push(fact);
   return result;
 }
 

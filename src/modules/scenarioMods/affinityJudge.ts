@@ -21,9 +21,12 @@
  * 同一行动号下每人只结一次（回执键带行动号）：读档、展示历史变长之后再放同一份回包也不重结；主行动的回包处理过一次就收口（done），之后没有行动号的回包借不到它。
  *
  * 按实际发生的事结算，对账只在最终结算这一处做（路由只把事实带过来，不提前取舍）：
- * - 没成事的动作（票被拒、被同一对象的另一张票挤掉、闸门不过、掷骰没成）连同它的原话证据留到结算；正向档位的依据与它重叠的，是在拿没发生的事领分，不结。
+ * - 这句话里的自由行动票逐张留着（tickets）：做的什么、对谁、用什么、原话证据，以及执行结果——票被拒、被同一对象的另一张票挤掉、
+ *   只签了别的票的判定卡而没执行、闸门不过，都逐张记成没成事（unmet）；掷骰没成记在行动上（failed）。不同的票不因为原话证据共用了几个字就并成一件事。
+ * - 正向档位的依据落在没成事的票上，是在拿没发生的事领分，不结：对他本人的票没成事、依据落在那张票上的不结；
+ *   别人的票没成事、依据里有实字落在它上面而又不在任何成了事的票上的不结（依据整个落在做成了的那张票上的照结，不被相邻的没成事的票连累）。
  *   依据落在别处的（同一句里另外说出口的话）照结；负向档位照结（话已经出口）。只比原话片段的位置，不按字面判善恶。
- * - 这句话里对某人出了自由行动票（ticketed）：那张票成了事，他的好感由票结，裁判档位让位（同一人同一行动不叠发）；票没成事，裁判档位照上一条对账。
+ * - 这句话里对某人出了票：那张票成了事，他的好感由票结，裁判档位让位（同一人同一行动不叠发）；票没成事，裁判档位照上一条对账。
  *
  * 计账时点（同一行动一个口径）：一次行动从识别到回合末，叙事回合号会跨一格（识别与作者事件在叙事入史之前，校验链与回合末共历在之后）。
  * 所以「本拍谁已经动过」不拿回合号直接比：识别时账上已经记在当前回合号上的人，是上一拍末尾写的（记在 beat.prior），不算本拍；
@@ -48,7 +51,7 @@ import { recordedDead } from './partyAbsenceRules';
 import { authoritativeAbsentCharacterIds } from './presence';
 import { withEncounteredTarget } from './freeAction/encounter';
 import { noteSettled, readFreeActionState, runtimeOf, writableFreeActionState } from './freeAction/state';
-import { evidenceOverlaps, freeActionRosterOf, presentCharacterIdsOf, squash, type AffinityImpact, type ImpactDiscard } from './freeAction/ticket';
+import { evidencePositions, freeActionRosterOf, presentCharacterIdsOf, squash, type AffinityImpact, type ImpactDiscard, type TicketFact } from './freeAction/ticket';
 
 const judgeConfig = () => GAME_NUMBERS.affinity.judge;
 export const affinityJudgeEnabled = (): boolean => judgeConfig().enabled === true;
@@ -56,15 +59,21 @@ export { tierAffinityDelta, type TierDelta } from './affinityTier';
 export { evidenceOverlaps } from './freeAction/ticket';
 
 /**
+ * 这句话里一张自由行动票的执行事实：做的什么（类、变体）、对谁、用什么、原话证据，以及成没成。
+ * unmet＝这张票没成事（被拒、被挤掉、没执行、闸门不过）；没有这个标记＝成了，或者结果不归这里知道。掷骰没成记在行动上（JudgeBeatRecord.failed）。
+ */
+export interface JudgeTicketFact { actionClass: string; variant: string; targetId: string | null; itemId: string | null; ev: string; unmet?: true }
+export const judgeTicketFact = (ticket: TicketFact, unmet = false): JudgeTicketFact =>
+  ({ actionClass: ticket.actionClass, variant: ticket.variant, targetId: ticket.targetId, itemId: ticket.itemId, ev: ticket.evidence, ...(unmet ? { unmet: true as const } : {}) });
+
+/**
  * 行动识别这一趟的好感判定结果；failed＝请求超时、报错、坏 JSON。
- * acts＝这句话里要判定成败的动作的原话证据（自由行动票、命中的作者动作、模型报的动作风险）；那个动作没做成时，依据与它重叠的正向档位不结。
+ * acts＝这句话里要判定成败的动作的原话证据（自由行动票、命中的作者动作、模型报的动作风险）；那个动作掷骰没成时，依据与它重叠的正向档位不结。
  */
 export interface JudgedImpacts {
   status: 'ok' | 'missing_field' | 'bad_shape' | 'failed'; impacts: AffinityImpact[]; discards: ImpactDiscard[]; acts?: string[];
-  /** 识别时就确定没成事的动作的原话证据（票被拒、被同一对象的另一张票挤掉）。 */
-  unmet?: string[];
-  /** 这句话里出了自由行动票的对象和那张票的原话证据：票成没成，结算时才知道。 */
-  ticketed?: Array<{ id: string; ev: string }>;
+  /** 这句话里的自由行动票，逐张：留下要执行的（成没成结算时才知道），和识别时就确定没成事的（票被拒、被同一对象的另一张票挤掉，带 unmet）。 */
+  tickets?: JudgeTicketFact[];
 }
 export interface JudgeBeatRecord {
   /** 行动 ID：界面每记一次行动发一个新号。回执键都带它——同一行动重放不重结，另一次行动（哪怕同一句话、同一回合号）另算。 */
@@ -76,10 +85,8 @@ export interface JudgeBeatRecord {
   /** 玩家原话：核对依据片段与没成事的动作有没有重叠用。 */
   text?: string;
   acts?: string[];
-  /** 没成事的动作的原话证据（票被拒、被挤掉、闸门不过）。 */
-  unmet?: string[];
-  /** 出了自由行动票的对象和票的原话证据。 */
-  ticketed?: Array<{ id: string; ev: string }>;
+  /** 这句话里的自由行动票，逐张带执行结果（见 JudgeTicketFact）。 */
+  tickets?: JudgeTicketFact[];
   /** 识别时账上已经记在这个回合号上的人：上一拍末尾（共历加分）写的，不算本拍作者动过。 */
   prior?: string[];
   /** 这一行动出了待确认的判定卡：卡号。卡确认（resolved）之前不生效；撤回的永不生效。 */
@@ -146,8 +153,8 @@ export function noteJudgeBeat(save: SaveData, judged: JudgedImpacts | undefined,
   const prior = Object.entries(readFreeActionState(save).affinityTurn).flatMap(([id, at]) => typeof at === 'number' && at >= turn ? [id] : []);
   (runtime.affinityJudge ||= {}).beat = {
     actionId, turn, status: judged.status, impacts: judged.impacts.map(item => ({ ...item })), text: String(playerText ?? ''),
-    ...(judged.acts?.length ? { acts: [...judged.acts] } : {}), ...(judged.unmet?.length ? { unmet: [...judged.unmet] } : {}),
-    ...(judged.ticketed?.length ? { ticketed: judged.ticketed.map(item => ({ ...item })) } : {}), ...(prior.length ? { prior } : {}),
+    ...(judged.acts?.length ? { acts: [...judged.acts] } : {}),
+    ...(judged.tickets?.length ? { tickets: judged.tickets.map(item => ({ ...item })) } : {}), ...(prior.length ? { prior } : {}),
   } satisfies JudgeBeatRecord;
   return true;
 }
@@ -242,44 +249,48 @@ export function noteJudgeOutcome(save: SaveData, outcome: unknown): boolean {
 }
 
 /**
- * 这次行动里有动作没成事（票被拒、闸门不过）：记下那个动作的原话证据。结算时依据与它重叠的正向档位不结。返回存档有没有被改。
+ * 这次行动里有票没成事（票被拒、闸门不过、只签了别的票的判定卡而这张没执行）：在这次行动的逐票事实上把它记成没成事。
+ * 按票认（做的什么、对谁、用什么、原话证据都一样的才是同一张），不按证据字符串认——证据与别的票共用几个字的照记不误。
+ * 账上没有这张票（行动识别没带票的事实）就补记一张。返回存档有没有被改。
  */
-export function noteJudgeUnmet(save: SaveData, evidence: readonly string[]): boolean {
-  const beat = beatOf(save), fresh = evidence.filter(item => typeof item === 'string' && squash(item) !== '' && !(beat?.unmet || []).includes(item));
-  if (!beat || beat.done || !fresh.length) return false;
-  beat.unmet = [...(beat.unmet || []), ...fresh];
-  return true;
-}
-
-/**
- * 一句话里出了几张票、只签了其中一张判定卡：其余的票这一回合不执行（确认回合只结卡上那张，见 freeAction/turn.ts），逐张记成没成事。
- * 证据与签卡那张重叠的是同一段原话的另一种读法，成没成跟着那张卡走，不单记。返回存档有没有被改。
- */
-export function noteJudgeUnexecuted(save: SaveData, issuedEvidence: string, others: readonly string[]): boolean {
+export function noteJudgeUnmet(save: SaveData, tickets: readonly TicketFact[]): boolean {
   const beat = beatOf(save);
-  if (!beat) return false;
-  return noteJudgeUnmet(save, others.filter(evidence => !evidenceOverlaps(beat.text ?? '', issuedEvidence, evidence)));
+  if (!beat || beat.done) return false;
+  let changed = false;
+  for (const ticket of tickets) {
+    const fact = judgeTicketFact(ticket, true), facts = beat.tickets ||= [];
+    const mine = facts.filter(item => item.actionClass === fact.actionClass && item.variant === fact.variant && item.targetId === fact.targetId && item.itemId === fact.itemId && item.ev === fact.ev);
+    if (mine.length && mine.every(item => item.unmet)) continue;
+    if (mine.length) for (const item of mine) item.unmet = true; else facts.push(fact);
+    changed = true;
+  }
+  if (!beat.tickets?.length) delete beat.tickets;
+  return changed;
 }
 
 /**
- * 这条正向档位是不是在拿没发生的事领分：依据与没成事的动作（unmet），或与掷骰没成的那个动作（acts）重叠。
- * 掷骰没成而这句话没有更细的动作证据（旧风险词表出的卡）时，被判定的就是整句。
+ * 这条正向档位是不是在拿没发生的事领分。按这句话里每张票的执行事实对账（只比原话片段的实字位置）：
+ * - 掷骰没成：被判定的动作（acts）和这句话里的票都没成事，依据与其中任何一个重叠就是；没有更细的动作证据（旧风险词表出的卡）时被判定的就是整句。
+ * - 对他本人的票没成事（走到这里时他名下的票都没成事，见 coveredByTicket）：依据落在那张票上就是。
+ * - 别人的票没成事：依据里有实字落在它上面、又不在任何成了事的票上，才是。依据整个落在做成了的那张票上的不算——
+ *   两张票的证据共用几个字（「为凝羽传功，再」与「再把玉佩送给段强」）时，成了的传功不被没执行的赠礼连累，没执行的赠礼也不能借传功领分。
  */
 function claimsUnmetAction(beat: JudgeBeatRecord, impact: AffinityImpact): boolean {
   if (beat.failed && !beat.acts?.length) return true;
-  return unmetSpansOf(beat).some(span => evidenceOverlaps(beat.text ?? '', span, impact.ev));
+  const text = beat.text ?? '', tickets = beat.tickets || [], cited = evidencePositions(text, impact.ev);
+  const citedIn = (ev: string): number[] => [...evidencePositions(text, ev)].filter(at => cited.has(at));
+  if (beat.failed) return [...(beat.acts || []), ...tickets.map(ticket => ticket.ev)].some(ev => citedIn(ev).length > 0);
+  const unmet = tickets.filter(ticket => ticket.unmet);
+  if (unmet.some(ticket => ticket.targetId === impact.id && citedIn(ticket.ev).length > 0)) return true;
+  const done = new Set(tickets.filter(ticket => !ticket.unmet).flatMap(ticket => [...evidencePositions(text, ticket.ev)]));
+  return unmet.some(ticket => citedIn(ticket.ev).some(at => !done.has(at)));
 }
-/** 这次行动里没成事的动作的原话证据：识别时就定了的、闸门上拒的，加上掷骰没成时被判定的那些动作。 */
-const unmetSpansOf = (beat: JudgeBeatRecord): string[] => [...(beat.unmet || []), ...(beat.failed ? beat.acts || [] : [])];
 /**
- * 这个人的好感是不是归自由行动票结：这句话里对他出了票，而且那张票没有记成没成事（成了，或者结果不归这里知道）。
- * 他名下的票全都没成事（被拒、闸门不过、掷骰没成）时不归票——那件事没发生，裁判档位按依据另行对账。
+ * 这个人的好感是不是归自由行动票结：这句话里对他出了票，而且有一张没有记成没成事（成了，或者结果不归这里知道）。
+ * 他名下的票全都没成事（被拒、被挤掉、没执行、闸门不过、掷骰没成）时不归票——那件事没发生，裁判档位按依据另行对账。
  */
 function coveredByTicket(beat: JudgeBeatRecord, id: string): boolean {
-  const mine = (beat.ticketed || []).filter(item => item.id === id);
-  if (!mine.length || (beat.failed && !beat.acts?.length)) return false;
-  const unmet = unmetSpansOf(beat);
-  return mine.some(item => !unmet.includes(item.ev));
+  return !beat.failed && (beat.tickets || []).some(ticket => ticket.targetId === id && !ticket.unmet);
 }
 
 /**

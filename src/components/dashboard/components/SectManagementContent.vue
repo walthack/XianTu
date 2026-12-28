@@ -168,7 +168,8 @@ async function applyGmResponse(rawText: string, saveData: any, bypassActionId: s
   let updated: unknown;
   try {
     const parsed = parseJsonFromText(rawText) as Partial<GM_Response>;
-    if (!resumeBypassAction(saveData, bypassActionId)) console.warn('[SectManage] 旁路行动号认领失败，本次回包不结算好感');
+    // 认领失败（错号、过期）由 resumeBypassAction 自己阻断这一趟的好感结算，拒收原因记在好感判定统计里；这里不看返回值。
+    resumeBypassAction(saveData, bypassActionId);
     ({ saveData: updated } = await AIBidirectionalSystem.processGmResponse(
       parsed as GM_Response,
       saveData,

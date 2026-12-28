@@ -173,7 +173,8 @@ const JOINED_NEGATION_RE = /并未|从未|未曾|并不|并没有?|没有|未$/;
  * - 谓语是名词的（忠仆、随从、麾下、下属、主仆……）：归属对象是紧贴在它**前面**的定语（「吕冀的忠仆」「吕冀麾下」），定语之前是主语、状语和系词（「凝羽是吕冀的忠仆」）。
  * - 「认／奉／拜……为主」：归属对象夹在中间。词里自带玩家的写法（忠于程宗扬、加入程宗扬势力、程宗扬门下……）对象就是玩家。
  * - 「收服」方向相反：归属对象是施事——被动句里由「被／受／由」引出（「被吕冀收服」），主动句里是谓语前面的主语（「吕冀收服凝羽」是吕冀收了人，「程宗扬收服凝羽」才是归到玩家一方）。
- * - 「加入＋玩家」后面接「的＋不是势力的东西」（「加入程宗扬的谈话」）：加入的是那件事，不是归属。
+ * - 「加入＋玩家＋的＋宾语」看宾语：宾语是一场当下的活动（「加入程宗扬的谈话」）才是参与那件事，不是归属；
+ *   宾语是玩家一方的组织或别的东西（宗门、帮派、势力、队伍……写法不限）都是加入玩家一方，照拦——拿不准的按归属算，不按参与放行。
  * 否定与过去按谓语各管各的：一小段里有几个归属谓语时，每个谓语只看上一个谓语之后到它自己为止的那一截（「曾为吕冀的随从现已效忠程宗扬」里「曾为」管不到「效忠」）；
  * 与上一个谓语直接并列的（中间只有「和、与、及、兼」或什么都没有）跟着上一个算。
  * 状语里紧贴谓语（或紧贴系词）的否定与过去（不、未、没、非、曾、原、昔，后面可以跟「再、肯、愿、是」这类助词）管着这个谓语；
@@ -182,8 +183,8 @@ const JOINED_NEGATION_RE = /并未|从未|未曾|并不|并没有?|没有|未$/;
 const JOINED_VERB_RE = /^(?:效忠|臣服|投靠|归顺|归附|归属|效命|认主|收服)$/;
 /** 归属对象是施事（主语或「被」字引出的人）的动词。 */
 const OWNER_AGENT_VERB_RE = /^收服$/;
-/** 「加入＋玩家＋的」后面接这些才是加入玩家一方（势力、门下、队伍……）；接别的（谈话、酒局、战局）是参与那件事。 */
-const PLAYER_GROUP_HEAD_RE = /^(?:势力|门下|麾下|帐下|旗下|阵营|一方|一行|队伍|团队|班底|人马|手下|部下|行列)/;
+/** 「加入＋玩家＋的」后面接这些是参与一场当下的活动（谈话、酒局、战局），不是归属；接别的一律按加入玩家一方算。 */
+const JOINED_ACTIVITY_HEAD_RE = /^(?:谈话|对话|交谈|闲谈|讨论|商议|酒局|宴席|战局)/;
 /** 与上一个归属谓语直接并列。 */
 const COORDINATED_RE = /^[和与及兼]?$/;
 const JOINED_INNER_RE = /^[认奉拜](.+)为主$/;
@@ -192,7 +193,7 @@ const COPULA_TAIL_RE = /^(.*(?:是|为|乃|成|作|做|当))([^是为乃成作�
 const DOUBLE_NEGATION_RE = /不得不|不能不|不可不|不会不|无不|莫不/g;
 const GOVERNING_DISCLAIMER_RE = /(?:不|未|没|非|曾|原|昔)(?:愿意|打算|可能|真心|真正|[曾再肯愿会想能得该应算是有为经本先日]){0,3}$/;
 
-/** unrelated＝这一处说的不是归属（加入的是一场谈话）。 */
+/** unrelated＝这一处说的不是归属（加入的是一场谈话这样的活动）。 */
 type AffiliationParty = 'player' | 'self' | 'other' | 'none' | 'unrelated';
 /** 去掉人名前后的虚字，看这一段指的是谁：玩家、这条关系的当事人自己、唯一指向的另一个人物，或者谁也不是。 */
 function partyOf(fragment: string, selfId?: string): AffiliationParty {
@@ -209,7 +210,7 @@ function readAffiliation(segment: string, match: RegExpMatchArray, selfId?: stri
   const at = match.index ?? 0, word = match[0], before = segment.slice(0, at), after = segment.slice(at + word.length);
   const inner = JOINED_INNER_RE.exec(word)?.[1];
   if (inner !== undefined) return { target: partyOf(inner, selfId), adverbial: before };
-  if (word.startsWith('加入') && after.startsWith('的') && !PLAYER_GROUP_HEAD_RE.test(after.slice(1))) return { target: 'unrelated', adverbial: before };
+  if (word.startsWith('加入') && after.startsWith('的') && JOINED_ACTIVITY_HEAD_RE.test(after.slice(1))) return { target: 'unrelated', adverbial: before };
   if (new RegExp(PLAYER_REF).test(word) || word === '忠于主') return { target: 'player', adverbial: before };
   if (JOINED_VERB_RE.test(word)) {
     const agentOwned = OWNER_AGENT_VERB_RE.test(word);

@@ -240,8 +240,8 @@ test('M3 被挤掉的票：金钗票留下、玉佩票被挤掉，金钗又因�
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } });
   const { routed, settled, out } = await turn(save, text, reply([impact(DUAN_QIANG, 2, '玉佩送给凝羽')], { tickets: [giftTicket('金钗送给凝羽'), giftTicket('玉佩送给凝羽')] }));
   assert.deepEqual(routed.freeActionTickets.map(t => t.evidence), ['金钗送给凝羽'], '前提：两张等权票，留下先报的金钗票');
-  assert.deepEqual(routed.freeActionRefusedEvidence, ['玉佩送给凝羽'], '被挤掉的票连同原话证据留着');
-  assert.deepEqual(routed.affinityJudge.unmet, ['玉佩送给凝羽']);
+  assert.deepEqual(routed.freeActionUnexecuted.map(t => t.evidence), ['玉佩送给凝羽'], '被挤掉的票连同原话证据留着');
+  assert.deepEqual(routed.affinityJudge.tickets.filter(t => t.unmet).map(t => t.ev), ['玉佩送给凝羽']);
   assert.deepEqual([settled.refusedFacts.length, settled.givenFacts.length], [1, 0], '前提：金钗票因缺物在闸门上被拒');
   assert.deepEqual([favorOf(out, NING_YU), favorOf(out, DUAN_QIANG)], [0, 0], '原来段强 0→5');
   assert.equal(J.affinityJudgeStats(out).action_failed, 1);
@@ -261,9 +261,9 @@ test('M3 被挤掉的票：金钗票留下、玉佩票被挤掉，金钗又因�
 test('M3 被挤掉的票与留下的票是同一段原话的两种读法时不单记成没成事（成没成跟着留下的那张走）', () => {
   const save = makeSave({ present: [NING_YU] }), text = '我把金钗送给凝羽';
   const same = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽'), giftTicket('把金钗送给凝羽')], text, save);
-  assert.deepEqual([same.tickets.length, same.refusedEvidence], [1, []]);
+  assert.deepEqual([same.tickets.length, same.unexecuted], [1, []]);
   const apart = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽'), giftTicket('玉佩送给凝羽')], '我把金钗送给凝羽，再把玉佩送给凝羽', save);
-  assert.deepEqual([apart.tickets.length, apart.refusedEvidence], [1, ['玉佩送给凝羽']]);
+  assert.deepEqual([apart.tickets.length, apart.unexecuted.map(t => t.evidence)], [1, ['玉佩送给凝羽']]);
 });
 
 test('M3 同句独立夸奖：赠礼因缺物未成，凝羽本人「夸凝羽剑法好」的 +2 档保留（原来 0→0）；赠礼真送成了，同人同一行动只结票那一笔', async () => {

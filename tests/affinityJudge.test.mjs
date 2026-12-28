@@ -269,9 +269,9 @@ test('同一句里已经出了自由行动票的对象：好感由票按结果�
   const tickets = [{ actionClass: 'physical', variant: 'attack', targetId: NING_YU, degree: 'normal', performed: 'yes', evidence: '一拳打向凝羽', itemId: null }];
   const result = await intent(save, text, async () => reply([impact(NING_YU, -2, '一拳打向凝羽'), impact(DUAN_QIANG, -1, '一拳打向凝羽')], { tickets }));
   assert.equal(result.freeActionTickets.length, 1);
-  // 路由不提前取舍（票成没成此刻还不知道），只把「对谁出了票、票的原话证据」带给结算
+  // 路由不提前取舍（票成没成此刻还不知道），只把这张票的事实（做的什么、对谁、用什么、原话证据）带给结算
   assert.deepEqual(result.affinityJudge.impacts.map(i => i.id), [NING_YU, DUAN_QIANG]);
-  assert.deepEqual(result.affinityJudge.ticketed, [{ id: NING_YU, ev: '一拳打向凝羽' }]);
+  assert.deepEqual(result.affinityJudge.tickets, [{ actionClass: 'physical', variant: 'attack', targetId: NING_YU, itemId: null, ev: '一拳打向凝羽' }]);
   assert.deepEqual(result.affinityJudge.discards, []);
   // 最终结算：票没有记成没成事，凝羽的好感归票结，裁判档位让位；段强的照结
   const before = favorOf(save, DUAN_QIANG);
@@ -576,8 +576,8 @@ test('B4 明确拒绝的赠礼不冒领成功奖励：票因物品不在背包�
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0 } });
   const refused = await turn(save, text, reply([impact(NING_YU, 2, ev)], { tickets: giftTicket('test.item.not_owned') }));
   assert.equal(refused.result.freeActionRefusals.length, 1, '前提：路由给出「这一下没有成事」');
-  assert.deepEqual(refused.result.freeActionRefusedEvidence, [ev], '没成事的动作留下它的原话证据');
-  assert.deepEqual(refused.result.affinityJudge.unmet, [ev], '没成事的证据带给最终结算');
+  assert.deepEqual(refused.result.freeActionUnexecuted.map(t => t.evidence), [ev], '没成事的动作留下它的原话证据');
+  assert.deepEqual(refused.result.affinityJudge.tickets, [{ actionClass: 'give', variant: 'gift', targetId: NING_YU, itemId: 'test.item.not_owned', ev, unmet: true }], '没成事的票连同做的什么、对谁、用什么带给最终结算');
   assert.equal(favorOf(save, NING_YU), 0, '没送成，好感不动（原来 0→5）');
   assert.equal(stats(save).action_failed, 1);
   // 负向档位不看那件事成没成（话已出口）
@@ -885,7 +885,7 @@ test('R2-4 拒绝结果按动作证据对账：缺物的赠礼不给旁观者发
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } });
   const refused = await turn(save, text, reply([impact(DUAN_QIANG, 2, '金钗送给凝羽')], { tickets: gift('test.item.not_owned') }));
   assert.equal(refused.result.freeActionRefusals.length, 1, '前提：路由给出「这一下没有成事」');
-  assert.deepEqual(refused.result.affinityJudge.unmet, ['金钗送给凝羽']);
+  assert.deepEqual(refused.result.affinityJudge.tickets.filter(t => t.unmet).map(t => t.ev), ['金钗送给凝羽']);
   assert.deepEqual([favorOf(save, NING_YU), favorOf(save, DUAN_QIANG)], [0, 0], '失败事实不给旁观者发成功分（原来段强 0→5）');
   assert.equal(stats(save).action_failed, 1);
   // 依据只是与那次赠礼部分重叠，同样算
@@ -925,8 +925,8 @@ test('R2-4 票过了校验、在闸门或掷骰上没成事：依据落在那张
   const gated = makeSave({ present: [NING_YU], favor: { [NING_YU]: 0, [DUAN_QIANG]: 0 } });
   const result = await intent(gated, text, async () => reply([impact(DUAN_QIANG, 2, '一拳打向凝羽')], { tickets }));
   J.noteJudgeBeat(gated, result.affinityJudge, text);
-  assert.equal(J.noteJudgeUnmet(gated, ['一拳打向凝羽']), true);
-  assert.equal(J.noteJudgeUnmet(gated, ['一拳打向凝羽']), false, '同一条不重复记');
+  assert.equal(J.noteJudgeUnmet(gated, result.freeActionTickets), true);
+  assert.equal(J.noteJudgeUnmet(gated, result.freeActionTickets), false, '同一张票不重复记');
   J.armJudgeBeat(gated);
   narrate(gated);
   await pipe(gated, []);
