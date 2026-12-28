@@ -2,6 +2,7 @@ import { localTimeCommandViolation } from './timeCommandGuard';
 import { guardScenarioModCommands } from '@/modules/scenarioMods/canonGuard';
 import { guardRelationTitleWrite } from '@/modules/scenarioMods/affinityLadder';
 import { relationshipOf, resolveRelationshipId } from '@/modules/scenarioMods/ledger/affinityIdentity';
+import { commitModelAffinityAdds, screenModelAffinityAdds, settleJudgedAffinity } from '@/modules/scenarioMods/affinityJudge';
 import type { TavernCommand } from '@/types/AIGameMaster';
 import type { SaveData } from '@/types/game';
 import { debugLog } from '@/modules/diagnostics/debugLog';
@@ -48,6 +49,13 @@ export async function validateModelCommandPipeline(commands: unknown[], saveData
     if (decision.warning) warnings.push(decision.warning);
     return [decision.command];
   });
+  // 好感统一结算（人物关系方案 PR-B）：走到这里时作者事件本拍的结算已写完、模型指令还没执行。先结这一拍收集到的裁判档位，
+  // 再让模型的好感 add 过同一本账。这里只过资格：进了裁判路径的拍一律不收；旧通道上已死、缺席、待命、作者本拍已动过、同一行动已放行过的人不收。
+  // 每人选定哪一条、记回执，要等下面整条校验链走完（见函数末尾）：坏指令不占位。
+  const judged = settleJudgedAffinity(saveData);
+  const pooled = screenModelAffinityAdds(saveData, commands, judged);
+  commands = pooled.commands;
+  for (const item of pooled.rejected) titleRejected.push({ command: item.command, errors: [`好感统一结算：本拍不收模型的好感 add（${item.reason}）`] });
   const timeRejected = commands.filter(cmd => localTimeCommandViolation(cmd));
   const scenarioGuardResult = guardScenarioModCommands(saveData, commands.filter(cmd => !timeRejected.includes(cmd)) as any[]);
   const validCommands: TavernCommand[] = [];
@@ -74,7 +82,10 @@ export async function validateModelCommandPipeline(commands: unknown[], saveData
     validCommands.push(cmd as TavernCommand);
   });
 
-  return { validCommands: cleanCommands(validCommands), rejectedCommands, warnings };
+  // 好感 add 的选定与回执：只对走完校验仍然有效的指令做，每人放行第一条有效的。
+  const committed = commitModelAffinityAdds(saveData, cleanCommands(validCommands), judged);
+  for (const item of committed.rejected) rejectedCommands.push({ command: item.command, errors: [`好感统一结算：本拍不收模型的好感 add（${item.reason}）`] });
+  return { validCommands: committed.commands, rejectedCommands, warnings };
 }
 
 /**

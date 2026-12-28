@@ -1223,6 +1223,267 @@
           ]
         }
       ]
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.linan_arrive_fengbo]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.lin_an_bridge_01_beat]",
+      "afterKey": "worldActor",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.lin_an_bridge_02_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.lin_an_bridge_03_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.lin_an_bridge_04_beat]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.debut_yundanliu]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.debut_yunruyao]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.debut_zhaohede]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.debut_yinfulan]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.debut_jingli]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.debut_jianyuji]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.lin_an_bridge_xieyi_tomb]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.mingqingsi_lin_lu_meeting]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.blacksea_iron_puppet]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.siying_lane_saber_ambush]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.tail_li_shishi]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.evade_huangchengsi]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.libu_registration]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.leifeng_pagoda_invite]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.leifeng_repel_gao]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.weiyuan_extortion]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.ivory_visit_weiyuan]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.survey_wumu_mansion]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.decode_bianmenwa_note]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.meet_xue_yanshan]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.identify_xue_cold_poison]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.decide_chase_weiyuan]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.pass_kotian_stone]",
+      "afterKey": "playerCompletionContract",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
+    },
+    {
+      "op": "insertKeys",
+      "path": "scenario.events[id=lyl.event.xue_yanshan_slain]",
+      "afterKey": "exploration",
+      "beforeKey": null,
+      "entries": {
+        "sharedExperience": "suppress"
+      }
     }
   ]
 }

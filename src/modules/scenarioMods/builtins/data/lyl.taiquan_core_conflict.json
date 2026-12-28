@@ -3795,7 +3795,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.yu_baiying_truce",
@@ -3836,7 +3837,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

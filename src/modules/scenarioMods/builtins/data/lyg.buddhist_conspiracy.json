@@ -5681,7 +5681,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_02_beat",
@@ -5721,7 +5722,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_03_beat",
@@ -5761,7 +5763,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_lore_nuclear_treaty",
@@ -5798,7 +5801,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_04_beat",
@@ -5838,7 +5842,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_05_beat",
@@ -5878,7 +5883,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_06_beat",
@@ -5918,7 +5924,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_07_beat",
@@ -5958,7 +5965,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_08_beat",
@@ -5998,7 +6006,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_09_beat",
@@ -6038,7 +6047,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_10_beat",
@@ -6078,7 +6088,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.buddhist_conspiracy_11_beat",
@@ -6118,7 +6129,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

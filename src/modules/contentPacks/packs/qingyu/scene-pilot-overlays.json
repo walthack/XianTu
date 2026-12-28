@@ -76,7 +76,8 @@
           "evidence": [
             "第56章·探险"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_02",
@@ -140,7 +141,8 @@
           "evidence": [
             "第57章·鸦人"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_03",
@@ -214,7 +216,8 @@
           "evidence": [
             "第57章·鸦人"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_04",
@@ -711,7 +714,8 @@
           "evidence": [
             "第58章·银铃"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_05",
@@ -784,7 +788,8 @@
             "第59章·寻宝",
             "第58章·银铃"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_06",
@@ -845,7 +850,8 @@
           "evidence": [
             "第59章·寻宝"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_07",
@@ -907,7 +913,8 @@
           "evidence": [
             "第60章·灵飞"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_08",
@@ -969,7 +976,8 @@
           "evidence": [
             "第61章·兽虐"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_09",
@@ -1074,7 +1082,8 @@
           "evidence": [
             "第61章·兽虐"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_10",
@@ -1150,7 +1159,8 @@
           "evidence": [
             "第63章·陷阱"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_11",
@@ -1248,7 +1258,8 @@
           "evidence": [
             "第62章·生变"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_12",
@@ -1314,7 +1325,8 @@
           "evidence": [
             "第64章·俘虏"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_xi_furen_trade_route",
@@ -1412,7 +1424,8 @@
           "evidence": [
             "第65章·杀星"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_13",
@@ -1503,7 +1516,8 @@
           "evidence": [
             "第65章·杀星"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_14",
@@ -1603,7 +1617,8 @@
           "evidence": [
             "第66章·议聚"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_15",
@@ -1666,7 +1681,8 @@
           "evidence": [
             "第68章·暗潮"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_16",
@@ -1726,7 +1742,8 @@
           "evidence": [
             "第69章·双飞"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_17",
@@ -1801,7 +1818,8 @@
           "evidence": [
             "第70章·碧湾"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.xiaozi_first_appears",
@@ -1917,7 +1935,8 @@
           "evidence": [
             "第70章·碧湾"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_18",
@@ -1980,7 +1999,8 @@
           "evidence": [
             "第72章·大潮"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s04b_lingfei_baiyi_crisis_19",
@@ -2096,7 +2116,8 @@
           "evidence": [
             "第72章·大潮"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.pull_harpoon_lemingzhu",
@@ -2182,7 +2203,8 @@
           "evidence": [
             "第75章·戏问"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.xieyi_biling_war",
@@ -2282,7 +2304,8 @@
           "evidence": [
             "第76章·回忆"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.regroup_caravan_envoy",
@@ -2452,7 +2475,8 @@
           "evidence": [
             "第77章·进贡"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.weapon_deal_with_geluo",
@@ -2620,7 +2644,8 @@
           "evidence": [
             "第78章·转机"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.spot_dong_informant",
@@ -2734,7 +2759,8 @@
           "evidence": [
             "第79章·眼线"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ruins_ghost_warriors",
@@ -2848,7 +2874,8 @@
           "evidence": [
             "第82章·迎敌"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.huamiao_coop_boundary",
@@ -2923,7 +2950,8 @@
           "evidence": [
             "第85章·幽路"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.guiwangdong_coop_pact",
@@ -3029,7 +3057,8 @@
           "evidence": [
             "第85章·幽路"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.enter_dong_with_migu",
@@ -3220,7 +3249,8 @@
           "evidence": [
             "第86章·鬼峒"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },
@@ -3654,7 +3684,8 @@
           "evidence": [
             "第9章·传功"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_02",
@@ -3800,7 +3831,8 @@
           "evidence": [
             "第12章·九阳"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_03",
@@ -3869,7 +3901,8 @@
           "evidence": [
             "第10章·军团"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_04",
@@ -3928,7 +3961,8 @@
           "evidence": [
             "第15章·冤屈"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_05",
@@ -3994,7 +4028,8 @@
           "evidence": [
             "第17章·圈套"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_06",
@@ -4061,7 +4096,8 @@
           "evidence": [
             "第18章·妲己"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ningyu_enters_gamble",
@@ -4160,7 +4196,8 @@
           "evidence": [
             "第18章·妲己"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.sudaji_south_pact",
@@ -4256,7 +4293,8 @@
           "evidence": [
             "第18章·妲己"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.gamble_bond_signed",
@@ -4339,7 +4377,8 @@
           "evidence": [
             "第19章·赌局"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.charge_sudaji_fee",
@@ -4411,7 +4450,8 @@
           "evidence": [
             "第21章·戏弄"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.free_ajiman",
@@ -4521,7 +4561,8 @@
           "evidence": [
             "第23章·赎身"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.baihu_shangguan_escape",
@@ -4583,7 +4624,8 @@
           "evidence": [
             "第23章·赎身"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.wuerlang_joins",
@@ -4701,7 +4743,8 @@
           "evidence": [
             "第29章·伏虎"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.iron_bridge_ambush",
@@ -4797,7 +4840,8 @@
           "evidence": [
             "第30章·险路"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ningyu_regicide_offer",
@@ -4987,7 +5031,8 @@
           "evidence": [
             "第33章·武请"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.zixi_taiyi_intercept",
@@ -5060,7 +5105,8 @@
           "evidence": [
             "第33章·武请"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.rainforest_black_shoal",
@@ -5133,7 +5179,8 @@
             "第35章·渡河",
             "第34章·恶兆"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.silent_sheyi_village",
@@ -5234,7 +5281,8 @@
           "evidence": [
             "第36章·蛇村"
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   }

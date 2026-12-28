@@ -2599,7 +2599,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_02_xiaozi_exposed",
@@ -2654,7 +2655,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_03_saan_secret_path",
@@ -2710,7 +2712,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_04_enter_ghost_palace",
@@ -2766,7 +2769,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_05a_meet_ghost_king",
@@ -2819,7 +2823,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_05b_ideology_duel_and_defeat",
@@ -2872,7 +2877,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_06_breakout_and_reunion",
@@ -2928,7 +2934,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_07_xiaozi_trap",
@@ -2982,7 +2989,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_08a_rescue_suli",
@@ -3036,7 +3044,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_08b_altar_corpse_fight_and_danchen",
@@ -3092,7 +3101,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_09_temporary_pact_with_xiaozi",
@@ -3178,7 +3188,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_10_slave_revolt_and_phoenix_change",
@@ -3237,7 +3248,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.debut_lemingzhu",
@@ -3274,7 +3286,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ghost_king_swallowed",
@@ -3330,7 +3343,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.slay_dragon",
@@ -3388,7 +3402,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.xieyi_entrustment",
@@ -3542,7 +3557,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.tribes_pledge",
@@ -3626,7 +3642,8 @@
             "description": "程宗扬解散鬼王峒势力，要求三族和平共处，并将龙神尸骸收益分十份。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。",
             "axisBeat": "程宗扬解散鬼王峒势力，要求三族和平共处，并将龙神尸骸收益分十份。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.xiaozi_kills_mother",
@@ -3707,7 +3724,8 @@
             "description": "追上小紫，见证她与母亲碧姬对质后亲手弑母，并承接余波。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。",
             "axisBeat": "追上小紫，见证她与母亲碧姬对质后亲手弑母，并承接余波。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.blank_letter_and_dagu",
@@ -3770,7 +3788,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.geluo_summons_biji",
@@ -3819,7 +3838,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.escape_cave_mechanism",
@@ -3865,7 +3885,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.hongmiao_controlled",
@@ -3930,7 +3951,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.shanghou_revealed",
@@ -4055,7 +4077,8 @@
             }
           ]
         },
-        "locationId": "lcq.location.yeao_village"
+        "locationId": "lcq.location.yeao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.shanghou_cures_ice_gu",
@@ -4130,7 +4153,8 @@
             "axisBeat": "殇侯确认第121章已用盐水和玄冰掌解去冰蛊，不再重复施治；传授正统太一经，调和九阳偏阳的经脉，指出谢艺被生药铺消息引至南荒。凝羽留村疗伤，程宗扬准备北上。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
         ],
-        "locationId": "lcq.location.yeao_village"
+        "locationId": "lcq.location.yeao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_ice_gu_detour",
@@ -4210,7 +4234,8 @@
             "axisBeat": "祁远算出三个月之约只剩十几天，赶不及回五原或建康，朱老头指路山村一天多。云苍峰与小魏带货物和伤员去白龙江口，程宗扬、祁远、凝羽、乐明珠随朱老头去叶媪山村。冰蛊发作在即，须赶在发作前解蛊。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
         ],
-        "locationId": "lcq.location.nanhuang_departure_camp"
+        "locationId": "lcq.location.nanhuang_departure_camp",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_wuer_suli_depart",
@@ -4303,7 +4328,8 @@
             "axisBeat": "苏荔说明借种壮大花苗的目的，程宗扬拒绝，本拍不发生性关系，苏荔离开。程宗扬向武功全废的武二郎传九阳口诀，按每月两枚银铢结清工钱；武二郎独自修炼，不去建康。云苍峰一行在林子那头分手。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
         ],
-        "locationId": "lcq.location.nanhuang_departure_camp"
+        "locationId": "lcq.location.nanhuang_departure_camp",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_shanghou_reads_letter",
@@ -4390,7 +4416,8 @@
             "axisBeat": "殇侯以一斤三两精盐兑盐水，再施玄冰掌，程宗扬吐出裹蛊虫的冰块，冰蛊实际解除。白纸信泼茶显字，约甲子立秋廿载共祭；殇侯讲师兄二十年前围攻自己、引诱阿巫的旧怨，烧毁信笺。不得点破师兄姓名、不得扩写大祭结果。修为九级，五级以上称高手，谢艺六级。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
         ],
-        "locationId": "lcq.location.yeao_village"
+        "locationId": "lcq.location.yeao_village",
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05b_yeao_palm_ningyu_stays",
@@ -4465,7 +4492,8 @@
             "axisBeat": "叶媪令程宗扬运气，一掌引出屠龙的阴寒反噬，祁远上前被拂退。凝羽经脉阴气过盛，须留山村调养至少半年，程宗扬不能陪留。不得揭露叶媪真实身份。 谢艺死亡线：已伤重辞世；散峒后火化，祁远携骨灰，程宗扬携墨镜。不得复活。"
           }
         ],
-        "locationId": "lcq.location.yeao_village"
+        "locationId": "lcq.location.yeao_village",
+        "sharedExperience": "suppress"
       }
     ]
   },

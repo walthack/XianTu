@@ -4767,7 +4767,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.tang_liuxianping_xiangshi",
@@ -4817,7 +4818,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_01",
@@ -5215,7 +5217,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_02",
@@ -5265,7 +5268,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_03",
@@ -5329,7 +5333,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_04",
@@ -5380,7 +5385,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_05",
@@ -5428,7 +5434,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_06",
@@ -5479,7 +5486,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_07",
@@ -5528,7 +5536,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_08",
@@ -5579,7 +5588,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s03_09",
@@ -5636,7 +5646,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_shefuren",
@@ -5673,7 +5684,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.changgan_fanseng_hunt",
@@ -5722,7 +5734,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.qinglongsi_te_master",
@@ -5769,7 +5782,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.xiaozi_teleported_into_dayanta",
@@ -5827,7 +5841,8 @@
           ],
           "settleBy": "outcome"
         },
-        "evidence": "⚠ **这是小紫的说法，不是叙述层的事实**（用户指出 2026-08-18）：MiniMax 全书重抽「显圣」章把她的自述压成了摘要事实，抽取层丢掉了「谁在说」这一层。同一份里另有「龙宸可能误将其认作狐族」，与「她是最纯正天狐」相矛盾——两条都对，一条是角色说法、一条是叙述判断。旁证：deepseek idx 1119「程宗扬与小紫夜探兴庆宫发现秘境传送迹象」——**兴庆宫确有传送迹象，但那是 1089 之后才查到的**，不能反过来坐实她当时的说法。动机：紧接着「中行说代表小紫与鸿胪寺谈判大雁塔囚禁事件，迫使唐方道歉赔偿」——这个说法为她换来了一笔赔偿，故有强烈的策略动机。写作约束（不进提示词）：不得把「被传送」写成已坐实；不得断言传送阵与太泉古阵同源。"
+        "evidence": "⚠ **这是小紫的说法，不是叙述层的事实**（用户指出 2026-08-18）：MiniMax 全书重抽「显圣」章把她的自述压成了摘要事实，抽取层丢掉了「谁在说」这一层。同一份里另有「龙宸可能误将其认作狐族」，与「她是最纯正天狐」相矛盾——两条都对，一条是角色说法、一条是叙述判断。旁证：deepseek idx 1119「程宗扬与小紫夜探兴庆宫发现秘境传送迹象」——**兴庆宫确有传送迹象，但那是 1089 之后才查到的**，不能反过来坐实她当时的说法。动机：紧接着「中行说代表小紫与鸿胪寺谈判大雁塔囚禁事件，迫使唐方道歉赔偿」——这个说法为她换来了一笔赔偿，故有强烈的策略动机。写作约束（不进提示词）：不得把「被传送」写成已坐实；不得断言传送阵与太泉古阵同源。",
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

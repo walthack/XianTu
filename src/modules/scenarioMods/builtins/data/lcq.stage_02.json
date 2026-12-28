@@ -2744,7 +2744,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_02",
@@ -2888,7 +2889,8 @@
               ]
             }
           }
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_03",
@@ -2946,7 +2948,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_04",
@@ -2994,7 +2997,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_05",
@@ -3041,7 +3045,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s02_06",
@@ -3089,7 +3094,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.baihu_shangguan_escape",
@@ -3134,7 +3140,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.sudaji_south_pact",
@@ -3213,7 +3220,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.wuerlang_joins",
@@ -3313,7 +3321,8 @@
               "走投无路"
             ]
           }
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ningyu_regicide_offer",
@@ -3485,7 +3494,8 @@
               "冰蛊"
             ]
           }
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.gamble_bond_signed",
@@ -3550,7 +3560,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.charge_sudaji_fee",
@@ -3611,7 +3622,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.free_ajiman",
@@ -3703,7 +3715,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.iron_bridge_ambush",
@@ -3781,7 +3794,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.rainforest_black_shoal",
@@ -3827,7 +3841,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.ningyu_enters_gamble",
@@ -3908,7 +3923,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.zixi_taiyi_intercept",
@@ -3955,7 +3971,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.silent_sheyi_village",
@@ -4037,7 +4054,8 @@
               "血符"
             ]
           }
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

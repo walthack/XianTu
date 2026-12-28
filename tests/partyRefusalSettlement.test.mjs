@@ -56,6 +56,8 @@ function finish(save, action) {
 }
 function ningyuJoin() {
   const save = start(JOIN), r = rt(save);
+  // 内置关的事件都标了 sharedExperience: suppress（PR-B）。这里拿掉入队拍的标记：测的是「不带」只扣她一个人的共历好感。
+  delete r.events.find(e => e.id === JOIN).sharedExperience;
   r.flags['character.ning_yu.status'] = 'departed';
   I.syncPlayerLedgers(r);
   return save;

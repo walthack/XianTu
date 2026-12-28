@@ -165,6 +165,26 @@
       "stageId": "lyl.taiquan_core_conflict",
       "file": "lyl.taiquan_core_conflict.json",
       "book": "yunlong"
+    },
+    {
+      "stageId": "lcq.stage_06",
+      "file": "lcq.stage_06.json",
+      "book": "qingyu"
+    },
+    {
+      "stageId": "lyg.ganlu_bian",
+      "file": "lyg.ganlu_bian.json",
+      "book": "yange"
+    },
+    {
+      "stageId": "lyg.shixiang_ambush",
+      "file": "lyg.shixiang_ambush.json",
+      "book": "yange"
+    },
+    {
+      "stageId": "lyl.taiquan_expedition",
+      "file": "lyl.taiquan_expedition.json",
+      "book": "yunlong"
     }
   ]
 }

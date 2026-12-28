@@ -11,8 +11,10 @@ const ASHES_TRANSFER = 'lcq.event.xieyi_entrustment.inventory.xieyi_ashes';
 const SURVIVAL_TEXT = '谢艺重伤昏迷但尚有气息，众人救回了他，确认谢艺生还。';
 const DEATH_TEXT = '谢艺倒在乱石间，呼吸断绝，确认其已经死亡。';
 // 南荒新增前置拍现在累计+80；从0开始保留托付+8的可用空间，生产上限仍为100。
+// PR-B（2026-12-28）：托付拍原来的 +8 是一刀切共历加分，这一拍没进作者奖励清单，数据上标了 sharedExperience: suppress——
+// 现在只登记共历回执、不加分；等作者清单给这一拍挂 affinityGrant 再改回具体数值。
 const XIEYI_EXISTING_AFFINITY = 0;
-const CRITICAL_AFFINITY_GRANT = 8;
+const CRITICAL_AFFINITY_GRANT = 0;
 
 const runtimeOf = save => save.世界.状态.剧本模组;
 

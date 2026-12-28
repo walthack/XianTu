@@ -34,6 +34,7 @@ const rt = await load('../src/modules/scenarioMods/runtime.ts');
 const packet = await load('../src/modules/scenarioMods/legacyNarratorPacket.ts');
 const cardLayer = await load('../src/modules/scenarioMods/npcCardLayer.ts');
 const storyContext = await load('../src/modules/scenarioMods/storyContext.ts');
+const resolver = await load('../src/modules/scenarioMods/characterResolver.ts');
 const { GAME_NUMBERS } = await load('../src/modules/sceneModule/numbers.ts');
 const cfg = GAME_NUMBERS.npcCard;
 
@@ -197,6 +198,8 @@ test('(d) 低好感与高好感立场行不同（同一角色、同一输入）'
 test('阶段门：南荒关对凝羽底线的阻挡原样保留；有【底线】的关按好感门控', () => {
   // 05b：画像无【底线】。即使存档里的 人格底线 已被投影、好感 100，卡片也不得带出。
   const south = withAffinity(y6, 100, '信重');
+  // 主线走到这里，凝羽的好感以前靠一刀切共历已过揭示线、底线早被投影进存档；共历标了 suppress（PR-B）后走不到那条线，这里按引擎的投影口径直接摆进去。
+  if (!south.社交.关系[NING_YU].人格底线?.length) south.社交.关系[NING_YU].人格底线 = resolver.getRegistryBottomLine('凝羽');
   assert.ok(south.社交.关系[NING_YU].人格底线?.length, 'fixture: record-level bottom line exists');
   const southCard = cardLayer.readNpcCard(south, NING_YU).card.join('\n');
   for (const line of south.社交.关系[NING_YU].人格底线) assert.ok(!southCard.includes(line), `stage gate leaked: ${line}`);

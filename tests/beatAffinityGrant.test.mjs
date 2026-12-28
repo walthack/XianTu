@@ -1,6 +1,7 @@
 // 人物关系与好感跨关方案第 3 步：拍后果 affinityGrant（国家线关键大事按清单加好感）。
 // 这里只验证机制，用真实运行时走清羽记第一关末拍 lcq.event.s01_05（王哲），清单只在内存里临时挂——
 // 哪些拍、给谁、给哪一档用户还没定，内置关的数据一条都没加（最后一条测试钉着）。
+// PR-B 起，没进清单的事件在数据上逐条标了 sharedExperience: suppress，一刀切共历不再自动发（规则库 R-063）。
 // 冻结文件 runtime.ts 不改：结算入口是它现成的 settleBeatConsequences 调用；一刀切共历加分靠「登记成已结算」让开。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,15 +63,24 @@ const toNextStage = save => withFixedHost(async () => {
   return result.saveData;
 });
 
-test('现状对照（没挂清单）：末拍完成当轮不加；要再推进一轮，一刀切共历才给王哲加一档——这就是末拍漏发的来源', async () => {
-  const done = await finish(W.before);
-  assert.ok(rt(done.save).completedEventIds.includes(BEAT) || rt(done.save).eventActionStates?.[BEAT]);
-  assert.equal(fav(done.save), START, '完成当轮没有加');
-  assert.deepEqual(done.grants.filter(g => g.characterId === WZ), []);
-  let save = done.save, total = [];
-  for (let n = 0; n < 3; n++) { const out = await advance(save); save = out.saveData; total.push(...(out.affinityGrants || [])); }
-  assert.equal(fav(save), START + CRITICAL, '多推进几轮后，一刀切共历给了关键拍那一档');
-  assert.equal(total.filter(g => g.characterId === WZ && g.eventId === BEAT).length, 1);
+test('没挂清单的拍（数据上标了 sharedExperience: suppress）：完成当轮、之后再推进都不加；拿掉标记，一刀切共历照旧给一档（机制和数值没动）', async () => {
+  assert.equal(beatOf(W.before).sharedExperience, 'suppress', '内置关的这一拍已标 suppress');
+  const walk = async start => {
+    const done = await finish(start);
+    assert.ok(rt(done.save).completedEventIds.includes(BEAT) || rt(done.save).eventActionStates?.[BEAT]);
+    assert.equal(fav(done.save), START, '完成当轮没有加');
+    assert.deepEqual(done.grants.filter(g => g.characterId === WZ), []);
+    let save = done.save; const total = [];
+    for (let n = 0; n < 3; n++) { const out = await advance(save); save = out.saveData; total.push(...(out.affinityGrants || [])); }
+    return { save, total };
+  };
+  const marked = await walk(W.before);
+  assert.equal(fav(marked.save), START, '标了 suppress：多推进几轮也不加');
+  assert.deepEqual(marked.total.filter(g => g.characterId === WZ), []);
+  const bare = clone(W.before); delete beatOf(bare).sharedExperience;
+  const unmarked = await walk(bare);
+  assert.equal(fav(unmarked.save), START + CRITICAL, '没标的拍：一刀切共历仍给关键拍那一档');
+  assert.equal(unmarked.total.filter(g => g.characterId === WZ && g.eventId === BEAT).length, 1);
 });
 
 test('挂了清单：这一拍完成的当下就结算，档位值取数值表，变化进玩家可见的好感流，回执记下', async () => {
@@ -233,17 +243,184 @@ test('内容检查：不存在的人物、数值表里没有的档位、写错�
   assert.ok(bare.some(message => /only settles when the beat is completed through playerCompletionContract/.test(message)), JSON.stringify(bare));
 });
 
-test('内置关和内容包里一条 affinityGrant 都没挂，也没有新增 sharedExperience: suppress：清单和数值等用户定', () => {
+test('内置关和内容包里一条 affinityGrant 都没挂；没进作者奖励清单、还会自动发共历加分的事件都标了 sharedExperience: suppress（PR-B），只剩人物线的拍', () => {
   const dir = new URL('../src/modules/scenarioMods/builtins/data/', import.meta.url);
-  let suppressed = 0;
   for (const file of readdirSync(dir).filter(name => name.endsWith('.json'))) {
     const events = JSON.parse(readFileSync(new URL(file, dir), 'utf8')).scenario?.events || [];
-    for (const event of events) {
-      assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${file} ${event.id}`);
-      if (event.sharedExperience === 'suppress') suppressed++;
+    for (const event of events) assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${file} ${event.id}`);
+  }
+  // 按游戏实际装载的关卡（内置关＋内容包整拍替换）核对：有关联人物、没标 suppress 的事件。
+  const open = [];
+  for (const mod of W.mods) for (const event of mod.scenario.events) {
+    assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${mod.manifest.id} ${event.id}`);
+    // 人物线的拍不用标：好感只由线自己的回执写，完成时已登记成「共历已发」（questLineEffects）。
+    if (event.sharedExperience !== 'suppress' && (event.relatedCharacterIds || []).length && !event.questLineBeatId) open.push(`${mod.manifest.id}:${event.id}`);
+  }
+  // 原先留着没标的七拍（标【合规项·待用户裁定】）：复核第 1 轮 B8 起也标了——只加这一个结算标记，文案、合同一个字不动（下一条测试钉着）。
+  assert.deepEqual(open, []);
+  // 数值表没有调成 0：机制还在，作者清单挂上去照发。
+  assert.ok(GAME_NUMBERS.affinity.eventGrant.normal > 0 && GAME_NUMBERS.affinity.eventGrant.critical > 0);
+});
+
+// PR-B 复核第 1 轮 B8：标【合规项·待用户裁定】的七拍。旧测试只要求它们的文案、合同一个字不动，不等于批准它们继续一刀切发共历加分。
+const SEVEN = {
+  'lcq.stage_02': ['lcq.event.charge_sudaji_fee'],
+  'lyl.han_palace_endgame': ['lyl.event.lvji_defiles_consort'],
+  'lyl.luoyang_coup': ['lyl.event.s06_01b', 'lyl.event.s06_05'],
+  'lyl.taiquan_afterfall': ['lyl.event.xingyin_beast_traps', 'lyl.event.pan_yu_tentacle_clash', 'lyl.event.xiaozi_binds_yu_sisters'],
+};
+
+test('B8 七拍只加了结算标记：与 PR-B 基线逐字段比，除 sharedExperience 外完全相同（文案、合同、关联人物都没动）；补丁表只多一条只写这个字段的 op', async () => {
+  const { execSync } = await import('node:child_process');
+  const BASE = '1ebfea05';
+  for (const [stage, ids] of Object.entries(SEVEN)) {
+    const file = `src/modules/scenarioMods/builtins/data/${stage}.json`;
+    const before = JSON.parse(execSync(`git show ${BASE}:${file}`, { maxBuffer: 1e8 }).toString()).scenario.events;
+    const now = JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).scenario.events;
+    const overlay = JSON.parse(readFileSync(new URL(`../mod-kit/canon-authority-overlays/${stage}.json`, import.meta.url), 'utf8'));
+    for (const id of ids) {
+      const old = before.find(e => e.id === id), cur = clone(now.find(e => e.id === id));
+      assert.equal(old.sharedExperience, undefined, `${id} 基线没有标记`);
+      assert.equal(cur.sharedExperience, 'suppress', id);
+      assert.equal(Object.keys(cur).at(-1), 'sharedExperience', `${id} 标记加在末尾，原有键的顺序不变`);
+      delete cur.sharedExperience;
+      assert.equal(JSON.stringify(cur), JSON.stringify(old), `${id} 其余内容逐字相同`);
+      const ops = overlay.ops.filter(op => op.path === `scenario.events[id=${id}]` && op.op === 'insertKeys');
+      assert.deepEqual(ops.map(op => op.entries), [{ sharedExperience: 'suppress' }], `${id} 补丁表`);
     }
   }
-  for (const mod of W.mods) for (const event of mod.scenario.events) assert.ok(!(event.consequences || []).some(c => c.kind === 'affinityGrant'), `${mod.manifest.id} ${event.id}`);
-  // 关卡文件里原有 3 处 suppress，这次没有动；给全库事件打 suppress 属于「关掉一刀切共历」的内容决定，不在这次改动里。
-  assert.equal(suppressed, 3);
+});
+
+test('B8 七拍实际发奖路径：完成后走运行时的共历结算，关联人物一分不加、事件照样登记成已结算；拿掉标记就是原来的一人一档（对照）', async () => {
+  // 拿第二关的真实存档当载体，把七拍的事件原样（关卡数据里的对象）放进运行时，补上关联人物的档案，标成已完成，交给冻结 runtime 的共历结算。
+  const hero = 'liuchao.character.cheng_zongyang';
+  const run = (stage, id, strip) => withFixedHost(async () => {
+    const mod = W.mods.find(m => m.manifest.id === stage), event = clone(mod.scenario.events.find(e => e.id === id));
+    let save = R.advanceScenarioRuntime(formalNewSave(W.mods.find(m => m.manifest.id === 'lcq.stage_02'))).saveData;
+    const r = rt(save);
+    if (strip) delete event.sharedExperience;
+    r.events = [...r.events.filter(e => e.id !== id), event];
+    const people = (event.relatedCharacterIds || []).filter(cid => cid !== hero);
+    for (const cid of people) {
+      const name = mod.canon.characters.find(c => c.id === cid)?.name;
+      assert.ok(name, `${id} 关联人物 ${cid} 在本关正典里`);
+      if (!r.canon.characters.some(c => c.id === cid)) r.canon.characters.push({ id: cid, name });
+      for (const [key, npc] of Object.entries(save.社交.关系)) if (npc?.角色ID === cid || key === name) delete save.社交.关系[key];
+      save.社交.关系[name] = { 角色ID: cid, 名字: name, 好感度: 0, 与玩家关系: '相识' };
+    }
+    r.affinityGrantedEventIds = [...(r.completedEventIds || [])];
+    r.completedEventIds = [...(r.completedEventIds || []), id];
+    const out = R.advanceScenarioRuntime(save);
+    return { people, grants: (out.affinityGrants || []).filter(g => g.eventId === id), registered: rt(out.saveData).affinityGrantedEventIds.includes(id) };
+  });
+  for (const [stage, ids] of Object.entries(SEVEN)) for (const id of ids) {
+    const marked = await run(stage, id, false);
+    assert.ok(marked.people.length > 0, `${id} 有关联人物`);
+    assert.deepEqual(marked.grants, [], `${id} 标了 suppress：不发共历加分`);
+    assert.equal(marked.registered, true, `${id} 仍登记成已结算，不会留到以后补发`);
+    const bare = await run(stage, id, true);
+    assert.ok(bare.grants.length > 0 && bare.grants.every(g => g.to - g.from === CRITICAL || g.to - g.from === NORMAL), `${id} 对照：没有标记时按人发 ${JSON.stringify(bare.grants.map(g => [g.name, g.to - g.from]))}`);
+  }
+});
+
+// ───────────── Codex 第 2 轮必改 2：旧档里烘焙的内置事件没有 suppress 标记，同一行动结过分之后第二次推进又发一笔共历 ─────────────
+const AJ = await loadTs('../src/modules/scenarioMods/affinityJudge.ts');
+const SB = await loadTs('../src/modules/scenarioMods/sharedExperienceBackfill.ts');
+const { validateModelCommandPipeline } = await loadTs('../src/utils/modelCommandPipeline.ts');
+const { npcRecordPath } = await loadTs('../src/modules/scenarioMods/ledger/affinityIdentity.ts');
+const { buildSuppressTable } = await import('../scripts/gen-shared-experience-suppress.mjs');
+const SUPPRESS_TABLE = JSON.parse(readFileSync(new URL('../src/modules/scenarioMods/sharedExperienceSuppress.json', import.meta.url), 'utf8'));
+/** 旧档：这一拍是标记加上之前烘焙进存档的（基线里 s01_05 没有这个字段，其余相同——B8 之外的拍同样只加了标记）。 */
+const legacySave = () => { const save = clone(W.before); delete beatOf(save).sharedExperience; return save; };
+const hush = async fn => { const saved = {}; for (const k of ['log', 'info', 'warn', 'debug']) { saved[k] = console[k]; console[k] = () => {}; } try { return await fn(); } finally { Object.assign(console, saved); } };
+/**
+ * 一次完整行动，按生产调用顺序：界面记行动并生效 → 记完成动作 → 叙事入史 → 真实校验链（放行的 +3 按值执行）→ 连续两次真实推进（中间不再入史）。
+ * 返回三个时点的好感：校验及执行后、第一次推进后、第二次推进后。
+ */
+const playTwice = (start, channel) => withFixedHost(() => hush(async () => {
+  let save = clone(start);
+  const text = '我向王哲抱拳，谢过他一路照应';
+  AJ.noteJudgeBeat(save, channel === 'judge' ? { status: 'ok', impacts: [{ id: WZ, tier: 2, ev: '谢过他一路照应' }], discards: [] } : undefined, text);
+  AJ.armJudgeBeat(save);
+  act(save);
+  save.系统.历史.叙事.push({ role: 'assistant', content: '…' });
+  const piped = await validateModelCommandPipeline(channel === 'judge' ? [] : [{ action: 'add', key: npcRecordPath(WZ, '好感度'), value: 3 }], save);
+  for (const cmd of piped.validCommands) if (cmd.action === 'add' && /好感度$/.test(cmd.key)) wz(save).好感度 += cmd.value;
+  const seen = [fav(save)];
+  for (let n = 0; n < 2; n++) { save = R.advanceScenarioRuntime(save).saveData; seen.push(fav(save)); }
+  return seen;
+}));
+
+test('R2-2 连续推进两次的运行时回归：旧档事件经读档修补补上 suppress 后，同一行动的模型 +3 或裁判 +2 档之后不再晚到一笔共历；不修补的旧档（对照）第二次推进多出一档', async () => {
+  const add = START + 3, judge = START + 5;
+  // 对照：没经读档修补的旧事件——第二次推进才发的共历叠在同一行动上（Codex 复现的 58→66、60→68）
+  assert.deepEqual(await playTwice(legacySave(), 'add'), [add, add, add + CRITICAL]);
+  assert.deepEqual(await playTwice(legacySave(), 'judge'), [judge, judge, judge + CRITICAL]);
+  // 读档修补（applyLoadRepairs）之后：三个时点一致
+  const repaired = await withFixedHost(() => hush(async () => { const save = legacySave(); LR.applyLoadRepairs(save); return save; }));
+  assert.equal(beatOf(repaired).sharedExperience, 'suppress');
+  assert.deepEqual(await playTwice(repaired, 'add'), [add, add, add]);
+  assert.deepEqual(await playTwice(repaired, 'judge'), [judge, judge, judge]);
+  // 现行数据（本来就带标记）同样
+  assert.deepEqual(await playTwice(W.before, 'add'), [add, add, add]);
+  assert.deepEqual(await playTwice(W.before, 'judge'), [judge, judge, judge]);
+  // 另挂显式关键拍奖励：修补不动拍后果，作者奖励照发一次，模型 add 与裁判档位让位，之后两次推进都不再加
+  const granted = withGrants(repaired, [GRANT]);
+  assert.deepEqual(await playTwice(granted, 'add'), [START + CRITICAL, START + CRITICAL, START + CRITICAL]);
+  assert.deepEqual(await playTwice(granted, 'judge'), [START + CRITICAL, START + CRITICAL, START + CRITICAL]);
+});
+
+test('R2-2 补标记只补字段、幂等：覆盖未完成与已完成未发的事件；已发回执与分值、显式写了值的事件、人物线挂进来的拍、自定义剧本都不动', async () => {
+  // 未完成的事件
+  const open = legacySave(), snapshot = JSON.stringify({ ...beatOf(open), sharedExperience: 'suppress' });
+  const total = rt(open).events.filter(event => event.sharedExperience === undefined && SUPPRESS_TABLE[STAGE].includes(event.id)).length;
+  assert.equal(total, 1, '前提：只有这一拍缺标记');
+  assert.equal(SB.backfillSharedExperienceSuppress(open), 1);
+  assert.equal(JSON.stringify(beatOf(open)), snapshot, '只多了这一个字段：合同、文案、关联人物、拍后果原样');
+  assert.equal(SB.backfillSharedExperienceSuppress(open), 0, '幂等');
+  // 已完成、共历还没发的事件：补上之后推进只登记、不加分
+  const done = await withFixedHost(async () => act(legacySave()));
+  const completedPending = await withFixedHost(() => hush(async () => {
+    let save = R.advanceScenarioRuntime(clone(done)).saveData; // 第一次推进：事件进已完成，共历还没发
+    assert.ok(rt(save).completedEventIds.includes(BEAT) && !(rt(save).affinityGrantedEventIds || []).includes(BEAT), '前提：已完成未发');
+    assert.equal(SB.backfillSharedExperienceSuppress(save), 1);
+    for (let n = 0; n < 3; n++) save = R.advanceScenarioRuntime(save).saveData;
+    return save;
+  }));
+  assert.equal(fav(completedPending), START, '补上之后不再发');
+  assert.ok(rt(completedPending).affinityGrantedEventIds.includes(BEAT), '事件照样登记成已结算');
+  // 已发过的：回执和历史分值保留
+  const paid = await withFixedHost(() => hush(async () => { let save = clone(done); for (let n = 0; n < 3; n++) save = R.advanceScenarioRuntime(save).saveData; return save; }));
+  assert.equal(fav(paid), START + CRITICAL, '前提：旧档当年已经发过这一档');
+  const grantedIds = JSON.stringify(rt(paid).affinityGrantedEventIds);
+  SB.backfillSharedExperienceSuppress(paid);
+  assert.deepEqual([fav(paid), JSON.stringify(rt(paid).affinityGrantedEventIds)], [START + CRITICAL, grantedIds]);
+  // 显式写了值的不盖
+  const explicit = legacySave(); beatOf(explicit).sharedExperience = 'default';
+  assert.equal(SB.backfillSharedExperienceSuppress(explicit), 0);
+  assert.equal(beatOf(explicit).sharedExperience, 'default');
+  // 不在对照表里的事件（人物线挂进来的拍、自定义事件）不碰
+  const foreign = legacySave();
+  rt(foreign).events.push({ id: 'line.custom.beat', name: '人物线拍', relatedCharacterIds: [WZ], questLineBeatId: 'x' }, { id: 'my.custom.event', name: '自定义', relatedCharacterIds: [WZ] });
+  assert.equal(SB.backfillSharedExperienceSuppress(foreign), 1);
+  assert.deepEqual(rt(foreign).events.slice(-2).map(event => event.sharedExperience), [undefined, undefined]);
+  // 自定义剧本（关卡 ID 不在表里）整个不碰，哪怕事件 ID 撞上
+  const custom = legacySave(); rt(custom).modId = 'user.custom_mod';
+  assert.equal(SB.backfillSharedExperienceSuppress(custom), 0);
+  assert.equal(beatOf(custom).sharedExperience, undefined);
+  // 没有剧本运行时的存档
+  assert.equal(SB.backfillSharedExperienceSuppress({}), 0);
+});
+
+test('R2-2 对照表与现行关卡数据一致（内置关＋内容包的关＋已挂载覆盖），两个载入入口都接了', () => {
+  assert.deepEqual(SUPPRESS_TABLE, buildSuppressTable(), '不一致时运行 node scripts/gen-shared-experience-suppress.mjs');
+  // 与游戏实际装载的关卡逐拍相符
+  for (const mod of W.mods) {
+    const want = mod.scenario.events.filter(event => event.sharedExperience === 'suppress').map(event => event.id).sort();
+    assert.deepEqual(SUPPRESS_TABLE[mod.manifest.id] || [], want, mod.manifest.id);
+  }
+  const repairs = readFileSync(new URL('../src/modules/scenarioMods/loadRepairs.ts', import.meta.url), 'utf8');
+  const store = readFileSync(new URL('../src/stores/gameStateStore.ts', import.meta.url), 'utf8');
+  assert.match(repairs, /backfillSharedExperienceSuppress\(save\)/);
+  assert.ok(store.indexOf('backfillSharedExperienceSuppress(saveData)') > store.indexOf('loadFromSaveData(saveData: SaveData)'), '共用载入入口（含「上次对话」回滚）');
 });

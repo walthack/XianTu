@@ -686,7 +686,7 @@ test('低立场判断不变：不共戴天／积怨已久／敌意／戒备均�
 });
 
 // 名分写入收口（规则库 R-033 2026-12-25「好感与名分独立双轴」、R-087）：亲密名分只由人物线确认事件写入，模型指令写不进去。
-test('模型写亲密名分被拒：与玩家关系 的新值声称名分就丢弃；普通关系名、否定说法、删除、原样重写都放行', async () => {
+test('模型写亲密名分、主仆归属被拒：与玩家关系 的新值声称名分或归属就丢弃；普通关系名、否定说法、删除、原样重写都放行', async () => {
   const { createAffinityCommandGate } = await ladderPromise;
   const labels = { 孙寿: '虚与委蛇', 小紫: '同行搭档', 黛绮丝: '主人/忠诚仆从', 已确立: '侍妾' };
   const gate = createAffinityCommandGate({ lookup: name => (name in labels ? { favorability: 90, relationLabel: labels[name] } : undefined) });
@@ -702,8 +702,15 @@ test('模型写亲密名分被拒：与玩家关系 的新值声称名分就丢�
   assert.equal(set('新人物', '情人').command, null);
   // 带点号的 id 写法（社交.关系.["角色ID"].与玩家关系）同样认得。
   assert.equal(gate({ action: 'set', key: '社交.关系.["liuchao.character.sun_shou"].与玩家关系', value: '情人' }).command, null);
-  // 普通关系名、归属但不是名分的（仆从、主从）、否定或过去的说法：放行，原命令不动。
-  for (const label of ['朋友', '同伴', '敌对', '亦敌亦友', '主从', '下属', '主人/忠诚仆从', '表面敌对暗生情愫', '知情人', '不是情人', '拒绝成为侍妾', '前未婚妻', '盟友']) {
+  // 主仆、归属类标签同样只由事件落地（PR-B：模型写权限收紧）；这个人存档里已是这个标签的，原样重写不算新写入。
+  for (const label of ['主从', '主仆', '仆从', '主人/忠诚仆从', '下属', '已投靠']) {
+    const decision = set('孙寿', label);
+    assert.equal(decision.command, null, label);
+    assert.match(decision.warning, /拒绝模型写入主仆／归属标签/, label);
+  }
+  assert.ok(set('黛绮丝', '主人/忠诚仆从').command);
+  // 普通关系名、否定或过去的说法：放行，原命令不动。
+  for (const label of ['朋友', '同伴', '敌对', '亦敌亦友', '不是主仆', '表面敌对暗生情愫', '知情人', '不是情人', '拒绝成为侍妾', '前未婚妻', '盟友']) {
     const command = { action: 'set', key: '社交.关系.孙寿.与玩家关系', value: label };
     assert.deepEqual(gate(command), { command }, label);
   }

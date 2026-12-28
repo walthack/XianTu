@@ -4514,7 +4514,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_02_recognize_zhuo",
@@ -4554,7 +4555,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_03_xiaozi_controls_zhuo",
@@ -4595,7 +4597,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_04_river_granary",
@@ -4635,7 +4638,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_05_granary_fire_plan",
@@ -4675,7 +4679,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_06_dragon_guard_routs",
@@ -4717,7 +4722,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_07_left_wing_raid",
@@ -4759,7 +4765,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_08_dingchuan_raid",
@@ -4801,7 +4808,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_09_ge_huaimin_killed",
@@ -4843,7 +4851,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_10_rescue_xiao",
@@ -4883,7 +4892,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_11_siege_begins",
@@ -4937,7 +4947,8 @@
             "axisBeat": "秦翰没有受伤，亲自督战，宋军再攻江州城；星月湖勉强支撑。",
             "mustReach": "秦翰没有受伤，亲自督战，宋军再攻江州城；星月湖勉强支撑。"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_12_gate_fire",
@@ -4996,7 +5007,8 @@
             "actionLabel": "在城门顶住宋军的猛攻",
             "actionText": "我按当前主线目标行动：在城门顶住宋军的猛攻"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_13_long_siege",
@@ -5050,7 +5062,8 @@
             "axisBeat": "秦翰亲自督战，宋军围住江州不退；星月湖勉强支撑。",
             "mustReach": "秦翰亲自督战，宋军围住江州不退；星月湖勉强支撑。"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_14_chenxing_appears",
@@ -5091,7 +5104,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_15_capture_jingli",
@@ -5132,7 +5146,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_16_corpse_poison",
@@ -5190,7 +5205,8 @@
             "actionLabel": "在宋军攻势下撑住江州城防",
             "actionText": "我按当前主线目标行动：在宋军攻势下撑住江州城防"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_17_shanghou_stays",
@@ -5230,7 +5246,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s12_18_linan_grain_order",
@@ -5270,7 +5287,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.pengyi_takeover",
@@ -5316,7 +5334,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.jin_vacate_jiangzhou",
@@ -5362,7 +5381,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.tuntian_post",
@@ -5407,7 +5427,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

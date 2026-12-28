@@ -35,27 +35,27 @@ test('提示词（关）：默认关，coreOutputRules／分步指令与原先�
   assert.equal(off.coreOutputRules.content, prompts.getSystemPrompts({ backendWritesNpcMemory: false }).coreOutputRules.content);
   assert.equal(off.splitGenerationStep2.content, prompts.getSystemPrompts({ backendWritesNpcMemory: false }).splitGenerationStep2.content);
   assert.ok(RESPONSE_FORMAT_RULES.includes(prompts.CORE_NPC_MEMORY_PUSH), 'coreRules 仍含被替换片段，改了要同步');
-  assert.ok(off.coreOutputRules.content.includes(`好感add${prompts.CORE_NPC_MEMORY_PUSH}/内心set`));
+  assert.ok(off.coreOutputRules.content.includes(`好感由系统结算(系统未结算且确有大事才add,寒暄不加)${prompts.CORE_NPC_MEMORY_PUSH}/内心set`));
   assert.match(off.splitGenerationStep2.content, ORIGINAL_NPC_LINE);
-  assert.match(off.splitGenerationStep2.content, /□ 好感变化 → add `社交\.关系\.\["角色ID"\]\.好感度`/);
+  assert.match(off.splitGenerationStep2.content, /□ 好感度由系统按玩家的实际作为结算，[^\n]*才 add 一次 `社交\.关系\.\["角色ID"\]\.好感度`，寒暄与例行往来不加/);
   for (const key of ['coreOutputRules', 'splitGenerationStep2']) {
     assert.ok(!off[key].content.includes(FRONT.npcMemoryInstruction), key);
     assert.ok(!off[key].content.includes(SUMMARY), key);
   }
 });
 
-test('提示词（开）：前端不写 社交.关系.*.记忆、好感照写；概要写法带 summaryMaxChars；其余提示词不变', () => {
+test('提示词（开）：前端不写 社交.关系.*.记忆、好感那句不动；概要写法带 summaryMaxChars；其余提示词不变', () => {
   const off = prompts.getSystemPrompts({ backendWritesNpcMemory: false });
   const on = prompts.getSystemPrompts({ backendWritesNpcMemory: true });
   assert.ok(SUMMARY.includes(`${DUAL_MODEL_CONFIG.memory.summaryMaxChars} 字`));
   assert.ok(!on.coreOutputRules.content.includes(prompts.CORE_NPC_MEMORY_PUSH));
-  assert.ok(on.coreOutputRules.content.includes('好感add/内心set'), '好感照写');
+  assert.ok(on.coreOutputRules.content.includes('好感由系统结算(系统未结算且确有大事才add,寒暄不加)/内心set'), '好感那句不动');
   assert.ok(on.coreOutputRules.content.endsWith(`\n${FRONT.npcMemoryInstruction}\n${SUMMARY}`));
   const step2 = on.splitGenerationStep2.content;
   assert.doesNotMatch(step2, ORIGINAL_NPC_LINE);
   assert.doesNotMatch(step2, /push `社交\.关系\.\["角色ID"\]\.记忆`/);
   assert.ok(step2.includes(`□ ${FRONT.npcMemoryInstruction}`));
-  assert.match(step2, /□ 好感变化 → add `社交\.关系\.\["角色ID"\]\.好感度`/);
+  assert.match(step2, /□ 好感度由系统按玩家的实际作为结算，[^\n]*才 add 一次 `社交\.关系\.\["角色ID"\]\.好感度`，寒暄与例行往来不加/);
   assert.ok(step2.includes(`"action_options":["选项1","选项2","选项3","选项4","选项5"]}\n${SUMMARY}\n`), '概要写法紧跟输出格式');
   // 只换上述一行、加一条；其余逐字不变。
   assert.equal(step2.replace(`\n${SUMMARY}`, '').replace(`□ ${FRONT.npcMemoryInstruction}`, ''), off.splitGenerationStep2.content.replace(ORIGINAL_NPC_LINE, ''));

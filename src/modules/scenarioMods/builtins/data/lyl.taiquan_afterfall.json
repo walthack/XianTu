@@ -5508,7 +5508,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_02_beat",
@@ -5591,7 +5592,8 @@
             "description": "何漪莲先前在苍澜背巷被菊姐切晕，由小紫劫走、弃入下水道。何漪莲的旧部受广源行庞白鸿指使，带毒水到下水道灭口何漪莲与尹馥兰；程宗扬跃下斩杀叛徒、点破毒水，救下二人，途中遇鼠妖截路，一同脱险。何漪莲报上洛帮帮主身份，向他道谢。",
             "axisBeat": "何漪莲先前在苍澜背巷被菊姐切晕，由小紫劫走、弃入下水道。何漪莲旧部受庞白鸿指使投毒灭口，程宗扬跃下救下何漪莲与尹馥兰，遇鼠妖脱险后，何漪莲报上洛帮帮主身份并道谢。"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_03_beat",
@@ -5632,7 +5634,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_04_beat",
@@ -5672,7 +5675,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.char_he_yilian_submit",
@@ -5879,7 +5883,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_shouyang_gaoyanei",
@@ -5962,7 +5967,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_06_beat",
@@ -6003,7 +6009,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_07_beat",
@@ -6314,7 +6321,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_wudu_bingsi",
@@ -6365,7 +6373,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_08_beat",
@@ -6406,7 +6415,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_09_beat",
@@ -6446,7 +6456,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_afterfall_10_beat",
@@ -6486,7 +6497,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.jin_guangyuan_ledger",
@@ -6533,7 +6545,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_case_with_lujing",
@@ -6582,7 +6595,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.han_court_grain_blame",
@@ -6626,7 +6640,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xingyin_beast_traps",
@@ -6689,7 +6704,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.pan_yu_tentacle_clash",
@@ -6751,7 +6767,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.rescue_yu_sisters",
@@ -6798,7 +6815,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaozi_binds_yu_sisters",
@@ -6860,7 +6878,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.pan_settlement_clash",
@@ -6907,7 +6926,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.pan_hetu_exit",
@@ -6955,7 +6975,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.fen_wuchen_destroys_gate",
@@ -7002,7 +7023,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.taiquan_portal_exit",
@@ -7047,7 +7069,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

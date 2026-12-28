@@ -9,6 +9,7 @@ import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -32,7 +33,7 @@ const MERGED = {
 const KEPT = [E('blank_letter_and_dagu'), E('hongmiao_controlled'), E('s05b_09_temporary_pact_with_xiaozi'),
   E('s05b_wuer_suli_depart'), E('shanghou_revealed'), E('s05b_shanghou_reads_letter')];
 // 并步前（1c4e0787）的本关数据
-const BEFORE = JSON.parse(execSync(`git show 1c4e0787:src/modules/scenarioMods/builtins/data/${STAGE}.json`, { maxBuffer: 1e8 }).toString());
+const BEFORE = parseSansSuppress(execSync(`git show 1c4e0787:src/modules/scenarioMods/builtins/data/${STAGE}.json`, { maxBuffer: 1e8 }).toString());
 const OLD_EVENT = Object.fromEntries(BEFORE.scenario.events.map(e => [e.id, e]));
 const OLD = Object.fromEntries(BEFORE.scenario.events.map(e => [e.id, e.playerCompletionContract]));
 
@@ -75,7 +76,7 @@ const W = await withFixedHost(async () => {
   return { mods, dead: await walk(mods, false), longrest: await walk(mods, true) };
 });
 const D = W.dead;
-const stage = JSON.parse(await readFile(new URL(`../src/modules/scenarioMods/builtins/data/${STAGE}.json`, import.meta.url), 'utf8'));
+const stage = parseSansSuppress(await readFile(new URL(`../src/modules/scenarioMods/builtins/data/${STAGE}.json`, import.meta.url), 'utf8'));
 const eventOf = id => stage.scenario.events.find(e => e.id === id);
 const live = W.mods.find(m => m.manifest.id === STAGE);
 

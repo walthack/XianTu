@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
 import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './mainlineWalker.mjs';
 import { sansDecoupledText, sansDecoupling, sansPrefill, sansStaticCardOps } from './nationDecoupleExempt.mjs';
+import { parseSansSuppress } from './sansSharedSuppress.mjs';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
@@ -47,8 +48,8 @@ const EXIT = { [SB]: 'lyl.lin_an_bridge', [SE]: 'lyl.xiaoyingzhou_blacksea_trap'
 const file = s => `src/modules/scenarioMods/builtins/data/${s}.json`;
 // 「飞羽族」统一改成「羽族」（裁定 #252，2026-12-17）：比对前把旧版里的这个词换掉，别的仍逐字比。
 const RENAMED = text => text.replaceAll('飞羽族', '羽族');
-const BEFORE = Object.fromEntries(STAGES.map(s => [s, JSON.parse(RENAMED(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString()))]));
-const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, JSON.parse(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
+const BEFORE = Object.fromEntries(STAGES.map(s => [s, parseSansSuppress(RENAMED(execSync(`git show ${BASE}:${file(s)}`, { maxBuffer: 1e8 }).toString()))]));
+const NOW = Object.fromEntries(await Promise.all(STAGES.map(async s => [s, parseSansSuppress(await readFile(new URL(`../${file(s)}`, import.meta.url), 'utf8'))])));
 const OLD_EVENT = Object.fromEntries(STAGES.flatMap(s => BEFORE[s].scenario.events.map(e => [e.id, e])));
 const OLD = Object.fromEntries(Object.entries(OLD_EVENT).map(([id, e]) => [id, e.playerCompletionContract]));
 const eventOf = id => NOW[MERGED[id]?.stage || STAGES.find(s => KEPT[s].includes(id))].scenario.events.find(e => e.id === id);
@@ -136,18 +137,21 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
   // 2026-12-02 15:26 代定：封侯关补丁表多了一条改何漪莲说明的 op（同上），这份表去掉那一条后逐字比，其余文件照旧整份比
   const HE_OP = 'canon.characters[id=liuchao.character.he_yilian].description';
   const heOverlay = `mod-kit/canon-authority-overlays/${SL}.json`;
-  const overlayNow = JSON.parse(readFileSync(new URL(`../${heOverlay}`, import.meta.url), 'utf8'));
-  const overlayOld = JSON.parse(execSync(`git show ${BASE}:${heOverlay}`, { maxBuffer: 1e8 }).toString());
+  const overlayNow = parseSansSuppress(readFileSync(new URL(`../${heOverlay}`, import.meta.url), 'utf8'));
+  const overlayOld = parseSansSuppress(execSync(`git show ${BASE}:${heOverlay}`, { maxBuffer: 1e8 }).toString());
   assert.deepEqual(sansStaticCardOps({ ...overlayNow, ops: overlayNow.ops.filter(op => op.path !== HE_OP) }), sansStaticCardOps(overlayOld), '封侯关补丁表除何漪莲那条外原样');
   // 2026-12-02 14 关补开场地点（tests/stageOpeningLocations.test.mjs）：孪生关只多了 scenario.opening.locationId 一项，抹掉这一项后整份和并步前逐字比
-  const sansOpeningLocation = text => { const doc = sansDecoupling(JSON.parse(text)); delete doc.scenario.opening.locationId;
+  const sansOpeningLocation = text => { const doc = sansDecoupling(parseSansSuppress(text)); delete doc.scenario.opening.locationId;
     // 2026-12-17 南荒必须走完：孪生临安关撤掉「未识谢艺」分版，只剩长养那一版。
     const fengbo = doc.scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo');
     if (fengbo) fengbo.narrativeVariants = fengbo.narrativeVariants.slice(0, 1);
     return doc; };
   for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 除开场地点外一个字不动`);
   // 2026-12-24 静态人物卡名分清理：补丁表里多了那一批清理的 op（nationDecoupleExempt.mjs 的 sansStaticCardOps），摘掉后逐字比
-  for (const f of overlays.filter(f => f !== heOverlay && existsSync(new URL(`../${f}`, import.meta.url)))) assert.deepEqual(sansStaticCardOps(JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'))), sansStaticCardOps(JSON.parse(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 补丁表除名分清理外一个字不动`);
+  // 并步时还没有补丁表、PR-B 才为 suppress 标记新建的（taiquan_expedition）：摘掉标记后应当一条 op 不剩。
+  const atBase = f => { try { execSync(`git cat-file -e ${BASE}:${f}`, { stdio: 'ignore' }); return true; } catch { return false; } };
+  for (const f of overlays.filter(f => f !== heOverlay && existsSync(new URL(`../${f}`, import.meta.url)) && !atBase(f))) assert.deepEqual(parseSansSuppress(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).ops, [], `${f} 只有 suppress 标记`);
+  for (const f of overlays.filter(f => f !== heOverlay && existsSync(new URL(`../${f}`, import.meta.url)) && atBase(f))) assert.deepEqual(sansStaticCardOps(parseSansSuppress(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'))), sansStaticCardOps(parseSansSuppress(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 补丁表除名分清理外一个字不动`);
 });
 
 test('第七批账本效果：11 拍原来两步都没有效果／作者短语／场面字段，并后也没有；完成提示与其余字段同原收尾步', () => {

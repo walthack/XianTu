@@ -5575,7 +5575,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_02",
@@ -5623,7 +5624,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_03",
@@ -5678,7 +5680,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_04",
@@ -5733,7 +5736,8 @@
         },
         "exploration": {
           "role": "seed"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_05",
@@ -5788,7 +5792,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_06",
@@ -5843,7 +5848,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_07",
@@ -5896,7 +5902,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_08",
@@ -5957,7 +5964,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s02_09",
@@ -6033,7 +6041,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.yangwuhou_rumor",
@@ -6152,7 +6161,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.mijing_superuser_roster",
@@ -6193,7 +6203,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

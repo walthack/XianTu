@@ -1,5 +1,5 @@
 {
-  "version": "6572f401095e41b6",
+  "version": "a04ed638d26d1e8d",
   "contracts": [
     {
       "meta": {
@@ -10737,7 +10737,8 @@
                   }
                 }
               ]
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_enter_xianyang",
@@ -10799,7 +10800,8 @@
                   }
                 }
               ]
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_entry_envoy",
@@ -10861,7 +10863,8 @@
             },
             "exploration": {
               "role": "position"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_find_xu",
@@ -10932,7 +10935,8 @@
                   }
                 }
               ]
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_entry_camp",
@@ -10987,7 +10991,8 @@
                   }
                 }
               ]
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_king_refuses",
@@ -11042,7 +11047,8 @@
                   }
                 }
               ]
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_xu_auspice",
@@ -11098,7 +11104,8 @@
                   }
                 }
               ]
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_yu_sisters_refuge",
@@ -11166,7 +11173,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_new_year_banquet",
@@ -11225,7 +11233,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_palace_sealed",
@@ -11283,7 +11292,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_succession_fight",
@@ -11341,7 +11351,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act1"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_purge_hunted",
@@ -11411,7 +11422,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_yu_sisters_act2",
@@ -11479,7 +11491,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_heimohai_message",
@@ -11537,7 +11550,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_ningyu_coldtrace",
@@ -11604,7 +11618,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_xiaoling_villa",
@@ -11674,7 +11689,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_bo_family",
@@ -11732,7 +11748,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act2"
-            }
+            },
+            "sharedExperience": "suppress"
           },
           {
             "id": "liuchao.event.qin_close_default",
@@ -11791,7 +11808,8 @@
             },
             "presentation": {
               "uiChapterId": "lyg.chapter.qin_xianyang_act3"
-            }
+            },
+            "sharedExperience": "suppress"
           }
         ],
         "chapters": [
@@ -24606,7 +24624,8 @@
                 "sceneLocation": "海神殿"
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         },
         {
           "id": "lcq.event.biling_bay_stance",
@@ -24672,7 +24691,8 @@
                 "sceneLocation": "碧鲮海湾"
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         },
         {
           "id": "lcq.event.wuerlang_slays_dagu",
@@ -24736,7 +24756,8 @@
                 "sceneLocation": "古道秘营"
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         },
         {
           "id": "lcq.event.yiyang_repels_yinsha",
@@ -24790,7 +24811,8 @@
                 "sceneLocation": "南荒山谷"
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         }
       ]
     },
@@ -24858,7 +24880,8 @@
                 ]
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         }
       ]
     },
@@ -24919,7 +24942,8 @@
                 }
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         }
       ]
     },
@@ -25062,7 +25086,8 @@
                 }
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         },
         {
           "id": "lcq.event.s07_05_eight_steeds_informed",
@@ -25312,7 +25337,8 @@
                 }
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         }
       ]
     },
@@ -25407,7 +25433,8 @@
               }
             ]
           },
-          "locationId": "liuchao.location.junzhou"
+          "locationId": "liuchao.location.junzhou",
+          "sharedExperience": "suppress"
         }
       ],
       "chapterBindings": {
@@ -25559,7 +25586,8 @@
                 }
               }
             ]
-          }
+          },
+          "sharedExperience": "suppress"
         }
       ]
     },

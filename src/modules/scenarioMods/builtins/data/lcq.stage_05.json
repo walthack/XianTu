@@ -784,7 +784,8 @@
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
           "eventId": "lcq.event.haishen_hall_merfolk",
           "reason": "默认主线归04b；05隔离历史副本，仅作废登记，不删除冻结id或前置"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_02",
@@ -843,7 +844,8 @@
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
           "eventId": "lcq.event.pull_harpoon_lemingzhu",
           "reason": "默认主线归04b；05隔离历史副本，仅作废登记，不删除冻结id或前置"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_03",
@@ -900,7 +902,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_07",
@@ -957,7 +960,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_04",
@@ -1013,7 +1017,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_06",
@@ -1071,7 +1076,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.debut_xiaozi",
@@ -1136,7 +1142,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_16",
@@ -1194,7 +1201,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_08",
@@ -1255,7 +1263,8 @@
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
           "eventId": "lcq.event.ruins_ghost_warriors",
           "reason": "默认主线归04b；05隔离历史副本，仅作废登记，不删除冻结id或前置"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_05",
@@ -1316,7 +1325,8 @@
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
           "eventId": "lcq.event.wuerlang_slays_dagu",
           "reason": "默认主线归04b；05隔离历史副本，仅作废登记，不删除冻结id或前置"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_09",
@@ -1375,7 +1385,8 @@
           "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
           "eventId": "lcq.event.yiyang_repels_yinsha",
           "reason": "默认主线归04b；05隔离历史副本，仅作废登记，不删除冻结id或前置"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_10",
@@ -1449,7 +1460,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_11",
@@ -1507,7 +1519,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_12",
@@ -1578,7 +1591,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_13",
@@ -1663,7 +1677,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_14",
@@ -1717,7 +1732,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lcq.event.s05_15",
@@ -1791,7 +1807,8 @@
               ]
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

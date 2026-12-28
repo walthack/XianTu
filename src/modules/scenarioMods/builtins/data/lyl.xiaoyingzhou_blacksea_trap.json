@@ -5365,7 +5365,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_02_beat",
@@ -5750,7 +5751,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_03_beat",
@@ -5790,7 +5792,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_04_beat",
@@ -6175,7 +6178,8 @@
               "expiresAfterTurns": 4
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_05_beat",
@@ -6215,7 +6219,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_06_beat",
@@ -6255,7 +6260,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_07_beat",
@@ -6295,7 +6301,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_08_beat",
@@ -6335,7 +6342,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_09_beat",
@@ -6402,7 +6410,8 @@
             "axisBeat": "放生池边剑玉姬承认设局、承认在援助账目上做了手脚；程宗扬在保宁寺放生池发现剑玉姬水中无影，识破幻术；剑玉姬露出真身，郭槐以龙爪手攻击，程宗扬用屠龙刀搏斗，真气耗尽时引丹田异变，屠龙刀寒力涌入引发龙吟。",
             "objective": "前往保宁寺放生池"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_blacksea_trap_10_beat",
@@ -6442,7 +6451,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_lin_takes_seat",
@@ -6486,7 +6496,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_cement_truce",
@@ -6530,7 +6541,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_paper_plan",
@@ -6573,7 +6585,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xiaoyingzhou_paper_mint",
@@ -6617,7 +6630,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.song_ruyao_frame",
@@ -6703,7 +6717,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.song_baochao_appointed",
@@ -6754,7 +6769,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.linjia_sees_ningyi",
@@ -6802,7 +6818,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.xihu_villa_eavesdrop",
@@ -6848,7 +6865,8 @@
             }
           ],
           "settleBy": "outcome"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.linchong_still_exiled",
@@ -6890,7 +6908,8 @@
         },
         "exploration": {
           "role": "payoff"
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ]
   },

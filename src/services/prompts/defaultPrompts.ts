@@ -384,7 +384,7 @@ ${R2_9_NARRATIVE_GUARD_RULES}
 
 ### NPC交互 - 必须全面更新NPC状态！
 □ NPC出场 → set \`社交.关系.["角色ID"]\`（完整对象）
-□ 好感变化 → add \`社交.关系.["角色ID"].好感度\`
+□ 好感度由系统按玩家的实际作为结算，不要因为有对话、有互动就 add；系统没有结算、且本轮确有足以改变此人看法的事时，才 add 一次 \`社交.关系.["角色ID"].好感度\`，寒暄与例行往来不加
 □ ${backendMemory ? DUAL_FRONTEND.npcMemoryInstruction : `NPC记忆（事件事实概要，一条一事，不超过 ${promptLayersConfig.memory.npcEntryMaxChars} 字） → push \`社交.关系.["角色ID"].记忆\``}
 □ NPC状态 → set \`社交.关系.["角色ID"].当前外貌状态\`
 □ NPC属性变化：气血/灵气/神识/境界/位置都要更新

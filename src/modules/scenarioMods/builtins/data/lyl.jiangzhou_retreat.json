@@ -2998,7 +2998,8 @@
             "axisBeat": "江州失守后，程宗扬仍按原有的宋职、失势乘船离江州赴临安，途中遇谢幼度与鱼长老对峙，谢幼度退敌。",
             "mustReach": "江州失守后，程宗扬仍按原有的宋职、失势乘船离江州赴临安，途中遇谢幼度与鱼长老对峙，谢幼度退敌。"
           }
-        ]
+        ],
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s01_03",
@@ -3065,7 +3066,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s01_04",
@@ -3114,7 +3116,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.s01_05",
@@ -3162,7 +3165,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyl.event.debut_zhuoyunjun",
@@ -3199,7 +3203,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

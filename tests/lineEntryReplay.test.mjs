@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { loadTs } from './loadTs.mjs';
+import { sansSharedSuppress } from './sansSharedSuppress.mjs';
 
 const P = await loadTs('../src/modules/contentPacks/index.ts');
 const I = await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
@@ -13,10 +14,12 @@ const Timeline = await loadTs('../src/modules/scenarioMods/timelineInserts.ts');
 const { AFFINITY_EVENT_GRANT } = await loadTs('../src/modules/scenarioMods/affinityLadder.ts');
 const { REPUTATION_EVENT_GRANT } = await loadTs('../src/modules/scenarioMods/reputationLedger.ts');
 const data = new URL('../src/modules/scenarioMods/builtins/data/', import.meta.url);
-const mods = [
+// 本文件测跨关时末拍共历好感、声望的补发与去重机制。内置关的事件已逐条标 sharedExperience: suppress（PR-B，不再自动发共历好感），
+// 夹具里把标记拿掉，机制照原样测；标记本身的效果见 beatAffinityGrant.test.mjs。
+const mods = sansSharedSuppress([
   ...readdirSync(data).filter(f => f.endsWith('.json')).map(f => P.applyContentPackOverlays(JSON.parse(readFileSync(new URL(f, data))))),
-  ...P.CONTENT_PACKS.stages,
-];
+  ...structuredClone(P.CONTENT_PACKS.stages),
+]);
 const source = mods.find(m => m.manifest.id === 'lcq.stage_07_qingyuan_jiankang');
 // 太泉解锁的冰蛊一项只看证据事件（PR-04，story.lineUnlock.taiquan.deadlineEvidenceEventIds）：夹具带上默认路线的解蛊拍（殇侯读信）。
 const ICE_GU_CURED = 'lcq.event.s05b_shanghou_reads_letter';

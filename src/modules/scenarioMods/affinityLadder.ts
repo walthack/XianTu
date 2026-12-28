@@ -1,7 +1,7 @@
 import { gameTimeMinutes } from '@/utils/time';
 import { splitRecordPath } from './ledger/affinityIdentity';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
-import { claimsIntimateTitle } from './acquaintanceLedger';
+import { claimsIntimateTitle, claimsJoinedRelation } from './acquaintanceLedger';
 /**
  * 好感阶梯（R3-9 / R3 项 5「好感分阶段化」）——`社交.关系.<NPC>.好感度` 的**单一真值源**。
  *
@@ -237,8 +237,10 @@ export function createAffinityCommandGate(context: AffinityGateContext = {}) {
       return { command: null, warning: `拒绝模型对好感度执行 ${String(cmd.action)}（只允许 add，写入权归引擎）：${key}` };
     }
 
-    const delta = Number(cmd.value);
-    if (!Number.isFinite(delta)) return { command: cmd };
+    // 只有原生的有限数字才是候选：字符串 "15"、数组 [15]、缺字段这类不转型、不占额度、也不改写——原样交给校验链拒掉（commitModelAffinityAdds 记 bad_value）。
+    // 先转型再占额度的话，坏首条会把同一人后面合法的那条挤掉，甚至被钳成一个合法数值写进去。
+    if (typeof cmd.value !== 'number' || !Number.isFinite(cmd.value)) return { command: cmd };
+    const delta = cmd.value;
 
     const npc = matched[1];
     const used = budget.get(npc) ?? 0;
@@ -286,7 +288,8 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => !!va
 
 /**
  * 模型不得往 `与玩家关系` 里写亲密名分（规则库 R-033 2026-12-25「好感与名分独立双轴」、R-087）：名分只由独立人物线的确认事件写入。
- * 模型可以改普通关系名（朋友、同伴、敌对、主从……）。值与存档现有标签逐字相同的放行（没有写入新东西）；删除、改成普通关系名不拦。
+ * 主仆与归属类标签（主仆、主从、仆从、部属、效忠、投靠……）同样不许模型写（人物关系方案 PR-B）：归属会放开好感上限、算作已入伙，只由事件落地。
+ * 模型可以改普通关系名（朋友、同伴、敌对……）。值与存档现有标签逐字相同的放行（没有写入新东西）；删除、改成普通关系名、否定或过去的说法不拦。
  *
  * 两处用同一个判定：每回合的命令门（预处理阶段，见 createAffinityCommandGate），以及校验链在路径归一化之后的复核
  * （modelCommandPipeline.ts）——预处理认不出的路径写法，归一化之后在这里照样拦住。按最终路径和载荷判，三种写法都管：
@@ -298,9 +301,10 @@ export function guardRelationTitleWrite(command: Record<string, unknown>, curren
   const tokens = splitRecordPath(typeof command.key === 'string' ? command.key : '');
   if (tokens[0] !== '社交' || (tokens.length > 1 && tokens[1] !== '关系') || !tokens.length) return { command };
   if (command.action === 'delete' || command.action === 'unset') return { command };
-  const blocked = (npcRef: string, value: unknown) => claimsIntimateTitle(value) && value !== currentLabelOf(npcRef);
+  const blocked = (npcRef: string, value: unknown) => (claimsIntimateTitle(value) || claimsJoinedRelation(value, npcRef)) && value !== currentLabelOf(npcRef);
   if (tokens.length >= 4) {
     if (tokens[3] !== '与玩家关系' || !blocked(tokens[2], command.value)) return { command };
+    if (!claimsIntimateTitle(command.value)) return { command: null, warning: `拒绝模型写入主仆／归属标签「${String(command.value)}」（归属只由事件落地）：${String(command.key)}` };
     return { command: null, warning: `拒绝模型写入亲密名分「${String(command.value)}」（名分只由人物线确认事件写入）：${String(command.key)}` };
   }
   // 整人、父容器：在载荷里找到每个人的 与玩家关系，只去掉声称名分的那一项。
@@ -318,7 +322,7 @@ export function guardRelationTitleWrite(command: Record<string, unknown>, curren
     : tokens.length === 2 ? stripRelations(command.value)
     : isPlainObject(command.value) && '关系' in command.value ? { ...command.value, 关系: stripRelations(command.value.关系) } : command.value;
   if (!dropped.length) return { command };
-  return { command: { ...command, value }, warning: `拒绝模型写入亲密名分 ${dropped.join('、')}（名分只由人物线确认事件写入），其余字段照写：${String(command.key)}` };
+  return { command: { ...command, value }, warning: `拒绝模型写入亲密名分或主仆／归属标签 ${dropped.join('、')}（名分只由人物线确认事件写入，归属只由事件落地），其余字段照写：${String(command.key)}` };
 }
 
 const STANCE_LABEL: Record<AffinityStance, string> = {

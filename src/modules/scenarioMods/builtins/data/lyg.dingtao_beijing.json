@@ -4507,7 +4507,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_02",
@@ -4575,7 +4576,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_03",
@@ -4642,7 +4644,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_04",
@@ -4705,7 +4708,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_05",
@@ -5973,7 +5977,8 @@
               "expiresAfterTurns": 6
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_06",
@@ -6811,7 +6816,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_07",
@@ -7660,7 +7666,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.highlight_banchao_lamb_leg",
@@ -7748,7 +7755,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_08",
@@ -8245,7 +8253,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.han_marquis_wuyang_enfeoff",
@@ -8302,7 +8311,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.s01_09",
@@ -8628,7 +8638,8 @@
           ],
           "worldDelta": "你未在时限内前往永巷；太后懿旨仍由宫中官署执行，吕冀伏诛，孙寿被发配为奴。",
           "evidence": "引擎按绝对事件截止结算吕冀处置，不伪记为玩家亲历。"
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_lvzhi",
@@ -8667,7 +8678,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.lvzhi_zhenjiu",
@@ -8705,7 +8717,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_chengguang",
@@ -8742,7 +8755,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_qiyuxian",
@@ -8779,7 +8793,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       },
       {
         "id": "lyg.event.debut_jiawenhe",
@@ -8816,7 +8831,8 @@
               }
             }
           ]
-        }
+        },
+        "sharedExperience": "suppress"
       }
     ],
     "chapters": [

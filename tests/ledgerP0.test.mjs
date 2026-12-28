@@ -32,6 +32,8 @@ test('actual stage04 event affinity settles against legacy identity after name d
  const save=initializer.applyStrictScenarioInitializationToSave(createMinimalSaveDataV3(),initializer.buildStrictScenarioInitialization(mod));
  const r=save.世界.状态.剧本模组, npc=identity.relationshipOf(save,id).profile;
  const before=npc.好感度;const event=r.events.find(e=>e.id==='lcq.event.s04_03');assert.ok(event.relatedCharacterIds.includes(id));
+ // 内置关的事件都标了 sharedExperience: suppress（PR-B），这里拿掉标记，只测共历加分落到哪条关系记录上。
+ delete event.sharedExperience;
  r.canon.characters.find(c=>c.id===id).name='乐明珠';r.affinityGrantedEventIds=[];r.completedEventIds=[event.id];
  const result=runtime.advanceScenarioRuntime(save).saveData;
  assert.ok(identity.affinityOf(result,id)>before);
@@ -86,6 +88,7 @@ test('actual Shanghou reveal keeps the same Zhu88 affinity record and grants onc
  const r=save.世界.状态.剧本模组, shang='liuchao.character.shang_zhen_yu';
  save.社交.关系.朱八八={名字:'朱八八',角色ID:shang,好感度:10,与玩家关系:'相识',记忆:[]};
  r.canon.characters.find(c=>c.id===shang).name='殇侯';
+ delete r.events.find(e=>e.id==='lcq.event.shanghou_revealed').sharedExperience; // 同上：拿掉 suppress 标记测机制
  r.affinityGrantedEventIds=[];r.completedEventIds=['lcq.event.shanghou_revealed'];
  const out=runtime.advanceScenarioRuntime(save).saveData;
  assert.equal(identity.affinityOf(out,shang),18);

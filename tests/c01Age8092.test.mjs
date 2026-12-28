@@ -505,9 +505,13 @@ const guardedSave = () => {
   const s = fresh();
   R.enforceScenarioNpcAdulthood(s);
   s.社交.关系.临时路人 = { 名字: '临时路人', 好感度: 0 };
+  // 夹具停在 s02_02 刚完成、共历加分还没发的那一刻；好感统一结算会让模型 add 给作者加分让位，这里先登记成已发，只测年龄护栏。
+  rt(s).affinityGrantedEventIds.push(...rt(s).completedEventIds.filter(id => !rt(s).affinityGrantedEventIds.includes(id)));
   return s;
 };
-const runOne = async (s, cmd) => PIPE.validateModelCommandPipeline([structuredClone(cmd)], s);
+const JUDGE = await loadTs('../src/modules/scenarioMods/affinityJudge.ts');
+// 每条指令按一次主发送行动走：界面先记行动并生效（没有行动号的回包，好感 add 一律不收——PR-B 复核第三轮 M1）。
+const runOne = async (s, cmd) => { JUDGE.noteJudgeBeat(s, undefined, ''); JUDGE.armJudgeBeat(s); return PIPE.validateModelCommandPipeline([structuredClone(cmd)], s); };
 
 test('完整管线：祖先容器删除／置空／非对象替换不能抹掉寿命缓存、首见年；合法合并与数值写入照常', async () => {
   const s = guardedSave();
@@ -604,6 +608,8 @@ test('完整管线：点／括号路径等价——称号、NPC出生日期、�
   ]) {
     const executed = [];
     for (const key of keys) {
+      // 两种写法各算一次行动（各占一个叙事回合）：同一回合里对同一人的第二条好感 add 按重放拒收（PR-B 复核 B3），不是这里要测的。
+      ((s.系统 ||= {}).历史 ||= {}).叙事 = [...(s.系统.历史.叙事 || []), { role: 'assistant', content: '…' }];
       const result = await runOne(s, { action: 'add', key, value: 1 });
       assert.equal(result.validCommands.length, 1, key);
       executed.push(result.validCommands[0].key);

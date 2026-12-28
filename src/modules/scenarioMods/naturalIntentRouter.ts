@@ -31,7 +31,8 @@ import { locationName, nextStageModOf, fallbackDepartureObjective, questActionGa
 import { logEvent } from '../diagnostics/log';
 import { freeActionConfig } from './freeAction/config';
 import { JUDGEMENT_KINDS } from '@/utils/judgementEngine';
-import { localTargetlessTickets, ticketPromptSection, validateFreeActionTickets, type FreeActionTicket } from './freeAction/ticket';
+import { impactsPromptSection, localTargetlessTickets, ticketPromptSection, validateAffinityImpacts, validateFreeActionTickets, type FreeActionTicket, type TicketFact } from './freeAction/ticket';
+import { affinityJudgeEnabled, judgeTicketFact, type JudgedImpacts } from './affinityJudge';
 import { freeActionOwnerOf } from './freeAction/legacyGuard';
 import { notePlayerText, reportedTicketLabels } from './freeAction/playerTextDebug';
 
@@ -79,6 +80,10 @@ export interface NaturalIntentResult {
   freeActionTickets?: FreeActionTicket[];
   /** 自由行动票：证据通过但目标/物品无效的“未发生”事实行（没有可结算的票时也会带）。 */
   freeActionRefusals?: string[];
+  /** 自由行动票：票在校验时就确定没成事的，逐张带做的什么、对谁、用什么和原话证据（好感判定据此不给依据落在它上面的正向分）。 */
+  freeActionUnexecuted?: TicketFact[];
+  /** 命中作者动作、或模型报了动作风险时，体现那个动作的原话证据（已核对逐字出自原话）；那个动作掷骰没成时，好感判定据此只扣依据落在它上面的正向分。 */
+  actionEvidence?: string[];
   /** 自由行动票：模型明确报了“其他”（有此动作但无结算规则）的张数；界面给持久回执。 */
   freeActionOthers?: number;
   /** 识别降级（模型超时/坏 JSON）：本回合没有任何本地结算，界面须告诉叙事“未发生”。 */
@@ -99,6 +104,11 @@ export interface NaturalIntentResult {
    * 证据已复核逐字出自原话且为肯定句。skipKeywordPreflight 只跳过旧词表，不跳过它。
    */
   modelRisk?: { kind: string; source: 'intent' | 'beat_judge' };
+  /**
+   * 好感判定（裁判路径）：这一趟发过行动识别请求就带，不论请求成败、有没有拿到有效档位；界面据此记下本拍的裁判结果（affinityJudge.noteJudgeBeat），
+   * 旧的模型 add 这一拍随之关闭。没发识别请求的快路径、试玩范围外的存档不带＝仍走旧通道。
+   */
+  affinityJudge?: JudgedImpacts;
   skipKeywordPreflight: boolean;
   usedModel: boolean;
 }
@@ -317,6 +327,7 @@ export function parseIntentJson(raw: string): {
   affinityDelta?: number;
   statusProposals?: unknown;
   tickets?: unknown;
+  impacts?: unknown;
   risk?: string;
   riskEv?: string;
 } | null {
@@ -336,6 +347,7 @@ export function parseIntentJson(raw: string): {
       certainty: typeof parsed.certainty === 'string' ? parsed.certainty : undefined,
       statusProposals: parsed.statusProposals,
       tickets: parsed.tickets,
+      impacts: parsed.impacts,
       risk: typeof parsed.risk === 'string' ? parsed.risk : undefined,
       riskEv: typeof parsed.riskEv === 'string' ? parsed.riskEv : undefined,
       affinityDelta: typeof parsed.affinityDelta === 'number' && Number.isFinite(parsed.affinityDelta) ? parsed.affinityDelta : undefined,
@@ -446,6 +458,8 @@ function buildIntentPrompt(playerText: string, candidates: NaturalIntentCandidat
   const tickets = saveData && freeActionConfig().enabled ? ticketPromptSection(saveData) : undefined;
   const statusRequest = freeTextStatusSemanticRequest(playerText, '');
   const risk = modelRiskKinds();
+  // 好感影响 impacts：affinity.judge.enabled 关闭时提示词不带。
+  const impacts = saveData && affinityJudgeEnabled() ? impactsPromptSection(saveData) : undefined;
   const statusCatalog = JSON.parse(statusRequest.input).catalog.filter((d: { evidenceFrom: string }) => d.evidenceFrom === 'input');
   const systemPrompt = [
     '你只做意图分类及独立状态提案。动作只能从候选里选一个，或返回 none。',
@@ -456,15 +470,17 @@ function buildIntentPrompt(playerText: string, candidates: NaturalIntentCandidat
     statusRequest.system.replace(/返回纯JSON.*?。没有状态/, 'statusProposals条目字段为statusId、actor(player/other/unknown)、assertion(current/denied/hypothetical/uncertain)、source(input)、evidence(逐字证据)、confidence(0到1)。没有状态'),
     '本次只有玩家输入，状态仅从statusCatalog的input条目提案，source必须input。statusProposals必须为数组，没有状态用空数组；动作none不等于没有状态。',
     ...(tickets ? [tickets.system] : []),
+    ...(impacts ? [impacts.system] : []),
     ...(risk ? [riskPromptLine('risk', 'riskEv', risk)] : []),
     ...(awaitingResponses(candidates).length ? ['人物线候选是同场人物正等玩家回应（含明确略过）。玩家这句话若同时在回应人物又在做另一个候选动作，或同时像在做两个以上候选，actionId填multiple，不要替玩家只挑一个。'] : []),
     ...(candidates.some(item => item.held) ? ['候选held=true是此刻还不能做的动作；玩家这句话若是在做它，照样填它的actionId，由代码拦下。'] : []),
-    `只输出 JSON：{"actionId":"候选id或none","source":"候选source或省略","eventId":"候选eventId或省略","evidence":"玩家原文中的短语","certainty":"high或low","affinityDelta":0,"statusProposals":[]${tickets ? ',"tickets":[]' : ''}${risk ? ',"risk":"none","riskEv":""' : ''}}`,
+    `只输出 JSON：{"actionId":"候选id或none","source":"候选source或省略","eventId":"候选eventId或省略","evidence":"玩家原文中的短语","certainty":"high或low","affinityDelta":0,"statusProposals":[]${tickets ? ',"tickets":[]' : ''}${impacts ? ',"impacts":[]' : ''}${risk ? ',"risk":"none","riskEv":""' : ''}}`,
   ].join('');
   const userPrompt = JSON.stringify({
     playerText,
     statusCatalog,
     ...(tickets ? { freeAction: tickets.payload } : {}),
+    ...(impacts ? impacts.payload : {}),
     candidates: candidates.map(item => ({
       source: item.source,
       actionId: item.actionId,
@@ -542,13 +558,29 @@ function withLocalTickets(input: NaturalIntentInput, result: NaturalIntentResult
 }
 
 export async function resolveNaturalIntent(input: NaturalIntentInput): Promise<NaturalIntentResult> {
-  return withLocalTickets(input, await resolveNaturalIntentByModel(input));
+  return yieldImpactsToTickets(input, withLocalTickets(input, await resolveNaturalIntentByModel(input)));
+}
+
+/**
+ * 把这句话里与好感判定有关的动作事实带给结算，放在路由的最后一步、按最终结果带（票可能中途被拍子判定取代，那时档位要留着）。
+ * 这里不取舍档位——票成没成此刻还不知道（要过闸门、要掷骰），对账只在最终结算做（affinityJudge.settleJudgedAffinity）：
+ * - tickets：这句话里的票逐张带过去（做的什么、对谁、用什么、原话证据）——最终结果里留下要执行的，和识别时就确定没成事的
+ *   （对象不在场、手段物品不在背包、被同一对象的另一张票挤掉，带 unmet）。票成了事，对象的好感由票结、裁判档位让位；票没成事，他另外说出口的话照结。
+ * - acts：要判定成败的动作的原话证据（最终的票、命中的作者动作、模型报的风险）：那个动作掷骰没成、被闸门拒掉时按重叠对账。
+ */
+function yieldImpactsToTickets(input: NaturalIntentInput, result: NaturalIntentResult): NaturalIntentResult {
+  const judged = result.affinityJudge;
+  if (!judged) return result;
+  const acts = [...new Set([...(result.freeActionTickets || []).map(ticket => ticket.evidence), ...(result.actionEvidence || [])].filter(Boolean))];
+  const tickets = [...(result.freeActionTickets || []).map(ticket => judgeTicketFact(ticket)), ...(result.freeActionUnexecuted || []).map(ticket => judgeTicketFact(ticket, true))];
+  if (!acts.length && !tickets.length) return result;
+  return { ...result, affinityJudge: { ...judged, ...(acts.length ? { acts } : {}), ...(tickets.length ? { tickets } : {}) } };
 }
 
 /** 只有没落到作者动作的自由回合带模型风险。 */
-function withModelRisk(result: NaturalIntentResult, kind: string | undefined, source: 'intent' | 'beat_judge'): NaturalIntentResult {
+function withModelRisk(result: NaturalIntentResult, kind: string | undefined, source: 'intent' | 'beat_judge', evidence?: unknown): NaturalIntentResult {
   if (!kind || result.kind !== 'free' || result.modelRisk) return result;
-  return { ...result, modelRisk: { kind, source } };
+  return { ...result, modelRisk: { kind, source }, ...(typeof evidence === 'string' && evidence ? { actionEvidence: [evidence] } : {}) };
 }
 
 async function resolveNaturalIntentByModel(input: NaturalIntentInput): Promise<NaturalIntentResult> {
@@ -575,7 +607,7 @@ async function resolveNaturalIntentByModel(input: NaturalIntentInput): Promise<N
     const big = await classifyByIntentModel(input, all, intentSaveFingerprint(input.saveData), classifierFailure);
     if (big.reason === 'multiple_targets' || pickedAwaiting(big, awaiting)) return lineResponseClarify(awaiting, 'line_response_and_main_alias', true);
     if (big.kind === 'failed' && ['aborted', 'stale', 'state_changed'].includes(String(big.reason))) return big;
-    return aliased;
+    return { ...aliased, ...(big.affinityJudge ? { affinityJudge: big.affinityJudge } : {}) };
   }
 
   if (!isScopedNaturalIntentSave(input.saveData)) {
@@ -606,7 +638,23 @@ async function resolveNaturalIntentByModel(input: NaturalIntentInput): Promise<N
   return mergeBeatVerdict(input, big, verdict, allCandidates);
 }
 
+/**
+ * 发行动识别请求＝这一拍进了裁判路径：结果一律带上好感判定（affinityJudge）。
+ * 请求失败、坏 JSON 记 failed；回包缺 impacts 字段、不是数组、条目不合格都按没有影响算，不回退旧的模型 add。
+ * 与自由行动票的对账不在这里做：票可能随后被拍子判定取代，等路由出了最终结果再对（yieldImpactsToTickets）。
+ */
 async function classifyByIntentModel(
+  input: NaturalIntentInput,
+  candidates: NaturalIntentCandidate[],
+  fingerprint: string,
+  classifierFailure: (reason: string, candidates: readonly NaturalIntentCandidate[]) => NaturalIntentResult,
+): Promise<NaturalIntentResult> {
+  const result = await classifyByIntentModelOnce(input, candidates, fingerprint, classifierFailure);
+  if (!affinityJudgeEnabled()) return result;
+  return result.affinityJudge ? result : { ...result, affinityJudge: { status: 'failed', impacts: [], discards: [{ reason: 'failed' }] } };
+}
+
+async function classifyByIntentModelOnce(
   input: NaturalIntentInput,
   candidates: NaturalIntentCandidate[],
   fingerprint: string,
@@ -645,7 +693,8 @@ async function classifyByIntentModel(
     const parsed = parseIntentJson(output);
     if (!parsed) return classifierFailure('malformed', candidates);
     const risk = verifyModelRisk(String(input.playerText || ''), parsed.risk, parsed.riskEv);
-    return withModelRisk(classifyParsed(parsed), risk, 'intent');
+    const affinityJudge = affinityJudgeEnabled() ? validateAffinityImpacts(parsed.impacts, String(input.playerText || ''), input.saveData) : undefined;
+    return { ...withModelRisk(classifyParsed(parsed), risk, 'intent', parsed.riskEv), ...(affinityJudge ? { affinityJudge } : {}) };
     function classifyParsed(parsed: NonNullable<ReturnType<typeof parseIntentJson>>): NaturalIntentResult {
     // Verified only after cancellation and snapshot checks; old responses may omit the new field.
     const freeTextStatusResolution = parsed.statusProposals === undefined ? undefined
@@ -655,7 +704,7 @@ async function classifyByIntentModel(
       hold: true, skipKeywordPreflight: true, usedModel: true, freeTextStatusResolution,
     };
     // 票只在“没有命中任何作者动作”的自由回合收：模型说 none / 缺动作 / 不确定。其余 free 原因（候选被否决）不收。
-    const withTickets = (): Pick<NaturalIntentResult, 'freeActionTickets' | 'freeActionRefusals' | 'freeActionOthers'> => {
+    const withTickets = (): Pick<NaturalIntentResult, 'freeActionTickets' | 'freeActionRefusals' | 'freeActionUnexecuted' | 'freeActionOthers'> => {
       if (!freeActionConfig().enabled) return {};
       if (parsed.tickets === undefined) {
         notePlayerText(input.saveData, { site: 'ticket_validation', text: input.playerText, reported: null, reasons: ['tickets_field_missing'] });
@@ -673,6 +722,7 @@ async function classifyByIntentModel(
       return {
         ...(checked.tickets.length ? { freeActionTickets: checked.tickets } : {}),
         ...(checked.refusals.length ? { freeActionRefusals: checked.refusals } : {}),
+        ...(checked.unexecuted.length ? { freeActionUnexecuted: checked.unexecuted } : {}),
         ...(checked.others ? { freeActionOthers: checked.others } : {}),
       };
     };
@@ -723,7 +773,7 @@ async function classifyByIntentModel(
     }
     const affection=candidates.find(c=>c.actionId===parsed.actionId&&c.eventId===('eventId' in selection?selection.eventId:undefined))?.affinityAssessment;
     if(affection){if(parsed.affinityDelta===undefined)return free('missing_affinity_assessment');(selection as ScenarioEventActionSelection).lineAffinityDelta=parsed.affinityDelta;}
-    return { kind: 'matched', selection, skipKeywordPreflight: true, usedModel: true, freeTextStatusResolution };
+    return { kind: 'matched', selection, skipKeywordPreflight: true, usedModel: true, freeTextStatusResolution, actionEvidence: [parsed.evidence] };
     }
   } catch {
     if (input.signal?.aborted) {
@@ -747,7 +797,7 @@ type BeatJudgeGenerate = (input: {
 
 /** 小请求的判定结果：settled＝可结算；none＝模型说不是／不确定／被否决（照常走大请求结果）；failed＝超时／坏 JSON／报错（停下）。 */
 type BeatVerdict =
-  | { kind: 'settled'; selection: ScenarioEventActionSelection | WuyuanOpenWorldSelection; certainty: string; evidenceLength: number }
+  | { kind: 'settled'; selection: ScenarioEventActionSelection | WuyuanOpenWorldSelection; certainty: string; evidenceLength: number; evidence: string }
   | { kind: 'none'; reason: string; risk?: string }
   | { kind: 'failed'; reason: string };
 
@@ -905,7 +955,7 @@ async function resolveBeatJudgeOnce(input: NaturalIntentInput, plan: BeatKeyPlan
       : getCurrentStoryEventActions(input.saveData).find(item =>
         item.eventId === action.selection.eventId && item.actionId === action.selection.actionId && item.contractHash === action.selection.contractHash);
     if (!fresh) return finish({ kind: 'none', reason: 'stale_or_ambiguous_candidate' });
-    return finish({ kind: 'settled', selection: fresh, certainty: parsed.c, evidenceLength: compact(ev).length });
+    return finish({ kind: 'settled', selection: fresh, certainty: parsed.c, evidenceLength: compact(ev).length, evidence: ev });
   } catch {
     // lcq-allow: 每个分支都经 finish 记 LCQ-SAV-062（outcome＝timeout／aborted／classifier_error）。
     if (timedOut) return finish({ kind: 'failed', reason: 'timeout' });
@@ -933,6 +983,8 @@ function mergeBeatVerdict(input: NaturalIntentInput, big: NaturalIntentResult, v
     return {
       kind: 'matched', selection: verdict.selection, reason: 'beat_intent', skipKeywordPreflight: true, usedModel: true,
       beatIntent: { certainty: verdict.certainty, evidenceLength: verdict.evidenceLength },
+      actionEvidence: [verdict.evidence],
+      ...(big.affinityJudge ? { affinityJudge: big.affinityJudge } : {}),
       ...(big.freeTextStatusResolution ? { freeTextStatusResolution: big.freeTextStatusResolution } : {}),
     };
   }
@@ -941,7 +993,7 @@ function mergeBeatVerdict(input: NaturalIntentInput, big: NaturalIntentResult, v
     return big.notice ? big : { ...big, notice: NATURAL_INTENT_DEGRADED_NOTICE };
   }
   if (verdict.kind === 'failed' && big.kind !== 'matched' && big.kind !== 'failed' && !big.hold) {
-    return { ...onClassifierFailure(`beat_judge_${verdict.reason}`, candidates), freeTextStatusResolution: big.freeTextStatusResolution };
+    return { ...onClassifierFailure(`beat_judge_${verdict.reason}`, candidates), freeTextStatusResolution: big.freeTextStatusResolution, ...(big.affinityJudge ? { affinityJudge: big.affinityJudge } : {}) };
   }
   // 小请求判 none 但报了动作风险：大请求也没落到作者动作时，按掷骰第二档带上（大请求自己报的优先）。
   if (verdict.kind === 'none' && verdict.risk) return withModelRisk(big, verdict.risk, 'beat_judge');
