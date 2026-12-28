@@ -259,9 +259,12 @@ test('M3 被挤掉的票：金钗票留下、玉佩票被挤掉，金钗又因�
 });
 
 test('M3 被挤掉的票与留下的票是同一段原话的两种读法时不单记成没成事（成没成跟着留下的那张走）', () => {
-  const save = makeSave({ present: [NING_YU] }), text = '我把金钗送给凝羽';
-  const same = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽'), giftTicket('把金钗送给凝羽')], text, save);
+  const save = makeSave({ present: [NING_YU] }), text = '我把金钗送给凝羽', OWNED = 'test.item.gift';
+  const same = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽', OWNED), giftTicket('把金钗送给凝羽', OWNED)], text, makeSave({ present: [NING_YU], items: { [OWNED]: itemEntry(OWNED) } }));
   assert.deepEqual([same.tickets.length, same.unexecuted], [1, []]);
+  // 两张都缺物（物品号都是空）：认不出是不是同一件，被挤掉的那张逐票留着（r6 A2）
+  const unknown = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽'), giftTicket('把金钗送给凝羽')], text, save);
+  assert.deepEqual([unknown.tickets.length, unknown.unexecuted.map(t => t.evidence)], [1, ['把金钗送给凝羽']]);
   const apart = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽'), giftTicket('玉佩送给凝羽')], '我把金钗送给凝羽，再把玉佩送给凝羽', save);
   assert.deepEqual([apart.tickets.length, apart.unexecuted.map(t => t.evidence)], [1, ['玉佩送给凝羽']]);
 });

@@ -201,8 +201,12 @@ test('M3 重叠只比实字：只共用边界标点不算同一件事；同一�
   assert.equal(mods.ticket.evidenceOverlaps(text, '金钗送给凝羽，再', '，再把玉佩送给凝羽'), true);
   assert.equal(mods.ticket.evidenceOverlaps(text, '金钗送给凝羽', '把金钗送给凝羽'), true);
   const save = makeSave({ present: [NING_YU] });
-  const same = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，'), giftTicket('把金钗送给凝羽，')], text, save);
+  const OWNED = 'test.item.gift';
+  const same = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，', OWNED), giftTicket('把金钗送给凝羽，', OWNED)], text, makeSave({ present: [NING_YU], items: { [OWNED]: itemEntry(OWNED) } }));
   assert.deepEqual([same.tickets.length, same.unexecuted], [1, []], '同一动作重复识别：跟着留下的那张走');
+  // 两张都缺物（物品号都是空）：认不出是不是同一件，被挤掉的那张逐票留着（r6 A2）
+  const unknown = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，'), giftTicket('把金钗送给凝羽，')], text, save);
+  assert.deepEqual([unknown.tickets.length, unknown.unexecuted.map(t => t.evidence)], [1, ['把金钗送给凝羽，']]);
   const apart = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，'), giftTicket('，再把玉佩送给凝羽')], text, save);
   assert.deepEqual([apart.tickets.length, apart.unexecuted.map(t => t.evidence)], [1, ['，再把玉佩送给凝羽']]);
 });

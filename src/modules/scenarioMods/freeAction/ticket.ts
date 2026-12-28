@@ -39,7 +39,7 @@ export interface TicketValidation {
   tickets: FreeActionTicket[]; discards: TicketDiscard[]; refusals: string[];
   /**
    * 票已核对是玩家原话里的事，但没成事（对象不在场、手段物品不在背包、被同一对象的另一张票挤掉）：逐张留着做的什么、对谁、用什么和原话证据。
-   * 好感判定据此不给依据落在它上面的正向分。被挤掉的票只有确认与留下的那张是同一个动作的重复识别（sameTicketAction）才不单记。
+   * 好感判定据此不给依据落在它上面的正向分。被挤掉的票只有确认与留下的那张是同一个动作的重复识别（sameTicketAction）才不单记。证据是已核对的完整片段，不按提示的字数上限截短。
    */
   unexecuted: TicketFact[];
   /** 模型明确报了“其他”（performed=yes）的票数：没有结算规则，只作叙述；界面据此给一条持久回执。 */
@@ -146,9 +146,12 @@ export function evidenceOverlaps(playerText: string, a: string, b: string): bool
 /**
  * 两张票是不是同一个动作被识别了两遍：做的什么（类、变体）、对谁、用什么都一样，而且一张的原话证据整个落在另一张里面（「金钗送给凝羽」与「把金钗送给凝羽」）。
  * 证据只是部分相交的（「金钗送给凝羽，再」与「，再把玉佩送给凝羽」共用一个「再」）不能确认是同一个动作，按两件事算。
+ * 要用物品的动作两张票都没报出物品号（缺物）时，只知道没有可用的物品，认不出说的是不是同一件：不合并
+ * （「金钗送给凝羽，再」与「把金钗送给凝羽，再把玉佩送给凝羽」——后一张里还有一件没送出的玉佩）。
  */
 export function sameTicketAction(playerText: string, a: TicketFact, b: TicketFact): boolean {
   if (a.actionClass !== b.actionClass || a.variant !== b.variant || a.targetId !== b.targetId || a.itemId !== b.itemId) return false;
+  if (a.itemId === null && variantSpecOf(a.actionClass, a.variant)?.needsItem) return false;
   const left = evidencePositions(playerText, a.evidence), right = evidencePositions(playerText, b.evidence);
   const [inner, outer] = left.size <= right.size ? [left, right] : [right, left];
   return inner.size > 0 && [...inner].every(at => outer.has(at));
@@ -214,9 +217,9 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     if (t.actionClass === 'other') { if (t.performed === 'yes') result.others += 1; continue; } // 观察、闲聊等：不结算，也不算丢弃
     const spec = typeof t.variant === 'string' ? variantSpecOf(t.actionClass as string, t.variant) : undefined;
     if (!spec) { drop('bad_variant', label); continue; }
-    /** 这张票报的事实（对象、物品按当时已核对到的填；没成事的票也照样留着）。 */
+    /** 这张票报的事实（对象、物品按当时已核对到的填；没成事的票也照样留着）。证据留已核对的完整片段、不截短：截掉的那一截会变成没人管的原话，能被拿去领分。 */
     const factOf = (targetId: string | null, itemId: string | null): TicketFact =>
-      ({ actionClass: spec.actionClass, variant: spec.variant, targetId, itemId, evidence: clipped(t.evidence as string) });
+      ({ actionClass: spec.actionClass, variant: spec.variant, targetId, itemId, evidence: t.evidence as string });
     if (!spec.enabled || spec.route === 'none') { drop('variant_disabled', label); continue; }
     if (!cfg.degrees.includes(t.degree as Degree)) { drop('bad_degree', label); continue; }
     if (t.performed !== 'yes') { drop(cfg.performed.includes(String(t.performed)) ? 'not_performed' : 'bad_performed', label); continue; }

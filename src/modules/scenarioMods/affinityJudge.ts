@@ -24,7 +24,8 @@
  * - 这句话里的自由行动票逐张留着（tickets）：做的什么、对谁、用什么、原话证据，以及执行结果——票被拒、被同一对象的另一张票挤掉、
  *   只签了别的票的判定卡而没执行、闸门不过，都逐张记成没成事（unmet）；掷骰没成记在行动上（failed）。不同的票不因为原话证据共用了几个字就并成一件事。
  * - 正向档位的依据落在没成事的票上，是在拿没发生的事领分，不结：对他本人的票没成事、依据落在那张票上的不结；
- *   别人的票没成事、依据里有实字落在它上面而又不在任何成了事的票上的不结（依据整个落在做成了的那张票上的照结，不被相邻的没成事的票连累）。
+ *   别人的票成了事的和没成事的分开对账：依据里每个实字归盖住它的票里证据摘得最窄的那张，有实字归了没成事的票就不结——
+ *   成了事的票摘得再宽，也不能替被它盖住的另一张没成事的票领分；依据整个归做成了的那张票的照结，不被相邻的没成事的票连累。
  *   依据落在别处的（同一句里另外说出口的话）照结；负向档位照结（话已经出口）。只比原话片段的位置，不按字面判善恶。
  * - 这句话里对某人出了票：那张票成了事，他的好感由票结，裁判档位让位（同一人同一行动不叠发）；票没成事，裁判档位照上一条对账。
  *
@@ -272,8 +273,10 @@ export function noteJudgeUnmet(save: SaveData, tickets: readonly TicketFact[]): 
  * 这条正向档位是不是在拿没发生的事领分。按这句话里每张票的执行事实对账（只比原话片段的实字位置）：
  * - 掷骰没成：被判定的动作（acts）和这句话里的票都没成事，依据与其中任何一个重叠就是；没有更细的动作证据（旧风险词表出的卡）时被判定的就是整句。
  * - 对他本人的票没成事（走到这里时他名下的票都没成事，见 coveredByTicket）：依据落在那张票上就是。
- * - 别人的票没成事：依据里有实字落在它上面、又不在任何成了事的票上，才是。依据整个落在做成了的那张票上的不算——
- *   两张票的证据共用几个字（「为凝羽传功，再」与「再把玉佩送给段强」）时，成了的传功不被没执行的赠礼连累，没执行的赠礼也不能借传功领分。
+ * - 别人的票：成了事的和没成事的分开对账。依据里的每个实字归盖住它的票里证据摘得最窄的那张（那一段原话最确切说的是它）；
+ *   一样窄的几张里有没成事的，按没成事算。依据里只要有一个实字归了没成事的票，就是。
+ *   成了事的票摘得宽、把另一张没成事的票整个盖住（传功票「为凝羽传功，再把玉佩送给段强」盖住赠礼票「玉佩送给段强」）时，引赠礼那一段的仍归赠礼票，不被宽摘录抵消；
+ *   反过来没成事的票摘得宽、盖住成了事的传功票时，引「为凝羽传功」的归传功票照结。两张票只共用几个字（「为凝羽传功，再」与「再把玉佩送给段强」）也照此各归各的。
  */
 function claimsUnmetAction(beat: JudgeBeatRecord, impact: AffinityImpact): boolean {
   if (beat.failed && !beat.acts?.length) return true;
@@ -282,8 +285,14 @@ function claimsUnmetAction(beat: JudgeBeatRecord, impact: AffinityImpact): boole
   if (beat.failed) return [...(beat.acts || []), ...tickets.map(ticket => ticket.ev)].some(ev => citedIn(ev).length > 0);
   const unmet = tickets.filter(ticket => ticket.unmet);
   if (unmet.some(ticket => ticket.targetId === impact.id && citedIn(ticket.ev).length > 0)) return true;
-  const done = new Set(tickets.filter(ticket => !ticket.unmet).flatMap(ticket => [...evidencePositions(text, ticket.ev)]));
-  return unmet.some(ticket => citedIn(ticket.ev).some(at => !done.has(at)));
+  if (!unmet.length) return false;
+  // width＝这张票的证据本身有几个实字（不随它在原话里出现几处而变）。
+  const spans = tickets.map(ticket => ({ unmet: !!ticket.unmet, at: evidencePositions(text, ticket.ev), width: evidencePositions(ticket.ev, ticket.ev).size }));
+  return [...cited].some(at => {
+    const over = spans.filter(span => span.at.has(at));
+    const narrowest = Math.min(...over.map(span => span.width));
+    return over.some(span => span.unmet && span.width === narrowest);
+  });
 }
 /**
  * 这个人的好感是不是归自由行动票结：这句话里对他出了票，而且有一张没有记成没成事（成了，或者结果不归这里知道）。

@@ -126,16 +126,18 @@ test('M3 只有确认是同一动作的重复识别才合并：做的什么、�
   const text = '我把金钗送给凝羽，再把玉佩送给凝羽';
   const fact = (evidence, over = {}) => ({ actionClass: 'give', variant: 'gift', targetId: NING_YU, itemId: null, evidence, ...over });
   const same = (a, b) => mods.ticket.sameTicketAction(text, a, b);
-  assert.equal(same(fact('金钗送给凝羽'), fact('把金钗送给凝羽')), true, '同一动作重复识别');
-  assert.equal(same(fact('金钗送给凝羽，'), fact('把金钗送给凝羽')), true, '多带一个边界标点不影响');
+  const owned = evidence => fact(evidence, { itemId: GIFT });
+  assert.equal(same(owned('金钗送给凝羽'), owned('把金钗送给凝羽')), true, '同一动作重复识别');
+  assert.equal(same(owned('金钗送给凝羽，'), owned('把金钗送给凝羽')), true, '多带一个边界标点不影响');
+  assert.equal(same(fact('金钗送给凝羽'), fact('把金钗送给凝羽')), false, '两张都缺物（物品号都是空）：认不出是不是同一件（r6 A2）');
   assert.equal(same(fact('金钗送给凝羽，再'), fact('，再把玉佩送给凝羽')), false, '只共用一个「再」字');
   assert.equal(same(fact('金钗送给凝羽'), fact('玉佩送给凝羽')), false);
   assert.equal(same(fact('金钗送给凝羽'), fact('把金钗送给凝羽', { itemId: GIFT })), false, '物品不同');
-  assert.equal(same(fact('金钗送给凝羽'), fact('把金钗送给凝羽', { targetId: DUAN_QIANG })), false, '对象不同');
-  assert.equal(same(fact('金钗送给凝羽'), fact('把金钗送给凝羽', { variant: 'bribe' })), false, '变体不同');
+  assert.equal(same(owned('金钗送给凝羽'), fact('把金钗送给凝羽', { itemId: GIFT, targetId: DUAN_QIANG })), false, '对象不同');
+  assert.equal(same(owned('金钗送给凝羽'), fact('把金钗送给凝羽', { itemId: GIFT, variant: 'bribe' })), false, '变体不同');
   // 校验入口：重复识别跟着留下的那张走；另一件事逐票留着
   const save = makeSave({ present: [NING_YU] });
-  const dup = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，'), giftTicket('把金钗送给凝羽，')], text, save);
+  const dup = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，', GIFT), giftTicket('把金钗送给凝羽，', GIFT)], text, makeSave({ present: [NING_YU], items: { [GIFT]: itemEntry(GIFT) } }));
   assert.deepEqual([dup.tickets.length, dup.unexecuted], [1, []]);
   const apart = mods.ticket.validateFreeActionTickets([giftTicket('金钗送给凝羽，再'), giftTicket('，再把玉佩送给凝羽')], text, save);
   assert.deepEqual([apart.tickets.length, apart.unexecuted.map(t => t.evidence)], [1, ['，再把玉佩送给凝羽']]);
