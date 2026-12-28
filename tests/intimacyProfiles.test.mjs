@@ -17,12 +17,12 @@ const project = async (name, gate = OPEN) => {
 };
 const hardLimits = async name => (await modPromise).findIntimacyProfile(name).hardLimits.join('\n');
 
-test('名单与门：不在表内的角色（含两名留白角色）没有档案；入口不中不发私密内容', async () => {
+test('名单与门：不在表内的角色没有档案；入口不中不发私密内容', async () => {
   const { findIntimacyProfile } = await modPromise;
   assert.ok((await project('凝羽')).length > 0);
   assert.equal(findIntimacyProfile('霍子孟'), undefined);
-  assert.equal(findIntimacyProfile('苏妲己'), undefined, '苏妲己收编弧线留白，不得入运行时');
-  assert.equal(findIntimacyProfile('剑玉姬'), undefined, '剑玉姬亲密线未开启，不得入运行时');
+  assert.equal(findIntimacyProfile('苏妲己'), undefined, '苏妲己 #113 与 C06 待裁定，现表未收录');
+  assert.equal(findIntimacyProfile('剑玉姬'), undefined, '本次未新增剑玉姬档案');
   assert.equal(await project('凝羽', { ...OPEN, inputHit: false }), '');
   assert.equal(await project('凝羽', { ...OPEN, present: false }), '');
 });
@@ -72,7 +72,7 @@ test('注入标签同时登记进泄漏检测与清洗两份清单', async () =>
   assert.ok(findInternalNarrativeControlLeaks('内部角色行为要求（不得写入正文）：先说方案').includes('内部行为要求'));
 });
 
-test('留白角色不在数据表内，且全表角色都带 hardLimits', async () => {
+test('现有名单不含苏妲己和剑玉姬，且全表角色都带 hardLimits', async () => {
   const { INTIMACY_PROFILES } = await modPromise;
   const names = INTIMACY_PROFILES.flatMap(item => item.names);
   assert.equal(names.includes('苏妲己'), false);

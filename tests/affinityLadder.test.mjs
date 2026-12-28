@@ -388,18 +388,19 @@ test('外显度由本色而非性别决定：同为女性，三人高档形态�
   assert.notEqual(ningyu, yueshuang);
 });
 
-test('第二批覆盖高频出场缺口，且不收录留白角色', async () => {
+test('第二批覆盖高频出场缺口，苏妲己日常姿态守住收编弧线留白', async () => {
   const { STANCE_PROFILES, hasStanceProfile } = await loadTs('../src/modules/scenarioMods/stanceProfiles.ts');
   // 按事件出场频率排出的 top 缺口，补齐后应全部在册
   for (const name of ['秦桧', '谢艺', '武二郎', '云苍峰', '孟非卿', '苏荔', '云丹琉', '杨玉环', '祁远', '潘金莲', '殇侯', '李师师', '赵飞燕', '袁天罡', '鬼巫王']) {
     assert.ok(hasStanceProfile(name), `${name} 应有姿态档案`);
   }
-  // 苏妲己：裁定 #113 冻结的是**收编弧线**（她被收服的三幕过程），不是人物本身——
-  // registry 常规字段照常可用。故她可入册，但档案必须守住留白，不得写出弧线终局。
-  assert.ok(hasStanceProfile('苏妲己'), '主要女性需覆盖；冻结的是弧线不是人物');
+  assert.ok(hasStanceProfile('苏妲己'), '日常姿态应正常收录');
   const sdj = STANCE_PROFILES.find(p => p.names.includes('苏妲己'));
   const sdjLines = [...sdj.constant, ...Object.values(sdj.bands).flat()];
-  assert.ok(sdjLines.some(l => /留白|不得续写/.test(l)), '必须显式声明弧线留白');
+  const arcGuard = sdj.constant.find(line => line.includes('收编弧线'));
+  assert.match(arcGuard, /收编弧线尚未开放.*任何档位不得续写/, '整条收编弧线都不得续写');
+  assert.match(arcGuard, /不得暗示其终局.*不得凭好感推断/);
+  assert.doesNotMatch(arcGuard, /#113|C06/, '待裁定的冲突不进入模型指令');
   // 检查终局词时必须排除**所有禁令行**：禁令要写出"不得臣服/归顺""收编弧线留白"
   // 才能禁掉它们，否则禁令自己会命中禁词检测（本测试已因此返工两次）。
   const sdjBody = sdjLines.filter(l => !/不得|留白/.test(l)).join('');
@@ -548,49 +549,53 @@ test('吕雉的破界后果与证据强度限定必须在 hardLimits', async () 
   assert.match(lv, /TODO|待补/, '交易线未设计前须保留待补标记');
 });
 
-// —— 好感上限（规格 §9 待拍板项 C，2026-08-15 批准） ——
+// 合成上限只用于验证命令层钩子，生产表为空。
+const syntheticCap = () => ({ cap: 39, reason: '测试上限' });
 
 test('上限在命令层生效：达到上限后正向 add 被丢弃', async () => {
   const { createAffinityCommandGate } = await ladderPromise;
-  const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
   const gate = createAffinityCommandGate({
     lookup: () => ({ favorability: 39, relationLabel: '政治盟友' }),
-    capOf: affinityCapFor,
+    capOf: syntheticCap,
   });
-  const r = gate({ action: 'add', key: '社交.关系.义姁.好感度', value: 10 });
+  const r = gate({ action: 'add', key: '社交.关系.测试角色.好感度', value: 10 });
   assert.equal(r.command, null, '已达上限应丢弃');
   assert.match(r.warning, /已达上限/);
 });
 
 test('上限只削正向，不阻止关系恶化', async () => {
   const { createAffinityCommandGate } = await ladderPromise;
-  const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
   const gate = createAffinityCommandGate({
     lookup: () => ({ favorability: 39, relationLabel: '政治盟友' }),
-    capOf: affinityCapFor,
+    capOf: syntheticCap,
   });
-  assert.equal(gate({ action: 'add', key: '社交.关系.义姁.好感度', value: -10 }).command.value, -10);
+  assert.equal(gate({ action: 'add', key: '社交.关系.测试角色.好感度', value: -10 }).command.value, -10);
 });
 
 test('上限会把跨越上限的增量削到刚好触顶', async () => {
   const { createAffinityCommandGate } = await ladderPromise;
-  const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
   const gate = createAffinityCommandGate({
     lookup: () => ({ favorability: 35, relationLabel: '政治盟友' }),
-    capOf: affinityCapFor,
+    capOf: syntheticCap,
   });
-  // 义姁 cap=39（相识上限），当前 35 → 只放行 4
-  const r = gate({ action: 'add', key: '社交.关系.义姁.好感度', value: 12 });
+  // 测试角色 cap=39（相识上限），当前 35 → 只放行 4
+  const r = gate({ action: 'add', key: '社交.关系.测试角色.好感度', value: 12 });
   assert.equal(r.command.value, 4);
   assert.match(r.warning, /触及上限/);
 });
 
-test('关系标签表明已归属时上限自动失效（正典事件已发生）', async () => {
-  const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
-  assert.ok(affinityCapFor('惊理', '陌生人'), '未入队时应有上限');
-  assert.equal(affinityCapFor('惊理', '心腹'), null, '已归属则上限失效');
-  assert.equal(affinityCapFor('蛇夫人', '后宫')?.cap, 19, '只传原文不能确认名分');
-  assert.equal(affinityCapFor('泉玉姬', '奴婢'), null);
+test('合成上限只凭已确认归属解除，未核实的名分原文不解除', async () => {
+  const { AFFINITY_CAPS, affinityCapFor, formatAffinityCap } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
+  const entry = { names: ['惊理'], cap: 39, reason: '测试', liftedBy: '测试归属' };
+  AFFINITY_CAPS.push(entry);
+  try {
+    assert.equal(affinityCapFor('惊理', '陌生人'), entry);
+    assert.equal(affinityCapFor('惊理', '心腹'), null);
+    assert.equal(affinityCapFor('惊理', '后宫'), entry);
+    assert.match(formatAffinityCap('惊理', '陌生人'), /关系上限.*相识/);
+  } finally {
+    AFFINITY_CAPS.pop();
+  }
 });
 
 test('剑玉姬、泉玉姬没有好感上限：什么关系标签下都能涨到 100；全表没有「未确立名分前最多 79」这类上限', async () => {
@@ -599,18 +604,17 @@ test('剑玉姬、泉玉姬没有好感上限：什么关系标签下都能涨�
   for (const name of ['剑玉姬', '泉玉姬', 'liuchao.character.jian_yu_ji', 'liuchao.character.quan_yu_ji']) {
     for (const label of [undefined, '陌生人', '宿敌', '主从']) assert.equal(affinityCapFor(name, label), null, `${name}／${label}`);
   }
-  // 现有上限全是「立场先于情感」「未触发加入事件」两类，最高到信任档；没有卡在亲厚档顶（79）的。
-  assert.ok(AFFINITY_CAPS.every(entry => entry.cap < 60), JSON.stringify(AFFINITY_CAPS.map(entry => [entry.names[0], entry.cap])));
+  assert.deepEqual(AFFINITY_CAPS, []);
   const gate = createAffinityCommandGate({ lookup: () => ({ favorability: 75, relationLabel: '同行搭档' }), capOf: affinityCapFor });
   assert.equal(gate({ action: 'add', key: '社交.关系.剑玉姬.好感度', value: 10 }).command.value, 10, '没有名分，好感照样越过 80');
 });
 
-test('未触发加入事件的非承重角色上限压在「陌路」', async () => {
+test('未投奔也能越过原先的陌路上限', async () => {
   const { affinityCapFor } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
+  const { createAffinityCommandGate } = await ladderPromise;
   for (const name of ['惊理', '蛇夫人']) {
-    const entry = affinityCapFor(name, '陌生人');
-    assert.equal(entry.cap, 19, `${name} 未入队上限应为陌路上界`);
-    assert.match(entry.liftedBy, /正典加入事件/, `${name} 须写明解除所需的正典事件`);
+    const gate = createAffinityCommandGate({ lookup: () => ({ favorability: 19, relationLabel: '陌生人' }), capOf: affinityCapFor });
+    assert.equal(gate({ action: 'add', key: `社交.关系.${name}.好感度`, value: 3 }).command.value, 3);
   }
 });
 
@@ -618,7 +622,7 @@ test('无上限的角色返回 null，且上限说明不注入', async () => {
   const { affinityCapFor, formatAffinityCap } = await loadTs('../src/modules/scenarioMods/affinityCaps.ts');
   assert.equal(affinityCapFor('乐明珠', '情人'), null);
   assert.equal(formatAffinityCap('乐明珠', '情人'), '');
-  assert.match(formatAffinityCap('义姁', '政治盟友'), /关系上限.*相识/);
+  assert.equal(formatAffinityCap('义姁', '政治盟友'), '');
 });
 
 test('无专属档案的角色回落通用五维，不报错', async () => {

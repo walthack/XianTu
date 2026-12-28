@@ -48,10 +48,10 @@ export interface StanceProfile {
  * 角色在场且被 focus 时注入（实测每轮 prompt 仅 2–3 份），为长尾角色铺档案产出的是
  * token 成本而非体验。
  *
- * 刻意不收录：**苏妲己**（收编弧线留白，裁定 #113，任何 agent 不得代为续写）。
+ * 苏妲己已收录日常姿态，收编线 #113（07-21）与 C06 的冲突待用户裁定。
  * 材料过薄不收：俞子元（registry 仅"忠诚/尽职/情感丰富"三词，写出来必然是通用套话）。
  *
- * 数据（B4 起）：49 条档案在人物包 `contentPacks/packs/characters/profiles.json` 的 `stance`，
+ * 数据（B4 起）：姿态档案在人物包 `contentPacks/packs/characters/profiles.json` 的 `stance`，
  * 权威来源是那份 JSON；`TS_STANCE_PROFILES` 为空表，导出名与查询函数不变。
  */
 export const TS_STANCE_PROFILES: StanceProfile[] = [];

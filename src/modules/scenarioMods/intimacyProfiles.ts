@@ -60,8 +60,8 @@ export interface IntimacyProfile {
 }
 
 /**
- * 首批 16 人（spec §5.1 的 18 人减去 2 名留白角色）。
- * 留白且**不得**加入本表：苏妲己（收编弧线冻结，裁定 #113 设计已定稿但不实施）、剑玉姬（亲密线未开启）。
+ * 首批 16 人（spec §5.1 的 18 人减去 2 名未收录角色）。
+ * 苏妲己（收编线 #113 与 C06 冲突待裁定）、剑玉姬（主要角色）目前均未收录在本表。
  * 两人的人物质地仍由 registry 常规字段照常提供，不经本模块。
  */
 export const INTIMACY_PROFILES: IntimacyProfile[] = [

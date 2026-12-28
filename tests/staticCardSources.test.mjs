@@ -49,8 +49,9 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
   assert.equal(known.filter((r) => r.class === 'S' && r.severity === 'P0').length, 22);
   // 23987 → 23985：剑玉姬、泉玉姬两条好感上限按定案移除（规则库 R-033／R-063，上限放开到 100），它们的 affinityCaps.reason 随之从来源清单里消失。
   // 23985 → 23986：旧提示词「与玩家」一行在存档没有关系名时只写好感（PR #293 复审 P1-6），多一条固定文字「与玩家：好感」。
-  assert.equal(actual.length, 23986);
-  assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 551]);
+  // PR-C 移除九条 reason（其中两条 FP）和剑玉姬禁令，蛇夫人新增投奔前姿态。
+  assert.equal(actual.length, 23977);
+  assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 549]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
   assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);
   assert.deepEqual(
@@ -82,7 +83,7 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
       'class',
       ['FP', 'M'],
     ),
-    [499, 38],
+    [497, 38],
   );
   for (const row of known.filter((r) => r.prior === '剔除')) {
     assert.equal(verdict({ ...row, text: row.text + '补注' }), '待审', key(row));

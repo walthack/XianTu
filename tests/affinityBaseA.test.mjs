@@ -65,18 +65,30 @@ test('c: 同场事件、解蛊条件与三条相识入口保留', () => {
   }
 });
 
-test('d: 吕雉、月霜、剑玉姬、泉玉姬上限条目移除，其余九条仍生效', () => {
-  const caps = read('src/modules/contentPacks/packs/characters/profiles.json').affinityCaps;
-  // 2026-12-27：剑玉姬（原 39，「亲密线属正典留白不解除」）、泉玉姬（原 19）按定案放开到 100（规则库 R-033／R-063，用户 2026-12-21、2026-12-25）。
-  assert.equal(caps.length, 9);
-  for (const [id, name] of [['liuchao.character.lv_zhi', '吕雉'], ['lcq.character.yue_shuang', '月霜'], ['liuchao.character.jian_yu_ji', '剑玉姬'], ['liuchao.character.quan_yu_ji', '泉玉姬']]) {
-    assert.ok(!caps.some(c => c.entities.some(e => e.id === id)), id);
-    assert.equal(A.affinityCapFor(name), null);
-    assert.equal(A.affinityCapFor(id), null);
+test('PR-C: 旧上限清空，九人防备留在姿态档案，苏妲己冲突未裁定', () => {
+  const { stance, affinityCaps } = read('src/modules/contentPacks/packs/characters/profiles.json');
+  assert.deepEqual(affinityCaps, []);
+  assert.deepEqual(A.AFFINITY_CAPS, []);
+  const profile = id => stance.find(p => p.entities.some(e => e.id === id));
+  for (const [id, name, guard] of [
+    ['liuchao.character.yi_xin', '义姁', /太后，不是主角.*医者而非后宫成员.*私下仍守分寸/],
+    ['liuchao.character.hu_fu_ren', '胡夫人', /危及太后/],
+    ['liuchao.character.qi_yu_xian', '齐羽仙', /双面间谍/],
+    ['liuchao.character.su_daji', '苏妲己', /拉锯/],
+    ['lyg.character.np060', '黛绮丝', /教门利益/],
+    ['liuchao.character.a_jiman_bana', '阿姬曼·芭娜', /家园族人/],
+    ['lcq.enemy.gui_wu_wang', '鬼巫王', /赐予秩序/],
+    ['liuchao.character.jing_li', '惊理', /绝对强者/],
+    ['lyg.character.she_fu_ren', '蛇夫人', /投奔前/],
+  ]) {
+    assert.match(profile(id).constant.join(''), guard);
+    for (const key of [id, name]) {
+      assert.equal(A.affinityCapFor(key, '陌生人'), null, key);
+      assert.equal(A.formatAffinityCap(key, '陌生人'), '', key);
+    }
   }
-  for (const [name, cap] of [['义姁', 39], ['鬼巫王', -10], ['蛇夫人', 19], ['惊理', 19]]) {
-    assert.equal(A.affinityCapFor(name, '陌生人')?.cap, cap, name);
-  }
+  assert.match(profile('liuchao.character.su_daji').note, /#113.*C06.*冲突.*待用户裁定/);
+  assert.doesNotMatch(profile('liuchao.character.jian_yu_ji').constant.join(''), /亲密线属正典留白|不得续写/);
 });
 
 test('d: 感情线主人通用豁免读取配置开关，支持 id、名字和 displayName', () => {
@@ -85,7 +97,7 @@ test('d: 感情线主人通用豁免读取配置开关，支持 id、名字和 d
   assert.equal(read('mod-kit/numbers-progress.json').affinity.caps.liftForRomanceLineOwners, true);
   assert.equal(read('mod-kit/game-numbers.qingyu.json').affinity.caps.liftForRomanceLineOwners, true);
   // 合成“已有上限又拥有人物线”的情况；同一入口开关两态必须行为不同。
-  const synthetic = { names: ['凝羽', '乐明珠'], cap: 19, reason: 'test', liftedBy: 'test' };
+  const synthetic = { names: ['凝羽', '乐明珠', '蛇夫人'], cap: 19, reason: 'test', liftedBy: 'test' };
   const previous = config.liftForRomanceLineOwners;
   A.AFFINITY_CAPS.push(synthetic);
   try {
@@ -98,7 +110,7 @@ test('d: 感情线主人通用豁免读取配置开关，支持 id、名字和 d
       assert.equal(A.affinityCapFor(id, '陌生人'), null);
       assert.equal(A.affinityCapFor('test.unknown', '陌生人', name), null);
     }
-    assert.equal(A.affinityCapFor('蛇夫人', '陌生人')?.cap, 19, '没有人物线的上限仍在');
+    assert.equal(A.affinityCapFor('蛇夫人', '陌生人'), synthetic, '非感情线主人不豁免合成上限');
   } finally {
     config.liftForRomanceLineOwners = previous;
     A.AFFINITY_CAPS.splice(A.AFFINITY_CAPS.indexOf(synthetic), 1);

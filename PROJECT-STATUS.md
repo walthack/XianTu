@@ -5,6 +5,12 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-28 PR-C 与人物包纠偏
+
+PR #295（`feat/rel-v2-prc-charfix`）已在本地合入主干 `a118ee15`（PR #296）。裁定 #264 取消九人旧好感硬上限，保留姿态防备和上限接口。已移除剑玉姬过时禁令，恢复苏妲己整条收编弧线禁令和义姁身份说明。#113（07-21）与 C06 仍待裁定。三处登场只核查，未迁移事件，未改国家线门槛。
+
+首轮返修增加共历、模型指令和事件奖励的合成上限回归。17 个测试文件 452 通过、0 失败、36 项既有 TODO。类型检查、内容包检查及 `canon:validate` 通过，冻结三文件零差异。主干与本分支均因缺少 `qingyu/stages` 无法完成 `canon:build`。全量测试留给独立门禁。
+
 ## 2026-12-27 PR #293 第二轮复审
 
 Mac Codex 在 `feat/rel-cross-act-steps24` 完成 A–E，覆盖名分写入、回执、好感上限、旧档身份和跨关缺字段。[回归测试](tests/relationReviewR1.test.mjs) 32 项通过，全量 5326 通过、0 失败、13 跳过、36 TODO。类型、构建、内容包和 canon:validate 通过，ESLint 0 错误，冻结三文件零差异。canon:build 缺本树的 qingyu/stages 源目录，未完成。PR 待复审。
