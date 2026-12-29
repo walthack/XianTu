@@ -1,9 +1,9 @@
 import { createData } from './data.js'
 import { createInspect } from './inspect.js'
 import { createThreat } from './threat.js'
-import { scanSpeechSyntax } from './speechSyntax.mjs'
-import { bindInput } from './input.js'
-import { NEW_KEY as KEY } from './api.js'
+import { speechPosition } from './speechSyntax.mjs'
+import { bindInput, selectionOf } from './input.js'
+import { NEW_KEY as KEY, recoverDraft } from './api.js'
 
 export function createShell(window, boot) {
   const { document, Image, EventSource, location } = window
@@ -61,6 +61,7 @@ export function createShell(window, boot) {
     reading: '',
     lastInput: '',
     draft: '',
+    selection: null,
     banner: '',
     stream: null,
     es: null,
@@ -719,8 +720,10 @@ export function createShell(window, boot) {
       st.es.close()
       st.es = null
     }
-    const draft =
-      (st.syncing && !v.pending && v.save === st.view.save && v.dyn.ver === st.view.dyn.ver ? st.draft : '') || (!v.pending && v.restore) || '' // v.restore：作废的旧卡留下的原话，放回输入框供重提（不自动提交）
+    const previous = st.syncing ? st.view : null
+    const draft = recoverDraft(previous, v, st.draft)
+    if (!previous || previous.save !== v.save || previous.dyn.ver !== v.dyn.ver || (!v.pending && draft !== st.selection?.text))
+      st.selection = null
     store.last = sceneId
     save()
     if (fresh) for (const k of Object.keys(inspSeen)) if (k.startsWith(`${sceneId}|`)) delete inspSeen[k] // 重开这一场：察看计数从头来
@@ -748,6 +751,7 @@ export function createShell(window, boot) {
     const story = lastOf(v, 'story')?.it
     if (story && !story.text && story.stage === v.stage.index) startStream(story.actionId)
     setMode('scene')
+    if (draft) refocus()
   }
 
   const lastOf = (v, t) => {
@@ -885,6 +889,10 @@ export function createShell(window, boot) {
   function deckCard(top) {
     const c = cardNow(top) || { ...top, title: '先选定读法', check: false, confirms: [], mentions: [], success: [], great: [], fail: [], critFail: [], costs: [], hpRisk: [], step: '', gate: '', risk: '', fate: '' },
       unread = !!top.readings && !cardNow(top)
+    const syntax = !COARSE && top.readings && st.selection && speechPosition(st.selection)
+    const repair = syntax?.hint
+      ? `<small>${syntax.hint}${syntax.open ? ' <button type="button" class="sl-x" id="v7-repair">补齐引号</button>' : ''}</small>`
+      : ''
     const reads = top.readings
       ? `<div class="sl-confirm sl-readings" data-testid="card-readings"><div>这句话有几种读法，请先选定一种：</div>${top.readings.map((x) => `<label><input type="radio" name="v7-reading" value="${esc(x.id)}" ${st.reading === x.id ? 'checked' : ''}> ${esc(x.label)}</label>`).join('')}</div>`
       : ''
@@ -929,7 +937,7 @@ export function createShell(window, boot) {
       ${c.check ? `<div class="judgement-preflight-factors"><span>${esc(c.stat)} +${c.mod}</span><span>${esc(c.base)}</span>${c.parts.map((p) => `<span>${esc(p.label)} ${p.v > 0 ? '+' : ''}${p.v}</span>`).join('')}<span class="dc">难度 ${c.dc}</span></div>` : ''}
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
-      ${reads}${details}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
+      ${repair}${reads}${details}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
       <div class="judgement-preflight-actions">${!unread && c.hint ? '<button type="button" id="v7-hint">查看提示</button>' : ''}<button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
     </section></div>`
   }
@@ -987,8 +995,11 @@ export function createShell(window, boot) {
     const chips = v.items.length
       ? `<div class="sl-chips" data-testid="pad-chips"><span>可提及</span>${v.items.map((i, n) => `<button type="button" data-chip="${n}" title="${esc(you(i.text))}">${esc(i.label)}</button>`).join('')}</div>`
       : ''
+    const modes = COARSE ? '' : `<div role="group" aria-label="对话／动作" class="sl-modes">
+      <button type="button" id="v7-speech" aria-pressed="false">对话</button>
+      <button type="button" id="v7-deed" aria-pressed="true">动作</button></div>`
     const input = (ph, btn) =>
-      `<div class="un-inp sl-inp"><input type="text" id="v7-text" class="game-input" data-testid="game-input" placeholder="${esc(ph)}"><span class="sl-inp-cnt" id="v7-cnt" data-testid="input-count" role="status" aria-live="polite" hidden></span><button type="button" class="pq sm on" id="v7-send" data-testid="send-button">${st.retry === st.draft ? '按原文再判一次' : btn}</button></div><small id="v7-syntax" role="status"></small>`
+      `<div class="un-inp sl-inp">${modes}<input aria-label="互动内容" aria-describedby="v7-syntax" type="text" id="v7-text" class="game-input" data-testid="game-input" placeholder="${esc(ph)}"><span class="sl-inp-cnt" id="v7-cnt" data-testid="input-count" role="status" aria-live="polite" hidden></span><button type="button" class="pq sm on" id="v7-send" data-testid="send-button">${st.retry === st.draft ? '按原文再判一次' : btn}</button></div><small id="v7-syntax" role="status"></small>`
     if (k === 'look') return '' // 察看不再弹列表：进入画布点选（见下面「察看：画布点选」）
     if (k === 'go') {
       const c = CITY[ART[v.scene].loc]
@@ -1029,11 +1040,13 @@ export function createShell(window, boot) {
       ideas.length || chips
         ? `<div class="sl-bar" data-testid="pad-bar">${ideas.length ? `<button type="button" class="sl-x${openIdeas ? ' on' : ''}" id="pad-topics" data-testid="pad-topics" aria-expanded="${openIdeas}" title="点开看几句现成的开头，点一下填进输入框，可以再改">现成开头 ${openIdeas ? '▴' : '▾'}</button>` : ''}${chips}</div>`
         : ''
-    const ph = !p
-      ? '写下要说的话、要做的事……（成不成由判定说了算）'
-      : !w.main
-        ? `对${p.name}说什么、做什么……（${p.she || '对方'}未必应得了）`
-        : `对${p.name}说什么、做什么……（可以边说边做，成不成由判定说了算）`
+    const ph = !COARSE
+      ? 'F2 切换对话／动作，切到对话自动加引号，也可手打。'
+      : !p
+        ? '写下要说的话、要做的事……（成不成由判定说了算）'
+        : !w.main
+          ? `对${p.name}说什么、做什么……（${p.she || '对方'}未必应得了）`
+          : `对${p.name}说什么、做什么……（可以边说边做，成不成由判定说了算）`
     return `<div class="sl-pad" data-pad="act" data-testid="verb-pad"><div class="sl-pad-h"><b>互动</b>${tgt}<i class="sp"></i><button type="button" class="sl-x" id="pad-close">收起</button></div>${list}${bar}${input(ph, '落笔')}</div>`
   }
   // 输入上限由服务端给（tuning.json）；没取到时前端不拦，由服务端把关
@@ -1043,9 +1056,7 @@ export function createShell(window, boot) {
     const t = $('v7-text'),
       c = $('v7-cnt')
     if (!t || !c) return
-    const issue = scanSpeechSyntax(t.value).quotes.find(q => !['closed', 'empty'].includes(q.status))
-    const hint = $('v7-syntax')
-    if (hint) hint.textContent = issue ? `第 ${issue.start + 1} 处引号未配对，提交后可选择读法。` : ''
+    if (COARSE) $('v7-syntax').textContent = speechPosition(selectionOf(t)).hint
     const n = t.value.length
     c.hidden = n < INPUT_MAX - INPUT_WARN
     c.classList.toggle('full', n >= INPUT_MAX)
@@ -1059,14 +1070,15 @@ export function createShell(window, boot) {
   function focusInput() {
     const t = $('v7-text')
     if (t) {
-      t.focus()
       const sel = st.selection
+      t.focus()
       if (sel?.text === t.value) t.setSelectionRange(sel.start, sel.end, sel.direction)
       else t.setSelectionRange(t.value.length, t.value.length)
     }
   }
   function prefill(text) {
     st.draft = text
+    st.selection = null
     render()
     focusInput()
   }
@@ -1083,7 +1095,7 @@ export function createShell(window, boot) {
       return
     } // 点「可提及」等填进来超了上限：不发，原文留着让玩家自己删
     const w = castNow(st.view).who.find((x) => x.id === st.talkTo)
-    st.selection = { text, start: t.selectionStart, end: t.selectionEnd, direction: t.selectionDirection }
+    st.selection = selectionOf(t)
     act(text, text, w && (!w.main || st.targetPicked) ? w.id : '') // 对场上别的人说或做：对象单独传给后端（只作叙述，不替主对象记承诺或配合）；主对象与「不指定」都原样发
   }
 
@@ -1661,6 +1673,8 @@ export function createShell(window, boot) {
       if (t) {
         t.value = st.draft
         if (focused) focusInput()
+        else if (st.selection?.text === t.value)
+          t.setSelectionRange(st.selection.start, st.selection.end, st.selection.direction)
         inputCount()
         bindInput(
           t,
@@ -1670,6 +1684,10 @@ export function createShell(window, boot) {
             inputCount()
           },
           submit,
+          COARSE ? null : {
+            speech: $('v7-speech'), deed: $('v7-deed'), hint: $('v7-syntax'),
+            remember: sel => { st.selection = sel },
+          },
         )
         overEl.querySelectorAll('[data-chip]').forEach((b) => {
           b.onclick = () => {
@@ -1684,6 +1702,7 @@ export function createShell(window, boot) {
     if (st.card) {
       if ($('v7-hint')) $('v7-hint').onclick = () => resolve('hint')
       $('v7-roll').onclick = () => resolve('roll')
+      if ($('v7-repair')) $('v7-repair').onclick = () => resolve('abandon', undefined, true)
       $('v7-revise').onclick = () => resolve('revise')
       $('v7-abandon').onclick = () => resolve('abandon')
       const fg = $('v7-force-great'),
@@ -2302,10 +2321,8 @@ export function createShell(window, boot) {
     const text = String(raw || ''),
       draft = shown || text
     if (!text || st.busy || st.card || !st.view) return
-    {
-      const t = $('v7-text')
-      if (t) t.value = ''
-    } // 发出去就清空输入框；没成的那几种情况下面会把原话放回去
+    if (st.selection?.text !== draft)
+      st.selection = { text: draft, start: draft.length, end: draft.length, direction: 'none' }
     st.draft = ''
     st.banner = ''
     st.look = null
@@ -2352,7 +2369,7 @@ export function createShell(window, boot) {
   function refocus() {
     if (st.verb === 'act' && !COARSE) focusInput()
   } // 触屏上不自动弹键盘，免得挡住刚出来的正文
-  async function resolve(choice, forceRoll) {
+  async function resolve(choice, forceRoll, repair = false) {
     const top = st.card,
       c = cardNow(top)
     if (!top || st.busy) return
@@ -2376,7 +2393,7 @@ export function createShell(window, boot) {
       ...(forceRoll ? { forceRoll } : {}),
     })
     if (!boot.mine(at, st.card)) return
-    if (needsSync(r)) return reconcile()
+    if (needsSync(r)) return reconcile(st.selection?.text)
     st.busy = ''
     st.card = r.view ? r.view.pending || null : top
     if (r.view) st.view = r.view
@@ -2387,6 +2404,7 @@ export function createShell(window, boot) {
         st.verb = 'act'
       }
       render()
+      if (!st.card && st.draft) refocus()
       return
     }
     if (r.kind === 'abandoned' && r.text && !r.replay) {
@@ -2394,6 +2412,11 @@ export function createShell(window, boot) {
       st.verb = 'act'
       render()
       focusInput()
+      // 先撤销旧预告，再在原稿末尾补闭。玩家重新落笔后才按新原文判读。
+      if (repair && speechPosition(selectionOf($('v7-text'))).open) {
+        $('v7-text').setSelectionRange(r.text.length, r.text.length)
+        $('v7-deed').click()
+      }
       return
     }
     if (r.kind === 'card') {
@@ -2405,6 +2428,7 @@ export function createShell(window, boot) {
       return
     }
     if (r.kind === 'hint') {
+      st.selection = null
       st.banner = r.message
       render()
       return
@@ -2476,6 +2500,7 @@ export function createShell(window, boot) {
     st.look = null
     st.advArm = false
     st.lastInput = ''
+    st.selection = null
     st.draft = ''
     st.showTopics = false
     st.busy = '时辰推移…'
@@ -2499,6 +2524,7 @@ export function createShell(window, boot) {
     bindInspect()
     setMode('map')
     window.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return
       if (e.key === 'Escape') {
         if (st.modal || st.more) {
           st.modal = null

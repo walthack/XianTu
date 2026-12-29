@@ -14,6 +14,100 @@ const YARD = PRESENT.art['v7:sudaji'],
   OPEN_LEAD = first(YARD_CHASE.lead) || YARD.lead,
   OPEN_BG = first(YARD_CHASE.bg) || first(YARD.bg)
 
+async function checkEditor(page, input, check) {
+  const speech = page.locator('#v7-speech'), deed = page.locator('#v7-deed')
+  const select = (a, b = a, dir = 'none') =>
+    input.evaluate((el, args) => el.setSelectionRange(...args), [a, b, dir])
+  const expect = async (name, value, at, talking, end = at, direction) => {
+    const state = await input.evaluate(el => [
+      el.value, el.selectionStart, el.selectionEnd, el.selectionDirection, document.activeElement === el,
+      document.querySelector('.sl-modes [aria-pressed=true]')?.id,
+    ])
+    check(name, state[0] === value && state[1] === at && state[2] === end &&
+      (!direction || state[3] === direction) && state[4] && state[5] === (talking ? 'v7-speech' : 'v7-deed'),
+      JSON.stringify(state))
+  }
+  await expect('默认动作', '', 0, false)
+  await page.keyboard.insertText('退一步')
+  await speech.click()
+  await expect('鼠标配对并置中', '退一步「」', 4, true)
+  await page.keyboard.insertText('别追！')
+  await input.press('ArrowLeft')
+  await input.press('F2')
+  await expect('从中间退出保留后半句', '退一步「别追！」', 8, false)
+  await input.press('ControlOrMeta+z')
+  await expect('撤销退出回到引文中间', '退一步「别追！」', 6, true)
+  await deed.click()
+  await page.keyboard.insertText('转身')
+  await input.press('F2')
+  await page.keyboard.insertText('快走！')
+  await page.keyboard.insertText('」')
+  await expect('同句再开，手打右引号越过自动闭符', '退一步「别追！」转身「快走！」', 15, false)
+  await input.fill('退一步别追')
+  await select(3, 5, 'backward')
+  await speech.click()
+  await expect('反向选区包裹', '退一步「别追」', 6, true)
+  await page.keyboard.type('!')
+  await input.press('ControlOrMeta+z')
+  await expect('先撤普通输入', '退一步「别追」', 6, true)
+  await input.press('ControlOrMeta+z')
+  await expect('再撤包裹并恢复反向选区', '退一步别追', 3, false, 5, 'backward')
+  await input.press('ArrowRight')
+  await page.keyboard.type('a')
+  await input.press('F2')
+  await input.press('ControlOrMeta+z')
+  await expect('单步撤销空对不连带前文', '退一步别追a', 6, false)
+  await input.press('ControlOrMeta+z')
+  await expect('仍能撤掉前一笔普通输入', '退一步别追', 5, false)
+  await input.fill('')
+  await input.press('F2')
+  await deed.click()
+  await expect('只撤刚插入的空对', '', 0, false)
+  await input.press('ControlOrMeta+z')
+  await expect('撤销空对删除时光标回到中间', '「」', 1, true)
+  await input.fill('')
+  await page.keyboard.insertText('「」')
+  await input.press('ArrowLeft')
+  await input.press('F2')
+  await expect('手打空对保留', '「」', 2, false)
+  await input.fill('走“快『跑』”')
+  await select(1, 7)
+  await speech.click()
+  await expect('选整对复用外层', '走“快『跑』”', 6, true)
+  await select(0, 3)
+  await speech.click()
+  check('跨界只提示', (await input.inputValue()) === '走“快『跑』”' &&
+    (await page.locator('#v7-syntax').textContent()).includes('调整选区'))
+  await input.fill('')
+  await input.press('F2')
+  await input.evaluate(el => {
+    const data = new DataTransfer()
+    data.setData('text/plain', '『走』」')
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, cancelable: true }))
+  })
+  check('粘贴闭符不自动跳过或改写', (await input.inputValue()) === '「『走』」」')
+  await input.fill('走『快跑')
+  await deed.click()
+  await expect('唯一缺口按原符号补闭', '走『快跑』', 5, false)
+  await input.fill('「快跑”')
+  await deed.click()
+  check('错配仅定位', (await input.inputValue()) === '「快跑”' &&
+    (await page.locator('#v7-syntax').innerText()).includes('1–4'))
+  await input.fill('')
+  const session = await page.context().newCDPSession(page)
+  await session.send('Input.imeSetComposition', { text: '走', selectionStart: 1, selectionEnd: 1 })
+  await speech.click()
+  await deed.click()
+  await speech.click()
+  await input.press('F2')
+  await expect('组字期间不移动光标、不加引号', '走', 1, false)
+  await session.send('Input.insertText', { text: '走开' })
+  await session.detach()
+  await page.waitForFunction(() => document.querySelector('#v7-text')?.value === '走开「」')
+  await expect('最终落字后只执行最后一次点击', '走开「」', 3, true)
+  await input.fill('')
+}
+
 export async function checkShell(page, base, check, assets, mockJudge) {
   page.setDefaultTimeout(6000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -177,6 +271,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     if (r.url().endsWith('/act')) acts++
   })
   check('单行输入', await input.evaluate((el) => el.matches('input[type=text]')))
+  await checkEditor(page, input, check)
+  check('编辑和切换均未发送', acts === 0)
   await input.fill('字'.repeat(179))
   check('剩余21字未提示', await count.isHidden())
   for (const n of [180, 199, 200, 201]) {
@@ -207,6 +303,17 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
   await page.locator('#sc-box[data-turn-state=idle]').waitFor()
   check('200 字普通回车只发一次', acts === 1)
+  check('成功清空后回到动作', (await input.inputValue()) === '' &&
+    await page.locator('#v7-deed').getAttribute('aria-pressed') === 'true')
+  await input.fill('退「别追」')
+  await input.evaluate(el => el.setSelectionRange(2, 4, 'backward'))
+  await page.route('**/api/v7/act', route => route.abort(), { times: 1 })
+  await Promise.all([page.waitForResponse(r => r.url().includes('/view?')), input.press('Enter')])
+  await input.waitFor()
+  check('断线回读后恢复原文、选区及对话高亮',
+    await input.evaluate(el => el.value === '退「别追」' && el.selectionStart === 2 &&
+      el.selectionEnd === 4 && el.selectionDirection === 'backward' && document.activeElement === el) &&
+    await page.locator('#v7-speech').getAttribute('aria-pressed') === 'true')
   for (let i = 2; i <= 9; i++) {
     await input.fill('问候第' + i + '回')
     await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
@@ -314,6 +421,15 @@ export async function checkShell(page, base, check, assets, mockJudge) {
       revised.view.dyn.ver === high.view.dyn.ver &&
       (await input.inputValue()).includes(line),
   )
+  await input.fill('「请留步')
+  await input.press('Enter')
+  await page.locator('#v7-repair').waitFor()
+  check('漏配先定位，未选读法不得确认', await confirm.isDisabled() && (await card.innerText()).includes('1–4'))
+  await page.locator('#v7-repair').click()
+  await input.waitFor()
+  check('补齐先撤回原卡，留在编辑框待重判', (await input.inputValue()) === '「请留步」' && !(await card.count()))
+  await input.press('ControlOrMeta+z')
+  check('补齐可撤销', (await input.inputValue()) === '「请留步')
   await submit('lv_zhi', '臣另有一事，请太后过目。')
   await page.getByTestId('judgement-roll').click()
   await page.locator('#sc-box[data-turn-state=idle]').waitFor()
@@ -342,7 +458,7 @@ export async function checkShell(page, base, check, assets, mockJudge) {
 // 看全身立绘、背景、头像神情、状态牌、查看文案和人物卡跟着换、再还原。进来时停在内院追杀第 0 幕（真实开场视图）。
 async function checkThreat(page, check) {
   const patch = { foe: null, art: null, expr: '' }
-  const actUrl = '**/api/v7/act'
+  const actUrl = '**/api/v7/{act,resolve}'
   await page.route(actUrl, async (route) => {
     const response = await route.fetch()
     const json = await response.json()
@@ -358,7 +474,11 @@ async function checkThreat(page, check) {
     Object.assign(patch, { foe, art, expr })
     if (!(await input.isVisible())) await page.locator('[data-verb=act]').click()
     await input.fill('且慢。')
-    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
+    const [response] = await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
+    if ((await response.json()).kind === 'card') {
+      await page.getByTestId('card-cost').first().waitFor()
+      await page.getByTestId('judgement-roll').click()
+    }
     await page.locator('#sc-box[data-turn-state=idle]').waitFor()
   }
   const now = () =>

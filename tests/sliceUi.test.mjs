@@ -242,3 +242,47 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.deepEqual([p.T.st.draft, p.T.st.view.turn, p.T.st.card], ['退一步', 1, null])
   })
 }
+
+test('三乙 · F2 限焦点、非连发、非选词收尾，缺原生编辑命令时撤销只恢复一次', async () => {
+  const input = Object.assign(new EventTarget(), {
+    value: '退一步别追', selectionStart: 3, selectionEnd: 5, selectionDirection: 'backward',
+    ownerDocument: {},
+    focus() { this.ownerDocument.activeElement = this },
+    setSelectionRange(a, b, direction) {
+      this.selectionStart = a
+      this.selectionEnd = b
+      this.selectionDirection = direction
+    },
+    setRangeText(insert, a, b) { this.value = this.value.slice(0, a) + insert + this.value.slice(b) },
+  })
+  const btn = () => ({ setAttribute(k, v) { this[k] = v } })
+  const controls = { speech: btn(), deed: btn(), hint: {}, remember() {} }
+  bindInput(input, {}, () => {}, () => assert.fail('切换不发'), controls)
+  const f2 = props => input.onkeydown({ key: 'F2', preventDefault() {}, ...props })
+  f2()
+  input.focus()
+  f2({ repeat: true })
+  input.dispatchEvent(new Event('compositionstart'))
+  f2()
+  input.dispatchEvent(new Event('compositionend'))
+  f2()
+  await new Promise(done => setTimeout(done, 0))
+  assert.equal(input.value, '退一步别追')
+  f2()
+  assert.equal(input.value, '退一步「别追」')
+  assert.equal(controls.speech['aria-pressed'], 'true')
+  let intercepted = 0
+  const undo = () => input.onkeydown({ key: 'z', ctrlKey: true, preventDefault() { intercepted++ } })
+  input.value += '转身'
+  input.oninput()
+  undo()
+  assert.equal(intercepted, 0)
+  input.value = '退一步「别追」'
+  input.oninput()
+  undo()
+  undo()
+  assert.equal(intercepted, 1)
+  assert.deepEqual([input.value, input.selectionStart, input.selectionEnd, input.selectionDirection],
+    ['退一步别追', 3, 5, 'backward'])
+  assert.equal(controls.deed['aria-pressed'], 'true')
+})

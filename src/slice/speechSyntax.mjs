@@ -52,3 +52,48 @@ export function scanSpeechSyntax(input) {
 
 // 只用于完整引文的缺省朗读。无字的引文保留为停顿，不能用它判断整句是否有意义。
 export const hasVoice = (text) => /[\p{L}\p{N}]/u.test(text)
+
+// 编辑只看位置与定界符。光标落在右引号前仍在引文内，越过它才退出。
+export function speechPosition({ text, start, end, direction }) {
+  const { quotes } = scanSpeechSyntax(text)
+  const caret = direction === 'backward' ? start : end
+  const complete = (q) => q.status === 'closed' || q.status === 'empty'
+  const issues = quotes.filter((q) => !complete(q))
+  const open = issues.length === 1 && issues[0].status === 'unclosed' ? issues[0] : null
+  const whole = quotes.find((q) => complete(q) && start === q.start && end === q.end)
+  const inside = quotes.find((q) => complete(q) && q.start < caret && caret < q.end)
+  const speech = !!inside || !!(open && caret > open.start)
+  const crosses =
+    start !== end &&
+    !whole &&
+    quotes.some(
+      (q) =>
+        (start <= q.start && q.start < end) ||
+        (q.status !== 'unclosed' && start < q.end && q.end <= end),
+    )
+  const issue = issues[0]
+  const hint = issue ? `第 ${issue.start + 1}–${issue.end} 位引号未配对，提交后可选择读法。` : ''
+  const warning = crosses ? '选区跨过引号，请调整选区后再切换。' : hint
+  return { speech, whole, inside, open, crosses, hint, warning }
+}
+
+// 返回一次局部替换或仅移动光标。不改变提交原文，也不对错配段猜测闭符。
+export function speechEdit(selection, toSpeech, fresh) {
+  const { text, start, end } = selection
+  const { whole, inside, open, crosses, hint, warning } = speechPosition(selection)
+  if (crosses) return { hint: warning }
+  const pair = inside || whole
+  if (toSpeech) {
+    if (pair) return { caret: whole ? whole.end - 1 : end }
+    if (hint) return { hint }
+    return { start, end, insert: '「' + text.slice(start, end) + '」', caret: end + 1, auto: start }
+  }
+  if (pair) {
+    if (pair.start === fresh && pair.end === fresh + '「」'.length)
+      return { start: fresh, end: pair.end, insert: '', caret: fresh }
+    return { caret: pair.end }
+  }
+  if (open && start === end && start > open.start)
+    return { start, end, insert: pairs.get(text[open.start]), caret: end + 1 }
+  return { hint }
+}

@@ -22,7 +22,7 @@ import {
 } from '../scripts/slice/dm.mjs'
 import { checkJudge, readInput, strikeOf, retryNote, factOf } from '../scripts/slice/actionPlan.mjs'
 import { summarizeJudgeRuns } from '../scripts/slice/judgeStats.mjs'
-import { scanSpeechSyntax } from '../src/slice/speechSyntax.mjs'
+import { scanSpeechSyntax, speechPosition, speechEdit } from '../src/slice/speechSyntax.mjs'
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/sliceSpeechDeed.json', import.meta.url), 'utf8'),
@@ -1792,4 +1792,34 @@ test('三甲复核修复 · 原地移动走接口：前拍布设后抓住，卡�
   await wait()
   const S = t.saved()
   assert.deepEqual([S.triggers.length, S.triggers[0].ttl, S.world.npc.guard, S.world.pos[NPC]], [1, 2, 60, 'hall'])
+})
+
+test('三乙 · 选区高亮看活动端，跨界不切，嵌套引文退出到最外层之后', () => {
+  const text = '😀「快『跑』」走'
+  const crossing = { text, start: 0, end: 4 }
+  assert.equal(speechPosition(crossing).speech, true)
+  assert.equal(speechPosition({ ...crossing, direction: 'backward' }).speech, false)
+  for (const speech of [true, false]) {
+    assert.match(speechEdit(crossing, speech).hint, /调整选区/)
+    assert.match(speechEdit({ text, start: 0, end: text.length }, speech).hint, /调整选区/)
+  }
+  assert.deepEqual(speechEdit({ text, start: 5, end: 5 }, false), { caret: 8 })
+  assert.deepEqual(speechEdit({ text, start: 2, end: 8 }, true), { caret: 7 })
+  assert.deepEqual(speechEdit({ text, start: 3, end: 4 }, true), { caret: 4 })
+  assert.equal(speechPosition({ text: '《快跑》', start: 2, end: 2 }).speech, false)
+})
+
+test('三乙 · 唯一缺口在光标处补闭，错配与多个缺口不猜，手打空引号不删', () => {
+  for (const [left, right] of ['「」', '『』', '“”']) {
+    const text = '走' + left + '别追转身'
+    const sel = { text, start: 4, end: 4 }
+    assert.deepEqual(speechEdit(sel, false), { start: 4, end: 4, insert: right, caret: 5 })
+    assert.equal(speechPosition(sel).speech, true)
+    assert.deepEqual(speechEdit({ text: left + right, start: 1, end: 1 }, false), { caret: 2 })
+  }
+  for (const text of ['「别追”', '「『别追', '别追』']) {
+    const edit = speechEdit({ text, start: text.length, end: text.length }, false)
+    assert.match(edit.hint, /未配对/)
+    assert.equal(edit.insert, undefined)
+  }
 })
