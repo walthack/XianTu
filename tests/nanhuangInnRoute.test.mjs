@@ -4,6 +4,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {loadTs} from './loadTs.mjs';
 import {walkMainline} from './baihuMainlineWalk.mjs';
 const rt=await loadTs('../src/modules/scenarioMods/runtime.ts'),init=await loadTs('../src/modules/scenarioMods/strictInitializer.ts');
+// 启程按钮显示的文字走展示层读取点（2026-12-30：04b 关按 stageMeta departureLabel 换成「随弥骨去峒里的住处安顿」；runtime.ts 的通用文案未动）
+const shownDeparture=await loadTs('../src/modules/scenarioMods/stageDeparture.ts');
 const cp=await loadTs('../src/modules/contentPacks/index.ts'),ec=await loadTs('../src/modules/scenarioMods/entityCatalog.ts'),cr=await loadTs('../src/modules/scenarioMods/characterResolver.ts');
 const nir=await loadTs('../src/modules/scenarioMods/naturalIntentRouter.ts'),beatProgress=await loadTs('../src/modules/scenarioMods/beatProgress.ts');
 const view=await loadTs('../src/modules/scenarioMods/questLineView.ts'),ql=await loadTs('../src/modules/scenarioMods/questLines.ts'),ctxmod=await loadTs('../src/modules/scenarioMods/questLineContext.ts');
@@ -40,7 +42,7 @@ await walkMainline((save,event)=>{
 const readyStay=()=>{assert.ok(ready,'stay walk reached 04b stage_ready');return structuredClone(ready);};
 
 test('b4: the hold hint the UI itself shows at 04b stage_ready is a local exact 启程, independent of the model',()=>{
- const save=readyStay(),offer=rt.getStageDepartureOffer(save);assert.ok(offer);
+ const save=readyStay(),offer=shownDeparture.getStageDepartureOffer(save);assert.ok(offer);assert.equal(offer.label,'随弥骨去峒里的住处安顿');
  const h=held.heldActions(save)[0];assert.ok(h,'letter opening is held');
  const hint=held.heldPrerequisiteObjective(h,save);
  assert.equal(hint,questLog.questConfig().departureObjective.replace('{place}',questLog.locationName(INN)),'hint is the existing departure template, no new wording');

@@ -3,6 +3,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {loadTs} from './loadTs.mjs';
 import {walkMainline} from './baihuMainlineWalk.mjs';
 const rt=await loadTs('../src/modules/scenarioMods/runtime.ts'),init=await loadTs('../src/modules/scenarioMods/strictInitializer.ts'),repair=await loadTs('../src/utils/dataRepair.ts');
+// 启程按钮显示的文字走展示层读取点（2026-12-30：04b 关按 stageMeta departureLabel 换成「随弥骨去峒里的住处安顿」；runtime.ts 的通用文案未动）
+const shownDeparture=await loadTs('../src/modules/scenarioMods/stageDeparture.ts');
 const cp=await loadTs('../src/modules/contentPacks/index.ts'),ec=await loadTs('../src/modules/scenarioMods/entityCatalog.ts'),cr=await loadTs('../src/modules/scenarioMods/characterResolver.ts');
 const entries=await loadTs('../src/modules/scenarioMods/persistentLineEntries.ts'),loadRepairs=await loadTs('../src/modules/scenarioMods/loadRepairs.ts'),travel=await loadTs('../src/modules/scenarioMods/travel/mapTravel.ts');
 const beatProgress=await loadTs('../src/modules/scenarioMods/beatProgress.ts'),presence=await loadTs('../src/modules/scenarioMods/presence.ts'),scene=await loadTs('../src/modules/scenarioMods/fixedEndingNarratives.ts');
@@ -536,13 +538,13 @@ test('PR1-letter-②: tube held at 04b stage_ready offers the unloaded held acti
 test('PR1-letter-①: stage departure is a semantic candidate using existing text and next opening; mock hit uses the existing transition to 05b',async()=>{
  const save=readyStay(),before=runtimeOf(save).modId;
  const candidate=nir.listNaturalIntentCandidates(save,departureMods).find(c=>c.source==='stage_departure');assert.ok(candidate);
- assert.equal(candidate.label,rt.getStageDepartureOffer(save).label+' · '+questLog.questConfig().departureObjective.replace('{place}',questLog.locationName('lcq.location.guiwang_inn')));
+ assert.equal(candidate.label,shownDeparture.getStageDepartureOffer(save).label+' · '+questLog.questConfig().departureObjective.replace('{place}',questLog.locationName('lcq.location.guiwang_inn')));
  assert.equal(candidate.intentMatch,undefined,'no new word list');assert.equal(candidate.aliases,undefined,'no new aliases');
  const text='我们去阁罗安排的住处安顿';let prompt;
  const result=await nir.resolveNaturalIntent({saveData:save,mods:departureMods,playerText:text,selected:null,resolveFromText:nir.resolveStoryEventActionFromText,
   generate:async input=>{prompt=JSON.parse(input.userPrompt);return JSON.stringify({source:candidate.source,actionId:candidate.actionId,contractHash:candidate.contractHash,certainty:'high',evidence:text,statusProposals:[]});}});
  assert.ok(prompt.candidates.some(c=>c.source==='stage_departure'&&c.label.includes('鬼王峒驿馆')));
- assert.equal(result.kind,'matched');assert.deepEqual(result.stageDeparture,rt.getStageDepartureOffer(save));assert.equal(runtimeOf(save).modId,before,'classification itself is read-only');
+ assert.equal(result.kind,'matched');assert.deepEqual(result.stageDeparture,shownDeparture.getStageDepartureOffer(save));assert.equal(result.stageDeparture.nextStageId,rt.getStageDepartureOffer(save).nextStageId);assert.equal(runtimeOf(save).modId,before,'classification itself is read-only');
  const transition=init.transitionToNextScenarioStage(save,departureMods,result.stageDeparture.nextStageId);
  assert.equal(transition.ok,true,transition.reason);const next=runtimeOf(transition.saveData);
  assert.equal(next.modId,'lcq.stage_05b');assert.equal(transition.saveData.角色.位置.locationId,'lcq.location.guiwang_inn');
