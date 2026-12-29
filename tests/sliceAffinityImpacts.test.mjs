@@ -186,3 +186,19 @@ test('R2-4 出示与交付同一口径：确认、取消、缺物都按那条言
     assert.equal(run(kind, 'F99', mixed, actText, '黑魔海密信原件', {}).delta, 0, `${kind} 缺物`);
   }
 });
+
+test('二甲 用强未遂：裁判报的好感档位正负都不结，只按配置折一次情面；未察觉时一分不动', () => {
+  const deed = '伸手去解她的衣带';
+  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ a_text: deed, b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
+  const loss = source.tuning.social.critFailAffinity;
+  for (const tier of [2, -2]) {
+    const S = fresh(); S.rel[NPC].affinity = 20;
+    const { plan, result } = act(S, deed, forced(tier));
+    assert.deepEqual([plan.fate, plan.impact], ['attempt', null]);
+    assert.equal(S.rel[NPC].affinity, 20 - loss, `裁判档位 ${tier}：只扣程序核准的那一次`);
+    assert.equal(result.cost.aff, loss);
+  }
+  const H = fresh(); H.rel[NPC].affinity = 20;
+  const hid = act(H, deed, forced(2, { c_hidden: '不叫她察觉', d_public: '抬手整了整衣袖' }));
+  assert.deepEqual([hid.plan.fate, H.rel[NPC].affinity, hid.result.cost.aff], ['attempt', 20, 0]);
+});

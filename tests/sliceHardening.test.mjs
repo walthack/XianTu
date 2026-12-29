@@ -17,8 +17,8 @@ const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const QUESTION = '臣想请太后明示，刘建一事朝廷打算如何处置？';
 const GREETING = '臣给太后问安。';
 const JUDGE = {
-  talk: text => ({ n_read: '读法', f_route: 'talk', a_acts: [{ type: 'say', text }], d_public: text, n_touch: [] }),
-  check: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] },
+  talk: text => ({ n_read: '读法', f_route: 'talk', a_acts: [{ type: 'say', text }], d_public: text, n_touch: [], o_force: 'na' }),
+  check: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' },
   // 强行越过带致命反噬的约束：第一次只给警告，第二次出必选的反噬确认卡
   force: { n_read: '读法', f_route: 'check', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
 };
@@ -55,11 +55,14 @@ const act = (s, save, judge, text = QUESTION) => {
 const force = (s, save, text) => act(s, save, {
   ...JUDGE.force, a_acts: [{ type: 'deed', text }], d_public: text,
 }, text);
-/** 走到必选的反噬确认卡：第一次强行只得警告，第二次出卡。 */
+/** 走到必选的反噬确认卡：第一次强行先出危险预告、照此进行只得警告，第二次出必选确认卡。 */
 async function toBreachCard(s) {
   const open = await s.api('open', { scene: TENT });
-  const warn = await force(s, open.save, '我不管她肯不肯，强行按住她。');
-  assert.equal(warn.kind, 'result', '第一次强行：只给危险警告，不出卡');
+  const pre = await force(s, open.save, '我不管她肯不肯，强行按住她。');
+  assert.equal(pre.kind, 'card', '第一次强行：先出危险预告，可撤回');
+  assert.deepEqual([pre.card.check, pre.card.confirms.length, pre.card.costs.length], [false, 0, 1]);
+  const warn = await s.api('resolve', { save: open.save, actionId: pre.card.actionId, choice: 'roll' });
+  assert.equal(warn.kind, 'result', '照此进行：只落危险警告');
   await settle();
   const card = await force(s, open.save, '我仍旧不管不顾，继续强行。');
   assert.equal(card.kind, 'card');
@@ -172,6 +175,7 @@ test('旧卡：换了发布版本的待确认卡不能直接结算，要重新�
   assert.equal(a.saved(save).pending.release.startsWith('aaaaaaa:'), true, '卡上记着出卡时的发布版本');
   const b = await start({ dirs: a.dirs, source: createSource({ build: { sha: 'bbbbbbb' } }) }); // 同一个档目录、另一个发布版本：相当于升级后重启
   assert.equal((await b.view(save)).pending, null, '读档时旧卡已作废');
+  assert.equal((await b.view(save)).restore, '我仍旧不管不顾，继续强行。', '旧卡作废：原话留给前端放回输入框，供重提');
   const r = await b.api('resolve', { save, actionId, choice: 'roll', confirms: { breach: true } });
   assert.notEqual(r.kind, 'result'); assert.equal(r.kind, 'stale'); assert.equal(r.view.ending, null);
   assert.equal(b.disk(save), before, '没有落账');
@@ -191,6 +195,7 @@ test('旧卡：没有版本记号的卡、约束前提已变的卡，都作废',
   assert.deepEqual([r1.kind, r1.view.ending, r1.view.pending], ['stale', null, null]);
   const r2 = await b.api('resolve', { save: two.save, actionId: two.actionId, choice: 'roll', confirms: { breach: true } });
   assert.deepEqual([r2.ok, r2.code, r2.view.ending, r2.view.pending], [false, 'STALE', null, null], '结算前重算约束：前提对不上就作废');
+  assert.equal(r2.view.restore, '我仍旧不管不顾，继续强行。', '作废时保留输入');
   assert.deepEqual([b.saved(two.save).ended, b.saved(two.save).pending, b.saved(two.save).actions[two.actionId].status], [undefined, null, 'stale'], '作废也落了盘');
 });
 

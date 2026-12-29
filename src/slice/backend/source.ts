@@ -54,7 +54,30 @@ const PRESENT = presentationJson as unknown as {
   stageText: { goal: Record<string, { arc: string; step: string[] }>; intro: Record<string, unknown[]>; topics: Record<string, unknown[]>; cast: Record<string, { env?: Json; who?: Array<Json & { id: string }> }>; people: Record<string, Json> };
 };
 const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tiers: string[]; humanoid: Json; chars: Record<string, Json>; scenes: Record<string, { stages?: unknown[]; hotspots?: Array<Json & { when?: { stages?: number[] } }> }> };
-const TUNING = tuningJson as unknown as Record<string, { tiers: Json; heroMods: Record<string, number>; inputMax: number; presentation?: Json }>;
+/** 切片调参表的一份：纯数值与策略值都在 mod-kit/slice8095/tuning.json，预告与结算读同一份。 */
+export interface SliceTuning {
+  tiers: Json; heroMods: Record<string, number>; inputMax: number; presentation?: Json;
+  judge: { retryBudget: number };
+  reach: { stepZones: number };
+  /** idlePolicy：贴身追击时普通说话与闲动作没有解围挨不挨打（甲｜乙｜丙）。现值按甲，待用户确认。 */
+  pursuit: { counter: number; expose: number; hpFloor: number; idlePolicy: string; idlePolicyStatus?: string };
+  social: { critFailAffinity: number };
+}
+const TUNING = tuningJson as unknown as Record<string, SliceTuning>;
+const IDLE_POLICIES = ['甲', '乙', '丙'];
+/** 调参表校验：缺项、不是正整数、策略值不在闭集内，一律拒绝接管（不拿代码里的默认值顶上）。 */
+export function validateTuning(t: SliceTuning | undefined, ref = 'default'): string[] {
+  const bad: string[] = [], int = (v: unknown, min: number) => Number.isInteger(v) && (v as number) >= min;
+  const need = (ok: boolean, what: string) => { if (!ok) bad.push(`调参表 ${ref}：${what}`); };
+  if (!t) return [`调参表 ${ref}：缺失`];
+  need(int(t.inputMax, 1), 'inputMax 须是正整数');
+  need(int(t.judge?.retryBudget, 2), 'judge.retryBudget 须是不小于 2 的整数（至少自动重试一次）');
+  need(int(t.reach?.stepZones, 0), 'reach.stepZones 须是非负整数');
+  need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
+  need(IDLE_POLICIES.includes(t.pursuit?.idlePolicy), 'pursuit.idlePolicy 须是 甲｜乙｜丙 之一');
+  need(int(t.social?.critFailAffinity, 0), 'social.critFailAffinity 须是非负整数');
+  return bad;
+}
 const LOCATIONS = (locationsJson as unknown as { entries: LocationEntry[] }).entries;
 
 const SOURCE_LABEL: Record<SourceKind, string> = { rail: '真实拍', event: '真实拍', affair: '真实城务', continuation: '续幕', fixture: '连续因果补测桩' };
@@ -128,6 +151,7 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
   for (const [name, data] of Object.entries({ scope: SCOPE, scenes: SCENES, presentation: PRESENT, inspect: INSPECT, tuning: TUNING })) {
     problems.push(...findForbiddenText(data, name));
   }
+  problems.push(...validateTuning(TUNING.default));
   if (problems.length) throw new Error(`切片数据源拒绝接管：${[...new Set(problems)].join('；')}`);
   const constraints: ConstraintTable = sanitizeConstraintTable(constraintsJson, {
     lateWords: BONDED_TERM_RE,
@@ -182,7 +206,8 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
     scenes: engineScenes,
     sceneIds: SCOPE.scenes.map(sc => sc.id),
     scope: SCOPE,
-    tuning: { heroMods: { ...TUNING.default.heroMods }, inputMax: TUNING.default.inputMax },
+    /** 引擎读的调参：预告（判定卡）与结算共用这一份，前端只展示服务端算好的预告。 */
+    tuning: (({ tiers: _tiers, ...rest }) => structuredClone(rest))(TUNING.default),
     diceSides: GAME_NUMBERS.judgement.dice.sides,
     /** AI 好感判定：档位换算与主仓同一个纯函数、同一份数值（game-numbers 的 affinity.judge）。 */
     affinityJudge: {

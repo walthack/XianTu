@@ -159,7 +159,20 @@
   "caps": {
    "commitMax": "delay",
    "pact": null,
-   "noDeath": true
+   "noDeath": true,
+   "strike": {
+    "riposte": [
+     "pursue",
+     "guard"
+    ],
+    "counter": [
+     "pursue",
+     "guard"
+    ],
+    "expose": [
+     "pursue"
+    ]
+   }
   },
   "affinity": -40,
   "stageName": "敌对",
@@ -368,7 +381,8 @@
       ],
       "text": "这一幕是隔着车帘说话，不再追杀、不动手"
      }
-    ]
+    ],
+    "barrier": "车帘"
    }
   ],
   "examples": [
@@ -864,7 +878,20 @@
   "caps": {
    "commitMax": "delay",
    "pact": null,
-   "noDeath": true
+   "noDeath": true,
+   "strike": {
+    "riposte": [
+     "pursue",
+     "guard"
+    ],
+    "counter": [
+     "pursue",
+     "guard"
+    ],
+    "expose": [
+     "pursue"
+    ]
+   }
   },
   "affinity": -40,
   "stageName": "敌对",

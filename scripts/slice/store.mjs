@@ -25,7 +25,8 @@ export function scrubAudit(rec) {
       requested: code(j.requested), used: code(j.used), model: code(j.model), cached: j.cached === true, outbound: num(j.outbound), ms: num(j.ms),
       promptChars: num(j.promptChars), promptTokens: num(j.promptTokens),
       degraded: j.degraded ? { from: code(j.degraded.from), reason: code(j.degraded.errorClass), httpStatus: num(j.degraded.httpStatus) } : null,
-      attempts: (Array.isArray(j.attempts) ? j.attempts : []).map(a => ({ provider: code(a.provider), model: code(a.model), httpStatus: num(a.httpStatus), finishReason: code(a.finishReason), errorClass: code(a.errorClass), ms: num(a.ms) })),
+      attempts: (Array.isArray(j.attempts) ? j.attempts : []).map(a => ({ provider: code(a.provider), model: code(a.model), httpStatus: num(a.httpStatus), finishReason: code(a.finishReason), errorClass: code(a.errorClass), violations: num(a.violations), ms: num(a.ms) })),
+      failStreak: num(j.failStreak), // 同一局面同一原话连续没判成的次数（只有数字，不含原话）
     },
     choice: r.choice ? { choice: code(r.choice.choice), confirms: Array.isArray(r.choice.confirms) ? r.choice.confirms.length : null } : null,
     roll: r.roll ? { ...pickNums(r.roll), tier: code(r.roll.tier), forced: code(r.roll.forced) } : null,

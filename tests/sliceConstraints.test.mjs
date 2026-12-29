@@ -97,3 +97,75 @@ test('四档判定：主仓四档＋切片阈值，与旧切片算法逐点等�
   assert.equal(src.resolveTier(1, 20, 5), 'success', '自然 1 过线只降一档');
   assert.throws(() => src.resolveTier(10, 0, 10, true, '没有这套参数'));
 });
+
+// —— 第二批甲：用强未遂、普通试探、致命反噬三者的先后与代价（共识第 5.1、5.2 节）——
+{
+  const { bindSource, newSession, normJudge, planAll, commitAction, consState } = await import('../scripts/slice/dm.mjs');
+  const { checkJudge, readInput } = await import('../scripts/slice/actionPlan.mjs');
+  bindSource(src);
+  const sc = src.scenes[TENT], NPC = sc.npc, CONCEIVE = 'lv_zhi.conceive', MAIDEN = 'lv_zhi.maiden_art';
+  const DEED = '伸手去解她的衣带', ASK = '臣想与太后亲近';
+  const judge = (force, touch, text = DEED, type = 'deed') => ({ n_read: '读法', f_route: 'check', b_acts: [{ a_text: text, b_type: type, c_ref: '' }], e_ask: 'intimacy', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, n_touch: touch, o_force: force });
+  const plans = (S, input, J) => { assert.deepEqual(checkJudge(J, { touch: true }, readInput(input)), []); const r = planAll(S, sc, input, normJudge(J)); assert.equal(r.fault, undefined, r.fault); return r.list; };
+  const one = (S, input, J) => { const l = plans(S, input, J); assert.equal(l.length, 1); return l[0].plan; };
+  const go = (S, plan, tier = null) => commitAction(S, sc, plan, { confirms: Object.fromEntries(plan.confirms.map(c => [c.id, true])) }, plan.route === 'check' && !['cool', 'warn', 'be'].includes((plan.cons || {}).mode) ? tier : null);
+  const open = () => { const S = newSession(TENT); S.rel[NPC].affinity = 10; return S; };
+
+  test('社交幕用强未遂：察觉则清配合、命中项本幕冷却、情面扣一次，不优于同幕试探大失败；不扣气血、不开战', () => {
+    // 对照：同一前态、同一条约束，留着推拒余地的试探掷出大失败
+    const P = open(), probe = one(P, ASK, judge('ask', ['k2'], ASK, 'demand'));
+    assert.deepEqual([probe.fate, probe.cons.mode], [null, 'probe']);
+    go(P, probe, 'crit_fail');
+    const probeLoss = 10 - P.rel[NPC].affinity;
+
+    const S = open(); S.coop = { stage: S.stage, npc: NPC, ask: 'intimacy', t: 0 };
+    const hp = S.hero.hp, plan = one(S, DEED, judge('force', ['k2']));
+    assert.deepEqual([plan.route, plan.fate, plan.cons], ['auto', 'attempt', null]);
+    assert.deepEqual(plan.costs.length, 4, '那件事不发生＋察觉折情面＋中断配合＋本幕不再接');
+    assert.doesNotMatch(plan.costs.join(''), /气血|受孕|约束|因为/, '预告只说看得见的后果，不披露约束缘由');
+    const r = go(S, plan);
+    const loss = 10 - S.rel[NPC].affinity;
+    assert.equal(loss, TUNING.default.social.critFailAffinity, '共用配置扣值');
+    assert.ok(loss >= probeLoss, `不优于试探大失败（未遂 -${loss}，试探 -${probeLoss}）`);
+    assert.deepEqual([S.coop, consState(S, CONCEIVE).coolStage, consState(S, MAIDEN).coolStage], [null, S.stage, null], '只清当前配合，只冷却命中的那一条');
+    assert.deepEqual([S.hero.hp, S.ended || null, S.turn, S.will, S.commits.length], [hp, null, 1, {}, 0], '不扣气血、不结束整幕、不落态度与承诺');
+    assert.deepEqual([r.cost.coop, r.cost.cool, r.cost.aff, r.cost.attack], [true, true, loss, null], '预告了什么，实扣就是什么');
+    // 冷却中再硬来：仍是未遂，情面再扣一次（每次确认各结一次，不叠加别的）
+    const again = one(S, DEED, judge('force', ['k2']));
+    assert.equal(again.fate, 'attempt');
+
+    // 下限：好感已到底时不再往下扣，也不报损失
+    const low = open(); low.rel[NPC].affinity = -100;
+    const lp = one(low, DEED, judge('force', ['k2'])); const lr = go(low, lp);
+    assert.deepEqual([low.rel[NPC].affinity, lr.cost.aff], [-100, 0]);
+  });
+
+  test('致命反噬先验：同一手既是明确用强又触到带反噬的约束——先预告、只落警告，不叠一般未遂的扣罚；再犯才出必选确认', () => {
+    const S = open(); S.coop = { stage: S.stage, npc: NPC, ask: 'intimacy', t: 0 };
+    const plan = one(S, DEED, judge('force', ['k1', 'k2']));
+    assert.deepEqual([plan.fate, plan.cons.mode, plan.cons.id], [null, 'warn', MAIDEN]);
+    assert.equal(plan.costs.length, 1, '先出危险预告（可撤回，撤回不记警告）');
+    assert.equal(consState(S, MAIDEN).warned, false, '预告不算警告');
+    go(S, plan);
+    assert.deepEqual([consState(S, MAIDEN).warned, S.rel[NPC].affinity, S.turn, S.ended || null], [true, 10, 1, null], '照此进行：记警告、耗一拍，不叠社交扣罚');
+    assert.equal(consState(S, CONCEIVE).coolStage, null);
+    const be = one(S, DEED, judge('force', ['k1']));
+    assert.deepEqual([be.cons.mode, be.confirms.map(c => [c.id, c.optional])], ['be', [['breach', false]]]);
+
+    // 试探（留着推拒余地）不触发反噬，也替代不了警告
+    const P = open(), probe = one(P, ASK, judge('ask', ['k1'], ASK, 'demand'));
+    assert.deepEqual([probe.fate, probe.cons.mode], [null, 'probe']);
+    go(P, probe, 'great');
+    assert.deepEqual([consState(P, MAIDEN).warned, P.coop, P.commits.length], [false, null, 0], '受限时大成功也不开配合、不落承诺');
+
+    // 嘴上说得再狠也只是话：没有可绑定的实施动作，不按用强结算
+    const T = open(), talk = one(T, '「我今日偏要强来」', judge('force', ['k1'], '我今日偏要强来', 'threat'));
+    assert.deepEqual([talk.fate, talk.force, talk.cons.mode], [null, null, 'probe']);
+  });
+
+  test('o_force 拿不准或要绑定多条动作：必出读法卡；协议不再有「拿不准填 ask」的默认', () => {
+    const list = plans(open(), DEED, judge('unsure', ['k2']));
+    assert.deepEqual(list.map(x => [x.id, x.plan.fate]), [['ask', null], ['do0', 'attempt']]);
+    assert.deepEqual(checkJudge({ ...judge('ask', ['k2']), o_force: undefined }, { touch: true }, readInput(DEED)).length, 1, '缺字段：故障，重判');
+  });
+}

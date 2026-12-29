@@ -103,3 +103,123 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   dir.write('public/assets.lock.json', JSON.stringify({ version: 1, files: {} }))
   assert.throws(() => releaseAssets({ assets }, env), /清单与构建不一致/)
 })
+
+// —— 第二批甲：判定卡只展示服务端的预告（读法、代价、补步、四档气血），原话恢复，输入上限由服务端给 ——
+{
+  const { createShell } = await import('../src/slice/shell.js')
+  const { bootMain, NEW_KEY, OLD_KEY } = await import('../src/slice/api.js')
+  const { createSliceServer } = await import('../scripts/slice/server.mjs')
+  const { tempDirs } = await import('./loadSliceHarness.mjs')
+  const { after } = await import('node:test')
+  const SUDAJI = 'v7:sudaji'
+  const fx = JSON.parse(readFileSync(new URL('./fixtures/sliceSpeechDeed.json', import.meta.url), 'utf8'))
+  const [T1, T2, T3] = fx.turns
+  const servers = []
+  after(async () => {
+    for (const s of servers) {
+      s.closeAllConnections()
+      await new Promise((r) => s.close(r))
+    }
+  })
+  /** 什么都能点、能调、能赋值的页面替身；赋过的值原样读得回来（innerHTML 等）。 */
+  function anything(fixed = {}) {
+    const bag = { ...fixed }
+    return new Proxy(function () {}, {
+      get: (_, k) => (k in bag ? bag[k] : k === 'then' ? undefined : k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? () => [][Symbol.iterator]() : k === 'length' ? 0 : anything()),
+      set: (_, k, v) => ((bag[k] = v), true),
+      has: (_, k) => k in bag,
+      apply: () => anything(),
+      construct: () => anything(),
+    })
+  }
+  async function page(judge) {
+    const dirs = tempDirs('ui')
+    const state = { judge, sent: [] }
+    const server = createSliceServer({
+      source: createSource(), publicDir: dirs.pub, saveDir: dirs.saves, logDir: dirs.logs, storyWaitMs: 2000, log: () => {}, allowForceRoll: true,
+      callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(state.judge), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
+      writerStream: async ({ onChunk }) => { const text = '院中风声一紧，灯影晃了晃。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' } },
+      judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake',
+    })
+    servers.push(server)
+    await new Promise((r) => server.listen(0, '127.0.0.1', r))
+    const base = `http://127.0.0.1:${server.address().port}/api/v7/`
+    const direct = async (p, body) => (await fetch(base + p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})).json()
+    const els = new Map(), data = new Map()
+    const el = (id) => els.get(id) || (els.set(id, anything()), els.get(id))
+    const W = anything({
+      localStorage: { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)) },
+      document: anything({ baseURI: 'http://slice.test/', getElementById: el, querySelectorAll: () => [], activeElement: null }),
+      location: { search: '', reload() {} }, confirm: () => false,
+      fetch: (url, init) => { const path = String(url).replace('./api/v7/', ''); state.sent.push({ path, body: init && init.body ? JSON.parse(init.body) : null }); return fetch(base + path, init) },
+      EventSource: function () { this.close = () => {} },
+      setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, matchMedia: () => ({ matches: false }),
+    })
+    const boot = bootMain(W, { NEW_KEY, OLD_KEY, manual: true })
+    boot.build(await direct('scenes'), await direct('map'))
+    const T = createShell(W, boot)
+    await T.enter(SUDAJI)
+    return { T, boot, state, direct, html: () => String(el('sc-over').innerHTML), settle: () => new Promise((r) => setTimeout(r, 150)) }
+  }
+
+  test('判定卡 · 读法卡：没选定读法不能照此进行；选定后显示那一份预告并把读法带给服务端', async () => {
+    const p = await page({ ...T3.nextJudge, o_force: 'unsure' })
+    assert.equal(p.boot.limits.inputMax, 200, '输入上限取自服务端')
+    await p.T.act(T3.input)
+    assert.deepEqual(p.T.st.card.readings.map((x) => x.id), ['ask', 'do0'])
+    assert.match(p.html(), /data-testid="card-readings"/)
+    assert.match(p.html(), /data-testid="judgement-roll" disabled>请先选定读法/)
+    assert.doesNotMatch(p.html(), /card-cost/, '没选之前不摆任何一份的后果')
+    await p.T.resolve('roll')
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').length, 0, '没选读法：请求根本不发')
+    p.T.st.reading = 'do0'
+    const going = p.T.resolve('roll')
+    assert.match(p.html(), /data-testid="card-cost"><b>代价<\/b>这件事不会发生，也换不来什么。/)
+    assert.match(p.html(), /最多损失 12 点气血/)
+    assert.match(p.html(), />照此进行</)
+    assert.doesNotMatch(p.html(), /必大成功|成功<\/b>|难度/, '未遂：不展示成功档、成功率与强骰')
+    await going
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.reading, 'do0')
+    assert.equal(p.T.st.card, null)
+    assert.equal(p.T.st.view.hero.hp, 68)
+    await p.settle()
+  })
+
+  test('判定卡 · 补步与四档气血照服务端的话展示；撤回把原话放回输入框', async () => {
+    const p = await page(T1.nextJudge)
+    await p.T.act(T1.input)
+    await p.T.resolve('roll', 'crit_success')
+    await p.settle()
+    p.state.judge = T2.nextJudge
+    await p.T.act(T2.input)
+    assert.match(p.html(), /data-testid="card-step"><b>补步<\/b>做成了先从院中抢到厅内，再出手；没成则留在原地。/)
+    assert.match(p.html(), />确认并掷骰</)
+    await p.T.resolve('abandon')
+    assert.deepEqual([p.T.st.card, p.T.st.draft, p.T.st.view.turn], [null, T2.input, 1], '撤回不耗拍，原话回到输入框')
+    // 贴身再推：失败两档会挨反击，四档分列
+    await p.T.resolve('roll')
+    await p.direct('act', { save: p.T.st.view.save, text: T2.input })
+    await p.T.enter(SUDAJI)
+    assert.ok(p.T.st.card, '重进后卡还在：服务端的卡，前端关不掉')
+    await p.T.resolve('roll', 'crit_success')
+    await p.settle()
+    await p.T.act(T2.input)
+    assert.match(p.html(), /data-testid="card-hp"><b>气血<\/b>大成功：不挨打；成功：不挨打；失败：苏妲己会反手一击，最多损失 12 点气血；大失败：苏妲己会反手一击，最多损失 12 点气血。/)
+    assert.doesNotMatch(p.html(), /card-step/)
+  })
+
+  test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {
+    const p = await page({ n_read: '亮出账册', f_route: 'impossible', g_block: 'no_object', b_acts: [{ a_text: '掏出账册', b_type: 'deed', c_ref: '' }], n_touch: [], o_force: 'na' })
+    await p.T.act('掏出账册')
+    assert.equal(p.T.st.card.fate, 'impossible')
+    assert.match(p.html(), /行动确认 · 这一步办不到/)
+    assert.match(p.html(), /最多损失 8 点气血/)
+    await p.T.resolve('roll')
+    assert.deepEqual([p.T.st.view.turn, p.T.st.view.hero.hp], [1, 72], '照常过一拍，贴身暴露一次')
+    await p.settle()
+    p.state.judge = { nonsense: true }
+    await p.T.act('退一步')
+    assert.match(p.T.st.banner, /系统暂时没能完成判定，原文已保留/)
+    assert.deepEqual([p.T.st.draft, p.T.st.view.turn, p.T.st.card], ['退一步', 1, null])
+  })
+}

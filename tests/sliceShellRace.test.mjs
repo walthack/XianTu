@@ -9,7 +9,7 @@ import { createSliceServer } from '../scripts/slice/server.mjs';
 import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
 const A = 'v7:lvji_tent', B = 'v7:lvzhi_chain';
-const CHECK = { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: '请太后示下' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] };
+const CHECK = { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: '请太后明示' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
 

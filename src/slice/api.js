@@ -5,7 +5,7 @@ export function bootMain(W, KEYS, mount) {
     SAVE_ID = /^[a-f0-9-]{6,40}$/
   const clone = (v) => JSON.parse(JSON.stringify(v))
   const fill = (n, v) => Array.from({ length: Math.max(1, n) }, () => v)
-  const B = { data: null, allowForceRoll: false, release: '', storeLocked: false }
+  const B = { data: null, allowForceRoll: false, limits: {}, release: '', storeLocked: false }
   let base = null,
     applied = null,
     stages = {},
@@ -331,6 +331,7 @@ export function bootMain(W, KEYS, mount) {
     B.release = s.release
     B.judge = s.judge
     B.allowForceRoll = s.allowForceRoll === true
+    B.limits = { inputMax: Number.isInteger(s.limits && s.limits.inputMax) && s.limits.inputMax > 0 ? s.limits.inputMax : 0 } // 输入上限由服务端给；缺了就不在前端拦
     stages = Object.fromEntries(c.sceneKeys.map((k) => [k.id, k.stages]))
     sceneIds = c.sceneKeys.map((k) => k.id)
     const cast = Object.fromEntries(

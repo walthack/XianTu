@@ -48,7 +48,7 @@ async function artifact() {
   const { createSliceSource } = createRequire(import.meta.url)(BUNDLE);
   const { createSliceServer, releaseAssets } = await import("./server.mjs");
   const tmp = mkdtempSync(path.join(tmpdir(), "xiantu-slice-smoke-"));
-  const judge = { n_read: "冒烟", f_route: "talk", n_touch: [] };
+  const judge = { n_read: "冒烟", f_route: "talk", n_touch: [], o_force: "na" };
   // 接口与页面会提交不同原文。只从裁判消息末行取本手原话，沿用页面设置的路线和风险。
   const judgeReply = (messages) => {
     const line = messages.at(-1).content.split("\n").at(-1);

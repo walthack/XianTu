@@ -14,8 +14,8 @@ const TENT = 'v7:lvji_tent';
 const QUESTION = '臣想请太后明示，刘建一事朝廷打算如何处置？';
 const SECRET_INPUT = QUESTION + '暗号·QWERTY-INPUT-0042';
 const JUDGE = {
-  talk: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'talk', a_acts: [{ type: 'say', text: SECRET_INPUT }], d_public: SECRET_INPUT, n_touch: [] },
-  check: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] },
+  talk: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'talk', a_acts: [{ type: 'say', text: SECRET_INPUT }], d_public: SECRET_INPUT, n_touch: [], o_force: 'na' },
+  check: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' },
 };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
@@ -274,6 +274,7 @@ test('服务端按 JS length 拒绝超过 200 的请求，首尾空白也计入'
   }
   assert.equal(s.state.judgeCalls, 0);
   for (const text of ['字'.repeat(199), '字'.repeat(198) + '😀']) {
+    s.state.judge = { ...JUDGE.talk, a_acts: [{ type: 'say', text }], d_public: text }; // 裁判原样摘录这一句：摘录要能在原文里连续找到
     assert.equal((await s.api('act', { save, text })).ok, true);
   }
   await settle();
