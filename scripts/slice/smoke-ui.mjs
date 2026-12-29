@@ -11,7 +11,7 @@ const first = (x) => (Array.isArray(x) ? x[0] : x) || ''
 const YARD_HOTS = INSPECT.scenes['v7:sudaji'].hotspots.filter((h) => !h.when || !h.when.stages || h.when.stages.includes(0))
 const YARD = PRESENT.art['v7:sudaji'],
   YARD_CHASE = (YARD.threat || {}).chase || {},
-  OPEN_LEAD = first(YARD_CHASE.lead) || YARD.lead,
+  yardLead = (state) => first(YARD.threat?.[state]?.lead) || YARD.lead,
   OPEN_BG = first(YARD_CHASE.bg) || first(YARD.bg)
 
 async function checkEditor(page, input, check) {
@@ -492,6 +492,9 @@ async function checkThreat(page, check) {
         badge: badge ? badge.textContent : '',
       }
     })
+  // 换姿势时图片会重建，等解码完成再按透明度寻找命中点。
+  const ready = () => page.locator('#sc-lead img').evaluate((img) => img.decode())
+  await ready()
   // 在立绘上找一个命中指定部位的点
   const spot = (zone) =>
     page.evaluate((key) => {
@@ -506,10 +509,17 @@ async function checkThreat(page, check) {
         }
       return null
     }, zone.includes(':') ? zone : 'char:su_daji:' + zone)
-  const look = async (zone) => {
+  const look = async (zone, point) => {
     if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
       await page.locator('[data-verb=look]').click()
-    const at = await spot(zone)
+    await ready()
+    // 桌面全身图按原比例显示。指定原图坐标时直接点击，避免从命中结果反查点位掩盖范围错位。
+    const at = point
+      ? await page.locator('#sc-lead img').evaluate((img, [u, v]) => {
+          const r = img.getBoundingClientRect()
+          return [r.left + u * r.width, r.top + v * r.height]
+        }, point)
+      : await spot(zone)
     await page.mouse.click(at[0], at[1])
     return { text: await page.locator('#v7-say').innerText(), ...(await now()) }
   }
@@ -544,7 +554,7 @@ async function checkThreat(page, check) {
   const s0 = await now()
   check(
     '追击开场：全身立绘与背景按配置（追击态没配图就是原图）、怒容、追击牌',
-    s0.lead.endsWith(`/${OPEN_LEAD}.webp`) && s0.bg === OPEN_BG && s0.face.endsWith('/angry.png') && s0.state === 'chase' && s0.badge.includes('追击中'),
+    s0.lead.endsWith(`/${yardLead('chase')}.webp`) && s0.bg === OPEN_BG && s0.face.endsWith('/angry.png') && s0.state === 'chase' && s0.badge.includes('追击中'),
     JSON.stringify(s0),
   )
   const a0 = await look('attire')
@@ -579,16 +589,25 @@ async function checkThreat(page, check) {
     fight.lead.endsWith(`/${YARD.lead}.webp`) && fight.bg === first(YARD.bg) && fight.state === 'fight' && fight.badge.includes('交战中'),
     JSON.stringify(fight),
   )
-  const attire = await look('attire'),
-    hands = await look('hands')
+  const original = await look('hands', [0.37, 0.44])
   await page.keyboard.press('Escape')
   check(
-    '交战中查看苏妲己：衣着与手部第一层是守势文案，不回平日文案',
-    attire.text.includes('没有往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
+    '交战时显示原图：实点胸前的手读到守势文案',
+    original.lead.endsWith(`/${YARD.lead}.webp`) && original.text.includes('收了回来'),
+    original.text.slice(0, 30),
+  )
+  // 同一交战态换回真实配置，实点动作图的前手，查看层数沿用。
+  await turn({ mode: 'guard', tactic: '守势', status: [] })
+  const attire = await look('attire'),
+    hands = await look('hands', [260 / 987, 880 / 1400])
+  await page.keyboard.press('Escape')
+  check(
+    '交战时换回动作图：实点前手续看守势文案，衣着也按交战态读取',
+    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('封着你的来路'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
   // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈
-  await turn({ mode: 'guard', tactic: '守势', status: [] }, ART, 'happy')
+  await turn({ mode: 'guard', tactic: '守势', status: [] }, null, 'happy')
   const gh = await look('head'),
     guardHappy = [gh.text, await more(), await more(), await more()]
   await page.keyboard.press('Escape')
@@ -608,14 +627,14 @@ async function checkThreat(page, check) {
       !/被逗乐|兴致好的时候|多说两句|接着往下说/.test(guardHappy.join('') + chaseHappy.join('')),
     [...guardHappy, ...chaseHappy].map((x) => x.slice(0, 12)).join('｜'),
   )
-  await turn({ mode: 'pursue', tactic: '紧追', status: ['受制'] }, ART)
+  await turn({ mode: 'pursue', tactic: '紧追', status: ['受制'] })
   const held = await now()
   check(
     '对方受制：状态牌写暂被牵制，不写紧追',
-    held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith(`/${YARD.lead}.webp`),
+    held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith(`/${yardLead('held')}.webp`),
     JSON.stringify(held),
   )
-  await turn({ mode: 'pursue', tactic: '紧追', status: ['目盲'] }, ART)
+  await turn({ mode: 'pursue', tactic: '紧追', status: ['目盲'] })
   const blind = [(await look('head')).text, await more(), await more(), (await look('neck')).text, await more()]
   await page.keyboard.press('Escape')
   check(
@@ -623,14 +642,14 @@ async function checkThreat(page, check) {
     blind[0].includes('被绊住') && blind[3].includes('肩颈却没有松') && !/盯着你|钉在你身上|目光在你身上|察觉了你的目光|看够了没有/.test(blind.join('')),
     blind.map((x) => x.slice(0, 16)).join('｜'),
   )
-  await turn({ mode: 'search', tactic: '搜寻', status: [] }, ART)
+  await turn({ mode: 'search', tactic: '搜寻', status: [] })
   const lullHands = await look('hands'),
     lullHands2 = { text: (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText()) },
     lullAttire = await look('attire')
   await page.keyboard.press('Escape')
   check(
     '暂时甩开后查看苏妲己：手部首层、续看与衣着都是搜寻文案，不回平日文案',
-    lullHands.state === 'lull' &&
+    lullHands.state === 'lull' && lullHands.lead.endsWith(`/${YARD.lead}.webp`) &&
       lullHands.badge.includes('暂时甩开') &&
       lullHands.text.includes('失了你的踪迹') &&
       lullHands2.text.includes('她是在找你') &&
@@ -640,7 +659,7 @@ async function checkThreat(page, check) {
   )
   const whoHere = async () => ((await page.locator('.who-here').count()) ? await page.locator('.who-here').innerText() : '')
   const hereLull = await whoHere()
-  await turn({ mode: 'withdraw', tactic: '已退走', status: [] }, ART)
+  await turn({ mode: 'withdraw', tactic: '已退走', status: [] })
   const clear = await now()
   const hereClear = await whoHere()
   check('底栏「在场」：搜寻时仍列她，退走后不再列她（无人可列就不显示这一栏）', hereLull.includes('苏妲己') && hereClear === '', `${hereLull}｜${hereClear}`)

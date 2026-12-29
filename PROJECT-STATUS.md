@@ -5,6 +5,10 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 8095 苏妲己追杀立绘 v2
+
+[PR #303](https://github.com/walthack/XianTu/pull/303)（`feat/slice-sudaji-chase-portrait-v2`）仅在桌面端内院追杀第 0 幕的追击、交战和暂被牵制时显示 v2。[查看范围跟随实际立绘](docs/slice-8095.md)，磨坊及第 1、2 幕保留原图和原范围。[回归测试](tests/sliceThreat.test.mjs)覆盖跨场、跨幕与其他角色，独立素材根校验 58 项，桌面冒烟 118 项通过，含同态换图前后实点手部。未合并，未部署。
+
 ## 2026-12-29 8095 对话／动作第三批乙
 
 PR #302（`feat/slice-speech-deed-b3b`）已修复桌面单框断线回读丢稿。同档同版本保留新稿和选区，作废卡原话仅作兜底。[回归测试](tests/sliceShellRace.test.mjs)覆盖新旧稿冲突、撤回丢包和确认落账。指定测试 363 项、无素材冒烟 85 项、带素材冒烟 117 项均通过。未合并，未部署。

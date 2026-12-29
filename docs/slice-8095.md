@@ -22,7 +22,7 @@ npm run build:slice
 node scripts/slice/smoke.mjs
 ```
 
-当前版本应打印「外置素材校验通过：57」。构建逐项读取文件并对比摘要，缺图或摘要不符时先检查素材包版本和路径，不要重新生成锁来绕过校验。冒烟使用临时端口、独立存档和模拟模型。安装 Chrome 后还会运行页面检查。
+当前版本应打印「外置素材校验通过：58」。构建逐项读取文件并对比摘要，缺图或摘要不符时先检查素材包版本和路径，不要重新生成锁来绕过校验。冒烟使用临时端口、独立存档和模拟模型。安装 Chrome 后还会运行页面检查。
 
 ### 2026-12-29 新增：暮色内院背景
 
@@ -36,18 +36,27 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE
 
 场景图的文件名约定是 `<类型>__<时段变体>.png`（`__dusk`、`__night`）。背景的变体对不上当幕时钟的时段时，界面按 `mod-kit/slice8095/presentation.json` 的 `timeOfDay` 回落到调色，不会报错；追击、交战等危机态的规则在同一文件的 `threat`，数值在 `tuning.json` 的 `presentation`。
 
+### 2026-12-29 新增苏妲己追杀立绘 v2
+
+旧素材包还需补齐 `art/lead/su_daji_chase_v2.webp`（987×1400，透明无损 WebP）。可在同步前将核准的 WebP 放入素材源，保留原来的 `su_daji.webp`：
+
+```bash
+cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daji_chase_v2.webp" "$ASSET_SOURCE/art/lead/"
+```
+
+`v7:sudaji` 第 0 幕「内院追杀」在追击（`chase`）、交战（`fight`）、暂被牵制（`held`）时使用 v2。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局用原图。三态的 `lead` 均为 `["su_daji_chase_v2", ""]`，仅第 0 幕的 `assetRefs` 引用 v2。第 1、2 幕和 `v7:mill`（磨坊）即使处于相同危机态，也用原图和原部位范围。头像和表情仍按原角色键读取。
+
 ### 按危机态换全身立绘、背景与状态牌文字
 
-配置位在 `mod-kit/slice8095/presentation.json` 的 `art[场].threat[态]`，态名见同文件 `threat.states`（`chase` 追击、`fight` 交战、`held` 暂被牵制、`lull` 暂时甩开、`clear` 脱险）。每一项可填 `lead`（全身立绘键，对应 `art/lead/<键>.webp`）、`bg`（背景键，对应 `art/scenes/<键>.png`）、`label`／`status`（状态牌文字）；可以是一个值，也可以按幕给数组。留空就用原图、原文字。`v7:sudaji` 的 `chase`／`fight`／`held` 三个位置已经留好，眼下都是空的，仍用 `art/lead/su_daji.webp`。
+配置位在 `mod-kit/slice8095/presentation.json` 的 `art[场].threat[态]`，态名见同文件 `threat.states`。每一项可填 `lead`（全身立绘键，对应 `art/lead/<键>.webp`）、`bg`（背景键，对应 `art/scenes/<键>.png`）、`label`／`status`（状态牌文字）。每个字段都可以是单值或从第 0 幕开始的数组。`dynamicFor` 只下发当幕值，超过数组长度沿用末项，空字符串回落到原图或原文字。例如只在第 0 幕换图用 `"lead": ["新图键", ""]`，只写一项会延续到后幕。
 
-以后接入新立绘（例：追击态用 `su_daji_chase`）：
+其他角色接入步骤
 
-1. 把图存成 `art/lead/su_daji_chase.webp`，放进素材源和现用素材根的 `art/lead/`。
-2. 在 `scripts/slice/assets.lock.json` 的 `files` 里按字母序加一行 `"art/lead/su_daji_chase.webp": "<shasum -a 256 的结果>"`，并用仓内这份锁覆盖 `$SLICE_ASSET_ROOT/assets.lock.json`。没登记的图服务不会对外提供；部署锁与构建不一致会拒绝启动。`tests/sliceThreat.test.mjs` 会检查配置里填的图键都已登记。
-3. 在 `presentation.json` 把 `art["v7:sudaji"].threat.chase.lead` 填成 `"su_daji_chase"`；该幕 `scope.json` 的 `assetRefs` 加 `"lead:su_daji_chase"`。
-4. 新图姿势变了、头面／手部／颈肩的位置对不上时，在 `inspect.json` 的 `chars.su_daji.<部位>.threat.chase` 里加 `rects`（与文案同一处），命中和正文会一起换。
-5. 把上文「外置素材校验通过」的张数加一，跑 `npm run build:slice` 与 `node scripts/slice/smoke.mjs`，再实点一遍院门等热区（新姿势可能挡住或让出热区）。
-6. 门禁里与图键有关的预期都从 `presentation.json` 算：`tests/sliceThreat.test.mjs` 按配置核对各幕各态的立绘键、背景键（留空回落到原图另用替身配置验证），`scripts/slice/smoke-ui.mjs` 的开场断言同样读配置。只换素材和配置不用改这两处；只有新图改了部位范围、点不中原来的部位时，才按第 4 步补 `rects`。
+1. 把透明 WebP 放进素材源的 `art/lead/`，在仓内 `scripts/slice/assets.lock.json` 的 `files` 中按字母序登记相对路径及 `shasum -a 256` 的结果。按上文同步新素材根和部署锁。
+2. 在 `presentation.json` 配置各态的 `lead`，并在 `scope.json` 每个用到该图的幕次的 `assetRefs` 中追加 `"lead:<新图键>"`。
+3. 若姿势变了，在 `inspect.json` 的 `chars.<角色编号>.<部位>.rectsByLead.<立绘键>` 填矩形数组，部位可选 `head`、`hands`、`neck`。每个矩形按该图宽高归一化为 `[左, 上, 右, 下]`，例如 `chars.su_daji.hands.rectsByLead.su_daji_chase_v2`。桌面查看优先用实际显示的 `lead` 对应范围，未配时依次沿用 `threat.<态>.rects`、部位默认 `rects`。文案仍按原角色、幕和危机态读取。核对同一角色在其他幕和其他场的命中，尤其是同态显示不同图时。
+4. 更新上文素材数量，运行 `npm run build:slice` 和 `node scripts/slice/smoke.mjs`。实点头面、双手、颈肩、衣着与附近场景热区，确认换图和还原后都能命中。
+5. `tests/sliceThreat.test.mjs` 按配置核对各幕各态的图键、素材锁和立绘引用，并用原画上的具体位置检查苏妲己 v2。`scripts/slice/smoke-ui.mjs` 在桌面页面检查三态换图和脱险还原，并在同一交战态分别点击原图、动作图的手部。新增其他角色无需改选图代码。
 
 阻住追击的状态（`threat.byStatus`：迟疑、目盲、受制）优先于战术显示为「暂被牵制」；热区可以用 `thing`＋`states` 按战场物件、出口的状态（已用、已毁、封死）换文案；`thing` 写区域名时，状态是 `threat.foeHere`（「对方在此」），用来按对方眼下所在的区域换文案。对方已退走（战术映射到 `threat.done` 那一态）之后，裁判那边仍记着最后的位置，展示层统一不再把对方算在任何一处：在场名单、查看环境时的 `{field}` 汇总、`foeHere` 都读 `src/slice/threat.js` 的 `fieldFor`／`fieldText`，界面不自己拼名单；本幕收束但对方没走的（例如封门脱出），对方仍在原处。危机态可以用 `threat.states[态].tier` 固定查看颈肩时的态度档位（追击、交战、被牵制为 `cold`）。部位正文按神情分（`{ 神情: [层] }`）时，危机态的 `text` 按神情合并：那一态只写要换的神情，没写的沿用原有那一套；写成数组则整套替换。裁判省略神情时结算也可能给出笑脸，所以凡是保留按神情分的态，都要给 `happy` 配一套当下的文案（`bliss` 没有单独的图，读 `happy`），不预设玩家刚说过话。危机查看文案只写当前状态看得出的东西：不断言此前有没有受击、对方有没有受伤、是谁先离开、物件是怎样用掉或毁掉的；被牵制那一态可能是目盲，不写对方看着你；也不由对方所在的区域推断双方距离和对方的视野，不写可挪动物件的固定位置和随数值变的护体、死气余量。`SLICE_INSPECT_MATRIX=<文件> node --test tests/sliceThreat.test.mjs` 会把三个危机幕各状态下玩家最终读到的全部查看文字写出来，改文案后通读这一份。危机效果的数值都在 `tuning.json` 的 `default.presentation.threat`。
 
