@@ -49,8 +49,7 @@ test('没走到判定拍：不写档', () => {
 
 test('分项读的拍都不是进关就算完成的（否则白送分）：各关 initialFlags 里对应的完成旗标不是 true', async () => {
   for (const stage of ['lyl.luoyang_cloud_secret', 'lyl.han_palace_endgame', 'lyg.dingtao_beijing', 'lyg.mijing_rumen', 'lyg.han_succession']) {
-    const raw = await readFile(resolve(import.meta.dirname, `../src/modules/scenarioMods/builtins/data/${stage}.json`), 'utf8').catch(() => null);
-    if (!raw) continue;
+    const raw = await readFile(resolve(import.meta.dirname, `../src/modules/scenarioMods/builtins/data/${stage}.json`), 'utf8');
     const mod = JSON.parse(raw), flags = mod.scenario.initialFlags || {};
     for (const event of mod.scenario.events) {
       if (!itemEvents.includes(event.id)) continue;
@@ -122,6 +121,25 @@ test('旧档一次性补写按完成顺序：开祭排在判定拍之前 → unr
   judgedFirst.completedEventIds.push(CLOSED_WHEN, HAN.eventId, FESTIVAL.eventId);
   O.syncLineOutcomes(judgedFirst);
   assert.equal(han(judgedFirst), 'resolved');
+});
+
+// 真实旧档的顺序在编年史里（跨关后 completedEventIds 只剩本关的）；开祭条目的形状同 startWorldEvent 写的 chronicle.<关>.<事件>。
+const chronicleOf = ids => ids.map((id, i) => ({ id: `chronicle.lyg.shituolin_endgame.${id}`, type: 'event', stageId: 'lyg.shituolin_endgame', sequence: i + 1 }));
+test('旧档补写按编年史顺序（Codex 复核二轮 P1）：编年史里开祭在判定拍之前 → unresolved，即使 completedEventIds 里判定拍排在前', () => {
+  const festivalFirst = runtime({ final: false });
+  festivalFirst.chronicle = chronicleOf([...itemEvents, FESTIVAL.eventId, HAN.eventId]);
+  festivalFirst.completedEventIds = [HAN.eventId, FESTIVAL.eventId];
+  O.syncLineOutcomes(festivalFirst);
+  assert.equal(han(festivalFirst), 'unresolved');
+  const judgedFirst = runtime({ final: false });
+  judgedFirst.chronicle = chronicleOf([...itemEvents, HAN.eventId, FESTIVAL.eventId]);
+  judgedFirst.completedEventIds = [FESTIVAL.eventId];
+  O.syncLineOutcomes(judgedFirst);
+  assert.equal(han(judgedFirst), 'resolved');
+  // 跨关后本关完成表里没有开祭，只有编年史记着；没走到判定拍 → unresolved
+  const chronicleOnly = { flags: {}, completedEventIds: [], chronicle: chronicleOf([...itemEvents, FESTIVAL.eventId]), playerKnowledge: knows(CLEAN) };
+  O.syncLineOutcomes(chronicleOnly);
+  assert.equal(han(chronicleOnly), 'unresolved');
 });
 
 test('负例：没声明综合判定的线，开祭结算仍按 lineClosed（过了 closedWhen 的不写）', () => {

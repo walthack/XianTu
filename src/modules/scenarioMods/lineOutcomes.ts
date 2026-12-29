@@ -199,7 +199,8 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
   const byEvent = new Map<string, PlayerLedgerRules['lineOutcomes']>();
   for (const rule of rules.lineOutcomes) byEvent.set(rule.eventId, [...(byEvent.get(rule.eventId) || []), rule]);
   let changed = 0;
-  for (const eventId of orderedDoneEventIds(runtime)) {
+  // 世界事件的 eventId 不在已知事件表里：不另外认的话，编年史里的开祭条目会被滤掉、只能从本关 completedEventIds 补在末尾，开祭与判定拍的先后就丢了（跨关后甚至读不到）。
+  for (const eventId of orderedDoneEventIds(runtime, new Set(settles.keys()))) {
     for (const rule of byEvent.get(eventId) || []) {
       if (rule.when && !rule.when.every(condition => outcomeConditionHolds(condition, runtime, opts.save))) continue;
       rt.flags ||= {};
