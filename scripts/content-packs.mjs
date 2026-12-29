@@ -186,7 +186,9 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
   if(typeof x.failEndsGame!=='boolean')fail(`${at}: judged line must set failEndsGame to true or false`);}
  // 综合判定（2026-12-29）：outcomeJudgement 只许写在判档线上；eventId 是已知事件；每组 passScore 为正且不超过本组权重之和（否则永远过不了）；
  // 分项 when 的 path 只许运行时读得到的前缀（收束档同步不带存档本体，item.*.held／attr.*／favor.*／unlock.* 读不到）
- {const str=v=>typeof v==='string'&&v.trim().length>0,pos=v=>typeof v==='number'&&Number.isFinite(v)&&v>0,ops=['eq','neq','exists'],prefixes=['done.','flags.','knows.player.','identity.','party.','acq.','line.'];
+ {const str=v=>typeof v==='string'&&v.trim().length>0,pos=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+  // 各前缀运行时实际支持的 operator（同 ledgerConditions.ts 的 LEDGER_OPERATORS；flags.* 走 lineOutcomes.ts outcomeConditionHolds，只有 eq／neq）；boolOnly＝读数恒为布尔
+  const pathOps={'done.':['eq','neq'],'flags.':['eq','neq'],'knows.player.':['eq','neq'],'identity.':['eq','neq','exists'],'party.':['eq','neq'],'acq.':['eq','neq','exists'],'line.':['eq','neq','exists']},boolOnly=['done.','knows.player.','party.'],prefixes=Object.keys(pathOps);
   for(const x of catalog.nationLines){const j=x.outcomeJudgement;if(j===undefined)continue;const at=`nation line ${x.lineId}: outcomeJudgement`;
    if(x.judged!==true)fail(`${at} is only for lines with judged: true`);
    if(!object(j)||Object.keys(j).some(k=>!['note','eventId','groups'].includes(k))||!str(j.eventId)||!Array.isArray(j.groups)||!j.groups.length)fail(`${at}: invalid fields`);
@@ -198,8 +200,11 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
     for(const i of g.items){const iat=`${gat} item ${i?.id}`;
      if(!object(i)||Object.keys(i).some(k=>!['id','label','weight','when'].includes(k))||!str(i.id)||!str(i.label)||!pos(i.weight)||!Array.isArray(i.when)||!i.when.length)fail(`${iat}: invalid fields`);
      for(const c of i.when){
-      if(!object(c)||!str(c.path)||!ops.includes(c.operator))fail(`${iat}: when needs path and operator ${ops.join('/')}`);
-      if(!prefixes.some(p=>c.path.startsWith(p)))fail(`${iat}: when path ${c.path} must start with ${prefixes.join(' / ')}`);
+      if(!object(c)||Object.keys(c).some(k=>!['path','operator','value'].includes(k))||!str(c.path))fail(`${iat}: when entries only take path / operator / value`);
+      const prefix=prefixes.find(p=>c.path.startsWith(p));
+      if(!prefix)fail(`${iat}: when path ${c.path} must start with ${prefixes.join(' / ')}`);
+      if(!pathOps[prefix].includes(c.operator))fail(`${iat}: when path ${c.path} only supports operator ${pathOps[prefix].join('/')}`);
+      if(c.operator==='exists'?c.value!==undefined:boolOnly.includes(prefix)?typeof c.value!=='boolean':!['string','number','boolean'].includes(typeof c.value))fail(`${iat}: when path ${c.path} ${c.operator} needs ${c.operator==='exists'?'no value':boolOnly.includes(prefix)?'a boolean value':'a value'}`);
       if(c.path.startsWith('done.')&&!events.has(c.path.slice(5)))fail(`${iat}: when reads unknown event ${c.path.slice(5)}`);}}
     if(g.passScore>g.items.reduce((n,i)=>n+i.weight,0))fail(`${gat}: passScore ${g.passScore} exceeds total weight`);}}
  }

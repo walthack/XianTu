@@ -1,5 +1,5 @@
 {
-  "version": "713421fe50cdc8b5",
+  "version": "258091b69603adf4",
   "contracts": [
     {
       "meta": {
@@ -35251,13 +35251,13 @@
       "judged": true,
       "failEndsGame": false,
       "outcomeJudgement": {
-        "note": "总策划／开发细化（2026-12-29），不是用户逐项定案。用户 2026-12-29 22:59 只定了时机（汉线结束时综合判定）和既定局势（压住黑魔海、守住吕雉的身份）；下面的分项、权重、及格分是开发按现有可读信号拟的，可直接改这里。done.<事件> 只在玩家亲历时成立，场外自行了结的不算。",
+        "note": "总策划／开发细化（2026-12-29，12-30 按 Codex 复核调整），不是用户逐项定案。用户 2026-12-29 22:59 只定了时机（汉线结束时综合判定）和既定局势（压住黑魔海、守住吕雉的身份）；下面的分项、权重、及格分是开发按现有可读信号拟的，可直接改这里。done.<事件> 只在玩家亲历时成立，场外自行了结的不算。不收开场就算完成的拍（定陶关 s01_01–s01_04 进关即完成，读它们等于白送分）。",
         "eventId": "lyg.event.han_succession_10_beat",
         "groups": [
           {
             "id": "heimohai",
             "label": "压住黑魔海",
-            "passScore": 3,
+            "passScore": 2,
             "items": [
               {
                 "id": "yunshi_gold_defended",
@@ -35294,18 +35294,6 @@
                     "value": true
                   }
                 ]
-              },
-              {
-                "id": "liujian_beheaded",
-                "label": "亲历永安宫斩刘建、擒成光",
-                "weight": 1,
-                "when": [
-                  {
-                    "path": "done.lyg.event.s01_01",
-                    "operator": "eq",
-                    "value": true
-                  }
-                ]
               }
             ]
           },
@@ -35314,18 +35302,6 @@
             "label": "守住吕雉的身份",
             "passScore": 2,
             "items": [
-              {
-                "id": "abdication_witnessed",
-                "label": "吕雉退位、支持立定陶王时在场",
-                "weight": 1,
-                "when": [
-                  {
-                    "path": "done.lyg.event.s01_04",
-                    "operator": "eq",
-                    "value": true
-                  }
-                ]
-              },
               {
                 "id": "lvji_sentence_presided",
                 "label": "亲自持懿旨到永巷主持处置吕冀",

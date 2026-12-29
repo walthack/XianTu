@@ -165,12 +165,17 @@ export function judgeLineOutcome(judgement: LineOutcomeJudgement, runtime: unkno
   return { outcome: groups.every(group => group.passed) ? 'resolved' : 'unresolved', groups };
 }
 
-/** 把还没收束的判档线（lineClosed 为假）一律写成 tier；已收束的不动，非判档线不写。返回改动条数。世界事件 settlesOpenLinesAs 用（R-019）。 */
-export function settleOpenLines(runtime: unknown, tier: string, eventId?: string): number {
+/**
+ * 把还没判出成败的判档线一律写成 tier；已有结果的不动，非判档线不写。返回改动条数。世界事件 settlesOpenLinesAs 用（R-019）。
+ * 「还没判出成败」：声明了综合判定（outcomeJudgement）的线看有没有档位——它的 closedWhen 只管计数，过了收束点但判定拍还没到也算没判；
+ * 其余的线沿用 lineClosed（没有档位时退回 closedWhen）。
+ */
+export function settleOpenLines(runtime: unknown, tier: string, eventId?: string, judgements: Readonly<Record<string, LineOutcomeJudgement>> = LINE_OUTCOME_JUDGEMENTS): number {
   const rt = runtime as { flags?: Record<string, unknown> };
   let changed = 0;
   for (const lineId of judgedLineIds()) {
-    if (lineClosed(lineId, runtime)) continue;
+    const settled = Object.prototype.hasOwnProperty.call(judgements, lineId) ? readLineOutcome(rt.flags, lineId) !== undefined : lineClosed(lineId, runtime);
+    if (settled) continue;
     rt.flags ||= {};
     if (writeLineOutcome(rt.flags, lineId, tier, eventId)) changed += 1;
   }
@@ -211,8 +216,9 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
       }
     }
     // 旧档补写：开祭当下已由 startWorldEvent 结算过的档，这里各线都已收束，不再改。
+    // 按完成顺序走到开祭这一条时，排在它后面的判定拍还没轮到，带综合判定的线此刻没有档位 → 记成 tier；之后轮到判定拍时已有档位，不再改（开祭在先的旧档不会被补成 resolved）。
     const tier = settles.get(eventId);
-    if (tier !== undefined) changed += settleOpenLines(runtime, tier, eventId);
+    if (tier !== undefined) changed += settleOpenLines(runtime, tier, eventId, opts.judgements);
   }
   return changed;
 }
