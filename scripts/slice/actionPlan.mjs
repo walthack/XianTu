@@ -133,6 +133,8 @@ export function checkJudge(raw, need, read) {
   else if (o.touch != null && (!Array.isArray(o.touch) || o.touch.some(k => !codes.includes(k)))) bad.push(codes.length ? `n_touch 只能填本回合【约束判别】给出的代号（${codes.join("、")}）` : "这一回合没有【约束判别】一栏：n_touch 只能是空数组");
   if (need.impacts) {
     if (!Array.isArray(o.impacts)) bad.push("p_impacts 须是数组（没有就写 []）");
+    // 非空时逐条核 schema 的必填项与类型（空数组照旧合法）：缺项的票走纠错重判，不进缓存。结构合格而依据不成立的，仍由建案归零
+    else o.impacts.forEach((x, i) => { if (!x || typeof x !== "object" || Array.isArray(x) || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) bad.push(`p_impacts[${i}] 须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（字符串：照抄原话里的依据）`); });
   }
   const f = forceFault(o);
   if (f) bad.push(f);

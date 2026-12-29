@@ -60,8 +60,9 @@ export interface SliceTuning {
   judge: { retryBudget: number };
   /** stepZones：交手时预告的补步最多跨几区；moveZones：自己一手挪步最多走几区。 */
   reach: { stepZones: number; moveZones: number };
-  /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害。 */
-  battle: { dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number };
+  /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害、
+   *  死气倒冲（qiBacklash：超出稳妥分量的每点折多少气血 hpRatio、没做成时的倍数 failMult、超出多少算重 heavyOver、轻重两档各损几层经脉）。 */
+  battle: { dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
   /** idlePolicy：贴身追击时普通说话与闲动作没有解围挨不挨打（甲｜乙｜丙）。现值按甲，待用户确认。 */
   pursuit: { counter: number; expose: number; hpFloor: number; idlePolicy: string; idlePolicyStatus?: string };
   social: { critFailAffinity: number };
@@ -82,6 +83,8 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(mul(t.battle?.damageUp?.offBalance) && mul(t.battle?.damageUp?.great), 'battle.damageUp 的 offBalance、great 须是不小于 1 的数');
   need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
   need(int(t.battle?.hazardDamage, 0), 'battle.hazardDamage 须是非负整数');
+  const qb = t.battle?.qiBacklash;
+  need(typeof qb?.hpRatio === 'number' && Number.isFinite(qb.hpRatio) && qb.hpRatio >= 0 && mul(qb?.failMult) && int(qb?.heavyOver, 0) && int(qb?.meridianLight, 0) && int(qb?.meridianHeavy, 0), 'battle.qiBacklash 的 hpRatio 须是非负数、failMult 须是不小于 1 的数、heavyOver、meridianLight、meridianHeavy 须是非负整数');
   need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
   need(IDLE_POLICIES.includes(t.pursuit?.idlePolicy), 'pursuit.idlePolicy 须是 甲｜乙｜丙 之一');
   need(int(t.social?.critFailAffinity, 0), 'social.critFailAffinity 须是非负整数');

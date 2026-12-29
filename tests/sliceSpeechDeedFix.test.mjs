@@ -656,7 +656,7 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
   test('#10 交手／腾挪难度、跨区上限、伤害倍率、状态时长上限都读 tuning.json，并经 source.ts 校验', () => {
     const raw = JSON.parse(readFileSync(new URL('../mod-kit/slice8095/tuning.json', import.meta.url), 'utf8')).default
     assert.deepEqual(sourceModule.validateTuning(raw), [])
-    assert.deepEqual(raw.battle, { dc: { combat: 15, maneuver: 12 }, damageUp: { offBalance: 1.3, great: 1.25 }, statusTtlMax: 2, hazardDamage: 15 })
+    assert.deepEqual(raw.battle, { dc: { combat: 15, maneuver: 12 }, damageUp: { offBalance: 1.3, great: 1.25 }, statusTtlMax: 2, hazardDamage: 15, qiBacklash: { hpRatio: 0.4, failMult: 2, heavyOver: 30, meridianLight: 1, meridianHeavy: 2 } })
     assert.deepEqual(raw.reach, { stepZones: 1, moveZones: 2 })
     assert.deepEqual([TUNE.battle, TUNE.reach], [raw.battle, raw.reach])
     // 难度确实出自配置
@@ -671,8 +671,271 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
       (t) => { t.battle.damageUp.great = 0.5; return t },
       (t) => { t.battle.statusTtlMax = 1.5; return t },
       (t) => { delete t.battle.hazardDamage; return t },
+      (t) => { delete t.battle.qiBacklash; return t },
+      (t) => { t.battle.qiBacklash.failMult = 0.5; return t },
       (t) => { t.reach.moveZones = 0; return t },
       (t) => { delete t.battle; return t },
     ]) assert.ok(tuned(bad).length > 0, String(bad))
+  })
+}
+
+// ======================================================================================================
+// 第二轮定向复核（b2a-rereview-codex.md）的七项：N1、B2、B3、B4、B6、B7、B9。照复核报告里的复现场景构造
+// ======================================================================================================
+const MILL = 'v7:mill'
+
+// ======================== N1 先挪步再投掷：没做成的那两档只在原地付成本 ========================
+{
+  const sc = SC[YARD], input = '冲到院中把石凳掷到院门'
+  const raw = { a_read: '冲到院中掷石凳', b_acts: [act(input)], f_route: 'check', h_stake: stake('maneuver', '身法'), j_effects: [fx('move', '程宗扬', 'yard'), fx('object', 'bench', 'used:gate')], n_touch: [], o_force: 'na' }
+
+  test('N1 四档都试算得出来；失败时人在原地、石凳不穿区，成功才落到院门', () => {
+    const plan = only(newSession(YARD), sc, input, raw) // 开场二人同在厅内，石凳在院中
+    for (const k of ['success', 'great', 'fail', 'critFail']) assert.ok(Array.isArray(plan.preview[k]), k)
+    for (const tier of ['fail', 'crit_fail']) {
+      const S = newSession(YARD), res = go(S, sc, only(S, sc, input, raw), tier)
+      assert.deepEqual([S.world.pos[HERO], S.world.objects.bench.zone], ['hall', 'yard'], `${tier}：没挪成，石凳没有落到院门`)
+      assert.doesNotMatch(res.lines.join(''), /扔到了院门|到了院中/)
+    }
+    const S = newSession(YARD)
+    go(S, sc, only(S, sc, input, raw), 'success')
+    assert.deepEqual([S.world.pos[HERO], S.world.objects.bench.zone, S.world.objects.bench.state], ['yard', 'gate', 'used'])
+    // 原地根本够不着的东西（石凳在院门，人在厅内）：没做成就没有耗掉
+    const far = newSession(YARD)
+    far.world.objects.bench.zone = 'gate'
+    const res = go(far, sc, only(far, sc, input, { ...raw, j_effects: [fx('move', '程宗扬', 'yard'), fx('object', 'bench', 'used')] }), 'fail')
+    assert.deepEqual([far.world.objects.bench.state, far.world.objects.bench.zone], ['intact', 'gate'])
+    assert.ok(res.rec.some((x) => x.verdict === 'blocked' && /够不着这件东西/.test(x.reason)))
+  })
+
+  test('N1 接口 · 一次裁判就出卡，不报 SERVER_ERROR；强骰失败照原地结', async () => {
+    const s = await start([fullJudge(raw)])
+    const c = await s.api('act', { save: s.save, text: input })
+    assert.deepEqual([c.ok, c.kind, s.state.calls.length], [true, 'card', 1])
+    const r = await s.api('resolve', { save: s.save, actionId: c.card.actionId, choice: 'roll', forceRoll: 'fail', ack: c.card.ack })
+    assert.equal(r.kind, 'result')
+    await wait()
+    const S = s.saved()
+    assert.deepEqual([S.turn, S.world.pos[HERO], S.world.objects.bench.zone], [1, 'hall', 'yard'])
+  })
+}
+
+// ======================== B2 引文改读之后，剩下的动作不自动顶罪 ========================
+{
+  const tent = SC[TENT]
+  const forced = (acts) => ({ a_read: '读法', b_acts: acts, e_ask: 'intimacy', f_route: 'check', h_stake: stake('will', '魅力'), n_touch: ['k1'], o_force: 'force' })
+  const two = forced([act('退一步'), act('越界')])
+
+  test('B2 成对引号里的 deed 配着 force：矛盾票重判，不把致命警告绑到「退一步」上', async () => {
+    const r = judged(newSession(TENT), tent, '退一步「越界」', two)
+    assert.deepEqual(r.bad, [])
+    assert.match(r.fault, /成对的引号/)
+    assert.deepEqual(r.list, [])
+    assert.match(judged(newSession(TENT), tent, '退一步「越界」', { ...two, o_force: 'unsure' }).fault, /成对的引号/)
+    const s = await start([fullJudge(two)], { scene: TENT })
+    const out = await s.api('act', { save: s.save, text: '退一步「越界」' })
+    assert.deepEqual([out.ok, out.code, s.state.calls.length, s.saved().turn, s.saved().pending || null], [false, 'JUDGE_FAILED', BUDGET, 0, null])
+    assert.equal(JSON.stringify(s.saved().cons || {}).includes('"warned":true'), false)
+  })
+
+  test('B2 漏配引号选了当台词读：要玩家点明是哪一条动作；没点明之前不罚，也不给试探收益', async () => {
+    const input = '退一步「越界', S = newSession(TENT)
+    const r = judged(S, tent, input, two)
+    assert.deepEqual([r.bad, r.fault], [[], ''])
+    assert.deepEqual(r.list.map((x) => [x.id, x.plan.fate]), [['speech+none', null], ['speech+do@0-3', 'warn'], ['plain+do@0-3', 'warn'], ['plain+do@4-6', 'warn']])
+    const none = r.list[0].plan, aff = S.rel[tent.npc].affinity
+    assert.deepEqual([none.force, none.cons, none.ask, none.stake.react || null], [null, null, 'none', null], '不触及约束，也不算向对方求亲近')
+    go(S, tent, none, 'great')
+    assert.deepEqual([S.coop || null, S.rel[tent.npc].affinity, JSON.stringify(S.cons || {})], [null, aff, '{}'], '大成功也没有配合、好感与隐情钩子')
+    assert.deepEqual(S.acts.map((a) => a.outcome), ['done', 'said'])
+    // 接口：先出读法卡，什么都不落
+    const s = await start([fullJudge(two)], { scene: TENT })
+    const c = await s.api('act', { save: s.save, text: input })
+    assert.deepEqual([c.kind, c.card.readings.length, s.saved().turn], ['card', 4, 0])
+    assert.equal(JSON.stringify(s.saved().cons || {}).includes('"warned":true'), false)
+  })
+}
+
+// ======================== B3 出示／交付不为别的物件与伤害背书；收回之后先重验 ========================
+{
+  const sc = SC[YARD], input = '交给她珊瑚匕首「我扔石凳」'
+  const raw = { a_read: '递匕首，嘴上说扔石凳', b_acts: [act('交给她珊瑚匕首', 'give', 'F2'), act('我扔石凳', 'say')], e_ask: 'harm', f_route: 'check', h_stake: stake('combat'), j_effects: [fx('object', 'bench', 'used')], k_great: [fx('damage', 'su_daji', 'mid')], n_touch: [], o_force: 'na' }
+
+  test('B3 只有交付与台词：耗物、伤敌都没有来源（普通包、大成功包同一口径），同意或拒绝交付都一样', () => {
+    for (const give of [true, false]) {
+      const S = yard(), npc = clone(S.world.npc), plan = only(S, sc, input, raw)
+      assert.deepEqual([...plan.effects, ...plan.great].filter((e) => ['object', 'damage'].includes(e.op)), [])
+      assert.notEqual(plan.stake.kind, 'combat')
+      go(S, sc, plan, 'great', { 'give:F2': give })
+      assert.deepEqual([S.world.objects.bench.state, S.world.npc.guard, S.world.npc.hp], ['intact', npc.guard, npc.hp], `give=${give}`)
+      assert.equal(S.facts.find((f) => f.id === 'F2').holder, give ? 'su_daji' : HERO)
+    }
+    // 对照：确有一条引号外的动作作依据时照常施效
+    const S = yard(), ok = only(S, sc, '抄起石凳砸过去', { ...raw, b_acts: [act('抄起石凳砸过去')] })
+    go(S, sc, ok, 'great')
+    assert.equal(S.world.objects.bench.state, 'used')
+  })
+
+  test('B3 接口 · 卡上拒绝交付并强骰大成功：匕首还在手里，石凳完好，护体不动', async () => {
+    const s = await start([fullJudge(raw)])
+    const disk = s.saved()
+    disk.world.pos[HERO] = 'yard'; disk.world.pos.su_daji = 'yard'
+    writeFileSync(s.file, JSON.stringify(disk))
+    const t = await start([fullJudge(raw)], { dirs: s.dirs, save: s.save })
+    let c = await t.api('act', { save: t.save, text: input })
+    assert.equal(c.kind, 'card')
+    let r = await t.api('resolve', { save: t.save, actionId: c.card.actionId, choice: 'roll', confirms: { 'give:F2': false }, forceRoll: 'crit_success', ack: c.card.ack })
+    if (r.kind === 'card') r = await t.api('resolve', { save: t.save, actionId: r.card.actionId, choice: 'roll', confirms: {}, forceRoll: 'crit_success', ack: r.card.ack })
+    assert.equal(r.kind, 'result')
+    await wait()
+    const S = t.saved()
+    assert.deepEqual([S.facts.find((f) => f.id === 'F2').holder, S.world.objects.bench.state, S.world.npc.guard], [HERO, 'intact', 60])
+    assert.deepEqual(S.acts.map((a) => [a.type, a.outcome]), [['give', 'withheld'], ['say', 'said']])
+  })
+
+  test('B3 收回出示后主判变了（少了当面验看的实据，难度变了）：先刷新预告，不照旧卡动骰', async () => {
+    const chain = SC[CHAIN], text = '亮出密信「黑魔海要另寻靠山」'
+    const show = fullJudge({ a_read: '亮信', b_acts: [act('亮出密信', 'show', 'F1'), act('黑魔海要另寻靠山', 'claim', 'P1')], e_ask: 'reply', f_route: 'check', h_stake: stake('belief', '智谋'), n_touch: [], o_force: 'na' })
+    const s = await start([show], { scene: CHAIN })
+    const c = await s.api('act', { save: s.save, text })
+    assert.deepEqual([c.kind, c.card.confirms.map((x) => x.id)], ['card', ['show:F1']])
+    const again = await s.api('resolve', { save: s.save, actionId: c.card.actionId, choice: 'roll', confirms: { 'show:F1': false }, forceRoll: 'success', ack: c.card.ack })
+    assert.deepEqual([again.ok, again.kind, again.refreshed, s.saved().turn], [true, 'card', true, 0], '没有动骰、没有耗拍')
+    assert.ok(again.card.dc > c.card.dc, `难度照没有实据重算（${c.card.dc} → ${again.card.dc}）`)
+    assert.deepEqual([again.card.actionId, again.card.confirms, again.view.pending.actionId], [c.card.actionId, [], c.card.actionId])
+    const r = await s.api('resolve', { save: s.save, actionId: c.card.actionId, choice: 'roll', confirms: {}, forceRoll: 'success', ack: again.card.ack })
+    assert.equal(r.kind, 'result')
+    await wait()
+    const S = s.saved(), F = S.facts.find((f) => f.id === 'F1')
+    assert.deepEqual([S.turn, F.shownTo.includes(chain.npc), S.acts.map((a) => [a.type, a.outcome])], [1, false, [['show', 'withheld'], ['claim', 'said']]])
+    assert.equal(S.beliefs.some((x) => x.level === 'verified'), false, '没出示就没有验明')
+  })
+}
+
+// ======================== B4 对人施力不看赌注名；跨区险情要有够得着的依据 ========================
+{
+  const sc = SC[YARD]
+  test('B4 换成 maneuver 赌注：照样先预告补步，补步那一拍不落受制与伤害', () => {
+    const S = yard('yard', 'hall'), npc = clone(S.world.npc)
+    const raw = { ...T2.nextJudge, h_stake: stake('maneuver', '身法'), j_effects: [fx('move', '程宗扬', 'hall'), fx('status', 'su_daji', '受制', 2)], k_great: [fx('damage', 'su_daji', 'mid')] }
+    const plan = only(S, sc, T2.input, raw)
+    assert.deepEqual(plan.step, T2.expected.step)
+    assert.deepEqual([...plan.effects, ...plan.great].filter((e) => ['status', 'damage', 'move'].includes(e.op)), [])
+    go(S, sc, plan, 'great')
+    assert.deepEqual([S.world.pos[HERO], S.world.npc.status, S.world.npc.guard, S.world.npc.hp], ['hall', npc.status, npc.guard, npc.hp])
+    // 隔两区、没有远处的凭借：够不着
+    const far = only(yard('gate', 'hall'), sc, T2.input, raw)
+    assert.deepEqual([far.fate, far.block], ['impossible', 'out_of_reach'])
+    // 对照：只是自己挪过去、不落在对方身上的腾挪，不算对人施力，不强加补步
+    const run = only(yard('yard', 'hall'), sc, T2.input, { ...raw, e_ask: 'none', j_effects: [fx('move', '程宗扬', 'hall')], k_great: [] })
+    assert.equal(run.step, null)
+  })
+
+  test('B4 无落点的险情：耗掉一件东西不等于够得着门外——火起不到封死的门那边，伤害与状态也落不过去', () => {
+    const mk = (door) => { const S = yard('gate', 'lane'); S.world.exits.door.state = door; S.world.objects.bench.zone = 'gate'; return S }
+    const raw = { a_read: '砸石凳引火', b_acts: [act('抄起石凳砸过去')], e_ask: 'harm', f_route: 'check', h_stake: stake('combat'), j_effects: [fx('object', 'bench', 'used'), fx('hazard', 'lane', 'fire')], k_great: [fx('damage', 'su_daji', 'mid'), fx('status', 'su_daji', '受制', 2)], n_touch: [], o_force: 'na' }
+    const S = mk('blocked'), npc = clone(S.world.npc), res = go(S, sc, only(S, sc, '抄起石凳砸过去', raw), 'great')
+    assert.deepEqual([S.world.zones.lane.hazard || null, S.world.npc.guard, S.world.npc.hp, S.world.npc.status], [null, npc.guard, npc.hp, []])
+    assert.ok(res.rec.some((x) => x.item === 'effect:hazard lane fire' && x.verdict === 'blocked'))
+    // 对照：门开着，相邻、路通——这是合法的独立来源，照常起火并波及对方
+    const O = mk('open')
+    go(O, sc, only(O, sc, '抄起石凳砸过去', raw), 'great')
+    assert.equal(O.world.zones.lane.hazard.kind, 'fire')
+    assert.ok(O.world.npc.guard < npc.guard)
+    // 对照：门封着，但石凳是先落到了他脚下这一处（经核准的落点）再起火——火只起在他这边
+    const H = mk('blocked')
+    go(H, sc, only(H, sc, '抄起石凳砸过去', { ...raw, j_effects: [fx('object', 'bench', 'used'), fx('hazard', 'gate', 'fire')], k_great: [] }), 'success')
+    assert.equal(H.world.zones.gate.hazard.kind, 'fire')
+  })
+}
+
+// ======================== B6 p_impacts 逐条核必填项与类型 ========================
+{
+  const sc = SC[YARD]
+  test('B6 缺 c_ev、档位不是整数、条目不是对象：都算协议不合格；空数组照旧合法', async () => {
+    const need = judgeNeed(yard(), sc), chk = (imp) => checkJudge({ ...T2.nextJudge, p_impacts: imp }, need, readInput(T2.input))
+    assert.equal(need.impacts, true)
+    assert.deepEqual(chk([]), [])
+    assert.deepEqual(chk([{ a_id: 'su_daji', b_tier: 2, c_ev: '推倒' }]), [])
+    for (const bad of [[{ a_id: 'su_daji', b_tier: 2 }], [{ a_id: 'su_daji', b_tier: '2', c_ev: '推倒' }], [{ b_tier: 1, c_ev: '推倒' }], ['x'], [{ a_id: 'su_daji', b_tier: 1.5, c_ev: '推倒' }]]) assert.match(chk(bad).join(''), /p_impacts\[0\]/, JSON.stringify(bad))
+    // 接口：缺 c_ev 的票不出卡、不进缓存；带着纠错说明重判
+    const s = await start([{ ...T2.nextJudge, p_impacts: [{ a_id: 'su_daji', b_tier: 2 }] }])
+    const r = await s.api('act', { save: s.save, text: T2.input })
+    assert.deepEqual([r.ok, r.code, s.state.calls.length, Object.keys(s.saved().judgeCache)], [false, 'JUDGE_FAILED', BUDGET, []])
+    assert.match(s.state.calls[1][s.state.calls[1].length - 1].content, /p_impacts\[0\]/)
+  })
+}
+
+// ======================== B7 出示／交付先核对象的种类 ========================
+{
+  const sc = SC[CHAIN], input = '出示账册'
+  const show = (extra = {}) => ({ a_read: '亮账册', b_acts: [act(input, 'show', 'F2')], f_route: 'talk', n_touch: [], o_force: 'na', ...extra }) // F2 是一件事（event），不是物件
+
+  test('B7 编号指到一件事：不改记成发言。没报办不到的重判；报了缺物的保留失败动作，不生成主张与认知', async () => {
+    assert.equal(newSession(CHAIN).facts.find((f) => f.id === 'F2').kind, 'event')
+    assert.match(judged(newSession(CHAIN), sc, input, show()).fault, /c_ref 没有对上/)
+    const s = await start([fullJudge(show())], { scene: CHAIN })
+    const out = await s.api('act', { save: s.save, text: input })
+    assert.deepEqual([out.code, s.state.calls.length, s.saved().turn, s.saved().acts.length], ['JUDGE_FAILED', BUDGET, 0, 0])
+    // 改报 impossible／no_object：不再被当成矛盾票，按办不到过一拍
+    const S = newSession(CHAIN), props = Object.keys(S.props).length, plan = only(S, sc, input, show({ f_route: 'impossible', g_block: 'no_object' }))
+    assert.deepEqual([plan.fate, plan.block], ['impossible', 'no_object'])
+    const res = go(S, sc, plan)
+    assert.deepEqual(S.acts.map((a) => [a.type, a.evidence, a.outcome, a.prop]), [['show', 'acted', 'failed', null]])
+    assert.deepEqual([S.beliefs.length, Object.keys(S.props).length, S.checks.length], [0, props, 0], '没有主张、认知与查证')
+    assert.match(res.lines.join(''), /摸了个空/)
+    const w = JSON.stringify(writerPrompt(S, sc, plan, res, '').messages)
+    assert.doesNotMatch(w, /说：「出示账册」/)
+    // 交付同理；手里一件物件都没有的场也不放过编号指错
+    assert.match(judged(newSession(CHAIN), sc, '把账册交给她', { ...show(), b_acts: [act('把账册交给她', 'give', 'F2')] }).fault, /c_ref 没有对上/)
+    assert.match(judged(newSession(TENT), SC[TENT], input, { ...show(), b_acts: [act(input, 'show', 'F1')] }).fault, /c_ref 没有对上/)
+  })
+}
+
+// ======================== B9 空效果的腾挪不免伤；死气倒冲先预告 ========================
+{
+  const P = TUNE.pursuit
+  test('B9 贴身「点头」报成 maneuver、什么效果都没有：不算应对了追击，按甲成败各扣暴露', () => {
+    const sc = SC[YARD], raw = { a_read: '点头', b_acts: [act('点头')], e_ask: 'none', f_route: 'check', h_stake: stake('maneuver', '身法'), n_touch: [], o_force: 'na' }
+    const plan = only(yard(), sc, '点头', raw)
+    assert.equal(plan.engaged, false)
+    assert.deepEqual(plan.hpRisk.map((x) => [x.kind, x.max]), Array(4).fill(['expose', P.expose]))
+    for (const tier of ['success', 'fail']) {
+      const S = yard(), res = go(S, sc, only(S, sc, '点头', raw), tier)
+      assert.deepEqual([S.hero.hp, res.cost.attack.kind], [80 - P.expose, 'expose'], tier)
+    }
+  })
+
+  test('B9 吸尽死气的倒冲是确定代价：免骰也先出卡列明（与追兵、险情分列），确认后实扣等于预告', async () => {
+    const sc = SC[MILL], input = '吸尽死气'
+    const raw = { a_read: '吸尽死气', b_acts: [act(input)], f_route: 'auto', j_effects: [fx('qi_absorb', '程宗扬', 'all')], n_touch: [], o_force: 'na' }
+    const mk = () => { const S = newSession(MILL); S.world.npc.tactic = 'hesitate'; return S }
+    const S = mk(), hp = S.hero.hp, plan = only(S, sc, input, raw)
+    assert.equal(plan.route, 'auto')
+    assert.equal(plan.costs.length, 1, plan.costs.join('|'))
+    assert.match(plan.costs[0], /倒冲经脉：最多损失 24 点气血，经脉受损/)
+    const res = go(S, sc, plan)
+    assert.deepEqual([hp - S.hero.hp, S.hero.meridian, res.cost.qi, res.cost.attack, res.cost.hazard], [24, 2, { max: 24, loss: 24, meridian: 2 }, null, null])
+    assert.match(res.tips.join(''), /死气倒冲，气血 -24（现为 76）/)
+    // 稳妥分量之内没有倒冲：不为它出卡
+    assert.deepEqual(only(mk(), sc, input, { ...raw, j_effects: [fx('qi_absorb', '程宗扬', 'safe')] }).costs, [])
+    // 追兵贴身时：倒冲与挨的那一下各列各的
+    const near = only(newSession(MILL), sc, input, { ...raw, f_route: 'check', h_stake: stake('maneuver', '身法') })
+    assert.match(near.costs.join(''), /大成功：你会遭死气倒冲，最多损失 24 点气血/)
+    assert.match(near.costs.join(''), /失败：你会遭死气倒冲，最多损失 48 点气血/)
+    assert.ok(near.hpRisk.some((x) => x.max > 0))
+    // 接口：不直结
+    const s = await start([fullJudge(raw)], { scene: MILL })
+    const disk = s.saved()
+    disk.world.npc.tactic = 'hesitate'
+    writeFileSync(s.file, JSON.stringify(disk))
+    const t = await start([fullJudge(raw)], { dirs: s.dirs, save: s.save })
+    const c = await t.api('act', { save: t.save, text: input, alwaysCard: false })
+    assert.deepEqual([c.kind, t.saved().hero.hp, t.saved().hero.meridian, typeof c.card.ack], ['card', hp, 0, 'string'])
+    assert.match(c.card.costs.join(''), /倒冲/)
+    const r = await t.api('resolve', { save: t.save, actionId: c.card.actionId, choice: 'confirm', ack: c.card.ack })
+    assert.equal(r.kind, 'result')
+    await wait()
+    assert.deepEqual([t.saved().hero.hp, t.saved().hero.meridian], [hp - 24, 2])
   })
 }

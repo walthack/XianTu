@@ -72,7 +72,14 @@
     "great": 1.25
    },
    "statusTtlMax": 2,
-   "hazardDamage": 15
+   "hazardDamage": 15,
+   "qiBacklash": {
+    "hpRatio": 0.4,
+    "failMult": 2,
+    "heavyOver": 30,
+    "meridianLight": 1,
+    "meridianHeavy": 2
+   }
   },
   "pursuit": {
    "counter": 12,

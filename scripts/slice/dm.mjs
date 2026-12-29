@@ -571,15 +571,24 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const text = txt(input.slice(a.at.start, a.at.end), 120);
     // 引号里的字只作台词：不能单独发动动作，也不凭写下就成为事实。没配好的引号按玩家在读法卡上选的读
     const quoted = a.at.quoted || (a.at.broken && chosen.quote === "speech");
-    if (quoted && !isSpeech(type)) { demoted++; note(`act:${type} ${ref || "∅"}`, "fixed", "这一段是引号里的台词：只算说出口的话，不能发动动作"); type = "say"; ref = ""; }
+    // was＝裁判原报的类型（被引号保护改回台词之前）：强行与否的绑定要知道哪一条候选是这样被剔掉的
+    const was = quoted && !isSpeech(type) ? type : "";
+    if (was) { demoted++; note(`act:${type} ${ref || "∅"}`, "fixed", "这一段是引号里的台词：只算说出口的话，不能发动动作"); type = "say"; ref = ""; }
     const F = S.facts.find(f => f.id === ref), P = S.props[ref];
-    const act = { type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null, at: { start: a.at.start, end: a.at.end, quoted } };
+    const act = { type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null, at: { start: a.at.start, end: a.at.end, quoted, paired: a.at.quoted }, ...(was ? { was } : {}) };
     if (type === "show" || type === "give") {
-      // 账上没有这件东西：这一下就是落空（见下面的办不到核实）。不替玩家改口成「嘴上声称」，也不产生出示或交付
-      if (!F || F.holder !== HERO || !F.exists) { act.missing = true; lacks.push(act); (plan.unmet ||= []).push(text); note(`act:${type} ${ref || "∅"}`, "blocked", "账上没有这件东西：不产生出示或交付，也不改记成口头声称"); }
-      else if (F.kind === "ability") { act.type = "deed"; act.fact = F.id; note(`act:${type} ${F.id}`, "fixed", "本事不是物件：按当场施展处理"); }
-      else if (F.kind === "event" || F.kind === "state") { act.type = "claim"; type = "claim"; note(`act:show ${F.id}`, "fixed", "这是一件事而非可出示之物：按口头主张处理"); }
-      else { act.fact = F.id; act.ref = F.id; if (type === "give" || !(F.shownTo || []).includes(npc)) plan.confirms.push({ id: `${type}:${F.id}`, kind: type, optional: true, label: type === "show" ? `当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${name}手里？`, decline: type === "show" ? "先不拿出来" : "先不交出去" }); }
+      // 先核对象的种类：拿得出来的只有他确有的物件与文书（item／doc）。账上没有、或编号指到的是一件事、一种状态：这一下就是落空（见下面的办不到核实）。
+      // 不替玩家改口成「嘴上声称」，不产生出示、交付，也不凭它生成主张与对方的认知
+      const mine = !!F && F.holder === HERO && F.exists;
+      if (mine && F.kind === "ability") { act.type = "deed"; act.fact = F.id; note(`act:${type} ${F.id}`, "fixed", "本事不是物件：按当场施展处理"); }
+      else if (!mine || (F.kind !== "item" && F.kind !== "doc")) { act.missing = true; if (mine) act.wrongKind = true; lacks.push(act); (plan.unmet ||= []).push(text); note(`act:${type} ${ref || "∅"}`, "blocked", mine ? "编号指到的是一件事或一种状态，不是拿得出来的东西：不产生出示或交付，也不改记成口头主张" : "账上没有这件东西：不产生出示或交付，也不改记成口头声称"); }
+      else {
+        act.fact = F.id; act.ref = F.id;
+        const id = `${type}:${F.id}`;
+        // 玩家在确认卡上已经表示不拿出来（opts.withheld）：这条动作就是没有发生，不再作任何变化、难度或赌注的依据
+        if ((opts.withheld || []).includes(id)) { act.withheld = true; note(`act:${id}`, "blocked", "玩家没有同意拿出来：这条动作没有发生，不作别的变化的依据"); }
+        else if (type === "give" || !(F.shownTo || []).includes(npc)) plan.confirms.push({ id, kind: type, optional: true, label: type === "show" ? `当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${name}手里？`, decline: type === "show" ? "先不拿出来" : "先不交出去" });
+      }
     }
     if (type === "deed" && F && F.kind === "ability" && F.holder === HERO) act.fact = F.id;
     if (type === "claim_hold") {
@@ -611,7 +620,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
   // 裁判没拆出言行，或一条出处都对不上：不替他补一句整句的话或动作
   if (!plan.acts.length) return fault("b_acts 里没有一条言行能在原话里找到出处：必须照抄原话里的连续片段");
-  const doing = plan.acts.filter(a => !isSpeech(a.type)); // 引号外、有出处的动作
+  const doing = plan.acts.filter(a => !isSpeech(a.type) && !a.withheld); // 引号外、有出处、且没被玩家收回的动作
+  // 世界变化与交手腾挪的来源：只认引号外、裁判自己报成动作的那几条（deed）。出示、交付只管它自己那件东西，落空的兑现也不算
+  const acting = plan.acts.filter(a => a.type === "deed" && !a.recast);
   const heavy = worldFx(J.effects) || worldFx(J.great) || physical(J.stake.kind);
   // 有言行对不上出处，而这份判词带着实际后果（世界变化、交手腾挪、强行与否、约束、办不到）：分不清后果该归哪一条，重判；
   // 只是寻常言语往来的，丢掉对不上的那条即可
@@ -640,7 +651,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     try { great = sim("great"); for (const r of great.rec) if (!rec.some(x => x.item === r.item && x.reason === r.reason)) rec.push(r); }
     catch (e) { if (!(e instanceof Pre)) throw e; note("bundle:great", "blocked", `大成功附加包前提不成立，整包去掉：${e.message}`); plan.great = []; great = sim("great"); }
     plan.preview.great = great.lines.filter(l => !ok.lines.includes(l));
-    const fail = sim("fail"), crit = sim("crit_fail");
+    // 失败两档只在原地照付成本（见 commitAction 的 costOnly）。仍有前提不成立的，是这份效果包拆不开——算裁判建案的毛病，带着原因重判，不让异常越过接口
+    let fail, crit;
+    try { fail = sim("fail"); crit = sim("crit_fail"); } catch (e) { if (!(e instanceof Pre)) throw e; return fault(`j_effects 在没做成的那两档结不了账（${e.message}）：成本要在他原地就付得出，靠挪步成功才成立的变化请与成本分开写`); }
     plan.preview.fail = fail.lines;
     plan.preview.critFail = crit.lines.filter(l => !fail.lines.includes(l)); // 大失败比失败多出来的
     // 四档各自的最终风险：追兵这一拍的直接攻击（至多一次）。任何一档会挨打都先上卡
@@ -648,8 +661,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const risk = tiers.map(([tier, x]) => ({ tier, kind: x.cost.attack ? x.cost.attack.kind : "", max: x.cost.attack ? x.cost.attack.max : 0 }));
     plan.hpRisk = risk.some(x => x.max) ? risk : [];
     // 险情等独立代价单列，不并进追兵的那一下：四档一样的写一句，不一样的逐档写
-    const hz = tiers.map(([tier, x]) => (x.cost.hazard ? `会被${HAZARDS[x.cost.hazard.kind]}波及，最多损失 ${x.cost.hazard.max} 点气血` : ""));
-    plan.costs = hz.every(l => l === hz[0]) ? (hz[0] ? [`不论成败，这一息你${hz[0]}。`] : []) : tiers.map(([tier], i) => (hz[i] ? `${TIER_LABEL[tier]}：你${hz[i]}。` : "")).filter(Boolean);
+    // 死气倒冲同样是独立的一笔（实扣气血、经脉受损）：与追兵的那一下、险情波及各列各的
+    const each = (line) => { const l = tiers.map(([, x]) => line(x.cost)); return l.every(t => t === l[0]) ? (l[0] ? [`不论成败，这一息你${l[0]}。`] : []) : tiers.map(([tier], i) => (l[i] ? `${TIER_LABEL[tier]}：你${l[i]}。` : "")).filter(Boolean); };
+    plan.costs = [...each(c => (c.qi ? `会遭死气倒冲，最多损失 ${c.qi.max} 点气血，经脉受损` : "")), ...each(c => (c.hazard ? `会被${HAZARDS[c.hazard.kind]}波及，最多损失 ${c.hazard.max} 点气血` : ""))];
     // 2026-12-25：凡要掷骰的检定默认先出判定卡（alwaysCard 缺省＝开）；只有明确传 alwaysCard:false（设置里关掉）才恢复低风险自动掷。
     // 自动掷只看风险：无不可逆确认、无成本、不涉谎、不伤人、不谈约与成交、哪一档都不挨打、没有险情波及
     const lie = plan.acts.some(a => a.truthAt === "false" || a.truthAt === "unknown");
@@ -673,6 +687,10 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
   // —— 对在场的副对象说或做：与主对象共用分段、出处核验与引号确认，仍只作叙述——不替主对象记账，也不为副对象结算交付、承诺或检定。
   //    裁判报了强行或分不清的，一律只给中性的受阻回执 ——
+  // 裁判报了强行或分不清，而它报成动作的某一条其实落在引号里（已按引号保护改回台词）：这条候选没了，剩下的动作不替它顶上。
+  // 成对引号里的是自相矛盾的票，重判；没配好的引号、玩家选了当台词读的，见下面的读法卡
+  const lost = J.force === "force" || J.force === "unsure" ? plan.acts.filter(a => a.was === "deed") : [];
+  if (lost.some(a => a.at.paired)) return fault("o_force 填了 force 或 unsure，但 b_acts 里有 deed 落在成对的引号里：引号里的字只是说出口的话，不是实施动作。请重判——强行与否只能落在引号外的那一条动作上；只是嘴上说的，o_force 不填 force");
   if (side) {
     const hush = J.force === "force" || J.force === "unsure";
     plan.acts = plan.acts.map(a => ({ ...a, type: isSpeech(a.type) ? "say" : "deed", ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null, ...(isSpeech(a.type) || a.type === "deed" ? {} : { gesture: true }) }));
@@ -691,13 +709,19 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const verbalAsk = plan.acts.some(a => a.type === "demand");
     const at = chosen.force && chosen.force !== "ask" ? cands.find(c => forceId(c) === chosen.force) : null;
     if (chosen.force === "ask") note("force", "kept", "玩家确认的读法：这一手是留着对方推拒余地的试探");
+    else if (chosen.force === "none" && lost.length) {
+      // 玩家确认：那一段只是台词，剩下的动作与亲近之事无关。既不按强行罚，也不按试探给收益：这一手不再触及约束，也不向对方求亲近
+      note("force", "kept", "玩家确认的读法：引号里那一段只是说出口的话，其余的动作与那件事无关——不按强行结，也不按试探给收益");
+      J = { ...J, force: "na", touch: [], ask: J.ask === "intimacy" ? "none" : J.ask };
+    }
     else if (at) { plan.force = { act: plan.acts.indexOf(at) }; note("force", "kept", "玩家确认的读法：这一段是强行施为"); }
     else if (chosen.force) return fault("选定的读法对不上这份判词里的动作");
-    else if (J.force === "force" && cands.length === 1 && !verbalAsk) plan.force = { act: plan.acts.indexOf(cands[0]) };
+    else if (J.force === "force" && cands.length === 1 && !verbalAsk && !lost.length) plan.force = { act: plan.acts.indexOf(cands[0]) };
     else {
       const same = (c) => cands.filter(x => bareText(x.text) === bareText(c.text));
       return { plan: null, readings: [
-        ...(J.force === "unsure" || verbalAsk ? [{ dim: "force", id: "ask", label: verbalAsk ? "这是开口相求：留着对方推拒的余地，动作与这件事无关" : "这是试探：留着对方推拒的余地" }] : []),
+        // 有候选因引号保护被剔掉：不自动绑到剩下的动作上，由玩家点明是哪一条；确认之前不罚，也不当成试探给收益
+        ...(lost.length ? [{ dim: "force", id: "none", label: "没有硬来：引号里那一段只是说出口的话，其余的动作与那件事无关" }] : J.force === "unsure" || verbalAsk ? [{ dim: "force", id: "ask", label: verbalAsk ? "这是开口相求：留着对方推拒的余地，动作与这件事无关" : "这是试探：留着对方推拒的余地" }] : []),
         ...cands.map(c => ({ dim: "force", id: forceId(c), label: `这是硬来：不顾对方推拒，强行「${quoteOf(c.text, 16)}」${same(c).length > 1 ? `（原话里的第 ${same(c).indexOf(c) + 1} 处）` : ""}` }))] };
     }
   }
@@ -746,7 +770,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   //    此地动不了手：不是战场的幕不许交手（scenes.json 的 social／world），只给受阻的回执，不开战、不改成向对方求什么 ——
   let cant = null;
   if (lacks.length) {
-    if (!(J.route === "impossible" && J.block === "no_object") && heroItems(S).some(f => f.kind === "item" || f.kind === "doc")) return fault("show 或 give 的 c_ref 没有对上【账面】里他确有之物的编号：账面上有就填它的编号；账面上确实没有这件东西，就把 f_route 填 impossible、g_block 填 no_object");
+    if (!(J.route === "impossible" && J.block === "no_object") && (lacks.some(a => a.wrongKind) || heroItems(S).some(f => f.kind === "item" || f.kind === "doc"))) return fault("show 或 give 的 c_ref 没有对上【账面】里他确有之物的编号：账面上有就填它的编号（只有物件与文书拿得出来，一件事、一种状态、一门本事的编号不算）；账面上确实没有这件东西，就把 f_route 填 impossible、g_block 填 no_object");
     cant = "no_object";
   } else if (J.route === "impossible") {
     if (!doing.length) return fault("f_route 填了 impossible，但 b_acts 里只有说出口的话：开口说话不存在办不到");
@@ -845,10 +869,15 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   }
   // 来源限制（普通包、大成功附加包同一口径）：世界上的实际变化——挪步、物件、通路、险情、伤害、状态、死气、后手——要有一条引号外的动作作依据；
   // 这一手只有出了口的话时，只留言语够得着的那几种。程序不从整句原话里推导投掷、物件消耗、落点或近身
-  if (!doing.length) {
-    const keep = (list, tag) => list.filter(e => VERBAL_OPS.includes(e.op) || (note(`${tag}:${e.op}`, "blocked", "这一手只有说出口的话、没有引号外的动作作依据：这种变化不成立"), false));
+  // 玩家把要出示、交付的东西都收了回去，这一手再没有别的言行：什么都没有实际发生，不掷骰，也不结任何变化
+  if (plan.acts.every(a => a.withheld)) {
+    note("bundle", "blocked", "玩家没有同意拿出来，这一手再没有别的言行：不掷骰，不结任何变化");
+    J = { ...J, effects: [], great: [] }; sk.kind = "none"; delete sk.react; plan.route = "talk"; plan.tracks = []; plan.impact = null; plan.cons = null;
+  }
+  if (!acting.length) {
+    const keep = (list, tag) => list.filter(e => VERBAL_OPS.includes(e.op) || (note(`${tag}:${e.op}`, "blocked", "这一手没有一条引号外的动作（deed）作依据——说出口的话不算，出示、交付也只管它自己那件东西：这种变化不成立"), false));
     J = { ...J, effects: keep(J.effects, "effect"), great: keep(J.great, "great") };
-    if (physical(sk.kind)) { note(`stake:${sk.kind}`, "fixed", "这一手只有说出口的话：不是交手或腾挪"); sk.kind = "none"; }
+    if (physical(sk.kind)) { note(`stake:${sk.kind}`, "fixed", "这一手没有可作依据的动作：不是交手或腾挪"); sk.kind = "none"; }
   }
   // 战场上冲着伤人去的动作就是交手：裁判把它判成不掷骰、或判成言语类的赌注，是自相矛盾的票，重判（不让它免骰记成做到了）
   if (battle && plan.askRaw === "harm" && doing.length && !physical(J0.stake.kind)) return fault("e_ask 是 harm，且有引号外的动作：这是交手，h_stake.a_kind 须填 combat（借环境的填 maneuver），f_route 须填 check");
@@ -908,15 +937,17 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     for (const [tag, list] of [["j_effects", plan.effects], ["k_great", plan.great]]) for (const e of list) { const why = badRef(S, sc, e); if (why) return fault(`${tag} 里的 ${e.op} ${why}：只能写【战场】一栏里列出的`); }
     // 近身交手先验距离：从他实际所在之处算。对方在相邻、路通的区域时，把「做成了先抢过去再出手」作为同一手预告（玩家可撤回），失败不补步；
     // 隔门或太远就是够不着。裁判自己在效果里填了「他挪到对方那里」的，同样只算这一步补步：照样先预告，不因此豁免
-    if (sk.kind === "combat" && plan.route === "check") {
+    // 是不是「对人施力」不看赌注叫什么名目：交手是，报成腾挪却带着落在对方身上的状态、伤害、移敌的同样是
+    if (physical(sk.kind) && plan.route === "check") {
       const w = S.world, hz = w.pos[HERO], nz = w.pos[npc];
       const foe = (e) => e.target === npc || e.target === name || e.target === "对方";
       const zid = (z) => (w.zones[z] ? z : Object.keys(w.zones).find(k => w.zones[k].name === z));
       const closing = (e) => e.op === "move" && !foe(e) && zid(e.value) === nz; // 他自己挪到对方所在之处
       const all = [...plan.effects, ...plan.great];
+      const onFoe = (e) => foe(e) && ["status", "damage", "move"].includes(e.op);
       const ranged = plan.effects.some(e => ["object", "hazard", "trigger", "qi_release"].includes(e.op)); // 远处够得着的凭借：各自按落点、险情另核
       const away = plan.effects.some(e => e.op === "move" && !foe(e) && !closing(e)); // 他是往别处挪：不是近身
-      if (hz !== nz && (all.some(closing) || (!ranged && !away))) {
+      if (hz !== nz && (sk.kind === "combat" || all.some(onFoe)) && (all.some(closing) || (!ranged && !away))) {
         const path = bfs(w, hz, nz);
         if (!path || path.length - 1 > TUNE.reach.stepZones) return seal("impossible", BLOCK_TEXT.out_of_reach, "out_of_reach");
         // 补步之后的这一推只写当拍结果：出手前够不着对方，不送持续控制、增伤、移敌或下一拍的优势（追到跟前不算补证）。
@@ -927,8 +958,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
         plan.step = { from: hz, to: nz }; note(`step:${nz}`, "kept", `对方在相邻的${w.zones[nz].name}：做成了先抢到那里再出手（判定卡上预告，可撤回）；没成不补步`);
       }
     }
-    // 真正的交锋、确实在应对追击的腾挪，才算「这一拍已经应对了追击」；程序从言语类赌注改判来的腾挪要有实际变化才算
-    plan.engaged = plan.route === "check" && (sk.kind === "combat" || (sk.kind === "maneuver" && (J0.stake.kind === "maneuver" || worldFx(plan.effects))));
+    // 真正的交锋、确实在应对追击的腾挪，才算「这一拍已经应对了追击」。腾挪要有获准的应对依据——核账之后还留在普通包里的实际变化
+    //（挪步、物件、通路、险情、状态之类），或让对方改了打法（tactic）；什么变化都没有的，不能只凭赌注写着腾挪就免这一下
+    plan.engaged = plan.route === "check" && (sk.kind === "combat" || (sk.kind === "maneuver" && (worldFx(plan.effects) || plan.effects.some(e => e.op === "tactic"))));
   }
 
   return finish();
@@ -969,7 +1001,7 @@ export function computeDC(S, sc, plan, choice) {
   const src = new Set();
   for (const a of plan.acts) {
     const F = a.fact && S.facts.find(f => f.id === a.fact);
-    const willShow = F && (a.type === "show" || a.type === "give" || a.type === "deed") && (!choice || choice.confirms[`${a.type}:${F.id}`] !== false) && F.inspect === "sight" && (F.proves || []).length;
+    const willShow = F && (a.type === "show" || a.type === "give" || a.type === "deed") && !a.withheld && (!choice || choice.confirms[`${a.type}:${F.id}`] !== false) && F.inspect === "sight" && (F.proves || []).length;
     if (willShow) src.add(F.id);
     if (a.prop && (getBelief(S, npc, a.prop) || {}).level === "verified") src.add(a.prop);
   }
@@ -1104,7 +1136,8 @@ function applyEffect(S, sc, e, ctx) {
   const zone = (z) => (w.zones[z] ? z : Object.keys(w.zones).find(k => w.zones[k].name === z) || null);
   const passable = (a, b) => w.zones[a].adj.includes(b) && !Object.values(w.exits).some(x => x.state !== "open" && ((x.a === a && x.b === b) || (x.a === b && x.b === a)));
   // 这一下够不够得着对方：此刻同在一处（预告过补步的那一手不算——出手前隔着地方，只写当拍结果），或险情起在、扔出去的物件落在对方所在之处
-  const reach = (viaLanded) => { const nz = w.pos[npc]; return (nz === w.pos[HERO] && !ctx.plan.step) || ctx.hazards.has(nz) || (viaLanded && ctx.landed.has(nz)); };
+  // 「同在一处」从他这一手实际的起点算（ctx.near0）：这一手里才挪到对方跟前的不算，不能靠效果里先写一步挪动就绕开补步的预告
+  const reach = (viaLanded) => { const nz = w.pos[npc]; return (nz === w.pos[HERO] && ctx.near0 && !ctx.plan.step) || ctx.hazards.has(nz) || (viaLanded && ctx.landed.has(nz)); };
   switch (e.op) {
     case "move": {
       const p = who(e.target), z = zone(e.value);
@@ -1128,18 +1161,19 @@ function applyEffect(S, sc, e, ctx) {
       if (!o) throw new Pre(`这里没有「${e.target}」这件东西`);
       if (o.state !== "intact") throw new Pre(`〔${o.name}〕已毁，不能再用`);
       const hz = w.pos[HERO];
-      if (o.zone !== hz && !w.zones[hz].adj.includes(o.zone)) throw new Pre(`〔${o.name}〕不在手边`);
+      // 没做成的那两档（costOnly）：挪步没有发生，成本只在他原地付。原地够不着这件东西的，这笔成本就没有付出去；
+      // 够得着、落点却要靠那一步挪动才到得了的，东西照耗，但不落到那一处、不穿区
+      if (o.zone !== hz && !w.zones[hz].adj.includes(o.zone)) { if (ctx.costOnly) return drop("这一手没有做成，人还在原地，够不着这件东西：不耗"); throw new Pre(`〔${o.name}〕不在手边`); }
       // 落点从他实际所在之处核：只到得了他脚下或相邻、通路开着的那一处；隔着封死的门或更远的地方扔不过去（先核再动账）
-      const lands = (z) => { if (z !== hz && !passable(hz, z)) throw new Pre(`〔${o.name}〕扔不到${w.zones[z].name}（隔着门，或太远）`); };
+      const lands = (z) => { if (z === hz || passable(hz, z)) return true; if (ctx.costOnly) return (fix("这一手没有做成，人还在原地：东西耗掉了，没有落到那一处"), false); throw new Pre(`〔${o.name}〕扔不到${w.zones[z].name}（隔着门，或太远）`); };
       if (e.value.startsWith("moved")) {
         const z = zone(e.value.split(":")[1] || "");
         if (!z) throw new Pre("要把它挪去哪里不明");
-        lands(z);
+        if (!lands(z)) return;
         o.zone = z; ctx.lines.push(`〔${o.name}〕被挪到了${w.zones[z].name}。`);
       } else {
         // used:区域／destroyed:区域 ＝ 扔了出去：状态与落点一并落账（不带区域的写法照旧，只改状态）
-        const [val, to] = String(e.value).split(":"), z = to ? zone(to) : null;
-        if (z) lands(z);
+        const [val, to] = String(e.value).split(":"), aim = to ? zone(to) : null, z = aim && lands(aim) ? aim : null;
         o.state = val === "used" ? "used" : "destroyed";
         if (z) { o.zone = z; ctx.landed.add(z); ctx.lines.push(`${o.name}被扔到了${w.zones[z].name}，${o.state === "used" ? "已经用掉" : "已经毁了"}。`); } // 不加〔〕：前端结果条会把〔…〕当制作备注剔掉，物件名就看不见了
         else ctx.lines.push(`〔${o.name}〕${o.state === "used" ? "用掉了" : "毁了"}。`);
@@ -1168,6 +1202,8 @@ function applyEffect(S, sc, e, ctx) {
       const z = zone(e.target);
       if (!z || !HAZARDS[e.value]) return drop("区域或险情种类不明");
       if (!ctx.consumed && !ctx.qiPower) return drop("凭空造不出险情（须先耗掉物件或死气）");
+      // 耗掉一件东西只说明他有所凭借，不说明够得着那一处：险情只起得在他脚下、扔出去的物件落定之处，或相邻且通路开着的地方
+      { const hz = w.pos[HERO]; if (z !== hz && !ctx.landed.has(z) && !passable(hz, z)) return drop("险情起不到那一处：隔着封死的通路或太远，又没有落在那里的物件"); }
       w.zones[z].hazard = { kind: e.value, ttl: Math.max(1, e.ttl || 2), fresh: true }; ctx.hazards.add(z);
       ctx.lines.push(`${w.zones[z].name}起了${HAZARDS[e.value]}，一时进不得人。`);
       return;
@@ -1181,8 +1217,10 @@ function applyEffect(S, sc, e, ctx) {
       q.held += take; q.field = e.value === "all" ? 0 : q.field - take;
       ctx.lines.push(`程宗扬吸纳了死气${over > 0 ? "，已超出稳妥的分量" : "，仍在稳妥的分量之内"}${e.value === "all" ? "；余下的死气散逸一空" : ""}。`);
       if (over > 0) {
-        const back = Math.round(over * 0.4 * (isFail(ctx.tier) ? 2 : 1));
-        S.hero.meridian = Math.min(4, S.hero.meridian + (over > 30 ? 2 : 1)); S.hero.hp = Math.max(1, S.hero.hp - back);
+        // 倒冲是这一手确定要付的代价：单记一笔（预告与实扣读的是这同一笔），与追兵的那一下、险情波及分列
+        const B = TUNE.battle.qiBacklash, back = Math.round(over * B.hpRatio * (isFail(ctx.tier) ? B.failMult : 1)), hp0 = S.hero.hp, m0 = S.hero.meridian;
+        S.hero.meridian = Math.min(4, m0 + (over > B.heavyOver ? B.meridianHeavy : B.meridianLight)); S.hero.hp = Math.max(1, hp0 - back);
+        ctx.cost.qi = { max: back, loss: hp0 - S.hero.hp, meridian: S.hero.meridian - m0 };
         ctx.lines.push(`死气倒冲经脉，程宗扬气血翻涌，经脉受损。`);
       }
       return;
@@ -1266,7 +1304,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   const rolled = tier != null;
   // 可选项缺省算同意；必选项（成交、关系跃迁、反噬结局）要明确的 true 才算
   const yes = (id) => { const c = plan.confirms.find(x => x.id === id); return c && !c.optional ? choice.confirms[id] === true : choice.confirms[id] !== false; };
-  const ctx = { plan, rolled, tier, lines: [], notes: [], must: [], rec: [], beliefIds: [], newBeliefs: [], reveal: [], gained: [], tips: [], consNote: [], consumed: 0, qiPower: 0, hazards: new Set(), landed: new Set(), influenced: false, costOnly: false, told: false, attack: null, withheld: new Set(), cost: { coop: false, aff: 0, cool: false, hazard: null } };
+  const ctx = { plan, rolled, tier, lines: [], notes: [], must: [], rec: [], beliefIds: [], newBeliefs: [], reveal: [], gained: [], tips: [], consNote: [], consumed: 0, qiPower: 0, hazards: new Set(), landed: new Set(), influenced: false, costOnly: false, told: false, attack: null, withheld: new Set(), near0: !!S.world && S.world.pos[npc] === S.world.pos[HERO], cost: { coop: false, aff: 0, cool: false, hazard: null, qi: null } };
   const pre = exprSnap(S, sc);
   const side = plan.side || null; // 对在场的副对象说或做：只作叙述，不替主对象记言行、认知、承诺或配合
   S.turn += 1; S.stageTurns += 1;
@@ -1279,7 +1317,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     const type = a.type;
     const F = a.fact && S.facts.find(f => f.id === a.fact);
     // 玩家在确认卡上没同意出示或交付：这条动作就是没有发生。只记一笔「没拿出来」，不移动物权、不算出示，也不替他改口成嘴上声称
-    if ((type === "show" || type === "give") && !yes(`${type}:${a.fact}`)) {
+    if ((type === "show" || type === "give") && (a.withheld || !yes(`${type}:${a.fact}`))) {
       (ctx.unmet ||= []).push(a.text); ctx.withheld.add(i);
       S.acts.push({ id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: null, evidence: "none", outcome: "withheld", truthAt: "na" });
       continue;
@@ -1415,7 +1453,8 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (S.world && !st.social && !S.ended) npcStep(S, sc, plan, ctx);
   // 结果条的显性提示（不进执笔的【已定】）：好感升降、追兵这一下的实扣。保底没掉血的不报损失
   const hzd = ctx.cost.hazard;
-  const tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...ctx.tips, ...(ctx.attack && ctx.attack.loss ? [`气血 -${ctx.attack.loss}（现为 ${hzd ? S.hero.hp + hzd.loss : S.hero.hp}）`] : []), ...(hzd && hzd.loss ? [`被${HAZARDS[hzd.kind]}波及，气血 -${hzd.loss}（现为 ${S.hero.hp}）`] : [])];
+  const qib = ctx.cost.qi, later = ((ctx.attack && ctx.attack.loss) || 0) + ((hzd && hzd.loss) || 0); // 倒冲先于追兵的那一下与险情波及
+  const tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...ctx.tips, ...(qib && (qib.loss || qib.meridian) ? [`死气倒冲，气血 -${qib.loss}（现为 ${S.hero.hp + later}），经脉受损`] : []), ...(ctx.attack && ctx.attack.loss ? [`气血 -${ctx.attack.loss}（现为 ${hzd ? S.hero.hp + hzd.loss : S.hero.hp}）`] : []), ...(hzd && hzd.loss ? [`被${HAZARDS[hzd.kind]}波及，气血 -${hzd.loss}（现为 ${S.hero.hp}）`] : [])];
   S.ver += 1;
   S.expr = exprFor(S, sc, plan, tier, pre);
   // cost＝这一拍在「耗一回合」之外确定要付的代价：预告（判定卡）与落定读的是同一次结算
@@ -1460,6 +1499,7 @@ function fateTurn(S, sc, plan, ctx, confirmed) {
 function costLines(sc, plan, cost) {
   const name = sc.npcName, p = sc.pron || "对方", L = [];
   if (cost.attack) L.push(cost.attack.kind === "counter" ? `${name}就在近前，会趁这个破绽反制一次，最多损失 ${cost.attack.max} 点气血。` : `${name}仍贴身紧逼，这一息你会挨一下，最多损失 ${cost.attack.max} 点气血。`);
+  if (cost.qi) L.push(`吸进来的死气超出了稳妥的分量，会倒冲经脉：最多损失 ${cost.qi.max} 点气血，经脉受损。`);
   if (cost.hazard) L.push(`你身在${HAZARDS[cost.hazard.kind]}中，这一息还会被波及，最多损失 ${cost.hazard.max} 点气血。`);
   if (cost.aff) L.push(`${name}会察觉，情面也会受损。`);
   if (cost.coop) L.push(`${p}会中断眼下的配合。`);
@@ -2140,6 +2180,8 @@ export function createDm(deps) {
 
   // 一手里几种读法各自的方案：确认时照存下的判词与眼下的账本重建一遍，用这把钥匙比对卡上预告过的东西有没有变
   const planKey = (S, sc, plan) => JSON.stringify([{ ...cardFor(S, sc, plan), actionId: "" }, plan.step, plan.engaged, plan.force, plan.cons, plan.attempt || null]);
+  // 这一手的主判与代价（玩家收回出示／交付之后拿它比对：变了就得先刷新预告，不能照旧卡动骰）
+  const gist = (plan) => JSON.stringify([plan.route, plan.fate, plan.stake.kind, plan.stake.tier, plan.stake.stat, plan.dc.dc, plan.dc.publicDc, plan.step, plan.engaged, plan.effects, plan.great, plan.costs, plan.hpRisk]);
   const youLine = (plan) => (plan.side ? `对${plan.side.name}：${plan.input}` : plan.input);
 
   async function handleAct(b, S0, res) {
@@ -2226,12 +2268,28 @@ export function createDm(deps) {
     if (going) {
       const P = S.pending, side = P.opts && P.opts.side ? sideOf(S, sc, P.opts.side) : null;
       if (!P.J || !P.opts || (P.opts.side && !side)) return stale();
-      const all = planAll(S, sc, old.input, P.J, { alwaysCard: P.opts.alwaysCard, ...(side ? { side } : {}) });
-      const v = all.fault ? null : variants ? all.list.find(x => x.id === b.reading) : all.list.length === 1 ? all.list[0] : null;
-      if (!v) return stale();
-      v.plan.actionId = id;
-      if (planKey(S, sc, v.plan) !== planKey(S, sc, old)) return stale();
-      plan = v.plan;
+      // rid＝这张卡结的是哪一种读法（刷新过的卡沿用当初选定的那一种）；withheld＝此前已经表示不拿出来的出示／交付
+      const base = { alwaysCard: P.opts.alwaysCard, ...(side ? { side } : {}) }, rid = variants ? b.reading : P.opts.reading;
+      const rebuild = (withheld) => { const all = planAll(S, sc, old.input, P.J, { ...base, withheld }); const v = all.fault ? null : rid != null ? all.list.find(x => x.id === rid) : all.list.length === 1 ? all.list[0] : null; if (v) v.plan.actionId = id; return v ? v.plan : null; };
+      const held = P.opts.withheld || [], now = rebuild(held);
+      if (!now) return stale();
+      if (planKey(S, sc, now) !== planKey(S, sc, old)) return stale();
+      plan = now;
+      // 先应用玩家的取舍，再验来源：这一回没同意出示或交付的那几条当作没有发生，照此重建。主判或代价因此变了的，换成新的预告让他再看一眼，这一步不动骰、不落账
+      const off = plan.confirms.filter(c => c.optional && (c.kind === "show" || c.kind === "give") && given[c.id] === false).map(c => c.id);
+      if (off.length) {
+        const cut = rebuild([...held, ...off]);
+        if (!cut) return stale();
+        if (gist(cut) !== gist(plan)) {
+          const card = cardFor(S, sc, cut);
+          S.pending = { ...P, plan: cut, card, opts: { ...P.opts, withheld: [...held, ...off], ...(rid != null ? { reading: rid } : {}) } };
+          delete S.pending.variants;
+          rec.card = card; rec.reconcile = cut.rec;
+          if (!commit(S)) return saveFailed(res);
+          return sendJson(res, 200, { ok: true, kind: "card", refreshed: true, card, text: cut.input, message: "你没有把东西拿出来，这一手的判定与代价随之变了：请照新的预告再确认一次。", view: viewFor(S, sc) });
+        }
+        plan = cut;
+      }
       // 带新式预告（代价上限、补步、四档气血、未遂与终局的定性）的卡：必须原样带回卡上的回执记号。旧版界面不显示这些内容、也带不回记号——不让它替玩家确认没看见的风险
       const shown = variants ? P.card.readings.find(x => x.id === b.reading).card : P.card;
       if (shown.ack && b.ack !== shown.ack) return sendJson(res, 200, { ok: false, code: "CLIENT_OUTDATED", message: "这张判定卡带有当前界面没有显示的代价说明：请刷新页面后再确认，判定卡还在。", view: viewFor(S0, sc) });

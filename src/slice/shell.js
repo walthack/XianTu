@@ -2382,6 +2382,14 @@ export function createShell(window, boot) {
       focusInput()
       return
     }
+    if (r.kind === 'card') {
+      // 收回了要出示／交付的东西，判定或代价随之变了：服务端换了一张新的预告，照新卡再确认
+      st.picks = {}
+      st.reading = ''
+      st.banner = r.message || ''
+      render()
+      return
+    }
     if (r.kind === 'revised') {
       st.draft = st.lastInput || r.text || ''
       st.verb = 'act'
