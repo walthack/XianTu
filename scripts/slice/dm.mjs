@@ -665,9 +665,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const each = (line) => { const l = tiers.map(([, x]) => line(x.cost)); return l.every(t => t === l[0]) ? (l[0] ? [`不论成败，这一息你${l[0]}。`] : []) : tiers.map(([tier], i) => (l[i] ? `${TIER_LABEL[tier]}：你${l[i]}。` : "")).filter(Boolean); };
     plan.costs = [...each(c => (c.qi ? `会遭死气倒冲，最多损失 ${c.qi.max} 点气血，经脉受损` : "")), ...each(c => (c.hazard ? `会被${HAZARDS[c.hazard.kind]}波及，最多损失 ${c.hazard.max} 点气血` : ""))];
     // 2026-12-25：凡要掷骰的检定默认先出判定卡（alwaysCard 缺省＝开）；只有明确传 alwaysCard:false（设置里关掉）才恢复低风险自动掷。
-    // 自动掷只看风险：无不可逆确认、无成本、不涉谎、不伤人、不谈约与成交、哪一档都不挨打、没有险情波及
+    // 自动掷只看风险：无不可逆确认、无成本、不涉谎、不伤人、不谈约与成交、哪一档都不挨打、没有险情波及；有补步的一律先出卡（位移要先预告、可撤回）
     const lie = plan.acts.some(a => a.truthAt === "false" || a.truthAt === "unknown");
-    plan.auto = opts.alwaysCard === false && !plan.confirms.length && !plan.hpRisk.length && !plan.costs.length && sk.risk === "low" && ["belief", "will", "maneuver"].includes(sk.kind) && !lie && ![...plan.effects, ...plan.great].some(e => COST_OPS.includes(e.op) || ["damage", "trigger", "exit"].includes(e.op));
+    plan.auto = opts.alwaysCard === false && !plan.step && !plan.confirms.length && !plan.hpRisk.length && !plan.costs.length && sk.risk === "low" && ["belief", "will", "maneuver"].includes(sk.kind) && !lie && ![...plan.effects, ...plan.great].some(e => COST_OPS.includes(e.op) || ["damage", "trigger", "exit"].includes(e.op));
     return { plan };
   };
   // 免骰、整手锁死的四种（先后见下）：致命反噬的警告 warn、警告后的终局 breach、明确用强未遂 attempt、办不到 impossible。

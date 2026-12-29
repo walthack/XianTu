@@ -897,6 +897,32 @@ const MILL = 'v7:mill'
     }
   })
 
+  test('B4 补步推击低风险、关掉常规判定卡：仍强制出卡预告补步，撤回不耗回合，确认后只结算一次', async () => {
+    const raw = { ...T2.nextJudge, h_stake: stake('maneuver', '身法', { e_risk: 'low' }), j_effects: [fx('move', '程宗扬', 'hall'), fx('status', 'su_daji', '受制', 2)], k_great: [fx('damage', 'su_daji', 'mid')] }
+    const plan = only(yard('yard', 'hall'), sc, T2.input, raw, { alwaysCard: false })
+    assert.deepEqual([plan.step, plan.auto], [T2.expected.step, false])
+    const s = await start([fullJudge(raw)])
+    const disk = s.saved()
+    disk.world.pos[HERO] = 'yard'; disk.world.pos.su_daji = 'hall'
+    writeFileSync(s.file, JSON.stringify(disk))
+    const t = await start([fullJudge(raw), fullJudge(raw)], { dirs: s.dirs, save: s.save })
+    const c = await t.api('act', { save: t.save, text: T2.input, alwaysCard: false })
+    assert.equal(c.kind, 'card')
+    assert.match(c.card.step, /抢到/)
+    assert.deepEqual([t.saved().turn, t.saved().dice.cursor], [0, 0], '出卡：回合与骰游标不动')
+    const back = await t.api('resolve', { save: t.save, actionId: c.card.actionId, choice: 'abandon' })
+    assert.deepEqual([back.kind, t.saved().turn, t.saved().dice.cursor, t.saved().world.pos[HERO]], ['abandoned', 0, 0, 'yard'], '撤回不耗回合')
+    const c2 = await t.api('act', { save: t.save, text: T2.input, alwaysCard: false })
+    assert.equal(c2.kind, 'card')
+    const body = { save: t.save, actionId: c2.card.actionId, choice: 'roll', confirms: {}, ack: c2.card.ack }
+    const r = await t.api('resolve', body)
+    assert.equal(r.kind, 'result')
+    await wait()
+    const again = await t.api('resolve', body)
+    assert.equal(again.replay, true)
+    assert.deepEqual([t.saved().turn, t.saved().dice.cursor], [1, 1], '确认后只结算一次')
+  })
+
   test('B4 无落点的险情：耗掉一件东西不等于够得着门外——火起不到封死的门那边，伤害与状态也落不过去', () => {
     const mk = (door) => { const S = yard('gate', 'lane'); S.world.exits.door.state = door; S.world.objects.bench.zone = 'gate'; return S }
     const raw = { a_read: '砸石凳引火', b_acts: [act('抄起石凳砸过去')], e_ask: 'harm', f_route: 'check', h_stake: stake('combat'), j_effects: [fx('object', 'bench', 'used'), fx('hazard', 'lane', 'fire')], k_great: [fx('damage', 'su_daji', 'mid'), fx('status', 'su_daji', '受制', 2)], n_touch: [], o_force: 'na' }
