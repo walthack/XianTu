@@ -54,6 +54,42 @@
      "tint": "#5b6fae"
     }
    }
+  },
+  "judge": {
+   "retryBudget": 3
+  },
+  "reach": {
+   "stepZones": 1,
+   "moveZones": 2
+  },
+  "battle": {
+   "dc": {
+    "combat": 15,
+    "maneuver": 12
+   },
+   "damageUp": {
+    "offBalance": 1.3,
+    "great": 1.25
+   },
+   "statusTtlMax": 2,
+   "hazardDamage": 15,
+   "qiBacklash": {
+    "hpRatio": 0.4,
+    "failMult": 2,
+    "heavyOver": 30,
+    "meridianLight": 1,
+    "meridianHeavy": 2
+   }
+  },
+  "pursuit": {
+   "counter": 12,
+   "expose": 8,
+   "hpFloor": 1,
+   "idlePolicy": "甲",
+   "idlePolicyStatus": "待用户确认（共识方案第 10 节）：贴身追杀时普通说话与闲动作没有解围，甲＝成败都挨一次；乙＝成功免伤；丙＝失败免伤。未答复前按甲"
+  },
+  "social": {
+   "critFailAffinity": 2
   }
  }
 }

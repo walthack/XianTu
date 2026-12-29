@@ -199,7 +199,7 @@ DM.bindSource(source)
 // 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
 const judged = (input, kind, effects, over = {}) => ({
   a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
-  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [], ...over,
+  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [], n_touch: [], o_force: 'na', ...over, // o_force：对话／动作第二批甲起必填（与亲近无关填 na）
 })
 function battle(scene) {
   const sc = DM.scenesNow()[scene], S = DM.newSession(scene)
@@ -207,7 +207,8 @@ function battle(scene) {
   const turn = (input, kind, effects, tier = 'success', over = {}) => {
     const judge = DM.normJudge(judged(input, kind, effects, over))
     assert.equal(judge.acts[0].type, over.b_acts ? over.b_acts[0].b_type : 'deed', '回包里的动作类型合法：清洗后原样保留，不被改成台词')
-    const { plan } = DM.buildPlan(S, sc, input, judge)
+    const { plan, fault } = DM.buildPlan(S, sc, input, judge)
+    assert.ok(plan, `建案通过${fault ? `：${fault}` : ''}`)
     const result = DM.commitAction(S, sc, plan, { confirms: {} }, tier)
     return { result, v: DM.viewFor(S, sc) }
   }
@@ -536,7 +537,8 @@ test('湖畔第二手反击命中与援军到场同回合（真实结算）：�
     const t2 = b.turn('我试着侧身闪开她这一击', kind2, [], tier2)
     return { hp0, hp1: t1.v.hero.hp, t2 }
   }
-  const hit = run('maneuver', 'fail'), lines = hit.t2.result.lines.join('')
+  // 第二手按交手失败结（反击 12）：什么效果都没有的腾挪不算应对了追击，按贴身暴露结，不是反击（对话／动作第二批甲 B9）
+  const hit = run('combat', 'fail'), lines = hit.t2.result.lines.join('')
   assert.match(lines, /苏妲己反手一击，程宗扬挨了一记。/)
   assert.match(lines, /小紫与萧遥逸赶到湖畔/, '同一回合援军到场')
   assert.equal(hit.t2.v.hero.hp, hit.hp1 - 12, '这一回合确实挨了打')

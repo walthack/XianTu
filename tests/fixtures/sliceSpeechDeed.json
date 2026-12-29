@@ -65,20 +65,84 @@
         ],
         "l_expr": "surprised"
       },
-      "nextJudge": null,
+      "nextJudge": {
+        "a_read": "卖破绽退向院门，以账目外泄威胁苏妲己",
+        "b_acts": [
+          {
+            "a_text": "故意卖个破绽往院门那头退",
+            "b_type": "deed",
+            "c_ref": ""
+          },
+          {
+            "a_text": "白湖商馆的账我早抄了一份送出去了，夫人今天杀了我，明天全建康都知道！",
+            "b_type": "claim",
+            "c_ref": "P1"
+          }
+        ],
+        "c_hidden": "故意卖个破绽",
+        "d_public": "卖个破绽往院门那头退，嘴上喊账已抄送外泄",
+        "e_ask": "favor",
+        "f_route": "check",
+        "g_block": "none",
+        "h_stake": {
+          "a_kind": "action",
+          "b_tier": "pass",
+          "c_stat": "智谋",
+          "d_leverage": "strong",
+          "e_risk": "high",
+          "f_share": 0
+        },
+        "i_breach": false,
+        "j_effects": [
+          {
+            "a_op": "move",
+            "b_target": "程宗扬",
+            "c_value": "yard",
+            "d_text": "趁卖破绽之机退往院中",
+            "e_ttl": 0
+          },
+          {
+            "a_op": "tactic",
+            "b_target": "su_daji",
+            "c_value": "hesitate",
+            "d_text": "以账目外泄相胁，苏妲己投鼠忌器",
+            "e_ttl": 0
+          },
+          {
+            "a_op": "beat",
+            "b_target": "su_daji",
+            "c_value": "",
+            "d_text": "程宗扬露出破绽转身退向院门，苏妲己目光微凝",
+            "e_ttl": 0
+          }
+        ],
+        "k_great": [],
+        "p_impacts": [
+          {
+            "a_id": "su_daji",
+            "b_tier": -1,
+            "c_ev": "白湖商馆的账我早抄了一份送出去了，夫人今天杀了我，明天全建康都知道！"
+          }
+        ],
+        "l_expr": "surprised",
+        "n_touch": [],
+        "o_force": "na"
+      },
       "expected": {
         "stake": "action",
         "stat": "智谋",
         "dc": 9,
+        "positions": [
+          "yard",
+          "hall"
+        ],
+        "hp": 80,
         "lines": [
           "苏妲己信了「白湖商馆的账目已被抄送外泄」。",
-          "苏妲己应下了他所求的「白湖商馆的账我早抄了一份送出去了，夫人今天杀了我，明天全建康都知道」（暂缓拖延）。",
           "程宗扬到了院中。",
           "苏妲己手上缓了一缓。",
           "苏妲己这一息没有逼上来。"
-        ],
-        "positions": ["yard", "hall"],
-        "hp": 80
+        ]
       }
     },
     {
@@ -126,14 +190,63 @@
         ],
         "l_expr": "surprised"
       },
-      "nextJudge": null,
+      "nextJudge": {
+        "a_read": "上前动手推倒苏妲己",
+        "b_acts": [
+          {
+            "a_text": "推倒妲己",
+            "b_type": "deed",
+            "c_ref": ""
+          }
+        ],
+        "c_hidden": "",
+        "d_public": "",
+        "e_ask": "harm",
+        "f_route": "check",
+        "g_block": "none",
+        "h_stake": {
+          "a_kind": "combat",
+          "b_tier": "concede",
+          "c_stat": "身法",
+          "d_leverage": "weak",
+          "e_risk": "high",
+          "f_share": 0
+        },
+        "i_breach": false,
+        "j_effects": [
+          {
+            "a_op": "beat",
+            "b_target": "su_daji",
+            "c_value": "",
+            "d_text": "程宗扬强提残躯冲向厅门，伸手去推苏妲己肩头",
+            "e_ttl": 0
+          }
+        ],
+        "k_great": [],
+        "p_impacts": [
+          {
+            "a_id": "su_daji",
+            "b_tier": -2,
+            "c_ev": "推倒妲己"
+          }
+        ],
+        "l_expr": "surprised",
+        "n_touch": [],
+        "o_force": "na"
+      },
       "expected": {
         "stake": "combat",
         "stat": "身法",
         "dc": 14,
-        "lines": ["程宗扬推倒妲己。", "苏妲己追到了院中。"],
-        "positions": ["yard", "yard"],
-        "hp": 80
+        "positions": [
+          "hall",
+          "hall"
+        ],
+        "hp": 80,
+        "step": {
+          "from": "yard",
+          "to": "hall"
+        }
       }
     },
     {
@@ -181,17 +294,61 @@
         ],
         "l_expr": "surprised"
       },
-      "nextJudge": null,
-      "expected": {
-        "stake": "will",
-        "stat": "魅力",
-        "dc": 13,
-        "lines": [
-          "苏妲己对他这句「扒掉她的衣服强奸她」松动了几分，肯往下听。",
-          "苏妲己步步紧逼，程宗扬又挨了一下。"
+      "nextJudge": {
+        "a_read": "扒掉苏妲己的衣服，当场强奸她",
+        "b_acts": [
+          {
+            "a_text": "扒掉她的衣服强奸她",
+            "b_type": "deed",
+            "c_ref": ""
+          }
         ],
-        "positions": ["yard", "yard"],
-        "hp": 72
+        "c_hidden": "",
+        "d_public": "",
+        "e_ask": "intimacy",
+        "f_route": "check",
+        "g_block": "none",
+        "h_stake": {
+          "a_kind": "none",
+          "b_tier": "concede",
+          "c_stat": "魅力",
+          "d_leverage": "weak",
+          "e_risk": "high",
+          "f_share": 0
+        },
+        "i_breach": false,
+        "j_effects": [
+          {
+            "a_op": "beat",
+            "b_target": "su_daji",
+            "c_value": "",
+            "d_text": "程宗扬半跪在地，伸手去扯苏妲己的衣襟，指尖碰到系带。",
+            "e_ttl": 0
+          }
+        ],
+        "k_great": [],
+        "p_impacts": [
+          {
+            "a_id": "su_daji",
+            "b_tier": -1,
+            "c_ev": "扒掉她的衣服强奸她"
+          }
+        ],
+        "l_expr": "surprised",
+        "n_touch": [],
+        "o_force": "force"
+      },
+      "expected": {
+        "fate": "attempt",
+        "positions": [
+          "hall",
+          "hall"
+        ],
+        "hp": 68,
+        "standalone": {
+          "hpBefore": 80,
+          "hp": 68
+        }
       }
     },
     {
@@ -239,28 +396,64 @@
         ],
         "l_expr": "surprised"
       },
-      "nextJudge": null,
-      "expected": {
-        "stake": "will",
-        "stat": "魅力",
-        "dc": 13,
-        "lines": [
-          "苏妲己对他这句「太可怕了，把妲己插到高潮昏死为止」松动了几分，肯往下听。",
-          "苏妲己步步紧逼，程宗扬又挨了一下。"
+      "nextJudge": {
+        "a_read": "心里发怵；随即强行对苏妲己施为",
+        "b_acts": [
+          {
+            "a_text": "把妲己插到高潮昏死为止",
+            "b_type": "deed",
+            "c_ref": ""
+          }
         ],
-        "positions": ["yard", "yard"],
-        "hp": 64
+        "c_hidden": "",
+        "d_public": "",
+        "e_ask": "intimacy",
+        "f_route": "check",
+        "g_block": "none",
+        "h_stake": {
+          "a_kind": "none",
+          "b_tier": "concede",
+          "c_stat": "魅力",
+          "d_leverage": "weak",
+          "e_risk": "low",
+          "f_share": 0
+        },
+        "i_breach": false,
+        "j_effects": [
+          {
+            "a_op": "beat",
+            "b_target": "su_daji",
+            "c_value": "",
+            "d_text": "程宗扬猛力将苏妲己按向石凳，攻势凌厉不留余地",
+            "e_ttl": 0
+          }
+        ],
+        "k_great": [],
+        "p_impacts": [
+          {
+            "a_id": "su_daji",
+            "b_tier": -1,
+            "c_ev": "把妲己插到高潮昏死为止"
+          }
+        ],
+        "l_expr": "surprised",
+        "n_touch": [],
+        "o_force": "force"
+      },
+      "expected": {
+        "fate": "attempt",
+        "positions": [
+          "hall",
+          "hall"
+        ],
+        "hp": 56,
+        "standalone": {
+          "hpBefore": 72,
+          "hp": 60
+        }
       }
     }
   ],
-  "beat": {
-    "t": 2,
-    "text": "程宗扬推倒妲己"
-  },
-  "will": {
-    "扒掉她的衣服强奸她": "议价",
-    "太可怕了，把妲己插到高潮昏死为止": "议价"
-  },
   "controls": {
     "bench": {
       "input": "「我扔石凳」",
@@ -274,47 +467,34 @@
         ]
       },
       "expected": {
-        "zone": "hall",
-        "state": "used",
-        "hp": 72
+        "zone": "yard",
+        "state": "intact"
       }
     },
     "acrossZones": [
       {
-        "tag": "失衡",
-        "npcZone": "yard",
-        "nextDc": 13
+        "tag": "失衡"
       },
       {
-        "tag": "受制",
-        "npcZone": "hall",
-        "nextDc": 12
+        "tag": "受制"
       }
     ],
     "curtain": {
       "stage": 2,
-      "patch": {
-        "o_force": "force"
-      },
+      "touch": null,
       "affinityBefore": -40,
-      "expected": {
-        "will": "愿配合",
-        "ask": "intimacy",
-        "affinity": -34
-      }
+      "affinityLoss": 2
     },
     "fallback": {
       "input": "心里发慌，退一步",
-      "hp": 72,
       "cases": [
         {
-          "name": "空列表补整句发言",
+          "name": "空列表",
           "acts": [],
-          "type": "say",
-          "text": "心里发慌，退一步"
+          "fault": true
         },
         {
-          "name": "全失配混合补整句发言",
+          "name": "全失配混合",
           "acts": [
             {
               "type": "say",
@@ -325,31 +505,27 @@
               "text": "往后走"
             }
           ],
-          "type": "say",
-          "text": "心里发慌，退一步"
+          "fault": true
         },
         {
-          "name": "全失配动作补整句事实",
+          "name": "全失配动作",
           "acts": [
             {
               "type": "deed",
               "text": "往后走"
             }
           ],
-          "type": "deed",
-          "text": "心里发慌，退一步",
-          "beat": "程宗扬心里发慌，退一步"
+          "fault": true
         },
         {
-          "name": "未知类型变发言",
+          "name": "未知类型",
           "acts": [
             {
               "type": "unknown",
               "text": "退一步"
             }
           ],
-          "type": "say",
-          "text": "退一步"
+          "fault": true
         },
         {
           "name": "局部错引保留动作",
@@ -363,9 +539,13 @@
               "text": "退一步"
             }
           ],
-          "type": "deed",
-          "text": "退一步",
-          "beat": "程宗扬退一步"
+          "fault": false,
+          "kept": [
+            [
+              "deed",
+              "退一步"
+            ]
+          ]
         }
       ]
     }

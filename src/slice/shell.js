@@ -57,6 +57,7 @@ export function createShell(window, boot) {
     view: null,
     busy: '',
     card: null,
+    reading: '',
     lastInput: '',
     draft: '',
     banner: '',
@@ -717,7 +718,8 @@ export function createShell(window, boot) {
       st.es.close()
       st.es = null
     }
-    const draft = st.syncing && !v.pending && v.save === st.view.save && v.dyn.ver === st.view.dyn.ver ? st.draft : ''
+    const draft =
+      (st.syncing && !v.pending && v.save === st.view.save && v.dyn.ver === st.view.dyn.ver ? st.draft : '') || (!v.pending && v.restore) || '' // v.restore：作废的旧卡留下的原话，放回输入框供重提（不自动提交）
     store.last = sceneId
     save()
     if (fresh) for (const k of Object.keys(inspSeen)) if (k.startsWith(`${sceneId}|`)) delete inspSeen[k] // 重开这一场：察看计数从头来
@@ -726,6 +728,7 @@ export function createShell(window, boot) {
       view: v,
       card: v.pending || null,
       picks: {},
+      reading: '',
       busy: '',
       banner: '',
       stream: null,
@@ -876,7 +879,14 @@ export function createShell(window, boot) {
       `<div class="more">${(it.lines || []).map((l) => `<div>◆ ${esc(clean(l))}</div>`).join('') || (r ? '' : '<small>只是言语往来，局面未变。</small>')}${(it.notes || []).map((l) => `<small>（只有你知道）${esc(clean(l))}</small>`).join('')}${(it.tips || []).length ? `<div class="sl-tips">${it.tips.map((l) => tipHtml(clean(l))).join('')}</div>` : ''}</div></section>`
     )
   }
-  function deckCard(c) {
+  // 读法卡：服务端并列给出几种读法，各带一份完整预告。玩家选定后才显示那一份，也才能照此进行
+  const cardNow = (c) => (c && c.readings ? (c.readings.find((x) => x.id === st.reading) || {}).card || null : c)
+  function deckCard(top) {
+    const c = cardNow(top) || { ...top, title: '先选定读法', check: false, confirms: [], mentions: [], success: [], great: [], fail: [], critFail: [], costs: [], hpRisk: [], step: '', gate: '', risk: '', fate: '' },
+      unread = !!top.readings && !cardNow(top)
+    const reads = top.readings
+      ? `<div class="sl-confirm sl-readings" data-testid="card-readings"><div>这句话有几种读法，请先选定一种：</div>${top.readings.map((x) => `<label><input type="radio" name="v7-reading" value="${esc(x.id)}" ${st.reading === x.id ? 'checked' : ''}> ${esc(x.label)}</label>`).join('')}</div>`
+      : ''
     const conf = c.confirms
       .map(
         (x) =>
@@ -887,7 +897,9 @@ export function createShell(window, boot) {
                   .join('')}</table>`
               : ''
           }` +
-          (x.optional
+          (x.final
+            ? `<label class="sl-final" data-testid="card-final"><input type="checkbox" name="v7f-${esc(x.id)}" ${st.picks[x.id] === true ? 'checked' : ''}> 我已看清：确认之后这一局就此终了，不可撤回</label><small>不勾选就不能照此进行；不想走这一步请点「撤回」。</small>`
+            : x.optional
             ? `<label><input type="radio" name="v7c-${esc(x.id)}" value="1" ${st.picks[x.id] !== false ? 'checked' : ''}> 是</label><label><input type="radio" name="v7c-${esc(x.id)}" value="0" ${st.picks[x.id] === false ? 'checked' : ''}> ${esc(x.decline || '否')}</label>`
             : `<small>不可撤回；不想走这一步请点「撤回」。</small>`) +
           `</div>`,
@@ -895,15 +907,28 @@ export function createShell(window, boot) {
       .join('')
     const stakes = c.check
       ? `<small><b>成功</b>${c.success.map(esc).join('') || '事成。'}</small>${c.great.length ? `<small><b>大成功</b>另外：${c.great.map(esc).join('')}</small>` : ''}<small class="bad"><b>失败</b>${c.fail.map(esc).join('')}</small>${(c.critFail || []).length ? `<small class="bad crit"><b>大失败</b>另外：${c.critFail.map(esc).join('')}</small>` : ''}`
-      : `<small><b>这一步会</b>${c.success.map(esc).join('') || '照你说的做。'}</small>`
+      : unread
+        ? ''
+        : `<small><b>这一步会</b>${c.success.map(esc).join('') || '照你说的做。'}</small>`
+    // 服务端预告的代价：只展示，不在前端另算
+    const hp = c.hpRisk || []
+    const costs =
+      (c.step ? `<small data-testid="card-step"><b>补步</b>${esc(c.step)}</small>` : '') +
+      (c.costs || []).map((l) => `<small class="bad" data-testid="card-cost"><b>代价</b>${esc(l)}</small>`).join('') +
+      (hp.length
+        ? `<small class="bad" data-testid="card-hp"><b>气血</b>${hp.every((x) => x.text === hp[0].text) ? `无论成败，${esc(hp[0].text)}。` : hp.map((x) => `${esc(x.label)}：${esc(x.text)}`).join('；') + '。'}</small>`
+        : '')
+    // 终局确认与普通确认分开：要玩家自己勾选，前端不替他预填
+    const unsure = c.confirms.some((x) => x.final && st.picks[x.id] !== true)
+    const go = unread ? '请先选定读法' : c.check ? '确认并掷骰' : c.fate || (c.costs || []).length ? '照此进行' : '确认'
     return `<div class="un-deck" data-testid="ui-new-deck"><section class="judgement-preflight-card" data-testid="judgement-card" data-action="${esc(c.actionId)}">
       <div class="judgement-preflight-title">${c.check ? '行动判定（尚未掷骰）' : '行动确认'} · ${esc(c.title)}</div>
       ${st.lastInput ? `<div class="judgement-preflight-action">${esc(st.lastInput)}</div>` : ''}
       ${c.check ? `<div class="judgement-preflight-factors"><span>${esc(c.stat)} +${c.mod}</span><span>${esc(c.base)}</span>${c.parts.map((p) => `<span>${esc(p.label)} ${p.v > 0 ? '+' : ''}${p.v}</span>`).join('')}<span class="dc">难度 ${c.dc}</span></div>` : ''}
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
-      ${conf}${stakes}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
-      <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy ? 'disabled' : ''}>${c.check ? '确认并掷骰' : '确认'}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
+      ${reads}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
+      <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
     </section></div>`
   }
 
@@ -1009,7 +1034,8 @@ export function createShell(window, boot) {
         : `对${p.name}说什么、做什么……（可以边说边做，成不成由判定说了算）`
     return `<div class="sl-pad" data-pad="act" data-testid="verb-pad"><div class="sl-pad-h"><b>互动</b>${tgt}<i class="sp"></i><button type="button" class="sl-x" id="pad-close">收起</button></div>${list}${bar}${input(ph, '落笔')}</div>`
   }
-  const INPUT_MAX = 200,
+  // 输入上限由服务端给（tuning.json）；没取到时前端不拦，由服务端把关
+  const INPUT_MAX = (boot.limits && boot.limits.inputMax) || Infinity,
     INPUT_WARN = 20
   function inputCount() {
     const t = $('v7-text'),
@@ -1656,7 +1682,17 @@ export function createShell(window, boot) {
       if (ff) ff.onclick = () => resolve('roll', 'crit_fail') // 测试用
       overEl.querySelectorAll('.sl-confirm input[type="radio"]').forEach((r) => {
         r.onchange = () => {
-          st.picks[r.name.slice(4)] = r.value === '1'
+          if (r.name === 'v7-reading') {
+            st.reading = r.value
+            st.picks = {}
+            render()
+          } else st.picks[r.name.slice(4)] = r.value === '1'
+        }
+      })
+      overEl.querySelectorAll('.sl-confirm input[type="checkbox"]').forEach((r) => {
+        r.onchange = () => {
+          st.picks[r.name.slice(4)] = r.checked
+          render()
         }
       })
     }
@@ -2290,12 +2326,7 @@ export function createShell(window, boot) {
     if (r.kind === 'card') {
       st.card = r.card
       st.picks = {}
-      render()
-      return
-    }
-    if (r.kind === 'impossible') {
-      st.banner = `办不到：${r.reason}（这回合不算，可换个做法）`
-      st.draft = draft
+      st.reading = ''
       render()
       return
     }
@@ -2308,30 +2339,54 @@ export function createShell(window, boot) {
     if (st.verb === 'act' && !COARSE) focusInput()
   } // 触屏上不自动弹键盘，免得挡住刚出来的正文
   async function resolve(choice, forceRoll) {
-    const c = st.card
-    if (!c || st.busy) return
-    const at = boot.claim(c.actionId)
-    if (!at) return
+    const top = st.card,
+      c = cardNow(top)
+    if (!top || st.busy) return
+    if (!c && choice === 'roll') return // 读法卡：没选定读法不能照此进行
     const confirms = {}
-    for (const x of c.confirms) confirms[x.id] = st.picks[x.id] !== false
+    for (const x of c ? c.confirms : []) confirms[x.id] = x.final ? st.picks[x.id] === true : st.picks[x.id] !== false
+    if (choice === 'roll' && c.confirms.some((x) => x.final && !confirms[x.id])) return // 终局确认没勾：不替玩家确认，请求不发
+    const at = boot.claim(top.actionId)
+    if (!at) return
     if (choice === 'roll') {
       st.busy = '落账中…'
       render()
     }
     const r = await api('resolve', {
       save: st.view.save,
-      actionId: c.actionId,
+      actionId: top.actionId,
       choice,
       confirms,
+      ...(top.readings && st.reading ? { reading: st.reading } : {}),
+      ...(c && c.ack ? { ack: c.ack } : {}), // 这张卡的代价预告本界面已显示：把回执记号原样带回
       ...(forceRoll ? { forceRoll } : {}),
     })
     if (!boot.mine(at, st.card)) return
     if (needsSync(r)) return reconcile()
     st.busy = ''
-    st.card = r.view ? r.view.pending || null : c
+    st.card = r.view ? r.view.pending || null : top
     if (r.view) st.view = r.view
     if (!r.ok) {
       st.banner = r.message || '这张卡已失效。'
+      if (!st.card && r.view && r.view.restore) {
+        st.draft = r.view.restore // 卡作废：原话放回输入框，由玩家照眼下的局面重提
+        st.verb = 'act'
+      }
+      render()
+      return
+    }
+    if (r.kind === 'abandoned' && r.text && !r.replay) {
+      st.draft = r.text // 撤回：原话放回输入框
+      st.verb = 'act'
+      render()
+      focusInput()
+      return
+    }
+    if (r.kind === 'card') {
+      // 收回了要出示／交付的东西，判定或代价随之变了：服务端换了一张新的预告，照新卡再确认
+      st.picks = {}
+      st.reading = ''
+      st.banner = r.message || ''
       render()
       return
     }

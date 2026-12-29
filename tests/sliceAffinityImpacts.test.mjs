@@ -12,7 +12,7 @@ const sc = DM.scenesNow()[SCENE], NPC = sc.npc;
 const fresh = () => DM.newSession(SCENE);
 const judged = (input, extra = {}) => ({
   a_read: '读法', b_acts: [{ a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
-  h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [], ...extra,
+  h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [], n_touch: [], o_force: 'na', ...extra,
 });
 const impacts = (...rows) => ({ p_impacts: rows.map(([a_id, b_tier, c_ev]) => ({ a_id, b_tier, c_ev })) });
 /** 走一手：裁判回包 → 清洗 → 定案 → 结算。返回结算结果与定案。 */
@@ -127,11 +127,15 @@ test('B4 按实际结果结：要交到对方手里的东西，确认卡上选�
   assert.deepEqual(give({ 'give:F1': true }), { delta: 5, holder: npc });
   assert.deepEqual(give({}), { delta: 5, holder: npc }, '可选确认缺省算同意');
   assert.equal(give({ 'give:F1': false }, -2).delta, -5, '负向不看交付成没成');
-  // 账上本来就没有的东西：空手虚指，同样不按交付给正向分
+  // 账上本来就没有的东西：他手里另有别的物件时，裁判没报办不到就是编号对错了——重判，不改记成口头声称
   const S = DM.newSession(scene), ghost = '我把传国玉玺递给吕雉';
-  const { plan } = DM.buildPlan(S, chain, ghost, DM.normJudge(judged(ghost, { b_acts: [{ a_text: ghost, b_type: 'give', c_ref: 'F99' }], ...impacts([npc, 3, '把传国玉玺递给吕雉']) })));
-  assert.deepEqual(plan.unmet, [ghost], '没成事的动作留下它的原话');
+  const ghostRaw = (extra = {}) => judged(ghost, { b_acts: [{ a_text: ghost, b_type: 'give', c_ref: 'F99' }], ...impacts([npc, 3, '把传国玉玺递给吕雉']), ...extra });
+  assert.match(DM.buildPlan(S, chain, ghost, DM.normJudge(ghostRaw())).fault, /c_ref 没有对上/);
+  // 裁判报了缺物、账上也确实没有：办不到，照常过一拍，不给正向分，也不留下「声称持有」
+  const { plan } = DM.buildPlan(S, chain, ghost, DM.normJudge(ghostRaw({ f_route: 'impossible', g_block: 'no_object' })));
+  assert.deepEqual([plan.fate, plan.block, plan.unmet], ['impossible', 'no_object', []]);
   assert.equal(DM.commitAction(S, chain, plan, { confirms: {} }, null).aff.delta, 0);
+  assert.deepEqual(S.acts.map(a => [a.type, a.outcome]), [['give', 'failed']], '账上记的是没做成的交付');
 });
 
 test('B5 档位按原始类型校验：true、"2"、[3]、null 不转成数字，归零并记进核账对照；不是对象的条目同样留痕；依据先整段核对再截断', () => {
@@ -159,7 +163,7 @@ test('R2-4 出示与交付同一口径：确认、取消、缺物都按那条言
   const scene = 'v7:lvzhi_chain', chain = DM.scenesNow()[scene], npc = chain.npc;
   const run = (kind, ref, input, actText, ev, confirms, tier = 2) => {
     const S = DM.newSession(scene);
-    const raw = judged(input, { b_acts: [{ a_text: actText, b_type: kind, c_ref: ref }, ...(actText === input ? [] : [{ a_text: input.replace(actText, '').replace(/^[，,]/, ''), b_type: 'say', c_ref: '' }])], ...impacts([npc, tier, ev]) });
+    const raw = judged(input, { ...(ref === 'F99' ? { f_route: 'impossible', g_block: 'no_object' } : {}), b_acts: [{ a_text: actText, b_type: kind, c_ref: ref }, ...(actText === input ? [] : [{ a_text: input.replace(actText, '').replace(/^[，,]/, ''), b_type: 'say', c_ref: '' }])], ...impacts([npc, tier, ev]) });
     const { plan } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
     const result = DM.commitAction(S, chain, plan, { confirms }, null);
     const F1 = S.facts.find(f => f.id === 'F1');
@@ -181,8 +185,25 @@ test('R2-4 出示与交付同一口径：确认、取消、缺物都按那条言
   for (const [kind, actText] of [['show', '我向吕雉出示黑魔海密信原件'], ['give', '我将黑魔海密信原件递给吕雉']]) {
     const mixed = `${actText}，又谢过她昨夜留灯`;
     assert.equal(run(kind, 'F1', mixed, actText, '谢过她昨夜留灯', { [`${kind}:F1`]: false }).delta, 5, `${kind} 取消，道谢照结`);
-    assert.equal(run(kind, 'F99', mixed, actText, '谢过她昨夜留灯', {}).delta, 5, `${kind} 缺物，道谢照结`);
+    assert.equal(run(kind, 'F99', mixed, actText, '谢过她昨夜留灯', {}).delta, 0, `${kind} 缺物：整手办不到，只过一拍，不结好感`);
     assert.equal(run(kind, 'F1', mixed, actText, '黑魔海密信原件', { [`${kind}:F1`]: false }).delta, 0, `${kind} 取消，拿那件东西当依据的不结`);
     assert.equal(run(kind, 'F99', mixed, actText, '黑魔海密信原件', {}).delta, 0, `${kind} 缺物`);
   }
+});
+
+test('二甲 用强未遂：裁判报的好感档位正负都不结，只按配置折一次情面；裁判自称「瞒住了」不作数', () => {
+  const deed = '伸手去解她的衣带';
+  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ a_text: deed, b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
+  const loss = source.tuning.social.critFailAffinity;
+  for (const tier of [2, -2]) {
+    const S = fresh(); S.rel[NPC].affinity = 20;
+    const { plan, result } = act(S, deed, forced(tier));
+    assert.deepEqual([plan.fate, plan.impact], ['attempt', null]);
+    assert.equal(S.rel[NPC].affinity, 20 - loss, `裁判档位 ${tier}：只扣程序核准的那一次`);
+    assert.equal(result.cost.aff, loss);
+  }
+  const H = fresh(); H.rel[NPC].affinity = 20;
+  const hid = act(H, deed, forced(2, { c_hidden: '不叫她察觉', d_public: '抬手整了整衣袖' }));
+  // 察觉由程序按在场与阻隔核定：二人当面、没有遮挡，裁判写了「不叫她察觉」也不算隐瞒成功
+  assert.deepEqual([hid.plan.fate, hid.plan.attempt.perceived, H.rel[NPC].affinity, hid.result.cost.aff], ['attempt', true, 20 - loss, loss]);
 });
