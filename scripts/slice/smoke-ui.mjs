@@ -618,18 +618,18 @@ async function checkThreat(page, check) {
   await page.keyboard.press('Escape')
   check(
     '交战时显示原图：实点胸前的手读到守势文案',
-    original.lead.endsWith(`/${YARD.lead}.webp`) && original.text.includes('收了回来'),
+    original.lead.endsWith(`/${YARD.lead}.webp`) && original.text.includes('一手抬在胸前'),
     original.text.slice(0, 30),
   )
-  // 同一交战态换回真实配置，实点动作图的前手，查看层数沿用。
+  // 同一交战态换回真实配置，实点动作图的前手，姿势专文从首层开始。
   await turn({ mode: 'guard', tactic: '守势', status: [] })
   check('同幕换回动作图，恢复局部遮罩', (await portrait()).masked)
   const attire = await look('attire'),
     hands = await look('hands', [260 / 987, 880 / 1400])
   await page.keyboard.press('Escape')
   check(
-    '交战时换回动作图：实点前手续看守势文案，衣着也按交战态读取',
-    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('封着你的来路'),
+    '交战时换回动作图：实点前手读到探手封招，衣着也按交战态读取',
+    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('一手向前探出'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
   // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈

@@ -5,6 +5,7 @@ import {migrateLegacyE01Ending} from '@/modules/scenarioMods/endingPresentation'
 import {assertEntitySaveFormat} from '@/modules/scenarioMods/entitySaveFormat';
 import { backfillRelationshipIds, resolveRelationshipId } from '@/modules/scenarioMods/ledger/affinityIdentity';
 import { projectLegacyStaticRelations } from '@/modules/scenarioMods/legacyRelationText';
+import { stampCharacterPhases } from '@/modules/scenarioMods/characterPhases';
 import { backfillSharedExperienceSuppress } from '@/modules/scenarioMods/sharedExperienceBackfill';
 /**
  * 仙途 (XianTu) - 游戏状态管理
@@ -383,6 +384,7 @@ export const useGameStateStore = defineStore('gameState', {
       projectLegacyStaticRelations(saveData);
       // 旧档内置事件补「共历加分已停发」标记（幂等，只补字段）：同样兜住不经读档修补的入口。
       backfillSharedExperienceSuppress(saveData);
+      stampCharacterPhases(saveData);
       migrateCalendar(saveData);
       const v3 = (isSaveDataV3(saveData) ? saveData : migrateSaveDataToLatest(saveData).migrated) as any;
 

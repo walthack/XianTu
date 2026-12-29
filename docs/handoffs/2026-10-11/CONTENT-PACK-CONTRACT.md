@@ -582,3 +582,13 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 成功进入后，`系统.扩展.mapEntryVisits[entryId]` 防重复，`mapEntryResume` 保存源 runtime 与位置；它未清掉前不能再进别的地图入口（含秦）。有 `returnLabelTextId` 时，章拍入口可在目标关或继续启程后的任一关尾返回源续点，按钮与「继续启程」并列，不提供中途返回。队伍、身份和背包沿用现有跨关／返回继承。新字段均可选，10-30 以后存档无需格式迁移；秦旧档的口信修复跳过章拍入口，避免自动完成真实首拍。
 
 验证：`tests/lineEntryDispatch.test.mjs`（入口、拒绝、无伪造历史、生产首拍行动、续关/返回、读档、四组合与继承）、`tests/lineEntryContract.test.mjs`（合同正反例）；秦与地图既有回归继续运行。未做浏览器/真人/真实模型验证。
+
+## 2026-12-29 人物阶段与关系筹码（PR-E）
+
+人物包的 `characterPhases` 指向 `character-phases.json`。首版只发布 `{"version":1,"phases":[],"windows":[]}`。测试用的[汉宫配置](../../../tests/fixtures/character-phases.han.json)不代表人物定案。
+
+- `phases[]` 以 `id` 标识阶段，`actorId` 引用人物总表。所有 `when` 都成立才命中。可读 `done.*`、`line.*.outcome`、`identity.*`、`item.*`、`party.*`，禁止读好感。编译器给完成条件补所属关。旧档在登记前已离开的关、当前关烘焙缺拍，缺少完成证据时不给限制或筹码。
+- `floorTier` 取档位下界，`ceilingTier` 取档位上界。多条取交集，只限制后续增减。上限必须写 `onAlreadyAbove`，选 `keep` 保留原值，选 `paired_consequence` 还要给出含同一人物负向好感后果的 `consequenceEventId`。内置事件涉及设上限的人物时须停发共历或显式声明好感清单。只有拍后果和人物线的作者好感奖励可加 `bypassWindow: true`，主持临时增量仍受限制。
+- `leverage` 是标签列表，`hintTextId` 指向包内正文。窗口 `windows[]` 含 `id`、`actorId`、`closedTextId` 和 `closedWhen`。任一完成事实、线收束、死亡或权威缺席即可关闭，文案只说明事情已过去。路径回执或人物线 `setReceipt` 可用 `windowId` 关联。已完成消费事件的算已兑现，其他回执在关窗后过期，原始记录留存。
+- 关系筹码动作的 `visibleWhen` 只读数字 `favor.<id>`、身份、持有物、在队和路径回执。内置源数据门槛写数值引用，如 `"value": "affinity.tiers.trusted.0"`。PR-H 首次加入真实门槛时须同步扩展 `sync-builtin-mods.mjs`，生成数字并测试与配置一致。当前动作校验只接受解析后的数值，不能用档名做大小比较。
+- 关系筹码只能提供准备、路径回执、记忆、玩家情报或物品转移。必经拍去掉这些动作和依赖它们的准备后，必须还能从空准备走到完成。跨拍承诺用回执，同组互斥选项放在同一事件。

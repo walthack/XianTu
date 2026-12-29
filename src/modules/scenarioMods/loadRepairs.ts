@@ -29,6 +29,7 @@ import { updateLifespanFromGameTime, lifespanCacheEnabled, enableLifespanCache, 
 import { debugLog } from '../diagnostics/debugLog';
 import { settleBeatConsequences } from './beatConsequences';
 import { projectLegacyStaticRelations } from './legacyRelationText';
+import { stampCharacterPhases } from './characterPhases';
 import { backfillSharedExperienceSuppress } from './sharedExperienceBackfill';
 import stage01 from './builtins/data/lcq.stage_01.json';
 import { CONTENT_PACKS } from '../contentPacks';
@@ -365,6 +366,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   if (legacyRelations) debugLog('save', `读档投影旧静态关系文字：${legacyRelations} 处`, { modId: rt.modId, changed: legacyRelations });
   // PR-B：旧档里烘焙的内置事件补「共历加分已停发」标记（只补这一个字段），免得同一行动结过分之后下一次推进又发一笔共历。
   const suppressed = backfillSharedExperienceSuppress(save);
+  stampCharacterPhases(save);
   if (suppressed) debugLog('save', `读档补「共历加分已停发」标记：${suppressed} 拍`, { modId: rt.modId, fixed: suppressed });
   backfillBeatConsequences(save);
   backfillEventSkipWhen(rt);

@@ -7,6 +7,9 @@
   "characterBeats": [
     "character-beats.json"
   ],
+  "characterPhases": [
+    "character-phases.json"
+  ],
   "characterProfiles": [
     "profiles.json"
   ],

@@ -52,6 +52,8 @@ export function projectQuestLineEvents({lines,stages,texts,intentMatches,guardCo
  const text=id=>{const t=texts[id];if(typeof t!=='string'||!t)fail(`missing text ${id}`);return t;};
  const out=new Map(),seen=new Set();
  for(const line of lines)for(const b of line.beats){
+  for(const e of [...(b.onComplete||[]),...Object.values(b.byAction||{}).flat(),...(b.onExpire||[])])
+   if(e.bypassWindow!==undefined&&(e.kind!=='affinityGrant'||typeof e.bypassWindow!=='boolean'||(e.bypassWindow&&line.kind!=='character')))fail(b.id+': invalid bypassWindow');
   if(seen.has(b.eventId))fail(`duplicate projected event ${b.eventId}`);seen.add(b.eventId);
   const stage=stages.get(b.stageId);if(!stage)fail(`${b.id}: unknown stage ${b.stageId}`);
   if(stage.scenario.events.some(e=>e.id===b.eventId))fail(`${b.id}: event ${b.eventId} already exists in ${b.stageId}`);

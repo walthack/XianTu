@@ -21761,6 +21761,12 @@
     },
     {
       "kind": "text",
+      "id": "free.fact.affinity.floored",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "free.fact.affinity.worn",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []

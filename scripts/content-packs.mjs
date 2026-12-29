@@ -328,7 +328,7 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
  await checkEntityTemplates('secondary line',catalog.secondaryLines);
  // 核心轨与人物轨（F0a）
  {const loc=JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-catalog/locations.json'),'utf8')).entries;
-  Object.assign(catalog,await compileCoreFormats(coreRaw,{stages,events,builtinStageIds:builtins.map(s=>s.manifest.id),location:{ids:locationIds,mainIds:new Set(loc.map(e=>e.id)),aliasIds:new Set(loc.flatMap(e=>e.aliases||[]))}}));}
+  Object.assign(catalog,await compileCoreFormats(coreRaw,{stages,events,textTable:catalog.texts,sourceRoot,itemIds,builtinStageIds:builtins.map(s=>s.manifest.id),location:{ids:locationIds,mainIds:new Set(loc.map(e=>e.id)),aliasIds:new Set(loc.flatMap(e=>e.aliases||[]))}}));}
  // 展示类（F0b）
  checkPresentationTextKeys(catalog.texts,events);
  Object.assign(catalog,await compilePresentationFormats(presentationRaw,{stages,events,baseEvents,locationIds,itemIds,beatIds,texts:catalog.texts,packContracts:[...catalog.contracts,...catalog.drafts],sourceRoot}));

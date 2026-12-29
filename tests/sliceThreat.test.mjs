@@ -168,7 +168,8 @@ test('非危机拍不受影响：没有危机态、神情不换、文案与原�
 test('背景跟着时段：各幕背景的变体与时钟相符；对不上时回落到调色，数值都在 tuning.json', () => {
   for (const [id, sc] of Object.entries(SCENES)) sc.stages.forEach((st, i) => {
     const bgs = PRESENT.art[id].bg, bg = bgs[Math.min(i, bgs.length - 1)]
-    assert.equal(T.gradeFor(bg, `第${st.clock.day}日·${st.clock.slot}`), '', `${id}#${i}（${st.clock.slot}）用的 ${bg} 与时段相符`)
+    const grade = id === 'v7:sudaji' && i === 1 ? 'night' : ''
+    assert.equal(T.gradeFor(bg, `第${st.clock.day}日·${st.clock.slot}`), grade, `${id}#${i}（${st.clock.slot}）用的 ${bg} 与时段相符`)
   })
   assert.equal(T.gradeFor('loc_jiankang', '第1日·暮'), 'dusk', '白天图放在暮色里：调色兜底')
   assert.equal(T.gradeFor('courtyard__dusk', '第1日·夜'), 'night')
@@ -271,14 +272,24 @@ test('内院追杀：三种危机态使用动作立绘和对应部位，脱险�
   }
 })
 
-test('磨坊和内院后续幕：即使同为追击、交战或牵制，原图仍按原范围查看', () => {
+test('湖畔与磨坊：追击、转守、受制用动作图，甩开与退走回落，事后隔帘谈话保持原图', () => {
   for (const [id, stage] of [['v7:mill', 0], ['v7:sudaji', 1], ['v7:sudaji', 2]]) {
     const { D, I } = stageKit(id, stage)
     const cfg = I.charCfg('su_daji', id, stage)
-    assert.ok(!SCOPE.scenes.find(sc => sc.id === id).acts[stage].assetRefs.includes('lead:su_daji_chase_v2'))
+    const refs = SCOPE.scenes.find(sc => sc.id === id).acts[stage].assetRefs
+    const bg = ['street__night', 'loc_jiankang', 'street'][stage]
+    assert.ok(refs.includes('scene:' + bg))
+    assert.equal(refs.includes('lead:su_daji_chase_v2'), stage !== 2)
     // 第 2 幕实际无战场，也用模拟危机态验证数组末项的回落。
-    for (const mode of ['pursue', 'guard', 'hesitate', null]) {
+    for (const mode of ['pursue', 'guard', 'hesitate', 'search', 'withdraw', null]) {
       const v = view(id, stage, mode), s = T.showFor(v, D.ART[id])
+      assert.equal(s.bg, bg)
+      if (stage !== 2 && ['pursue', 'guard', 'hesitate'].includes(mode)) {
+        assert.deepEqual([s.lead, s.expr, s.state.tone], ['su_daji_chase_v2', 'angry', 'danger'])
+        for (const [x, y, zone] of [[500, 493, 'head'], [260, 880, 'hands'], [905, 671, 'hands'], [507, 534, 'neck']])
+          assert.equal(hitLead(I, v, s, x / 987, y / 1400).zone, zone)
+        continue
+      }
       assert.equal(s.lead, 'su_daji')
       for (const [x, y, zone] of [[0.37, 0.44, 'hands'], [0.48, 0.77, 'hands'], [0.5, 0.2, 'head'], [0.5, 0.35, 'neck']]) {
         const t = hitLead(I, v, s, x, y)
@@ -337,7 +348,7 @@ test('苏妲己本人由追击转守势（真实结算）：衣着与手部第�
   const attire = I.layersFor(char('su_daji', 'attire'), c, {}).layers, hands = I.layersFor(char('su_daji', 'hands'), c, {}).layers
   assert.match(attire[0], /没有往前逼/)
   assert.doesNotMatch(attire[0], /^苏妲己一身朱红织金的衣裙/)
-  assert.match(hands[0], /两只手都收了回来/)
+  assert.match(hands[0], /一手抬在胸前/, '未点中动作图时用原立绘守势')
   assert.doesNotMatch(hands.join(''), /像是全不设防/)
   // 专属优先规则不变：人物自己写了危机文案的部位，不混进通用人形的
   assert.doesNotMatch(hands.join(''), /守着门户的架势/)
@@ -414,10 +425,13 @@ test('物件已毁、已用之后（真实结算），热区文案跟着变；�
   assert.equal(I.seenKey(hot('bench', ''), c0), I.seenKey(hot('bench', ''), c1))
   // 热区对着的物件名、出口名、区域名和状态名都得是战场里真有的
   const names = (w) => [...Object.values(w.objects), ...Object.values(w.exits)].map((o) => o.name), zones = (w) => Object.values(w.zones).map((z) => z.name)
-  for (const id of ['v7:sudaji', 'v7:mill']) for (const h of readJson('mod-kit/slice8095/inspect.json').scenes[id].hotspots.filter((x) => x.thing)) {
-    const zone = zones(SCENES[id].world).includes(h.thing)
-    assert.ok(zone || names(SCENES[id].world).includes(h.thing), `${id} ${h.id} → ${h.thing}`)
-    for (const k of Object.keys(h.states)) assert.ok((zone ? [PRESENT.threat.foeHere] : ['已用', '已毁', '封死']).includes(k))
+  for (const [, id, stage] of ACTS) {
+    const world = SCENES[id].stages[stage].world || SCENES[id].world
+    for (const h of stageKit(id, stage).dyn.inspect.scene.hotspots.filter(x => x.thing)) {
+      const zone = zones(world).includes(h.thing)
+      assert.ok(zone || names(world).includes(h.thing), `${id}#${stage} ${h.id} → ${h.thing}`)
+      for (const k of Object.keys(h.states)) assert.ok((zone ? [PRESENT.threat.foeHere] : ['已用', '已毁', '封死']).includes(k))
+    }
   }
 })
 
@@ -742,7 +756,7 @@ function matrix() {
         const c = { scene: id, stage: i, clock: v.clock, expr: show.expr, tier: T.tierFor(show.state, I.tierFor(v)), npc: v.npc.id, threat: state,
           things: { ...T.foeAt(v), ...Object.fromEntries([...v.field.objects, ...v.field.exits].map((o) => [o.name, o.state])) } }
         const vars = { field: T.fieldText(v, HERO_NAME) }
-        const targets = [...['head', 'hands', 'neck', 'attire', 'figure'].map((z) => [`苏妲己·${z}`, char('su_daji', z)]),
+        const targets = [...['head', 'hands', 'neck', 'attire', 'figure'].map((z) => [`苏妲己·${z}`, { ...char('su_daji', z), fig: { lead: show.lead } }]),
           ['环境', BG], ...I.sceneCfg(id, i, c.clock, c.threat, c.things).hotspots.map((h) => [`热区·${h.name}`, { key: `scene:${h.id}`, kind: 'hot', id: h.id, label: h.name }])]
         for (const [target, t] of targets) {
           const L = I.layersFor(t, c, vars)
@@ -784,7 +798,7 @@ test('最终文本矩阵：三个危机幕都走到了追击、交战、目盲�
       for (const expr of PRESENT.exprs) assert.ok(rowsOf((r) => r.actName === actName && r.route === '追击·开场' && r.target === target && r.expr === expr).length === 1, `${actName} ${target} ${expr}`)
   }
   assert.ok(rowsOf((r) => r.route === '自己脱出·封门').length && rowsOf((r) => r.route === '对方退走·援军到').length)
-  assert.deepEqual([...new Set(rowsOf((r) => r.target.startsWith('热区')).map((r) => r.target))].sort(), ['热区·廊下灯笼', '热区·檐下灯笼', '热区·石凳', '热区·街口', '热区·院门'].sort())
+  assert.deepEqual([...new Set(rowsOf((r) => r.target.startsWith('热区')).map((r) => r.target))].sort(), ['热区·廊下灯笼', '热区·檐下灯笼', '热区·石凳', '热区·小舟', '热区·街口', '热区·院门'].sort())
   for (const r of rowsOf(() => true)) for (const line of r.texts) assert.ok(line && !/[{}]|undefined|null/.test(line), `${r.actName}｜${r.route}｜${r.target}：没有空行、没有没展开的占位符`)
 })
 
@@ -1117,4 +1131,114 @@ test('封门脱出后查看苏妲己：写的是回想，不写隔着门还看�
   assert.equal(lamp.length, 3)
   assert.match(lamp[2], /这一排灯笼都是拿细麻绳系在檐钩上的/)
   assert.doesNotMatch(lamp.join(''), /那一盏|窗板/)
+})
+
+test('三幕交战：实际命中的立绘决定手部四层、衣袖与续看进度', () => {
+  for (const [, id, i] of ACTS) {
+    const { I, D } = stageKit(id, i), v = view(id, i, 'guard'), c = ctx(v)
+    const show = T.showFor(v, D.ART[id]), seen = {}
+    const hand = hitLead(I, v, show, 260 / 987, 880 / 1400)
+    const plain = hitLead(I, v, { lead: 'su_daji' }, 0.37, 0.44)
+    const sleeve = hitLead(I, v, show, 360 / 987, 619 / 1400)
+    assert.match(I.look(seen, plain, c, {}).text, /一手抬在胸前/)
+    const layers = I.layersFor(hand, c, {}).layers
+    assert.equal(layers.length, 4)
+    for (const [n, re] of [/一手向前探出/, /^细看.*脉门/, /^看得再久些.*反拿/, /^你的目光停久了.*一合/].entries()) {
+      const r = I.look(seen, hand, c, {})
+      assert.equal(r.n, n + 1)
+      assert.match(r.text, re)
+    }
+    assert.doesNotMatch(layers.join(''), /收了回来|横在胸前|沉在腰侧/)
+    assert.match(I.look(seen, sleeve, c, {}).text, /广袖却还扬在半空/)
+    assert.equal(I.look(seen, plain, c, {}).n, 2)
+    assert.ok(I.look(seen, hand, c, {}).capped)
+  }
+})
+
+test('湖畔的小舟热区跟随物件状态，湖畔和长街的环境文案区分交战和牵制', () => {
+  const { I } = stageKit('v7:sudaji', 1), c = ctx(view('v7:sudaji', 1, 'pursue'))
+  const boat = I.hitTest({ ...c, x: 280, y: 680, pic: { box: { left: 0, top: 0, width: 1000, height: 1000 }, nat: { w: 1, h: 1 } } })
+  assert.equal(boat.id, 'boat')
+  const seen = {}
+  for (const [state, re] of [['完好', /篷顶/], ['已用', /派过用场/], ['已毁', /小舟已毁/]]) {
+    const r = I.look(seen, boat, { ...c, things: { 系在栈桥的小舟: state } }, {})
+    assert.equal(r.n, 1)
+    assert.match(r.text, re)
+  }
+  assert.match(rowsOf(r => r.route === '追击·小舟已用' && r.target === '热区·小舟')[0].texts[0], /派过用场/)
+  for (const [id, i] of [['v7:sudaji', 1], ['v7:mill', 0]]) {
+    const { I } = stageKit(id, i)
+    for (const [mode, re] of [['guard', /交手/], ['hesitate', /牵制/]]) {
+      const text = I.layersFor(BG, ctx(view(id, i, mode)), { field: '战场汇总' }).layers.join('')
+      assert.match(text, re)
+      assert.match(text, /战场汇总/)
+    }
+  }
+})
+
+test('三幕按实图查看：冷档颈肩、受制手部和头面只在动作图换文，普通图保留原层次', () => {
+  for (const [, id, i] of ACTS) {
+    const { I, D } = stageKit(id, i)
+    const points = {
+      head: [[500 / 987, 493 / 1400], [0.5, 0.2]],
+      neck: [[507 / 987, 534 / 1400], [0.5, 0.35]],
+      hands: [[260 / 987, 880 / 1400], [0.37, 0.44]],
+    }
+    const pair = (mode, zone, expr = 'neutral') => {
+      const v = view(id, i, mode, { expr }), { show, c } = liveCtx(I, D, v)
+      const [a, b] = points[zone]
+      const action = hitLead(I, v, show, ...a), plain = hitLead(I, v, { lead: 'su_daji' }, ...b)
+      assert.deepEqual([show.lead, action.zone, plain.zone], ['su_daji_chase_v2', zone, zone])
+      const fresh = readAll(I, action, c), original = readAll(I, plain, c)
+      assert.deepEqual([fresh.length, fresh.at(-1)], [original.length, original.at(-1)])
+      assert.deepEqual(original, readAll(I, char('su_daji', zone), c), '没有立绘键也保留原文')
+      assert.equal(I.seenKey(action, c) === I.seenKey(plain, c), fresh.join('') === original.join(''))
+      return { fresh, original, action, c }
+    }
+    const seen = {}
+    for (const mode of ['pursue', 'guard']) {
+      const neck = pair(mode, 'neck'), head = pair(mode, 'head')
+      assert.equal(neck.fresh.length, 5)
+      assert.match(neck.fresh[1], /金链.*荡了起来/)
+      assert.match(neck.fresh[2], /向前探出的五指.*看够了没有/)
+      assert.match(neck.fresh[3], /指尖.*我数到三/)
+      assert.match(neck.original[2], /抬在胸前.*按住了锁骨间的坠子/)
+      assert.match(head.fresh[1], /鬓发和白绢流苏一齐向后扬开/)
+      assert.match(head.fresh[2], /耳珰从飞扬的鬓发间/)
+      assert.match(head.original[1], /流苏却纹丝不乱/)
+      assert.match(head.original[2], /耳珰静静垂着/)
+      for (const part of [head, neck]) assert.equal(I.look(seen, part.action, part.c, {}).n, mode === 'pursue' ? 1 : 2)
+      const surprised = pair(mode, 'head', 'surprised')
+      assert.deepEqual(surprised.fresh, surprised.original)
+    }
+    for (const expr of ['happy', 'bliss']) {
+      const smile = pair('guard', 'head', expr)
+      assert.match(smile.fresh[2], /白绢流苏从鬓边扬了起来/)
+      assert.match(smile.original[2], /流苏也垂得笔直/)
+      const chase = pair('pursue', 'head', expr)
+      assert.deepEqual(chase.fresh, chase.original)
+    }
+    const hand = pair('hesitate', 'hands')
+    assert.equal(hand.fresh.length, 5)
+    assert.match(hand.fresh[0], /一只手已探了出来.*绊住了/)
+    assert.match(hand.fresh[3], /探出的那只手.*连本带利/)
+    assert.doesNotMatch(hand.fresh.join(''), /停在半途|没有递出来/)
+    assert.match(hand.original[0], /停在半途.*没有递出来/)
+    assert.match(hand.original[3], /停在半途/)
+    for (const zone of ['head', 'neck']) {
+      const held = pair('hesitate', zone)
+      assert.deepEqual(held.fresh, held.original, '受制正文优先，不能套用怒容或冷档专文')
+    }
+  }
+})
+
+test('危机态只配 textByLead 时，指定图仍读专文，其他图沿用部位原文和进度', () => {
+  const hands = { text: ['原文'], threat: { chase: { textByLead: { action: ['探手'] } } } }
+  const I = createInspect({ PEOPLE: { foe: { name: '刀手' } }, CAST: {} },
+    { inspect: { ...catalog.inspect, chars: { foe: { hands } }, scenes: {} } })
+  const c = { scene: 'x', stage: 0, threat: 'chase' }, seen = {}
+  const target = (lead) => ({ ...char('foe', 'hands'), fig: { lead } })
+  assert.equal(I.look(seen, target('plain'), c, {}).text, '原文')
+  assert.equal(I.look(seen, target('action'), c, {}).text, '探手')
+  assert.ok(I.look(seen, target('plain'), { ...c, threat: '' }, {}).capped)
 })

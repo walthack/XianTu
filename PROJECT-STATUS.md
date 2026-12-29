@@ -1,9 +1,23 @@
 # 六朝仙途 · 当前项目状态
 
+## 2026-12-29 8095 危机表现推广
+
+PR #308 返修（Fable 第一轮建议 1）已补齐苏妲己动作图的冷档颈肩、受制手部及追击、交战头面[按图查看](docs/slice-8095.md)。切片测试 339 过，带图冒烟 122 过，隔离 Chrome 实点三幕并对照普通图。普通图和日常幕的查看文字、反应与计层均与 `22008a06` 一致。未合并、未部署。
+
+首轮 `22008a06`（`feat/slice-crisis-presentation-all`）核对 6 场 13 幕，莫愁湖畔与长街夜战接入[三态动作图和按图查看](docs/slice-8095.md)，内院交战手部同步校正。隔离浏览器核对三幕五态及十幕对照。切片测试 337 过，带图冒烟 122 过，全仓 5733 项、0 失败、13 跳过、36 TODO。内置关卡校验 8 份失败与基线相同，正典构建缺源树。待复核，未合并、未部署。
+
+## 项目进度入口
+
 更新时间：2026-11-08 02:10（Asia/Singapore，日更）；分支 `feat/fast-no-legacy`；对齐代码 HEAD `d5b45412`（自 11-06 日更起无新代码提交，见「一句话现状」11-08）。
 **权威进度入口（双件）**：本文件（叙述与勾选总表）+ [docs/MASTER-GANTT.md](docs/MASTER-GANTT.md)（总甘特时间线）。勿另造第二份 status。  
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
+
+## 2026-12-29 PR-E 人物阶段与好感区间
+
+[PR #309 返修](https://github.com/walthack/XianTu/pull/309) 撤回人物线好感的四项新增拦截、变化流的回合标记和拍后果的额外死亡判断。两条回归先复现再通过，覆盖[同人待取变化不吞作者好感](tests/questLineSamples.test.mjs)和[地图返回合并两关阶段登记](tests/mapEntryReturn.test.mjs)。相关测试 510 项全过，类型检查、37 关校验和冻结门禁通过。正典源树仍缺，按方案分项验证。
+
+[`feat/rel-v3-pre-phases`](https://github.com/walthack/XianTu/compare/feat/fast-no-legacy...feat/rel-v3-pre-phases) 已实现[阶段区间](src/modules/scenarioMods/characterPhases.ts)、好感写入和[主干可达性检查](tests/relationSlotValidator.test.mjs)，待合并。生产表为空，[汉宫配置](tests/fixtures/character-phases.han.json)仅供测试。基于 `fe99136e` 全量 5769 项、5720 通过、0 失败、13 跳过、36 TODO。同步 #308 后另跑 389 项全过，37 关、类型、lint、构建通过。正典源树缺失，按方案分项验证。秦线入场前地图冒烟在基线同样失败。未测真人或真实模型。
 
 ## 2026-12-29 大祭结清其余国家线（R-019）
 

@@ -24,8 +24,8 @@ export function gateText(reason: string, slots: FactSlots, variant?: string): st
   const specific = variant ? `free.fact.gate.${reason}.${variant}` : '';
   return fillSlots(packText(specific && CONTENT_PACKS.texts[specific] !== undefined ? specific : `free.fact.gate.${reason}`), slots);
 }
-/** 好感没有因这次举动再涨的原因：worn = 同类重复已递减到 0；capped = 已到阶段上限。 */
-export const affinityNoteText = (kind: 'worn' | 'capped', slots: FactSlots): string => fillSlots(packText(`free.fact.affinity.${kind}`), slots);
+/** 好感变化附注：worn 同类重复递减到零，capped 触顶，floored 触底。 */
+export const affinityNoteText = (kind: 'worn' | 'capped' | 'floored', slots: FactSlots): string => fillSlots(packText(`free.fact.affinity.${kind}`), slots);
 /** 判定失手扣了玩家气血：告诉叙事数额（本地已扣，叙事不得再写数值）。 */
 export const aftermathHpText = (slots: FactSlots): string => fillSlots(packText('free.fact.aftermath.hp'), slots);
 export const aftermathDownedText = (slots: FactSlots): string => fillSlots(packText('free.fact.aftermath.downed'), slots);
@@ -137,7 +137,7 @@ export function validateFreeActionTexts(texts: Record<string, string> = CONTENT_
   need('free.fact.protected', 'protected');
   for (const id of ['judge.aftermath.reason', 'judge.aftermath.effect', 'free.fact.aftermath.hp', 'free.fact.aftermath.downed', 'free.skill.label', 'free.talent.label', 'free.skill.none']) need(id, 'judgement');
   for (const outcome of Object.keys(aftermathConfig().gate.outcomeByResult)) need(`judge.aftermath.severity.${outcome}`, 'aftermath');
-  for (const kind of ['worn', 'capped']) need(`free.fact.affinity.${kind}`, 'affinity');
+  for (const kind of ['worn', 'capped', 'floored']) need(`free.fact.affinity.${kind}`, 'affinity');
   need('free.why', 'why');
   need('free.why.self', 'why');
   for (const id of ['free.block.settled', 'free.block.refused', 'free.block.inventory.changed', 'free.block.inventory.unchanged', 'free.block.inventory.empty', 'free.block.inventory.item',
