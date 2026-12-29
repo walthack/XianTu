@@ -2,7 +2,7 @@
 // 假裁判给出固定判词，只查程序边界（建案、结算、接口、执笔材料），不启动真实模型。
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createSource, tempDirs, fullJudge, failedContact, sourceModule } from './loadSliceHarness.mjs'
 import { createSliceServer } from '../scripts/slice/server.mjs'
@@ -55,7 +55,7 @@ async function start(script, { scene = YARD, dirs = tempDirs('sdfix'), save = nu
     callJudge: async ({ messages }) => {
       const ans = state.script[Math.min(state.calls.length, state.script.length - 1)]
       state.calls.push(messages)
-      return { ok: true, provider: 'local', model: 'fake', content: JSON.stringify(ans), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }
+      return { ok: true, provider: 'local', model: 'fake', content: typeof ans === 'string' ? ans : JSON.stringify(ans), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }
     },
     writerStream: async ({ messages, onChunk }) => { state.writer.push(JSON.stringify(messages)); const text = '风声一紧，灯影晃了晃，两人之间的距离又近了些。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' } },
     judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake',
@@ -191,10 +191,11 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
     const t = await start([T2.nextJudge], { dirs: s.dirs, save: s.save })
     const re = await t.api('act', { save: t.save, text: T2.input })
     assert.deepEqual([re.kind, re.judge.cached, t.state.calls.length], ['card', false, 1])
-    // 全是建案故障：用尽预算才报错
+    // 每次只有附加项失效，重试后保留主判定和丢弃记录。
     const u = await start([bad])
     const f = await u.api('act', { save: u.save, text: T2.input })
-    assert.deepEqual([f.code, u.state.calls.length, Object.keys(u.saved().judgeCache)], ['JUDGE_FAILED', BUDGET, []])
+    assert.deepEqual([f.kind, u.state.calls.length, u.saved().pending.plan.effects], ['card', BUDGET, []])
+    assert.match(u.saved().pending.rec.reconcile[0].reason, /unknown/)
   })
 
   test('#6 出处 · 先按完整片段定位再截展示文案：尾巴上编的字混不过去', () => {
@@ -276,7 +277,7 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
     const sc = SC[YARD], S = yard()
     const r = judged(S, sc, '退一步', { a_read: '退', b_acts: [act('退一步')], f_route: 'check', h_stake: stake('maneuver', '身法'), j_effects: [fx('object', 'unknown', 'used')], n_touch: [], o_force: 'na' })
     assert.deepEqual(r.bad, [])
-    assert.match(r.fault, /unknown/)
+    assert.match(r.list[0].plan.rec[0].reason, /unknown/)
     assert.deepEqual([S.turn, S.hero.hp], [0, 80])
 
   })
@@ -396,10 +397,11 @@ const MILL = 'v7:mill'
     assert.deepEqual(chk([]), [])
     assert.deepEqual(chk([{ a_id: 'su_daji', b_tier: 2, c_ev: '推倒' }]), [])
     for (const bad of [[{ a_id: 'su_daji', b_tier: 2 }], [{ a_id: 'su_daji', b_tier: '2', c_ev: '推倒' }], [{ b_tier: 1, c_ev: '推倒' }], ['x'], [{ a_id: 'su_daji', b_tier: 1.5, c_ev: '推倒' }]]) assert.match(chk(bad).join(''), /p_impacts\[0\]/, JSON.stringify(bad))
-    // 接口：缺 c_ev 的票不出卡、不进缓存；带着纠错说明重判
+    // 缺 c_ev 重判仍不合格，只丢这条影响。
     const s = await start([{ ...T2.nextJudge, p_impacts: [{ a_id: 'su_daji', b_tier: 2 }] }])
     const r = await s.api('act', { save: s.save, text: T2.input })
-    assert.deepEqual([r.ok, r.code, s.state.calls.length, Object.keys(s.saved().judgeCache)], [false, 'JUDGE_FAILED', BUDGET, []])
+    assert.deepEqual([r.kind, s.state.calls.length, s.saved().pending.plan.impact], ['card', BUDGET, null])
+    assert.equal(s.saved().pending.rec.reconcile[0].item, 'p_impacts[0]')
     assert.match(s.state.calls[1][s.state.calls[1].length - 1].content, /p_impacts\[0\]/)
   })
 }
@@ -508,7 +510,8 @@ test('物件操作与延迟效果的未知数值不能默认为摧毁或污染�
   for (const e of [fx('object', '石凳', 'unknown'), { ...fx('trigger', 'su_daji', '院中', 1), d_text: 'damage:su_daji:unknown' }]) {
     const S = yard(), before = clone(S)
     const r = judged(S, SC[YARD], '抬手', { b_acts: [act('抬手')], j_effects: [e] })
-    assert.match(r.fault, /未知物件|伤害档位/)
+    assert.match(r.list[0].plan.rec[0].reason, /未知物件|伤害档位/)
+    assert.deepEqual(r.list[0].plan.effects, [])
     assert.deepEqual(S, before)
   }
 })
@@ -636,9 +639,12 @@ test('PR314 · 条件动作只在触发时移动，回执和执笔没有虚构�
   const sc = SC[YARD], text = '挪步'
   const acts = [{...act(text),g_when:{kind:'event',event:'attack',target:sc.npc}}]
   const move = fx('move',HERO,'yard')
-  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[move]}).fault,/f_act/)
-  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:''},move]}).fault,/f_act/)
-  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:'A99'}]}).fault,/A99/)
+  const planned = effects => judged(newSession(YARD),sc,text,{acts,effects}).list[0].plan
+  assert.match(planned([move]).rec[0].reason,/f_act/)
+  const mixed = planned([{...move,f_act:''},move])
+  assert.equal(mixed.effects.length,1)
+  assert.match(mixed.rec[0].reason,/f_act/)
+  assert.match(planned([{...move,f_act:'A99'}]).rec[0].reason,/A99/)
   assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:1}]}).bad.join(),/f_act/)
   for (const hit of [true,false]) {
     const S = newSession(YARD)
@@ -1002,15 +1008,16 @@ test('协议 8 · 查证延迟与援军到场气血沿用原值',()=>{
   assert.equal(S.world.npc.hp,Math.round(S.world.npc.maxHp*0.8))
 })
 
-test('协议 8 · 视线错误值持续返回时不改成阻挡，重试耗尽仍然零回合', async()=>{
+test('视线错误值持续返回时不改成阻挡，重试耗尽只丢此项', async()=>{
   const text = '望向院中', acts = [act(text)]
   const t = await start([fullJudge({acts,effects:[fx('sight','yard','clear',9)]},text)])
   const before = t.saved()
   const r = await t.api('act',{save:t.save,text})
-  assert.equal(r.code,'JUDGE_FAILED')
+  assert.equal(r.kind,'result')
   assert.equal(t.state.calls.length,BUDGET)
   for (const call of t.state.calls.slice(1)) assert.match(call.at(-1).content,/sight.*clear/)
-  assert.deepEqual([t.saved().turn,t.saved().world,t.saved().dice,t.state.writer],[0,before.world,before.dice,[]])
+  assert.deepEqual([t.saved().turn,t.saved().world.zones.yard.sight,t.saved().dice],[1,before.world.zones.yard.sight,before.dice])
+  assert.match(t.saved().actions[r.actionId].reconcile[0].reason,/sight.*clear/)
   const p = only(before,SC[YARD],text,{acts,effects:[fx('sight','yard','blocked',2)]})
   go(before,SC[YARD],p)
   assert.equal(before.world.zones.yard.sight.ttl,2)
@@ -1058,10 +1065,6 @@ for (const [label,second] of [
   ['成功文案', { ...rejected,r_result:{...rejected.r_result,success:'做成了。'} }],
   ['大成功文案', { ...rejected,r_result:{...rejected.r_result,great:'占尽先机。'} }],
   ['逐项成功', { ...rejected,b_acts:attempt.b_acts }],
-  ['正好感', { ...rejected,p_impacts:[{a_id:'su_daji',b_tier:2,c_ev:contact}] }],
-  ['承诺', { ...rejected,s_fail:[{...fx('commit','su_daji','aid'),d_text:'应允放行'}] }],
-  ['物件', { ...rejected,s_fail:[fx('object','bench','used')] }],
-  ['暗线', { ...rejected,m_tracks:['ally'] }],
 ]) test('协议 9 · forced 重判仍违规报系统错误，不结算、不执笔 · '+label, async () => {
   const s = await start([attempt,second])
   const before = s.disk()
@@ -1072,6 +1075,22 @@ for (const [label,second] of [
   assert.equal(s.disk(),before,'存档原样，不动骰、无收益、不留空正文')
   assert.equal(s.state.writer.length,0)
   assert.doesNotMatch(JSON.stringify(r),/只是言语往来|不会得逞|做成了|占尽先机|应允放行/)
+})
+
+for (const [label,second] of [
+  ['正好感', { ...rejected,p_impacts:[{a_id:'su_daji',b_tier:2,c_ev:contact}] }],
+  ['承诺', { ...rejected,s_fail:[{...fx('commit','su_daji','aid'),d_text:'应允放行'}] }],
+  ['物件', { ...rejected,s_fail:[fx('object','bench','used')] }],
+  ['暗线', { ...rejected,m_tracks:['ally'] }],
+]) test('forced 主判定为失败，违规收益逐项拒绝并留痕 · '+label, async () => {
+  const s = await start([attempt,second])
+  const before = s.saved()
+  const r = await s.api('act',{save:s.save,text:contact})
+  assert.deepEqual([s.state.calls.length,r.kind,r.roll,r.lines,r.receipts[0].outcome],[2,'result',null,[second.r_result.fail],'failed'])
+  const after = s.saved()
+  for (const key of ['dice','commits','rel','tracks']) assert.deepEqual(after[key],before[key])
+  assert.deepEqual(after.world.objects,before.world.objects)
+  assert.equal(after.actions[r.actionId].reconcile[0].verdict,'dropped')
 })
 
 test('协议 9 · 相同原话只换模型分类，非性施力和自愿亲近可掷骰成功，o_force 不触发底线', async () => {
@@ -1093,4 +1112,138 @@ test('协议 9 · 对副对象的 forced 首次合规即执行，无固定惩罚
   assert.deepEqual([s.state.calls.length,r.kind,r.roll,r.lines,r.tips],[1,'result',null,[rejected.r_result.fail],[]])
   assert.deepEqual(r.receipts[0].to,['lv_ji'])
   assert.equal(r.receipts[0].outcome,'failed')
+})
+
+// 5d70869c 隔离诊断，逐字回放 content，不经 fullJudge 补齐或重新序列化。
+const [forcedRun, physicalRun] = JSON.parse(readFileSync(new URL('./fixtures/sliceJudgeEffects.json', import.meta.url), 'utf8'))
+const dropped = plan => plan.rec.filter(x => x.verdict === 'dropped')
+
+test('内院原答 · forced 首答 status、重判 damage 均不可给，保留失败原文和负好感', async () => {
+  const { text, calls } = forcedRun
+  for (const script of [calls, [calls[1], '{}']]) {
+    const first = JSON.parse(script[0])
+    const s = await start(script), before = s.saved()
+    const r = await s.api('act', { save:s.save, text })
+    assert.equal(s.state.calls.length,2)
+    const correction = s.state.calls[1].at(-1).content
+    for (const key of ['A1 已标 forced','strike','riposte','hazard_hit','spell','spent','constraint','warn','breach',HERO,'su_daji','f_act','""']) assert.ok(correction.includes(key),key)
+    assert.deepEqual([r.kind,r.roll,r.lines,r.receipts[0].outcome],['result',null,[first.r_result.fail],'failed'])
+    const disk = s.saved(), [row] = disk.actions[r.actionId].reconcile
+    assert.deepEqual([row.item,row.original,row.verdict],['s_fail[0]',first.s_fail[0],'dropped'])
+    assert.match(row.reason,/forced/)
+    assert.deepEqual([disk.dice,disk.world.npc.hp,disk.world.npc.status],[before.dice,before.world.npc.hp,before.world.npc.status])
+    assert.equal(disk.rel.su_daji.affinity - before.rel.su_daji.affinity,source.affinityJudge.delta(first.p_impacts[0].b_tier,before.rel.su_daji.affinity,0))
+    assert.ok(!JSON.stringify(r).includes(row.original.d_text))
+    await wait()
+    const log = readdirSync(s.dirs.logs).map(f => readFileSync(join(s.dirs.logs,f),'utf8')).join('')
+    assert.ok(!log.includes(row.original.d_text) && !log.includes(text))
+    assert.deepEqual(JSON.parse(log.trim()).reconcile,[{item:row.item,verdict:'dropped',stage:'schema'}])
+    assert.ok(s.state.writer.join('').includes(first.r_result.fail))
+  }
+})
+
+test('内院原答 · 末答言行重叠，首答武力 DC14、四档叙述、可用状态跨缓存与重读一致', async () => {
+  const { text, calls } = physicalRun, first = JSON.parse(calls[0])
+  const s = await start(calls), { save, dirs } = s
+  const initial = await s.api('act',{save,text})
+  assert.equal(s.state.calls.length,calls.length)
+  assert.equal(initial.kind,'card')
+  const card = initial.card
+  assert.deepEqual([card.check,card.stat,card.dc],[true,'武力',14])
+  for (const [key,slot] of [['success','success'],['great','great'],['fail','fail'],['crit_fail','critFail']]) assert.equal(card[slot][0],first.r_result[key])
+  const correction = s.state.calls[1].at(-1).content
+  for (const key of [HERO,'damage(b_target=su_daji)','strike(b_target='+HERO+')','light','counter','f_act','on_success','全部填 ""']) assert.ok(correction.includes(key),key)
+  assert.match(s.state.calls[2].at(-1).content,/f_act.*A1/)
+  const {plan,rec} = s.saved().pending
+  assert.equal(rec.judgeRaw,calls[0])
+  assert.deepEqual(rec.judgeParsed,first)
+  assert.deepEqual([plan.fail,plan.critical.map(e=>e.op),plan.impact.tier],[[],['status'],-1])
+  assert.deepEqual(dropped(plan).map(x=>[x.item,x.original]),[['s_fail[0]',first.s_fail[0]],['t_critical[0]',first.t_critical[0]]])
+  assert.ok(dropped(plan).every(x=>x.reason.includes('对象')))
+  await s.api('resolve',{save,actionId:card.actionId,choice:'abandon'})
+  const cached = await start([],{save,dirs})
+  const hit = await cached.api('act',{save,text})
+  assert.deepEqual([hit.judge.cached,cached.state.calls.length],[true,0])
+  assert.deepEqual({...hit.card,actionId:card.actionId},card)
+  const reload = await start([],{save,dirs})
+  const actionId = hit.card.actionId
+  const result = await reload.api('resolve',{save,actionId,choice:'roll',ack:hit.card.ack,forceRoll:'crit_fail'})
+  assert.deepEqual([result.roll.tier,result.lines],['crit_fail',card.critFail])
+  const disk = reload.saved()
+  assert.deepEqual(disk.actions[actionId].reconcile,dropped(plan))
+  assert.ok(disk.world.npc.status.some(x=>x.tag===first.t_critical[1].c_value))
+  assert.equal(reload.state.calls.length,0)
+  assert.equal((await reload.api('resolve',{save,actionId,choice:'roll'})).replay,true)
+  assert.equal(reload.saved().turn,1)
+})
+
+test('内院原答 · 重判无条件却填 A1，只去掉四条引用，非性施力仍可成功', async () => {
+  const {text,calls} = physicalRun, second = JSON.parse(calls[1])
+  const s = await start(calls.slice(1)), {save} = s
+  const {card} = await s.api('act',{save,text})
+  const {plan} = s.saved().pending
+  assert.deepEqual(dropped(plan).map(x=>x.item),['s_fail[0]','s_fail[1]','t_critical[0]','t_critical[1]'])
+  assert.ok(dropped(plan).every(x=>x.reason.includes('f_act')))
+  const r = await s.api('resolve',{save,actionId:card.actionId,choice:'roll',ack:card.ack,forceRoll:'success'})
+  assert.deepEqual([r.roll.stat,r.roll.dc,r.roll.tier,r.lines[0]],['武力',14,'success',second.r_result.success])
+})
+
+test('主判定不可用时不回退到与新 forced 分类冲突的普通候选，也不吃回合', async () => {
+  const {text,calls} = physicalRun
+  const bad = JSON.parse(calls[0])
+  bad.b_acts[0].d_class = 'forced'
+  const s = await start([calls[0],bad,calls[0]]), before = s.disk()
+  const r = await s.api('act',{save:s.save,text})
+  assert.deepEqual([r.code,s.disk()===before,s.state.writer.length],['JUDGE_FAILED',true,0])
+})
+
+test('结构、静态、预演三处错误混排保留原下标；预览与实扣一致，纠错提示不被错误条数截断', async () => {
+  const {text,calls} = physicalRun
+  const raw = JSON.parse(calls[0])
+  const hit = fx('strike',HERO,'counter')
+  raw.j_effects = [null,hit,fx('damage',HERO,'mid'),fx('strike',HERO,'expose'),fx('damage','su_daji','mid')]
+  raw.k_great = ['x','y','z']
+  raw.s_fail = {}
+  const s = await start([raw,'{']), {save} = s, before = s.saved()
+  const {card} = await s.api('act',{save,text})
+  const {plan} = s.saved().pending
+  assert.deepEqual(plan.effects.map(e=>e.op),['strike','damage'])
+  const rows = dropped(plan)
+  for (const i of [0,2,3]) {
+    const x = rows.find(x=>x.item==='j_effects['+i+']')
+    assert.deepEqual(x.original,raw.j_effects[i])
+    assert.ok(x.reason)
+  }
+  assert.equal(rows.find(x=>x.item==='j_effects[3]').stage,'preview')
+  assert.deepEqual(rows.find(x=>x.item==='s_fail').original,{})
+  const help = s.state.calls[1].at(-1).content
+  for (const key of ['strike(b_target='+HERO+')','damage(b_target=su_daji)','f_act']) assert.ok(help.includes(key),key)
+  const r = await s.api('resolve',{save,actionId:card.actionId,choice:'roll',ack:card.ack,forceRoll:'success'})
+  assert.deepEqual(r.lines,card.success)
+  assert.equal(before.hero.hp-s.saved().hero.hp,card.hpRisk.find(x=>x.tier==='success').max)
+  const npc = s.saved().world.npc
+  assert.equal(before.world.npc.guard + before.world.npc.hp - npc.guard - npc.hp, TUNE.battle.damage.mid)
+})
+
+test('forced 混合代价 · 重判改标仍回退到免骰失败，重读后仅扣合法反击，核账不丢失', async () => {
+  const {text,calls} = forcedRun, raw = JSON.parse(calls[0])
+  raw.s_fail.push({...fx('strike',HERO,'riposte'),f_act:''})
+  raw.p_impacts.unshift({a_id:'su_daji',b_tier:2,c_ev:text})
+  const relabel = {...raw,b_acts:[{...raw.b_acts[0],d_class:'physical',i_outcome:'done'}],
+    f_route:'check',q_dc:14,r_result:JSON.parse(physicalRun.calls[0]).r_result,s_fail:[],p_impacts:[]}
+  const s = await start([raw,relabel]), {save,dirs} = s, before = s.saved()
+  const {card} = await s.api('act',{save,text})
+  assert.deepEqual([card.check,card.success,card.great,card.fail],[false,[],[],[raw.r_result.fail]])
+  const {plan} = s.saved().pending
+  assert.deepEqual(plan.fail.map(e=>e.op),['strike'])
+  const result = commitAction(clone(before),SC[YARD],plan,{confirms:{}},'great')
+  assert.equal(result.tier,'fail')
+  assert.deepEqual(result.rec,dropped(plan))
+  const reload = await start([],{save,dirs})
+  const r = await reload.api('resolve',{save,actionId:card.actionId,choice:'roll',forceRoll:'crit_success',ack:card.ack})
+  const disk = reload.saved()
+  assert.deepEqual([r.roll,r.lines,disk.dice],[null,card.fail,before.dice])
+  assert.equal(before.hero.hp-disk.hero.hp,result.cost.attack.max)
+  assert.ok(disk.rel.su_daji.affinity<before.rel.su_daji.affinity)
+  assert.deepEqual(disk.actions[r.actionId].reconcile.map(x=>x.original),[raw.s_fail[0],raw.p_impacts[0]])
 })
