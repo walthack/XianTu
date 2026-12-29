@@ -40,14 +40,14 @@ test('单行粘贴保留完整草稿，选词、长按和 Shift+Enter 均不发�
   assert.equal(sent, 1)
 })
 
-test('六场十三幕仅四处挂事件图，长立绘和头像路径均已锁定', () => {
+test('六场十五幕仅四处挂事件图，长立绘和头像路径均已锁定', () => {
   const source = createSource()
   const catalog = source.publicCatalog()
   const { EVENT_CG, ART, PEOPLE, standChain } = createData(catalog)
   const images = catalog.sceneKeys.flatMap(({ id, stages }) =>
     Array.from({ length: stages }, (_, index) => [id, index, EVENT_CG[id]?.[index]?.image]),
   )
-  assert.equal(images.length, 13)
+  assert.equal(images.length, 15)
   assert.deepEqual(
     images.filter((row) => row[2]),
     [

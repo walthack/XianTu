@@ -24,11 +24,11 @@ test('直读源码：内置关经 require.context 物化，包内关并入', asy
   assert.equal(src.version().counts.mods, B.BUILTIN_SCENARIO_MODS.length);
 });
 
-test('范围表：六场十三幕，每一幕的关、事件、在场名单都解析得到', async () => {
+test('范围表：六场十五幕，每一幕的关、事件、在场名单都解析得到', async () => {
   const B = await load('modules/scenarioMods/builtins/index.ts');
   assert.deepEqual(sourceModule.validateScope(B.BUILTIN_SCENARIO_MODS), []);
   assert.equal(src.sceneIds.length, 6);
-  assert.equal(SCOPE.scenes.reduce((n, sc) => n + sc.acts.length, 0), 13);
+  assert.equal(SCOPE.scenes.reduce((n, sc) => n + sc.acts.length, 0), 15);
   const diag = src.diagnostics();
   for (const sc of SCOPE.scenes) {
     assert.equal(src.scenes[sc.id].stages.length, sc.acts.length, `${sc.id} 的幕数与范围表一致`);
@@ -218,4 +218,41 @@ test('调参表的 freeAction 段：形状不对拒绝接管；整段撤掉仍�
   assert.ok(bad({ ...base, freeAction: { ...base.freeAction, variants: { attack: 'attack' } } }).length, '变体须写成 类.变体');
   assert.ok(bad({ ...base, freeAction: { ...base.freeAction, captureFacts: 'subdue' } }).length);
   assert.ok(bad({ ...base, freeAction: { ...base.freeAction, damageFacts: [''] } }).length);
+});
+
+test('宫变窗口：04 须在 07 之前，跨关只接汉宫余拍，09、10 不得倒序或提前关闭', async () => {
+  const { BUILTIN_SCENARIO_MODS: mods } = await load('modules/scenarioMods/builtins/index.ts');
+  const check = change => {
+    const scenes = readJson('mod-kit/slice8095/scenes.json');
+    const [, , entry, throne] = scenes['v7:lvji_tent'].stages;
+    change(entry, throne);
+    assert.ok(sourceModule.validateScope(mods, scenes).length);
+  };
+  check(entry => { entry.arrival.eventIds[0] = 'lyl.event.han_palace_endgame_07_beat'; });
+  check(entry => { entry.arrival.eventIds[0] = 'lyl.event.han_palace_endgame_09_beat'; });
+  check((_, throne) => { throne.arrival.modId = 'lyg.dingtao_beijing'; });
+  check((_, throne) => { throne.arrival.eventIds.reverse(); throne.windowClose.by = throne.arrival.eventIds.at(-1); });
+  check((_, throne) => { throne.windowClose.by = throne.arrival.eventIds[0]; });
+  check((_, throne) => { throne.arrival.eventIds[0] = '不存在'; });
+});
+
+test('宫变窗口：损失档、难度和败损倍率校验，入口情分取五档边界', () => {
+  const tuning = readJson('mod-kit/slice8095/tuning.json').default;
+  for (const change of [
+    t => { delete t.window; },
+    t => { t.window.ambush.hpLoss.pre_fortify = 1; },
+    t => { t.window.assault.hpLoss.guards_intact = -1; },
+    t => { t.window.assault.standdownDc = t.window.assault.dc; },
+    t => { t.window.assault.failHalf = 1; },
+  ]) {
+    const t = structuredClone(tuning);
+    change(t);
+    assert.ok(sourceModule.validateTuning(t).length);
+  }
+  const { preset, bandOf } = src.affinityBands;
+  assert.equal(preset('neutral'), 0);
+  for (const b of ['low', 'high', 'veryHigh']) {
+    assert.equal(bandOf(preset(b)), b);
+    assert.notEqual(bandOf(preset(b) + (b === 'low' ? 1 : -1)), b);
+  }
 });

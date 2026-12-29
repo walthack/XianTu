@@ -53,8 +53,8 @@ test('边界：场合约束随这一幕是否私下而变；别的场、别的�
   // 引擎实际传入的快照来自范围表的 private 标记
   const SCOPE = JSON.parse(readFileSync(join(ROOT, 'mod-kit/slice8095/scope.json'), 'utf8'));
   const tent = SCOPE.scenes.find(s => s.id === TENT);
-  assert.deepEqual(tent.acts.map(a => a.private), [false, true]);
-  assert.deepEqual(src.scenes[TENT].stages.map(s => s.private), [false, true]);
+  assert.deepEqual(tent.acts.map(a => a.private), [false, true, false, false]);
+  assert.deepEqual(src.scenes[TENT].stages.map(s => s.private), [false, true, false, false]);
 });
 
 test('防剧透投影：裁判只见不透明代号与判别句，执笔拿不到解除条件', () => {

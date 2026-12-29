@@ -117,6 +117,25 @@
    "captureFacts": [
     "subdue"
    ]
+  },
+  "window": {
+   "ambush": {
+    "hpLoss": {
+     "none": 15,
+     "warn": 6,
+     "pre_fortify": 0
+    }
+   },
+   "assault": {
+    "hpLoss": {
+     "none": 16,
+     "pass_neutral": 10,
+     "guards_intact": 4
+    },
+    "dc": 14,
+    "standdownDc": 10,
+    "failHalf": 0.5
+   }
   }
  }
 }

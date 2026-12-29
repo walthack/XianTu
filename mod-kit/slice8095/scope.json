@@ -298,6 +298,52 @@
       "lead:lv_zhi"
      ],
      "tuningRef": "default"
+    },
+    {
+     "id": "v7:lvji_tent#2",
+     "sourceKind": "rail",
+     "modId": "lyl.han_palace_endgame",
+     "eventId": "lyl.event.han_palace_endgame_07_beat",
+     "contextFrom": "v7:lvji_tent#1",
+     "presentIds": [
+      "lv_zhi"
+     ],
+     "private": false,
+     "nodeId": "changqiu",
+     "sceneRef": {
+      "scene": "v7:lvji_tent",
+      "stage": 2
+     },
+     "presentationRef": "v7:lvji_tent",
+     "inspectRef": "v7:lvji_tent",
+     "assetRefs": [
+      "scene:palace__night",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
+    },
+    {
+     "id": "v7:lvji_tent#3",
+     "sourceKind": "event",
+     "modId": "lyg.dingtao_beijing",
+     "eventId": "lyg.event.debut_lvzhi",
+     "contextFrom": "v7:lvji_tent#2",
+     "presentIds": [
+      "lv_zhi"
+     ],
+     "private": false,
+     "nodeId": null,
+     "sceneRef": {
+      "scene": "v7:lvji_tent",
+      "stage": 3
+     },
+     "presentationRef": "v7:lvji_tent",
+     "inspectRef": "v7:lvji_tent",
+     "assetRefs": [
+      "scene:palace",
+      "lead:lv_zhi"
+     ],
+     "tuningRef": "default"
     }
    ]
   },

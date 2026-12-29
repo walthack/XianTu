@@ -578,12 +578,19 @@ export function createShell(window, boot) {
     $('city-back').onclick = openWorld
   }
 
+  function presetSelector(sid, id) {
+    const choices = boot.data.presets?.[sid]
+    if (!choices) return ''
+    return `<label class="sl-preset">起始情分<select data-testid="${id}" id="${id}">
+      ${choices.map(p => `<option value="${esc(p.band)}" ${p.band === 'neutral' ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}
+    </select></label>`
+  }
   function renderMapBox() {
     const box = $('map-box')
     const back = st.view
       ? `<button type="button" class="pq" id="map-back" data-testid="ui-new-panel-close">回到剧情</button>`
       : ''
-    const entry = (sid) =>
+    const entry = (sid) => (store.saves[sid] ? '' : presetSelector(sid, 'start-band')) +
       `<button type="button" class="pq on" data-enter="${esc(sid)}" data-testid="ui-new-map-act">${esc(sceneName(sid))}${store.saves[sid] ? `<small>接着走</small>` : ''}</button>`
     let who = '',
       head = '',
@@ -652,7 +659,7 @@ export function createShell(window, boot) {
     }
     box.innerHTML = `<div class="un-who">${esc(who)}</div><div class="sl-mbox"><div class="sl-mbox-t" data-testid="map-box-text"><small class="un-map-head" data-testid="ui-new-map-head">${esc(head)}</small><p data-testid="ui-new-map-body">${esc(text)}</p>${extra ? `<small>${esc(extra)}</small>` : ''}</div><div class="sl-mbox-b">${acts}${back}</div></div>`
     box.querySelectorAll('[data-enter]').forEach((b) => {
-      b.onclick = () => enter(b.dataset.enter)
+      b.onclick = () => enter(b.dataset.enter, false, $('start-band')?.value)
     })
     box.querySelectorAll('[data-goloc]').forEach((b) => {
       b.onclick = () => {
@@ -692,7 +699,7 @@ export function createShell(window, boot) {
     }
     render()
   }
-  async function enter(sceneId, fresh) {
+  async function enter(sceneId, fresh, band) {
     if (st.busy && !st.syncing) return
     let v = null
     if (!fresh && store.saves[sceneId]) {
@@ -709,7 +716,7 @@ export function createShell(window, boot) {
       }
     }
     if (!v) {
-      const r = await api('open', { scene: sceneId })
+      const r = await api('open', { scene: sceneId, band })
       if (!r.ok) {
         toast(r.message || '开场失败')
         return
@@ -763,7 +770,12 @@ export function createShell(window, boot) {
     const d = (INTRO[v.scene] || [])[stage],
       lines = (it.lines || []).map(clean).filter(Boolean),
       pages = []
-    if (lines.length) pages.push({ k: '其间', text: lines.map((l) => `◆ ${l}`).join('\n') })
+    const arrival = v.window?.arrival
+    if (arrival) {
+      const other = lines.slice(arrival.results.length + arrival.details.length)
+      if (other.length) pages.push({ k: '其间', text: other.join('\n') })
+      for (const text of arrival.story) pages.push({ k: '其间', text })
+    } else if (lines.length) pages.push({ k: '其间', text: lines.map((l) => `◆ ${l}`).join('\n') })
     if (!d) {
       pages.push({ k: '现场', text: clean(it.text) })
       return pages
@@ -1416,6 +1428,42 @@ export function createShell(window, boot) {
       for (const k of EXPRS) if (k !== chain[0] && exprChain(id, k)[0] === k) new Image().src = fUrl(k)
   }
 
+  function windowPanel(v, cur) {
+    if (st.busy || st.card || cur.look) return ''
+    const c = v.aidChoice
+    if (c && st.deferredAid === c.actionId)
+      return '<button type="button" class="sl-reopen" id="aid-toggle">择一暗助</button>'
+    if (c) return `<section class="sl-window sl-choice" data-testid="aid-card">
+      <button type="button" id="aid-toggle">稍后再选</button>
+      <h3>${esc(c.title)}</h3><p>${esc(c.lead)}</p>
+      <div>${c.options.map(o => `<button type="button" data-aid="${esc(o.id)}"><b>${esc(o.label)}</b><strong>${esc(o.tag)}</strong>${esc(o.desc)}</button>`).join('')}</div>
+      <small>${esc(c.lockNote)}</small></section>`
+    const a = v.window?.arrival
+    if (!a || !cur.intro || st.verb) return ''
+    const r = a.roll
+    return `<aside class="sl-window sl-arrival" data-testid="arrival">
+      <h3>${esc(v.window.situation)}</h3>
+      ${r ? `<div class="sl-check">${r.parts.map(p => `<div>${esc(p.label)}　${p.v}</div>`).join('')}
+        骰点 ${r.face} ＋ ${esc(r.stat)} ${r.mod}　对 难度 ${r.dc}　<b>${esc(r.label)}</b></div>` : ''}
+      ${a.results.map(l => `<p>${esc(l)}</p>`).join('')}
+      ${a.details.map(l => `<strong>${esc(l)}</strong>`).join('')}</aside>`
+  }
+  async function pickAid(pick) {
+    const v = st.view
+    if (st.busy || !v.aidChoice) return
+    st.busy = '落账中…'
+    render()
+    const at = boot.at()
+    const r = await api('aid', { save: v.save, actionId: v.aidChoice.actionId, pick })
+    if (boot.left(at)) return
+    if (needsSync(r)) return reconcile()
+    st.busy = ''
+    if (r.view) st.view = r.view
+    if (!r.ok) st.banner = r.message
+    else st.verb = null
+    render()
+  }
+
   function trackHtml(v) {
     const g = D.goalFor ? D.goalFor(v.scene, v.stage.index) : null,
       title = clean(v.stage.title),
@@ -1512,7 +1560,7 @@ export function createShell(window, boot) {
       bg = show.bg
     const cur = current(v),
       over = v.stage.done && v.field
-    const pad = padHtml(v),
+    const pad = v.aidChoice && st.deferredAid !== v.aidChoice.actionId ? '' : padHtml(v),
       res = !st.card && !st.busy && !cur.intro ? latestResult(v) : null
     const flow = cur.look || (cur.intro && !st.busy && !st.card) ? '' : flowHtml(v) // 察看、开场分页照旧；其余时候字框放本幕最近几轮
     const oldSay = $('v7-say'),
@@ -1585,7 +1633,7 @@ export function createShell(window, boot) {
     overEl.className = `un-over${st.card ? ' scene-card' : ''}`
     overEl.innerHTML = st.card
       ? deckCard(st.card)
-      : `${trackHtml(v)}${threat && threat.label ? `<div class="sl-threat" data-testid="threat-badge" role="status"><i></i><b>${esc(threat.label)}</b>${threat.status ? `<span>${esc(v.npc.name)}${esc(threat.status)}</span>` : ''}</div>` : ''}${res && res.roll ? resultCard(res, !!pad) : ''}${pad}${insp ? `<div class="sl-insp-banner" data-testid="inspect-banner" role="status"><b>查看中</b>${cur.look ? '点下方字框接着细看，点画面换一处' : '点画面上的人或景物'}<small>右键或 Esc 结束</small></div>` : ''}`
+      : `${trackHtml(v)}${threat && threat.label ? `<div class="sl-threat" data-testid="threat-badge" role="status"><i></i><b>${esc(threat.label)}</b>${threat.status ? `<span>${esc(v.npc.name)}${esc(threat.status)}</span>` : ''}</div>` : ''}${v.aidChoice ? '' : res && res.roll ? resultCard(res, !!pad) : ''}${windowPanel(v, cur)}${pad}${insp ? `<div class="sl-insp-banner" data-testid="inspect-banner" role="status"><b>查看中</b>${cur.look ? '点下方字框接着细看，点画面换一处' : '点画面上的人或景物'}<small>右键或 Esc 结束</small></div>` : ''}`
     const box = $('sc-box')
     box.dataset.turnState = st.busy ? 'busy' : st.card ? 'card' : cur.live ? 'streaming' : 'idle'
     $('sc-boxw').classList.toggle('sl-looking', !!cur.look)
@@ -1649,6 +1697,12 @@ export function createShell(window, boot) {
     })
     const lb = $('look-back')
     if (lb) lb.onclick = inspExit
+    const toggle = $('aid-toggle')
+    if (toggle) toggle.onclick = () => {
+      st.deferredAid = st.deferredAid === v.aidChoice.actionId ? null : v.aidChoice.actionId
+      render()
+    }
+    overEl.querySelectorAll('[data-aid]').forEach(b => { b.onclick = () => pickAid(b.dataset.aid) })
     const ad = $('v7-adv')
     if (ad)
       ad.onclick = () => {
@@ -1909,7 +1963,7 @@ export function createShell(window, boot) {
         here
           ? `<span class="who-here">在场　${esc(here)}</span>`
           : ''
-      }<span class="sp"></span>` +
+      }${st.view?.window?.preset ? `<span class="sl-trial" data-testid="trial">试玩预设 · ${esc(st.view.window.preset)}</span>` : ''}<span class="sp"></span>` +
       stat('气血', hp ? hp.hp : null, hp ? hp.maxHp : 0) +
       (qi ? stat('死气', qi.held, qi.overCap) : stat('灵气', null, 0)) +
       stat('神识', null, 0)
@@ -1975,6 +2029,11 @@ export function createShell(window, boot) {
     if (p.state) rows.push(kv('近况', p.state))
     if (mv) {
       rows.push(kv('交情', mv.npc.relation))
+      if (mv.window && !brief) {
+        const w = mv.window
+        rows.push(kv('当前处境', w.situation), kv('已得承诺', w.promises.join('、') || '暂无'),
+          kv('暗助状态', w.aid), kv('窗口状态', w.status))
+      }
       if (mv.npc.bond) rows.push(kv('私谊', mv.npc.bond))
       for (const h of mv.npc.hints || [])
         rows.push(`<div class="sl-hintline" data-testid="person-hint">${esc(h)}</div>`) // 试探出隐情之后才有的一句旁白式短句（后端按约束给，旧存档没有这一项）
@@ -2229,7 +2288,7 @@ export function createShell(window, boot) {
           v
             ? kv('剧情', sceneName(v.scene)) +
                 kv('进度', `第 ${v.stage.index + 1}／${v.stage.count} 幕 · 已出手 ${v.turn} 次`) +
-                `<p class="sl-note">进度随走随记，关掉页面再来可以接着走。</p><div class="sl-rows"><button type="button" class="un-act" id="v7-reset"><em>重</em><span>重开这一场<small>　从这段剧情的开头再来，当前进度不再接续</small></span></button></div>`
+                `<p class="sl-note">进度随走随记，关掉页面再来可以接着走。</p>${presetSelector(v.scene, 'reset-band')}<div class="sl-rows"><button type="button" class="un-act" id="v7-reset"><em>重</em><span>重开这一场<small>　从这段剧情的开头再来，当前进度不再接续</small></span></button></div>`
             : needScene,
         ),
       ]
@@ -2302,7 +2361,7 @@ export function createShell(window, boot) {
     const rs = $('v7-reset')
     if (rs)
       rs.onclick = () => {
-        if (!st.busy) enter(st.sceneId, true)
+        if (!st.busy) enter(st.sceneId, true, $('reset-band')?.value)
       }
     m.querySelectorAll('input[name="set-judge"]').forEach((r) => {
       r.onchange = () => {

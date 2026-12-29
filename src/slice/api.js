@@ -186,9 +186,9 @@ export function bootMain(W, KEYS, mount) {
       d.inspect.scenes[sc] = { stages: fill(n, insp.scene.stage), hotspots: insp.scene.hotspots || [] }
     applied = { save: dyn.save, scene: sc, stage: dyn.stage, ver: dyn.ver, people }
   }
-  // —— 请求票：带当幕表的六个接口。进场（open、view）记这是第几次进场请求、目标档与目标场；
+  // —— 请求票：带当幕表的接口。进场（open、view）记这是第几次进场请求、目标档与目标场；
   //    场内请求记发出时已进入的是第几场、发给哪个档。目录、地图、跨场只读摘要（peek）不用票
-  const SCENE_CALLS = ['open', 'view', 'act', 'resolve', 'stage', 'notice']
+  const SCENE_CALLS = ['open', 'view', 'act', 'resolve', 'stage', 'notice', 'aid']
   const callOf = (path) => {
     const p = String(path)
     return /[?&]peek=1(&|$)/.test(p) ? '' : p.split('?')[0]
@@ -343,6 +343,7 @@ export function bootMain(W, KEYS, mount) {
     )
     base = { cast: clone(cast), art: clone(c.art), people: clone(c.people) }
     B.data = {
+      presets: Object.fromEntries((s.scenes || []).filter(x => x.presets).map(x => [x.id, x.presets])),
       cities: c.cities,
       nations: c.nations,
       displayNation: m.displayNation,

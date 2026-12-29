@@ -16,19 +16,19 @@ const B = await load('modules/scenarioMods/builtins/index.ts');
 const I = await load('modules/scenarioMods/strictInitializer.ts');
 const DR = await load('utils/dataRepair.ts');
 
-// 切片引用的四个真实事件（写死在这里作对照；范围表若改了它们，下面第一条会先报）
-const FOUR = ['lcq.event.yun_ruyao_private_vow', 'lcq.event.s08_05_breakthrough', 'lcq.event.s08_06_pursuit_repelled', 'lyl.event.han_palace_endgame_01_beat'];
-const HAN_FIRST = FOUR[3], TEMPLATE_PREFIX = '我按当前主线目标行动：';
+// 切片引用的六个真实事件（写死在这里作对照；范围表若改了它们，下面第一条会先报）
+const REAL_EVENTS = ['lcq.event.yun_ruyao_private_vow', 'lcq.event.s08_05_breakthrough', 'lcq.event.s08_06_pursuit_repelled', 'lyl.event.han_palace_endgame_01_beat', 'lyl.event.han_palace_endgame_07_beat', 'lyg.event.debut_lvzhi'];
+const HAN_FIRST = REAL_EVENTS[3], TEMPLATE_PREFIX = '我按当前主线目标行动：';
 
-test('范围表引用的真实事件正是这四个', () => {
+test('范围表引用的真实事件正是这六个', () => {
   const real = SCOPE.scenes.flatMap(sc => sc.acts).map(a => a.eventId).filter(Boolean);
-  assert.deepEqual([...new Set(real)].sort(), [...FOUR].sort());
+  assert.deepEqual([...new Set(real)].sort(), [...REAL_EVENTS].sort());
 });
 
-test('正式试玩集合保持基线：五个试玩，四个事件都不在任何试玩的事件窗里', () => {
+test('正式试玩集合保持基线：五个试玩，六个事件都不在任何试玩的事件窗里', () => {
   assert.deepEqual(CONTENT_PACKS.playtests.map(p => p.id), ['qingyu', 'nanhuang-1', 'nanhuang-2', 'nanhuang-3', 'landing']);
   const scoped = new Set(CONTENT_PACKS.playtests.flatMap(p => p.eventIds));
-  for (const id of FOUR) {
+  for (const id of REAL_EVENTS) {
     assert.ok(!scoped.has(id), `${id} 不在试玩事件窗里`);
     assert.equal(NS.isQingyuOpeningPlaytestEventId(id), false);
     assert.equal(NS.isScopedPlayerPresentationEvent(id), false);
