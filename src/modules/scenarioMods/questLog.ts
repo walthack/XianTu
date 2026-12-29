@@ -29,9 +29,9 @@ import { buildDefaultEnabled } from '@/utils/buildDefaults';
 import {
   getCurrentStoryEventActions,
   getScenarioFocusEvent,
-  getStageDepartureOffer,
   type ScenarioEventActionSelection,
 } from './runtime';
+import { getStageDepartureOffer } from './stageDeparture';
 
 export type QuestLine = 'main' | 'country' | 'character';
 export interface QuestHint { level: number; text: string }

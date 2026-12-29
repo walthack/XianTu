@@ -1,5 +1,5 @@
 {
-  "version": "85b69f6a7eb65f2e",
+  "version": "2b9a2586e2e8e4ee",
   "contracts": [
     {
       "meta": {
@@ -17359,6 +17359,7 @@
     {
       "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
       "presentation": {
+        "departureLabel": "随弥骨去峒里的住处安顿",
         "events": {
           "lcq.event.s04b_lingfei_baiyi_crisis_05": {
             "mood": "explore"

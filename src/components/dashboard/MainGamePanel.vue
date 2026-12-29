@@ -1138,13 +1138,13 @@ import {
   getCurrentStoryEventActions,
   getCurrentStoryExplorationActions,
   getStageEntryPresentation,
-  getStageDepartureOffer,
   getTrackedStoryOpportunityActions,
   migrateBatch6TextContracts,
   reconcileNaturalIntentMetadata,
   type ScenarioEventActionSelection,
   type ScenarioOpportunityActionSelection,
 } from '@/modules/scenarioMods/runtime';
+import { getStageDepartureOffer } from '@/modules/scenarioMods/stageDeparture';
 import { getMapEntryReturnOffer } from '@/modules/scenarioMods/mapEntryReturn';
 import {
   getWuyuanOpenWorldSelections,

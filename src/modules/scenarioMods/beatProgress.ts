@@ -34,11 +34,11 @@ import { scenarioPlayerId } from './playerIdentity';
 import { getWuyuanOpenWorldSelections, type WuyuanOpenWorldSelection } from './wuyuanOpenWorldSlice';
 import { locationName, nextStageModOf, questActionGate, questBeatSpec, questAliasSelection, questArriveSelection, questConfig, questDepartureAliasHit, questDepartureObjective, questGuideEnabled } from './questLog';
 import { heldActions, heldDepartureObjective } from './stayRejoin';
+import { getStageDepartureOffer } from './stageDeparture';
 import {
   getCurrentStoryEventActions,
   getCurrentStoryExplorationActions,
   getScenarioFocusEvent,
-  getStageDepartureOffer,
   wuyuanS0204Guidance,
   resolveStoryEventActionFromPlayerText,
   type ScenarioEventActionSelection,

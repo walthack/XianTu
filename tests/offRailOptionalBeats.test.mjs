@@ -1,6 +1,6 @@
 // 挂在后面章、默认路线走不到的可选拍改挂首章（总策划 2026-12-01 12:06 代定第 1、2 条）。
 // rail 关整关停在首章，挂在后面章里又不在 rail 上的拍不会激活。这 9 拍改挂首章并按原著序写窗口：
-//   晋第 7 关   秦桧再现          殇侯解冰蛊（南荒，跨关读 done.*）且「殇侯交代商号」完成后，到本关结束
+//   晋第 7 关   秦桧再现          冰蛊已解（读主角状态栏 status.poison.ice_gu；总策划 2026-12-29 代定，原先跨关读 done.* 已废止）且「殇侯交代商号」完成后，到本关结束
 //               秦桧归入麾下      同上，且「秦桧再现」完成后
 //   晋第 10 关  审问元行健        破道观线索（s10_06）之后、先发制人（s10_07）之前
 //               了结元行健        审问完成后，到本关结束
@@ -18,6 +18,9 @@ import { step, rt, formalNewSave, withFixedHost, loadMainlineMods } from './main
 
 const R = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const L = await loadTs('../src/modules/scenarioMods/playerLedgerRules.ts');
+const ST = await loadTs('../src/modules/scenarioMods/actorStatusRead.ts');
+const PI = await loadTs('../src/modules/scenarioMods/playerIdentity.ts');
+const AS = await loadTs('../src/modules/scenarioMods/freeAction/actorStatus.ts');
 
 const QIN_DEBUT = 'lcq.event.s07_debut_qinhui';
 const QIN_JOIN = 'lcq.event.s07_qinhui_join';
@@ -123,14 +126,24 @@ for (const [id, opens, closes] of WINDOWS) {
   }));
 }
 
-test('秦桧：出现条件读的是南荒「殇侯解冰蛊」的账（跨关）；「归入麾下」要先点过「再现」', () => withFixedHost(async () => {
+test('秦桧：出现条件读的是主角状态栏的「冰蛊已解」（不读别的国家线的完成记录）；「归入麾下」要先点过「再现」', () => withFixedHost(async () => {
   const stage = stageOf(W.mods, QIN_DEBUT);
   for (const id of [QIN_DEBUT, QIN_JOIN]) {
-    const paths = stage.scenario.events.find(e => e.id === id).conditions.map(c => c.path);
-    assert.ok(paths.includes('done.lcq.event.shanghou_cures_ice_gu'), id);
-    assert.ok(!paths.includes('flags.event.shanghou_cures_ice_gu.done'), '本关读不到别关的 flags.event.*.done');
+    const conds = stage.scenario.events.find(e => e.id === id).conditions;
+    assert.deepEqual(conds.find(c => c.path === 'status.poison.ice_gu'), { path: 'status.poison.ice_gu', operator: 'eq', value: false }, id);
+    assert.ok(!conds.some(c => String(c.path).startsWith('done.')), id + ' 不再跨线读 done.*');
   }
-  assert.ok(done(W.open[QIN_DEBUT]).includes('lcq.event.shanghou_cures_ice_gu'), '默认路线在南荒完成过解冰蛊');
+  const hasIceGu = save => ST.actorStatusRecords(save, PI.scenarioPlayerId(save)).some(r => r.statusId === 'poison.ice_gu');
+  assert.equal(hasIceGu(W.open[QIN_DEBUT]), false, '默认路线到建康时冰蛊已解，状态栏里没有');
+  assert.equal(offers(clone(W.open[QIN_DEBUT]), QIN_DEBUT).length, 1);
+  // 负例：冰蛊还挂在身上，秦桧不出现；清掉后才出现
+  const poisoned = clone(W.open[QIN_DEBUT]);
+  assert.ok(AS.applyActorStatus(poisoned, PI.scenarioPlayerId(poisoned), 'poison.ice_gu', { sourceId: 'test.ice_gu', minutes: null }).ok);
+  assert.equal(hasIceGu(poisoned), true);
+  rt(poisoned).activeEventIds = rt(poisoned).activeEventIds.filter(id => id !== QIN_DEBUT);
+  const stillPoisoned = R.advanceScenarioRuntime(poisoned).saveData;
+  assert.ok(!rt(stillPoisoned).activeEventIds.includes(QIN_DEBUT), '冰蛊未解：秦桧再现不激活');
+  assert.equal(offers(stillPoisoned, QIN_DEBUT).length, 0);
   assert.equal(offers(clone(W.open[QIN_DEBUT]), QIN_JOIN).length, 0);
   const debut = play(clone(W.open[QIN_DEBUT]), QIN_DEBUT).save;
   assert.equal(offers(debut, QIN_JOIN).length, 1, '再现完成后才出归入麾下');
