@@ -119,6 +119,7 @@ F06–F09采用[31号合同原样归档](../../../mod-kit/source-documents/31-�
 各键都可选（`stageId` 除外）。编译期校验：只认上列字段；`stageId` 是已有关、全部 stageMeta 里不重复；章、事件属于这一关（事件含 overlay 并入的）；`uiChapterId`／`defaultUiChapterId` 是这一关有标题的章；`mood` 属于 `MusicMood`；`objective` 非空；事件 id、章 id 在全部 stageMeta 里只出现一次；包内关已写 `presentation.uiChapterId` 的事件、已写 `presentation.mood` 的章不得再写。编译器给条目补 `chapterTitles`（章 id → 标题），运行时据此出章名。与 TS 表重复即报错：隔离关在 `canonRail.ts` 的 `TS_DEFAULT_LINE_QUARANTINED_STAGE_IDS`、称号在 `MILESTONE_REWARDS`、目标在 `fixedQuestObjectives.ts`（表与三条特判）、配乐在 `musicLibrary.ts` 的 `CHAPTER_MOOD_MAP`／`EVENT_MOOD_MAP`、章名已由 `storyChapterTitle` 的特判或包内关 presentation 决定（`defaultUiChapterId` 用探针事件查整关特判，内置关另逐个查本关事件）。
 
 读取顺序（新段为空时与原来逐项相同）：
+- 启程按钮文字（2026-12-30）：`presentation.departureLabel`（非空字符串，可选）＝这一关走完后跨关启程按钮显示的文字；缺省用 `runtime.ts` 的通用文案。只换显示，读取点 `scenarioMods/stageDeparture.ts`（按钮、任务目标兜底、打字匹配同一来源）。现只有 `lcq.stage_04b_lingfei_baiyi_crisis` 写了。
 - 隔离：`DEFAULT_LINE_QUARANTINED_STAGE_IDS`／`isDefaultLineQuarantinedStageId` = TS 表，stageMeta 写了 `true` 的加入、写了 `false` 的去掉。
 - 称号：`milestoneRewardFor(stageId)` 先 stageMeta，再 `MILESTONE_REWARDS`。
 - 章名 `storyChapterTitle`：地图入口口信拍 → 各关特判（stage_04、04b、临安、汉宫、洛都、长安初定、长安插曲）→ 包内关事件 `presentation.uiChapterId` → **stageMeta 事件 `uiChapterId` → stageMeta `defaultUiChapterId`** → stage_02 地点分段 → 回退。所以迁临安时要在同一 PR 删掉临安特判，否则编译报「shadowed」。

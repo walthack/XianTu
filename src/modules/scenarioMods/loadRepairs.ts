@@ -376,6 +376,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
   backfillStage07EventLocation(rt);
+  repairStage07StatusConditions(save);
   backfillSongDefeatVariants(rt);
   repairChangganInterludeLocations(rt);
   // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -576,6 +577,47 @@ export function backfillStage07EventLocation(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档补事件地点：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 清远至建康关有拍的出现条件从「别的线某事件已完成」（done.* eq true）换成了读主角状态栏（status.*，总策划 2026-12-29 代定 V5）：
+ * 已在这一关的旧档把事件烘焙进了存档，还是旧条件。读档时把本关还没完成的拍对齐到内置关现值——只在逐条对得上时才换：
+ * 条数相同，不同的那几条都是「存档里是 done.* eq true、现值读 status.*」，其余各条内容相同（不看字段书写顺序）。对不上的（别的版本、作者改过的）不动。
+ * 从本关进了地图支线的档，出发关整份暂存在 系统.扩展.mapEntryResume.runtime，一并对齐。
+ * 换完条件后，已在活跃列表里、按新条件不成立的拍从活跃列表摘掉（否则要等下一次推进才收，读档后当场还能点）；暂存的那份回来时会先推进一轮，不用摘。
+ * 返回换了几拍。
+ */
+export function repairStage07StatusConditions(save: any): number {
+  const same = (a: any, b: any) => !!a && !!b && a.path === b.path && a.operator === b.operator && JSON.stringify(a.value) === JSON.stringify(b.value)
+    && Object.keys(a).length === Object.keys(b).length;
+  const legacy = (old: any, now: any) => String(now?.path).startsWith('status.') && String(old?.path).startsWith('done.') && old.operator === 'eq' && old.value === true
+    && Object.keys(old).length === 3;
+  const align = (rt: any): string[] => {
+    if (rt?.modId !== stage07.manifest.id || !Array.isArray(rt.events)) return [];
+    const changed: string[] = [];
+    for (const source of stage07.scenario.events as any[]) {
+      const now: any[] = source.conditions || [];
+      if (!now.some(condition => String(condition?.path).startsWith('status.'))) continue;
+      const saved = rt.events.find((event: any) => event?.id === source.id);
+      const old: any[] | undefined = saved?.conditions;
+      if (!saved || !Array.isArray(old) || old.length !== now.length || rt.completedEventIds?.includes(source.id)) continue;
+      if (now.every((condition, i) => same(condition, old[i])) || !now.every((condition, i) => same(condition, old[i]) || legacy(old[i], condition))) continue;
+      saved.conditions = structuredClone(now);
+      changed.push(source.id);
+    }
+    return changed;
+  };
+  const rt = save?.世界?.状态?.剧本模组;
+  const here = align(rt);
+  const paused = align(save?.系统?.扩展?.mapEntryResume?.runtime);
+  if (here.length && Array.isArray(rt.activeEventIds)) {
+    const stale = new Set(here.filter(id => rt.activeEventIds.includes(id)
+      && !rt.events.find((event: any) => event?.id === id).conditions.every((condition: any) => evaluateScenarioCondition(condition, save, rt))));
+    if (stale.size) rt.activeEventIds = rt.activeEventIds.filter((id: string) => !stale.has(id));
+  }
+  const fixed = here.length + paused.length;
+  if (fixed) debugLog('save', `读档把出现条件对齐到读状态栏：${fixed} 拍`, { modId: rt?.modId, here, paused });
   return fixed;
 }
 

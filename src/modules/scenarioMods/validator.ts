@@ -13,6 +13,7 @@ import { resolveReconcileBranchId } from './divergenceLedger';
 import { NPC_ACTION_LIBRARY } from './npcDecisionCore';
 import { effectProblems } from './effectTags';
 import { affinityTierIds, ledgerOperatorsOf, parseLedgerPath, type ParsedLedgerPath } from './ledgerConditions';
+import { catalogStatus } from '../sceneModule/statuses';
 import { PLAYER_IDENTITY_STATUSES } from './identityLedger';
 import { DEADLINE_STATES } from './progressDeadlines';
 import { lineOutcomeTiers } from './lineOutcomes';
@@ -2539,6 +2540,7 @@ function checkLedgerRefs(refs: LedgerConditionRef[], eventIds: Set<string>, char
     }
     if (kind === 'party' && !indexCharacterIds.has(id)) add(path, 'missing_reference', `Unknown character id "${id}" (party.* needs entity index kind=character).`);
     if (kind === 'deadline' && !deadlineIds.has(id)) add(path, 'missing_reference', `Unknown progress deadline id "${id}" (deadline.* needs player-ledger-rules progressDeadlines).`);
+    if (kind === 'status' && !catalogStatus(id)) add(path, 'missing_reference', `Unknown status id "${id}" (status.* needs the status catalog).`);
     if (kind === 'unlock' && !lineUnlockConfig(id)) add(path, 'missing_reference', `Unknown line unlock id "${id}" (unlock.* needs story.lineUnlock.<lineId>).`);
   }
 }

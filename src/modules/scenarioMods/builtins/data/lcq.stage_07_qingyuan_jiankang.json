@@ -5536,9 +5536,9 @@
         "description": "秦桧在南荒山村已经再现并受殇侯指派，如今以北上随行者身份报到，不是初次见面，也不重演第122章。",
         "conditions": [
           {
-            "path": "done.lcq.event.shanghou_cures_ice_gu",
+            "path": "status.poison.ice_gu",
             "operator": "eq",
-            "value": true
+            "value": false
           },
           {
             "path": "flags.event.s07_00a_shanghou_trading_house.done",
@@ -5590,9 +5590,9 @@
         "description": "殇侯把秦桧、吴三桂等手下交给程宗扬差遣。秦桧恭敬改称程宗扬\"主公\"：\"能协助主公行事，是我等的福分。\"自此成为程宗扬身边第一智囊。",
         "conditions": [
           {
-            "path": "done.lcq.event.shanghou_cures_ice_gu",
+            "path": "status.poison.ice_gu",
             "operator": "eq",
-            "value": true
+            "value": false
           },
           {
             "path": "flags.event.s07_00a_shanghou_trading_house.done",

@@ -30,8 +30,11 @@ import { SECONDARY_LINES, secondaryLineUnlockOptions } from './secondaryLines';
 import { GAME_NUMBERS, resolveNumberRef } from '../sceneModule/numbers';
 import { CONTENT_PACKS, CLOSURE_TALLY_LINE_IDS, COMPASS_CONDITIONS, NATION_LINE_OF_REGION } from '../contentPacks';
 import { STAGE_REGION } from './reputationLedger';
+import type { SaveData } from '@/types/game';
+import { actorStatusRecords } from './actorStatusRead';
+import { scenarioPlayerId } from './playerIdentity';
 
-export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'cardState';
+export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'cardState' | 'status';
 
 /**
  * attr.<key> 只许这五项（用户 2026-11-28 只批了这几项；灵性、气运等不开）：四项六司读 角色.身份.先天六司 + 角色.身份.后天六司 的同名项之和
@@ -85,6 +88,8 @@ export const LEDGER_OPERATORS: Record<LedgerPathKind, readonly ScenarioCondition
   absence: ['eq', 'neq'],
   // 人物卡可见状态（R-091）：恒为 boolean
   cardState: ['eq', 'neq'],
+  // status.<statusId>＝主角身上现在挂着这个状态（状态栏看得到）；读存档，没传存档读不到。只收 eq：runtime.ts 那条路读不到时 neq 会成立。
+  status: ['eq'],
 };
 
 /** item.<id>（是否得过）与 item.<id>.held（现在持有）恒为 boolean，只有 eq / neq；exists 只给 item.<id>.from。 */
@@ -98,7 +103,7 @@ export function ledgerOperatorsOf(parsed: ParsedLedgerPath): readonly ScenarioCo
 const RANK_OPERATORS = new Set<ScenarioConditionOperator>(['gt', 'gte', 'lt', 'lte']);
 
 /** 读存档的钥匙路径：没读到（没传 save、没有记录）时一律不成立，neq 也不成立（runtime.ts 那条路的 neq 例外，见 validator）。 */
-const isSaveKeyPath = (parsed: ParsedLedgerPath): boolean => parsed.kind === 'attr' || parsed.kind === 'favor' || (parsed.kind === 'item' && parsed.field === 'held');
+const isSaveKeyPath = (parsed: ParsedLedgerPath): boolean => parsed.kind === 'attr' || parsed.kind === 'favor' || parsed.kind === 'status' || (parsed.kind === 'item' && parsed.field === 'held');
 
 /** 不是账本前缀返回 undefined。 */
 export function parseLedgerPath(path: string): ParsedLedgerPath | undefined {
@@ -159,6 +164,7 @@ export function parseLedgerPath(path: string): ParsedLedgerPath | undefined {
     const id = rest('cardState.');
     return characterCardStateRules().some(state => state.id === id) ? { kind: 'cardState', id } : { kind: 'cardState', id: '', invalid: true };
   }
+  if (path.startsWith('status.')) return { kind: 'status', id: rest('status.') };
   if (path.startsWith('compass.')) {
     const id = rest('compass.');
     return COMPASS_DERIVED_IDS.includes(id) ? { kind: 'compass', id } : { kind: 'compass', id: '', invalid: true };
@@ -278,6 +284,11 @@ function readPath(parsed: ParsedLedgerPath, runtime: unknown, save?: unknown): u
       return readAttr(save, parsed.id as AttrKey);
     case 'favor':
       return readFavor(save, parsed.id, parsed.field === 'tier');
+    case 'status': {
+      // 主角状态账里现在有没有这条（同状态栏）；没存档或认不出主角 → undefined
+      const playerId = save ? scenarioPlayerId(save) : undefined;
+      return playerId ? actorStatusRecords(save as SaveData, playerId).some(row => row.statusId === parsed.id) : undefined;
+    }
   }
 }
 

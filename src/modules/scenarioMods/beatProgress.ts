@@ -34,11 +34,11 @@ import { scenarioPlayerId } from './playerIdentity';
 import { getWuyuanOpenWorldSelections, type WuyuanOpenWorldSelection } from './wuyuanOpenWorldSlice';
 import { locationName, nextStageModOf, questActionGate, questBeatSpec, questAliasSelection, questArriveSelection, questConfig, questDepartureAliasHit, questDepartureObjective, questGuideEnabled } from './questLog';
 import { heldActions, heldDepartureObjective } from './stayRejoin';
+import { replacedDepartureLabels, getStageDepartureOffer } from './stageDeparture';
 import {
   getCurrentStoryEventActions,
   getCurrentStoryExplorationActions,
   getScenarioFocusEvent,
-  getStageDepartureOffer,
   wuyuanS0204Guidance,
   resolveStoryEventActionFromPlayerText,
   type ScenarioEventActionSelection,
@@ -83,7 +83,7 @@ export function beatActionTable(save: SaveData | null | undefined): { beatId?: s
 
 // 启程另认暂扣提示里系统已显示的启程目标（stayRejoin.heldDepartureObjective，同一模板）与任务日志里显示的启程目标，与主线拍认任务日志文字同一规矩。
 const actionLines = (save: SaveData, action: BeatAction, mods: readonly ScenarioMod[]): unknown[] => action.kind === 'departure'
-  ? [action.offer.label, ...heldActions(save).map(held => heldDepartureObjective(held, save)), questDepartureObjective(save, mods)]
+  ? [action.offer.label, ...replacedDepartureLabels(save), ...heldActions(save).map(held => heldDepartureObjective(held, save)), questDepartureObjective(save, mods)]
   : [action.selection.playerLine, action.selection.actionText, action.selection.label, ...questLogLines(save, action.selection)];
 /**
  * 任务引导开时比对表另加：作者原始 label（不带「行动 · 对象 ·」装饰）与任务日志里的目标（questLog.beatEntry 同一来源）。

@@ -1,5 +1,5 @@
 // 把本手的可执行项、只传递的消息和玩家侧说明分开。这里不落账也不预测事件。
-import { bindActs, isSpeech } from "./actionPlan.mjs";
+import { bindActs, isSpeech, DELAYED } from "./actionPlan.mjs";
 
 export const EVENT = { attack: "追兵直接攻击", enter: "追兵进入同区", allies: "援军到场", trigger: "机关触发" };
 export const MEDIUM = {
@@ -19,7 +19,7 @@ export const MEDIUM = {
   meta: "戏外",
   action: "动作",
 };
-export const delayed = (w) => ["after", "on_success", "event"].includes(w?.kind);
+export const delayed = (w) => DELAYED.includes(w?.kind);
 const kindOf = (a) =>
   a.class === "thought"
     ? "thought"
