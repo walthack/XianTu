@@ -24,12 +24,22 @@
     "danger": {
      "vignette": 0.62,
      "tint": 0.16,
-     "pulse": "2.4s"
+     "pulse": "2.4s",
+     "pulse-min": 0.72,
+     "lamp-pulse": "1s",
+     "lead-contrast": 1.06,
+     "lead-saturate": 0.94,
+     "lead-glow": 0.55
     },
     "wary": {
      "vignette": 0.4,
      "tint": 0.06,
-     "pulse": "0s"
+     "pulse": "0s",
+     "pulse-min": 1,
+     "lamp-pulse": "0s",
+     "lead-contrast": 1,
+     "lead-saturate": 1,
+     "lead-glow": 0
     }
    },
    "grade": {

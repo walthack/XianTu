@@ -508,18 +508,18 @@ html.sl-fixed .ui-new .un-cmd .pq.sl-insp-on { font-size: 18px; gap: 2px; }
 .ui-new .un-top.sl-inspect .sl-endcg { display: none; }
 @media (prefers-reduced-motion: reduce) { .ui-new .un-scene > .sl-endcg { animation: none; } }
 
-/* —— 危机态（追击、交战）与时段调色：哪一拍算哪一态由 presentation.json 的 threat／timeOfDay 定，强度数值来自 tuning.json 的 presentation（--sl-threat-*、--sl-grade-*，由 shell.js 写到元素上）。只做桌面端 —— */
+/* —— 危机态（追击、交战）与时段调色：哪一拍算哪一态由 presentation.json 的 threat／timeOfDay 定，强度数值（暗角、色调、脉动周期与下限、状态灯周期、立绘对比度／饱和度／光晕）都来自 tuning.json 的 presentation（--sl-threat-*、--sl-grade-*，由 shell.js 写到元素上）。只做桌面端 —— */
 .ui-new .un-scene .un-pic[data-grade] { filter: brightness(var(--sl-grade-brightness, 1)) saturate(var(--sl-grade-saturate, 1)); }
 .ui-new .un-scene .un-pic[data-grade]::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--sl-grade-tint, transparent); mix-blend-mode: multiply; }
 .ui-new [data-threat] .un-scene .un-pic::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 46%, transparent 36%, rgba(48, 4, 6, var(--sl-threat-vignette, .5)) 100%), linear-gradient(rgba(150, 24, 18, var(--sl-threat-tint, .1)), rgba(150, 24, 18, var(--sl-threat-tint, .1)));
   animation: sl-threat-pulse var(--sl-threat-pulse, 0s) ease-in-out infinite alternate; }
-@keyframes sl-threat-pulse { from { opacity: .72; } to { opacity: 1; } }
-.ui-new [data-threat="danger"] .un-lead-fig > .un-lead-img { filter: drop-shadow(0 0 calc(16 * var(--u)) rgba(196, 40, 28, .55)) contrast(1.06) saturate(.94); }
+@keyframes sl-threat-pulse { from { opacity: var(--sl-threat-pulse-min, 1); } to { opacity: 1; } }
+.ui-new [data-threat="danger"] .un-lead-fig > .un-lead-img { filter: drop-shadow(0 0 calc(16 * var(--u)) rgba(196, 40, 28, var(--sl-threat-lead-glow, 0))) contrast(var(--sl-threat-lead-contrast, 1)) saturate(var(--sl-threat-lead-saturate, 1)); }
 .ui-new [data-threat="danger"] .sl-dual > .sl-face { border-color: #b5483a; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), 0 0 0 calc(3 * var(--u)) rgba(0, 0, 0, .28), 0 0 calc(14 * var(--u)) rgba(196, 40, 28, .5); }
 .ui-new [data-threat="danger"] .un-box { box-shadow: inset 0 0 0 5px var(--un-deep), inset 0 0 0 6px #8a3a30, 0 10px 30px rgba(0, 0, 0, .6); }
 .ui-new .sl-threat { align-self: flex-start; display: inline-flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)) calc(6 * var(--u)) calc(14 * var(--u)); font-size: max(13px, calc(17 * var(--u))); letter-spacing: .1em; color: #e9cdbd; background: linear-gradient(90deg, rgba(104, 16, 14, .94), rgba(40, 10, 10, .8)); border: 1px solid #b5483a; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); pointer-events: none; }
-.ui-new .sl-threat > i { flex: none; width: .6em; height: .6em; border-radius: 50%; background: #ff5a44; box-shadow: 0 0 calc(8 * var(--u)) #ff5a44; animation: sl-threat-pulse 1s ease-in-out infinite alternate; }
+.ui-new .sl-threat > i { flex: none; width: .6em; height: .6em; border-radius: 50%; background: #ff5a44; box-shadow: 0 0 calc(8 * var(--u)) #ff5a44; animation: sl-threat-pulse var(--sl-threat-lamp-pulse, 0s) ease-in-out infinite alternate; }
 .ui-new .sl-threat > b { font: 400 1.2em var(--un-font-title); letter-spacing: .22em; color: #ffb9a3; }
 .ui-new .sl-threat > span { font-size: .86em; color: #d3b1a2; }
 .ui-new [data-threat="wary"] .sl-threat { background: linear-gradient(90deg, rgba(84, 58, 16, .92), rgba(30, 22, 10, .78)); border-color: #a88a4e; }

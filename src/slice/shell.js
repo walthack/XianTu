@@ -9,8 +9,8 @@ export function createShell(window, boot) {
   const D = createData(boot.data)
   const I = createInspect(D, boot.data)
   const T = createThreat(boot.data)
-  const exprNow = (v) => T.exprFor(T.stateFor(v), v.expr) // 画面上此刻该用的神情：危机态里把待机脸换成更贴近的现成表情
   const { JK, NATIONS, CITY, ART, OPEN, EXTRA, INTRO, PEOPLE, FACTIONS, CAST, TOPICS } = D
+  const showNow = (v, react) => T.showFor(v, ART[v.scene], react) // 画面上此刻该用的危机态、全身立绘键、背景键与神情（见 threat.js）
   const HERO = 'cheng_zongyang'
   const $ = (id) => document.getElementById(id)
   const esc = (t) =>
@@ -1139,7 +1139,7 @@ export function createShell(window, boot) {
     if (seen(lead)) {
       const img = lead.querySelector('img.un-lead-img'),
         sil = lead.querySelector('svg.un-sil')
-      if (img && art.lead) {
+      if (img) {
         if (img.complete && img.naturalWidth && Number(window.getComputedStyle(img).opacity) > 0.05)
           out.push(imgFig(leadId(v), img))
       } else if (sil) out.push({ id: v.npc.id, sil: true, el: sil, hit: (x, y) => silHit(sil, x, y) })
@@ -1154,10 +1154,11 @@ export function createShell(window, boot) {
     scene: v.scene,
     stage: v.stage.index,
     clock: v.clock,
-    expr: exprNow(v),
+    expr: showNow(v).expr,
     tier: I.tierFor(v),
     npc: v.npc && v.npc.id,
-    threat: (T.stateFor(v) || {}).id || '',
+    threat: (showNow(v).state || {}).id || '',
+    things: Object.fromEntries((v.field ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])),
   }) // tier＝对方当下的态度档位（只读视图里已有的字段），颈肩身段的反应按它分三档
   function inspHit(x, y) {
     // 页面坐标（clientX／clientY）→ 命中的目标；不在画面上返回 null
@@ -1286,7 +1287,7 @@ export function createShell(window, boot) {
             label: t.label,
             tip: `查看：${t.label}`,
             kind: t.kind,
-            seen: inspSeen[`${I.scopeKey(inspCtx(v))}|${t.key}`] || 0,
+            seen: inspSeen[I.seenKey(t, inspCtx(v))] || 0,
             scope: I.scopeKey(inspCtx(v)),
           }
         : null
@@ -1469,7 +1470,9 @@ export function createShell(window, boot) {
     const old = $('v7-text'),
       focused = old && document.activeElement === old
     const art = ART[v.scene] || { lead: '', bg: [] },
-      bg = art.bg[Math.min(v.stage.index, art.bg.length - 1)] || ''
+      pid = leadId(v)
+    const show = showNow(v, st.look && st.look.t.id === pid && st.look.expr), // 察看颈肩身段时对方的反应只换这里的显示；st.look 一清就回到后端给的表情
+      bg = show.bg
     const cur = current(v),
       over = v.stage.done && v.field
     const pad = padHtml(v),
@@ -1482,7 +1485,7 @@ export function createShell(window, boot) {
       pic.dataset.bg = bg
       pic.style.backgroundImage = bg ? `url('./art/scenes/${bg}.png')` : 'none'
     }
-    const threat = T.stateFor(v),
+    const threat = show.state,
       tone = (threat && threat.tone) || '',
       grade = T.gradeFor(bg, v.clock)
     const mark = (node, name, val, vars) => {
@@ -1501,15 +1504,14 @@ export function createShell(window, boot) {
       im.src = `./art/scenes/${bg}.png`
     } // 场景原图尺寸：察看热区换算用
     const lead = $('sc-lead'),
-      leadKey = art.lead || `sil:${v.npc.name}`
+      leadKey = show.lead || `sil:${v.npc.name}` // 缓存键按最终图键：危机态配了别的全身立绘就换图，离开那一态换回来
     if (lead.dataset.k !== leadKey) {
       lead.dataset.k = leadKey
       lead.dataset.lead = v.npc.name
       lead.classList.add('off')
-      lead.innerHTML = art.lead ? `<img class="un-lead-img" src="./art/lead/${art.lead}.webp" alt="" />` : SIL
+      lead.innerHTML = show.lead ? `<img class="un-lead-img" src="./art/lead/${show.lead}.webp" alt="" />` : SIL
     }
-    const pid = leadId(v)
-    setExpr(v.scene, pid, (st.look && st.look.expr && st.look.t.id === pid && st.look.expr) || exprNow(v)) // 察看颈肩身段时对方的反应只换这里的显示；st.look 一清就回到后端给的表情
+    setExpr(v.scene, pid, show.expr)
     setEndCg(v, cur)
     const stand = $('sc-stand'),
       face = $('sc-face')
@@ -1893,8 +1895,9 @@ export function createShell(window, boot) {
     const p = PEOPLE[pid],
       mv = mainView(pid),
       rows = []
-    const threat = st.view && st.view.npc.id === pid ? T.stateFor(st.view) : null
-    if (presentNow(pid)) rows.push(kv('眼下', (threat && threat.status) || '就在你面前'))
+    const threat = st.view && st.view.npc.id === pid ? showNow(st.view).state : null
+    const now = threat ? threat.status : '就在你面前' // 危机态里按那一态的说明写；那一态没有说明（已脱险）就不写这一行，免得和战况对不上
+    if (presentNow(pid) && now) rows.push(kv('眼下', now))
     if (p.state) rows.push(kv('近况', p.state))
     if (mv) {
       rows.push(kv('交情', mv.npc.relation))

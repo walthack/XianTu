@@ -36,6 +36,20 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE
 
 场景图的文件名约定是 `<类型>__<时段变体>.png`（`__dusk`、`__night`）。背景的变体对不上当幕时钟的时段时，界面按 `mod-kit/slice8095/presentation.json` 的 `timeOfDay` 回落到调色，不会报错；追击、交战等危机态的规则在同一文件的 `threat`，数值在 `tuning.json` 的 `presentation`。
 
+### 按危机态换全身立绘、背景与状态牌文字
+
+配置位在 `mod-kit/slice8095/presentation.json` 的 `art[场].threat[态]`，态名见同文件 `threat.states`（`chase` 追击、`fight` 交战、`held` 暂被牵制、`lull` 暂时甩开、`clear` 脱险）。每一项可填 `lead`（全身立绘键，对应 `art/lead/<键>.webp`）、`bg`（背景键，对应 `art/scenes/<键>.png`）、`label`／`status`（状态牌文字）；可以是一个值，也可以按幕给数组。留空就用原图、原文字。`v7:sudaji` 的 `chase`／`fight`／`held` 三个位置已经留好，眼下都是空的，仍用 `art/lead/su_daji.webp`。
+
+以后接入新立绘（例：追击态用 `su_daji_chase`）：
+
+1. 把图存成 `art/lead/su_daji_chase.webp`，放进素材源和现用素材根的 `art/lead/`。
+2. 在 `scripts/slice/assets.lock.json` 的 `files` 里按字母序加一行 `"art/lead/su_daji_chase.webp": "<shasum -a 256 的结果>"`，并用仓内这份锁覆盖 `$SLICE_ASSET_ROOT/assets.lock.json`。没登记的图服务不会对外提供；部署锁与构建不一致会拒绝启动。`tests/sliceThreat.test.mjs` 会检查配置里填的图键都已登记。
+3. 在 `presentation.json` 把 `art["v7:sudaji"].threat.chase.lead` 填成 `"su_daji_chase"`；该幕 `scope.json` 的 `assetRefs` 加 `"lead:su_daji_chase"`。
+4. 新图姿势变了、头面／手部／颈肩的位置对不上时，在 `inspect.json` 的 `chars.su_daji.<部位>.threat.chase` 里加 `rects`（与文案同一处），命中和正文会一起换。
+5. 把上文「外置素材校验通过」的张数加一，跑 `npm run build:slice` 与 `node scripts/slice/smoke.mjs`，再实点一遍院门等热区（新姿势可能挡住或让出热区）。
+
+阻住追击的状态（`threat.byStatus`：迟疑、目盲、受制）优先于战术显示为「暂被牵制」；热区可以用 `thing`＋`states` 按战场物件、出口的状态（已用、已毁、封死）换文案。危机效果的数值都在 `tuning.json` 的 `default.presentation.threat`。
+
 ## 启动时的锁
 
 启动 `node scripts/slice/server.mjs` 时沿用构建时的 `SLICE_ASSET_ROOT` 绝对路径。服务还需单独配置私有角色提示目录 `SLICE_PERSONA_ROOT`、存档目录 `V7_SAVE_DIR` 和日志目录 `V7_LOG_DIR`。这些目录都应放在公开目录之外。

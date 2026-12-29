@@ -50,7 +50,7 @@ const SCOPE = scopeJson as unknown as { version: number; scenes: ScopeScene[] };
 const SCENES = scenesJson as unknown as Record<string, Json & { npc: string; stages: Json[]; others?: Array<Json & { id: string }>; personaKey?: string }>;
 const PRESENT = presentationJson as unknown as {
   map: MapConfig; locationExceptions: LocationException[]; nations: NationDef[]; decorRoutes: unknown[]; city: Record<string, Json>; locationBrief: Record<string, string>;
-  art: Record<string, Json & { bg?: unknown[]; node?: unknown[]; next?: unknown[] }>; factions: Json; exprs: string[]; people: Record<string, Json>; cast: Record<string, { who: Array<{ id: string; main: boolean }> }>; threat?: Json; timeOfDay?: Json;
+  art: Record<string, Json & { bg?: unknown[]; node?: unknown[]; next?: unknown[]; threat?: Record<string, Json> }>; factions: Json; exprs: string[]; people: Record<string, Json>; cast: Record<string, { who: Array<{ id: string; main: boolean }> }>; threat?: Json; timeOfDay?: Json;
   stageText: { goal: Record<string, { arc: string; step: string[] }>; intro: Record<string, unknown[]>; topics: Record<string, unknown[]>; cast: Record<string, { env?: Json; who?: Array<Json & { id: string }> }>; people: Record<string, Json> };
 };
 const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tiers: string[]; humanoid: Json; chars: Record<string, Json>; scenes: Record<string, { stages?: unknown[]; hotspots?: Array<Json & { when?: { stages?: number[] } }> }> };
@@ -283,7 +283,11 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
         scene: sc.id, stage, stages: sc.acts.length,
         intro: atStage(text.intro[sc.id], stage), topics: (text.topics[sc.id] || [])[stage] ?? null,
         goal: goal ? { arc: goal.arc, step: atStage(goal.step, stage) } : null,
-        art: { bg: atStage(art.bg, stage) ?? '', node: atStage(art.node, stage) ?? '', next: (art.next || [])[stage] ?? '' },
+        art: {
+          bg: atStage(art.bg, stage) ?? '', node: atStage(art.node, stage) ?? '', next: (art.next || [])[stage] ?? '',
+          // 按危机态换的全身立绘键、背景键与状态牌文字（可逐幕给数组）；留空的项前端回落到原图、原文字
+          threat: Object.fromEntries(Object.entries(art.threat || {}).map(([id, o]) => [id, Object.fromEntries(Object.entries(o).map(([k, x]) => [k, atStage(x, stage) ?? '']))])),
+        },
         cast: {
           env: castText.env ? { label: atStage(castText.env.label, stage), text: atStage(castText.env.text, stage) } : null,
           who: (castText.who || []).filter(w => act.presentIds.includes(w.id)).map(w => ({ id: w.id, main: !!w.main, look: atStage(w.look, stage) })),

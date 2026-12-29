@@ -24,8 +24,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
       ),
     )
   }
-  const advance = async () => {
-    await page.locator('[data-page]').last().click()
+  const advance = async (intro = true) => {
+    if (intro) await page.locator('[data-page]').last().click()
     await page.locator('#v7-adv').click()
     await Promise.all([
       page.waitForResponse((r) => r.url().endsWith('/stage')),
@@ -137,7 +137,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     const last = await text.innerText()
     await page.locator('#intro-next').click()
     check('末页再翻收图，保留末页文字', !(await cg.count()) && (await text.innerText()) === last)
-    await advance()
+    await checkThreat(page, check)
+    await advance(false)
     await image('v7_mochou_rescue.jpg')
     await advance()
     await page.locator('#sc-box[data-turn-state=idle]').waitFor()
@@ -311,4 +312,118 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   const detail = await page.getByTestId('hero-detail').innerText()
   check('离开营帐后保留吕冀简介，撤下当幕伤情', detail.includes('襄邑侯吕冀是太后吕雉之弟') && !detail.includes('重伤卧床'))
   await page.locator('#modal-close').click()
+}
+
+// 危机态的画面：同一幕里不刷新页面，只改回包里的对方战术／状态与当幕按态选图的配置（测试替身图键），
+// 看全身立绘、背景、头像神情、状态牌、查看文案和人物卡跟着换、再还原。进来时停在内院追杀第 0 幕（真实开场视图）。
+async function checkThreat(page, check) {
+  const patch = { foe: null, art: null }
+  const actUrl = '**/api/v7/act'
+  await page.route(actUrl, async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    if (json.view && json.view.field) {
+      Object.assign(json.view.field.foe, patch.foe)
+      if (patch.art) json.view.dyn.art.threat = patch.art
+    }
+    await route.fulfill({ response, json })
+  })
+  const input = page.getByTestId('game-input')
+  const turn = async (foe, art = null) => {
+    Object.assign(patch, { foe, art })
+    if (!(await input.isVisible())) await page.locator('[data-verb=act]').click()
+    await input.fill('且慢。')
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
+    await page.locator('#sc-box[data-turn-state=idle]').waitFor()
+  }
+  const now = () =>
+    page.evaluate(() => {
+      const badge = document.querySelector('[data-testid="threat-badge"]')
+      return {
+        lead: document.querySelector('#sc-lead img').getAttribute('src'),
+        bg: document.getElementById('sc-pic').dataset.bg,
+        face: document.getElementById('sc-face').dataset.x || '',
+        state: document.getElementById('scene-view').dataset.threatState || '',
+        badge: badge ? badge.textContent : '',
+      }
+    })
+  // 在立绘上找一个命中指定部位的点
+  const spot = (zone) =>
+    page.evaluate((key) => {
+      const f = window.__inspectFigs()[0]
+      for (let j = 1; j < 60; j++)
+        for (let i = 1; i < 30; i++) {
+          const x = Math.round(f.box[0] + (f.box[2] * i) / 30),
+            y = Math.round(f.box[1] + (f.box[3] * j) / 60)
+          // 四邻也命中同一处才用：不取压在轮廓边上的点
+          if ([[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dy]) => (window.__inspectHit(x + dx, y + dy) || {}).key === key))
+            return [x, y]
+        }
+      return null
+    }, 'char:su_daji:' + zone)
+  const look = async (zone) => {
+    if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
+      await page.locator('[data-verb=look]').click()
+    const at = await spot(zone)
+    await page.mouse.click(at[0], at[1])
+    return { text: await page.locator('#v7-say').innerText(), ...(await now()) }
+  }
+  const s0 = await now()
+  check(
+    '追击开场：原全身立绘、怒容、追击牌',
+    s0.lead.endsWith('/su_daji.webp') && s0.face.endsWith('/angry.png') && s0.state === 'chase' && s0.badge.includes('追击中'),
+    JSON.stringify(s0),
+  )
+  const n1 = await look('neck'),
+    n2 = await look('neck')
+  await page.keyboard.press('Escape')
+  const n3 = await now()
+  check(
+    '追击中查看颈肩：前两层与退出查看后都是怒容，不回日常脸',
+    [n1, n2, n3].every((x) => x.face.endsWith('/angry.png')),
+    [n1, n2, n3].map((x) => x.face).join(' '),
+  )
+  // 同幕切换：chase 配了图 → fight 没配 → 被牵制 → 脱险
+  const ART = { chase: { lead: 'yun_cangfeng', bg: 'street__night' }, fight: { lead: '', bg: '' } }
+  await turn({ mode: 'pursue', status: [] }, ART)
+  const chase = await now()
+  check(
+    '按态选图：追击态配了全身立绘与背景就换图',
+    chase.lead.endsWith('/yun_cangfeng.webp') && chase.bg === 'street__night' && chase.face.endsWith('/su_daji/angry.png'),
+    JSON.stringify(chase),
+  )
+  await turn({ mode: 'guard', tactic: '守势', status: [] }, ART)
+  const fight = await now()
+  check(
+    '按态选图：转入交战（没配图）还原到原立绘与原背景',
+    fight.lead.endsWith('/su_daji.webp') && fight.bg === s0.bg && fight.state === 'fight' && fight.badge.includes('交战中'),
+    JSON.stringify(fight),
+  )
+  const attire = await look('attire'),
+    hands = await look('hands')
+  await page.keyboard.press('Escape')
+  check(
+    '交战中查看苏妲己：衣着与手部第一层是守势文案，不回平日文案',
+    attire.text.includes('不再往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
+    attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
+  )
+  await turn({ mode: 'pursue', tactic: '紧追', status: ['受制'] }, ART)
+  const held = await now()
+  check(
+    '对方受制：状态牌写暂被牵制，不写紧追',
+    held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith('/su_daji.webp'),
+    JSON.stringify(held),
+  )
+  await turn({ mode: 'withdraw', tactic: '已退走', status: [] }, ART)
+  const clear = await now()
+  await page.locator('[data-menu=hero]').click()
+  await page.locator('[data-hero=su_daji]').click()
+  const card = await page.getByTestId('hero-detail').innerText()
+  await page.locator('#modal-close').click()
+  check(
+    '脱险：撤下状态牌，人物卡不再写就在你面前',
+    clear.state === 'clear' && !clear.badge && clear.lead.endsWith('/su_daji.webp') && card.includes('已退走') && !card.includes('就在你面前'),
+    JSON.stringify(clear),
+  )
+  await page.unroute(actUrl)
 }

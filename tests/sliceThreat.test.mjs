@@ -21,7 +21,7 @@ function stageKit(scene, stage) {
   const dyn = source.dynamicFor(scene, stage)
   const B = {
     ...catalog,
-    art: { ...catalog.art, [scene]: { ...catalog.art[scene], bg: [dyn.art.bg] } },
+    art: { ...catalog.art, [scene]: { ...catalog.art[scene], bg: [dyn.art.bg], threat: dyn.art.threat } },
     cast: { ...catalog.cast, [scene]: { env: { label: dyn.cast.env?.label || '四周', text: [dyn.cast.env?.text] }, who: dyn.cast.who } },
     people: { ...catalog.people, ...Object.fromEntries(Object.entries(dyn.people).map(([k, p]) => [k, { ...catalog.people[k], ...p }])) },
     intro: { [scene]: [dyn.intro] },
@@ -37,7 +37,10 @@ const view = (scene, stage, mode, over = {}) => ({
   stage: { index: stage, done: false }, ending: null,
   ...(mode ? { field: { foe: { mode } } } : {}), ...over,
 })
-const ctx = (v) => ({ scene: v.scene, stage: v.stage.index, clock: v.clock, expr: T.exprFor(T.stateFor(v), v.expr), npc: v.npc.id, threat: (T.stateFor(v) || {}).id || '' })
+const ctx = (v) => ({
+  scene: v.scene, stage: v.stage.index, clock: v.clock, expr: T.exprFor(T.stateFor(v), v.expr), npc: v.npc.id, tier: 'cold', threat: (T.stateFor(v) || {}).id || '',
+  things: Object.fromEntries((v.field && v.field.objects ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])),
+})
 const char = (id, zone) => ({ key: `char:${id}:${zone}`, kind: 'char', id, zone })
 const BG = { key: 'scene:bg', kind: 'bg', label: '' }
 
@@ -45,7 +48,7 @@ test('危机态由战场视图里的战术决定：追击、交战、甩开、�
   const s = 'v7:sudaji'
   assert.deepEqual([T.stateFor(view(s, 0, 'pursue')).id, T.stateFor(view(s, 0, 'pursue')).label, T.stateFor(view(s, 0, 'pursue')).tone], ['chase', '追击中', 'danger'])
   assert.equal(T.stateFor(view(s, 0, 'guard')).id, 'fight')
-  assert.equal(T.stateFor(view(s, 0, 'hesitate')).id, 'fight')
+  assert.equal(T.stateFor(view(s, 0, 'hesitate')).id, 'held', '迟疑的这一息没有逼上来：算被牵制，不报交手')
   assert.deepEqual([T.stateFor(view(s, 0, 'search')).id, T.stateFor(view(s, 0, 'search')).tone], ['lull', 'wary'])
   assert.deepEqual([T.stateFor(view(s, 0, 'withdraw')).id, T.stateFor(view(s, 0, 'withdraw')).tone], ['clear', ''])
   assert.equal(T.stateFor(view(s, 0, 'pursue', { stage: { index: 0, done: true } })).id, 'clear', '本幕已收束：不再显示追击')
@@ -177,7 +180,7 @@ test('背景跟着时段：各幕背景的变体与时钟相符；对不上时�
   assert.deepEqual(catalog.fx, fx)
   for (const tone of new Set(Object.values(PRESENT.threat.states).map((s) => s.tone).filter(Boolean))) assert.ok(fx.threat[tone], `危机色调 ${tone} 有数值`)
   for (const d of Object.values(PRESENT.timeOfDay)) assert.ok(fx.grade[d.grade])
-  assert.deepEqual(T.cssVars('threat', 'danger'), [['--sl-threat-vignette', '0.62'], ['--sl-threat-tint', '0.16'], ['--sl-threat-pulse', '2.4s']])
+  assert.deepEqual(T.cssVars('threat', 'danger').slice(0, 3), [['--sl-threat-vignette', '0.62'], ['--sl-threat-tint', '0.16'], ['--sl-threat-pulse', '2.4s']])
   assert.deepEqual(T.cssVars('threat', ''), [])
 })
 
@@ -185,7 +188,182 @@ test('界面接了危机态：场面区标记、状态牌、立绘神情与样�
   const shell = readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8'), css = readFileSync(`${ROOT}/src/slice/slice.css`, 'utf8')
   assert.match(shell, /mark\(el, 'threat', tone/)
   assert.match(shell, /data-testid="threat-badge"/)
-  assert.match(shell, /\|\| exprNow\(v\)\)/)
+  assert.match(shell, /T\.showFor\(v, ART\[v\.scene\], react\)/)
+  assert.match(shell, /setExpr\(v\.scene, pid, show\.expr\)/)
   assert.doesNotMatch(shell + readFileSync(`${ROOT}/src/slice/threat.js`, 'utf8') + readFileSync(`${ROOT}/src/slice/inspect.js`, 'utf8'), /=== 'v7:sudaji'|=== "v7:sudaji"/, '不按场名写死')
   for (const sel of ['[data-threat] .un-scene .un-pic::after', '[data-threat="danger"] .un-lead-fig', '.sl-threat', '.un-pic[data-grade]']) assert.ok(css.includes(sel), sel)
+})
+
+// —— 第一轮复核返修 ——
+const DM = await import('../scripts/slice/dm.mjs')
+DM.bindSource(source)
+// 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
+const judged = (input, kind, effects) => ({
+  a_read: '读法', b_acts: [{ a_text: input, b_type: 'do', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
+  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [],
+})
+function battle(scene) {
+  const sc = DM.scenesNow()[scene], S = DM.newSession(scene)
+  const turn = (input, kind, effects) => {
+    const { plan } = DM.buildPlan(S, sc, input, DM.normJudge(judged(input, kind, effects)))
+    const result = DM.commitAction(S, sc, plan, { confirms: {} }, 'success')
+    return { result, v: DM.viewFor(S, sc) }
+  }
+  return { turn, view: () => DM.viewFor(S, sc) }
+}
+const eff = (a_op, b_target, c_value, e_ttl = 0) => ({ a_op, b_target, c_value, d_text: '', e_ttl })
+
+test('按危机态选全身立绘与背景：配置位在当幕美术配置里，眼下留空，回落到原图', () => {
+  const slots = PRESENT.art['v7:sudaji'].threat
+  assert.deepEqual([slots.chase, slots.fight, slots.held], [{ lead: '', bg: '' }, { lead: '', bg: '' }, { lead: '', bg: '' }], '配置位留好，没有接新图')
+  const { dyn, D } = stageKit('v7:sudaji', 0)
+  assert.deepEqual(dyn.art.threat.chase, { lead: '', bg: '' }, '当幕动态表把配置位带给前端')
+  for (const mode of ['pursue', 'guard', 'search', 'withdraw']) {
+    const show = T.showFor(view('v7:sudaji', 0, mode), D.ART['v7:sudaji'])
+    assert.deepEqual([show.lead, show.bg], ['su_daji', 'courtyard__dusk'], `${mode}：没配图用旧图`)
+  }
+  assert.deepEqual(source.dynamicFor('v7:yunruyao', 0).art.threat, {}, '没有危机拍的场不带配置')
+  // 配置里填了的图键都得是登记在素材锁里的
+  for (const [id, a] of Object.entries(PRESENT.art)) for (const [state, o] of Object.entries(a.threat || {})) {
+    assert.ok(PRESENT.threat.states[state], `${id} 的 ${state} 是已定义的危机态`)
+    for (const k of [o.lead].flat().filter(Boolean)) assert.match(LOCK.files[`art/lead/${k}.webp`] || '', /^[a-f0-9]{64}$/, `${id} ${state} 立绘 ${k} 已登记`)
+    for (const k of [o.bg].flat().filter(Boolean)) assert.match(LOCK.files[`art/scenes/${k}.png`] || '', /^[a-f0-9]{64}$/, `${id} ${state} 背景 ${k} 已登记`)
+  }
+})
+
+test('按危机态选图：同幕同神情 chase → fight → clear，配了图就换图，没配的态还原', () => {
+  const art = { lead: 'base_lead', bg: ['base_bg'], threat: { chase: { lead: 'chase_lead', bg: 'chase_bg' }, fight: { lead: 'fight_lead', bg: '' }, clear: { lead: '', bg: '' } } }
+  const at = (mode, over) => { const s = T.showFor(view('v7:sudaji', 0, mode, over), art); return [s.state && s.state.id, s.lead, s.bg, s.expr] }
+  assert.deepEqual(at('pursue'), ['chase', 'chase_lead', 'chase_bg', 'angry'])
+  assert.deepEqual(at('guard'), ['fight', 'fight_lead', 'base_bg', 'angry'], '同是怒容，交战态用自己的图；背景没配回落')
+  assert.deepEqual(at('withdraw'), ['clear', 'base_lead', 'base_bg', 'neutral'], '脱险：还原')
+  assert.deepEqual(at('pursue'), ['chase', 'chase_lead', 'chase_bg', 'angry'], '再追上来：再换回去')
+  assert.deepEqual(at(null), [null, 'base_lead', 'base_bg', 'neutral'], '非危机拍不读这份配置')
+  // 逐幕数组：后端按当幕取
+  const src = createSource()
+  assert.equal(typeof src.dynamicFor('v7:sudaji', 1).art.threat.chase.lead, 'string')
+  // 换了姿势的图可以给部位另配范围：命中与正文读同一份
+  const people = { foe: { name: '刀手', she: '他', role: '', brief: '' } }
+  const I = createInspect({ PEOPLE: people, CAST: {}, INTRO: {} },
+    { inspect: { ...catalog.inspect, chars: { foe: { hands: { rects: [[0.3, 0.5, 0.7, 0.72]], text: ['平日的手。'], threat: { chase: { rects: [[0, 0, 1, 0.04]], text: ['举过头顶的手。'] } } } } }, scenes: {} } })
+  const fig = { id: 'foe', box: { left: 0, top: 0, width: 100, height: 100 }, nat: { w: 100, h: 100 }, fit: 'fill', pos: [0.5, 0.5], alpha: () => 255 }
+  const hit = (threat) => I.hitTest({ scene: 'x', stage: 0, clock: '', x: 50, y: 2, figs: [fig], threat }).zone
+  assert.deepEqual([hit('chase'), hit('')], ['hands', 'attire'])
+})
+
+test('苏妲己本人由追击转守势（真实结算）：衣着与手部第一层是守势文案，不回平日文案', () => {
+  const b = battle('v7:sudaji')
+  const { result, v } = b.turn('我抢先出手，逼她回防', 'combat', [eff('tactic', 'su_daji', 'guard')])
+  assert.ok(result.lines.some((l) => /转攻为守/.test(l)), result.lines.join(''))
+  assert.equal(v.field.foe.mode, 'guard')
+  const { I, D } = stageKit('v7:sudaji', 0)
+  const show = T.showFor(v, D.ART['v7:sudaji'])
+  assert.deepEqual([show.state.id, show.state.label, show.expr], ['fight', '交战中', 'angry'])
+  const c = ctx(v)
+  const attire = I.layersFor(char('su_daji', 'attire'), c, {}).layers, hands = I.layersFor(char('su_daji', 'hands'), c, {}).layers
+  assert.match(attire[0], /不再往前逼/)
+  assert.doesNotMatch(attire[0], /^苏妲己一身朱红织金的衣裙/)
+  assert.match(hands[0], /两只手都收了回来/)
+  assert.doesNotMatch(hands.join(''), /像是全不设防/)
+  // 专属优先规则不变：人物自己写了危机文案的部位，不混进通用人形的
+  assert.doesNotMatch(hands.join(''), /守着门户的架势/)
+  for (const zone of ['attire', 'hands']) for (const state of ['chase', 'fight', 'held']) assert.ok(I.charCfg('su_daji', 'v7:sudaji', 0)[zone].threat[state].text.length >= 3, `${zone} 有 ${state} 文案`)
+})
+
+test('查看颈肩：对方的反应先选出来，再过一次危机态映射；明确的别的神情与非危机拍照旧', () => {
+  const { I, D } = stageKit('v7:sudaji', 0), art = D.ART['v7:sudaji'], neck = char('su_daji', 'neck')
+  for (const mode of ['pursue', 'guard']) {
+    const v = view('v7:sudaji', 0, mode), c = ctx(v)
+    const faces = [1, 2, 3].map((n) => T.showFor(v, art, I.reactFor(neck, n, c)).expr)
+    assert.deepEqual(faces, ['angry', 'angry', 'angry'], `${mode}：前两层不回日常脸`)
+    assert.equal(T.showFor(v, art, '').expr, 'angry', '退出查看')
+    assert.equal(T.showFor(v, art, 'happy').expr, 'happy', '明确的别的神情照旧')
+    assert.equal(T.showFor({ ...v, expr: 'surprised' }, art, '').expr, 'surprised')
+  }
+  const calm = view('v7:sudaji', 2, null), s2 = stageKit('v7:sudaji', 2)
+  assert.deepEqual([1, 2, 3].map((n) => T.showFor(calm, s2.D.ART['v7:sudaji'], s2.I.reactFor(neck, n, { ...ctx(calm), tier: 'cold' })).expr), ['neutral', 'neutral', 'angry'], '非危机拍的反应不动')
+})
+
+test('对方受制（真实结算）：结算写没有逼上来，界面写暂被牵制，不写紧追；状态过了才回到追击', () => {
+  const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0), art = D.ART['v7:sudaji']
+  const t1 = b.turn('我抄起石凳砸向她脚下，绊住她', 'combat', [eff('status', 'su_daji', '受制', 2)])
+  assert.ok(t1.result.lines.includes('苏妲己这一息没有逼上来。'), t1.result.lines.join(''))
+  assert.deepEqual([t1.v.field.foe.mode, t1.v.field.foe.status], ['pursue', ['受制']], '裁判这边：战术仍是紧追，身上带着受制')
+  const s = T.showFor(t1.v, art).state
+  assert.deepEqual([s.id, s.label, s.tone], ['held', '暂被牵制', 'danger'])
+  assert.doesNotMatch(s.label + s.status, /追|逼近|交手/, '不误报移动')
+  const c = ctx(t1.v)
+  assert.equal(c.threat, 'held')
+  const texts = ['attire', 'hands'].map((z) => I.layersFor(char('su_daji', z), c, {}).layers.join('')).join('') + I.layersFor(BG, c, { field: '' }).layers.join('')
+  assert.match(texts, /这一息没有逼上来/)
+  assert.doesNotMatch(texts, /一步也没有停|步步逼命|正朝你逼过来/)
+  const t2 = b.turn('我退后一步', 'maneuver', [])
+  assert.ok(t2.result.lines.includes('苏妲己这一息没有逼上来。'))
+  assert.equal(T.showFor(t2.v, art).state.id, 'held')
+  const t3 = b.turn('我再退一步', 'maneuver', [])
+  assert.ok(!t3.result.lines.includes('苏妲己这一息没有逼上来。'))
+  assert.deepEqual([t3.v.field.foe.status, T.showFor(t3.v, art).state.id], [[], 'chase'], '状态过了：回到追击')
+  // 阻追状态的名单是配置，且优先级在「已退走／本幕收束」之后
+  assert.deepEqual(Object.keys(PRESENT.threat.byStatus).sort(), ['受制', '目盲', '迟疑'].sort())
+  assert.equal(T.stateFor(view('v7:sudaji', 0, 'withdraw', { field: { foe: { mode: 'withdraw', status: ['受制'] } } })).id, 'clear')
+  assert.equal(T.stateFor(view('v7:sudaji', 0, 'pursue', { field: { foe: { mode: 'pursue', status: ['受制'] } }, stage: { index: 0, done: true } })).id, 'clear')
+  assert.equal(T.stateFor(view('v7:sudaji', 0, 'pursue', { field: { foe: { mode: 'pursue', status: ['失衡'] } } })).id, 'chase', '不阻追的状态不算')
+  // 通用人形同样有被牵制的文案
+  assert.ok(catalog.inspect.humanoid.hands.threat.held && catalog.inspect.humanoid.head.threat.held)
+})
+
+test('脱险时人物卡不写「眼下」；当幕展示配置可以改状态牌文字', () => {
+  assert.equal(PRESENT.threat.states.clear.status, '')
+  const shell = readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8')
+  assert.match(shell, /const now = threat \? threat\.status : '就在你面前'/)
+  assert.match(shell, /if \(presentNow\(pid\) && now\) rows\.push\(kv\('眼下', now\)\)/)
+  const mill = stageKit('v7:mill', 0), m = T.showFor(view('v7:mill', 0, 'pursue'), mill.D.ART['v7:mill']).state
+  assert.deepEqual([m.id, m.label, m.tone], ['chase', '截杀中', 'danger'], '长街夜战：她是拦在街口，不是从后面追')
+  assert.equal(T.showFor(view('v7:mill', 0, 'guard'), mill.D.ART['v7:mill']).state.label, '交战中', '没改的态用通用文字')
+  const yard = stageKit('v7:sudaji', 0)
+  assert.equal(T.showFor(view('v7:sudaji', 0, 'pursue'), yard.D.ART['v7:sudaji']).state.label, '追击中', '留空的配置位不盖掉通用文字')
+})
+
+test('物件已毁、已用之后（真实结算），热区文案跟着变；没变的照旧', () => {
+  const b = battle('v7:sudaji'), { I } = stageKit('v7:sudaji', 0)
+  const hot = (id, label) => ({ key: `scene:${id}`, kind: 'hot', id, label })
+  const c0 = ctx(b.view())
+  assert.match(I.layersFor(hot('lantern', '廊下灯笼'), c0, {}).layers[0], /刚点上不久/)
+  const { v } = b.turn('我扯下灯笼砸过去', 'combat', [eff('object', '廊下灯笼', 'destroyed')])
+  assert.equal(v.field.objects.find((o) => o.name === '廊下灯笼').state, '已毁')
+  const c1 = ctx(v), lantern = I.layersFor(hot('lantern', '廊下灯笼'), c1, {}).layers.join('')
+  assert.match(lantern, /已经毁了/)
+  assert.doesNotMatch(lantern, /刚点上|一扯就落/)
+  assert.match(I.layersFor(hot('bench', '石凳'), c1, {}).layers[0], /围着几只石鼓凳/, '石凳没动：照旧')
+  assert.doesNotMatch(I.layersFor(BG, c1, { field: '' }).layers.join(''), /都在原处/)
+  assert.notEqual(I.seenKey(hot('lantern', ''), c0), I.seenKey(hot('lantern', ''), c1), '灯笼换了文案：层数从头数')
+  assert.equal(I.seenKey(hot('bench', ''), c0), I.seenKey(hot('bench', ''), c1))
+  // 热区对着的物件名、状态名都得是战场里真有的
+  const names = (w) => [...Object.values(w.objects), ...Object.values(w.exits)].map((o) => o.name)
+  for (const id of ['v7:sudaji', 'v7:mill']) for (const h of readJson('mod-kit/slice8095/inspect.json').scenes[id].hotspots.filter((x) => x.thing)) {
+    assert.ok(names(SCENES[id].world).includes(h.thing), `${id} ${h.id} → ${h.thing}`)
+    for (const k of Object.keys(h.states)) assert.ok(['已用', '已毁', '封死'].includes(k))
+  }
+})
+
+test('查看层数：只有文案跟着状态换了的目标才分开计数', () => {
+  const { I } = stageKit('v7:sudaji', 0)
+  const gate = { key: 'scene:gate', kind: 'hot', id: 'gate', label: '院门' }, attire = char('su_daji', 'attire'), seen = {}
+  const chase = ctx(view('v7:sudaji', 0, 'pursue')), fight = ctx(view('v7:sudaji', 0, 'guard')), clear = ctx(view('v7:sudaji', 0, 'withdraw'))
+  assert.deepEqual([chase, chase, fight, chase, clear].map((c) => I.look(seen, gate, c, {}).n), [1, 2, 3, 4, 4], '院门的文案不随危机态变：接着看，看完就封顶')
+  assert.deepEqual([chase, fight, chase].map((c) => I.look(seen, attire, c, {}).n), [1, 1, 2], '衣着换了一套文案：分开数，回到旧状态接着看')
+  assert.deepEqual([chase, fight, clear].map((c) => I.look(seen, BG, c, { field: '' }).n), [1, 2, 1], '环境只有脱险那一套不同')
+})
+
+test('危机效果的纯数值都在 tuning.json，样式里只读变量；保留减少动效', () => {
+  const css = readFileSync(`${ROOT}/src/slice/slice.css`, 'utf8'), fx = readJson('mod-kit/slice8095/tuning.json').default.presentation.threat
+  const block = css.slice(css.indexOf('危机态（追击、交战）与时段调色'))
+  assert.doesNotMatch(block, /opacity: \.72|contrast\(1\.06\)|saturate\(\.94\)|sl-threat-pulse 1s/)
+  for (const k of ['pulse-min', 'lamp-pulse', 'lead-contrast', 'lead-saturate', 'lead-glow']) {
+    assert.ok(block.includes(`var(--sl-threat-${k},`), `样式读 --sl-threat-${k}`)
+    for (const tone of Object.keys(fx)) assert.ok(fx[tone][k] !== undefined, `${tone}.${k} 有数值`)
+  }
+  assert.deepEqual(Object.keys(fx.danger).sort(), Object.keys(fx.wary).sort(), '各色调给全同一组变量，切换时不留上一档的值')
+  assert.deepEqual([fx.danger['pulse-min'], fx.danger['lead-contrast'], fx.danger['lead-saturate'], fx.danger['lamp-pulse']], [0.72, 1.06, 0.94, '1s'], '数值与原先写死的一致')
+  assert.match(block, /prefers-reduced-motion: reduce\) \{ \.ui-new \[data-threat\] \.un-scene \.un-pic::after, \.ui-new \.sl-threat > i \{ animation: none; \} \}/)
 })
