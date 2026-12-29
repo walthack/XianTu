@@ -382,7 +382,10 @@
       "text": "这一幕是隔着车帘说话，不再追杀、不动手"
      }
     ],
-    "barrier": "车帘"
+    "barrier": {
+     "name": "车帘",
+     "blocksSight": false
+    }
    }
   ],
   "examples": [

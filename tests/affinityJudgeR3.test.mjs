@@ -305,35 +305,40 @@ test('M3 切片：原话里带引号的出示／递给，裁判抄动作时省�
     const raw = {
       a_read: '读法', b_acts: [{ a_text: actText, b_type: kind, c_ref: ref }, ...(rest ? [{ a_text: rest, b_type: 'say', c_ref: '' }] : [])], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
       h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [],
-      p_impacts: [{ a_id: npc, b_tier: 2, c_ev: ev }],
+      p_impacts: [{ a_id: npc, b_tier: 2, c_ev: ev }], n_touch: [], o_force: 'na',
+      ...(ref === 'F99' ? { f_route: 'impossible', g_block: 'no_object' } : {}), // 账上没有的东西：裁判须报办不到（没报的算错判、重判，见 sliceSpeechDeedFix #7）
     };
-    const { plan } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
+    const { plan, fault } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
+    if (fault) return { fault };
     const result = DM.commitAction(S, chain, plan, { confirms }, null);
     const F1 = S.facts.find(f => f.id === 'F1');
     return { delta: result.aff.delta, shown: F1.shownTo.includes(npc), holder: F1.holder };
   };
+  // 第三列＝省了引号、跨过引号拼接的抄法；第四列＝照抄引号外那一段的合格抄法
   const cases = [
-    ['show', '我向吕雉出示“黑魔海密信原件”', '我向吕雉出示黑魔海密信原件'],
-    ['give', '我将“黑魔海密信原件”递给吕雉', '我将黑魔海密信原件递给吕雉'],
+    ['show', '我向吕雉出示“黑魔海密信原件”', '我向吕雉出示黑魔海密信原件', '我向吕雉出示'],
+    ['give', '我将“黑魔海密信原件”递给吕雉', '我将黑魔海密信原件递给吕雉', '递给吕雉'],
   ];
-  for (const [kind, quoted, bare] of cases) {
+  for (const [kind, quoted, bare, part] of cases) {
     const untouched = { delta: 0, shown: false, holder: 'cheng_zongyang' };
-    // Codex 探针：动作 a_text 省去引号，ev 为「黑魔海密信原件」
-    assert.deepEqual(run(kind, 'F1', quoted, bare, '黑魔海密信原件', { [`${kind}:F1`]: false }), untouched, `${kind} 带引号，确认选 false`);
-    assert.deepEqual(run(kind, 'F99', quoted, bare, '黑魔海密信原件', {}), untouched, `${kind} 带引号，缺物`);
-    // 依据带着原话的引号、动作照抄原话：同一口径
-    assert.equal(run(kind, 'F1', quoted, quoted, '“黑魔海密信原件”', { [`${kind}:F1`]: false }).delta, 0);
-    assert.equal(run(kind, 'F99', quoted, quoted, quoted, {}).delta, 0);
+    // Codex 探针：动作 a_text 省去引号、跨过引号拼接。第二批甲起这样的票没有出处，算裁判没按约定作答、重判——什么都不结，自然不得 +5
+    for (const [ref, confirms] of [['F1', { [`${kind}:F1`]: false }], ['F1', { [`${kind}:F1`]: true }], ['F99', {}]]) {
+      assert.match(run(kind, ref, quoted, bare, '黑魔海密信原件', confirms).fault, /找到出处/, `${kind} 跨引号拼接`);
+      assert.match(run(kind, ref, quoted, quoted, '“黑魔海密信原件”', confirms).fault, /找到出处/);
+    }
+    // 合格的抄法（只抄引号外的动作那一段）：确认选 false、缺物都不得 +5
+    assert.deepEqual(run(kind, 'F1', quoted, part, '黑魔海密信原件', { [`${kind}:F1`]: false }), untouched, `${kind} 带引号，确认选 false`);
+    assert.deepEqual(run(kind, 'F99', quoted, part, '黑魔海密信原件', {}), untouched, `${kind} 带引号，缺物`);
     // 无引号对照
     assert.equal(run(kind, 'F1', bare, bare, '黑魔海密信原件', { [`${kind}:F1`]: false }).delta, 0, `${kind} 无引号，确认选 false`);
     assert.equal(run(kind, 'F99', bare, bare, '黑魔海密信原件', {}).delta, 0, `${kind} 无引号，缺物`);
     // 实际确认成功：照给
-    const done = run(kind, 'F1', quoted, bare, '黑魔海密信原件', { [`${kind}:F1`]: true });
+    const done = run(kind, 'F1', quoted, part, '黑魔海密信原件', { [`${kind}:F1`]: true });
     assert.deepEqual([done.delta, done.shown, done.holder], [5, true, kind === 'give' ? npc : 'cheng_zongyang'], `${kind} 确认成功`);
     // 独立道谢：出示／递给没发生，另外说出口的话照结
     const thanks = `${quoted}，又谢过她昨夜留灯`;
-    assert.equal(run(kind, 'F1', thanks, bare, '谢过她昨夜留灯', { [`${kind}:F1`]: false }, '又谢过她昨夜留灯').delta, 5, `${kind} 取消，道谢照结`);
-    assert.equal(run(kind, 'F99', thanks, bare, '谢过她昨夜留灯', {}, '又谢过她昨夜留灯').delta, 5, `${kind} 缺物，道谢照结`);
+    assert.equal(run(kind, 'F1', thanks, part, '谢过她昨夜留灯', { [`${kind}:F1`]: false }, '又谢过她昨夜留灯').delta, 5, `${kind} 取消，道谢照结`);
+    assert.equal(run(kind, 'F99', thanks, part, '谢过她昨夜留灯', {}, '又谢过她昨夜留灯').delta, 0, `${kind} 缺物：整手办不到，只过一拍，不结好感`);
   }
 });
 

@@ -58,7 +58,10 @@ const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tier
 export interface SliceTuning {
   tiers: Json; heroMods: Record<string, number>; inputMax: number; presentation?: Json;
   judge: { retryBudget: number };
-  reach: { stepZones: number };
+  /** stepZones：交手时预告的补步最多跨几区；moveZones：自己一手挪步最多走几区。 */
+  reach: { stepZones: number; moveZones: number };
+  /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害。 */
+  battle: { dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number };
   /** idlePolicy：贴身追击时普通说话与闲动作没有解围挨不挨打（甲｜乙｜丙）。现值按甲，待用户确认。 */
   pursuit: { counter: number; expose: number; hpFloor: number; idlePolicy: string; idlePolicyStatus?: string };
   social: { critFailAffinity: number };
@@ -73,6 +76,12 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(int(t.inputMax, 1), 'inputMax 须是正整数');
   need(int(t.judge?.retryBudget, 2), 'judge.retryBudget 须是不小于 2 的整数（至少自动重试一次）');
   need(int(t.reach?.stepZones, 0), 'reach.stepZones 须是非负整数');
+  need(int(t.reach?.moveZones, 1), 'reach.moveZones 须是正整数');
+  need(int(t.battle?.dc?.combat, 1) && int(t.battle?.dc?.maneuver, 1), 'battle.dc 的 combat、maneuver 须是正整数');
+  const mul = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 1;
+  need(mul(t.battle?.damageUp?.offBalance) && mul(t.battle?.damageUp?.great), 'battle.damageUp 的 offBalance、great 须是不小于 1 的数');
+  need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
+  need(int(t.battle?.hazardDamage, 0), 'battle.hazardDamage 须是非负整数');
   need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
   need(IDLE_POLICIES.includes(t.pursuit?.idlePolicy), 'pursuit.idlePolicy 须是 甲｜乙｜丙 之一');
   need(int(t.social?.critFailAffinity, 0), 'social.critFailAffinity 须是非负整数');

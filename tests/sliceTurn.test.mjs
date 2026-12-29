@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createSource, tempDirs, PERSONA_SENTINEL } from './loadSliceHarness.mjs';
+import { createSource, tempDirs, PERSONA_SENTINEL, fullJudge } from './loadSliceHarness.mjs';
 import { createSliceServer } from '../scripts/slice/server.mjs';
 import { scrubAudit, createStore } from '../scripts/slice/store.mjs';
 import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
@@ -24,7 +24,7 @@ async function start(opts = {}) {
   const dirs = tempDirs('turn'), state = { judge: JUDGE.talk, judgeCalls: 0, prompts: [] };
   const server = createSliceServer({
     source: createSource(), publicDir: dirs.pub, saveDir: dirs.saves, logDir: dirs.logs, storyWaitMs: 2000,
-    callJudge: async ({ messages }) => { state.judgeCalls++; state.prompts.push(JSON.stringify(messages)); return { ok: true, provider: 'local', model: 'fake', content: JSON.stringify(state.judge), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }; },
+    callJudge: async ({ messages }) => { state.judgeCalls++; state.prompts.push(JSON.stringify(messages)); return { ok: true, provider: 'local', model: 'fake', content: JSON.stringify(fullJudge(state.judge)), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }; },
     writerStream: async ({ messages, onChunk }) => { state.prompts.push(JSON.stringify(messages)); state.writerPrompt = JSON.stringify(messages); const text = '帐中一时无人说话，只听得见炭火轻响，她抬眼看了你一眼。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' }; },
     judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake', ...opts,
   });

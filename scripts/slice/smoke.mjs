@@ -48,14 +48,17 @@ async function artifact() {
   const { createSliceSource } = createRequire(import.meta.url)(BUNDLE);
   const { createSliceServer, releaseAssets } = await import("./server.mjs");
   const tmp = mkdtempSync(path.join(tmpdir(), "xiantu-slice-smoke-"));
-  const judge = { n_read: "冒烟", f_route: "talk", n_touch: [], o_force: "na" };
+  // 合乎协议的整票（必填项与闭集都齐，键名不带字母前缀）；页面只改路线和赌注
+  const judge = { read: "冒烟", hidden: "", ask: "none", route: "talk", block: "none", stake: { kind: "none", tier: "concede", stat: "智谋", leverage: "none", risk: "low", share: 0 }, breach: false, effects: [], great: [], tracks: [], touch: [], force: "na", impacts: [] };
+  const bare = (v) => (Array.isArray(v) ? v.map(bare) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/^[a-z]_/, ""), bare(x)])) : v);
   // 接口与页面会提交不同原文。只从裁判消息末行取本手原话，沿用页面设置的路线和风险。
   const judgeReply = (messages) => {
     const line = messages.at(-1).content.split("\n").at(-1);
     const prefix = "程宗扬：";
     if (!line.startsWith(prefix)) throw new Error("冒烟裁判未找到本手原文");
     const text = line.slice(prefix.length);
-    return JSON.stringify({ ...judge, a_acts: [{ type: "say", text }], d_public: text });
+    const now = bare(judge);
+    return JSON.stringify({ ...now, stake: { kind: "none", tier: "concede", stat: "智谋", leverage: "none", risk: "low", share: 0, ...(now.stake || {}) }, acts: [{ text, type: "say", ref: "" }], public: text });
   };
   const manifest = JSON.parse(readFileSync(path.join(PRIV, "manifest.json"), "utf8"));
   const assetRoot = !manifest.backendOnly && process.env.SLICE_ASSET_ROOT;

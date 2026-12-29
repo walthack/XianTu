@@ -4,7 +4,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createShell } from '../src/slice/shell.js';
-import { createSource, tempDirs } from './loadSliceHarness.mjs';
+import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs';
 import { createSliceServer } from '../scripts/slice/server.mjs';
 import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
@@ -30,7 +30,7 @@ async function page({ judgeGate, writerGate } = {}) {
   const dirs = tempDirs('race');
   const server = createSliceServer({
     source: createSource(), publicDir: dirs.pub, saveDir: dirs.saves, logDir: dirs.logs, storyWaitMs: 2000, log: () => {},
-    callJudge: async () => { if (judgeGate) await judgeGate(); return ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(CHECK), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }); },
+    callJudge: async () => { if (judgeGate) await judgeGate(); return ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(fullJudge(CHECK)), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }); },
     writerStream: async ({ onChunk }) => { if (writerGate) await writerGate(); const text = '帐中一时无人说话，只听得见炭火轻响。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' }; },
     judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake',
   });

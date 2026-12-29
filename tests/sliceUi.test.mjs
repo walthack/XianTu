@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { bindInput } from '../src/slice/input.js'
 import { createData } from '../src/slice/data.js'
-import { createSource } from './loadSliceHarness.mjs'
+import { createSource, fullJudge } from './loadSliceHarness.mjs'
 
 test('单行粘贴保留完整草稿，选词、长按和 Shift+Enter 均不发送', async () => {
   let draft = '',
@@ -137,7 +137,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     const state = { judge, sent: [] }
     const server = createSliceServer({
       source: createSource(), publicDir: dirs.pub, saveDir: dirs.saves, logDir: dirs.logs, storyWaitMs: 2000, log: () => {}, allowForceRoll: true,
-      callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(state.judge), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
+      callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(fullJudge(state.judge)), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
       writerStream: async ({ onChunk }) => { const text = '院中风声一紧，灯影晃了晃。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' } },
       judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake',
     })
@@ -166,20 +166,23 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     const p = await page({ ...T3.nextJudge, o_force: 'unsure' })
     assert.equal(p.boot.limits.inputMax, 200, '输入上限取自服务端')
     await p.T.act(T3.input)
-    assert.deepEqual(p.T.st.card.readings.map((x) => x.id), ['ask', 'do0'])
+    const DO = p.T.st.card.readings[1].id
+    assert.equal(p.T.st.card.readings[0].id, 'ask')
+    assert.match(DO, /^do@\d+-\d+$/, '读法标识带原文范围：同文不同段也分得开')
     assert.match(p.html(), /data-testid="card-readings"/)
     assert.match(p.html(), /data-testid="judgement-roll" disabled>请先选定读法/)
     assert.doesNotMatch(p.html(), /card-cost/, '没选之前不摆任何一份的后果')
     await p.T.resolve('roll')
     assert.equal(p.state.sent.filter((x) => x.path === 'resolve').length, 0, '没选读法：请求根本不发')
-    p.T.st.reading = 'do0'
+    p.T.st.reading = DO
     const going = p.T.resolve('roll')
     assert.match(p.html(), /data-testid="card-cost"><b>代价<\/b>这件事不会发生，也换不来什么。/)
     assert.match(p.html(), /最多损失 12 点气血/)
     assert.match(p.html(), />照此进行</)
     assert.doesNotMatch(p.html(), /必大成功|成功<\/b>|难度/, '未遂：不展示成功档、成功率与强骰')
     await going
-    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.reading, 'do0')
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.reading, DO)
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, 'risk-p3', '代价卡的回执记号原样带回')
     assert.equal(p.T.st.card, null)
     assert.equal(p.T.st.view.hero.hp, 68)
     await p.settle()
@@ -206,6 +209,22 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     await p.T.act(T2.input)
     assert.match(p.html(), /data-testid="card-hp"><b>气血<\/b>大成功：不挨打；成功：不挨打；失败：苏妲己会反手一击，最多损失 12 点气血；大失败：苏妲己会反手一击，最多损失 12 点气血。/)
     assert.doesNotMatch(p.html(), /card-step/)
+  })
+
+  test('判定卡 · 终局确认与普通确认分开：要玩家自己勾选，前端不预填 true；没勾不发请求', async () => {
+    const p = await page(T1.nextJudge)
+    const final = { id: 'breach', label: '执意强行越界？', optional: false, final: true }
+    const deal = { id: 'deal', label: '成交？', optional: false }
+    p.T.st.card = { actionId: 'final-card', check: false, title: '终局确认', fate: 'breach', confirms: [deal, final], mentions: [], success: [], great: [], fail: [], critFail: [], costs: ['这是终局确认：一旦确认，这一局就此终了。'], hpRisk: [], step: '', gate: '这一步一旦做下，无可挽回。', risk: '', ack: 'risk-p3' }
+    p.T.setMode(p.T.st.mode)
+    assert.match(p.html(), /data-testid="card-final"><input type="checkbox" name="v7f-breach" >/, '终局确认单独一栏，默认不勾')
+    assert.match(p.html(), /data-testid="judgement-roll" disabled>/, '没勾：照此进行按不了')
+    await p.T.resolve('roll')
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').length, 0, '没勾：请求不发')
+    p.T.st.picks.breach = true
+    await p.T.resolve('roll')
+    const sent = p.state.sent.filter((x) => x.path === 'resolve').pop().body
+    assert.deepEqual([sent.confirms, sent.ack], [{ deal: true, breach: true }, 'risk-p3'], '勾了才带 true；普通必选项仍是点了照此进行即确认')
   })
 
   test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {

@@ -5,10 +5,19 @@
 import { scanSpeechSyntax } from "../../src/slice/speechSyntax.mjs";
 
 // 裁判协议版本：字段的含义或必填项一变就加一。裁判缓存的键带着它，旧票不会被当成新票执行
-export const JUDGE_PROTO = 2;
+export const JUDGE_PROTO = 3;
 // o_force 四值：na 与亲近之事无关｜ask 试探（留着对方推拒的余地）｜force 明确用强｜unsure 分不清，交玩家确认读法
 export const FORCE = ["na", "ask", "force", "unsure"];
 export const ROUTES = ["talk", "auto", "check", "impossible"];
+// 判词里的其余闭集：裁判提示词的 schema、原始协议校验、宽松清洗读的是同一份
+export const ASKS = ["none", "reply", "favor", "intimacy", "leave", "tie", "ally", "power", "item", "trade", "harm", "skip"];
+export const STAKE_KINDS = ["none", "belief", "will", "action", "pact", "deal", "combat", "maneuver"];
+export const STAKE_TIERS = ["delay", "concede", "pass", "aid"];
+export const STATS = ["武力", "身法", "智谋", "察觉", "魅力", "商才"];
+export const LEVERAGES = ["none", "weak", "strong"];
+export const RISKS = ["low", "high"];
+export const BLOCKS = ["no_ability", "no_object", "out_of_reach", "nonsense", "none"];
+export const ACTS_MAX = 8, EFFECTS_MAX = 6;
 export const ACT_TYPES = ["say", "claim", "claim_hold", "show", "give", "promise", "demand", "threat", "deed", "accept", "reject", "confess", "fulfil"];
 // 出了口才成立的言行；其余（动作、出示、交付、履约）要有引号之外的原文作依据
 export const SPEECH_TYPES = ["say", "claim", "claim_hold", "promise", "demand", "threat", "accept", "reject", "confess"];
@@ -32,36 +41,41 @@ export function readInput(input) {
   const { quotes, segments } = scanSpeechSyntax(input);
   const segs = segments.map(s => ({ ...s, text: input.slice(s.start, s.end) })).filter(s => !isBlank(s.text)).map((s, id) => ({ id, ...s }));
   const broken = quotes.filter(q => q.status !== "closed" && q.status !== "empty").map(q => ({ start: q.start, end: q.end, status: q.status }));
-  let text = "";
-  const at = []; // 归一后第 i 个字在原文里的 [起, 止)
+  let text = "", lit = "";
+  const at = [], litAt = []; // 归一后（lit＝只去掉空白与零宽、标点原样留着）第 i 个字在原文里的 [起, 止)
   for (let i = 0; i < input.length;) {
     const ch = String.fromCodePoint(input.codePointAt(i));
     for (const c of bareOf(ch)) { text += c; for (let k = 0; k < c.length; k++) at.push([i, i + ch.length]); }
+    if (!blankChar(ch)) { lit += ch; for (let k = 0; k < ch.length; k++) litAt.push([i, i + ch.length]); }
     i += ch.length;
   }
-  return { input, segs, broken, bare: { text, at }, empty: !segs.some(s => [...s.text].some(ch => !blankChar(ch) && !MARKS.has(ch))) };
+  return { input, segs, broken, bare: { text, at }, lit: { text: lit, at: litAt }, empty: !segs.some(s => [...s.text].some(ch => !blankChar(ch) && !MARKS.has(ch))) };
 }
 
-// 一段文字在原话里的各处连续出现。只认落在同一段之内的：跨过引号边界拼起来的不算出处
+// 一段文字在原话里的各处连续出现。整段去定位（不先截短）；只认落在同一段之内的：跨过引号边界拼起来的不算出处。
+// 归一后还有字的按「去掉空白与标点」比；只有标点的（「……」这类停顿）按标点原样比，照样能定位
 export function locate(read, piece) {
-  const n = [...String(piece == null ? "" : piece)].map(bareOf).join(""), out = [];
-  if (!n) return out;
-  const { text, at } = read.bare;
-  for (let i = text.indexOf(n); i >= 0; i = text.indexOf(n, i + 1)) {
-    const start = at[i][0], end = at[i + n.length - 1][1];
+  piece = String(piece == null ? "" : piece);
+  const n = [...piece].map(bareOf).join(""), out = [];
+  const idx = n ? read.bare : read.lit, key = n || [...piece].filter(ch => !blankChar(ch)).join("");
+  if (!key) return out;
+  for (let i = idx.text.indexOf(key); i >= 0; i = idx.text.indexOf(key, i + 1)) {
+    const start = idx.at[i][0], end = idx.at[i + key.length - 1][1];
     const seg = read.segs.find(s => start >= s.start && end <= s.end);
     if (seg) out.push({ start, end, seg: seg.id, quoted: seg.quoted, broken: read.broken.some(b => start < b.end && b.start < end) });
   }
   return out;
 }
 
-// 逐条给裁判拆出的言行定位。同一段文字内外都出现时：动作类取引号外的那一处，说话类先取引号内的；已被前面的言行占用的位置靠后
+// 逐条给裁判拆出的言行定位。同一段文字内外都出现时：动作类取引号外的那一处，说话类先取引号内的。
+// 一处原文只归一条言行：与前面的言行重叠、或原话里已经没有多余的一处可归的，算没有出处（at 为 null），不与别的条目共用同一段
 export function bindActs(read, acts) {
-  const taken = new Set();
+  const taken = [];
+  const free = (o) => !taken.some(t => o.start < t.end && t.start < o.end);
   return acts.map(a => {
     const all = locate(read, a.text), wantQuoted = isSpeech(a.type);
-    const pick = all.find(o => o.quoted === wantQuoted && !taken.has(o.start)) || all.find(o => !taken.has(o.start)) || all.find(o => o.quoted === wantQuoted) || all[0] || null;
-    if (pick) taken.add(pick.start);
+    const pick = all.find(o => o.quoted === wantQuoted && free(o)) || all.find(free) || null;
+    if (pick) taken.push(pick);
     return { ...a, at: pick };
   });
 }
@@ -75,22 +89,54 @@ export function forceFault(o) {
   if ((o.force === "force" || o.force === "unsure") && !near) return "o_force 填了 force 或 unsure，但 e_ask 不是 intimacy、n_touch 也是空的：两处对不上";
   return "";
 }
-// 原始答复的协议校验（在宽松清洗与写缓存之前）。返回违反的各项，空数组＝合格。程序没法保守兜底的字段才在此列
+// 原始答复的协议校验（在宽松清洗、建案与写缓存之前）。返回违反的各项，空数组＝合格。
+// need 由 dm.judgeNeed 按眼下的局面给出，裁判提示词的 schema.required 也出自它：必填项只有这一份。
+//   need.codes 本回合发给裁判的约束代号（n_touch 只能填这些）｜need.touch、need.tracks、need.impacts 这三栏本回合要不要带
+const str = (v) => typeof v === "string";
 export function checkJudge(raw, need, read) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return ["答复不是一个 JSON 对象"];
   const o = unprefix(raw), bad = [];
-  if (!ROUTES.includes(o.route)) bad.push("f_route 须是 talk｜auto｜check｜impossible 之一");
+  const one = (v, list, what) => { if (!list.includes(v)) bad.push(`${what} 须是 ${list.join("｜")} 之一`); };
+  if (!str(o.read)) bad.push("a_read 须是字符串");
+  if (!str(o.hidden) || !str(o.public)) bad.push("c_hidden、d_public 须是字符串（没有就填空串）");
+  else if (!isBlank(o.hidden) && isBlank(o.public)) bad.push("c_hidden 非空时 d_public 必须写出对方实际看到听到的言行");
+  one(o.ask, ASKS, "e_ask");
+  one(o.route, ROUTES, "f_route");
+  one(o.block, BLOCKS, "g_block");
+  if (o.route === "impossible" && o.block === "none") bad.push("f_route 是 impossible 时 g_block 必须写明原因代号");
+  const sk = o.stake;
+  if (!sk || typeof sk !== "object" || Array.isArray(sk)) bad.push("h_stake 须是对象，六项都要写");
+  else {
+    one(sk.kind, STAKE_KINDS, "h_stake.a_kind"); one(sk.tier, STAKE_TIERS, "h_stake.b_tier"); one(sk.stat, STATS, "h_stake.c_stat");
+    one(sk.leverage, LEVERAGES, "h_stake.d_leverage"); one(sk.risk, RISKS, "h_stake.e_risk");
+    if (!Number.isInteger(sk.share)) bad.push("h_stake.f_share 须是整数（用不到填 0）");
+  }
+  if (typeof o.breach !== "boolean") bad.push("i_breach 须是 true 或 false");
+  for (const [k, name] of [["effects", "j_effects"], ["great", "k_great"]]) {
+    if (!Array.isArray(o[k])) bad.push(`${name} 须是数组（没有就写 []）`);
+    else if (o[k].length > EFFECTS_MAX) bad.push(`${name} 至多 ${EFFECTS_MAX} 条`);
+    else if (o[k].some(e => !e || typeof e !== "object" || !str(e.op) || !str(e.target) || !str(e.value))) bad.push(`${name} 每条都要有 a_op、b_target、c_value`);
+  }
   if (!Array.isArray(o.acts) || !o.acts.length) bad.push("b_acts 不能为空：逐条列出他的言行");
+  else if (o.acts.length > ACTS_MAX) bad.push(`b_acts 至多 ${ACTS_MAX} 条：合并零碎的片段，只列原话里有的言行`);
   else {
     o.acts.forEach((a, i) => {
       if (!a || typeof a !== "object" || !ACT_TYPES.includes(a.type)) bad.push(`b_acts[${i}].b_type 不在约定的类型之内`);
-      if (!a || typeof a.text !== "string" || isBlank(a.text)) bad.push(`b_acts[${i}].a_text 是空的`);
+      if (!a || !str(a.text) || isBlank(a.text)) bad.push(`b_acts[${i}].a_text 是空的`);
+      if (!a || !str(a.ref)) bad.push(`b_acts[${i}].c_ref 须是字符串（没有就填空串）`);
     });
-    if (!o.acts.some(a => a && typeof a.text === "string" && locate(read, a.text).length)) bad.push("b_acts 里没有一条 a_text 是原话的连续片段：必须照抄原话，不能改写，也不能跨过引号拼接");
+    if (!o.acts.some(a => a && str(a.text) && locate(read, a.text).length)) bad.push("b_acts 里没有一条 a_text 是原话的连续片段：必须照抄原话，不能改写，也不能跨过引号拼接");
   }
+  if (need.tracks && !Array.isArray(o.tracks)) bad.push("m_tracks 须是数组（一条都不沾也要写出 []）");
+  const codes = need.codes || [];
   if (need.touch && !Array.isArray(o.touch)) bad.push("n_touch 须是数组（一条都不沾也要写出 []）");
+  else if (o.touch != null && (!Array.isArray(o.touch) || o.touch.some(k => !codes.includes(k)))) bad.push(codes.length ? `n_touch 只能填本回合【约束判别】给出的代号（${codes.join("、")}）` : "这一回合没有【约束判别】一栏：n_touch 只能是空数组");
+  if (need.impacts) {
+    if (!Array.isArray(o.impacts)) bad.push("p_impacts 须是数组（没有就写 []）");
+  }
   const f = forceFault(o);
   if (f) bad.push(f);
+  else if ((o.force === "force" || o.force === "unsure") && Array.isArray(o.acts) && !o.acts.some(a => a && a.type === "deed")) bad.push("o_force 填了 force 或 unsure，b_acts 里却没有一条 b_type 为 deed 的动作：强行与否必须落在一条具体的动作上");
   return bad;
 }
 // 重试时附给裁判的纠错说明：只说上一次违反了协议的哪几项、这是第几次。不改玩家原话，不加任何语义词表
@@ -103,10 +149,11 @@ export function retryNote(n, fault) {
 // 调用时玩家这一手的效果与成本已经落完，追兵还没有移动；调用方已确认双方同区、追兵没有受阻或迟疑。一次行动至多一次。
 // can＝场景声明的可用反应（scenes.json 的 caps.strike：各类攻击在哪几种战术下打得出来）；数值与策略只读 tuning.json。
 // 返回 { kind: riposte 反击｜counter 反制｜expose 贴身暴露, max } 或 null
-export function strikeOf({ tactic, can, pursuit, fate, stake, rolled, failed }) {
+// engaged＝这一手是真正的交锋或确实在应对追击的腾挪（由 dm.buildPlan 按判词的结构定）；点头之类的闲动作即使要掷骰也不算
+export function strikeOf({ tactic, can, pursuit, fate, engaged, rolled, failed }) {
   const ok = (k) => ((can || {})[k] || []).includes(tactic);
   if (fate === "attempt") return ok("counter") ? { kind: "counter", max: pursuit.counter } : null;
-  if (!fate && rolled && (stake === "combat" || stake === "maneuver")) return failed && ok("riposte") ? { kind: "riposte", max: pursuit.counter } : null; // 做成了＝这一拍已经应对了追击
+  if (!fate && rolled && engaged) return failed && ok("riposte") ? { kind: "riposte", max: pursuit.counter } : null; // 做成了＝这一拍已经应对了追击
   if (!ok("expose")) return null;
   const hit = !rolled || pursuit.idlePolicy === "甲" || (pursuit.idlePolicy === "乙" ? failed : !failed); // 免骰一律暴露；检定按策略：甲都挨｜乙成功免伤｜丙失败免伤
   return hit ? { kind: "expose", max: pursuit.expose } : null;

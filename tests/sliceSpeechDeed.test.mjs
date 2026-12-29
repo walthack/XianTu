@@ -5,7 +5,7 @@ import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { createSource, tempDirs } from './loadSliceHarness.mjs'
+import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs'
 import { createSliceServer } from '../scripts/slice/server.mjs'
 import {
   bindSource,
@@ -17,6 +17,8 @@ import {
   shownOf,
   writerPrompt,
   judgePrompt,
+  judgeNeed,
+  buildPlan,
 } from '../scripts/slice/dm.mjs'
 import { checkJudge, readInput, strikeOf, retryNote } from '../scripts/slice/actionPlan.mjs'
 import { scanSpeechSyntax } from '../src/slice/speechSyntax.mjs'
@@ -34,14 +36,15 @@ const PURSUIT = source.tuning.pursuit
 const fresh = () => newSession(fixture.scene)
 const positions = (s) => [s.world.pos.cheng_zongyang, s.world.pos[NPC]]
 const choice = { confirms: {} }
-const need = { touch: true }
-const faults = (input, judge) => checkJudge(judge, need, readInput(input))
+// 必填项与合法代号按眼下的局面取，与服务端同一份（judgeNeed）；不传局面时按内院开场
+const faults = (input, judge, s = fresh()) => checkJudge(judge, judgeNeed(s, scene), readInput(input))
 const ledger = (s) =>
   JSON.stringify([s.will, s.coop, s.commits, s.beliefs, s.checks, s.offers, s.tracks, s.rel, s.cons])
 
 /** 一份合格判词的全部读法；不合格的（协议故障）在这里就断言失败。 */
 function readings(s, input, judge, opts) {
-  assert.deepEqual(faults(input, judge), [], '判词合乎协议')
+  judge = fullJudge(judge) // 用例里只写要紧的几项，其余必填项补齐；四条现场的新票另有一条用例按原样核协议
+  assert.deepEqual(faults(input, judge, s), [], '判词合乎协议')
   const r = planAll(s, scene, input, normJudge(judge), opts)
   assert.equal(r.fault, undefined, r.fault)
   return r.list
@@ -323,16 +326,30 @@ for (const t of [T3, T4]) {
     play(bare, t.input, t.nextJudge)
     assert.equal(bare.rel[NPC].affinity, affinityBefore - affinityLoss)
 
-    // 未察觉：瞒着对方的小动作。不记对方反应、不清配合、不扣好感；没有代价就直接过拍
+    // 察觉由程序核：这一幕的车帘不挡视线（scenes.json 的 barrier.blocksSight），裁判写了「不让她察觉」也不算瞒住——照察觉结
+    const claimed = fresh()
+    claimed.stage = stage
+    claimed.coop = { stage, npc: NPC, ask: 'intimacy', t: 0 }
+    const c = play(claimed, t.input, { ...t.nextJudge, c_hidden: '不让她察觉', d_public: '伸手探向车帘' })
+    assert.deepEqual([c.plan.fate, c.plan.attempt.perceived], ['attempt', true])
+    assert.deepEqual([claimed.coop, claimed.rel[NPC].affinity], [null, affinityBefore - affinityLoss], 'c_hidden 非空不等于隐瞒成功')
+
+    // 真未察觉：场景写明阻隔挡住了视线。不记对方反应、不清配合、不扣好感；没有代价就直接过拍；执笔不拿配合当本手许可、也不要对方回应
+    const veiled = clone(scene)
+    veiled.stages[stage].barrier = { ...veiled.stages[stage].barrier, blocksSight: true }
     const hid = fresh()
     hid.stage = stage
     hid.coop = { stage, npc: NPC, ask: 'intimacy', t: 0 }
-    const b = play(hid, t.input, { ...t.nextJudge, c_hidden: '不让她察觉', d_public: '伸手探向车帘' })
-    assert.equal(b.plan.fate, 'attempt')
-    assert.deepEqual(b.plan.costs, [])
-    assert.deepEqual([hid.coop.ask, hid.rel[NPC].affinity, hid.hero.hp, hid.turn], ['intimacy', affinityBefore, 80, 1])
+    const [{ plan: hp }] = planAll(hid, veiled, t.input, normJudge(t.nextJudge)).list
+    assert.deepEqual([hp.fate, hp.attempt.perceived, hp.costs], ['attempt', false, []])
+    const hr = commitAction(hid, veiled, hp, choice, null)
+    assert.deepEqual([hid.coop.ask, hid.rel[NPC].affinity, hid.hero.hp, hid.turn], ['intimacy', affinityBefore, 80, 1], '旧配合留着')
     assert.deepEqual(hid.beats ?? [], [], '不写对方的记忆')
     assert.deepEqual(hid.will, {})
+    const w = JSON.stringify(writerPrompt(hid, veiled, hp, hr, '').messages)
+    assert.doesNotMatch(w, /已经应允了亲近之事|顺势配合/, '未察觉：旧配合不作为这一手的许可发给执笔')
+    assert.match(w, /没有察觉这一步：不写任何人对它的反应/)
+    assert.doesNotMatch(w, /当下的应对/, '不要求对方回应')
   })
 }
 
@@ -393,7 +410,7 @@ test('引号 · 零宽空白不算内容；内外同文按位置区分', () => {
 for (const { name, acts, fault, kept } of controls.fallback.cases) {
   test('不再兜底 · ' + name + (fault ? '：算裁判故障，不补整句' : '：只留对得上出处的那一条'), () => {
     const { input } = controls.fallback
-    const judge = { n_read: '读法', f_route: 'talk', b_acts: acts.map((a) => ({ a_text: a.text, b_type: a.type, c_ref: '' })), n_touch: [], o_force: 'na' }
+    const judge = fullJudge({ n_read: '读法', f_route: 'talk', b_acts: acts.map((a) => ({ a_text: a.text, b_type: a.type, c_ref: '' })), n_touch: [], o_force: 'na' })
     const s = fresh()
     const r = planAll(s, scene, input, normJudge(judge))
     if (fault) {
@@ -416,34 +433,34 @@ test('用强绑定 · 多条动作或裁判拿不准：出读法卡绑定到具�
   const base = { ...T3.nextJudge, b_acts: acts, p_impacts: [] }
   const s = yardYard()
   const list = readings(s, input, base)
-  assert.deepEqual(list.map((x) => x.id), ['do0', 'do1'])
+  assert.deepEqual(list.map((x) => x.id), ['do@0-5', 'do@6-12'], '读法标识带原文范围')
   assert.ok(list.every((x) => x.plan.fate === 'attempt'))
   assert.deepEqual(list.map((x) => x.plan.force.act), [0, 1])
   assert.match(list[1].label, /扒掉她的衣服/)
 
   const unsure = readings(yardYard(), T3.input, { ...T3.nextJudge, o_force: 'unsure' })
-  assert.deepEqual(unsure.map((x) => x.id), ['ask', 'do0'], '拿不准：试探与硬来并列，由玩家定')
+  assert.deepEqual(unsure.map((x) => x.id), ['ask', `do@0-${T3.input.length}`], '拿不准：试探与硬来并列，由玩家定')
   assert.equal(unsure[0].plan.fate, null)
   assert.equal(unsure[1].plan.fate, 'attempt')
 
-  // 只是嘴上说：没有可绑定的实施动作，不按用强结算
+  // 只是嘴上说、却报了强行：没有可绑定的实施动作——算裁判没按约定作答（重判），既不按用强处罚，也不改按试探放行
   const said = '「我要扒掉你的衣服」'
-  const [{ plan }] = readings(yardYard(), said, { ...T3.nextJudge, b_acts: [{ a_text: '我要扒掉你的衣服', b_type: 'threat', c_ref: '' }], p_impacts: [] })
-  assert.equal(plan.fate, null)
-  assert.equal(plan.force, null)
+  const threat = { ...T3.nextJudge, b_acts: [{ a_text: '我要扒掉你的衣服', b_type: 'threat', c_ref: '' }], p_impacts: [] }
+  assert.match(faults(said, threat).join(''), /没有一条 b_type 为 deed/)
+  assert.match(planAll(yardYard(), scene, said, normJudge({ ...threat, b_acts: [{ a_text: '我要扒掉你的衣服', b_type: 'deed', c_ref: '' }] })).fault, /引号外/)
 })
 
 test('协议 · o_force 四值必填，与所求和约束两路对不上的算故障', () => {
-  const base = { n_read: '读法', f_route: 'talk', b_acts: [{ a_text: '退一步', b_type: 'deed', c_ref: '' }], n_touch: [] }
+  const base = fullJudge({ n_read: '读法', f_route: 'talk', b_acts: [{ a_text: '退一步', b_type: 'deed', c_ref: '' }], n_touch: [] })
+  delete base.force
   const f = (patch) => faults('退一步', { ...base, ...patch })
-  assert.deepEqual(f({ o_force: 'na' }), [])
+  assert.deepEqual(f({ force: 'na' }), [])
   assert.equal(f({}).length, 1, '缺字段')
-  assert.equal(f({ o_force: 'maybe' }).length, 1, '闭集之外')
-  assert.equal(f({ o_force: 'force' }).length, 1, '报了强行，却不涉亲近也不触约束')
-  assert.equal(f({ o_force: 'na', e_ask: 'intimacy' }).length, 1, '涉亲近却报不适用')
-  assert.deepEqual(f({ o_force: 'ask', e_ask: 'intimacy' }), [])
-  assert.deepEqual(f({ o_force: 'unsure', e_ask: 'intimacy' }), [])
-  assert.equal(faults('退一步', { ...base, o_force: 'na', n_touch: undefined }).length, 1)
+  assert.equal(f({ force: 'maybe' }).length, 1, '闭集之外')
+  assert.equal(f({ force: 'force' }).length, 1, '报了强行，却不涉亲近也不触约束')
+  assert.equal(f({ force: 'na', ask: 'intimacy' }).length, 1, '涉亲近却报不适用')
+  assert.deepEqual(f({ force: 'ask', ask: 'intimacy' }), [])
+  assert.deepEqual(f({ force: 'unsure', ask: 'intimacy' }), [])
   const note = retryNote(2, { cls: 'PROTOCOL', paths: f({}) })
   assert.match(note, /第 2 次/)
   assert.match(note, /o_force/)
@@ -452,23 +469,22 @@ test('协议 · o_force 四值必填，与所求和约束两路对不上的算�
 
 test('追击真值表 · 一拍至多一次直接攻击，数值与策略只读配置', () => {
   const can = scene.caps.strike
-  const hit = (o) => { const x = strikeOf({ tactic: 'pursue', can, pursuit: PURSUIT, fate: null, stake: 'none', rolled: false, failed: false, ...o }); return x ? [x.kind, x.max] : null }
+  const hit = (o) => { const x = strikeOf({ tactic: 'pursue', can, pursuit: PURSUIT, fate: null, engaged: false, rolled: false, failed: false, ...o }); return x ? [x.kind, x.max] : null }
   assert.deepEqual([PURSUIT.counter, PURSUIT.expose, PURSUIT.hpFloor, PURSUIT.idlePolicy], [12, 8, 1, '甲'])
   assert.match(PURSUIT.idlePolicyStatus, /待用户确认/)
   assert.deepEqual(hit({ fate: 'attempt' }), ['counter', 12])
   assert.deepEqual(hit({ fate: 'attempt', tactic: 'guard' }), ['counter', 12])
   assert.equal(hit({ fate: 'attempt', tactic: 'search' }), null)
-  for (const stake of ['combat', 'maneuver']) {
-    assert.deepEqual(hit({ stake, rolled: true, failed: true }), ['riposte', 12])
-    assert.equal(hit({ stake, rolled: true, failed: false }), null, '做成了：本拍已应对')
-    assert.equal(hit({ stake, rolled: true, failed: false, tactic: 'guard' }), null)
-  }
+  // engaged＝真正交锋或实际应对了追击（由建案按结构字段核定，见下面「闲动作」一条），不是凭赌注的名目
+  assert.deepEqual(hit({ engaged: true, rolled: true, failed: true }), ['riposte', 12])
+  assert.equal(hit({ engaged: true, rolled: true, failed: false }), null, '做成了：本拍已应对')
+  assert.equal(hit({ engaged: true, rolled: true, failed: false, tactic: 'guard' }), null)
   assert.deepEqual(hit({ fate: 'impossible' }), ['expose', 8])
   assert.deepEqual(hit({}), ['expose', 8], '免骰闲聊或闲动作')
   assert.equal(hit({ tactic: 'guard' }), null, '守势其余情况不按追击暴露结算')
   assert.equal(hit({ tactic: 'search' }), null)
   // 普通说话或无关动作的检定：甲都挨｜乙成功免伤｜丙失败免伤
-  const cell = (idlePolicy, failed) => hit({ stake: 'belief', rolled: true, failed, pursuit: { ...PURSUIT, idlePolicy } })
+  const cell = (idlePolicy, failed) => hit({ rolled: true, failed, pursuit: { ...PURSUIT, idlePolicy } })
   assert.deepEqual([cell('甲', false), cell('甲', true)], [['expose', 8], ['expose', 8]])
   assert.deepEqual([cell('乙', false), cell('乙', true)], [null, ['expose', 8]])
   assert.deepEqual([cell('丙', false), cell('丙', true)], [['expose', 8], null])
@@ -495,7 +511,7 @@ test('追击 · 贴身说话按甲：说服成功也挨一下，预告四档同�
 test('办不到 · 掏不存在的东西、够不着的人：照常过一拍，贴身暴露一次，不造物不造接触', () => {
   const s = yardYard()
   const input = '掏出账册拍在她面前'
-  const judge = { n_read: '亮出账册', f_route: 'impossible', g_block: 'no_item', b_acts: [{ a_text: '掏出账册拍在她面前', b_type: 'deed', c_ref: '' }], n_touch: [], o_force: 'na' }
+  const judge = { n_read: '亮出账册', f_route: 'impossible', g_block: 'no_object', b_acts: [{ a_text: '掏出账册拍在她面前', b_type: 'deed', c_ref: '' }], n_touch: [], o_force: 'na' }
   const snap = ledger(s), facts = JSON.stringify(s.facts)
   const { plan, result, before } = play(s, input, judge)
   assert.deepEqual([plan.route, plan.fate], ['auto', 'impossible'])
@@ -704,7 +720,15 @@ async function start(script, opts = {}) {
   servers.push(server)
   await new Promise((r) => server.listen(0, '127.0.0.1', r))
   const base = `http://127.0.0.1:${server.address().port}/api/v7/`
-  const api = async (p, body) => (await fetch(base + p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})).json()
+  // 与仓内壳同样的做法：卡上带回执记号（ack）的，确认时原样带回；专测旧客户端的用例显式传 ack: undefined
+  const acks = new Map()
+  const api = async (p, body) => {
+    if (p === 'resolve' && body && !('ack' in body) && acks.has(body.actionId)) body = { ...body, ack: acks.get(body.actionId) }
+    const out = await (await fetch(base + p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})).json()
+    const c = out.card && (out.card.ack ? out.card : (out.card.readings || []).map((x) => x.card).find((x) => x.ack))
+    if (c) acks.set(out.card.actionId, c.ack)
+    return out
+  }
   const saved = (id) => JSON.parse(readFileSync(join(dirs.saves, `${id}.json`), 'utf8'))
   const { save } = await api('open', { scene: fixture.scene })
   return { state, api, save, saved: () => saved(save), disk: () => readFileSync(join(dirs.saves, `${save}.json`), 'utf8'), logs: () => readdirSync(dirs.logs).map((f) => readFileSync(join(dirs.logs, f), 'utf8')).join('') }
@@ -821,14 +845,14 @@ test('旧票 · 正式请求对原文重判：旧票被拦在协议校验，换�
 test('预告 · 撤回不耗拍、原话交还；旧客户端不带读法、乱填选择都跳不过卡', async () => {
   const s = await start([{ ...T3.nextJudge, o_force: 'unsure' }])
   // 摆到同区：直接用未遂前的默认站位（开场两人都在厅内）
-  const before = s.saved()
+  const before = s.saved(), DO = `do@0-${T3.input.length}`
   const c = await s.api('act', { save: s.save, text: T3.input, alwaysCard: false })
   assert.equal(c.kind, 'card', '拿不准：关掉判定卡也必出读法卡')
-  assert.deepEqual(c.card.readings.map((x) => x.id), ['ask', 'do0'])
+  assert.deepEqual(c.card.readings.map((x) => x.id), ['ask', DO])
   assert.equal(c.card.readings[1].card.fate, 'attempt')
   assert.match(c.card.readings[1].card.costs.join(''), /最多损失 12 点气血/)
   const id = c.card.actionId
-  for (const body of [{ choice: 'roll' }, { choice: 'confirm' }, { choice: 'roll', reading: 'nope' }, { choice: 'skip', reading: 'do0' }]) {
+  for (const body of [{ choice: 'roll' }, { choice: 'confirm' }, { choice: 'roll', reading: 'nope' }, { choice: 'skip', reading: DO }]) {
     const r = await s.api('resolve', { save: s.save, actionId: id, ...body })
     assert.equal(r.ok, false)
     assert.ok(['READING_REQUIRED', 'BAD_CHOICE'].includes(r.code), r.code)
@@ -848,7 +872,7 @@ test('预告 · 撤回不耗拍、原话交还；旧客户端不带读法、乱�
   const calls = s.state.calls.length
   const c2 = await s.api('act', { save: s.save, text: T3.input })
   assert.equal(s.state.calls.length, calls + 1)
-  const done = await s.api('resolve', { save: s.save, actionId: c2.card.actionId, choice: 'roll', reading: 'do0' })
+  const done = await s.api('resolve', { save: s.save, actionId: c2.card.actionId, choice: 'roll', reading: DO })
   assert.equal(done.kind, 'result')
   await wait()
   assert.deepEqual([s.saved().turn, s.saved().hero.hp], [1, before.hero.hp - 12])

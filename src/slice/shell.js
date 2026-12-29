@@ -897,7 +897,9 @@ export function createShell(window, boot) {
                   .join('')}</table>`
               : ''
           }` +
-          (x.optional
+          (x.final
+            ? `<label class="sl-final" data-testid="card-final"><input type="checkbox" name="v7f-${esc(x.id)}" ${st.picks[x.id] === true ? 'checked' : ''}> 我已看清：确认之后这一局就此终了，不可撤回</label><small>不勾选就不能照此进行；不想走这一步请点「撤回」。</small>`
+            : x.optional
             ? `<label><input type="radio" name="v7c-${esc(x.id)}" value="1" ${st.picks[x.id] !== false ? 'checked' : ''}> 是</label><label><input type="radio" name="v7c-${esc(x.id)}" value="0" ${st.picks[x.id] === false ? 'checked' : ''}> ${esc(x.decline || '否')}</label>`
             : `<small>不可撤回；不想走这一步请点「撤回」。</small>`) +
           `</div>`,
@@ -916,6 +918,8 @@ export function createShell(window, boot) {
       (hp.length
         ? `<small class="bad" data-testid="card-hp"><b>气血</b>${hp.every((x) => x.text === hp[0].text) ? `无论成败，${esc(hp[0].text)}。` : hp.map((x) => `${esc(x.label)}：${esc(x.text)}`).join('；') + '。'}</small>`
         : '')
+    // 终局确认与普通确认分开：要玩家自己勾选，前端不替他预填
+    const unsure = c.confirms.some((x) => x.final && st.picks[x.id] !== true)
     const go = unread ? '请先选定读法' : c.check ? '确认并掷骰' : c.fate || (c.costs || []).length ? '照此进行' : '确认'
     return `<div class="un-deck" data-testid="ui-new-deck"><section class="judgement-preflight-card" data-testid="judgement-card" data-action="${esc(c.actionId)}">
       <div class="judgement-preflight-title">${c.check ? '行动判定（尚未掷骰）' : '行动确认'} · ${esc(c.title)}</div>
@@ -924,7 +928,7 @@ export function createShell(window, boot) {
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
       ${reads}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
-      <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
+      <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
     </section></div>`
   }
 
@@ -1685,6 +1689,12 @@ export function createShell(window, boot) {
           } else st.picks[r.name.slice(4)] = r.value === '1'
         }
       })
+      overEl.querySelectorAll('.sl-confirm input[type="checkbox"]').forEach((r) => {
+        r.onchange = () => {
+          st.picks[r.name.slice(4)] = r.checked
+          render()
+        }
+      })
     }
   }
   function introNext() {
@@ -2333,10 +2343,11 @@ export function createShell(window, boot) {
       c = cardNow(top)
     if (!top || st.busy) return
     if (!c && choice === 'roll') return // 读法卡：没选定读法不能照此进行
+    const confirms = {}
+    for (const x of c ? c.confirms : []) confirms[x.id] = x.final ? st.picks[x.id] === true : st.picks[x.id] !== false
+    if (choice === 'roll' && c.confirms.some((x) => x.final && !confirms[x.id])) return // 终局确认没勾：不替玩家确认，请求不发
     const at = boot.claim(top.actionId)
     if (!at) return
-    const confirms = {}
-    for (const x of c ? c.confirms : []) confirms[x.id] = st.picks[x.id] !== false
     if (choice === 'roll') {
       st.busy = '落账中…'
       render()
@@ -2347,6 +2358,7 @@ export function createShell(window, boot) {
       choice,
       confirms,
       ...(top.readings && st.reading ? { reading: st.reading } : {}),
+      ...(c && c.ack ? { ack: c.ack } : {}), // 这张卡的代价预告本界面已显示：把回执记号原样带回
       ...(forceRoll ? { forceRoll } : {}),
     })
     if (!boot.mine(at, st.card)) return

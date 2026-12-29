@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createSource, tempDirs } from './loadSliceHarness.mjs';
+import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs';
 import { createSliceServer, lockAssets } from '../scripts/slice/server.mjs';
 import { createStore } from '../scripts/slice/store.mjs';
 import { createModels } from '../scripts/slice/models.mjs';
@@ -33,7 +33,7 @@ async function start(opts = {}) {
   const store = { ...real, save: (S) => { if (state.failSave) throw Object.assign(new Error(`ENOSPC: no space left, write '${dirs.saves}/${S.id}.json'`), { code: 'ENOSPC' }); real.save(S); } };
   const server = createSliceServer({
     source, publicDir: dirs.pub, store, storyWaitMs: 2000, log: (...a) => state.logs.push(a.join(' ')),
-    callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(state.judge), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
+    callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(fullJudge(state.judge)), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
     writerStream: async ({ onChunk }) => { state.writerCalls++; const text = '帐中一时无人说话，只听得见炭火轻响，她抬眼看了你一眼。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' }; },
     judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake', ...rest,
   });
@@ -41,12 +41,20 @@ async function start(opts = {}) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const raw = (p, init) => fetch(`${base}${p}`, { redirect: 'manual', ...init });
-  const api = async (p, body) => { const r = await raw(`/api/v7/${p}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); return { status: r.status, ...(await r.json()) }; };
+  // 与仓内壳同样的做法：卡上带回执记号（ack）的，确认时原样带回（专测旧客户端的用例自己显式传 ack）
+  const api = async (p, body) => {
+    if (p === 'resolve' && body && !('ack' in body) && ACKS.has(body.actionId)) body = { ...body, ack: ACKS.get(body.actionId) };
+    const r = await raw(`/api/v7/${p}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), out = { status: r.status, ...(await r.json()) };
+    const c = out.card && (out.card.ack ? out.card : (out.card.readings || []).map(x => x.card).find(x => x.ack));
+    if (c) ACKS.set(out.card.actionId, c.ack);
+    return out;
+  };
   const file = id => join(dirs.saves, `${id}.json`);
   const disk = id => readFileSync(file(id), 'utf8');
   const view = async id => (await api(`view?save=${id}`)).view;
   return { dirs, state, raw, api, file, disk, saved: id => JSON.parse(disk(id)), view };
 }
+const ACKS = new Map();
 const settle = async (ms = 150) => new Promise(r => setTimeout(r, ms)); // 等后置执笔把正文落完
 const act = (s, save, judge, text = QUESTION) => {
   s.state.judge = judge;
@@ -319,7 +327,7 @@ test('额度闸：额度命令出错（退出码非 0、被信号终止、超时
 });
 
 test('额度闸：两个档同时争最后一个外发名额（V7_MINIMAX_MAX_CALLS=1），云端最多外发一次，另一个走本地', async () => {
-  const calls = { quota: 0, cloud: 0, local: 0 }, reply = JSON.stringify(JUDGE.talk(GREETING));
+  const calls = { quota: 0, cloud: 0, local: 0 }, reply = JSON.stringify(fullJudge(JUDGE.talk(GREETING)));
   const res = (obj) => ({ status: 200, text: async () => JSON.stringify(obj) });
   const models = createModels({ MINIMAX_API_KEY: 'test-key', MINIMAX_API_HOST: 'http://cloud.invalid', OLLAMA_URL: 'http://local.invalid', V7_MINIMAX_MAX_CALLS: '1' }, {
     quota: async () => { calls.quota++; await settle(30); return { ok: true, intervalPct: 80, weeklyPct: 90 }; }, // 两边都查到有效额度，且都要等一会儿

@@ -59,7 +59,20 @@
    "retryBudget": 3
   },
   "reach": {
-   "stepZones": 1
+   "stepZones": 1,
+   "moveZones": 2
+  },
+  "battle": {
+   "dc": {
+    "combat": 15,
+    "maneuver": 12
+   },
+   "damageUp": {
+    "offBalance": 1.3,
+    "great": 1.25
+   },
+   "statusTtlMax": 2,
+   "hazardDamage": 15
   },
   "pursuit": {
    "counter": 12,
