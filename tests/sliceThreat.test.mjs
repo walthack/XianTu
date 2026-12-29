@@ -39,7 +39,7 @@ const view = (scene, stage, mode, over = {}) => ({
 })
 const ctx = (v) => ({
   scene: v.scene, stage: v.stage.index, clock: v.clock, expr: T.exprFor(T.stateFor(v), v.expr), npc: v.npc.id, tier: 'cold', threat: (T.stateFor(v) || {}).id || '',
-  things: { ...T.foeAt(v, catalog.art[v.scene]), ...Object.fromEntries((v.field && v.field.objects ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])) },
+  things: { ...T.foeAt(v), ...Object.fromEntries((v.field && v.field.objects ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])) },
 })
 const char = (id, zone) => ({ key: `char:${id}:${zone}`, kind: 'char', id, zone })
 const BG = { key: 'scene:bg', kind: 'bg', label: '' }
@@ -336,7 +336,7 @@ test('物件已毁、已用之后（真实结算），热区文案跟着变；�
   const b = battle('v7:sudaji'), { I } = stageKit('v7:sudaji', 0)
   const hot = (id, label) => ({ key: `scene:${id}`, kind: 'hot', id, label })
   const c0 = ctx(b.view())
-  assert.match(I.layersFor(hot('lantern', '廊下灯笼'), c0, {}).layers[0], /都点着/)
+  assert.match(I.layersFor(hot('lantern', '廊下灯笼'), c0, {}).layers[0], /挂着一排纸灯笼/)
   const { v } = b.turn('我扯下灯笼砸过去', 'combat', [eff('object', '廊下灯笼', 'destroyed')])
   assert.equal(v.field.objects.find((o) => o.name === '廊下灯笼').state, '已毁')
   const c1 = ctx(v), lantern = I.layersFor(hot('lantern', '廊下灯笼'), c1, {}).layers.join('')
@@ -357,9 +357,9 @@ test('物件已毁、已用之后（真实结算），热区文案跟着变；�
 
 test('查看层数：只有文案跟着状态换了的目标才分开计数', () => {
   const { I } = stageKit('v7:sudaji', 0)
-  const gate = { key: 'scene:gate', kind: 'hot', id: 'gate', label: '院门' }, attire = char('su_daji', 'attire'), seen = {}
+  const gate = { key: 'scene:bench', kind: 'hot', id: 'bench', label: '石凳' }, attire = char('su_daji', 'attire'), seen = {}
   const chase = ctx(view('v7:sudaji', 0, 'pursue')), fight = ctx(view('v7:sudaji', 0, 'guard')), clear = ctx(view('v7:sudaji', 0, 'withdraw'))
-  assert.deepEqual([chase, chase, fight, chase, clear].map((c) => I.look(seen, gate, c, {}).n), [1, 2, 3, 4, 4], '院门的文案不随危机态变：接着看，看完就封顶')
+  assert.deepEqual([chase, chase, fight, chase, clear].map((c) => I.look(seen, gate, c, {}).n), [1, 2, 3, 4, 4], '石凳的文案不随危机态变：接着看，看完就封顶')
   assert.deepEqual([chase, fight, chase].map((c) => I.look(seen, attire, c, {}).n), [1, 1, 2], '衣着换了一套文案：分开数，回到旧状态接着看')
   assert.deepEqual([chase, fight, clear].map((c) => I.look(seen, BG, c, { field: '' }).n), [1, 2, 1], '环境只有脱险那一套不同')
   // 只换名字、范围（换了姿势的图）而正文没换的覆盖：不分开计数
@@ -501,10 +501,9 @@ test('物件消耗后（真实结算）：环境文案不再说灯笼刚点上�
     assert.doesNotMatch(I.layersFor(BG, c, { field: '' }).layers.join(''), /灯笼/, `${mode}：环境正文不依赖灯笼还在`)
   }
   assert.doesNotMatch(stageKit('v7:mill', 0).I.layersFor(BG, ctx(view('v7:mill', 0, 'pursue')), { field: '' }).layers.join(''), /灯笼/)
-  const shell = readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8')
-  assert.match(shell, /const ready = f\.objects\.filter\(\(o\) => o\.state === '完好'\)/)
-  assert.match(shell, /'手边可用的：' \+ ready\.map/)
-  assert.match(shell, /'已经用不上的：' \+ spent\.map/)
+  // 汇总由 threat.js 的 fieldText 拼（shell.js 的 envText 只转一手）：可用的与用不上的分开列
+  assert.match(T.fieldText(v, '程宗扬'), /手边可用的：院中的石凳。已经用不上的：[^。、]+的廊下灯笼（已毁）。/)
+  assert.match(readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8'), /return T\.fieldText\(v, PEOPLE\[HERO\]\.name\)/)
 })
 
 // —— 第三轮复核返修 ——
@@ -611,22 +610,249 @@ test('长街夜战街口热区按对方眼下所在的区域显示（真实结�
   const b = battle('v7:mill'), { I } = stageKit('v7:mill', 0)
   const arch = (v) => I.layersFor({ key: 'scene:arch', kind: 'hot', id: 'arch', label: '街口' }, ctx(v), {}).layers
   const v0 = b.view()
-  assert.deepEqual(T.foeAt(v0, catalog.art['v7:mill']), { 长街: PRESENT.threat.foeHere })
-  assert.match(arch(v0)[0], /人就在这条长街上/)
+  assert.deepEqual(T.foeAt(v0), { 长街: PRESENT.threat.foeHere })
+  assert.match(arch(v0)[0], /苏妲己眼下就在这条长街上/)
   const v1 = b.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]).v
   assert.ok(v1.field.zones.find((z) => z.name === '磨坊').here.includes('苏妲己'), '她追进了磨坊')
-  assert.deepEqual(T.foeAt(v1, catalog.art['v7:mill']), { 磨坊: PRESENT.threat.foeHere })
-  assert.match(arch(v1)[0], /眼下不在长街上，她在磨坊那一头/)
+  assert.deepEqual(T.foeAt(v1), { 磨坊: PRESENT.threat.foeHere })
+  assert.match(arch(v1)[0], /苏妲己眼下不在长街上/)
   assert.doesNotMatch(arch(v0).join('') + arch(v1).join(''), /亲自堵在那里|她站住了|立在牌坊正下方/)
   // 已脱险：她人还记在原来的区域里，但不算在场，读到的是街口空了
   const gone = { ...v0, field: { ...v0.field, foe: { ...v0.field.foe, mode: 'withdraw' } } }
-  assert.deepEqual(T.foeAt(gone, catalog.art['v7:mill']), {})
+  assert.deepEqual(T.foeAt(gone), {})
   assert.match(arch(gone)[0], /牌坊底下眼下没有人/)
-  assert.deepEqual(T.foeAt(view('v7:sudaji', 2, null), catalog.art['v7:sudaji']), {}, '没有战场：不带')
+  assert.deepEqual(T.foeAt(view('v7:sudaji', 2, null)), {}, '没有战场：不带')
   // 区域名不和物件、出口重名，状态名来自配置
   for (const sc of Object.values(SCENES)) if (sc.world) for (const w of [sc.world, ...sc.stages.map((s) => s.world).filter(Boolean)]) {
     const names = [...Object.values(w.objects || {}), ...Object.values(w.exits || {})].map((o) => o.name)
     for (const z of Object.values(w.zones)) assert.ok(!names.includes(z.name), z.name)
   }
   assert.doesNotMatch(readFileSync(`${ROOT}/src/slice/threat.js`, 'utf8') + readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8'), /对方在此|长街|磨坊/, '状态名与区域名都不写进代码')
+})
+
+// —— 第四轮复核返修 ——
+// 「玩家最终实际读到」的查看文本矩阵：三个危机幕 × 真实结算走到的各状态 × 各神情 × 苏妲己各部位、环境、各热区 × 各层与封顶提示。
+// 上下文照 shell.js 的 inspCtx／inspVars 拼（神情过危机态映射、态度档位用 tierFor、{field} 用实际战场汇总），读的是解析后的最终文字，
+// 没有专属覆盖而回落到别处的文案也在里面。设 SLICE_INSPECT_MATRIX=文件路径 可把整张矩阵写出来通读。
+const HERO_NAME = '程宗扬'
+const ACTS = [['内院', 'v7:sudaji', 0], ['湖畔', 'v7:sudaji', 1], ['长街', 'v7:mill', 0]]
+const start = (id, i) => (i === 1 ? lake() : battle(id))
+const strike = (b) => { for (let k = 0; k < 12 && !b.view().stage.done; k++) b.turn('我全力重击', 'combat', [eff('damage', 'su_daji', 'heavy')], 'great'); return b }
+const act1 = (b, input, kind, effects, tier) => { b.turn(input, kind, effects, tier); return b }
+// 每条：[名称, 期望危机态, 怎样走到]。走不到的（那一幕没有这条路）返回 null
+const ROUTES = [
+  ['追击·开场', 'chase', (b) => b],
+  ['交战·转守', 'fight', (b) => act1(b, '我抢先出手，逼她回防', 'combat', [eff('tactic', 'su_daji', 'guard')])],
+  ...['目盲', '受制', '迟疑'].map((tag) => [`被牵制·${tag}`, 'held', (b) => act1(b, '我出手牵制她', 'combat', [eff('status', 'su_daji', tag, 2)])]),
+  ['被牵制·目盲·次回合', 'held', (b, i) => i === 1 ? null : act1(act1(b, '我出手牵制她', 'combat', [eff('status', 'su_daji', '目盲', 2)]), '我退后一步', 'maneuver', [])],
+  ['被牵制·目盲·她受惊', 'held', (b) => act1(b, '我出手牵制她', 'combat', [eff('status', 'su_daji', '目盲', 2)]), 'surprised'],
+  ...[['灯笼已毁', '廊下灯笼', 'destroyed'], ['石凳已用', '石凳', 'used'], ['石凳挪到院门', '石凳', 'moved:院门'], ['灯笼挪到院门', '廊下灯笼', 'moved:院门']].map(([n, o, val]) =>
+    [`追击·${n}`, 'chase', (b, i, id) => (id === 'v7:sudaji' && i === 0 ? act1(act1(b, '我退到院中', 'maneuver', [eff('move', '程宗扬', '院中')]), '我动那件东西', 'maneuver', [eff('object', o, val)]) : null)]),
+  ...[['灯笼已用', '檐下灯笼', 'used'], ['灯笼已毁', '檐下灯笼', 'destroyed'], ['面粉已毁', '面粉麻袋', 'destroyed'], ['灯笼挪进磨坊', '檐下灯笼', 'moved:磨坊']].map(([n, o, val]) =>
+    [`追击·${n}`, 'chase', (b, i, id) => (id === 'v7:mill' ? act1(b, '我动那件东西', 'maneuver', [eff('object', o, val)]) : null)]),
+  ['追击·小舟已用', 'chase', (b, i) => (i === 1 ? act1(b, '我解开小舟推出去', 'maneuver', [eff('object', '系在栈桥的小舟', 'used')]) : null)],
+  ['追击·吸尽死气破护体', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我吸尽此地死气', 'maneuver', [eff('qi_absorb', '程宗扬', 'all')]), '我一刀破她护体', 'combat', [eff('damage', 'su_daji', 'heavy')], 'great') : null)],
+  ['暂时甩开', 'lull', (b) => act1(b, '我藏身暗处，甩开她', 'maneuver', [eff('tactic', 'su_daji', 'search')])],
+  ['对方退走·重击', 'clear', (b) => strike(b)],
+  ['对方退走·援军到', 'clear', (b, i) => (i === 1 ? act1(act1(b, '我举刀虚晃', 'combat', [eff('tactic', 'su_daji', 'hesitate')]), '我抢攻', 'combat', []) : null)],
+  ['自己脱出·封门', 'clear', (b, i, id) => (id === 'v7:sudaji' && i === 0 ? act1(act1(b, '我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')]), '我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]) : null)],
+  ['追击·换了区域', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
+  ['追击·同区挨打', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]), '我近身挥刀', 'combat', [], 'fail') : null)],
+  ['被牵制·目盲·分处两区', 'held', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 3)]), '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
+]
+function matrix() {
+  const rows = []
+  for (const [actName, id, i] of ACTS) {
+    const { I, D } = stageKit(id, i), art = D.ART[id]
+    for (const [route, want, go, exprOnly] of ROUTES) {
+      const b = go(start(id, i), i, id)
+      if (!b) continue
+      const v0 = b.view()
+      for (const expr of exprOnly ? [exprOnly] : PRESENT.exprs) {
+        const v = { ...v0, expr }
+        const show = T.showFor(v, art), state = (show.state || {}).id || ''
+        if (state !== want) { rows.push({ actName, route, expr, state, want, unreached: true }); continue }
+        const c = { scene: id, stage: i, clock: v.clock, expr: show.expr, tier: T.tierFor(show.state, I.tierFor(v)), npc: v.npc.id, threat: state,
+          things: { ...T.foeAt(v), ...Object.fromEntries([...v.field.objects, ...v.field.exits].map((o) => [o.name, o.state])) } }
+        const vars = { field: T.fieldText(v, HERO_NAME) }
+        const targets = [...['head', 'hands', 'neck', 'attire', 'figure'].map((z) => [`苏妲己·${z}`, char('su_daji', z)]),
+          ['环境', BG], ...I.sceneCfg(id, i, c.clock, c.threat, c.things).hotspots.map((h) => [`热区·${h.name}`, { key: `scene:${h.id}`, kind: 'hot', id: h.id, label: h.name }])]
+        for (const [target, t] of targets) {
+          const L = I.layersFor(t, c, vars)
+          rows.push({ actName, route, expr, shown: show.expr, tier: c.tier, state, target, v, foe: v.field.foe, texts: [...L.layers, L.cap], react: L.layers.map((_, n) => I.reactFor(t, n + 1, c)).join(',') })
+        }
+      }
+    }
+  }
+  return rows
+}
+const MATRIX = matrix()
+if (process.env.SLICE_INSPECT_MATRIX) {
+  // 相同的一组文字合并成一块，块头列出在哪些幕、哪些路径、哪些神情下读到
+  const blocks = new Map()
+  for (const r of MATRIX.filter((r) => !r.unreached)) {
+    const k = `${r.target}\n${r.texts.join('\n')}`
+    if (!blocks.has(k)) blocks.set(k, { r, at: new Set() })
+    blocks.get(k).at.add(`${r.state}｜${r.actName}｜${r.route}｜${r.foe.status.join('') || '-'}｜${r.foe.guard}｜态度${r.tier}｜神情${r.expr}→${r.shown}${r.react.replace(/,/g, '') ? `｜反应${r.react}` : ''}`)
+  }
+  const out = [`共 ${MATRIX.length} 格，合并后 ${blocks.size} 块`, ...MATRIX.filter((r) => r.unreached).map((r) => `走不到：${r.actName}｜${r.route}｜神情${r.expr}（实际 ${r.state || '无'}，期望 ${r.want}）`)]
+  for (const { r, at } of blocks.values()) out.push('', `## ${r.target}`, ...[...at].map((x) => `  @ ${x}`), ...r.texts.map((x, n) => `  ${n === r.texts.length - 1 ? '封顶' : n + 1}. ${x}`))
+  const { writeFileSync } = await import('node:fs')
+  writeFileSync(process.env.SLICE_INSPECT_MATRIX, out.join('\n') + '\n')
+}
+
+const rowsOf = (pred) => MATRIX.filter((r) => !r.unreached && pred(r))
+const each = (rows, re, why) => { for (const r of rows) for (const line of r.texts) assert.doesNotMatch(line, re, `${why}｜${r.actName}｜${r.route}｜神情${r.expr}｜${r.target}`) }
+// 写她看得见你、目光或指尖对着你、你在她视线里
+const SEES = /盯着你|盯死了你|钉在你身上|看着你|察觉了你的目光|接住你的目光|眼睛.{0,10}(跟着你|咬着你|离开你)|目光在你身上|从你身上挪开|对视|眼波|睨|瞥|眼皮底下|对着你|朝你/
+// 由区域推出的距离、位置与视野；物件的固定位置；随数值变的护体与死气
+const PRESUMED = /不在跟前|眼皮底下|离你还是那么远|几十步|你就出不去|横在院子当中|系在檐钩上的，一扯|都点着|堵在街口|护体真气|贴着地面流|浓得化不开|堆的可都是面粉|脚步反倒慢了/
+
+test('最终文本矩阵：三个危机幕都走到了追击、交战、目盲、受制、迟疑、甩开、退走，内院另有自己脱出；没有走不到的格子', () => {
+  assert.deepEqual(MATRIX.filter((r) => r.unreached).map((r) => `${r.actName}｜${r.route}｜${r.expr}`), [])
+  for (const [actName] of ACTS) {
+    const routes = new Set(rowsOf((r) => r.actName === actName).map((r) => r.route))
+    for (const need of ['追击·开场', '交战·转守', '被牵制·目盲', '被牵制·受制', '被牵制·迟疑', '被牵制·目盲·她受惊', '暂时甩开', '对方退走·重击']) assert.ok(routes.has(need), `${actName} ${need}`)
+    for (const target of ['苏妲己·head', '苏妲己·hands', '苏妲己·neck', '苏妲己·attire', '苏妲己·figure', '环境'])
+      for (const expr of PRESENT.exprs) assert.ok(rowsOf((r) => r.actName === actName && r.route === '追击·开场' && r.target === target && r.expr === expr).length === 1, `${actName} ${target} ${expr}`)
+  }
+  assert.ok(rowsOf((r) => r.route === '自己脱出·封门').length && rowsOf((r) => r.route === '对方退走·援军到').length)
+  assert.deepEqual([...new Set(rowsOf((r) => r.target.startsWith('热区')).map((r) => r.target))].sort(), ['热区·廊下灯笼', '热区·檐下灯笼', '热区·石凳', '热区·街口', '热区·院门'].sort())
+  for (const r of rowsOf(() => true)) for (const line of r.texts) assert.ok(line && !/[{}]|undefined|null/.test(line), `${r.actName}｜${r.route}｜${r.target}：没有空行、没有没展开的占位符`)
+})
+
+test('最终文本矩阵：被牵制（目盲、受制、迟疑）读到的每一层和封顶提示，都不写她看得见你；没有专属覆盖的回落路径一并在内', () => {
+  const held = rowsOf((r) => r.state === 'held')
+  assert.ok(held.length > 200, `被牵制共 ${held.length} 格`)
+  each(held, SEES, '被牵制')
+  each(held, /像是全不设防|眉眼含着三分笑|看够了没有|我数到三|好看么/, '被牵制不回平日文案')
+  for (const r of held.filter((r) => r.target === '苏妲己·neck')) assert.equal(r.react.replace(/,/g, ''), '', '被牵制：查看颈肩不换反应神情')
+  // 通用人形同样补齐：目盲时不回落到「察觉了你的目光」
+  const people = { foe: { name: '刀手', she: '他', role: '', brief: '' } }
+  const I = createInspect({ PEOPLE: people, CAST: { x: { env: { label: '四周', text: [''] }, who: [{ id: 'foe', main: true, look: '刀手提刀立在巷口。' }] } }, INTRO: {} }, { inspect: { ...catalog.inspect, chars: {}, scenes: {} } })
+  for (const zone of ['head', 'hands', 'neck', 'attire', 'figure']) for (const tier of catalog.inspect.tiers) {
+    const c = { scene: 'x', stage: 0, clock: '第1日·午', expr: 'angry', tier, npc: 'foe', threat: 'held' }, L = I.layersFor(char('foe', zone), c, {})
+    for (const line of [...L.layers, L.cap]) assert.doesNotMatch(line, /察觉了你的目光|抬眼看|迎着你的目光|失礼|扫了你一眼|没有多余的动作/, `通用 ${zone} ${tier}：${line.slice(0, 16)}`)
+    assert.equal(I.reactFor(char('foe', zone), 1, c), '')
+  }
+})
+
+test('目盲两回合（真实结算）：点头面、颈肩一路看到封顶，默认转怒容与惊讶两条路都不写她看着你；状态过了才回到平日的逼视', () => {
+  for (const [id, i] of [['v7:sudaji', 0], ['v7:mill', 0]]) {
+    const { I, D } = stageKit(id, i), art = D.ART[id], b = battle(id)
+    const t1 = b.turn('我扬手迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 2)])
+    assert.deepEqual(t1.v.field.foe.status, ['目盲'])
+    const t2 = b.turn('我退后一步', 'maneuver', [])
+    assert.deepEqual([t2.v.field.foe.status, T.showFor(t2.v, art).state.label], [['目盲'], '暂被牵制'], '第二回合仍目盲')
+    for (const v of [t1.v, t2.v, { ...t1.v, expr: 'surprised' }, { ...t2.v, expr: 'neutral' }]) {
+      const show = T.showFor(v, art), c = { ...ctx(v), expr: show.expr, tier: T.tierFor(show.state, I.tierFor(v)) }
+      for (const zone of ['head', 'neck']) {
+        const t = char('su_daji', zone), seen = {}, read = []
+        for (let k = 0; k < 8; k++) { const r = I.look(seen, t, c, {}); read.push(r.text); if (r.capped) break }
+        assert.ok(read.length >= 4, `${id} ${zone}：${read.length} 层连封顶`)
+        for (const line of read) assert.doesNotMatch(line, SEES, `${id} ${zone} 神情${v.expr}→${show.expr}：${line.slice(0, 20)}`)
+        assert.match(read.join(''), zone === 'head' ? /像是在听/ : /肩颈却没有松/)
+        assert.match(read.join(''), zone === 'head' ? /耳珰/ : /金项圈.*金链/, '细节还在')
+      }
+      assert.match(I.layersFor(char('su_daji', 'head'), c, {}).layers[0], show.expr === 'surprised' ? /朱唇微张/ : /眉头拧起/, '文字跟着画面上的神情')
+    }
+    b.turn('我再退一步', 'maneuver', [])
+    const v3 = b.view()
+    assert.deepEqual([v3.field.foe.status, T.showFor(v3, art).state.id], [[], 'chase'])
+    assert.match(I.layersFor(char('su_daji', 'neck'), ctx(v3), {}).layers[0], /一瞬不瞬地钉在你身上/, '目盲过了：照旧')
+  }
+})
+
+test('对方退走（真实结算）：背景续看实际展开的名单里没有她；自己封门脱出时她仍在院中', () => {
+  const second = (id, i, v) => {
+    const { I } = stageKit(id, i), seen = {}, c = ctx(v), vars = { field: T.fieldText(v, HERO_NAME) }
+    return [1, 2].map(() => I.look(seen, BG, c, vars).text)
+  }
+  const HERE = /（[^）]*苏妲己[^）]*在这里）/
+  // 湖畔：第二手援军到场
+  const lk = lake()
+  lk.turn('我举刀虚晃', 'combat', [eff('tactic', 'su_daji', 'hesitate')])
+  const lv = lk.turn('我抢攻', 'combat', []).v
+  assert.deepEqual([lv.stage.done, lv.field.foe.mode], [true, 'withdraw'])
+  assert.ok(lv.field.zones.some((z) => z.here.includes('苏妲己')), '裁判那边仍记着她最后的位置')
+  const lt = second('v7:sudaji', 1, lv)
+  assert.match(lt[0], /苏妲己已经退走/)
+  assert.match(lt[1], /湖岸（你在这里）/)
+  assert.doesNotMatch(lt.join(''), HERE)
+  // 长街：连续重击到她退走
+  const mv = strike(battle('v7:mill')).view()
+  assert.deepEqual([mv.stage.done, mv.field.foe.mode, mv.field.foe.tactic], [true, 'withdraw', '已退走'])
+  const mt = second('v7:mill', 0, mv)
+  assert.match(mt[0], /已经退走了/)
+  assert.match(mt[1], /长街（你在这里）；磨坊。.*这条街，总算空了出来/)
+  assert.doesNotMatch(mt.join(''), HERE)
+  assert.deepEqual(T.foeAt(mv), {}, '退走：不算在任何一处')
+  // 内院：封门脱出，收场但她没走
+  const b = battle('v7:sudaji')
+  b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
+  const yv = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]).v
+  assert.deepEqual([yv.stage.done, yv.field.foe.mode, T.gone(yv)], [true, 'search', false])
+  const yt = second('v7:sudaji', 0, yv)
+  assert.match(yt[1], /院中（苏妲己在这里）；院门；门外巷（你在这里）。院门门扇封死。/)
+  assert.deepEqual(T.foeAt(yv), { 院中: PRESENT.threat.foeHere }, '没走：仍在原处')
+  // 内院她自己退走：名单里同样没有她，院门读到收场后的文案
+  const wv = strike(battle('v7:sudaji')).view()
+  assert.equal(T.gone(wv), true)
+  assert.doesNotMatch(second('v7:sudaji', 0, wv).join(''), HERE)
+  // 机制是通用的：凡读 fieldFor／fieldText 的地方都不带已退走的人；整张矩阵里退走各格没有一处把她列为在场
+  const gone = rowsOf((r) => T.gone(r.v))
+  assert.ok(gone.length > 100)
+  each(gone, /（[^）]*苏妲己[^）]*在这里）|就在这条长街上|眼下不在长街上/, '退走后不列为在场')
+  assert.equal(T.fieldFor(view('v7:sudaji', 2, null)), null, '没有战场：不带')
+  assert.doesNotMatch(readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8'), /z\.here|\.zones/, '界面不自己拼在场名单')
+})
+
+test('长街街口（真实结算）：同区、分区、目盲、退走时的续看，只交代她在不在长街，不推断距离和她看不看得见', () => {
+  const { I } = stageKit('v7:mill', 0), ARCH = { key: 'scene:arch', kind: 'hot', id: 'arch', label: '街口' }
+  const all = (v) => { const L = I.layersFor(ARCH, ctx(v), {}); return [...L.layers, L.cap] }
+  const NEAR = /不在跟前|眼皮底下|在她眼前|你就出不去|护体/
+  // 两人都进了磨坊，近身挥刀失败，挨了反击
+  const b = battle('v7:mill')
+  b.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')])
+  const hp = b.view().hero.hp, hit = b.turn('我近身挥刀', 'combat', [], 'fail')
+  assert.ok(hit.v.hero.hp < hp, '同在磨坊，挨了反击')
+  assert.deepEqual(hit.v.field.zones.find((z) => z.name === '磨坊').here, ['程宗扬', '苏妲己'])
+  const same = all(hit.v)
+  assert.match(same[0], /苏妲己眼下不在长街上。$/)
+  assert.match(same[1], /她虽不在牌坊底下，却没有罢手/)
+  for (const line of same) assert.doesNotMatch(line, NEAR)
+  // 她目盲留在长街，你进了磨坊：分处两区
+  const b2 = battle('v7:mill')
+  b2.turn('我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 3)])
+  const apart = b2.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]).v
+  assert.deepEqual([apart.field.zones.find((z) => z.name === '长街').here, apart.field.foe.status], [['苏妲己'], ['目盲']])
+  const blind = all(apart)
+  assert.match(blind[0], /苏妲己眼下就在这条长街上。$/)
+  for (const line of blind) assert.doesNotMatch(line, new RegExp(`${NEAR.source}|${SEES.source}`))
+  // 退走
+  const goneText = all(strike(battle('v7:mill')).view())
+  assert.match(goneText[0], /牌坊底下眼下没有人/)
+  assert.doesNotMatch(goneText.join(''), /苏妲己|她/)
+})
+
+test('最终文本矩阵：各态读到的文字不与那一态矛盾，也不依赖不确定的历史、距离、物件原位和护体死气余量', () => {
+  const all = rowsOf(() => true)
+  each(all, HISTORY, '历史断言')
+  each(all, PRESUMED, '推断出来的距离、位置、数值')
+  each(rowsOf((r) => r.state === 'lull'), /察觉了你的目光|盯着你|盯死了你|钉在你身上|看够了没有|我数到三/, '甩开：她没在看你')
+  each(rowsOf((r) => r.state === 'clear'), /整个人都朝你这边压着|指尖已经转过来对着你|察觉了你的目光|我数到三|冲着你的命来|一路追到了这里|正在赶来/, '脱险：不回追击文案')
+  each(rowsOf((r) => r.state === 'clear' || r.state === 'lull').filter((r) => r.target.startsWith('苏妲己')), DAILY, '甩开与脱险不回平日近看')
+  // 危机里查看颈肩不走亲近档：配置里追击、交战、被牵制三态的档位定为 cold
+  each(rowsOf((r) => ['chase', 'fight', 'held'].includes(r.state) && r.target === '苏妲己·neck'), /没有蓄劲|胆子再大些|是我许你看的|好看么/, '危机里不读亲近档')
+  assert.deepEqual(['chase', 'fight', 'held', 'lull', 'clear'].map((k) => T.tierFor(PRESENT.threat.states[k], 'warm')), ['cold', 'cold', 'cold', 'warm', 'warm'])
+  assert.equal(T.tierFor(null, 'warm'), 'warm', '非危机拍照旧')
+  // 物件挪动、用掉、毁掉之后，热区与汇总各说各的现状
+  const moved = rowsOf((r) => r.route === '追击·石凳挪到院门' && r.expr === 'neutral')
+  assert.match(moved.find((r) => r.target === '环境').texts[1], /院门的石凳/)
+  assert.doesNotMatch(moved.find((r) => r.target === '热区·石凳').texts.join(''), /此刻|眼下.*当中/)
+  const dry = rowsOf((r) => r.route === '追击·吸尽死气破护体' && r.expr === 'neutral')
+  assert.equal(dry[0].foe.guard, '护体已破')
+  assert.match(dry.find((r) => r.target === '环境').texts[1], /此地死气全无/)
+  each(dry, /死气.{0,12}(流|浓|最多)|伤不到她/, '死气吸尽、护体已破')
+  assert.match(T.fieldText(lake().view(), HERO_NAME), /手边可用的：系在栈桥的小舟。/, '名字里带着所在之处的物件不重复一遍')
 })

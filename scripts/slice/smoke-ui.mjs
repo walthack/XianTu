@@ -370,7 +370,7 @@ async function checkThreat(page, check) {
             return [x, y]
         }
       return null
-    }, 'char:su_daji:' + zone)
+    }, zone.includes(':') ? zone : 'char:su_daji:' + zone)
   const look = async (zone) => {
     if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
       await page.locator('[data-verb=look]').click()
@@ -431,6 +431,15 @@ async function checkThreat(page, check) {
     held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith(`/${YARD.lead}.webp`),
     JSON.stringify(held),
   )
+  await turn({ mode: 'pursue', tactic: '紧追', status: ['目盲'] }, ART)
+  const more = async () => (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText())
+  const blind = [(await look('head')).text, await more(), await more(), (await look('neck')).text, await more()]
+  await page.keyboard.press('Escape')
+  check(
+    '对方目盲：查看头面、颈肩与续看都不写她看着你',
+    blind[0].includes('被绊住') && blind[3].includes('肩颈却没有松') && !/盯着你|钉在你身上|目光在你身上|察觉了你的目光|看够了没有/.test(blind.join('')),
+    blind.map((x) => x.slice(0, 16)).join('｜'),
+  )
   await turn({ mode: 'search', tactic: '搜寻', status: [] }, ART)
   const lullHands = await look('hands'),
     lullHands2 = { text: (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText()) },
@@ -464,6 +473,13 @@ async function checkThreat(page, check) {
       clearAttire.text.startsWith('拉开了这一段') &&
       !/像是全不设防|这副闲散的样子|松松闲闲|朱红织金的衣裙，领口/.test(clearHands.text + clearAttire.text),
     clearHands.text.slice(0, 20) + '｜' + clearAttire.text.slice(0, 20),
+  )
+  const bg = [(await look('scene:bg')).text, await more()]
+  await page.keyboard.press('Escape')
+  check(
+    '对方退走后查看环境续看：在场名单里只有你，没有她',
+    bg[1].includes('（你在这里）') && !/苏妲己[^）]*在这里）/.test(bg.join('')),
+    bg.map((x) => x.slice(0, 40)).join('｜'),
   )
   await page.locator('[data-menu=hero]').click()
   await page.locator('[data-hero=su_daji]').click()

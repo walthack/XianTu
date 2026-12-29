@@ -936,21 +936,7 @@ export function createShell(window, boot) {
       const now = latestPublic(v)
       return `${clean(v.stage.place).split('，')[0]}。${now ? `眼下：${now}` : ''}\n前情（刚到这里时）：${open}`
     }
-    const L = [
-      f.zones
-        .map(
-          (z) =>
-            `${z.name}${z.here.length ? `（${z.here.map((n) => (n === '程宗扬' ? '你' : n)).join('、')}在这里）` : ''}${z.hazard ? `，有${z.hazard}` : ''}${z.sight ? `，${z.sight}` : ''}`,
-        )
-        .join('；') + '。',
-    ]
-    if (f.exits.length) L.push(f.exits.map((e) => `${e.name}${e.state}`).join('，') + '。')
-    const ready = f.objects.filter((o) => o.state === '完好'),
-      spent = f.objects.filter((o) => o.state !== '完好')
-    if (ready.length) L.push('手边可用的：' + ready.map((o) => `${o.zone}的${o.name}`).join('、') + '。')
-    if (spent.length) L.push('已经用不上的：' + spent.map((o) => `${o.zone}的${o.name}（${o.state}）`).join('、') + '。')
-    if (f.qi) L.push(`此地死气${f.qi.field === '无' ? '全无' : `很${f.qi.field}`}，你体内蓄着 ${f.qi.held}。`)
-    return L.join('')
+    return T.fieldText(v, PEOPLE[HERO].name)
   }
   function topicsFor(v, w) {
     if (!w.main) return []
@@ -1153,11 +1139,11 @@ export function createShell(window, boot) {
     stage: v.stage.index,
     clock: v.clock,
     expr: showNow(v).expr,
-    tier: I.tierFor(v),
+    tier: T.tierFor(showNow(v).state, I.tierFor(v)),
     npc: v.npc && v.npc.id,
     threat: (showNow(v).state || {}).id || '',
     things: {
-      ...T.foeAt(v, ART[v.scene]),
+      ...T.foeAt(v),
       ...Object.fromEntries((v.field ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])),
     },
   }) // tier＝对方当下的态度档位（只读视图里已有的字段），颈肩身段的反应按它分三档
