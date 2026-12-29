@@ -13,6 +13,10 @@ PR #308 返修（Fable 第一轮建议 1）已补齐苏妲己动作图的冷档�
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 PR-E 人物阶段与好感区间
+
+[`feat/rel-v3-pre-phases`](https://github.com/walthack/XianTu/compare/feat/fast-no-legacy...feat/rel-v3-pre-phases) 已实现[阶段区间](src/modules/scenarioMods/characterPhases.ts)、好感写入和[主干可达性检查](tests/relationSlotValidator.test.mjs)，待合并。生产表为空，[汉宫配置](tests/fixtures/character-phases.han.json)仅供测试。基于 `fe99136e` 全量 5769 项、5720 通过、0 失败、13 跳过、36 TODO。同步 #308 后另跑 389 项全过，37 关、类型、lint、构建通过。正典源树缺失，按方案分项验证。秦线入场前地图冒烟在基线同样失败。未测真人或真实模型。
+
 ## 2026-12-29 大祭结清其余国家线（R-019）
 
 [PR #306](https://github.com/walthack/XianTu/pull/306) 已合并（`866282f3`）。点开祭的当下，把还没收束的判档线写成失败档；已收束的线不动，太泉不写。世界事件新增可选字段 [`settlesOpenLinesAs`](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)。[新测试](tests/festivalSettlesLines.test.mjs)和默认主线整链断言通过，全量 5735 项、5686 通过、0 失败。Codex 两轮只读复核通过。未做：开祭前已进秦的档仍能留在秦关里走；小紫找回线未完按失败（R-062）；本改动前已开祭又切过关的旧档补写不到。8095 切片不读这部分，未重新部署。

@@ -89,3 +89,26 @@ test('detects unreachable chapters and cyclic completion dependencies', async ()
   assert.ok(result.issues.some(issue => issue.code === 'unreachable_chapter'));
   assert.ok(result.issues.some(issue => issue.code === 'chapter_cycle'));
 });
+
+test('汉宫合同自己的完成标记由引擎创建，误拼或作为输入读取仍报错', async () => {
+  const { analyzeScenarioMod } = await loadTs('../src/modules/scenarioMods/analyzer.ts');
+  const { stages, han, bounty } = await import('./characterPhasesFixture.mjs');
+  const mod = structuredClone(stages.get(han));
+  const event = mod.scenario.events.find(e => e.id === bounty);
+  const flag = { path: 'flags.event.bounty_and_hu_cavalry.done', operator: 'eq', value: true };
+  delete mod.scenario.initialFlags[flag.path.slice('flags.'.length)];
+  event.completion = [flag];
+  const missing = () => analyzeScenarioMod(mod).issues.filter(i => i.code === 'uninitialized_flag');
+  assert.equal(missing().length, 0);
+  event.conditions = [flag];
+  assert.equal(missing().length, 1);
+  event.completion = [{ ...flag, path: flag.path + '_typo' }];
+  assert.equal(missing().length, 2);
+});
+
+test('洛都前章开局即满足，后章依赖前章，不能反推前章依赖后章', async () => {
+  const { analyzeScenarioMod } = await loadTs('../src/modules/scenarioMods/analyzer.ts');
+  const file = new URL('../src/modules/scenarioMods/builtins/data/lyl.luoyang_cloud_secret.json', import.meta.url);
+  const mod = JSON.parse(await readFile(file, 'utf8'));
+  assert.deepEqual(analyzeScenarioMod(mod).issues.filter(i => ['chapter_cycle', 'unreachable_chapter'].includes(i.code)), []);
+});

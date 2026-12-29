@@ -1,6 +1,7 @@
-// 核心轨与人物轨的新包格式（F0a，2026-11-11）：lineCriticalEvents／characterBeats／storyAxis／locationAliases／characterProfiles／ifBranches。
+// 核心轨与人物轨的新包格式（F0a，2026-11-11）：lineCriticalEvents／characterBeats／storyAxis／locationAliases／characterProfiles／characterPhases／ifBranches。
 // 只建机制，不搬数据：编译期（compileCoreFormats，纯数据 + 只读实体总表）与 TS 表交叉校验（validateCoreFormatsWithTs，同宋 S2 的 validateWithTs 做法）。
-// 各段都是 manifest 的文件列表；lineCriticalEvents 的文件是数组，其余五种的文件是对象。条目与文件顶层的 note 只给作者看，编译时剥掉。
+// 各段都是 manifest 的文件列表；lineCriticalEvents 的文件是数组，其余种类的文件是对象。条目与文件顶层的 note 只给作者看，编译时剥掉。
+import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createJiti} from 'jiti';
 const root=join(import.meta.dirname,'..');
@@ -13,9 +14,9 @@ const onlyKeys=(x,keys)=>object(x)&&Object.keys(x).every(k=>keys.includes(k));
 const noteOk=x=>x.note===undefined||typeof x.note==='string';
 const strip=({note,...rest})=>rest;
 
-export const coreFormatKinds=['lineCriticalEvents','characterBeats','storyAxis','locationAliases','characterProfiles','ifBranches'];
+export const coreFormatKinds=['lineCriticalEvents','characterBeats','storyAxis','locationAliases','characterProfiles','characterPhases','ifBranches'];
 /** catalog 里的空段（没有包声明时）。 */
-export const emptyCoreFormats=()=>({lineCriticalEvents:[],characterBeats:{quests:[],highlights:[]},storyAxis:null,locationAliases:{canonical:{},parents:{},display:{}},characterProfiles:{stance:[],affinityCaps:[]},ifBranches:{branches:[],consequences:[],prompts:{}}});
+export const emptyCoreFormats=()=>({lineCriticalEvents:[],characterBeats:{quests:[],highlights:[]},storyAxis:null,locationAliases:{canonical:{},parents:{},display:{}},characterPhases:{version:1,phases:[],windows:[]},characterProfiles:{stance:[],affinityCaps:[]},ifBranches:{branches:[],consequences:[],prompts:{}}});
 /** 归属：IF 分支 id（种类 ifBranch）登记为包定义；其余几段只引用别处的 id。
  * 人物任务 id（characterBeats.quests[].id，如短词人名）是单独的命名空间，只在 characterBeats 段内使用，不登记进通用归属：
  * 别的包里恰好同名的普通字符串（例如核心包场面合同的局部参与者 id）不算对人物包的引用（B2，2026-11-11 主驱动裁定）。
@@ -32,7 +33,7 @@ const distinct=a=>new Set(a).size===a.length;
  * raw：{种类: [{packId, value}]}（按包顺序、文件顺序）。stages：编译后的全部关（内置＋包内，overlay 已并入）；events：事件 id → 事件；
  * builtinStageIds：内置关 id；location：{ids（locations.json 的 id＋别名）, mainIds（只含 id）, aliasIds（只含别名）}。
  */
-export async function compileCoreFormats(raw,{stages,events,builtinStageIds,location}){
+export async function compileCoreFormats(raw,{stages,events,builtinStageIds,location,textTable={},sourceRoot=root,itemIds}){
  const out=emptyCoreFormats();
  let entities;const entity=async()=>entities||=await tsLoader().import(join(root,'src/modules/scenarioMods/namedEntities.ts'));
  const fileObject=(k,{packId,value},keys)=>{if(!onlyKeys(value,[...keys,'note'])||!noteOk(value))fail(`${packId}.${k}: expected object with ${keys.join('/')}`);return value;};
@@ -103,6 +104,8 @@ export async function compileCoreFormats(raw,{stages,events,builtinStageIds,loca
    if(!location.ids.has(id))fail(`${at}: unknown location`);if(!onlyKeys(d,['name','displayAliases'])||!text(d.name)||(d.displayAliases!==undefined&&!texts(d.displayAliases)))fail(`${at}: invalid fields`);
    if(id in out.locationAliases.display)fail(`${at}: appears twice`);out.locationAliases.display[id]=d;}}
  checkLocationGraph(out.locationAliases.canonical,out.locationAliases.parents);
+
+ if(raw.characterPhases?.length)out.characterPhases=await compileCharacterPhases(raw.characterPhases,{stages,builtinStageIds,textTable,sourceRoot,itemIds});
 
  // 人物档案：entities 是 character／enemy 实体（运行时 entityAliases 展开，可重复），extraNames 接在后面；展开后的名字在同一张表的两条档案里不能重复（find 取第一条，重复即后一条失效）
  {const names={stance:new Map(),affinityCaps:new Map()};
@@ -189,4 +192,145 @@ export function compileContractRevisions(raw,{events}){
    if(owner.has(x.eventId))fail(owner.get(x.eventId)===packId?`${at}: duplicate eventId`:`contractRevision ${x.eventId} defined by both ${owner.get(x.eventId)} and ${packId}`);
    owner.set(x.eventId,packId);out.push(strip(x));}}
  return out;
+}
+
+/** 纯数据阶段。重建时磁盘可能没有 catalog，不能经 TS 运行时回读它。 */
+export async function compileCharacterPhases(
+  files,
+  { stages, builtinStageIds, textTable = {}, sourceRoot = root, itemIds },
+) {
+  const read = async (file) => JSON.parse(await readFile(join(sourceRoot, 'mod-kit', file), 'utf8'));
+  const { affinity, story } = await read('numbers-progress.json');
+  const refs = new Set((await read('entity-catalog/index.json')).entries.map((e) => e.kind + ':' + e.id));
+  const owners = new Map(),
+    builtins = new Set(builtinStageIds);
+  for (const [stageId, stage] of stages)
+    for (const event of stage.scenario?.events || []) {
+      owners.set(event.id, owners.has(event.id) ? null : { stageId, event });
+    }
+  const out = { version: 1, phases: [], windows: [] },
+    ids = new Set(),
+    intervals = [];
+  const actor = (at, id) => {
+    if (!text(id) || !refs.has('character:' + id)) fail(at + ': unknown character ' + id);
+  };
+  const body = (at, id) => {
+    if (!text(id) || !text(textTable[id])) fail(at + ': missing text ' + id);
+  };
+  function condition(c, at, window) {
+    if (!onlyKeys(c, ['path', 'operator', 'value']) || !text(c.path)) fail(at + ': invalid condition');
+    const { path, operator, value } = c;
+    const [kind, ...parts] = path.split('.');
+    const id = parts.join('.');
+    const bool = () => typeof value === 'boolean' && ['eq', 'neq'].includes(operator);
+    const exists = operator === 'exists' && value === undefined;
+    if (!id || parts.some((p) => !p)) fail(at + ': invalid ' + path);
+    if (kind === 'done') {
+      const owner = owners.get(id);
+      if (!owner) fail(at + ': missing or ambiguous stage for ' + path);
+      if (!bool() || (window && (operator === 'eq') !== value)) fail(at + ': invalid ' + path);
+      return { ...c, stageId: owner.stageId };
+    }
+    if (
+      kind === 'line' &&
+      id.endsWith('.outcome') &&
+      refs.has('line:' + id.slice(0, -'.outcome'.length)) &&
+      (exists || (!window && ['eq', 'neq'].includes(operator) && story.lineOutcome.tiers.includes(value)))
+    )
+      return c;
+    if (window && ['dead', 'absent'].includes(kind) && operator === 'eq' && value === true) {
+      actor(at, id);
+      return c;
+    }
+    if (!window && kind === 'party' && bool()) {
+      actor(at, id);
+      return c;
+    }
+    if (!window && ['identity', 'item'].includes(kind)) {
+      const field = (kind === 'item' ? ['held', 'from'] : ['status', 'from']).includes(parts.at(-1))
+        ? parts.pop()
+        : 'active';
+      const ref = parts.join('.');
+      if (!refs.has(kind + ':' + ref) && !(kind === 'item' && itemIds?.has(ref))) fail(at + ': unknown ' + path);
+      if (exists && (kind === 'identity' || field === 'from')) return c;
+      if (field === 'status' && !['active', 'revoked'].includes(value)) fail(at + ': invalid identity status');
+      if (['from', 'status'].includes(field) ? text(value) && ['eq', 'neq'].includes(operator) : bool()) return c;
+    }
+    fail(at + ': invalid condition ' + path);
+  }
+  for (const { packId, value: v } of files) {
+    if (
+      !onlyKeys(v, ['version', 'note', 'phases', 'windows']) ||
+      !noteOk(v) ||
+      v.version !== 1 ||
+      !Array.isArray(v.phases) ||
+      !Array.isArray(v.windows)
+    )
+      fail(packId + ': invalid characterPhases');
+    for (const kind of ['phases', 'windows'])
+      for (const x of v[kind]) {
+        const at = kind + '.' + x?.id,
+          window = kind === 'windows';
+        const fields = window
+          ? ['closedWhen', 'closedTextId']
+          : ['when', 'floorTier', 'ceilingTier', 'onAlreadyAbove', 'consequenceEventId', 'leverage', 'hintTextId'];
+        if (
+          !onlyKeys(x, ['id', 'actorId', 'note', ...fields]) ||
+          !noteOk(x) ||
+          !text(x.id) ||
+          !/^[a-zA-Z0-9_.:-]+$/.test(x.id) ||
+          ids.has(at) ||
+          Object.hasOwn(Object.prototype, x.id)
+        )
+          fail(at + ': invalid or duplicate entry');
+        ids.add(at);
+        actor(at, x.actorId);
+        if (window) {
+          body(at, x.closedTextId);
+          if (!Array.isArray(x.closedWhen) || !x.closedWhen.length) fail(at + ': missing closedWhen');
+          out.windows.push({ ...strip(x), closedWhen: x.closedWhen.map((c) => condition(c, at, true)) });
+          continue;
+        }
+        if (!Array.isArray(x.when) || (x.leverage !== undefined && (!texts(x.leverage) || !distinct(x.leverage))))
+          fail(at + ': invalid when/leverage');
+        if (x.hintTextId !== undefined) body(at, x.hintTextId);
+        const when = x.when.map((c) => condition(c, at, false));
+        for (const tier of [x.floorTier, x.ceilingTier])
+          if (tier !== undefined && (!text(tier) || !Object.hasOwn(affinity.tiers, tier)))
+            fail(at + ': unknown tier ' + tier);
+        if (x.ceilingTier ? !['keep', 'paired_consequence'].includes(x.onAlreadyAbove) : x.onAlreadyAbove !== undefined)
+          fail(at + ': invalid onAlreadyAbove');
+        if (x.onAlreadyAbove === 'paired_consequence') {
+          const event = owners.get(x.consequenceEventId)?.event;
+          if (
+            !event?.consequences?.some(
+              (c) => c.kind === 'affinityGrant' && c.characterId === x.actorId && affinity.eventGrant[c.grade] < 0,
+            )
+          )
+            fail(at + ': missing negative affinityGrant');
+        } else if (x.consequenceEventId != null) fail(at + ': unexpected consequenceEventId');
+        const floor = x.floorTier ? affinity.tiers[x.floorTier][0] : affinity.range.min;
+        const ceiling = x.ceilingTier ? affinity.tiers[x.ceilingTier][1] : affinity.range.max;
+        if (floor > ceiling) fail(at + ': floor > ceiling');
+        const keys = new Set(when.map((c) => JSON.stringify([c.path, c.operator, c.value])));
+        const subset = (a, b) => [...a].every((k) => b.has(k));
+        for (const prev of intervals)
+          if (
+            prev.actorId === x.actorId &&
+            (prev.floor > ceiling || prev.ceiling < floor) &&
+            (subset(prev.keys, keys) || subset(keys, prev.keys))
+          )
+            fail(at + ' and ' + prev.at + ': floor > ceiling');
+        intervals.push({ at, actorId: x.actorId, keys, floor, ceiling });
+        out.phases.push({ ...strip(x), when });
+      }
+  }
+  const capped = new Set(out.phases.filter((p) => p.ceilingTier).map((p) => p.actorId));
+  for (const id of builtins)
+    for (const e of stages.get(id)?.scenario?.events || []) {
+      if (e.sharedExperience === 'suppress' || e.consequences?.some((c) => c.kind === 'affinityGrant')) continue;
+      const hit = e.relatedCharacterIds?.find((actorId) => capped.has(actorId));
+      if (hit) fail(e.id + ': must suppress shared experience for ' + hit);
+    }
+  return out;
 }

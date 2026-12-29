@@ -18,7 +18,8 @@ import { applyPartyLeaveRecord } from './partyRejoinActions';
 import { debugLog } from '../diagnostics/debugLog';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { affinityCapFor } from './affinityCaps';
-import { clampAffinity } from './affinityLadder';
+import { settleAffinityDelta } from './characterPhases';
+import { recordedDead, characterSlug } from './partyAbsenceRules';
 import { affinityBeatTaken, writableFreeActionState } from './freeAction/state';
 import { authoritativeAbsentCharacterIds } from './presence';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -54,7 +55,7 @@ type Handler = {
  *   critical／normal 两档，要加档位就在数值表里加键，这里不用改。
  * - 只在玩家亲手走完这一拍时结算（runtime 的结构化动作完成）；读档补结算（source='load'）一律不补发，旧档不追补历史好感。
  * - 这个人此刻权威不在场（presence.authoritativeAbsentCharacterIds）不加；requirePresent: false 可关掉这一条。
- * - 与自由行动、人物线拍、共历加分共用「同一拍同一人只动一次」；受该人物自己的好感上限约束（affinityCaps），没有别的上限。
+ * - 与自由行动、人物线拍、共历加分共用「同一拍同一人只动一次」。bypassWindow 只跳过阶段区间，保留人物静态上限和全局范围。
  * - 写成与否都记回执（beatConsequenceReceipts，切关带走），不重发；变化进玩家可见的好感变化流（pendingLineAffinityGrants）。
  * - 可叠 when／actionId／outcome 三种过滤（同其他后果）。
  * 挂了 affinityGrant 的拍，这一拍的一刀切共历加分不再另发（见 settleBeatConsequences）：清单里点了谁就给谁，没点的不给。
@@ -65,6 +66,7 @@ export interface AffinityGrantConsequence extends BeatConsequence {
   characterId: string;
   grade: string;
   requirePresent?: boolean;
+  bypassWindow?: boolean;
 }
 
 const affinityGrades = (): Record<string, unknown> => GAME_NUMBERS.affinity.eventGrant as Record<string, unknown>;
@@ -121,19 +123,19 @@ export const BEAT_CONSEQUENCE_HANDLERS: Record<string, Handler> = {
       const id = String(c.characterId);
       const npc = relationshipOf(save as any, id)?.profile as { 好感度?: unknown; 与玩家关系?: unknown; 名字?: unknown } | undefined;
       if (!npc) return 'no_relationship_record';
+      if (recordedDead(runtime, characterSlug(id))) return 'dead';
       if (c.requirePresent !== false && authoritativeAbsentCharacterIds(runtime as any).includes(id)) return 'absent';
       const turn = getNarrativeTurn(save);
       if (affinityBeatTaken(save, id, turn)) return 'beat_taken';
       const from = Number(npc.好感度) || 0;
       const name = typeof npc.名字 === 'string' ? npc.名字 : undefined;
-      const ceiling = affinityCapFor(id, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, name, runtime)?.cap ?? GAME_NUMBERS.affinity.range.max;
-      if (delta > 0 && from >= ceiling) return 'at_ceiling';
-      const to = clampAffinity(delta > 0 ? Math.min(ceiling, from + delta) : from + delta);
-      if (to === from) return 'no_change';
+      const staticCap = affinityCapFor(id, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, name, runtime)?.cap;
+      const { to, bound } = settleAffinityDelta(save, id, from, delta, { staticCap, bypassWindow: c.bypassWindow === true });
+      if (to === from) return bound ? `at_${bound}` : 'no_change';
       npc.好感度 = to;
       writableFreeActionState(save).affinityTurn[id] = turn;
       const rt = runtime as { pendingLineAffinityGrants?: unknown[] };
-      (rt.pendingLineAffinityGrants ||= []).push({ characterId: id, name: name || id, from, to, eventId: event.id, eventName: event.name });
+      (rt.pendingLineAffinityGrants ||= []).push({ characterId: id, name: name || id, from, to, ...(bound && { bound }), eventId: event.id, eventName: event.name });
       return undefined;
     },
   },
@@ -145,6 +147,7 @@ export function checkBeatConsequence(consequence: unknown, known: { characterIds
   const c = consequence as BeatConsequence;
   const handler = typeof c.kind === 'string' ? BEAT_CONSEQUENCE_HANDLERS[c.kind] : undefined;
   if (!handler) return `consequence kind not implemented: ${String(c.kind)}`;
+  if (c.bypassWindow !== undefined && (c.kind !== 'affinityGrant' || typeof c.bypassWindow !== 'boolean')) return 'bypassWindow must be boolean on affinityGrant only';
   if (c.actionId !== undefined && typeof c.actionId !== 'string') return 'actionId must be a string';
   if (c.outcome !== undefined && !['success', 'partial', 'failure'].includes(String(c.outcome))) return 'outcome must be success, partial or failure';
   return handler.check(c, known);

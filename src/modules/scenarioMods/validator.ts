@@ -1,3 +1,4 @@
+import { CONTENT_PACKS } from '../contentPacks';
 import { resolveScenarioContent } from './entityCatalog';
 import {
   SCENARIO_MOD_SCHEMA,
@@ -383,6 +384,7 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
         });
       }
     }
+    validateRelationSlots(scenario.events, add);
     validateEntityArray(scenario.events, 'scenario.events', eventIds, add, entity => {
       requireString(entity.description, `${entity.__path}.description`, add);
       optionalStringOrNull(entity.axisId, `${entity.__path}.axisId`, add);
@@ -682,6 +684,9 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
                           && !receipt.mutexGroupId.startsWith(`${entity.id}.mutex.`)) {
                           add(`${receiptPath}.mutexGroupId`, 'invalid_owner', 'Exploration mutex IDs must be namespaced by the source event.');
                         }
+                      }
+                      if (receipt.windowId !== undefined && !CONTENT_PACKS.characterPhases?.windows.some(w => w.id === receipt.windowId)) {
+                        add(`${receiptPath}.windowId`, 'unknown_reference', 'Unknown phase window.');
                       }
                       if (!['position', 'allegiance', 'method', 'participation', 'route'].includes(String(receipt.dimension))) {
                         add(`${receiptPath}.dimension`, 'invalid_enum', 'Path receipt dimension must be position, allegiance, method, participation, or route.');
@@ -1324,6 +1329,93 @@ export function parseScenarioMod(input: unknown): ScenarioMod {
   if (result.valid && result.value) return result.value;
   const detail = result.issues.map(issue => `${issue.path}: ${issue.message}`).join('\n');
   throw new Error(`Invalid Scenario Mod:\n${detail}`);
+}
+
+/**
+ * CH-01：先沿回执和准备传播关系依赖，再从空准备集计算普通动作的可达闭包。
+ * 内置关源数据未来写 affinity.tiers.trusted.0 一类数值引用，首次随 PR-H 在同步脚本解析。
+ * 本层只接受生成后的数字，冻结的动作求值器不能按档位字符串比较大小。
+ */
+function validateRelationSlots(events: unknown, add: AddIssue): void {
+  if (!Array.isArray(events)) return;
+  const records = (value: unknown) => Array.isArray(value) ? value.filter(isRecord) : [];
+  const conditions = (a: Record<string, unknown>) => records(a.visibleWhen);
+  const effects = (a: Record<string, unknown>) => isRecord(a.outcomeEffects) ? Object.values(a.outcomeEffects).filter(isRecord) : [];
+  const groups = events.flatMap((event, index) => {
+    if (!isRecord(event) || !isRecord(event.playerCompletionContract)) return [];
+    const actions = records(event.playerCompletionContract.actions);
+    const written = actions.flatMap(a => effects(a).flatMap(e => records(e.pathReceipts)));
+    return [{ event, actions, written, path: `scenario.events[${index}].playerCompletionContract.actions` }];
+  });
+  const relation = new Set<Record<string, unknown>>();
+  const receipts = new Set<string>();
+  const ordinary = new Set<string>();
+  for (const { event, written } of groups) {
+    const gatedEvent = records(event.conditions).some(c => String(c.path).startsWith('favor.'));
+    for (const r of written) {
+      if (typeof r.receiptId === 'string') (r.windowId || gatedEvent || event.questLineBeatId ? receipts : ordinary).add(r.receiptId);
+    }
+  }
+  // 跨关或人物线回执没有本关的普通来源证明，不能用作必经拍唯一的保底路径。
+  const gated = (c: Record<string, unknown>) => {
+    const path = String(c.path);
+    if (path.startsWith('favor.')) return true;
+    if (!path.startsWith('pathReceipts.')) return false;
+    const id = path.slice('pathReceipts.'.length);
+    return receipts.has(id) || !ordinary.has(id);
+  };
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const { actions, written } of groups) {
+      const required = (key: unknown) => {
+        const sources = actions.filter(a => a.grantsPreparation === key);
+        return sources.length > 0 && sources.every(a => relation.has(a));
+      };
+      for (const a of actions) {
+        if (relation.has(a)) continue;
+        if (conditions(a).some(gated) || (Array.isArray(a.requiresPreparation) && a.requiresPreparation.some(required))) {
+          relation.add(a);
+          changed = true;
+        }
+      }
+      if (actions.some(a => relation.has(a))) {
+        for (const r of written) if (typeof r.receiptId === 'string') receipts.add(r.receiptId);
+      }
+    }
+  }
+  const allowed = new Set(['grantsPreparation', 'pathReceipts', 'memories', 'playerKnowledge', 'inventoryTransfers']);
+  for (const { event, actions, path } of groups) {
+    if (!actions.some(a => relation.has(a) || records(a.successWhen).some(gated))) continue;
+    actions.forEach((a, i) => {
+      if (!relation.has(a)) return;
+      for (const c of conditions(a)) {
+        const parsed = parseLedgerPath(String(c.path));
+        if (parsed?.kind === 'identity' || parsed?.kind === 'party' || (parsed?.kind === 'item' && parsed.field === 'held')
+          || (parsed?.kind === 'favor' && parsed.field !== 'tier' && typeof c.value === 'number')
+          || (String(c.path).startsWith('pathReceipts.') && typeof c.value === 'boolean' && ['eq', 'neq'].includes(String(c.operator)))) continue;
+        add(`${path}[${i}].visibleWhen`, 'relation_visibility', `Unsupported relation condition ${c.path}`);
+      }
+      const forbidden = effects(a).flatMap(e => Object.keys(e).filter(k => !allowed.has(k)));
+      if (isRecord(a.ledgerEffects)) forbidden.push(...Object.keys(a.ledgerEffects).filter(k => k !== 'inventoryTransfers'));
+      if (a.timeAdvance || (isRecord(a.cast) && a.cast.exit)) forbidden.push('timeAdvance/cast.exit');
+      if (records(event.consequences).some(c => c.actionId === a.id)) forbidden.push('consequences');
+      if (forbidden.length) add(`${path}[${i}]`, 'relation_effect', `Forbidden relation effects: ${forbidden.join(', ')}`);
+    });
+    if (event.critical === false) continue;
+    const have = new Set<string>();
+    let before: number, complete = false;
+    do {
+      before = have.size;
+      for (const a of actions) {
+        if (relation.has(a) || records(a.successWhen).some(gated)) continue;
+        if (Array.isArray(a.requiresPreparation) && !a.requiresPreparation.every(key => have.has(key))) continue;
+        if (a.kind !== 'prepare') { complete = true; break; }
+        if (typeof a.grantsPreparation === 'string') have.add(a.grantsPreparation);
+      }
+    } while (!complete && have.size > before);
+    if (!complete) add(path, 'relation_path', 'No complete path without relationship actions or their preparations.');
+  }
 }
 
 type AddIssue = (path: string, code: string, message: string) => void;

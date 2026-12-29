@@ -61,9 +61,12 @@ export function writableFreeActionState(save: SaveData): FreeActionState {
 }
 
 /** 这一拍这个人的好感是否已被动过：自由行动本拍写过，或有待取走的作者回执。共历事件通道若要纳入“同一拍只结算一次”，就查它。 */
-export function affinityBeatTaken(save: SaveData, targetId: string, turn: number): boolean {
+export function affinityBeatTaken(save: SaveData, targetId: string, turn: number, worldTurn?: number): boolean {
+  // 人物线可连续点不同拍，世界回合已推进时上一拍的提示仍可能留在队列。
+  const pending: Array<{ characterId: string; worldTurn?: number }> = runtimeOf(save)?.pendingLineAffinityGrants || [];
   return readFreeActionState(save).affinityTurn[targetId] === turn
-    || ((runtimeOf(save)?.pendingLineAffinityGrants as Array<{ characterId?: string }> | undefined) || []).some(grant => grant.characterId === targetId);
+    || pending.some(grant => grant.characterId === targetId
+      && (worldTurn === undefined || grant.worldTurn === undefined || grant.worldTurn === worldTurn));
 }
 
 export function noteSettled(state: FreeActionState, key: string, entry: { facts: string[]; resultKey?: string }): void {

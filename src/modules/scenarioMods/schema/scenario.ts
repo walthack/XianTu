@@ -160,7 +160,8 @@ export interface ScenarioModEvent {
   /** 完成后落点：本拍完成时把主角挪到这里（如传送离阵落到首阳山）。不参与「前往」判定，人不必先到场。 */
   arrivalLocationId?: string;
   /** 拍后果（beatConsequences.ts）：本拍完成后按种类结算，如改人物关系标签。每条可带 when／actionId／outcome 过滤。 */
-  consequences?: import('../beatConsequences').BeatConsequence[];
+  consequences?: Array<import('../beatConsequences').AffinityGrantConsequence
+    | (import('../beatConsequences').BeatConsequence & { kind: 'relationLabel'; bypassWindow?: never })>;
   objective?: string;
   /** 纯展示层覆写；不得放进 playerCompletionContract，以免改变合同哈希和进行中准备态。 */
   presentation?: {
@@ -373,6 +374,8 @@ export interface ScenarioPathReceipt {
   dimension: 'position' | 'allegiance' | 'method' | 'participation' | 'route';
   label: string;
   selectedAtTurn: number;
+  /** 窗口约定只在未兑现且窗口开放时可用，历史回执始终保留。 */
+  windowId?: string;
   consumeAtEventIds: string[];
   expiresAfterEventId?: string;
 }

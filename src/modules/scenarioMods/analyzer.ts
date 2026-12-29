@@ -54,9 +54,9 @@ function chapterCanLeadTo(source: ScenarioModChapter, target: ScenarioModChapter
   const linking = (target.activation || []).filter(condition => !isLedgerCondition(condition));
   if (!linking.length) return false;
   const completions = new Set((source.completion || []).map(conditionSignature));
-  return linking.every(condition =>
-    conditionMatchesInitial(condition, initial) || completions.has(conditionSignature(condition)),
-  );
+  // 开局已满足的条件不是来自前章的依赖，否则所有章都会反向连回开场章。
+  const pending = linking.filter(condition => !conditionMatchesInitial(condition, initial));
+  return pending.length > 0 && pending.every(condition => completions.has(conditionSignature(condition)));
 }
 
 function findCycle(graph: Map<string, string[]>): string[] | null {
@@ -106,10 +106,14 @@ export function analyzeScenarioMod(mod: ScenarioMod): ScenarioAnalysisResult {
     );
   });
   events.forEach((event, index) => {
-    conditionGroups.push(
-      { path: `scenario.events[${index}].conditions`, conditions: event.conditions },
-      { path: `scenario.events[${index}].completion`, conditions: event.completion },
-    );
+    conditionGroups.push({ path: `scenario.events[${index}].conditions`, conditions: event.conditions });
+    // settleReadyEventActionCompletionFlags 直接创建本拍的完成标记。这是合同的输出，
+    // 仅放行与本事件同名的 .done，其他条件读取、拼错的路径仍须有初值。
+    const [flag] = event.completion || [];
+    const suffix = event.id.split('.event.')[1];
+    const writtenByContract = event.playerCompletionContract && event.completion?.length === 1
+      && suffix && flag.path === `flags.event.${suffix}.done` && flag.operator === 'eq' && flag.value === true;
+    if (!writtenByContract) conditionGroups.push({ path: `scenario.events[${index}].completion`, conditions: event.completion });
   });
   for (const group of conditionGroups) {
     group.conditions?.forEach((condition, index) => {
