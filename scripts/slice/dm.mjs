@@ -1556,7 +1556,7 @@ export function viewFor(S, sc) {
       objects: Object.values(w.objects).map(o => ({ name: o.name, zone: w.zones[o.zone].name, state: { intact: "完好", used: "已用", destroyed: "已毁" }[o.state] })),
       qi: w.qi.field > 0 || w.qi.held > 0 ? { field: w.qi.field > 300 ? "浓" : w.qi.field > 0 ? "稀" : "无", held: w.qi.held, safeCap: safeCap(S), overCap: w.qi.overCap } : null,
       meridian: S.hero.meridian,
-      foe: { guard: n.guard > 0 ? (n.guard < n.maxGuard ? "护体受损" : "护体完好") : "护体已破", wound: n.hp >= n.maxHp ? "无伤" : n.hp > n.maxHp * 0.5 ? "带伤" : "重创", tactic: { pursue: "紧追", guard: "守势", hesitate: "迟疑", search: "失了踪迹", withdraw: "已退走" }[n.tactic], status: n.status.map(s => s.tag) }
+      foe: { guard: n.guard > 0 ? (n.guard < n.maxGuard ? "护体受损" : "护体完好") : "护体已破", wound: n.hp >= n.maxHp ? "无伤" : n.hp > n.maxHp * 0.5 ? "带伤" : "重创", tactic: { pursue: "紧追", guard: "守势", hesitate: "迟疑", search: "失了踪迹", withdraw: "已退走" }[n.tactic], mode: n.tactic, status: n.status.map(s => s.tag) }
     };
   }
   return v;

@@ -1,5 +1,6 @@
 import { createData } from './data.js'
 import { createInspect } from './inspect.js'
+import { createThreat } from './threat.js'
 import { bindInput } from './input.js'
 import { NEW_KEY as KEY } from './api.js'
 
@@ -7,6 +8,8 @@ export function createShell(window, boot) {
   const { document, Image, EventSource, location } = window
   const D = createData(boot.data)
   const I = createInspect(D, boot.data)
+  const T = createThreat(boot.data)
+  const exprNow = (v) => T.exprFor(T.stateFor(v), v.expr) // 画面上此刻该用的神情：危机态里把待机脸换成更贴近的现成表情
   const { JK, NATIONS, CITY, ART, OPEN, EXTRA, INTRO, PEOPLE, FACTIONS, CAST, TOPICS } = D
   const HERO = 'cheng_zongyang'
   const $ = (id) => document.getElementById(id)
@@ -1151,9 +1154,10 @@ export function createShell(window, boot) {
     scene: v.scene,
     stage: v.stage.index,
     clock: v.clock,
-    expr: v.expr,
+    expr: exprNow(v),
     tier: I.tierFor(v),
     npc: v.npc && v.npc.id,
+    threat: (T.stateFor(v) || {}).id || '',
   }) // tier＝对方当下的态度档位（只读视图里已有的字段），颈肩身段的反应按它分三档
   function inspHit(x, y) {
     // 页面坐标（clientX／clientY）→ 命中的目标；不在画面上返回 null
@@ -1478,6 +1482,17 @@ export function createShell(window, boot) {
       pic.dataset.bg = bg
       pic.style.backgroundImage = bg ? `url('./art/scenes/${bg}.png')` : 'none'
     }
+    const threat = T.stateFor(v),
+      tone = (threat && threat.tone) || '',
+      grade = T.gradeFor(bg, v.clock)
+    const mark = (node, name, val, vars) => {
+      if (val) node.dataset[name] = val
+      else delete node.dataset[name]
+      for (const [k, x] of vars) node.style.setProperty(k, x)
+    }
+    mark(el, 'threat', tone, T.cssVars('threat', tone)) // 危机态：整个场面区换色调、压暗角（样式见 slice.css 的 [data-threat]）
+    mark(el, 'threatState', threat ? threat.id : '', [])
+    mark(pic, 'grade', grade, T.cssVars('grade', grade)) // 背景图没有这一时段的版本：按时段调色
     if (bg && !bgNat[bg]) {
       const im = new Image()
       im.onload = () => {
@@ -1494,7 +1509,7 @@ export function createShell(window, boot) {
       lead.innerHTML = art.lead ? `<img class="un-lead-img" src="./art/lead/${art.lead}.webp" alt="" />` : SIL
     }
     const pid = leadId(v)
-    setExpr(v.scene, pid, (st.look && st.look.expr && st.look.t.id === pid && st.look.expr) || v.expr) // 察看颈肩身段时对方的反应只换这里的显示；st.look 一清就回到后端给的表情
+    setExpr(v.scene, pid, (st.look && st.look.expr && st.look.t.id === pid && st.look.expr) || exprNow(v)) // 察看颈肩身段时对方的反应只换这里的显示；st.look 一清就回到后端给的表情
     setEndCg(v, cur)
     const stand = $('sc-stand'),
       face = $('sc-face')
@@ -1516,7 +1531,7 @@ export function createShell(window, boot) {
     overEl.className = `un-over${st.card ? ' scene-card' : ''}`
     overEl.innerHTML = st.card
       ? deckCard(st.card)
-      : `${trackHtml(v)}${res && res.roll ? resultCard(res, !!pad) : ''}${pad}${insp ? `<div class="sl-insp-banner" data-testid="inspect-banner" role="status"><b>查看中</b>${cur.look ? '点下方字框接着细看，点画面换一处' : '点画面上的人或景物'}<small>右键或 Esc 结束</small></div>` : ''}`
+      : `${trackHtml(v)}${threat && threat.label ? `<div class="sl-threat" data-testid="threat-badge" role="status"><i></i><b>${esc(threat.label)}</b>${threat.status ? `<span>${esc(v.npc.name)}${esc(threat.status)}</span>` : ''}</div>` : ''}${res && res.roll ? resultCard(res, !!pad) : ''}${pad}${insp ? `<div class="sl-insp-banner" data-testid="inspect-banner" role="status"><b>查看中</b>${cur.look ? '点下方字框接着细看，点画面换一处' : '点画面上的人或景物'}<small>右键或 Esc 结束</small></div>` : ''}`
     const box = $('sc-box')
     box.dataset.turnState = st.busy ? 'busy' : st.card ? 'card' : cur.live ? 'streaming' : 'idle'
     $('sc-boxw').classList.toggle('sl-looking', !!cur.look)
@@ -1878,7 +1893,8 @@ export function createShell(window, boot) {
     const p = PEOPLE[pid],
       mv = mainView(pid),
       rows = []
-    if (presentNow(pid)) rows.push(kv('眼下', '就在你面前'))
+    const threat = st.view && st.view.npc.id === pid ? T.stateFor(st.view) : null
+    if (presentNow(pid)) rows.push(kv('眼下', (threat && threat.status) || '就在你面前'))
     if (p.state) rows.push(kv('近况', p.state))
     if (mv) {
       rows.push(kv('交情', mv.npc.relation))

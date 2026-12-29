@@ -105,7 +105,7 @@
      "presentationRef": "v7:sudaji",
      "inspectRef": "v7:sudaji",
      "assetRefs": [
-      "scene:loc_jiankang",
+      "scene:courtyard__dusk",
       "lead:su_daji"
      ],
      "tuningRef": "default"

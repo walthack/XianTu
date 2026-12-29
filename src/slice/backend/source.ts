@@ -50,11 +50,11 @@ const SCOPE = scopeJson as unknown as { version: number; scenes: ScopeScene[] };
 const SCENES = scenesJson as unknown as Record<string, Json & { npc: string; stages: Json[]; others?: Array<Json & { id: string }>; personaKey?: string }>;
 const PRESENT = presentationJson as unknown as {
   map: MapConfig; locationExceptions: LocationException[]; nations: NationDef[]; decorRoutes: unknown[]; city: Record<string, Json>; locationBrief: Record<string, string>;
-  art: Record<string, Json & { bg?: unknown[]; node?: unknown[]; next?: unknown[] }>; factions: Json; exprs: string[]; people: Record<string, Json>; cast: Record<string, { who: Array<{ id: string; main: boolean }> }>;
+  art: Record<string, Json & { bg?: unknown[]; node?: unknown[]; next?: unknown[] }>; factions: Json; exprs: string[]; people: Record<string, Json>; cast: Record<string, { who: Array<{ id: string; main: boolean }> }>; threat?: Json; timeOfDay?: Json;
   stageText: { goal: Record<string, { arc: string; step: string[] }>; intro: Record<string, unknown[]>; topics: Record<string, unknown[]>; cast: Record<string, { env?: Json; who?: Array<Json & { id: string }> }>; people: Record<string, Json> };
 };
 const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tiers: string[]; humanoid: Json; chars: Record<string, Json>; scenes: Record<string, { stages?: unknown[]; hotspots?: Array<Json & { when?: { stages?: number[] } }> }> };
-const TUNING = tuningJson as unknown as Record<string, { tiers: Json; heroMods: Record<string, number>; inputMax: number }>;
+const TUNING = tuningJson as unknown as Record<string, { tiers: Json; heroMods: Record<string, number>; inputMax: number; presentation?: Json }>;
 const LOCATIONS = (locationsJson as unknown as { entries: LocationEntry[] }).entries;
 
 const SOURCE_LABEL: Record<SourceKind, string> = { rail: '真实拍', event: '真实拍', affair: '真实城务', continuation: '续幕', fixture: '连续因果补测桩' };
@@ -253,6 +253,8 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
         cities, nations: PRESENT.nations, decorRoutes: PRESENT.decorRoutes, city: PRESENT.city, locationBrief: PRESENT.locationBrief, art, open,
         extra: SCOPE.scenes.filter(sc => sc.entry === 'more').map(sc => sc.id), people, factions: PRESENT.factions, cast: PRESENT.cast, exprs: PRESENT.exprs,
         map: PRESENT.map,
+        // 危机态与时段：规则在 presentation.json，数值在 tuning.json；都是通用展示规则，不含任何一幕的内容
+        threat: PRESENT.threat || {}, timeOfDay: PRESENT.timeOfDay || {}, fx: TUNING.default.presentation || {},
         inspect: { alphaMin: INSPECT.alphaMin, canvas: INSPECT.canvas, tiers: INSPECT.tiers, humanoid: INSPECT.humanoid },
         sceneKeys: SCOPE.scenes.map(sc => ({ id: sc.id, stages: sc.acts.length })),
       });

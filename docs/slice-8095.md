@@ -22,7 +22,19 @@ npm run build:slice
 node scripts/slice/smoke.mjs
 ```
 
-当前版本应打印「外置素材校验通过：56」。构建逐项读取文件并对比摘要，缺图或摘要不符时先检查素材包版本和路径，不要重新生成锁来绕过校验。冒烟使用临时端口、独立存档和模拟模型。安装 Chrome 后还会运行页面检查。
+当前版本应打印「外置素材校验通过：57」。构建逐项读取文件并对比摘要，缺图或摘要不符时先检查素材包版本和路径，不要重新生成锁来绕过校验。冒烟使用临时端口、独立存档和模拟模型。安装 Chrome 后还会运行页面检查。
+
+### 2026-12-29 新增：暮色内院背景
+
+清单新增 `art/scenes/courtyard__dusk.png`（2560×1440，v7:sudaji 第 0 幕「内院追杀」的背景）。旧素材包和 demo 目录里没有这张图，准备素材时先把它放进素材源的 `art/scenes/`，再按上面的命令同步：
+
+```bash
+cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE/art/scenes/"
+```
+
+若沿用已有的素材根，把图直接拷进 `$SLICE_ASSET_ROOT/art/scenes/`，并用仓内的 `scripts/slice/assets.lock.json` 覆盖 `$SLICE_ASSET_ROOT/assets.lock.json`；部署锁还是旧的会因「部署区素材清单与构建不一致」拒绝启动。
+
+场景图的文件名约定是 `<类型>__<时段变体>.png`（`__dusk`、`__night`）。背景的变体对不上当幕时钟的时段时，界面按 `mod-kit/slice8095/presentation.json` 的 `timeOfDay` 回落到调色，不会报错；追击、交战等危机态的规则在同一文件的 `threat`，数值在 `tuning.json` 的 `presentation`。
 
 ## 启动时的锁
 

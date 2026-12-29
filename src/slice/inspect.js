@@ -25,7 +25,13 @@ export function createInspect(D, B) {
     const bt = base && base.text,
       ot = over.text
     if (ot && !Array.isArray(ot)) out.text = { ...(Array.isArray(bt) ? { neutral: bt } : bt || {}), ...ot }
+    if (ot && !over.threat) delete out.threat // 人物自己写了这一处的文案：通用的危机态文案不再盖上来
     return out
+  }
+  // 危机态（追击、交战、脱险……见 threat.js）：部位、场景、热区都可以带一份 threat: { 态: { 要换的字段 } }，眼下是哪一态就盖哪一份
+  const byThreat = (def, threat) => {
+    const o = def && def.threat && threat && def.threat[threat]
+    return o ? { ...def, ...o } : def
   }
   function charCfg(id, sceneId, stage) {
     const sc = SCENES[sceneId],
@@ -75,17 +81,19 @@ export function createInspect(D, B) {
     if (cfg.neck && inRects(cfg.neck.rects, u, v)) return { zone: 'neck', def: cfg.neck }
     return { zone: 'attire', def: cfg.attire }
   }
-  function sceneCfg(sceneId, stage, clock) {
+  function sceneCfg(sceneId, stage, clock, threat) {
     const sc = SCENES[sceneId],
       cast = D.CAST[sceneId],
       at = (x) => (Array.isArray(x) ? x[clampI(stage, x.length)] : x)
-    const stg = sc ? sc.stages[clampI(stage, sc.stages.length)] : null
+    const stg = byThreat(sc ? sc.stages[clampI(stage, sc.stages.length)] : null, threat)
     const slot = slotOf(clock)
-    const hotspots = (sc ? sc.hotspots || [] : []).filter(
-      (h) =>
-        !h.when ||
-        ((!h.when.stages || h.when.stages.includes(stage)) && (!h.when.slots || h.when.slots.includes(slot))),
-    )
+    const hotspots = (sc ? sc.hotspots || [] : [])
+      .filter(
+        (h) =>
+          !h.when ||
+          ((!h.when.stages || h.when.stages.includes(stage)) && (!h.when.slots || h.when.slots.includes(slot))),
+      )
+      .map((h) => byThreat(h, threat))
     return {
       name: (stg && stg.name) || (cast && at(cast.env.label)) || '四周',
       bg: stg ? stg.bg : null,
@@ -193,6 +201,7 @@ export function createInspect(D, B) {
         ? cfg.special.find((s) => `special:${s.id}` === t.zone) || cfg.attire
         : cfg[t.zone] || cfg.attire
       if (t.zone === 'neck') def = neckDef(def, t, v) // 颈肩身段按态度档位取文案与封顶提示
+      def = byThreat(def, v.threat)
       const cap = fill(def.cap || cfg.cap, pv) // 部位自己有封顶提示的（颈肩身段）用自己的
       if (!D.PEOPLE[t.id]) return { layers: NOBODY, cap }
       let text = def.text
@@ -200,7 +209,7 @@ export function createInspect(D, B) {
         text = text[v.expr] || (v.expr === 'bliss' && text.happy) || text.neutral || Object.values(text)[0]
       return { layers: tidy(text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
     }
-    const sc = sceneCfg(v.scene, stage, v.clock)
+    const sc = sceneCfg(v.scene, stage, v.clock, v.threat)
     if (t.kind === 'hot') {
       const h = sc.hotspots.find((x) => x.id === t.id) || {}
       return {
@@ -223,7 +232,7 @@ export function createInspect(D, B) {
     return n > L.layers.length ? L.cap : L.layers[Math.max(1, n | 0) - 1]
   }
 
-  const scopeKey = (v) => `${v.scene}|${v.stage}|${v.clock}`
+  const scopeKey = (v) => `${v.scene}|${v.stage}|${v.clock}${v.threat ? `|${v.threat}` : ''}` // 危机态变了，看到的是另一套文案，层数从头数
   function look(seen, t, v, vars) {
     const k = `${scopeKey(v)}|${t.key}`,
       had = seen[k] || 0,
