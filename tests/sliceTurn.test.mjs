@@ -138,7 +138,7 @@ test('存档：档号校验、坏档当作没有、换幕带出新一幕的动�
   const open = await s.api('open', { scene: TENT }), intro0 = JSON.stringify(open.view.dyn.intro);
   const next = await s.api('stage', { save: open.save, expectedStage: 0 });
   assert.equal(next.ok, true);
-  assert.deepEqual([next.view.dyn.stage, next.view.stage.index, next.view.stage.next], [1, 1, '']);
+  assert.deepEqual([next.view.dyn.stage, next.view.stage.index, next.view.stage.next], [1, 1, '下一幕']);
   assert.notEqual(JSON.stringify(next.view.dyn.intro), intro0);
   assert.deepEqual(open.view.pastIntros, []);
   assert.deepEqual(next.view.pastIntros, [open.view.dyn.intro]);
@@ -278,4 +278,34 @@ test('服务端按 JS length 拒绝超过 200 的请求，首尾空白也计入'
     assert.equal((await s.api('act', { save, text })).ok, true);
   }
   await settle();
+});
+
+test('宫变旧档跨实例重读，重复换幕不重扣血、不重掷，关闭事实只写一次', async () => {
+  const original = await start();
+  const { save } = await original.api('open', { scene: TENT });
+  const old = original.saved(save);
+  delete old.window;
+  delete old.aid;
+  const game = await start();
+  game.dirs.write(`saves/${save}.json`, JSON.stringify(old));
+  const initial = await game.api('view?save=' + save);
+  assert.equal(initial.view.window.closed, null);
+  assert.equal(initial.view.aidChoice, null);
+  for (const expectedStage of [0, 1, 2]) {
+    const [a, b] = await Promise.all([1, 2].map(() => game.api('stage', { save, expectedStage })));
+    assert.equal([a, b].filter(x => x.ok).length, 1);
+    assert.equal([a, b].find(x => !x.ok).code, 'STALE_STAGE');
+  }
+  const saved = game.saved(save);
+  assert.equal(saved.dice.cursor, 1);
+  assert.equal(saved.hero.hp, 69);
+  assert.equal(saved.window.closed.by, 'lyl.event.han_palace_endgame_10_beat');
+  assert.deepEqual(saved.facts.filter(f => f.src.startsWith('lyl.event.')).map(f => f.src),
+    ['04', '09', '10'].map(n => `lyl.event.han_palace_endgame_${n}_beat`));
+  const reopened = await start({ saveDir: game.dirs.saves });
+  const { view } = await reopened.api('view?save=' + save);
+  assert.deepEqual(view.window.arrival, saved.window.arrivals[3]);
+  assert.equal(view.hero.hp, saved.hero.hp);
+  assert.equal((await reopened.api('stage', { save, expectedStage: 2 })).code, 'STALE_STAGE');
+  assert.deepEqual(game.saved(save), saved);
 });

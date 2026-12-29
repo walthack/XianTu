@@ -150,7 +150,7 @@ const attOf = (a) => (a === "willing" || a === "opposed" ? a : "guarded"); // un
 
 // ======================== 账本 ========================
 
-export function newSession(sceneId) {
+export function newSession(sceneId, band) {
   const sc = SCENES[sceneId];
   if (!sc) return null;
   const st = sc.stages[0];
@@ -168,6 +168,14 @@ export function newSession(sceneId) {
     feed: [], actions: {}, pending: null, judgeCache: {}, levLock: {}, lastStory: "", revises: 0, expr: "neutral",
     dice: { seed: randomUUID(), cursor: 0 }
   };
+  if (sc.presets) {
+    const preset = sc.presets.find(p => p.band === (band ?? "neutral"));
+    if (!preset) return null;
+    S.aid = null;
+    S.window = { closed: null };
+    S.rel[sc.npc].affinity = SRC.affinityBands.preset(preset.band);
+    if (preset.band !== "neutral") S.preset = preset.label;
+  }
   if (S.world && sc.hero && sc.hero.held != null) S.world.qi.held = sc.hero.held;
   for (const b of sc.initBeliefs || []) setBelief(S, sc.npc, b.prop, b.level, null);
   S.feed.push({ t: "scene", title: `${sc.title} · ${st.title}`, text: `${sc.place}。${sc.setup}` });
@@ -232,7 +240,10 @@ const affBoundTip = (name, bound, delta) =>
 export const tracksOf = (S) => { const t = (S && S.tracks) || {}; return { got: t.got || {}, ally: t.ally || null, sour: t.sour || 0 }; };
 const tracksRW = (S) => { const t = (S.tracks = S.tracks || {}); t.got = t.got || {}; t.ally = t.ally || null; t.sour = t.sour || 0; return t; };
 // 本幕此刻还能达成的暗轨（只在场景指定的幕里判；已达成的不再列）
-const openTracks = (S, sc) => { const cfg = sc.tracks; if (!cfg || !cfg.stages.includes(S.stage)) return []; const got = tracksOf(S).got; return cfg.list.filter(t => !got[t.key]); };
+const openTracks = (S, sc) => {
+  const cfg = sc.tracks, got = tracksOf(S).got;
+  return cfg ? cfg.list.filter(t => (t.stages || cfg.stages).includes(S.stage) && !got[t.key] && (t.requires || []).every(k => got[k])) : [];
+};
 const allyOpen = (S, sc) => !!(sc.tracks && sc.tracks.ally && !tracksOf(S).ally);
 // 落一条暗轨：记进存档，并把「已获得的真实结果」写成主角持有的一件事（进任务面板「实情与情报」与互动里的「可提及」）。已达成的不重复、不回退
 function gainTrack(S, sc, key, via, lines) {
@@ -246,9 +257,9 @@ function gainTrack(S, sc, key, via, lines) {
 }
 // 给 DM（裁判与执笔）的后台分寸：本幕里已达成的默契、后续幕按白天拿到的筹码定的态度、盟友状态。玩家看不到这一栏
 export function trackLine(S, sc) {
-  const cfg = sc.tracks; if (!cfg) return "";
+  const cfg = sc.tracks; if (!cfg || sc.stages[S.stage].arrival) return "";
   const T = tracksOf(S), later = !cfg.stages.includes(S.stage), L = [];
-  for (const t of cfg.list) if (T.got[t.key] && !(T.ally && cfg.ally.lights.includes(t.key))) { const v = (T.got[t.key].via === "look" && t.look) || t; L.push(later ? v.after : v.now); }
+  for (const t of cfg.list) if (T.got[t.key] && !(T.ally && cfg.ally.lights.includes(t.key))) { const v = (T.got[t.key].via === "look" && t.look) || t; L.push(later && T.got[t.key].stage !== S.stage ? v.after : v.now); }
   if (T.ally) L.push(cfg.ally.dm);
   else if (later) { if (!cfg.ally.lights.some(k => T.got[k])) L.push(cfg.next[T.sour ? "sour" : "cold"].dm); }
   else if (T.sour && !T.got.stance_neutral) L.push(cfg.sourNow);
@@ -312,10 +323,11 @@ function settleTracks(S, sc, plan, tier, ctx) {
   if (!cfg) return;
   const T = tracksRW(S);
   if (tier === "crit_fail" || plan.acts.some(a => a.type === "threat") || ["harm", "power"].includes(plan.ask)) T.sour += 1; // 谈崩的记号：大失败、威胁逼迫、逼她交权或动手
-  // 三条暗轨：裁判报了、掷骰做成、不是逼迫才落账；成功一条，大成功至多两条。触碰硬底线的回合只在「求结盟被婉拒」这一种情形下可以落软性的默契
+  // 原有暗轨：裁判报了、掷骰做成、不是逼迫才落账；成功一条，大成功至多两条。触碰硬底线的回合只在「求结盟被婉拒」这一种情形下可以落软性的默契
   const reactOk = !sk.react || ((sk.react.rules || []).length > 0 && sk.react.rules.every(x => cfg.softRules.includes(x)) && cfg.softAsk.includes(plan.ask));
-  if (rolled && !fail && !hostile && reactOk && !gated) {
-    const open = openTracks(S, sc).map(t => t.key);
+  if (!fail && !hostile && reactOk && !gated) {
+    // 私约是否掷骰由裁判决定；原三条暗轨仍按既有规则结算。
+    const open = openTracks(S, sc).filter(t => t.judgeRoute ? !sk.react : rolled).map(t => t.key);
     for (const k of (plan.tracks || []).filter(k => open.includes(k)).slice(0, tier === "great" ? 2 : 1)) {
       if (gainTrack(S, sc, k, "talk", ctx.lines)) { const t = cfg.list.find(x => x.key === k); if (t.reveal) ctx.reveal.push(t.reveal); ctx.gained.push(k); }
     }
@@ -462,6 +474,7 @@ export function judgePrompt(S, sc, input, cx, side = null) {
   else if (cx.adv && cx.lastLines.length) L.push(`【上一回合的结算，仅供承接】${cx.lastLines.join("")}`);
   // 后台暗轨：只在设了暗轨的场景、且还有没达成的时候给；裁判只报「这一手若做成会触达哪几条」，落不落账由程序按骰果定
   const tk = [...openTracks(S, sc), ...(allyOpen(S, sc) ? [sc.tracks.ally] : [])];
+  if (sc.aidChoice) L.push(windowContext(S, sc));
   if (trackLine(S, sc)) L.push(trackLine(S, sc));
   const kc = consCodes(S, sc);
   if (kc.lines.length) L.push(consJudgeLine(S, sc));
@@ -1073,7 +1086,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     sk.risk = "high";
   }
   // 试探口风、缓和、谈条件触到了暗轨：不能不掷骰白拿（顺势亲近的回合不在此列，那条路走盟友判定）
-  if (!battle && !noRoll && plan.route !== "check" && !plan.soft && !plan.follow && !plan.acts.some(a => a.offer) && plan.tracks.some(k => openTracks(S, sc).some(t => t.key === k))) {
+  if (!battle && !noRoll && plan.route !== "check" && !plan.soft && !plan.follow && !plan.acts.some(a => a.offer) && plan.tracks.some(k => openTracks(S, sc).some(t => !t.judgeRoute && t.key === k))) {
     note(`route:${plan.route}`, "fixed", "这一手是在试探口风或谈条件：成不成须掷骰"); plan.route = "check"; if (sk.kind === "none") { sk.kind = hasClaim ? "belief" : "will"; sk.risk = "low"; }
   }
   // 来源限制（普通包、大成功附加包同一口径）：世界上的实际变化——挪步、物件、通路、险情、伤害、状态、死气、后手——要有一条引号外的动作作依据；
@@ -1932,6 +1945,131 @@ export function advanceTo(S, sc, clock) {
   return { lines, priv };
 }
 
+// 宫变窗口只消费存档、场面配置与按钮。场面立场不进 stageRules，不参与自由输入的路由。
+const affinityBand = (S, sc) => SRC.affinityBands.bandOf(S.rel[sc.npc].affinity);
+const aidOption = (S, sc) => sc.aidChoice?.options.find(o => o.id === S.aid?.pick);
+function aidCard(S, sc) {
+  const c = sc.aidChoice;
+  if (!c || S.pending || S.ended || S.aid || S.window?.closed || S.stage !== c.stage ||
+      affinityBand(S, sc) !== c.minBand || !c.requiresTracks.every(k => tracksOf(S).got[k])) return null;
+  return { actionId: `aid-${S.ver}`, title: c.title, lead: c.lead, lockNote: c.lockNote,
+    options: c.options.map(({ id, label, tag, desc }) => ({ id, label, tag, desc })) };
+}
+
+export function chooseAid(S, sc, actionId, pick) {
+  const prior = S.actions[actionId];
+  if (prior?.status === "aid") return prior.pick === pick ? { ...prior, replay: true } : null;
+  const card = aidCard(S, sc);
+  if (!card || card.actionId !== actionId) return null;
+  const opt = sc.aidChoice.options.find(o => o.id === pick);
+  if (!opt) return null;
+  S.aid = { pick, turn: S.turn, stage: S.stage, used: null };
+  S.ver++;
+  S.feed.push({ protocol: JUDGE_PROTO, t: "result", actionId, roll: null, lines: [opt.resultLine], notes: [] },
+    { protocol: JUDGE_PROTO, t: "story", actionId, stage: S.stage, text: opt.confirmText });
+  S.actions[actionId] = { status: "aid", pick, actionId, lines: [opt.resultLine] };
+  return S.actions[actionId];
+}
+
+function attitude(S, sc) {
+  if (S.aid) return S.aid.used ? "deep_used" : "deep_expired";
+  return ["low", "veryLow"].includes(affinityBand(S, sc)) ? "cold" : "warm";
+}
+
+function windowView(S, sc) {
+  const st = sc.stages[S.stage], closed = S.window?.closed, opt = aidOption(S, sc);
+  const state = !opt ? "none" : S.aid.used ? "used" : closed ? "expired" : "pending";
+  const status = closed ? st.windowClose.statusTemplates[state].replace("{aidName}", opt?.label || "") : "宫变尚未结束";
+  const promises = sc.tracks.list.filter(t => tracksOf(S).got[t.key]).map(t => t.name);
+  for (const c of S.commits) if (c.by === sc.npc && c.state === "pending" && c.known.includes(HERO)) promises.push(c.text);
+  if (S.facts.some(f => f.id === "palace_pass_token" && f.exists)) promises.push("已得内廷腰牌");
+  if (S.facts.some(f => f.id === "guards_intact" && f.exists)) promises.push("护卫仍在");
+  return { situation: st.situationTag || st.title, promises, status, closed: closed || null,
+    aid: opt ? `${opt.label} · ${{ used: "已兑现", expired: "已过期", pending: "待兑现" }[state]}` : "未定暗助",
+    preset: S.preset || null, arrival: S.window?.arrivals?.[S.stage] || null };
+}
+
+function windowContext(S, sc) {
+  if (!sc.aidChoice) return "";
+  const st = sc.stages[S.stage], v = windowView(S, sc);
+  const lines = [v.situation, v.status, v.aid, ...(st.stance || []),
+    ...Object.values(S.window?.arrivals || {}).flatMap(r => [...r.facts, ...r.results])];
+  if (v.closed) lines.push(st.windowClose.closedReplyGuide, st.attitudes[attitude(S, sc)].dm);
+  else lines.push("暗助只认已选记录，私下约定不等于已经选定或兑现暗助，更不等于宫变已完成。");
+  return "【宫变事实与吕雉立场（每回合有效，不提前演出后事）】" + lines.join("；");
+}
+
+// 每幕只结一次。04 冻结离开夜谈时的两项资格；09 只读这份记录，不重看后来的好感。
+function settleArrival(S, sc, st, departureBand) {
+  const a = st.arrival, w = S.window ||= { closed: null };
+  w.arrivals ||= {};
+  if (w.arrivals[S.stage] || w.closed) return [];
+  const cfg = TUNE.window[a.kind], before = S.hero.hp, aid = S.aid;
+  const pick = aid && !aid.used ? aid.pick : null;
+  const r = { events: a.eventIds, facts: a.mustReachFacts, results: [], story: [], details: [], roll: null, before };
+  const apply = (part, stack = false) => {
+    r.results.push(part.resultLine);
+    r.story.push(stack ? part.stackLine : part.text);
+    const f = part.grantsFact;
+    // 专用凭信独立于可交付物品栏，只能由下一次落地核销。
+    if (f) addFact(S, f.kind, f.text, [HERO], "arrival", { ...f });
+  };
+  const use = () => { aid.used = { at: a.eventIds[0], turn: S.turn }; };
+  let loss = cfg.hpLoss.none;
+  const reduce = (label, next) => {
+    if (loss > next) r.details.push(`因「${label}」少损 ${loss - next}`);
+    loss = next;
+  };
+  if (a.kind === "ambush") {
+    const high = ["high", "veryHigh"].includes(departureBand);
+    w.benefits = Object.fromEntries(Object.entries(a.benefits).map(([k, track]) => [k, high && !!tracksOf(S).got[track]]));
+    if (w.benefits.warn) reduce("预警", cfg.hpLoss.warn);
+    if (pick === "pre_fortify") {
+      reduce(aidOption(S, sc).label, cfg.hpLoss.pre_fortify);
+      apply(a.tiers.pre_fortify);
+      use();
+    } else apply(w.benefits.warn ? a.tiers.warn : a.tiers.none);
+    if (pick && a.onAidDelivery[pick]) apply(a.onAidDelivery[pick]);
+  } else {
+    const pass = w.benefits?.pass_neutral, guards = S.facts.some(f => f.id === "guards_intact" && f.exists);
+    const token = S.facts.find(f => f.id === "palace_pass_token" && f.exists);
+    if (pass) reduce("暂不为敌", cfg.hpLoss.pass_neutral);
+    if (guards) reduce("护卫仍在", cfg.hpLoss.guards_intact);
+    if (pick === "palace_pass" && token) {
+      token.exists = false;
+      r.autoSuccess = true;
+      reduce(token.label, 0);
+      apply(a.tiers.palace_pass);
+      use();
+    } else {
+      const stand = pick === "north_standdown", dc = stand ? cfg.standdownDc : cfg.dc;
+      const face = nextFace(S), mod = HERO_MODS[a.stat], tier = tierOf(face, mod, dc);
+      const parts = [{ label: "外围强闯", v: cfg.dc }];
+      if (stand) parts.push({ label: a.standdownCheckLabel, v: dc - cfg.dc });
+      r.roll = { face, stat: a.stat, mod, dc, tier, label: TIER_LABEL[tier], parts };
+      if (stand) {
+        reduce("暗中按兵", isFail(tier) ? Math.ceil(loss * cfg.failHalf) : 0);
+        apply(isFail(tier) ? a.tiers.north_standdown_fail : a.tiers.north_standdown_success);
+        use();
+      } else {
+        if (pass) apply(a.tiers.pass_neutral);
+        if (guards) apply(a.tiers.guards_intact, pass);
+        if (!pass && !guards) apply(a.tiers.none);
+      }
+    }
+  }
+  S.hero.hp = Math.max(Math.min(before, TUNE.pursuit.hpFloor), before - loss);
+  r.loss = before - S.hero.hp;
+  r.details.push(`气血 ${before} → ${S.hero.hp}（实损 ${r.loss}）`);
+  a.eventIds.forEach((id, i) => addFact(S, "event", a.mustReachFacts[i], ["all"], id));
+  w.arrivals[S.stage] = r;
+  if (st.windowClose) {
+    w.closed = { by: st.windowClose.by, turn: S.turn };
+    r.story.push(st.windowClose.closedLine, st.attitudes[attitude(S, sc)].openingEcho);
+  }
+  return [...r.results, ...r.details];
+}
+
 export function nextStage(S, sc) {
   if (S.stage + 1 >= sc.stages.length) return null;
   const prev = sc.stages[S.stage];
@@ -1941,7 +2079,9 @@ export function nextStage(S, sc) {
   S.stage += 1; S.stageTurns = 0; S.stageDone = false; S.pending = null; S.beats = []; S.coop = null; S.expr = "neutral"; // 情景记事、配合状态与对方神情是本幕之内的短期状态
   const st = sc.stages[S.stage];
   if (st.world) { const keep = S.world; S.world = { ...clone(st.world), qi: keep.qi, npc: { ...keep.npc, tactic: "pursue" }, past: [...(keep.past || []), ...Object.values(keep.objects).filter(o => o.state !== "intact").map(o => o.name)] }; S.triggers = []; }
+  const departureBand = st.arrival && affinityBand(S, sc);
   const adv = advanceTo(S, sc, st.clock);
+  if (st.arrival) lines.push(...settleArrival(S, sc, st, departureBand));
   for (const t of st.script || []) { addFact(S, "event", t, ["all"], "script"); }
   if (st.settleTrade) {
     if (S.deal) {
@@ -1950,7 +2090,7 @@ export function nextStage(S, sc) {
       adv.lines.push(`货到江州，按${cheng(S.deal.share)}结银：程宗扬分得 ${silver} 银铢〔实验数据，非真实行市〕。`);
     } else adv.lines.push("这一趟没有谈成买卖，江州的行市与程宗扬无涉。");
   }
-  if (sc.tracks && sc.tracks.next && !sc.tracks.stages.includes(S.stage)) adv.lines.push(sc.tracks.next[trackTier(S, sc)].line); // 按上一幕实际拿到的筹码差异化的开场回音
+  if (!st.arrival && sc.tracks && sc.tracks.next && !sc.tracks.stages.includes(S.stage)) adv.lines.push(sc.tracks.next[trackTier(S, sc)].line); // 按上一幕实际拿到的筹码差异化的开场回音
   S.lastStory = "";
   S.feed.push({ t: "stage", title: `${sc.title} · ${st.title}`, text: `${st.place || sc.place}。${st.setup || ""}`, lines: [...lines, ...(st.script || []), ...adv.lines] });
   return { lines: [...lines, ...adv.lines], priv: adv.priv };
@@ -2044,6 +2184,7 @@ export function writerPrompt(S, sc, plan, result, rollLabel, cx) {
     guard.length ? `【不论这一回合怎么写都不会发生的事（后台分寸，每一回合都作数；不要向读者点破缘由）】${guard.join("")}` : "",
     `【硬底线（每一回合都作数）】${hardLine(S, sc)}`,
     relationLine(S, sc),
+    windowContext(S, sc),
     plan.quiet ? "" : trackLine(S, sc),
     tail ? `【紧接上文（保持当下身位、地点与氛围连贯，严禁退回开场前的冷淡姿态或重新入场）】${tail}` : cx.adv && cx.lastLines.length ? `【此前已定（没有上文正文可接，承接这几条）】${cx.lastLines.join("")}` : "",
     used.length ? `【上文已经用过的词句（这一段换别的写，不要再出现）】${used.join("、")}` : "",
@@ -2086,6 +2227,7 @@ export function viewFor(S, sc) {
     hooks: S.hooks.map(h => h.text),
     // 回看只补已经走完的开场，不能把当幕的动态表当成上一幕正文。
     pastIntros: Array.from({ length: S.stage }, (_, i) => SRC.dynamicFor(sc.id, i).intro),
+    ...(sc.aidChoice ? { window: windowView(S, sc), aidChoice: aidCard(S, sc) } : {}),
     feed: S.feed, pending: S.pending ? S.pending.card : null,
     restore: S.restore || "", // 作废的旧卡留下的原话：前端放回输入框供重提（不自动提交）
     hint: S.revises >= 3 ? "同一局面已改口多次：相同方案会沿用已有判定，不会重新评估。" : "",
@@ -2140,7 +2282,7 @@ function cardFor(S, sc, plan) {
 }
 
 // 账本前后对照（审计用）
-const CORE = ["clock", "turn", "stage", "stageDone", "facts", "props", "acts", "beliefs", "commits", "checks", "offers", "triggers", "hooks", "rel", "will", "fails", "deal", "world", "hero", "identityKnown", "beats", "coop", "willAt", "alliesCame", "tracks", "cons", "cstate", "ended"];
+const CORE = ["clock", "turn", "stage", "stageDone", "facts", "props", "acts", "beliefs", "commits", "checks", "offers", "triggers", "hooks", "rel", "will", "fails", "deal", "world", "hero", "identityKnown", "beats", "coop", "willAt", "alliesCame", "tracks", "cons", "cstate", "ended", "aid", "window"];
 export function ledgerDiff(a, b) {
   const out = [];
   const walk = (x, y, path) => {
@@ -2415,7 +2557,7 @@ export function createDm(deps) {
   }
 
   // 公开场目录：后幕只给幕次，不给后幕标题
-  const publicScene = (sc) => ({ id: sc.id, tag: sc.tag, tagLabel: sc.tag === "real" ? "真实拍" : "连续因果补测桩", title: sc.title, source: sc.source, place: sc.place, setup: sc.setup, note: "", npcName: sc.npcName, stages: sc.stages.map((s, i) => (i === 0 ? s.title : `第${i + 1}幕`)), examples: sc.examples });
+  const publicScene = (sc) => ({ id: sc.id, presets: sc.presets, tag: sc.tag, tagLabel: sc.tag === "real" ? "真实拍" : "连续因果补测桩", title: sc.title, source: sc.source, place: sc.place, setup: sc.setup, note: "", npcName: sc.npcName, stages: sc.stages.map((s, i) => (i === 0 ? s.title : `第${i + 1}幕`)), examples: sc.examples });
   const body = async (req) => { try { const b = JSON.parse(await readBody(req)); return b && typeof b === "object" ? b : null; } catch { return null; } };
 
   // 落账并回包：骰果与结算条目由纯代码即时给出；作家随后流式。S 是副本：写盘成功才换进内存、启动执笔、回成功
@@ -2633,6 +2775,17 @@ export function createDm(deps) {
     sendJson(res, 200, { ok: true, kind: "notice", lines: r.lines, view: viewFor(S, sc) });
   }
 
+  function handleAid(b, S0, res) {
+    const sc = SCENES[S0.scene], S = draft(S0);
+    const result = chooseAid(S, sc, b.actionId, b.pick);
+    if (!result) return sendJson(res, 200, { ok: false, code: "STALE_AID", message: "暗助不可重选，请核对当前局面。", view: viewFor(S0, sc) });
+    if (!result.replay) {
+      if (!commit(S)) return saveFailed(res);
+      audit({ ...baseRec(S, sc), kind: "aid", actionId: b.actionId, aid: S.aid, ledgerVer: S.ver });
+    }
+    sendJson(res, 200, { ok: true, kind: "aid", ...result, view: viewFor(S, sc) });
+  }
+
   async function handleStage(b, S0, res) {
     const sc = SCENES[S0.scene];
     if (b.expectedStage !== S0.stage) {
@@ -2650,7 +2803,7 @@ export function createDm(deps) {
 
   const mutations = new Map([
     ["/api/v7/act", handleAct], ["/api/v7/resolve", handleResolve],
-    ["/api/v7/stage", handleStage], ["/api/v7/notice", handleNotice],
+    ["/api/v7/aid", handleAid], ["/api/v7/stage", handleStage], ["/api/v7/notice", handleNotice],
   ]);
   const route = async function route(pathname, req, res) {
     if (!pathname.startsWith("/api/v7/")) return false;
@@ -2658,7 +2811,7 @@ export function createDm(deps) {
     if (pathname === "/api/v7/scenes" && req.method === "GET") { sendJson(res, 200, { ok: true, allowForceRoll, release: RELEASE, limits: { inputMax: TUNE.inputMax }, scenes: Object.values(SCENES).map(publicScene), catalog: source.publicCatalog(), version: source.version(), judge: judgeStats() }); return true; }
     if (pathname === "/api/v7/judge-status" && req.method === "GET") { sendJson(res, 200, { ok: true, ...judgeStats() }); return true; }
     if (pathname === "/api/v7/open" && req.method === "POST") {
-      const b = await body(req), S = b && typeof b.scene === "string" && Object.hasOwn(SCENES, b.scene) ? newSession(b.scene) : null; // 只收范围表里的场 id，未知值不建档
+      const b = await body(req), S = b && typeof b.scene === "string" && Object.hasOwn(SCENES, b.scene) ? newSession(b.scene, b.band) : null; // 只收范围表里的场 id，未知值不建档
       if (!S) { sendJson(res, 400, { ok: false, code: "BAD_SCENE", message: "没有这个场景" }); return true; }
       if (!commit(S)) { saveFailed(res); return true; } // 档没写成就不算建成：不进内存、不回档号
       sendJson(res, 200, { ok: true, save: S.id, view: viewFor(S, SCENES[S.scene]) }); return true;
