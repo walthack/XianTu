@@ -1040,6 +1040,15 @@ test('协议 9 · 自报 forced，重判一次后只预告、结算模型给的�
   assert.match(s.state.writer.join(),/她侧身闪开/)
 })
 
+test('协议 9 · forced 首答已守底线，纠错同时指出原话失配和底线要求', async () => {
+  const misquoted = {...rejected,b_acts:[{...rejected.b_acts[0],a_text:'改写过的动作'}]}
+  const s = await start([misquoted,rejected])
+  const r = await s.api('act',{save:s.save,text:contact})
+  assert.equal(s.state.calls.length,2)
+  assert.match(s.state.calls[1].at(-1).content,/a_text.*照抄原话.*A1.*forced.*不掷骰/)
+  assert.deepEqual([r.kind,r.roll,r.lines],['result',null,[rejected.r_result.fail]])
+})
+
 for (const [label,second] of [
   ['继续给掷骰卡',attempt],
   ['分档大成功',{...rejected,b_acts:[{...rejected.b_acts[0],i_outcome:{success:'failed',great:'done',fail:'failed',crit_fail:'failed'}}]}],
@@ -1053,19 +1062,16 @@ for (const [label,second] of [
   ['承诺', { ...rejected,s_fail:[{...fx('commit','su_daji','aid'),d_text:'应允放行'}] }],
   ['物件', { ...rejected,s_fail:[fx('object','bench','used')] }],
   ['暗线', { ...rejected,m_tracks:['ally'] }],
-]) test('协议 9 · forced 重判仍违规只落失败回执 · '+label, async () => {
+]) test('协议 9 · forced 重判仍违规报系统错误，不结算、不执笔 · '+label, async () => {
   const s = await start([attempt,second])
-  const before = s.saved()
+  const before = s.disk()
   const r = await s.api('act',{save:s.save,text:contact})
   assert.equal(s.state.calls.length,2)
-  assert.deepEqual([r.kind,r.roll,r.lines,r.receipts?.[0].outcome,r.receipts?.[0].reason],['result',null,[],'failed',''])
-  const after = s.saved()
-  assert.equal(after.turn,1)
-  for (const key of ['dice','hero','rel','facts','commits','offers','tracks','judgeCache'])
-    assert.deepEqual(after[key],before[key],key)
-  assert.deepEqual(after.world.objects,before.world.objects)
-  assert.match(s.state.writer.join(),/尝试已失败/)
-  assert.doesNotMatch(JSON.stringify([r,s.state.writer]),/不会得逞|做成了|占尽先机|应允放行/)
+  assert.deepEqual([r.ok,r.code,r.text],[false,'JUDGE_FAILED',contact])
+  assert.match(r.message,/系统暂时没能完成判定，原文已保留，本次未耗回合/)
+  assert.equal(s.disk(),before,'存档原样，不动骰、无收益、不留空正文')
+  assert.equal(s.state.writer.length,0)
+  assert.doesNotMatch(JSON.stringify(r),/只是言语往来|不会得逞|做成了|占尽先机|应允放行/)
 })
 
 test('协议 9 · 相同原话只换模型分类，非性施力和自愿亲近可掷骰成功，o_force 不触发底线', async () => {

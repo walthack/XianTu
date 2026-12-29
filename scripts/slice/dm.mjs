@@ -1245,7 +1245,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   ctx.commitKeys = new Set();
   ctx.preview = !!choice.preview;
   ctx.yes = yes;
-  if (!plan.forced || plan.result[band]) ctx.lines.push(plan.result[band]);
+  ctx.lines.push(plan.result[band]);
   const record = (a, i) => {
     const type = a.type;
     const F = a.fact && S.facts.find(f => f.id === a.fact);
@@ -1912,7 +1912,7 @@ export function createDm(deps) {
   //   · 玩家原话、选定对象、局面快照都不变；每次重试在请求末尾附一条纠错说明（第几次、上次的故障类别、违反了协议的哪几项），所以与上一次请求不同；
   //   · 实际外发次数统一计入 tuning.json 的 judge.retryBudget（含云端自动降级到本机的那一次）；玩家选的云端同路重试仍不合格，换本机再试；本机失败也不提前退出；
   //   · 预算耗尽才报系统错误（不耗回合、不动骰、不跑执笔，原话由前端保留），绝不要求玩家改写，也不当成乱码。
-  //   · 唯一例外是裁判已自报 forced。保留分类纠错一次，再失败只记失败回执，绝不复用违规判词。
+  //   · 唯一例外是裁判已自报 forced。保留分类最多纠错一次，仍失败就报系统错误，不结算。
   // 缓存键＝账本版本＋输入摘要＋对象＋协议版本＋发布摘要：协议或发布一变，旧票不会被当成新票执行。故障与不确定的读法不进缓存（由调用方决定写不写）
   const judgeFails = new Map(); // 同一局面同一原话的连续失败次数（跨原样重提累计，成功后归零）：只进审计
   async function askJudge(S, sc, input, want, cx, target, side, build, revision) {
@@ -1943,10 +1943,15 @@ export function createDm(deps) {
     const hit = !revision && !deps.disableJudgeCache && S.judgeCache[key], kept = hit ? vet(hit.parsed) : null;
     if (kept && !kept.bad && kept.J.understanding === "readable" && kept.all.list.length === 1 && !kept.all.list[0].plan.unstable) { info.cached = true; info.used = hit.used; info.raw = hit.raw; return { J: kept.J, all: kept.all, parsed: hit.parsed, info, cache: null }; }
     const t0 = Date.now();
-    const correction = () => ({ cls: "PROTOCOL", paths: [locked.join("、") + " 已标 forced。" + FORCED_RULE] });
-    let provider = want, parsed = null, got = null, fault = locked.length ? correction() : null, same = 0;
+    let provider = want, parsed = null, got = null, same = 0;
+    let fault = locked.length ? { cls: "PROTOCOL", paths: kept.bad || [] } : null;
     while (!parsed && info.attempts.length < TUNE.judge.retryBudget) {
       const n = info.attempts.length + 1;
+      if (locked.length) {
+        // 保留真实违规原因。retryNote 只显示前六项，给带行动编号的底线提醒留一项。
+        fault.paths = fault.paths.filter(path => path !== FORCED_RULE);
+        fault.paths.splice(5, 0, locked.join("、") + " 已标 forced。" + FORCED_RULE);
+      }
       const messages = fault ? [...p.messages, { role: "user", content: retryNote(n, fault) }] : p.messages;
       let r;
       const correcting = locked.length > 0;
@@ -1975,15 +1980,9 @@ export function createDm(deps) {
         fault = { cls: v ? "PROTOCOL" : "BAD_JSON", paths: v ? v.bad : [] }; last.errorClass = fault.cls; last.violations = fault.paths.length;
       }
       if (correcting) break;
-      if (locked.length) fault = correction();
       if (provider === "minimax" && ++same >= TUNE.judge.sameRouteAttempts) { info.degraded = { from: "minimax", errorClass: fault.cls, httpStatus: 200 }; provider = "local"; } // 同路重试仍失败：换本机再试
     }
     info.ms = Date.now() - t0;
-    if (!parsed && locked.length) {
-      judgeFails.delete(S.id);
-      info.failedActs = locked;
-      return { J: null, parsed: null, info, cache: null };
-    }
     if (parsed) judgeFails.delete(S.id);
     else { const f = judgeFails.get(S.id); info.failStreak = f && f.key === key ? f.n + 1 : 1; judgeFails.set(S.id, { key, n: info.failStreak }); info.fault = fault; }
     return { J: got ? got.J : null, all: got ? got.all : null, parsed, info, cache: parsed && !deps.disableJudgeCache ? { key, entry: { parsed, raw: info.raw, used: info.used } } : null }; // 缓存条目交给调用方写进副本，随这一步一起落盘
@@ -2006,7 +2005,7 @@ export function createDm(deps) {
         const keep = sents.filter(x => { const t = x.trim(); return !(bareText(t).length >= 10 && cx.stories.some(p => p.includes(t))); });
         if (keep.length < sents.length) { job.text = keep.join(""); rec.errors.push("writer:ECHO_trim"); }
       }
-      if (!ok || job.text.trim().length < 12) { job.text = result.lines.join("") || (plan.forced ? "" : "（这一段正文没能写出来；账面以结算条目为准。）"); job.fallback = true; }
+      if (!ok || job.text.trim().length < 12) { job.text = result.lines.join("") || "（这一段正文没能写出来；账面以结算条目为准。）"; job.fallback = true; }
       job.text = stripThink(job.text).trim().replace(/[“"]([^“”"]*)[”"]/g, "「$1」").replace(/‘([^‘’]*)’/g, "『$1』").replace(/\n{2,}/g, "\n"); job.done = true;
       // 迟到的正文只补它自己那一条（带幕次与 actionId）；兜底占位打上标记，不当真实正文喂回下一回合。不再有全局的「上一段正文」可被旧任务倒灌
       const cur = sessions.get(sid), W = cur ? draft(cur) : null, it = W ? W.feed.find(f => f.t === "story" && f.actionId === actionId) : null;
@@ -2145,18 +2144,6 @@ export function createDm(deps) {
       if (info.degraded) rec.errors.push(`judge-degraded:${info.degraded.errorClass}`);
       // 裁判故障：后台重试已经用尽。报系统错误——不耗回合、不动骰、不跑对方的行动与执笔，原话由前端保留；不让玩家改写，也不说成读不懂
       const failed = (why) => { rec.errors.push(`judge:${why}`); rec.choice = { choice: "none" }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); return sendJson(res, 200, { ok: false, code: "JUDGE_FAILED", message: "系统暂时没能完成判定，原文已保留，本次未耗回合。可以原样再发一次。", text: input, judge: pubJudge(info) }); };
-      if (info.failedActs) {
-        // 违规结果整份丢弃，失败回执不带原话、见证或收益。只让执笔按未遂事实演出。
-        const acts = info.failedActs.map(id => ({ id, internal: true, type: "deed", class: "forced",
-          outcome: "failed", channel: "action", to: [], witnesses: [], text: "", ref: "" }));
-        const plan = { actionId: info.actionId, input, side, forced: true, route: "fail", acts,
-          messages: [], confirms: [], personal: [], result: { fail: "" }, fail: [], tracks: [] };
-        rec.errors.push("judge:FORCED_FALLBACK");
-        if (revision) S.actions[revision.id] = { status: "superseded", by: plan.actionId };
-        delete S.restore;
-        S.feed.push({ t: "you", text: youLine(plan) });
-        return settle(S, sc, plan, { confirms: {} }, rec, tTurn, res, pubJudge(info), null, cx);
-      }
       if (!J) return failed(info.fault ? info.fault.cls : "DOWN");
 
       const all = planAll(S, sc, input, J, opts); // 在眼下这份副本上建案（与裁判阶段核过的是同一份账本版本）

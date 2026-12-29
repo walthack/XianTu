@@ -229,6 +229,15 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.deepEqual([sent.confirms, sent.ack], [{ deal: true, breach: true }, 'risk-p4'], '勾了才带 true；普通必选项仍是点了照此进行即确认')
   })
 
+  test('壳 · forced 重判仍违规只提示技术故障，保留草稿，不展示结果条或空正文', async () => {
+    const p = await page(T3.nextJudge)
+    const before = p.T.st.view
+    await p.T.act(T3.input)
+    assert.match(p.T.st.banner, /系统暂时没能完成判定，原文已保留/)
+    assert.deepEqual([p.T.st.draft, p.T.st.view, p.T.st.card, p.T.st.stream], [T3.input, before, null, null])
+    assert.doesNotMatch(p.html(), /只是言语往来|不会得逞/)
+  })
+
   test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {
     const p = await page({ j_effects:[{op:'strike',target:'程宗扬',value:'expose'}],result:{success:'账册未能取出。', great:'', fail:'', crit_fail:''},n_read: '亮出账册', f_route: 'impossible', g_block: 'no_object', b_acts: [{ a_text: '掏出账册', b_type: 'deed', c_ref: '' }], n_touch: [], o_force: 'na' })
     await p.T.act('掏出账册')
