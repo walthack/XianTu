@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createShell } from '../src/slice/shell.js';
 import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs';
 import { createSliceServer } from '../scripts/slice/server.mjs';
-import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
+import { bootMain, NEW_KEY, OLD_KEY, recoverDraft } from '../src/slice/api.js';
 
 const A = 'v7:lvji_tent', B = 'v7:lvzhi_chain';
 const CHECK = { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: '请太后明示' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' };
@@ -427,6 +427,13 @@ test('已改选别档时取消旧进场等待，撤回的迟到响应不改新�
   } finally { allow(); }
   await writing;
   await synced(A, '换档完成');
+});
+
+test('三乙 · 新稿未建案就断线，同档同版本回读时作废卡原话只作兜底', () => {
+  const previous = { save: 'save-B', dyn: { ver: 1 } };
+  const view = { ...previous, pending: null, restore: SAY };
+  assert.equal(recoverDraft(previous, view, SAY2), SAY2);
+  assert.equal(recoverDraft(previous, view, ''), SAY);
 });
 
 test('三乙 · 断线保留反向选区，丢失撤回回包仍能找回原稿，确认已落账则清空', async () => {

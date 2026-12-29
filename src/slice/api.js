@@ -388,6 +388,6 @@ export function bootMain(W, KEYS, mount) {
 // 写请求断线后，以回读结果为准。已结算、换档或换幕时不重放旧草稿。
 export function recoverDraft(previous, view, draft) {
   if (view.pending) return ''
-  if (view.restore) return view.restore
-  return previous?.save === view.save && previous.dyn.ver === view.dyn.ver ? draft : ''
+  const same = previous?.save === view.save && previous.dyn.ver === view.dyn.ver
+  return (same && draft) || view.restore || ''
 }
