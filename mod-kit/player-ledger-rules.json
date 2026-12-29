@@ -62,5 +62,8 @@
   ],
   "partyOpenings": [],
   "progressTicks": [],
-  "progressDeadlines": []
+  "progressDeadlines": [],
+  "characterCardStates": [
+    { "id": "liuchao.cardstate.yun_ru_yao_wudu_reunion", "characterId": "liuchao.character.yun_ru_yao", "label": "舞都重逢", "eventId": "lyl.event.han_wudu_bingsi" }
+  ]
 }

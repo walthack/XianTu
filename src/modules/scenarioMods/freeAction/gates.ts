@@ -9,6 +9,7 @@ import { GAME_NUMBERS } from '../../sceneModule/numbers';
 import { activeScene } from '../../sceneModule/host/ext';
 import { sceneTime } from '../../sceneModule/host/injuries';
 import { contentDefinition, contentName } from '../entityCatalog';
+import { isKeyItem } from '../keyItems';
 import { currentActorLevel } from '../actorLevels';
 import { namingChapter } from '../ledger/naming';
 import { relationshipOf, runtimeEntityName } from '../ledger/affinityIdentity';
@@ -118,6 +119,8 @@ export function checkGates(save: SaveData, ticket: FreeActionTicket, deps: FreeA
     slots.item = entry.raw.名称 || contentName('item', ticket.itemId);
     if (spec.denyEquipped && entry.raw.已装备 === true) return fail('equipped_or_story');
     if (spec.denyStoryItem && contentDefinition('item', ticket.itemId)?.storyItem === true) return fail('equipped_or_story');
+    // 重要道具（R-009）：赠物、喂药、治疗一律不交出去，不看 denyStoryItem 配置
+    if (isKeyItem(ticket.itemId)) return fail('equipped_or_story');
     item = (deps.itemEffect ?? itemEffectOf)(ticket.itemId);
     toxic = isToxic(item);
     const wanted = spec.itemTag ? [spec.itemTag] : spec.itemTags;

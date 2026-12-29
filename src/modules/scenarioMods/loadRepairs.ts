@@ -59,6 +59,10 @@ import shixiangAmbush from './builtins/data/lyg.shixiang_ambush.json';
 import ganluBian from './builtins/data/lyg.ganlu_bian.json';
 import { refreshAlgaeContract, syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
+import { heldKeyItems, keyItemGrantSources } from './keyItems';
+import { settleScenarioInventoryTransfers } from './inventoryTransactions';
+import { orderedDoneEventIds } from './playerLedgerRules';
+import { catalogItem } from './entityCatalog';
 import { countryOf } from './travel/mapTravel';
 import locations from '../../../mod-kit/entity-catalog/locations.json';
 import { calendarConfig } from '@/utils/time';
@@ -388,6 +392,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   refreshAlgaeContract(save);
   // 跨关常驻的可选拍入口（藻丝取物、05b 驿馆会合）：旧档事件表缺的补上，已取过的按回执不补。
   syncPersistentLineEntries(save);
+  // 重要道具（R-009）：已做过发放拍却没拿到的旧档补发；存档里烘焙的旧合同缺发放的补上（见 repairKeyItemGrants）。
+  repairKeyItemGrants(save);
   if (rt.sceneLedger) injuryStore(save);
   // 冰蛊等剧情来源状态：旧档停在 05/05b 时读档补挂（幂等）。
   const storyStatuses = syncStoryStatuses(save);
@@ -718,4 +724,48 @@ export function backfillSongDefeatVariants(rt: any): number {
   }
   if (fixed) debugLog('save', `读档补宋线输档说法：${fixed} 拍`, { modId: rt.modId, fixed });
   return fixed;
+}
+
+/** 重要道具发放拍的查找范围：本文件已引入的内置关现值 ＋ 内容包关（不在这里的关要先在上面 import 再加进来）。 */
+const KEY_ITEM_GRANT_STAGES: any[] = [sacredFruit, retreat, blackSea, afterfall, taiquanCore, changganInterlude, jiangzhouCounterwar, stage01, stage03, stage04b, stage05b, stage02, stage03b, stage04, stage07, stage08, stage09, stage10, stage11, linAnBridge, xiaoyingzhouTrap, luoyangCloudSecret, hanPalaceEndgame, changganBegins, stage05, stage06, taiquanExpedition, luoyangCoup, shixiangAmbush, ganluBian, ...(CONTENT_PACKS.stages || [])];
+
+/**
+ * 读档修补（幂等）：
+ * 1. 已完成发放拍（口径同 done.*：orderedDoneEventIds）、却既没有该物品回执也不在背包里的旧档 → 按内置关现值补发并写回执；
+ * 2. 存档里烘焙的这一拍还没做、合同动作缺这条发放（旧事件定义）且还没有任何尝试 → 把内置关的 outcomeEffects 补进存档动作，做完当场就发。
+ * 返回补发件数与补合同动作数。
+ */
+export function repairKeyItemGrants(save: any, stages: readonly any[] = KEY_ITEM_GRANT_STAGES): { granted: number; contracts: number } {
+  const rt = (save as any)?.世界?.状态?.剧本模组;
+  if (!rt || typeof rt !== 'object') return { granted: 0, contracts: 0 };
+  const sources = keyItemGrantSources(stages);
+  if (!sources.length) return { granted: 0, contracts: 0 };
+  const done = new Set(orderedDoneEventIds(rt));
+  let granted = 0, contracts = 0;
+  for (const source of sources) {
+    if (done.has(source.eventId)) {
+      const receipts = (rt.inventoryTransferReceipts ||= []) as Array<{ itemId?: string }>;
+      if (receipts.some(receipt => receipt?.itemId === source.itemId)) continue;
+      if (heldKeyItems(save).some(row => row.itemId === source.itemId)) continue;
+      const item = catalogItem(source.itemId);
+      if (!item) continue;
+      const settled = settleScenarioInventoryTransfers(save, { worldTurn: rt.worldTurn, inventoryTransferReceipts: receipts as any, canon: { items: [item] } },
+        { inventoryTransfers: [{ transferId: source.transferId, itemId: source.itemId, quantity: source.quantity }] },
+        { eventId: source.eventId, actionId: source.actionId, outcome: 'success' });
+      granted += settled.length;
+      continue;
+    }
+    const saved = Array.isArray(rt.events) ? rt.events.find((event: any) => event?.id === source.eventId) : undefined;
+    const action = saved?.playerCompletionContract?.actions?.find((item: any) => item?.id === source.actionId);
+    if (!action || action.outcomeEffects?.success?.inventoryTransfers?.some((t: any) => t?.itemId === source.itemId)) continue;
+    const state = rt.eventActionStates?.[source.eventId];
+    if (state && ((state.attemptCount || 0) > 0 || state.preparations?.length || state.attempts?.length)) continue;
+    const builtin = stages.find(stage => stage?.manifest?.id === source.stageId)?.scenario?.events?.find((event: any) => event?.id === source.eventId);
+    const effects = builtin?.playerCompletionContract?.actions?.[0]?.outcomeEffects;
+    if (!effects) continue;
+    action.outcomeEffects = structuredClone(effects);
+    contracts++;
+  }
+  if (granted || contracts) debugLog('save', `读档修补重要道具发放：补发 ${granted} 件，补合同 ${contracts} 处`, { modId: rt.modId, granted, contracts });
+  return { granted, contracts };
 }
