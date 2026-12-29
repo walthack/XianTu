@@ -329,6 +329,7 @@ export function bootMain(W, KEYS, mount) {
     const c = s.catalog
     if (!c || !m || !Array.isArray(m.entries) || s.release !== m.release) throw new Error('mixed')
     B.release = s.release
+    B.protocol = s.version?.digest?.protocol
     B.judge = s.judge
     B.allowForceRoll = s.allowForceRoll === true
     B.limits = { inputMax: Number.isInteger(s.limits && s.limits.inputMax) && s.limits.inputMax > 0 ? s.limits.inputMax : 0 } // 输入上限由服务端给；缺了就不在前端拦

@@ -5,6 +5,10 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 8095 对话／动作第二批乙
+
+`feat/slice-speech-deed-b2b` 已接入[逐条读法和条件事件](scripts/slice/readings.mjs)、分视角回执和协议隔离，沿用二甲追击甲案。乱码直接退回默认关闭。[固定回放](tests/sliceSpeechDeed.test.mjs)覆盖 T1–T4、七类 40 例和同义改写。PR #300 复核修复了位移方向、可见动作原文和未开放通行时的暂缓应诺。指定测试 341 项、桌面隔离冒烟 59 项通过。尚未跑本地 35B 全量验证，未部署。
+
 ## 2026-12-29 8095 对话／动作第二批甲
 
 `feat/slice-speech-deed-b2a`：结算与预告先行，[四条现场转正](tests/sliceSpeechDeed.test.mjs)（T1 不再落承诺；T2 相邻补步、推中不留状态；T3／T4 当拍未遂并受反制，气血 80 → 80 → 68 → 56）。新增 `scripts/slice/actionPlan.mjs`，引号扫描器接进结算；`o_force` 四值必填，旧票走故障重判；裁判故障后台重试、耗尽报系统错误；追击与直接攻击合并为一拍至多一次，数值与策略进 `tuning.json`。普通说话与闲动作按甲实现，**待用户确认**。切片与自由行动测试 167 项、隔离冒烟 56 项通过。未跑真模型，未部署。

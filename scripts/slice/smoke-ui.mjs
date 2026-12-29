@@ -278,6 +278,17 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     '不指定对象，关闭卡片后低风险自动掷骰',
     !none.target && none.alwaysCard === false && low.kind === 'result' && !!low.roll,
   )
+  mockJudge.understanding = 'uncertain'
+  const [, ambiguous] = await submit('lv_zhi', '臣有个想法。')
+  const confirm = page.getByTestId('judgement-roll')
+  check('歧义未选择前不可确认', ambiguous.kind === 'card' && await confirm.isDisabled())
+  await page.locator('input[name=v7-reading][value=wait]').check()
+  const [decision] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/resolve')), confirm.click()])
+  const chosen = await decision.json()
+  check('选定未对外行动并结算一拍', decision.request().postDataJSON().reading === 'wait' &&
+    chosen.kind === 'result' && !chosen.roll && chosen.view.dyn.ver === ambiguous.view.dyn.ver + 1)
+  await page.locator('#sc-box[data-turn-state=idle]').waitFor()
+  mockJudge.understanding = 'readable'
   mockJudge.e_stake.risk = 'high'
   const line = '臣请太后明察。'
   const [main, high] = await submit('lv_zhi', line)
@@ -285,7 +296,7 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   await card.waitFor()
   check(
     '主对象高风险仍预检，列出修正与成败',
-    !main.target &&
+    main.target === 'lv_zhi' &&
       high.kind === 'card' &&
       (await card.innerText()).includes('难度') &&
       (await card.innerText()).includes('失败'),

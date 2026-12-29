@@ -303,7 +303,8 @@ test('M3 切片：原话里带引号的出示／递给，裁判抄动作时省�
   const run = (kind, ref, input, actText, ev, confirms, rest = '') => {
     const S = DM.newSession(scene);
     const raw = {
-      a_read: '读法', b_acts: [{ a_text: actText, b_type: kind, c_ref: ref }, ...(rest ? [{ a_text: rest, b_type: 'say', c_ref: '' }] : [])], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
+      understanding: 'readable', a_read: '读法', b_acts: [{ a_text: actText, b_type: kind, c_ref: ref,
+        h_context: input.includes('“') ? { speaker:'hero', channel:kind, to:[npc], refSegment:1, refAct:'' } : null }, ...(rest ? [{ a_text: rest, b_type: 'say', c_ref: '' }] : [])], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
       h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [],
       p_impacts: [{ a_id: npc, b_tier: 2, c_ev: ev }], n_touch: [], o_force: 'na',
       ...(ref === 'F99' ? { f_route: 'impossible', g_block: 'no_object' } : {}), // 账上没有的东西：裁判须报办不到（没报的算错判、重判，见 sliceSpeechDeedFix #7）

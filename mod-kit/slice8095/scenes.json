@@ -32,6 +32,7 @@
    }
   },
   "caps": {
+   "communication": { "private": false, "writing": false, "spell": false, "pass": false },
    "commitMax": "concede",
    "immovable": true,
    "pactWords": "许婚、定终身、私奔",
@@ -157,6 +158,7 @@
    }
   },
   "caps": {
+   "communication": { "private": false, "writing": false, "spell": false, "pass": false },
    "commitMax": "delay",
    "pact": null,
    "noDeath": true,
@@ -429,6 +431,7 @@
    }
   },
   "caps": {
+   "communication": { "private": false, "writing": false, "spell": false, "pass": false },
    "commitMax": "aid",
    "pactWords": "入干股、并号、白拿好处",
    "pact": null
@@ -544,6 +547,7 @@
    }
   },
   "caps": {
+   "communication": { "private": false, "writing": false, "spell": false, "pass": false },
    "commitMax": "concede",
    "pactWords": "归顺、认主、交兵权、退位、结盟",
    "pact": null
@@ -749,6 +753,7 @@
    }
   },
   "caps": {
+   "communication": { "private": false, "writing": false, "spell": false, "pass": false },
    "commitMax": "aid",
    "pactWords": "结盟、认主、归顺",
    "pact": {
@@ -879,6 +884,7 @@
    "verify": null
   },
   "caps": {
+   "communication": { "private": false, "writing": false, "spell": false, "pass": false },
    "commitMax": "delay",
    "pact": null,
    "noDeath": true,

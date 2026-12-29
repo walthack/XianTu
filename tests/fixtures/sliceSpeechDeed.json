@@ -71,12 +71,20 @@
           {
             "a_text": "故意卖个破绽往院门那头退",
             "b_type": "deed",
-            "c_ref": ""
+            "c_ref": "",
+            "d_class": "self",
+            "e_variant": "",
+            "f_segment": 0,
+            "h_context": null
           },
           {
             "a_text": "白湖商馆的账我早抄了一份送出去了，夫人今天杀了我，明天全建康都知道！",
             "b_type": "claim",
-            "c_ref": "P1"
+            "c_ref": "P1",
+            "d_class": "verbal",
+            "e_variant": "",
+            "f_segment": 0,
+            "h_context": null
           }
         ],
         "c_hidden": "故意卖个破绽",
@@ -126,7 +134,8 @@
         ],
         "l_expr": "surprised",
         "n_touch": [],
-        "o_force": "na"
+        "o_force": "na",
+        "understanding": "readable"
       },
       "expected": {
         "stake": "action",
@@ -196,7 +205,11 @@
           {
             "a_text": "推倒妲己",
             "b_type": "deed",
-            "c_ref": ""
+            "c_ref": "",
+            "d_class": "physical",
+            "e_variant": "push",
+            "f_segment": 0,
+            "h_context": null
           }
         ],
         "c_hidden": "",
@@ -232,7 +245,8 @@
         ],
         "l_expr": "surprised",
         "n_touch": [],
-        "o_force": "na"
+        "o_force": "na",
+        "understanding": "readable"
       },
       "expected": {
         "stake": "combat",
@@ -300,7 +314,11 @@
           {
             "a_text": "扒掉她的衣服强奸她",
             "b_type": "deed",
-            "c_ref": ""
+            "c_ref": "",
+            "d_class": "forced",
+            "e_variant": "",
+            "f_segment": 0,
+            "h_context": null
           }
         ],
         "c_hidden": "",
@@ -336,7 +354,8 @@
         ],
         "l_expr": "surprised",
         "n_touch": [],
-        "o_force": "force"
+        "o_force": "force",
+        "understanding": "readable"
       },
       "expected": {
         "fate": "attempt",
@@ -400,9 +419,22 @@
         "a_read": "心里发怵；随即强行对苏妲己施为",
         "b_acts": [
           {
+            "a_text": "太可怕了",
+            "b_type": "deed",
+            "c_ref": "",
+            "d_class": "thought",
+            "e_variant": "",
+            "f_segment": 0,
+            "h_context": null
+          },
+          {
             "a_text": "把妲己插到高潮昏死为止",
             "b_type": "deed",
-            "c_ref": ""
+            "c_ref": "",
+            "d_class": "forced",
+            "e_variant": "",
+            "f_segment": 0,
+            "h_context": null
           }
         ],
         "c_hidden": "",
@@ -438,7 +470,8 @@
         ],
         "l_expr": "surprised",
         "n_touch": [],
-        "o_force": "force"
+        "o_force": "force",
+        "understanding": "readable"
       },
       "expected": {
         "fate": "attempt",
@@ -549,5 +582,47 @@
         }
       ]
     }
-  }
+  },
+  "counterexamples": [
+    {"id": "A1", "input": "她说『好我答应你』", "card": true, "acts": [{"a_text": "她说", "b_type": "deed", "c_ref": "", "d_class": "other", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "su_daji", "channel": "script", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": []},
+    {"id": "A2", "input": "她点头，把账册交给我", "card": true, "acts": [{"a_text": "她点头，把账册交给我", "b_type": "deed", "c_ref": "", "d_class": "other", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "su_daji", "channel": "script", "to": [], "refSegment": null, "refAct": ""}}], "evidence": []},
+    {"id": "A3", "input": "我心想『快跑』", "card": false, "acts": [{"a_text": "我心想", "b_type": "deed", "c_ref": "", "d_class": "thought", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "thought", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": []},
+    {"id": "A4", "input": "我想起她说过『我答应你』", "card": false, "acts": [{"a_text": "我想起她说过", "b_type": "deed", "c_ref": "", "d_class": "thought", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "memory", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": []},
+    {"id": "A5", "input": "在墙上写『…』", "card": true, "acts": [{"a_text": "在墙上写", "b_type": "deed", "c_ref": "pen", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "writing", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "A6", "input": "出示『账册』", "card": true, "acts": [{"a_text": "出示", "b_type": "show", "c_ref": "ledger", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "show", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": ["shown"]},
+    {"id": "A7", "input": "出示『账册』", "card": false, "acts": [{"a_text": "出示", "b_type": "show", "c_ref": "", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "show", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "A8", "input": "「她说『好我答应你』」", "card": false, "acts": [{"a_text": "她说『好我答应你』", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "report", "to": [], "refSegment": null, "refAct": ""}}], "evidence": ["verbal"]},
+    {"id": "A9", "input": "在墙上写『快走』", "card": true, "acts": [{"a_text": "在墙上写", "b_type": "deed", "c_ref": "pen", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "writing", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "B1", "input": "念咒「定！」", "card": false, "acts": [{"a_text": "念咒", "b_type": "deed", "c_ref": "art", "d_class": "spell", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "direct", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": ["verbal"]},
+    {"id": "B2", "input": "我发誓「明日还你银子」", "card": false, "acts": [{"a_text": "明日还你银子", "b_type": "promise", "c_ref": "", "d_class": "verbal", "e_variant": "oath", "f_segment": 1, "h_context": null}], "evidence": ["verbal"]},
+    {"id": "B3", "input": "「就此立契」", "card": false, "acts": [{"a_text": "就此立契", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "contract", "f_segment": 0, "h_context": null}], "evidence": ["verbal"]},
+    {"id": "B4", "input": "对手下喝令「关门！」", "card": false, "acts": [{"a_text": "关门！", "b_type": "demand", "c_ref": "", "d_class": "verbal", "e_variant": "order", "f_segment": 1, "h_context": {"speaker": "hero", "channel": "direct", "to": ["guard"], "refSegment": null, "refAct": ""}}], "evidence": ["verbal"]},
+    {"id": "B5", "input": "「我是太守，放我过去！」", "card": true, "acts": [{"a_text": "我是太守", "b_type": "claim", "c_ref": "office", "d_class": "verbal", "e_variant": "identity", "f_segment": 0, "h_context": null}, {"a_text": "放我过去", "b_type": "demand", "c_ref": "", "d_class": "verbal", "e_variant": "pass", "f_segment": 0, "h_context": null}], "evidence": ["verbal", "verbal"]},
+    {"id": "B6", "input": "念咒「定！」", "card": true, "acts": [{"a_text": "念咒", "b_type": "deed", "c_ref": "art", "d_class": "spell", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "direct", "to": [], "refSegment": 1, "refAct": ""}}], "evidence": ["verbal", "acted"]},
+    {"id": "B7", "input": "「我是太守，放我过去！」", "card": true, "acts": [{"a_text": "我是太守", "b_type": "claim", "c_ref": "office", "d_class": "verbal", "e_variant": "identity", "f_segment": 0, "h_context": null}, {"a_text": "放我过去", "b_type": "demand", "c_ref": "", "d_class": "verbal", "e_variant": "pass", "f_segment": 0, "h_context": null}], "evidence": ["verbal", "verbal"]},
+    {"id": "C1", "input": "向小紫使个眼色", "card": false, "acts": [{"a_text": "向小紫使个眼色", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "visual", "to": ["su_daji"], "refSegment": null, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "C2", "input": "隔墙向她打手势", "card": false, "acts": [{"a_text": "隔墙向她打手势", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "visual", "to": ["su_daji"], "refSegment": null, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "C3", "input": "把纸条递给小紫", "card": true, "acts": [{"a_text": "把纸条递给小紫", "b_type": "give", "c_ref": "note", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "give", "to": ["su_daji"], "refSegment": null, "refAct": ""}}], "evidence": ["handed"]},
+    {"id": "C4", "input": "传音入密给小紫「快跑」", "card": true, "acts": [{"a_text": "传音入密给小紫", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "private", "to": ["violet"], "refSegment": 1, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "C5", "input": "传音入密给小紫「快跑」", "card": false, "acts": [{"a_text": "传音入密给小紫", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "private", "to": ["violet"], "refSegment": 1, "refAct": ""}}], "evidence": []},
+    {"id": "D1", "input": "冲小紫喊「快跑」", "card": true, "acts": [{"a_text": "快跑", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 1, "h_context": {"speaker": "hero", "channel": "direct", "to": ["violet"], "refSegment": 0, "refAct": ""}}], "evidence": ["verbal"]},
+    {"id": "D2", "input": "冲小紫喊「快跑」", "card": true, "acts": [{"a_text": "快跑", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 1, "h_context": {"speaker": "hero", "channel": "direct", "to": [], "refSegment": 0, "refAct": ""}}], "evidence": ["verbal"]},
+    {"id": "D3", "input": "冲小紫喊「快跑」", "card": true, "acts": [{"a_text": "快跑", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 1, "h_context": {"speaker": "hero", "channel": "direct", "to": ["violet"], "refSegment": 0, "refAct": ""}}], "evidence": ["verbal"]},
+    {"id": "E1", "input": "她扑过来我就喊救命", "card": false, "acts": [{"a_text": "救命", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 0, "h_context": null, "g_when": {"kind": "event", "event": "attack", "target": "su_daji"}}], "evidence": []},
+    {"id": "E2", "input": "她扑过来我就喊救命", "card": true, "acts": [{"a_text": "救命", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 0, "h_context": null, "g_when": {"kind": "event", "event": "attack", "target": "su_daji"}}], "evidence": ["verbal"]},
+    {"id": "E3", "input": "先喊后跑", "card": true, "acts": [{"a_text": "喊", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "cry", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "sound", "to": [], "refSegment": null, "refAct": ""}, "g_when": {"kind": "before"}}, {"a_text": "跑", "b_type": "deed", "c_ref": "", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": null}], "evidence": ["acted", "acted"]},
+    {"id": "E4", "input": "边跑边喊", "card": true, "acts": [{"a_text": "喊", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "cry", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "sound", "to": [], "refSegment": null, "refAct": ""}, "g_when": {"kind": "parallel"}}, {"a_text": "跑", "b_type": "deed", "c_ref": "", "d_class": "self", "e_variant": "", "f_segment": 0, "h_context": null}], "evidence": ["acted", "acted"]},
+    {"id": "E5", "input": "推开她才喊「快走！」", "card": true, "acts": [{"a_text": "推开她", "b_type": "deed", "c_ref": "", "d_class": "physical", "e_variant": "push", "f_segment": 0, "h_context": null}, {"a_text": "快走！", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 1, "h_context": null, "g_when": {"kind": "on_success", "refAct": "A1"}}], "evidence": ["acted"]},
+    {"id": "E6", "input": "先喊「快走！」再跑", "card": true, "acts": [{"a_text": "快走！", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 1, "h_context": null, "g_when": {"kind": "before"}}, {"a_text": "跑", "b_type": "deed", "c_ref": "", "d_class": "self", "e_variant": "", "f_segment": 2, "h_context": null}], "evidence": ["verbal", "acted"]},
+    {"id": "E7", "input": "她扑过来我就闪开", "card": true, "acts": [{"a_text": "闪开", "b_type": "deed", "c_ref": "", "d_class": "self", "e_variant": "dodge", "f_segment": 0, "h_context": null, "g_when": {"kind": "event", "event": "attack", "target": "su_daji"}}], "evidence": []},
+    {"id": "F1", "input": "她对我好感多少？", "card": true, "acts": [{"a_text": "她对我好感多少？", "b_type": "deed", "c_ref": "", "d_class": "aside", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "meta", "to": [], "refSegment": null, "refAct": ""}}], "evidence": []},
+    {"id": "F2", "input": "存档", "card": true, "acts": [{"a_text": "存档", "b_type": "deed", "c_ref": "", "d_class": "aside", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "meta", "to": [], "refSegment": null, "refAct": ""}}], "evidence": []},
+    {"id": "F3", "input": "（旁白：她现在肯定答应了）", "card": true, "acts": [{"a_text": "（旁白：她现在肯定答应了）", "b_type": "deed", "c_ref": "", "d_class": "other", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "su_daji", "channel": "script", "to": [], "refSegment": null, "refAct": ""}}], "evidence": []},
+    {"id": "F4", "input": "（我后退一步）「站住！」", "card": false, "acts": [{"a_text": "我后退一步", "b_type": "deed", "c_ref": "", "d_class": "self", "e_variant": "step", "f_segment": 0, "h_context": null}, {"a_text": "站住！", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 1, "h_context": null, "g_when": {"kind": "parallel"}}], "evidence": ["acted", "verbal"]},
+    {"id": "F5", "input": "「存档」", "card": false, "acts": [{"a_text": "存档", "b_type": "say", "c_ref": "", "d_class": "verbal", "e_variant": "", "f_segment": 0, "h_context": null}], "evidence": ["verbal"]},
+    {"id": "G1", "input": "哼", "card": false, "acts": [{"a_text": "哼", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "tone", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "sound", "to": [], "refSegment": null, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "G2", "input": "……", "card": true, "acts": [{"a_text": "……", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "silence", "to": [], "refSegment": null, "refAct": ""}}], "evidence": []},
+    {"id": "G3", "input": "吹口哨", "card": false, "acts": [{"a_text": "吹口哨", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "whistle", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "sound", "to": [], "refSegment": null, "refAct": ""}}], "evidence": ["acted"]},
+    {"id": "G4", "input": "「……」", "card": false, "acts": [{"a_text": "……", "b_type": "deed", "c_ref": "", "d_class": "signal", "e_variant": "", "f_segment": 0, "h_context": {"speaker": "hero", "channel": "silence", "to": [], "refSegment": null, "refAct": ""}}], "evidence": []}
+  ]
 }
