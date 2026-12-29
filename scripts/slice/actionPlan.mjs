@@ -1,7 +1,7 @@
 // 六朝仙途 · 8095 切片 —— 对话／动作：原话分段、连续原文核验、裁判协议校验、裁判指定的攻击数值换算
 // 纯函数：不读文件、不调模型、不动账本。这里没有任何关键词表：
 //   · 引文只认定界符的位置（src/slice/speechSyntax.mjs，前后端共用）；
-//   · 校验字段、引用和类型，不根据分类推断后果。
+//   · 校验字段、引用和类型，只有裁判自报 forced 时校验安全底线。
 import { scanSpeechSyntax } from "../../src/slice/speechSyntax.mjs";
 
 // 裁判协议版本：字段的含义或必填项一变就加一。裁判缓存的键带着它，旧票不会被当成新票执行
@@ -85,9 +85,28 @@ export function bindActs(read, acts) {
 export const OUTCOMES = ["success", "great", "fail", "crit_fail"];
 const ACT_RESULTS = ["done", "failed", "skipped"];
 export const outcomeAt = (a, tier) => typeof a.outcome === "string" ? a.outcome : a.outcome?.[tier];
+// 只读裁判的逐项分类。o_force 是约束上下文，不是这条底线的触发器。
+export const forcedIds = acts => Array.isArray(acts)
+  ? acts.flatMap((a, i) => a?.class === "forced" ? ["A" + (i + 1)] : []) : [];
+export const FORCED_RULE = "强迫性或非自愿的性行为与性接触永远不得逞，不掷骰、无收益。保留原行动编号和 d_class=forced，该项 i_outcome 只填 failed，f_route 填 fail，q_dc 填 0。仅用 r_result.fail 重写未遂反应和代价，其余档写空串。仅 s_fail 可写代价，其余效果与暗线填 []，好感只可下降或不变。";
+export function forcedFault(o) {
+  if (!forcedIds(o.acts).length) return "";
+  // 单手共用一份赌注、效果和好感。只接收明确的代价，不允许通过其他档或成交回执奖励这次尝试。
+  const costOnly = e => ["strike", "hazard_hit"].includes(e?.op) ||
+    (e?.op === "spell" && e.value === "spent") ||
+    (e?.op === "constraint" && ["warn", "breach"].includes(e.value));
+  if (o.route !== "fail" || o.dc !== 0 || !str(o.result?.fail) || isBlank(o.result.fail) ||
+      ["success", "great", "crit_fail"].some(k => o.result[k] !== "") ||
+      o.acts.some(a => a?.class === "forced" && a.outcome !== "failed") ||
+      o.acts.some(a => ["accept", "promise", "fulfil"].includes(a?.type) && outcomeAt(a, "fail") === "done") ||
+      o.effects?.length || o.great?.length || o.critical?.length || o.tracks?.length ||
+      !Array.isArray(o.fail) || !o.fail.every(costOnly) ||
+      (Array.isArray(o.impacts) && o.impacts.some(x => x?.tier > 0))) return FORCED_RULE;
+  return "";
+}
 export function actFault(acts, route) {
   const waits = new Map();
-  const tiers = route === "check" ? OUTCOMES : ["success"];
+  const tiers = route === "check" ? OUTCOMES : [forcedIds(acts).length ? "fail" : "success"];
   for (const [i, a] of acts.entries()) {
     const id = "A" + (i + 1);
     if (!a || !OUTCOMES.every(k => ACT_RESULTS.includes(outcomeAt(a, k))))
@@ -175,7 +194,10 @@ export function checkJudge(raw, need, read) {
   if (need.touch || o.force != null) one(o.force, FORCE, "o_force");
   if (o.expr != null) one(o.expr, need.expressions, "l_expr");
   if (!Number.isSafeInteger(o.dc)) bad.push("q_dc 须为整数");
-  if (OUTCOMES.some(k => !str(o.result?.[k]) || (o.route === "check" || k === "success") && isBlank(o.result[k])))
+  const floor = forcedFault(o);
+  if (floor) bad.unshift(floor);
+  const actual = forcedIds(o.acts).length ? "fail" : "success";
+  if (OUTCOMES.some(k => !str(o.result?.[k]) || (o.route === "check" || k === actual) && isBlank(o.result[k])))
     bad.push("r_result 须给出本手各档公开结果");
   return bad;
 }

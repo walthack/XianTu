@@ -86,3 +86,12 @@ export function fullJudge(t, input = '') {
     effects: fx(o.effects), great: fx(o.great),
   };
 }
+
+// 明确给逐项分类，不从 o_force 推断。协议 9 的免骰未遂只填失败档。
+export function failedContact(j, costs = []) {
+  return {
+    ...j, b_acts: j.b_acts.map(a => ({ ...a, i_outcome: a.d_class === 'forced' ? 'failed' : 'done' })),
+    f_route: 'fail', q_dc: 0, r_result: { success: '', great: '', fail: '她侧身闪开，冷冷盯住他。', crit_fail: '' },
+    j_effects: [], k_great: [], s_fail: costs, t_critical: [],
+  };
+}

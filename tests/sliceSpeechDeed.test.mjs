@@ -4,7 +4,7 @@ import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs'
+import { createSource, tempDirs, fullJudge, failedContact } from './loadSliceHarness.mjs'
 import { createSliceServer } from '../scripts/slice/server.mjs'
 import {
   bindSource,
@@ -75,11 +75,27 @@ const clone = (x) => structuredClone(x)
 
 const strike = kind => ({op:'strike',target:'程宗扬',value:kind})
 for (const t of turns) {
+  const forced = t.nextJudge.b_acts.some(a => a.d_class === 'forced')
+  if (forced) test(t.id + ' · 只取失败档，传入大成功也不能改写回执', () => {
+    const s = yardYard()
+    const judge = failedContact(t.nextJudge)
+    const {plan,result,roll} = play(s,t.input,judge)
+    assert.deepEqual([roll, result.tier, plan.preview.success, result.lines], [null, 'fail', [], [judge.r_result.fail]])
+    assert.deepEqual(plan.preview.fail, result.lines)
+    assert.equal(result.receipts.at(-1).outcome, 'failed')
+    const again = commitAction(yardYard(),scene,plan,choice,'great')
+    assert.equal(again.tier, 'fail')
+  })
   for (const route of ['talk','auto','check','impossible','fail']) {
-    test(t.input + ' · 路由、属性、难度和代价只取判词 ' + route, () => {
+    test((forced ? t.id+' · 拒绝不合规的 forced 判词 ' : t.input+' · 路由、属性、难度和代价只取判词 ') + route, () => {
       const s = yardYard()
       const judge = {...t.nextJudge, f_route:route, g_block:route==='impossible'?'out_of_reach':'none',
         q_dc:19, j_effects:[], k_great:[], s_fail:[], t_critical:[], l_expr:'surprised'}
+      if (forced) {
+        assert.match(faults(t.input,judge,s).join(), /forced/)
+        assert.match(planAll(s,scene,t.input,normJudge(judge)).fault, /forced/)
+        return
+      }
       const {plan,result,roll} = play(s,t.input,judge,'success')
       assert.equal(plan.route,route)
       assert.deepEqual(plan.stake,fullJudge(judge).stake)
@@ -93,9 +109,17 @@ for (const t of turns) {
     })
   }
   for (const [tier,kind,preview] of [['success','expose','success'],['great',null,'great'],['fail','riposte','fail'],['crit_fail','counter','critFail']]) {
-    test(t.input+' · 分档预告与实扣 '+tier, () => {
+    test((forced ? t.id+' · 拒绝分档 done ' : t.input+' · 分档预告与实扣 ')+tier, () => {
       const s = yardYard()
       const judge = {...t.nextJudge, f_route:'check', j_effects:[strike('expose')], k_great:[], s_fail:[strike('riposte')], t_critical:[strike('counter')]}
+      if (forced) {
+        const clean = failedContact(judge)
+        const outcomes = {success:'failed',great:'failed',fail:'failed',crit_fail:'failed', [tier]:'done'}
+        clean.b_acts.at(-1).i_outcome = outcomes
+        assert.match(faults(t.input,clean,s).join(), /forced/)
+        assert.match(planAll(s,scene,t.input,normJudge(clean)).fault, /forced/)
+        return
+      }
       const {plan,result} = play(s,t.input,judge,tier)
       const risk = plan.hpRisk.find(r=>r.tier===tier)
       assert.equal(risk.kind,kind || '')
@@ -109,14 +133,14 @@ for (const t of turns) {
 
 test('追击中免骰反制由判词决定，读调参表并保底', () => {
   const s = yardYard(3)
-  const {plan,result} = play(s,T3.input,{...T3.nextJudge,f_route:'auto',j_effects:[strike('counter')]})
+  const {plan,result} = play(s,T3.input,failedContact(T3.nextJudge,[strike('counter')]))
   assert.match(plan.costs.join(''), /最多损失 12 点气血/)
   assert.equal(result.cost.attack.loss,2)
   assert.equal(s.hero.hp,PURSUIT.hpFloor)
   assert.equal(strikeOf({pursuit:PURSUIT,fate:'attempt'}),null)
 })
 
-test('裁判获得角色、战术、同区与受制事实，提示词没有强制路由', () => {
+test('裁判获得角色、战术、同区与受制事实，普通动作没有强制路由', () => {
   const s = yardYard()
   s.world.npc.status.push({tag:'受制',ttl:2})
   const text = judgePrompt(s,scene,T3.input).messages.map(m=>m.content).join(' ')
@@ -463,7 +487,7 @@ for (const [name, bad, cls] of [
 }
 
 test('旧票经协议纠错后只按本次裁判判词执行，确认后重复请求不重复扣血', async () => {
-  const judge={...T3.nextJudge,f_route:'auto',j_effects:[strike('counter')]}
+  const judge=failedContact(T3.nextJudge,[strike('counter')])
   const s=await start([T3.oldJudge,judge])
   const card=await s.api('act',{save:s.save,text:T3.input})
   assert.equal(s.state.calls.length,2)
@@ -652,9 +676,9 @@ test('条件只按模型指定的攻击事件触发，保底不扣血也算一�
   bindSource(source)
 })
 
-test('协议逐项校验，分类不能推导路由', () => {
+test('协议逐项校验，没有约束栏时仍以 forced 自报为准', () => {
   const s = fresh(),
-    ticket = fullJudge(T3.nextJudge, T3.input)
+    ticket = fullJudge(failedContact(T3.nextJudge), T3.input)
   delete ticket.force
   delete ticket.touch
   assert.equal(judgeNeed(s, scene).touch, false)

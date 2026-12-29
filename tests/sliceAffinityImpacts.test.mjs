@@ -159,11 +159,11 @@ test('R2-4 取消出示或交付不能沿用旧票，重新判定后按新票结
   }
 });
 
-test('分类不覆盖裁判给出的正负影响', () => {
+test('可拒绝的亲近试探保留裁判给出的正负影响', () => {
   const deed = '伸手去解她的衣带';
-  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ i_outcome: 'done', a_text: deed, d_class:'forced', b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
+  const probe = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ i_outcome: 'done', a_text: deed, d_class:'probe', b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'ask', ...extra });
   for (const tier of [2,-2]) {
-    const {plan,result} = act(fresh(),deed,forced(tier),'success');
+    const {plan,result} = act(fresh(),deed,probe(tier),'success');
     assert.equal(plan.route,'check');
     assert.equal(result.aff.delta,Math.sign(tier)*5);
   }

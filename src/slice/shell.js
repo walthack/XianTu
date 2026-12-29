@@ -931,7 +931,7 @@ export function createShell(window, boot) {
       ? `<small><b>成功</b>${c.success.map(esc).join('')}</small>${c.great.length ? `<small><b>大成功</b>${c.great.map(esc).join('')}</small>` : ''}<small class="bad"><b>失败</b>${c.fail.map(esc).join('')}</small>${(c.critFail || []).length ? `<small class="bad crit"><b>大失败</b>${c.critFail.map(esc).join('')}</small>` : ''}`
       : unread
         ? ''
-        : `<small><b>这一步会</b>${c.success.map(esc).join('')}</small>`
+        : `<small><b>这一步会</b>${(c.fail?.length ? c.fail : c.success).map(esc).join('')}</small>`
     // 服务端预告的代价：只展示，不在前端另算
     const hp = c.hpRisk || []
     const costs =
