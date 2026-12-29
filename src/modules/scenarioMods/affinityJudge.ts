@@ -44,7 +44,7 @@ import { noteTicketDiscard } from '@/services/requestLifecycleDiagnostics';
 import { getJudgementState } from '@/utils/judgementEngine';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { sceneTime } from '../sceneModule/host/injuries';
-import { clampAffinity } from './affinityLadder';
+import { settleAffinityDelta } from './characterPhases';
 import { tierAffinityDelta } from './affinityTier';
 import { affinityCapFor } from './affinityCaps';
 import { relationshipOf, resolveRelationshipId, runtimeEntityName, splitRecordPath } from './ledger/affinityIdentity';
@@ -411,9 +411,9 @@ function settleOne(save: SaveData, beat: JudgeBeatRecord, impact: AffinityImpact
   const from = Number(profile.好感度) || 0, shaped = tierAffinityDelta(impact.tier, from, used);
   if (shaped.worn) return skip(impact, 'worn');
   const name = runtimeEntityName(runtime, id);
-  const cap = affinityCapFor(id, typeof profile.与玩家关系 === 'string' ? profile.与玩家关系 : undefined, name, runtime)?.cap ?? GAME_NUMBERS.affinity.range.max;
-  const to = clampAffinity(shaped.delta > 0 ? Math.max(from, Math.min(cap, from + shaped.delta)) : from + shaped.delta);
-  if (to === from) return skip(impact, 'capped');
+  const cap = affinityCapFor(id, typeof profile.与玩家关系 === 'string' ? profile.与玩家关系 : undefined, name, runtime)?.cap;
+  const { to, bound } = settleAffinityDelta(save, id, from, shaped.delta, { staticCap: cap });
+  if (to === from) return skip(impact, bound === 'floor' ? 'floored' : 'capped');
 
   const turn = getNarrativeTurn(save);
   profile.好感度 = to;
@@ -422,7 +422,7 @@ function settleOne(save: SaveData, beat: JudgeBeatRecord, impact: AffinityImpact
   if (shaped.delta > 0) state.repeatLedger[group] = { count: Math.min(used + 1, cfg.repeat.factors.length), since };
   state.log.push({ key, turn, actionClass: 'judge', variant: `tier${impact.tier}`, targetId: id, delta: to - from });
   noteSettled(state, key, { facts: [], resultKey: `tier${impact.tier}` });
-  (runtime.pendingLineAffinityGrants ||= []).push({ characterId: id, from, to, weightId: `judge.tier${impact.tier}`, receiptId: key, name: name || id });
+  (runtime.pendingLineAffinityGrants ||= []).push({ characterId: id, from, to, ...(bound && { bound }), weightId: `judge.tier${impact.tier}`, receiptId: key, name: name || id });
   noteJudgeStat(save, 'applied', id);
   return { id, tier: impact.tier, applied: true, from, to };
 }
@@ -483,7 +483,7 @@ export function screenModelAffinityAdds(save: SaveData, commands: unknown[], set
  * 模型 add 过同一本账，第二步：选定并记回执。只对走完整条校验链（路径、护栏、格式、值）仍然有效的指令调用。
  * 值不是有限数字的拒（bad_value）；按人物稳定 ID 汇到一起，每人放行第一条有效的，其余拒（duplicate_target：重复指令、换个名字或别名再写一条）。
  * 放行的才记回执（settled：`ma.<行动号>.<人>`）——前面被拒的坏指令不占位，整批被拒不会留下已发记录，同一行动补发合法指令仍可放行一次。
- * 放行的 add 不占作者的位（它排在最后，占了位会让回合末才跑的共历加分被跳过）。单回合净变化与上限仍由命令门（createAffinityCommandGate）钳制。
+ * 放行的 add 不占作者的位（它排在最后，占了位会让回合末才跑的共历加分被跳过）。命令门管单回合净变化，这里按存档限制最终增量，截成零不占回执。
  * 主行动（旧通道）的收口也在这里：这一趟回包处理完就记 done，之后没有行动号的回包借不到它；只有「带了好感 add、却一条都没放行」的那一趟不收口
  * （整批被拒不算处理过，同一行动补发合法指令仍可放行一次）。
  */
@@ -495,11 +495,20 @@ export function commitModelAffinityAdds<T>(save: SaveData, commands: T[], settle
     const id = stableIdOf(save, ref), value = (command as { value?: unknown }).value;
     const reason = !nativeAmount(value) ? 'bad_value' : !runtime ? undefined : !settlement.actionId ? 'no_action' : seen.has(id) ? 'duplicate_target' : undefined;
     if (reason) { noteJudgeStat(save, `model_add_${reason}`, id); out.rejected.push({ command, reason }); continue; }
-    if (runtime) {
-      seen.add(id);
-      noteSettled(writableFreeActionState(save), modelAddKey(settlement, id), { facts: [], resultKey: `add${value}` });
+    if (!runtime || !nativeAmount(value)) { out.commands.push(command); continue; }
+    const profile = relationshipOf(save, id)?.profile;
+    const from = Number(profile?.好感度) || 0;
+    const staticCap = affinityCapFor(id, typeof profile?.与玩家关系 === 'string' ? profile.与玩家关系 : undefined, runtimeEntityName(runtime, id), runtime)?.cap;
+    const { to } = settleAffinityDelta(save, id, from, value, { staticCap });
+    const amount = to - from;
+    if (!amount) {
+      noteJudgeStat(save, 'model_add_phase_bound', id);
+      out.rejected.push({ command, reason: 'phase_bound' });
+      continue;
     }
-    out.commands.push(command);
+    seen.add(id);
+    noteSettled(writableFreeActionState(save), modelAddKey(settlement, id), { facts: [], resultKey: `add${amount}` });
+    out.commands.push(amount === value ? command : { ...command, value: amount });
   }
   const beat = settlement.main ? beatOf(save) : undefined;
   if (beat && beat.actionId === settlement.actionId && beat.status === 'legacy' && !beat.done && !(settlement.seen && !seen.size)) beat.done = true;

@@ -176,6 +176,16 @@ test('返回出发关：入口关里的自由行动账（重复递减、已结�
   assert.deepEqual(Object.keys(after.lineRelationLabels).sort(), ['a', 'b']);
 });
 
+test('地图入口跨关返回保留出发关和入口关各自登记的 characterPhases.seen 键', async () => {
+  const save = await load('qin-rail-end');
+  save.系统.扩展.mapEntryResume.runtime.characterPhases = { v: 1, seen: { 'lv_zhi.before': 0 } };
+  rt(save).characterPhases = { v: 1, seen: { 'lv_zhi.after': 3 } };
+  const result = await quiet(async () => S.transitionFromMapEntryStage(save, MODS));
+  assert.equal(result.ok, true, result.reason);
+  assert.equal(result.to, DEP);
+  assert.deepEqual(rt(result.saveData).characterPhases, { v: 1, seen: { 'lv_zhi.before': 0, 'lv_zhi.after': 3 } });
+});
+
 test('A qin-rail-end 读入 → 返回出发关', async () => {
   const save = await load('qin-rail-end');
   const before = structuredClone(save);

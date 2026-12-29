@@ -50,3 +50,28 @@ export interface PackIfBranches { branches: PackIfBranch[]; consequences: PackIf
 
 /** 合同哈希迁移（BZ1）：存档里 eventId 的合同哈希为 from、当前合同为 to 时承接（runtime.ts BATCH6_TEXT_CONTRACT_REVISIONS 由本段构造）。 */
 export interface PackContractRevision { eventId: string; from: string; to: string }
+
+/** stageId 只由编译器在 done.* 旁写入，供旧档核对首次登记位置。 */
+export type PhaseCondition = import('../scenarioMods/schema').ScenarioCondition & { stageId?: string };
+export interface PackCharacterPhase {
+  id: string;
+  actorId: string;
+  when: PhaseCondition[];
+  floorTier?: import('../scenarioMods/affinityLadder').AffinityTierId;
+  ceilingTier?: import('../scenarioMods/affinityLadder').AffinityTierId;
+  onAlreadyAbove?: 'keep' | 'paired_consequence';
+  consequenceEventId?: string | null;
+  leverage?: string[];
+  hintTextId?: string;
+}
+export interface PackPhaseWindow {
+  id: string;
+  actorId: string;
+  closedWhen: PhaseCondition[];
+  closedTextId: string;
+}
+export interface PackCharacterPhases {
+  version: 1;
+  phases: PackCharacterPhase[];
+  windows: PackPhaseWindow[];
+}

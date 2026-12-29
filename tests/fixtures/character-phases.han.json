@@ -1,0 +1,34 @@
+{
+  "note": "只验证机制，不代表对吕雉的设定。档位和窗口均不进入生产表。",
+  "version": 1,
+  "phases": [
+    {
+      "id": "lv_zhi.before", "actorId": "liuchao.character.lv_zhi",
+      "when": [{"path":"done.lyl.event.han_palace_endgame_10_beat","operator":"neq","value":true}],
+      "leverage": ["court_intel","north_palace_standdown"]
+    },
+    {
+      "id": "lv_zhi.after", "actorId": "liuchao.character.lv_zhi",
+      "when": [{"path":"done.lyl.event.han_palace_endgame_10_beat","operator":"eq","value":true}],
+      "ceilingTier": "close", "onAlreadyAbove": "keep", "hintTextId": "phase.lv_zhi.hint"
+    },
+    {
+      "id": "lv_zhi.floor", "actorId": "liuchao.character.lv_zhi",
+      "when": [{"path":"done.lyl.event.han_palace_endgame_10_beat","operator":"eq","value":true}],
+      "floorTier": "wary"
+    }
+  ],
+  "windows": [
+    {
+      "id": "han_coup", "actorId": "liuchao.character.lv_zhi", "closedTextId": "phase.han_coup.closed",
+      "closedWhen": [
+        {"path":"done.lyl.event.han_palace_endgame_10_beat","operator":"eq","value":true},
+        {"path":"done.lyg.event.s01_01","operator":"eq","value":true},
+        {"path":"dead.lyl.character.liu_jian","operator":"eq","value":true},
+        {"path":"line.han.outcome","operator":"exists"},
+        {"path":"dead.liuchao.character.lv_zhi","operator":"eq","value":true},
+        {"path":"absent.liuchao.character.lv_zhi","operator":"eq","value":true}
+      ]
+    }
+  ]
+}

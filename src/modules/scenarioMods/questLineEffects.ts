@@ -22,7 +22,7 @@ import { partyAbsenceRules, partyLeftHere } from './partyAbsenceRules';
 import { questLineOffer } from './questLineContext';
 import { relationshipOf, runtimeEntityName } from './ledger/affinityIdentity';
 import { affinityCapFor } from './affinityCaps';
-import { clampAffinity } from './affinityLadder';
+import { settleAffinityDelta } from './characterPhases';
 import { namedEntity } from './namedEntities';
 import statusCatalog from '../sceneModule/contracts/statuses.json';
 import { toPlayerStatusEffect } from '../sceneModule/statusAdapters';
@@ -76,7 +76,7 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
       (c.effects.playerKnowledge ||= []).push({ factId: e.factId, subjectId: f.subjectId, predicate: 'known', claim: f.claim, status: 'confirmed', disclosureScope: 'player', source: { kind: e.source === 'told_privately' ? 'npc_statement' : 'observed', label: c.beatObjective } } as any);
     },
   },
-  setReceipt: { apply: (e, c) => { (c.effects.pathReceipts ||= []).push({ receiptId: e.receiptId, sourceEventId: c.event.id, choiceId: c.actionId, mutexGroupId: e.mutexGroupId || e.receiptId, dimension: 'method', label: c.beatObjective, consumeAtEventIds: e.consumeAtEventIds }); } },
+  setReceipt: { apply: (e, c) => { (c.effects.pathReceipts ||= []).push({ receiptId: e.receiptId, ...(e.windowId && { windowId: e.windowId }), sourceEventId: c.event.id, choiceId: c.actionId, mutexGroupId: e.mutexGroupId || e.receiptId, dimension: 'method', label: c.beatObjective, consumeAtEventIds: e.consumeAtEventIds }); } },
   setState: { apply: (e, c) => { c.r.flags[e.stateId] = e.value; } },
   // 身份账（身份账设计稿 §3.4）：eventId 取本拍 event.id，与规则表同一组函数，同一 (eventId, op) 幂等。
   identityGrant: {
@@ -95,9 +95,12 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
     apply: (e, c) => {
       const npc = relationshipOf(c.save, e.actorId)?.profile as any; if (!npc) throw Error(`line owner missing ${e.actorId}`);
       const delta = clampLineAffinityDelta(c.hostDelta ?? Number((LINE_RESOURCES.affinityWeights as any)[e.weightId])), from = Number(npc.好感度) || 0;
-      const cap = affinityCapFor(e.actorId, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, runtimeEntityName(c.r, e.actorId), { ...c.r, questLineState: c.state })?.cap ?? 100;
-      const to = clampAffinity(delta > 0 ? Math.max(from, Math.min(cap, from + delta)) : from + delta); npc.好感度 = to;
-      c.changes.push({ characterId: e.actorId, from, to, weightId: e.weightId, receiptId: c.receiptId, name: runtimeEntityName(c.r, e.actorId), eventId: c.event.id, eventName: c.event.name });
+      const cap = affinityCapFor(e.actorId, typeof npc.与玩家关系 === 'string' ? npc.与玩家关系 : undefined, runtimeEntityName(c.r, e.actorId), { ...c.r, questLineState: c.state })?.cap;
+      // 主持临时指定的增量不能借作者后果越过区间。
+      const bypassWindow = e.bypassWindow === true && c.line.kind === 'character' && c.hostDelta === undefined;
+      const { to, bound } = settleAffinityDelta(c.save, e.actorId, from, delta, { staticCap: cap, bypassWindow });
+      npc.好感度 = to;
+      c.changes.push({ characterId: e.actorId, from, to, ...(bound && { bound }), weightId: e.weightId, receiptId: c.receiptId, name: runtimeEntityName(c.r, e.actorId), eventId: c.event.id, eventName: c.event.name });
     },
   },
   // 关系名分（规则库 R-033 2026-12-25、R-087）：亲密名分唯一的写入口。写 与玩家关系，并在 runtime.lineRelationLabels 留回执，

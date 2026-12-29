@@ -1,3 +1,4 @@
+import { stampCharacterPhases } from './characterPhases';
 import { enableLifespanCache } from '@/utils/lifespanCalculator';
 import { canonicalLocationCountry } from './locationCountry';
 import { mapEntryReady, type MapEntry } from './mapEntries';
@@ -260,6 +261,7 @@ export function applyStrictScenarioInitializationToSave(
       剧本模组: initialization.runtimeState,
     },
   };
+  stampCharacterPhases(next);
   next.角色.位置 = initialization.initialLocation;
   initializeLevel(next);
   // 出生年只在新开档对齐（按原著当下年）；切关沿用存档出生年（年龄＝当前年−出生年现算），否则跳年后每次切关都把出生年往后挪。
@@ -499,6 +501,13 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
     if (base[field] === undefined && cur[field] === undefined) continue;
     base[field] = { ...(base[field] || {}), ...(cur[field] || {}) };
   }
+  // 阶段登记按 seen 内的阶段 id 合并，保留出发关独有的首次登记位置。
+  if (cur.characterPhases) {
+    base.characterPhases = {
+      ...cur.characterPhases,
+      seen: { ...base.characterPhases?.seen, ...cur.characterPhases.seen },
+    };
+  }
   // 自由行动的重复递减、已结算回执等以入口关当前值为准（入关时就是从出发关带过去的），不退回入关前的快照。
   const freeActionLedger = carriedFreeActionState(cur);
   if (freeActionLedger) base.freeAction = freeActionLedger;
@@ -594,6 +603,7 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
   // 世界线分歧是玩家历史，不是当前关卡模板数据。切关时必须跨关携带；
   // 关内进度先按模板初始化，目标关已有的编年史事件在首次推进前恢复。
   const divergenceSnapshot = structuredClone(Array.isArray(rt.divergences) ? rt.divergences : []);
+  stampCharacterPhases(saveData);
   const chronicleSnapshot = structuredClone(Array.isArray(rt.chronicle) ? rt.chronicle : []);
   // 相识账本同理：玩家见过谁是**玩家历史**，换一关不会变回没见过。
   // 不继承的话，孙寿在云龙认识过的事实到燕歌就消失，stage-projection 又会按原著快照
@@ -714,6 +724,7 @@ function transitionScenarioStage(saveData: SaveData, modsOverride?: ScenarioMod[
     ...(newRuntime.playerKnowledge || {}),
     ...playerKnowledgeSnapshot,
   };
+  if (rt.characterPhases) newRuntime.characterPhases = structuredClone(rt.characterPhases);
   newRuntime.pathReceipts = {
     ...(newRuntime.pathReceipts || {}),
     ...pathReceiptsSnapshot,

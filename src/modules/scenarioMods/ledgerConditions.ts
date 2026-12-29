@@ -20,13 +20,14 @@ import { firstItemReceipt, itemHeldNow } from './itemProvenance';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { assistLevelOf } from '../sceneModule/assist';
 import { levelOf } from '../../utils/realmUtils';
-import { partyAbsence } from './partyAbsenceRules';
+import { authoritativeAbsentCharacterIds } from './presence';
+import { characterSlug, recordedDead, partyAbsence } from './partyAbsenceRules';
 import { isInParty, pendingPartyRejoins, refusedCompanions } from './partyLedger';
 import { deadlineState } from './progressDeadlines';
 import { lineUnlockLedgerValue } from './lineUnlock';
 import { SECONDARY_LINES, secondaryLineUnlockOptions } from './secondaryLines';
 import { GAME_NUMBERS, resolveNumberRef } from '../sceneModule/numbers';
-import { CLOSURE_TALLY_LINE_IDS, COMPASS_CONDITIONS, NATION_LINE_OF_REGION } from '../contentPacks';
+import { CONTENT_PACKS, CLOSURE_TALLY_LINE_IDS, COMPASS_CONDITIONS, NATION_LINE_OF_REGION } from '../contentPacks';
 import { STAGE_REGION } from './reputationLedger';
 
 export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence';
@@ -294,6 +295,10 @@ function readFavor(save: unknown, characterId: string, tier: boolean): number | 
 
 /** 解析五类路径；不是本模块的前缀返回 { handled:false }。rankCompare＝gt/gte/lt/lte 按相识等级比较。save 给 unlock.*、item.*.held、attr.*、favor.* 用。 */
 export function resolveLedgerPath(path: string, runtime: unknown, save?: unknown): { handled: boolean; value?: unknown; rankCompare?: boolean } {
+  if (path?.startsWith('pathReceipts.')) {
+    const status = phaseReceiptStatus(runtime, path.slice('pathReceipts.'.length));
+    if (status) return { handled: true, value: status === 'available' };
+  }
   const parsed = parseLedgerPath(path);
   if (!parsed) return { handled: false };
   if (parsed.invalid || !parsed.id) return { handled: true, value: undefined };
@@ -341,4 +346,42 @@ function compareSaveKey(parsed: ParsedLedgerPath, condition: ScenarioCondition, 
   if (condition.operator === 'gte') return left >= right;
   if (condition.operator === 'lt') return left < right;
   return condition.operator === 'lte' && left <= right;
+}
+
+/** 世界事实不经玩家知情过滤。普通 done.* 仍走原有的已揭示账本。 */
+type WindowRuntime = {
+  completedEventIds?: string[];
+  offscreenResolvedEventIds?: string[];
+  eventTimeline?: Record<string, { outcome?: string }>;
+  flags?: Record<string, unknown>;
+  pathReceipts?: Record<string, import('./schema').ScenarioPathReceipt>;
+};
+
+function worldCompleted(rt: WindowRuntime, id: string): boolean {
+  return rt.completedEventIds?.includes(id) || rt.offscreenResolvedEventIds?.includes(id)
+    || rt.eventTimeline?.[id]?.outcome === 'offscreen' || completedEventSet(rt).has(id);
+}
+
+export function phaseWindowStatus(runtime: unknown, windowId: string): { closed: boolean; by?: string } {
+  const window = CONTENT_PACKS.characterPhases?.windows.find(w => w.id === windowId);
+  if (!window || !runtime) return { closed: false };
+  const rt = runtime as WindowRuntime;
+  for (const { path } of window.closedWhen) {
+    const id = path.slice(path.indexOf('.') + 1);
+    const closed = path.startsWith('done.') ? worldCompleted(rt, id)
+      : path.startsWith('dead.') ? recordedDead(runtime, characterSlug(id))
+      : path.startsWith('absent.') ? authoritativeAbsentCharacterIds(rt).includes(id)
+      : path.startsWith('line.') && readLineOutcome(rt.flags, id.slice(0, -'.outcome'.length)) !== undefined;
+    if (closed) return { closed: true, by: path };
+  }
+  return { closed: false };
+}
+
+/** 窗口回执保留原件，读取时推导状态。普通路径回执仍由原求值器读取。 */
+export function phaseReceiptStatus(runtime: unknown, id: string): 'available' | 'consumed' | 'expired' | undefined {
+  const rt = runtime as WindowRuntime | undefined;
+  const receipt = rt?.pathReceipts?.[id];
+  if (!rt || !receipt?.windowId) return undefined;
+  if (receipt.consumeAtEventIds?.some(event => worldCompleted(rt, event))) return 'consumed';
+  return phaseWindowStatus(runtime, receipt.windowId).closed ? 'expired' : 'available';
 }

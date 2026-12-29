@@ -29,9 +29,9 @@ export type RelationStage='R1'|'R2'|'R3'|'R4'|'S1'|'S2';
 export const RELATION_STAGE_LADDERS:{R:RelationStage[];S:RelationStage[]}={R:['R1','R2','R3','R4'],S:['S1','S2']};
 /** `when` (optional) is checked against the context at the moment of the own receipt; an effect whose condition fails is not applied. */
 export type LineEffect = LineEffectBody & {when?:LineCondition};
-type LineEffectBody = {kind:'affinityGrant';actorId:string;weightId:string}|{kind:'memoryTicket';actorId:string;episodeTemplateId:string}|
+type LineEffectBody = {kind:'affinityGrant';actorId:string;weightId:string;bypassWindow?:boolean}|{kind:'memoryTicket';actorId:string;episodeTemplateId:string}|
  {kind:'reveal';factId:string;source:'told_privately'|'heard'|'seen'}|{kind:'itemGrant';itemId:string;quantity:number}|
- {kind:'status';actorId:string;statusId:string}|{kind:'ending';endingId:string;actorId?:string;textId?:string}|{kind:'npcKnowledge';actorIds:string[];factId:string}|{kind:'setReceipt';receiptId:string;mutexGroupId?:string;consumeAtEventIds:string[]}|{kind:'setState';stateId:string;value:string|number|boolean}|
+ {kind:'status';actorId:string;statusId:string}|{kind:'ending';endingId:string;actorId?:string;textId?:string}|{kind:'npcKnowledge';actorIds:string[];factId:string}|{kind:'setReceipt';receiptId:string;windowId?:string;mutexGroupId?:string;consumeAtEventIds:string[]}|{kind:'setState';stateId:string;value:string|number|boolean}|
  /** 身份账（身份账设计稿 §3.4）：eventId 取本拍 event.id；whenHeld 同规则表，缺省 reinforce。 */
  {kind:'identityGrant';identityId:string;whenHeld?:'reinforce'|'redirect';redirectIdentityId?:string}|{kind:'identityRevoke';identityId:string}|
  /** 关系名分（规则库 R-033 2026-12-25、R-087）：把线主人的 与玩家关系 写成文本表里的 textId，并留回执（runtime.lineRelationLabels）。
@@ -75,9 +75,11 @@ function condition(x:unknown,where:string,depth=0):asserts x is LineCondition {
 }
 function effect(x:unknown,where:string):asserts x is LineEffect {
  if(!object(x))throw Error(`${where}: invalid effect`);
- const allowed:Record<string,string[]>={affinityGrant:['actorId','weightId'],memoryTicket:['actorId','episodeTemplateId'],reveal:['factId','source'],itemGrant:['itemId','quantity'],status:['actorId','statusId'],ending:['endingId','actorId','textId'],npcKnowledge:['actorIds','factId'],setReceipt:['receiptId','mutexGroupId','consumeAtEventIds'],setState:['stateId','value'],identityGrant:['identityId','whenHeld','redirectIdentityId'],identityRevoke:['identityId'],relationLabel:['actorId','textId']};
+ const allowed:Record<string,string[]>={affinityGrant:['actorId','weightId','bypassWindow'],memoryTicket:['actorId','episodeTemplateId'],reveal:['factId','source'],itemGrant:['itemId','quantity'],status:['actorId','statusId'],ending:['endingId','actorId','textId'],npcKnowledge:['actorIds','factId'],setReceipt:['receiptId','windowId','mutexGroupId','consumeAtEventIds'],setState:['stateId','value'],identityGrant:['identityId','whenHeld','redirectIdentityId'],identityRevoke:['identityId'],relationLabel:['actorId','textId']};
  const keys=allowed[x.kind];if(!keys)throw Error(`${where}: effect not whitelisted`);fields(x,['kind','when',...keys],where);if(x.when!==undefined)condition(x.when,`${where}.when`);
  for(const k of keys)if(k.endsWith('Id')&&x[k]!==undefined&&!id(x[k]))throw Error(`${where}: invalid ${k}`);
+ if(x.bypassWindow!==undefined&&typeof x.bypassWindow!=='boolean')throw Error('invalid bypassWindow');
+ if(x.kind==='setReceipt'&&x.windowId!==undefined&&!CONTENT_PACKS.characterPhases?.windows.some(w=>w.id===x.windowId))throw Error('unknown receipt windowId');
  if(x.kind==='npcKnowledge'&&(!Array.isArray(x.actorIds)||!x.actorIds.every(id)))throw Error('invalid knowledge actors');
  if(x.kind==='setReceipt'&&(!Array.isArray(x.consumeAtEventIds)||!x.consumeAtEventIds.every(id)))throw Error('invalid receipt consumption');
  if(x.kind==='setState'&&!['number','string','boolean'].includes(typeof x.value))throw Error('invalid state');
@@ -158,6 +160,7 @@ export function parseQuestLines(raw:unknown,textLookup:(id:string)=>string=lineT
    for(const es of Object.values(beat.byAction||{})) (es as unknown[]).forEach(e=>effect(e,beat.id));
    beat.onComplete.forEach((e:unknown)=>effect(e,beat.id));if(beat.endingId!==undefined&&!id(beat.endingId))throw Error('invalid ending id');
    // 关系名分只许人物线写给自己的线主人；别的线（支线、次线）和过期效果都不许。
+   for(const e of [...beat.onComplete,...Object.values(beat.byAction||{}).flat(),...(beat.onExpire||[])] as any[])if(e.bypassWindow&&line.kind!=='character')throw Error('bypassWindow requires character line');
    for(const e of [...beat.onComplete,...Object.values(beat.byAction||{}).flat()] as any[])if(e.kind==='relationLabel'){if(line.kind!=='character'||!line.ownerCharacterIds.includes(e.actorId))throw Error(`${beat.id}: relationLabel is only for a character line's own owner`);if(!id(e.textId))throw Error(`${beat.id}: invalid textId`);textLookup(e.textId);}
 
   }
