@@ -114,6 +114,7 @@ export function checkJudge(raw, need, read) {
   for (const [k, name] of [["effects", "j_effects"], ["great", "k_great"], ["fail","s_fail"], ["critical","t_critical"]]) {
     if (!Array.isArray(o[k])) bad.push(`${name} 须是数组（没有就写 []）`);
     else if (o[k].length > EFFECTS_MAX) bad.push(`${name} 至多 ${EFFECTS_MAX} 条`);
+    else if (o[k].some(e => e && e.act !== undefined && !str(e.act))) bad.push(name + " 的 f_act 须是行动编号或空串");
     else if (o[k].some(e => !e || typeof e !== "object" || !str(e.op) || !str(e.target) || !str(e.value) || (e.text !== undefined && !str(e.text)) || (e.ttl !== undefined && !Number.isInteger(e.ttl)) || (need.ops && !need.ops.includes(e.op)))) bad.push(`${name} 每条都要有 a_op、b_target、c_value`);
   }
   if (!Array.isArray(o.acts) || (!o.acts.length && o.understanding === "readable")) bad.push("b_acts 不能为空：逐条列出他的言行");

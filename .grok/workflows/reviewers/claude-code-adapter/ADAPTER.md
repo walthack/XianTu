@@ -8,6 +8,8 @@ Default second review. Grok calls it after a candidate commit exists.
 
 ## Hard rules
 
+- Fable 复核必查「有没有新增程序侧内容判断」。发现未经用户拍板的新增即退回，包括通过提示词、读法、预览或结算变相改判。
+
 - Submit only through `/Users/clawbot/.codex/bin/claude-review-submit.mjs`.
 - Omit `--model` to inherit `/Users/clawbot/.codex/claude-review-config.json`, currently `claude-opus-5-5` (Opus 5.5). Do not hardcode an older model or silently downgrade; an explicit model is an intentional override.
 - Never call `claude-async.mjs submit` directly.

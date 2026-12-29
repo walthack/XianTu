@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createSource, tempDirs, fullJudge, sourceModule } from './loadSliceHarness.mjs'
 import { createSliceServer } from '../scripts/slice/server.mjs'
-import { bindSource, newSession, normJudge, planAll, commitAction, writerPrompt, judgePrompt, judgeNeed, computeDC } from '../scripts/slice/dm.mjs'
+import { bindSource, newSession, nextStage, normJudge, planAll, commitAction, writerPrompt, judgePrompt, judgeNeed, computeDC } from '../scripts/slice/dm.mjs'
 import { checkJudge, readInput, locate, bindActs, ACTS_MAX } from '../scripts/slice/actionPlan.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/sliceSpeechDeed.json', import.meta.url), 'utf8'))
@@ -284,11 +284,13 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
     const sc = SC[CHAIN], S = newSession(CHAIN), input = '我将黑魔海密信原件递给吕雉'
     const plan = only(S, sc, input, { a_read: '递信', b_acts: [act(input, 'give', 'F1')], f_route: 'talk', n_touch: [], o_force: 'na' })
     assert.deepEqual(plan.confirms.map((c) => c.id), ['give:F1'])
-    const res = go(S, sc, plan, null, { 'give:F1': false })
+    assert.throws(() => go(S, sc, plan, null, { 'give:F1': false }), /重新判定/)
+    const revised = only(S, sc, input, { acts: [act(input,'give','F1')] }, { withheld: ['give:F1'] })
+    const res = go(S, sc, revised)
     const F = S.facts.find((f) => f.id === 'F1')
     assert.deepEqual([F.holder, S.acts.map((a) => [a.type, a.outcome])], [HERO, [['give', 'withheld']]])
     assert.equal(S.acts.some((a) => a.type === 'claim_hold'), false)
-    const w = JSON.stringify(writerPrompt(S, sc, plan, res, '').messages)
+    const w = JSON.stringify(writerPrompt(S, sc, revised, res, '').messages)
     assert.equal(w.includes(`做：${input}`), false, '没发生的动作不交给执笔')
     assert.equal(res.shown.includes(input), false)
     assert.match(res.lines.join(""), /没有拿出物件/)
@@ -316,12 +318,13 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
   test('#10 交手／腾挪难度、跨区上限、伤害倍率、状态时长上限都读 tuning.json，并经 source.ts 校验', () => {
     const raw = JSON.parse(readFileSync(new URL('../mod-kit/slice8095/tuning.json', import.meta.url), 'utf8')).default
     assert.deepEqual(sourceModule.validateTuning(raw), [])
-    assert.deepEqual(raw.battle, { damage:{light:15,mid:35,heavy:60},hitMaxRatio:0.6, dc: { combat: 15, maneuver: 12 }, damageUp: { offBalance: 1.3, great: 1.25 }, statusTtlMax: 2, hazardDamage: 15, qiBacklash: { hpRatio: 0.4, failMult: 2, heavyOver: 30, meridianLight: 1, meridianHeavy: 2 } })
+    assert.deepEqual(raw.battle, { damage:{light:15,mid:35,heavy:60},hitMaxRatio:0.6, dc: { combat: 15, maneuver: 12 }, damageUp: { offBalance: 1.3, great: 1.25 }, ttlMax: 3, statusTtlMax: 2, hazardDamage: 15, qiBacklash: { hpRatio: 0.4, failMult: 2, heavyOver: 30, meridianLight: 1, meridianHeavy: 2 } })
     assert.deepEqual(raw.reach, { stepZones: 1, moveZones: 2, voiceZones: 2, privateZones: 1 })
     assert.deepEqual([TUNE.battle, TUNE.reach], [raw.battle, raw.reach])
 
     const tuned = (patch) => sourceModule.validateTuning(patch(clone(raw)))
     for (const bad of [
+      (t) => { delete t.battle.ttlMax; return t },
       (t) => { delete t.battle.damage; return t },
       (t) => { t.battle.dc.combat = 0; return t },
       (t) => { t.battle.dc.maneuver = '12'; return t },
@@ -531,7 +534,7 @@ for (const [name, patch] of [
   ['失败操作不是数组', { s_fail: false }],
   ['大失败操作值类型错误', { t_critical: [fx('strike', HERO, 5)] }],
 ]) {
-  test('协议 5 原始答复纠错 · ' + name, async () => {
+  test('协议 6 原始答复纠错 · ' + name, async () => {
     const s = await start([{ ...T2.nextJudge, ...patch }, T2.nextJudge])
     const card = await s.api('act', { save: s.save, text: T2.input })
     assert.equal(s.state.calls.length, 2)
@@ -539,3 +542,153 @@ for (const [name, patch] of [
     assert.equal(s.saved().turn, 0)
   })
 }
+
+test('PR314 · 引文事实与合规依据进入六场裁判上下文，不指定路线或档位', () => {
+  for (const sc of Object.values(SC)) {
+    const S = newSession(sc.id)
+    const prompt = judgePrompt(S, sc, '「等一下」').messages.map(m => m.content).join('\n')
+    for (const fact of ['这一段是引号里说出口的话', '游戏年减出生年', '未满 18 岁', '强迫内容不做成玩家可选或可奖励', '运行时模型决定照不照原著写'])
+      assert.ok(prompt.includes(fact), fact)
+    assert.doesNotMatch(prompt, /必须填\s*(check|fail|impossible|talk|auto)|不掷骰|强制未遂|填 concede 占位/)
+  }
+})
+
+for (const [label, bad] of [
+  ['strike', {effects:[fx('strike','ghost','counter')]}],
+  ['hazard_hit', {effects:[fx('hazard_hit','ghost','fire')]}],
+  ['commit', {effects:[{...fx('commit','ghost','pass'),d_text:'放行'}]}],
+  ['give', {acts:[act('递出匕首','give','F99')]}],
+]) test('PR314 · ' + label + ' 不存在的引用带原因重试，旧票不落账', async () => {
+  const text = '递出匕首', valid = fullJudge({acts:[act(text)]}, text)
+  const s = await start([fullJudge({acts:[act(text)], ...bad},text), valid])
+  const out = await s.api('act', {save:s.save, text})
+  assert.equal(out.kind, 'result')
+  assert.equal(s.state.calls.length, 2)
+  assert.match(s.state.calls[1].at(-1).content, /ghost|F99/)
+  const disk = s.saved()
+  assert.deepEqual([disk.turn, disk.hero.hp, disk.commits, disk.acts.map(a=>a.type)], [1,80,[],['deed']])
+})
+
+test('PR314 · 四档内相同承诺幂等，不同事项保留，预览、落账与到期事实逐一相符', () => {
+  const sc = SC[YARD], text = '请放行'
+  const grant = {...fx('commit',sc.npc,'pass'),d_text:'开门'}
+  const list = [grant, clone(grant), {...grant,d_text:'撤哨'}]
+  for (const tier of ['success','great','fail','crit_fail']) {
+    const S = newSession(YARD)
+    const plan = only(S,sc,text,{acts:[act(text,'demand')],route:'check',effects:list,great:list,fail:list,critical:list})
+    const res = go(S,sc,plan,tier)
+    assert.deepEqual(res.lines,plan.preview[tier === 'crit_fail' ? 'critFail' : tier])
+    assert.deepEqual(S.commits.map(c=>c.text),['开门','撤哨'])
+    nextStage(S,sc)
+    assert.deepEqual(S.commits.map(c=>c.state),['fulfilled','fulfilled'])
+    assert.equal(S.facts.filter(f=>f.src.startsWith('commit:')).length,2)
+  }
+})
+
+for (const kind of ['give','show']) test('PR314 · 取消 ' + kind + ' 后重判并换卡，重复请求不重判，确认只结新票', async () => {
+  const [scene, ref, text] = kind === 'give' ? [YARD,'F2','取出匕首'] : [CHAIN,'F1','出示密信']
+  const acts = [act(text,kind,ref)]
+  const old = fullJudge({acts, effects:[{...fx('commit',SC[scene].npc,'pass'),d_text:'放行'}]},text)
+  old.result.success = '她收下了匕首，答应放行。'
+  const fresh = fullJudge({acts, effects:[fx('will',SC[scene].npc,'观望')]},text)
+  fresh.result.success = '她迟疑了。'
+  const s = await start([old,fresh],{scene})
+  const first = await s.api('act',{save:s.save,text})
+  const decline = {save:s.save,actionId:first.card.actionId,choice:'confirm',confirms:{[kind+':'+ref]:false}}
+  const next = await s.api('resolve',decline)
+  assert.equal(next.refreshed,true)
+  assert.notEqual(next.card.actionId,first.card.actionId)
+  assert.deepEqual(next.card.confirms,[])
+  assert.doesNotMatch(JSON.stringify(next.card),/收下|放行/)
+  assert.ok(s.state.calls[1].at(-1).content.includes(kind==='give'?'玩家选择不交出':'玩家选择不出示'))
+  assert.equal((await s.api('resolve',decline)).card.actionId,next.card.actionId)
+  assert.deepEqual([s.state.calls.length,s.saved().turn,s.saved().dice.cursor], [2,0,0])
+  const result = await s.api('resolve',{save:s.save,actionId:next.card.actionId,choice:'confirm',ack:next.card.ack})
+  assert.deepEqual(result.lines,next.card.success)
+  const disk = s.saved()
+  assert.deepEqual([disk.turn,disk.commits,disk.facts.find(f=>f.id===ref).holder,Object.values(disk.will)],[1,[],HERO,['观望']])
+  assert.doesNotMatch(s.state.writer.join(''), /她收下了匕首/)
+})
+
+test('PR314 · 取消后的裁判重试耗尽，未使用旧票，未耗回合或骰点', async () => {
+  const text = '交出匕首', old = fullJudge({acts:[act(text,'give','F2')]},text)
+  const s = await start([old, {}])
+  const first = await s.api('act',{save:s.save,text})
+  const result = await s.api('resolve',{save:s.save,actionId:first.card.actionId,choice:'confirm',confirms:{'give:F2':false}})
+  assert.equal(result.code,'JUDGE_FAILED')
+  assert.deepEqual([s.state.calls.length,s.saved().turn,s.saved().dice.cursor,s.state.writer.length],[1+BUDGET,0,0,0])
+})
+
+test('PR314 · 条件动作只在触发时移动，回执和执笔没有虚构喊话', () => {
+  const sc = SC[YARD], text = '挪步'
+  const acts = [{...act(text),g_when:{kind:'event',event:'attack',target:sc.npc}}]
+  const move = fx('move',HERO,'yard')
+  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[move]}).fault,/f_act/)
+  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:'A99'}]}).fault,/A99/)
+  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:1}]}).bad.join(),/f_act/)
+  for (const hit of [true,false]) {
+    const S = newSession(YARD)
+    const effects = [{...move,f_act:'A1'}]
+    if (hit) effects.push({...fx('strike',HERO,'counter'), f_act:''})
+    const plan = only(S,sc,text,{acts,effects})
+    const res = go(S,sc,plan)
+    assert.deepEqual(res.lines,plan.preview.success)
+    assert.equal(S.world.pos[HERO],hit?'yard':'hall')
+    assert.deepEqual(res.receipts.map(a=>a.channel),hit?['action']:[])
+    const writer = JSON.stringify(writerPrompt(S,sc,plan,res,'').messages)
+    assert.doesNotMatch(writer,/喊了一声/)
+    assert.equal(writer.includes('挪步'),hit)
+  }
+})
+
+test('PR314 · after 等前项完成，on_success 等成功，未触发的前项不能触发后项', () => {
+  const sc = SC[YARD], text = '推门挪步'
+  for (const [kind,route,blocked,moved] of [['after','fail',false,true],['on_success','fail',false,false],['on_success','auto',false,true],['after','auto',true,false]]) {
+    const S = newSession(YARD), first = act('推门')
+    if (blocked) first.g_when = {kind:'event',event:'attack',target:sc.npc}
+    const acts = [first,{...act('挪步'),g_when:{kind,refAct:'A1'}}]
+    const plan = only(S,sc,text,{acts,route,effects:[{...fx('move',HERO,'yard'),f_act:'A2'}]})
+    const res = go(S,sc,plan)
+    assert.equal(S.world.pos[HERO],moved?'yard':'hall')
+    assert.equal(res.receipts.some(a=>a.actId==='A2'),moved)
+  }
+})
+
+test('PR314 · 一次通行不带到湖畔，短时术法按行动回合到期，状态与险情上限读配置', () => {
+  const S = newSession(YARD), sc = SC[YARD], text = '示意'
+  S.hero.charges = TUNE.communication.spellCost
+  const acts = [act(text)]
+  go(S,sc,only(S,sc,text,{acts,effects:[fx('passage',''),fx('spell','','cast'),fx('status',sc.npc,'迟疑',6),fx('hazard','yard','fire',6)]}))
+  assert.deepEqual([S.world.npc.status[0].ttl,S.world.zones.yard.hazard.ttl],[TUNE.battle.statusTtlMax,TUNE.battle.ttlMax])
+  assert.ok(S.passage)
+  const until = S.turn + TUNE.communication.spellTurns
+  nextStage(S,sc)
+  assert.equal(S.passage,undefined)
+  assert.equal(S.spell.until,until)
+  const context = judgePrompt(S,sc,text).messages.at(-1).content
+  assert.doesNotMatch(context,/"通行":/)
+  assert.match(context,/"术法":/)
+  while (S.turn < until) go(S,sc,only(S,sc,text,{acts}))
+  assert.equal(S.spell,undefined)
+})
+
+test('PR314 · 记录零气血追击风险，不自行添加伤势描述或强制撤退', () => {
+  const S = newSession(YARD), sc = SC[YARD], text = '挥刀'
+  S.world.npc.guard = 0
+  S.world.npc.hp = 1
+  const res = go(S,sc,only(S,sc,text,{acts:[act(text)],effects:[fx('damage',sc.npc,'heavy')]}))
+  assert.doesNotMatch(res.lines.join(''),/受了重创/)
+  assert.deepEqual([S.world.npc.hp,S.world.npc.tactic],[0,'pursue'])
+  nextStage(S,sc)
+  assert.match(judgePrompt(S,sc,text).messages.at(-1).content,/"气血":0/)
+})
+
+test('PR314 · 跨幕保留已结算的协议 5 事实，旧版确认卡不可直接执行', async () => {
+  const S = newSession(YARD), sc = SC[YARD]
+  S.commits.push({id:'C0',by:HERO,text:'明日赴约',state:'pending',protocol:5})
+  nextStage(S,sc)
+  assert.ok(judgePrompt(S,sc,'点头').messages.at(-1).content.includes('明日赴约'))
+  const s = await start([])
+  const r = await s.api('act',{save:s.save,text:'点头',protocol:5})
+  assert.deepEqual([r.code,s.state.calls.length,s.saved().turn],['STALE_PROTOCOL',0,0])
+})

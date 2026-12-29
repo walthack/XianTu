@@ -19,7 +19,7 @@ export const MEDIUM = {
   meta: "戏外",
   action: "动作",
 };
-const delayed = (w) => ["after", "on_success", "event"].includes(w?.kind);
+export const delayed = (w) => ["after", "on_success", "event"].includes(w?.kind);
 const kindOf = (a) =>
   a.class === "thought"
     ? "thought"
@@ -102,13 +102,20 @@ export function readTurn(read, J, need, selected, chosen, audience) {
         ]);
       if (chosen[dim] === "selected") to = [selected];
     }
+    // 在见证人分流之前统一引文读法。这里只标记说话人和渠道，不裁掉效果。
+    const speech = a.at.quoted || (a.at.broken && chosen.quote === "speech");
+    if (speech && !isSpeech(a.type)) {
+      a.type = "say";
+      a.ref = "";
+      channel = "direct";
+    }
     const item = { ...a, id, text, channel, to, literal: quote?.text || "", witnesses: c?.witnesses ?? to };
     if (a.class === "spell" && quote) {
-      messages.push({ ...item, id: id + "-voice", channel: "direct", type: "say", text: quote.text, when: { kind: "before" } });
+      messages.push({ ...item, id: id + "-voice", channel: "direct", type: "say", text: quote.text });
     }
     if (
       ["private", "visual", "sound", "writing"].includes(channel) ||
-      delayed(item.when) ||
+      (delayed(item.when) && isSpeech(a.type)) ||
       (isSpeech(a.type) &&
         ((!to.includes(need.people[0]) && !selected) ||
           !item.witnesses.includes(need.people[0]) ||

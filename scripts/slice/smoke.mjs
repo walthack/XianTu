@@ -130,7 +130,10 @@ async function palaceWindow(source) {
   const load = s => JSON.parse(JSON.stringify(s));
   const fresh = band => D.newSession(id, band);
   const act = (s, { text = "臣以自身安危担保，断不会泄密", type = "say", tracks = [], impact = false, route = "check" } = {}) => {
-    const j = D.normJudge({ understanding: "readable", read: "回放", acts: [{ text, type, ref: "" }], force: "na",
+    const ref = type === "fulfil" ? s.commits.find(c => c.by === "cheng_zongyang" && c.state === "pending").id : "";
+    const j = D.normJudge({ understanding: "readable", read: "回放", acts: [{ text, type, ref }], force: "na",
+      dc: 15, result: { success: "应下。", great: "应允。", fail: "未成。", crit_fail: "失手。" },
+      effects: [], great: [], fail: [], critical: [],
       route, ask: "none", block: "none", stake: { kind: route === "check" ? "belief" : "none", tier: "concede", stat: "智谋", leverage: "none", risk: "high", share: 0 },
       tracks, impacts: impact ? [{ id: sc.npc, tier: 3, ev: text }] : [] });
     const { plan, fault } = D.buildPlan(s, sc, text, j);
@@ -158,8 +161,11 @@ async function palaceWindow(source) {
   act(mid, { tracks: ["intel_movement", "stance_neutral"] });
   advance(mid); earn();
   act(mid, { text: "臣答应亲自禀明前因", type: "promise" });
+  const before = mid.rel[sc.npc].affinity;
   act(mid, { text: "臣依约禀明前因", type: "fulfil" });
-  check("平常 · 从零经好感票和履约进高档", source.affinityBands.bandOf(mid.rel[sc.npc].affinity) === "high", String(mid.rel[sc.npc].affinity));
+  check("履约只核销对应承诺，不在裁判票外另加情分", mid.commits.some(c => c.state === "fulfilled") && mid.rel[sc.npc].affinity === before);
+  act(mid, { tracks: [sc.tracks.ally.key] });
+  check("平常 · 从零经好感票和裁判指定的暗盟进高档", source.affinityBands.bandOf(mid.rel[sc.npc].affinity) === "high", String(mid.rel[sc.npc].affinity));
   advance(mid);
   check("高档 · 04 预警少损，09 放行资格锁定", mid.hero.hp === 94 && mid.window.benefits.pass_neutral && facts(mid).includes(b04));
   mid.rel[sc.npc].affinity = 0;

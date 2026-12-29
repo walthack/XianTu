@@ -140,26 +140,24 @@ test('主库变体不覆盖动作骰果和伤害，隔区不追加补步', () =>
   }
 })
 
-test('引号 · 成对引号里的字只作台词：不耗石凳、不腾挪，裁判硬报成动作也发动不了', () => {
-  const { input, expected } = controls.bench
-  for (const judge of [
-    { n_read: '嘴上说要扔石凳', f_route: 'talk', b_acts: [{ a_text: '我扔石凳', b_type: 'say', c_ref: '' }], n_touch: [], o_force: 'na' },
-    { n_read: '抄起石凳砸过去', f_route: 'check', b_acts: [{ a_text: '我扔石凳', b_type: 'deed', c_ref: '' }], h_stake: { a_kind: 'maneuver', b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, j_effects: [{ a_op: 'object', b_target: 'bench', c_value: 'used', d_text: '', e_ttl: 0 }, { a_op: 'damage', b_target: NPC, c_value: '20', d_text: '', e_ttl: 0 }], n_touch: [], o_force: 'na' },
-  ]) {
+test('引号只决定台词，见证人分流不改变裁判指定的后果', () => {
+  for (const witnesses of [[], [NPC]]) {
     const s = yardYard()
-    const npcBefore = clone(s.world.npc)
-    const [{ plan }] = readings(s, input, judge)
-    assert.deepEqual(plan.acts.map((a) => [a.type, a.at.quoted]), [['say', true]])
-    assert.deepEqual(plan.effects.filter((e) => e.op === 'object' || e.op === 'damage'), [])
-    commitAction(s, scene, plan, choice, plan.route === 'check' ? 'great' : null)
-    const { zone, state } = s.world.objects.bench
-    assert.deepEqual({ zone, state }, expected)
-    assert.deepEqual(s.world.npc.hp, npcBefore.hp)
-    assert.deepEqual(s.acts.map((a) => [a.type, a.evidence]), [['say', 'verbal']])
+    s.world.npc.guard = 0
+    const before = s.world.npc.hp
+    const { plan } = play(s, '「等一下」', {
+      acts: [{ text: '等一下', type: 'say', context: { speaker: 'hero', channel: 'direct', to: [NPC], witnesses, refSegment: null, refAct: '' } }],
+      effects: [{op:'status',target:NPC,value:'迟疑'}, {op:'damage',target:NPC,value:'light'}, {op:'object',target:'bench',value:'used'}],
+    })
+    assert.equal(plan.effects.length, 3)
+    assert.equal(s.world.npc.status[0].tag, '迟疑')
+    assert.ok(s.world.npc.hp < before)
+    assert.equal(s.world.objects.bench.state, 'used')
+    assert.deepEqual(s.acts.map(a => [a.type, a.evidence, a.witnesses]), [['say', 'verbal', witnesses]])
   }
 })
 
-test('引号 · 缺闭符不能触发动作；关掉判定卡也必出读法卡，账本跟着选定的读法走', () => {
+test('引号 · 缺闭符先选读法，主角言行按读法记录，效果按判词执行', () => {
   const input = '「我扔石凳'
   const judge = { n_read: '扔石凳', f_route: 'check', b_acts: [{ a_text: '我扔石凳', b_type: 'deed', c_ref: '' }], h_stake: { a_kind: 'maneuver', b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'low', f_share: 0 }, j_effects: [{ a_op: 'object', b_target: 'bench', c_value: 'used', d_text: '', e_ttl: 0 }], n_touch: [], o_force: 'na' }
   const s = yardYard()
@@ -167,12 +165,12 @@ test('引号 · 缺闭符不能触发动作；关掉判定卡也必出读法卡�
   assert.deepEqual(list.map((x) => x.id), ['speech', 'plain'])
   const [speech, plain] = list.map((x) => x.plan)
   assert.deepEqual(speech.acts.map((a) => a.type), ['say'], '当台词读：只是说出口的话')
-  assert.deepEqual(speech.effects.filter((e) => e.op !== 'will'), [], '只剩说话的那一份：不动石凳')
+  assert.deepEqual(speech.effects, plain.effects)
   assert.deepEqual(plain.acts.map((a) => a.type), ['deed'], '当没有这个引号读：照字面的动作判')
   const a = clone(s), b = clone(s)
   commitAction(a, scene, speech, choice, speech.route === 'check' ? 'success' : null)
   commitAction(b, scene, plain, choice, 'success')
-  assert.equal(a.world.objects.bench.state, 'intact')
+  assert.equal(a.world.objects.bench.state, 'used')
   assert.equal(b.world.objects.bench.state, 'used')
 
   // 未闭的外层引文里夹着一段闭合的内层引文：内层照样只是台词，整句仍须确认
@@ -513,7 +511,7 @@ function scenario(row, distance = null) {
     add('send', 'ability', '私传')
     Object.assign(sc.caps.communication, { private: true, privateAbility: 'send' })
   }
-  if (id === 'B6') {
+  if (['B1','B6'].includes(id)) {
     add('art', 'ability', '术法')
     Object.assign(sc.caps.communication, { spell: true, spellAbility: 'art' })
     sc.hero.charges = src.tuning.communication.spellCost
@@ -531,7 +529,7 @@ function scenario(row, distance = null) {
     Object.assign(extra, {
       route: 'check',
       stake: { kind: 'maneuver', stat: '身法' },
-      effects: [{ op: 'move', target: HERO, value: 'yard' }],
+      effects: [{ op: 'move', target: HERO, value: 'yard', act: id === 'E7' ? 'A1' : '' }],
     })
   if (id === 'E5') Object.assign(extra, { route: 'check', stake: { kind: 'combat', stat: '身法' }, ask: 'harm' })
   return { src, sc, ticket: fullJudge({ acts, ...extra }), target: id === 'D3' ? NPC : undefined }
@@ -643,7 +641,7 @@ test('条件只按模型指定的攻击事件触发，保底不扣血也算一�
     const {src,sc,ticket}=scenario(row)
     bindSource(src)
     const s=yardYard(1)
-    if(hit) ticket.effects=[strike('expose')]
+    if(hit) ticket.effects=[{...strike('expose'), act:''}]
     const plan=planAll(s,sc,row.input,normJudge(ticket)).list[0].plan
     const r=commitAction(s,sc,plan,choice,null)
     assert.equal(s.hero.hp,1)

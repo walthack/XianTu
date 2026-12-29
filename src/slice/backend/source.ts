@@ -67,7 +67,7 @@ export interface SliceTuning {
   /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害、
    *  死气倒冲（qiBacklash：超出稳妥分量的每点折多少气血 hpRatio、没做成时的倍数 failMult、超出多少算重 heavyOver、轻重两档各损几层经脉）。 */
   battle: {
-    damage: Record<string, number>; hitMaxRatio: number; dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
+    damage: Record<string, number>; hitMaxRatio: number; dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; ttlMax: number; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
   pursuit: { counter: number; expose: number; hpFloor: number };
   window: {
     ambush: { hpLoss: { none: number; warn: number; pre_fortify: number } };
@@ -95,6 +95,7 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(int(t.battle?.dc?.combat, 1) && int(t.battle?.dc?.maneuver, 1), 'battle.dc 的 combat、maneuver 须是正整数');
   const mul = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 1;
   need(mul(t.battle?.damageUp?.offBalance) && mul(t.battle?.damageUp?.great), 'battle.damageUp 的 offBalance、great 须是不小于 1 的数');
+  need(int(t.battle?.ttlMax, 1), 'battle.ttlMax 须是正整数');
   need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
   need(int(t.battle?.hazardDamage, 0), 'battle.hazardDamage 须是非负整数');
   const qb = t.battle?.qiBacklash;

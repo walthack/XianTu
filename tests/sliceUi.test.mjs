@@ -182,7 +182,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.doesNotMatch(p.html(), /必大成功|成功<\/b>|难度/, '未遂：不展示成功档、成功率与强骰')
     await going
     assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.reading, DO)
-    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, 'risk-p5', '代价卡的回执记号原样带回')
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, `risk-p${createSource().tuning.judge.protocol}`, '代价卡的回执记号原样带回')
     assert.equal(p.T.st.card, null)
     assert.equal(p.T.st.view.hero.hp, 68)
     await p.settle()

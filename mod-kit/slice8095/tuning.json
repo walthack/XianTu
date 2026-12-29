@@ -56,7 +56,7 @@
    }
   },
   "judge": {
-   "protocol": 5,
+   "protocol": 6,
    "retryBudget": 3,
    "sameRouteAttempts": 2,
    "numPredict": 2048,
@@ -79,6 +79,7 @@
     "offBalance": 1.3,
     "great": 1.25
    },
+   "ttlMax": 3,
    "statusTtlMax": 2,
    "hazardDamage": 15,
    "qiBacklash": {

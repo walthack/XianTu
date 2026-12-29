@@ -822,7 +822,8 @@ async function checkWindow(page, base, check, judge) {
     await tid('send-button').click()
     await tid('judgement-roll').waitFor()
     if (track === 'hook_private_talk') {
-      check('深交 · 判定卡关系因子', (await tid('card-relation').innerText()).includes('-2'))
+      const factors = await p.locator('.judgement-preflight-factors').innerText()
+      check('深交 · 保留裁判难度，不重复计入情分', factors.includes('裁判难度 13') && await tid('card-relation').count() === 0)
       await shot('03-relation')
     }
     await tid('judgement-roll').click()
