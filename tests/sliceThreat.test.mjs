@@ -12,6 +12,8 @@ const SCENES = readJson('mod-kit/slice8095/scenes.json')
 const PRESENT = readJson('mod-kit/slice8095/presentation.json')
 const SCOPE = readJson('mod-kit/slice8095/scope.json')
 const LOCK = readJson('scripts/slice/assets.lock.json')
+// 在确认过的原图上独立取样，避免拿热区本身推算命中点。
+const fightPoints = readJson('tests/fixtures/slice-sudaji-fight.json').points
 const source = createSource()
 const catalog = source.publicCatalog()
 const T = createThreat(catalog)
@@ -260,6 +262,10 @@ test('内院追杀：三种危机态使用动作立绘和对应部位，脱险�
   const held = { field: { foe: { mode: 'pursue', status: ['受制'] } } }
   for (const v of [yard('pursue'), yard('guard'), yard('pursue', held)]) {
     const s = T.showFor(v, D.ART[id])
+    if (v.field.foe.mode === 'guard') {
+      assert.equal(s.lead, 'su_daji_fight')
+      continue
+    }
     assert.equal(s.lead, 'su_daji_chase_v2')
     // 取自 987 × 1400 原画的下颌、前手、后手、颈链、衣袖。
     for (const [x, y, zone] of [[500, 493, 'head'], [260, 880, 'hands'], [905, 671, 'hands'], [507, 534, 'neck'], [360, 619, 'attire']])
@@ -285,7 +291,8 @@ test('湖畔与磨坊：追击、转守、受制用动作图，甩开与退走�
       const v = view(id, stage, mode), s = T.showFor(v, D.ART[id])
       assert.equal(s.bg, bg)
       if (stage !== 2 && ['pursue', 'guard', 'hesitate'].includes(mode)) {
-        assert.deepEqual([s.lead, s.expr, s.state.tone], ['su_daji_chase_v2', 'angry', 'danger'])
+        assert.deepEqual([s.lead, s.expr, s.state.tone], [mode === 'guard' ? 'su_daji_fight' : 'su_daji_chase_v2', 'angry', 'danger'])
+        if (mode === 'guard') continue
         for (const [x, y, zone] of [[500, 493, 'head'], [260, 880, 'hands'], [905, 671, 'hands'], [507, 534, 'neck']])
           assert.equal(hitLead(I, v, s, x / 987, y / 1400).zone, zone)
         continue
@@ -1133,23 +1140,39 @@ test('封门脱出后查看苏妲己：写的是回想，不写隔着门还看�
   assert.doesNotMatch(lamp.join(''), /那一盏|窗板/)
 })
 
+test('交战图只登记在三幕，逐幕验证双手、颈肩、头面与衣着的原图采样点', () => {
+  const acts = SCOPE.scenes.flatMap(sc => sc.acts.flatMap((act, i) => act.assetRefs.includes('lead:su_daji_fight') ? [[sc.id, i]] : []))
+  assert.deepEqual(acts, [['v7:sudaji', 0], ['v7:sudaji', 1], ['v7:mill', 0]])
+  assert.match(LOCK.files['art/lead/su_daji_fight.webp'], /^[a-f0-9]{64}$/)
+  for (const [id, i] of acts) {
+    const { I, D } = stageKit(id, i), v = view(id, i, 'guard'), show = T.showFor(v, D.ART[id])
+    assert.equal(show.lead, 'su_daji_fight')
+    for (const [zone, points] of Object.entries(fightPoints)) for (const point of points)
+      assert.equal(hitLead(I, v, show, ...point).zone, zone, `${id}#${i} @ ${point}`)
+  }
+})
+
 test('三幕交战：实际命中的立绘决定手部四层、衣袖与续看进度', () => {
   for (const [, id, i] of ACTS) {
     const { I, D } = stageKit(id, i), v = view(id, i, 'guard'), c = ctx(v)
     const show = T.showFor(v, D.ART[id]), seen = {}
-    const hand = hitLead(I, v, show, 260 / 987, 880 / 1400)
+    const hand = hitLead(I, v, show, ...fightPoints.hands[0])
     const plain = hitLead(I, v, { lead: 'su_daji' }, 0.37, 0.44)
-    const sleeve = hitLead(I, v, show, 360 / 987, 619 / 1400)
+    const sleeve = hitLead(I, v, show, ...fightPoints.attire[0])
     assert.match(I.look(seen, plain, c, {}).text, /一手抬在胸前/)
     const layers = I.layersFor(hand, c, {}).layers
     assert.equal(layers.length, 4)
-    for (const [n, re] of [/一手向前探出/, /^细看.*脉门/, /^看得再久些.*反拿/, /^你的目光停久了.*一合/].entries()) {
+    for (const [n, re] of [/横在胸前.*腰侧/, /咽喉.*手腕/, /腰侧的手腕.*转了半圈/, /五指.*一合.*脉门/].entries()) {
       const r = I.look(seen, hand, c, {})
       assert.equal(r.n, n + 1)
       assert.match(r.text, re)
     }
-    assert.doesNotMatch(layers.join(''), /收了回来|横在胸前|沉在腰侧/)
-    assert.match(I.look(seen, sleeve, c, {}).text, /广袖却还扬在半空/)
+    const clothes = I.layersFor(sleeve, c, {}).layers
+    assert.equal(clothes.length, 4)
+    for (const [n, re] of [/狐裘绕过腰带/, /广袖一高一低/, /腰侧的狐裘/, /送进她掌里/].entries()) assert.match(clothes[n], re)
+    assert.doesNotMatch([...layers, ...clothes].join(''), /向前探出|张在身后|扬在半空|搭着狐裘/)
+    const old = hitLead(I, v, { lead: 'su_daji_chase_v2' }, 260 / 987, 880 / 1400)
+    assert.match(I.look(seen, old, c, {}).text, /一手向前探出/)
     assert.equal(I.look(seen, plain, c, {}).n, 2)
     assert.ok(I.look(seen, hand, c, {}).capped)
   }
@@ -1187,8 +1210,8 @@ test('三幕按实图查看：冷档颈肩、受制手部和头面只在动作�
     const pair = (mode, zone, expr = 'neutral') => {
       const v = view(id, i, mode, { expr }), { show, c } = liveCtx(I, D, v)
       const [a, b] = points[zone]
-      const action = hitLead(I, v, show, ...a), plain = hitLead(I, v, { lead: 'su_daji' }, ...b)
-      assert.deepEqual([show.lead, action.zone, plain.zone], ['su_daji_chase_v2', zone, zone])
+      const action = hitLead(I, v, show, ...(mode === 'guard' ? fightPoints[zone][0] : a)), plain = hitLead(I, v, { lead: 'su_daji' }, ...b)
+      assert.deepEqual([show.lead, action.zone, plain.zone], [mode === 'guard' ? 'su_daji_fight' : 'su_daji_chase_v2', zone, zone])
       const fresh = readAll(I, action, c), original = readAll(I, plain, c)
       assert.deepEqual([fresh.length, fresh.at(-1)], [original.length, original.at(-1)])
       assert.deepEqual(original, readAll(I, char('su_daji', zone), c), '没有立绘键也保留原文')
@@ -1199,21 +1222,31 @@ test('三幕按实图查看：冷档颈肩、受制手部和头面只在动作�
     for (const mode of ['pursue', 'guard']) {
       const neck = pair(mode, 'neck'), head = pair(mode, 'head')
       assert.equal(neck.fresh.length, 5)
-      assert.match(neck.fresh[1], /金链.*荡了起来/)
-      assert.match(neck.fresh[2], /向前探出的五指.*看够了没有/)
-      assert.match(neck.fresh[3], /指尖.*我数到三/)
+      if (mode === 'guard') {
+        assert.match(neck.fresh[0], /横起的手背/)
+        assert.match(neck.fresh[1], /肩头却已稳住/)
+        assert.match(neck.fresh[2], /护住咽喉/)
+        assert.match(neck.fresh[3], /腰侧的手指/)
+        assert.match(head.fresh[1], /连头也没偏/)
+        assert.match(head.fresh[2], /耳珰直直垂着/)
+        assert.doesNotMatch([...head.fresh, ...neck.fresh].join(''), /前扑|一跃而起|向前探出|飞扬的鬓发/)
+      } else {
+        assert.match(neck.fresh[1], /金链.*荡了起来/)
+        assert.match(neck.fresh[2], /向前探出的五指.*看够了没有/)
+        assert.match(neck.fresh[3], /指尖.*我数到三/)
+        assert.match(head.fresh[1], /鬓发和白绢流苏一齐向后扬开/)
+        assert.match(head.fresh[2], /耳珰从飞扬的鬓发间/)
+      }
       assert.match(neck.original[2], /抬在胸前.*按住了锁骨间的坠子/)
-      assert.match(head.fresh[1], /鬓发和白绢流苏一齐向后扬开/)
-      assert.match(head.fresh[2], /耳珰从飞扬的鬓发间/)
       assert.match(head.original[1], /流苏却纹丝不乱/)
       assert.match(head.original[2], /耳珰静静垂着/)
-      for (const part of [head, neck]) assert.equal(I.look(seen, part.action, part.c, {}).n, mode === 'pursue' ? 1 : 2)
+      for (const part of [head, neck]) assert.equal(I.look(seen, part.action, part.c, {}).n, 1, '不同姿势的专文分开计层')
       const surprised = pair(mode, 'head', 'surprised')
       assert.deepEqual(surprised.fresh, surprised.original)
     }
     for (const expr of ['happy', 'bliss']) {
       const smile = pair('guard', 'head', expr)
-      assert.match(smile.fresh[2], /白绢流苏从鬓边扬了起来/)
+      assert.match(smile.fresh[2], /簪花稳稳当当/)
       assert.match(smile.original[2], /流苏也垂得笔直/)
       const chase = pair('pursue', 'head', expr)
       assert.deepEqual(chase.fresh, chase.original)
