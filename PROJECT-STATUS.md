@@ -7,7 +7,7 @@
 
 ## 2026-12-29 8095 苏妲己追杀立绘 v2
 
-`feat/slice-sudaji-chase-portrait-v2` 通过[按态配置](docs/slice-8095.md)接入桌面内院追杀立绘。追击、交战和暂被牵制时显示 v2，脱险等状态还原。独立素材根校验 58 项，[指定测试](tests/sliceThreat.test.mjs)所在测试集 365 项、带图冒烟 117 项通过，院门、廊下灯笼、石凳可点。未合并，未部署。
+[PR #303](https://github.com/walthack/XianTu/pull/303)（`feat/slice-sudaji-chase-portrait-v2`）仅在桌面端内院追杀第 0 幕的追击、交战和暂被牵制时显示 v2。[查看范围跟随实际立绘](docs/slice-8095.md)，磨坊及第 1、2 幕保留原图和原范围。[回归测试](tests/sliceThreat.test.mjs)覆盖跨场、跨幕与其他角色，独立素材根校验 58 项，桌面冒烟 118 项通过，含同态换图前后实点手部。未合并，未部署。
 
 ## 2026-12-29 8095 对话／动作第三批乙
 

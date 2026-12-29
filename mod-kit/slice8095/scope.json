@@ -130,8 +130,7 @@
      "inspectRef": "v7:sudaji",
      "assetRefs": [
       "scene:street__night",
-      "lead:su_daji",
-      "lead:su_daji_chase_v2"
+      "lead:su_daji"
      ],
      "tuningRef": "default"
     },
@@ -154,8 +153,7 @@
      "inspectRef": "v7:sudaji",
      "assetRefs": [
       "scene:street",
-      "lead:su_daji",
-      "lead:su_daji_chase_v2"
+      "lead:su_daji"
      ],
      "tuningRef": "default"
     }

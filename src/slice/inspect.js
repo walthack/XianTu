@@ -85,14 +85,16 @@ export function createInspect(D, B) {
       o = def && def.tiers && def.tiers[k]
     return o ? { ...def, ...o } : def
   }
-  // threat：眼下的危机态。那一态若给部位另配了范围（换了姿势的全身立绘），命中跟着用那一份，和正文读的是同一份定义
-  function zoneAt(cfg, u, v, threat) {
-    const z = (k) => byThreat(cfg[k], threat)
+  // 只用实际显示的全身立绘覆盖范围。未配该图时沿用危机态或常态范围，文案仍按危机态取。
+  function zoneAt(cfg, u, v, threat, lead) {
     for (const s of cfg.special || []) if (inRects(s.rects, u, v)) return { zone: `special:${s.id}`, def: s }
-    if (inRects(z('head').rects, u, v)) return { zone: 'head', def: z('head') }
-    if (inRects(z('hands').rects, u, v)) return { zone: 'hands', def: z('hands') }
-    if (cfg.neck && inRects(z('neck').rects, u, v)) return { zone: 'neck', def: z('neck') }
-    return { zone: 'attire', def: z('attire') }
+    for (const zone of ['head', 'hands', 'neck']) {
+      const def = byThreat(cfg[zone], threat)
+      if (!def) continue
+      const rects = lead && def.rectsByLead?.[lead]
+      if (inRects(rects || def.rects, u, v)) return { zone, def: rects ? { ...def, rects } : def }
+    }
+    return { zone: 'attire', def: byThreat(cfg.attire, threat) }
   }
   function sceneCfg(sceneId, stage, clock, threat, things) {
     const sc = SCENES[sceneId],
@@ -165,7 +167,7 @@ export function createInspect(D, B) {
       const cfg = charCfg(f.id, scene, stage),
         a = f.alpha ? f.alpha(p[0], p[1]) : null
       if (a == null ? !inRect(cfg.body, p[0], p[1]) : a <= ALPHA_MIN) continue // 透明：穿到下一层
-      const z = zoneAt(cfg, p[0], p[1], o.threat)
+      const z = zoneAt(cfg, p[0], p[1], o.threat, f.lead)
       return {
         key: `char:${f.id}:${z.zone}`,
         kind: 'char',

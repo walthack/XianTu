@@ -1135,10 +1135,11 @@ export function createShell(window, boot) {
       .map((x) => (x.endsWith('%') ? parseFloat(x) / 100 : 0.5))
     return [Number.isFinite(p[0]) ? p[0] : 0.5, Number.isFinite(p[1]) ? p[1] : 0.5]
   }
-  function imgFig(id, img) {
+  function imgFig(id, img, lead) {
     const cs = window.getComputedStyle(img)
     return {
       id,
+      lead,
       el: img,
       box: img.getBoundingClientRect(),
       nat: { w: img.naturalWidth, h: img.naturalHeight },
@@ -1171,7 +1172,7 @@ export function createShell(window, boot) {
         sil = lead.querySelector('svg.un-sil')
       if (img) {
         if (img.complete && img.naturalWidth && Number(window.getComputedStyle(img).opacity) > 0.05)
-          out.push(imgFig(leadId(v), img))
+          out.push(imgFig(leadId(v), img, lead.dataset.k))
       } else if (sil) out.push({ id: v.npc.id, sil: true, el: sil, hit: (x, y) => silHit(sil, x, y) })
     }
     if (art.lead && seen(stand) && stand.classList.contains('on')) {

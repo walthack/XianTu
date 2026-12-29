@@ -509,11 +509,17 @@ async function checkThreat(page, check) {
         }
       return null
     }, zone.includes(':') ? zone : 'char:su_daji:' + zone)
-  const look = async (zone) => {
+  const look = async (zone, point) => {
     if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
       await page.locator('[data-verb=look]').click()
     await ready()
-    const at = await spot(zone)
+    // 桌面全身图按原比例显示。指定原图坐标时直接点击，避免从命中结果反查点位掩盖范围错位。
+    const at = point
+      ? await page.locator('#sc-lead img').evaluate((img, [u, v]) => {
+          const r = img.getBoundingClientRect()
+          return [r.left + u * r.width, r.top + v * r.height]
+        }, point)
+      : await spot(zone)
     await page.mouse.click(at[0], at[1])
     return { text: await page.locator('#v7-say').innerText(), ...(await now()) }
   }
@@ -583,14 +589,21 @@ async function checkThreat(page, check) {
     fight.lead.endsWith(`/${YARD.lead}.webp`) && fight.bg === first(YARD.bg) && fight.state === 'fight' && fight.badge.includes('交战中'),
     JSON.stringify(fight),
   )
-  // 替身验证完空值回落，后续切换用当幕真实配置和相应姿势的查看范围。
-  await turn({ mode: 'guard', tactic: '守势', status: [] })
-  const attire = await look('attire'),
-    hands = await look('hands')
+  const original = await look('hands', [0.37, 0.44])
   await page.keyboard.press('Escape')
   check(
-    '交战中查看苏妲己：衣着与手部第一层是守势文案，不回平日文案',
-    attire.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
+    '交战时显示原图：实点胸前的手读到守势文案',
+    original.lead.endsWith(`/${YARD.lead}.webp`) && original.text.includes('收了回来'),
+    original.text.slice(0, 30),
+  )
+  // 同一交战态换回真实配置，实点动作图的前手，查看层数沿用。
+  await turn({ mode: 'guard', tactic: '守势', status: [] })
+  const attire = await look('attire'),
+    hands = await look('hands', [260 / 987, 880 / 1400])
+  await page.keyboard.press('Escape')
+  check(
+    '交战时换回动作图：实点前手续看守势文案，衣着也按交战态读取',
+    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('封着你的来路'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
   // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈

@@ -244,27 +244,65 @@ test('按危机态选全身立绘与背景：配置位在当幕美术配置里�
   }
 })
 
+// 与桌面查看一样，角色编号和当前全身立绘键分开传。这里按不透明像素测范围，实图透明度另由桌面冒烟验证。
+function hitLead(I, v, show, x, y) {
+  const fig = {
+    id: v.npc.id, lead: show.lead, box: { left: 0, top: 0, width: 1, height: 1 },
+    nat: { w: 1, h: 1 }, fit: 'fill', pos: [0.5, 0.5], alpha: () => 255,
+  }
+  return I.hitTest({ scene: v.scene, stage: v.stage.index, x, y, figs: [fig], threat: show.state?.id })
+}
+
 test('内院追杀：三种危机态使用动作立绘和对应部位，脱险、收幕、结局还原', () => {
-  const id = 'v7:sudaji', { D, I } = stageKit(id, 0), cfg = I.charCfg('su_daji', id, 0)
-  const show = (mode, over) => T.showFor(view(id, 0, mode, over), D.ART[id])
+  const id = 'v7:sudaji', { D, I } = stageKit(id, 0)
+  const yard = (mode, over) => view(id, 0, mode, over)
   const held = { field: { foe: { mode: 'pursue', status: ['受制'] } } }
-  for (const s of [show('pursue'), show('guard'), show('pursue', held)]) {
+  for (const v of [yard('pursue'), yard('guard'), yard('pursue', held)]) {
+    const s = T.showFor(v, D.ART[id])
     assert.equal(s.lead, 'su_daji_chase_v2')
     // 取自 987 × 1400 原画的下颌、前手、后手、颈链、衣袖。
     for (const [x, y, zone] of [[500, 493, 'head'], [260, 880, 'hands'], [905, 671, 'hands'], [507, 534, 'neck'], [360, 619, 'attire']])
-      assert.equal(I.zoneAt(cfg, x / 987, y / 1400, s.state.id).zone, zone, `${s.state.id} @ ${x},${y}`)
+      assert.equal(hitLead(I, v, s, x / 987, y / 1400).zone, zone, `${s.state.id} @ ${x},${y}`)
   }
-  for (const s of [show(null), show('search'), show('withdraw'), show('pursue', { stage: { index: 0, done: true } }), show('guard', { ending: { title: '终' } })]) {
+  for (const v of [yard(null), yard('search'), yard('withdraw'), yard('pursue', { stage: { index: 0, done: true } }), yard('guard', { ending: { title: '终' } })]) {
+    const s = T.showFor(v, D.ART[id])
     assert.equal(s.lead, 'su_daji')
-    assert.equal(I.zoneAt(cfg, 0.37, 0.44, s.state?.id).zone, 'hands')
+    assert.equal(hitLead(I, v, s, 0.37, 0.44).zone, 'hands')
   }
 })
 
-test('另一角色只配危机态立绘即可换图，未配的状态仍用自己的常态图', () => {
-  const id = 'v7:yuncangfeng', { D } = stageKit(id, 0)
+test('磨坊和内院后续幕：即使同为追击、交战或牵制，原图仍按原范围查看', () => {
+  for (const [id, stage] of [['v7:mill', 0], ['v7:sudaji', 1], ['v7:sudaji', 2]]) {
+    const { D, I } = stageKit(id, stage)
+    const cfg = I.charCfg('su_daji', id, stage)
+    assert.ok(!SCOPE.scenes.find(sc => sc.id === id).acts[stage].assetRefs.includes('lead:su_daji_chase_v2'))
+    // 第 2 幕实际无战场，也用模拟危机态验证数组末项的回落。
+    for (const mode of ['pursue', 'guard', 'hesitate', null]) {
+      const v = view(id, stage, mode), s = T.showFor(v, D.ART[id])
+      assert.equal(s.lead, 'su_daji')
+      for (const [x, y, zone] of [[0.37, 0.44, 'hands'], [0.48, 0.77, 'hands'], [0.5, 0.2, 'head'], [0.5, 0.35, 'neck']]) {
+        const t = hitLead(I, v, s, x, y)
+        assert.equal(t.zone, zone, `${id}#${stage} ${mode} @ ${x},${y}`)
+        assert.deepEqual(t.rects, cfg[zone].rects)
+        if (mode === 'pursue' && zone === 'hands') assert.match(I.look({}, t, ctx(v), {}).text, /指尖已经转过来对着你/)
+      }
+    }
+  }
+})
+
+test('另一角色只配立绘和部位即可换姿势，未配的图仍用原范围', () => {
+  const id = 'v7:yuncangfeng', { D, I, dyn } = stageKit(id, 0)
+  const who = dyn.cast.who.find(w => w.main).id
   const art = { ...D.ART[id], threat: { fight: { lead: 'yun_cangfeng_guard' } } }
-  const lead = (mode) => T.showFor(view(id, 0, mode, { npc: { id: art.lead, name: '云苍峰' } }), art).lead
-  assert.deepEqual([lead('guard'), lead('pursue'), lead(null)], ['yun_cangfeng_guard', 'yun_cangfeng', 'yun_cangfeng'])
+  const chars = { [who]: { ...dyn.inspect.chars[who], hands: { rectsByLead: { yun_cangfeng_guard: [[0.1, 0.5, 0.2, 0.6]] } } } }
+  const custom = createInspect(D, { inspect: { ...catalog.inspect, chars, scenes: {} } })
+  for (const mode of ['guard', 'pursue', null]) {
+    const v = view(id, 0, mode, { npc: { id: who, name: '云苍峰' } }), s = T.showFor(v, art)
+    assert.equal(s.lead, mode === 'guard' ? 'yun_cangfeng_guard' : 'yun_cangfeng')
+    assert.equal(hitLead(I, v, s, 0.5, 0.6).zone, 'hands', '未配置新范围时仍可查看原位置')
+    assert.equal(hitLead(custom, v, s, 0.5, 0.6).zone, mode === 'guard' ? 'attire' : 'hands')
+    assert.equal(hitLead(custom, v, s, 0.15, 0.55).zone, mode === 'guard' ? 'hands' : 'attire')
+  }
 })
 
 test('按危机态选图：同幕同神情 chase → fight → clear，配了图就换图，没配的态还原', () => {
@@ -283,8 +321,8 @@ test('按危机态选图：同幕同神情 chase → fight → clear，配了图
   const I = createInspect({ PEOPLE: people, CAST: {}, INTRO: {} },
     { inspect: { ...catalog.inspect, chars: { foe: { hands: { rects: [[0.3, 0.5, 0.7, 0.72]], text: ['平日的手。'], threat: { chase: { rects: [[0, 0, 1, 0.04]], text: ['举过头顶的手。'] } } } } }, scenes: {} } })
   const fig = { id: 'foe', box: { left: 0, top: 0, width: 100, height: 100 }, nat: { w: 100, h: 100 }, fit: 'fill', pos: [0.5, 0.5], alpha: () => 255 }
-  const hit = (threat) => I.hitTest({ scene: 'x', stage: 0, clock: '', x: 50, y: 2, figs: [fig], threat }).zone
-  assert.deepEqual([hit('chase'), hit('')], ['hands', 'attire'])
+  const hit = (threat, lead) => I.hitTest({ scene: 'x', stage: 0, clock: '', x: 50, y: 2, figs: [{ ...fig, lead }], threat }).zone
+  assert.deepEqual([hit('chase'), hit('chase', 'old_lead'), hit('')], ['hands', 'hands', 'attire'])
 })
 
 test('苏妲己本人由追击转守势（真实结算）：衣着与手部第一层是守势文案，不回平日文案', () => {

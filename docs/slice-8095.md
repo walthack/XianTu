@@ -44,7 +44,7 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE
 cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daji_chase_v2.webp" "$ASSET_SOURCE/art/lead/"
 ```
 
-`v7:sudaji` 第 0 幕「内院追杀」在追击（`chase`）、交战（`fight`）、暂被牵制（`held`）时使用 v2。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局用原图。三态均配置为单值，后续幕遇到同态也沿用 v2。头像和表情仍按原角色键读取。
+`v7:sudaji` 第 0 幕「内院追杀」在追击（`chase`）、交战（`fight`）、暂被牵制（`held`）时使用 v2。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局用原图。三态的 `lead` 均为 `["su_daji_chase_v2", ""]`，仅第 0 幕的 `assetRefs` 引用 v2。第 1、2 幕和 `v7:mill`（磨坊）即使处于相同危机态，也用原图和原部位范围。头像和表情仍按原角色键读取。
 
 ### 按危机态换全身立绘、背景与状态牌文字
 
@@ -54,9 +54,9 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daj
 
 1. 把透明 WebP 放进素材源的 `art/lead/`，在仓内 `scripts/slice/assets.lock.json` 的 `files` 中按字母序登记相对路径及 `shasum -a 256` 的结果。按上文同步新素材根和部署锁。
 2. 在 `presentation.json` 配置各态的 `lead`，并在 `scope.json` 每个用到该图的幕次的 `assetRefs` 中追加 `"lead:<新图键>"`。
-3. 若姿势变了，在 `inspect.json` 的 `chars.<原角色键>.<部位>.threat.<态>` 里补 `rects`，坐标按原图宽高归一化。部位范围按角色和状态读取，若只在某一幕换姿势，须同时核对该幕和其他幕的查看范围。
+3. 若姿势变了，在 `inspect.json` 的 `chars.<角色编号>.<部位>.rectsByLead.<立绘键>` 填矩形数组，部位可选 `head`、`hands`、`neck`。每个矩形按该图宽高归一化为 `[左, 上, 右, 下]`，例如 `chars.su_daji.hands.rectsByLead.su_daji_chase_v2`。桌面查看优先用实际显示的 `lead` 对应范围，未配时依次沿用 `threat.<态>.rects`、部位默认 `rects`。文案仍按原角色、幕和危机态读取。核对同一角色在其他幕和其他场的命中，尤其是同态显示不同图时。
 4. 更新上文素材数量，运行 `npm run build:slice` 和 `node scripts/slice/smoke.mjs`。实点头面、双手、颈肩、衣着与附近场景热区，确认换图和还原后都能命中。
-5. `tests/sliceThreat.test.mjs` 按配置核对各幕各态的图键、素材锁和立绘引用，并用原画上的具体位置检查苏妲己 v2。`scripts/slice/smoke-ui.mjs` 在桌面页面检查三态换图和脱险还原。新增其他角色无需改选图代码。
+5. `tests/sliceThreat.test.mjs` 按配置核对各幕各态的图键、素材锁和立绘引用，并用原画上的具体位置检查苏妲己 v2。`scripts/slice/smoke-ui.mjs` 在桌面页面检查三态换图和脱险还原，并在同一交战态分别点击原图、动作图的手部。新增其他角色无需改选图代码。
 
 阻住追击的状态（`threat.byStatus`：迟疑、目盲、受制）优先于战术显示为「暂被牵制」；热区可以用 `thing`＋`states` 按战场物件、出口的状态（已用、已毁、封死）换文案；`thing` 写区域名时，状态是 `threat.foeHere`（「对方在此」），用来按对方眼下所在的区域换文案。对方已退走（战术映射到 `threat.done` 那一态）之后，裁判那边仍记着最后的位置，展示层统一不再把对方算在任何一处：在场名单、查看环境时的 `{field}` 汇总、`foeHere` 都读 `src/slice/threat.js` 的 `fieldFor`／`fieldText`，界面不自己拼名单；本幕收束但对方没走的（例如封门脱出），对方仍在原处。危机态可以用 `threat.states[态].tier` 固定查看颈肩时的态度档位（追击、交战、被牵制为 `cold`）。部位正文按神情分（`{ 神情: [层] }`）时，危机态的 `text` 按神情合并：那一态只写要换的神情，没写的沿用原有那一套；写成数组则整套替换。裁判省略神情时结算也可能给出笑脸，所以凡是保留按神情分的态，都要给 `happy` 配一套当下的文案（`bliss` 没有单独的图，读 `happy`），不预设玩家刚说过话。危机查看文案只写当前状态看得出的东西：不断言此前有没有受击、对方有没有受伤、是谁先离开、物件是怎样用掉或毁掉的；被牵制那一态可能是目盲，不写对方看着你；也不由对方所在的区域推断双方距离和对方的视野，不写可挪动物件的固定位置和随数值变的护体、死气余量。`SLICE_INSPECT_MATRIX=<文件> node --test tests/sliceThreat.test.mjs` 会把三个危机幕各状态下玩家最终读到的全部查看文字写出来，改文案后通读这一份。危机效果的数值都在 `tuning.json` 的 `default.presentation.threat`。
 
