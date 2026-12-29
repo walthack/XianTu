@@ -16,6 +16,7 @@
         "messageEventId": "liuchao.event.qin_hook_fangshi_rumor"
       }
     ],
+    "settlesOpenLinesAs": "unresolved",
     "textKeys": {
       "label": "worldEvent.heimohaiFestival.label",
       "warning": "worldEvent.heimohaiFestival.warning",
