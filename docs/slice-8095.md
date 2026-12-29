@@ -62,7 +62,7 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daj
 
 1. 把透明 WebP 放进素材源的 `art/lead/`，在仓内 `scripts/slice/assets.lock.json` 的 `files` 中按字母序登记相对路径及 `shasum -a 256` 的结果。按上文同步新素材根和部署锁。
 2. 在 `presentation.json` 配置各态的 `lead`，并在 `scope.json` 每个用到该图的幕次的 `assetRefs` 中追加 `"lead:<新图键>"`。
-3. 若姿势变了，在 `inspect.json` 的 `chars.<角色编号>.<部位>.rectsByLead.<立绘键>` 填矩形数组，部位可选 `head`、`hands`、`neck`。每个矩形按该图宽高归一化为 `[左, 上, 右, 下]`，例如 `chars.su_daji.hands.rectsByLead.su_daji_chase_v2`。桌面查看优先用实际显示的 `lead` 对应范围，未配时依次沿用 `threat.<态>.rects`、部位默认 `rects`。动作姿势需要独立文案时，在同一部位的 `threat.<态>.textByLead.<立绘键>` 配分层文字数组。以实际命中图为准，没配时沿用该态的 `text`。专文另计已看层数，切回原图时接着原来的层数读。核对同一角色在其他幕和其他场的命中，尤其是同态显示不同图时。
+3. 若姿势变了，在 `inspect.json` 的 `chars.<角色编号>.<部位>.rectsByLead.<立绘键>` 填矩形数组，部位可选 `head`、`hands`、`neck`。每个矩形按该图宽高归一化为 `[左, 上, 右, 下]`，例如 `chars.su_daji.hands.rectsByLead.su_daji_chase_v2`。桌面查看优先用实际显示的 `lead` 对应范围，未配时依次沿用 `threat.<态>.rects`、部位默认 `rects`。动作姿势需要独立文案时，在提供当前正文的部位、`tiers.<档>` 或 `threat.<态>` 下配 `textByLead.<立绘键>`。与 `text` 一样，可写分层数组，或按神情只列要换的数组。以实际命中图为准，未配的图或神情沿用原文。危机态有自己的正文时，不套用其他档的专文。专文另计已看层数，切回原图时接着原来的层数读。核对同一角色在其他幕和其他场的命中，尤其是同态显示不同图时。
 4. 更新上文素材数量，运行 `npm run build:slice` 和 `node scripts/slice/smoke.mjs`。实点头面、双手、颈肩、衣着与附近场景热区，确认换图和还原后都能命中。
 5. `tests/sliceThreat.test.mjs` 按配置核对各幕各态的图键、素材锁和立绘引用，并用原画上的具体位置检查苏妲己 v2。`scripts/slice/smoke-ui.mjs` 在桌面页面检查三态换图和脱险还原，并在同一交战态分别点击原图、动作图的手部。新增其他角色无需改选图代码。
 

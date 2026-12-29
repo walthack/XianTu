@@ -1175,3 +1175,70 @@ test('湖畔的小舟热区跟随物件状态，湖畔和长街的环境文案�
     }
   }
 })
+
+test('三幕按实图查看：冷档颈肩、受制手部和头面只在动作图换文，普通图保留原层次', () => {
+  for (const [, id, i] of ACTS) {
+    const { I, D } = stageKit(id, i)
+    const points = {
+      head: [[500 / 987, 493 / 1400], [0.5, 0.2]],
+      neck: [[507 / 987, 534 / 1400], [0.5, 0.35]],
+      hands: [[260 / 987, 880 / 1400], [0.37, 0.44]],
+    }
+    const pair = (mode, zone, expr = 'neutral') => {
+      const v = view(id, i, mode, { expr }), { show, c } = liveCtx(I, D, v)
+      const [a, b] = points[zone]
+      const action = hitLead(I, v, show, ...a), plain = hitLead(I, v, { lead: 'su_daji' }, ...b)
+      assert.deepEqual([show.lead, action.zone, plain.zone], ['su_daji_chase_v2', zone, zone])
+      const fresh = readAll(I, action, c), original = readAll(I, plain, c)
+      assert.deepEqual([fresh.length, fresh.at(-1)], [original.length, original.at(-1)])
+      assert.deepEqual(original, readAll(I, char('su_daji', zone), c), '没有立绘键也保留原文')
+      assert.equal(I.seenKey(action, c) === I.seenKey(plain, c), fresh.join('') === original.join(''))
+      return { fresh, original, action, c }
+    }
+    const seen = {}
+    for (const mode of ['pursue', 'guard']) {
+      const neck = pair(mode, 'neck'), head = pair(mode, 'head')
+      assert.equal(neck.fresh.length, 5)
+      assert.match(neck.fresh[1], /金链.*荡了起来/)
+      assert.match(neck.fresh[2], /向前探出的五指.*看够了没有/)
+      assert.match(neck.fresh[3], /指尖.*我数到三/)
+      assert.match(neck.original[2], /抬在胸前.*按住了锁骨间的坠子/)
+      assert.match(head.fresh[1], /鬓发和白绢流苏一齐向后扬开/)
+      assert.match(head.fresh[2], /耳珰从飞扬的鬓发间/)
+      assert.match(head.original[1], /流苏却纹丝不乱/)
+      assert.match(head.original[2], /耳珰静静垂着/)
+      for (const part of [head, neck]) assert.equal(I.look(seen, part.action, part.c, {}).n, mode === 'pursue' ? 1 : 2)
+      const surprised = pair(mode, 'head', 'surprised')
+      assert.deepEqual(surprised.fresh, surprised.original)
+    }
+    for (const expr of ['happy', 'bliss']) {
+      const smile = pair('guard', 'head', expr)
+      assert.match(smile.fresh[2], /白绢流苏从鬓边扬了起来/)
+      assert.match(smile.original[2], /流苏也垂得笔直/)
+      const chase = pair('pursue', 'head', expr)
+      assert.deepEqual(chase.fresh, chase.original)
+    }
+    const hand = pair('hesitate', 'hands')
+    assert.equal(hand.fresh.length, 5)
+    assert.match(hand.fresh[0], /一只手已探了出来.*绊住了/)
+    assert.match(hand.fresh[3], /探出的那只手.*连本带利/)
+    assert.doesNotMatch(hand.fresh.join(''), /停在半途|没有递出来/)
+    assert.match(hand.original[0], /停在半途.*没有递出来/)
+    assert.match(hand.original[3], /停在半途/)
+    for (const zone of ['head', 'neck']) {
+      const held = pair('hesitate', zone)
+      assert.deepEqual(held.fresh, held.original, '受制正文优先，不能套用怒容或冷档专文')
+    }
+  }
+})
+
+test('危机态只配 textByLead 时，指定图仍读专文，其他图沿用部位原文和进度', () => {
+  const hands = { text: ['原文'], threat: { chase: { textByLead: { action: ['探手'] } } } }
+  const I = createInspect({ PEOPLE: { foe: { name: '刀手' } }, CAST: {} },
+    { inspect: { ...catalog.inspect, chars: { foe: { hands } }, scenes: {} } })
+  const c = { scene: 'x', stage: 0, threat: 'chase' }, seen = {}
+  const target = (lead) => ({ ...char('foe', 'hands'), fig: { lead } })
+  assert.equal(I.look(seen, target('plain'), c, {}).text, '原文')
+  assert.equal(I.look(seen, target('action'), c, {}).text, '探手')
+  assert.ok(I.look(seen, target('plain'), { ...c, threat: '' }, {}).capped)
+})
