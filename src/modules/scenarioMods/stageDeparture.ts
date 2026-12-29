@@ -16,3 +16,9 @@ export function getStageDepartureOffer(saveData: SaveData): ScenarioStageDepartu
   const label = stageMetaOf(CONTENT_PACKS.stageMeta || [], stageId)?.presentation?.departureLabel;
   return label ? { ...offer, label } : offer;
 }
+
+/** 本关换了启程文字时，runtime.ts 原来的通用文案：玩家照旧文案手打仍算本地精确匹配（换字之前就认，不因换字失效）。没换字返回空。 */
+export function replacedDepartureLabels(saveData: SaveData): string[] {
+  const generic = runtimeDepartureOffer(saveData)?.label;
+  return generic && getStageDepartureOffer(saveData)?.label !== generic ? [generic] : [];
+}

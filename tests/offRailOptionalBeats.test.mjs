@@ -182,3 +182,76 @@ test('听清三川口战果：并步后一个入口点完落账', () => withFixe
   assert.deepEqual(clicked, ['confirm_sanchuankou_song_rout']);
   assert.ok(done(save).includes(RUMOR));
 }));
+
+// Codex 复核 #317 的三条返修：线卡与两拍同一判据；「归入麾下」的中蛊负例；已在本关的旧档读档对齐条件。
+const LR = await loadTs('../src/modules/scenarioMods/loadRepairs.ts');
+const LC = await loadTs('../src/modules/scenarioMods/lineCompass.ts');
+const playerOf = save => PI.scenarioPlayerId(save);
+const poison = save => assert.ok(AS.applyActorStatus(save, playerOf(save), 'poison.ice_gu', { sourceId: 'test.ice_gu', minutes: null }).ok);
+const OLD_CONDITION = { path: 'done.lcq.event.shanghou_cures_ice_gu', operator: 'eq', value: true };
+const NEW_CONDITION = { path: 'status.poison.ice_gu', operator: 'eq', value: false };
+
+test('秦桧「归入麾下」：再现做完后重新中蛊就不出，和「再现」同一判据', () => withFixedHost(async () => {
+  const debut = play(clone(W.open[QIN_DEBUT]), QIN_DEBUT).save;
+  assert.equal(offers(debut, QIN_JOIN).length, 1);
+  const poisoned = clone(debut);
+  poison(poisoned);
+  rt(poisoned).activeEventIds = rt(poisoned).activeEventIds.filter(id => id !== QIN_JOIN);
+  const next = R.advanceScenarioRuntime(poisoned).saveData;
+  assert.ok(!rt(next).activeEventIds.includes(QIN_JOIN));
+  assert.equal(offers(next, QIN_JOIN).length, 0);
+}));
+
+test('晋线线卡「去建康」一步与秦桧两拍同一判据：冰蛊挂着不成立，解了才成立；不再读解蛊事件的完成记录', () => {
+  const line = LC.lineCompassTable().lines.find(l => l.lineId === 'jin');
+  const arrive = line.steps.find(s => s.id === 'jin_arrive_from_nanhuang');
+  assert.ok(arrive.when.some(c => JSON.stringify(c) === JSON.stringify(NEW_CONDITION)));
+  assert.ok(!JSON.stringify(arrive.when).includes('done.'), '线卡这一步不再读 done.*');
+  // 把「到建康」及之后的完成记录摘掉，回到这一步还没走的时点，再比有蛊／没蛊
+  const base = clone(W.open[QIN_DEBUT]);
+  const idx = line.steps.indexOf(arrive);
+  const later = new Set(line.steps.slice(idx).map(s => s.eventId).filter(Boolean));
+  const state = rt(base);
+  state.completedEventIds = state.completedEventIds.filter(id => !later.has(id));
+  state.chronicle = state.chronicle.filter(entry => ![...later].some(id => String(entry?.id).endsWith('.' + id)));
+  assert.equal(LC.activeLineCompassStep(base, 'jin')?.id, arrive.id, '没蛊：线卡停在「去建康」');
+  const poisoned = clone(base);
+  poison(poisoned);
+  assert.notEqual(LC.activeLineCompassStep(poisoned, 'jin')?.id, arrive.id, '冰蛊挂着：线卡不给「去建康」');
+});
+
+test('旧档：已在本关、事件表里还是旧条件的两拍，读档对齐到读状态栏；对不上的不动；做完的不动；再读一次不变', () => withFixedHost(async () => {
+  const toOld = save => {
+    for (const id of [QIN_DEBUT, QIN_JOIN]) {
+      const event = rt(save).events.find(e => e.id === id);
+      event.conditions = event.conditions.map(c => (c.path === NEW_CONDITION.path ? { ...OLD_CONDITION } : c));
+    }
+    return save;
+  };
+  const conditionsOf = (save, id) => rt(save).events.find(e => e.id === id).conditions;
+  const old = toOld(clone(W.open[QIN_DEBUT]));
+  assert.ok(conditionsOf(old, QIN_DEBUT).some(c => c.path === OLD_CONDITION.path));
+  assert.equal(LR.repairStage07StatusConditions(rt(old)), 2);
+  for (const id of [QIN_DEBUT, QIN_JOIN]) {
+    assert.deepEqual(conditionsOf(old, id), stageOf(W.mods, id).scenario.events.find(e => e.id === id).conditions, id);
+  }
+  assert.equal(LR.repairStage07StatusConditions(rt(old)), 0, '幂等');
+  // 整条读档修补也走到这里：旧档挂着冰蛊时，修补后秦桧不出现
+  const viaLoad = toOld(clone(W.open[QIN_DEBUT]));
+  poison(viaLoad);
+  LR.applyLoadRepairs(viaLoad);
+  rt(viaLoad).activeEventIds = rt(viaLoad).activeEventIds.filter(id => id !== QIN_DEBUT);
+  assert.equal(offers(R.advanceScenarioRuntime(viaLoad).saveData, QIN_DEBUT).length, 0);
+  // 对不上的不动：条数不同
+  const custom = toOld(clone(W.open[QIN_DEBUT]));
+  conditionsOf(custom, QIN_DEBUT).push({ path: 'flags.custom.extra', operator: 'eq', value: true });
+  const before = structuredClone(conditionsOf(custom, QIN_DEBUT));
+  assert.equal(LR.repairStage07StatusConditions(rt(custom)), 1, '只换对得上的那一拍');
+  assert.deepEqual(conditionsOf(custom, QIN_DEBUT), before);
+  // 做完的不动
+  const played = toOld(play(clone(W.open[QIN_DEBUT]), QIN_DEBUT).save);
+  assert.equal(LR.repairStage07StatusConditions(rt(played)), 1, '「再现」已完成不换，只换「归入麾下」');
+  // 别的关不动
+  const elsewhere = clone(W.open[ZHAO]);
+  assert.equal(LR.repairStage07StatusConditions(rt(elsewhere)), 0);
+}));

@@ -50,6 +50,16 @@ test('照新文字打字＝启程；按钮表里的启程项也是新文字', ()
   assert.equal(B.resolveBeatText(save, LABEL, READY.mods)?.action.kind, 'departure');
 });
 
+test('照换字之前的通用文案打字仍＝启程（本地精确匹配不因换字失效）；别的关不多认', () => {
+  const save = READY.ready[STAGE];
+  const hit = B.resolveBeatText(save, GENERIC, READY.mods);
+  assert.equal(hit?.via, 'exact');
+  assert.equal(hit?.action.kind, 'departure');
+  assert.deepEqual(D.replacedDepartureLabels(save), [GENERIC]);
+  const [, other] = Object.entries(READY.ready).find(([id]) => id !== STAGE);
+  assert.deepEqual(D.replacedDepartureLabels(other), []);
+});
+
 test('负例：别的关照旧是通用文案；没到启程时不出按钮', () => {
   const others = Object.entries(READY.ready).filter(([id]) => id !== STAGE);
   assert.ok(others.length >= 3);
@@ -62,7 +72,7 @@ test('负例：别的关照旧是通用文案；没到启程时不出按钮', ()
 test('调用方都从展示层读取点拿启程按钮（不直接读 runtime.ts 的通用文案）', () => {
   for (const file of ['src/components/dashboard/MainGamePanel.vue', 'src/components/dashboard/RightSidebar.vue', 'src/modules/scenarioMods/questLog.ts', 'src/modules/scenarioMods/beatProgress.ts', 'src/modules/scenarioMods/naturalIntentRouter.ts']) {
     const src = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-    assert.match(src, /import \{ getStageDepartureOffer \} from '(@\/modules\/scenarioMods|\.)\/stageDeparture';/, file);
+    assert.match(src, /import \{ (?:\w+, )*getStageDepartureOffer \} from '(@\/modules\/scenarioMods|\.)\/stageDeparture';/, file);
     assert.equal((src.match(/getStageDepartureOffer,/g) || []).length, 0, file + ' 不再从 runtime 导入');
   }
 });

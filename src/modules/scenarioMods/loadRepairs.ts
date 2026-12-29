@@ -372,6 +372,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
   backfillStage07EventLocation(rt);
+  repairStage07StatusConditions(rt);
   backfillSongDefeatVariants(rt);
   repairChangganInterludeLocations(rt);
   // 并步后的旧档：换合同，已点过第一步的直接算过（推进一轮会换掉 剧本模组 对象，之后改用新的）。
@@ -570,6 +571,31 @@ export function backfillStage07EventLocation(rt: any): number {
     fixed++;
   }
   if (fixed) debugLog('save', `读档补事件地点：${fixed} 拍`, { modId: rt.modId, fixed });
+  return fixed;
+}
+
+/**
+ * 清远至建康关有拍的出现条件从「别的线某事件已完成」（done.*）换成了读主角状态栏（status.*，总策划 2026-12-29 代定 V5）：
+ * 已在这一关的旧档把事件烘焙进了存档，还是旧条件。读档时把本关还没完成的拍对齐到内置关现值——只在逐条对得上时才换：
+ * 条数相同，且不同的那几条都是「存档里读 done.*、现值读 status.*」，其余逐字相同。对不上的（别的版本、作者改过的）不动。返回换了几拍。
+ */
+export function repairStage07StatusConditions(rt: any): number {
+  if (rt?.modId !== stage07.manifest.id || !Array.isArray(rt.events)) return 0;
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  let fixed = 0;
+  for (const source of stage07.scenario.events as any[]) {
+    const now: any[] = source.conditions || [];
+    if (!now.some(condition => String(condition?.path).startsWith('status.'))) continue;
+    const saved = rt.events.find((event: any) => event?.id === source.id);
+    const old: any[] | undefined = saved?.conditions;
+    if (!saved || !Array.isArray(old) || old.length !== now.length || rt.completedEventIds?.includes(source.id)) continue;
+    const differing = now.filter((condition, i) => !same(condition, old[i]));
+    if (!differing.length || !now.every((condition, i) => same(condition, old[i])
+      || (String(condition?.path).startsWith('status.') && String(old[i]?.path).startsWith('done.')))) continue;
+    saved.conditions = structuredClone(now);
+    fixed++;
+  }
+  if (fixed) debugLog('save', `读档把出现条件对齐到读状态栏：${fixed} 拍`, { modId: rt.modId, fixed });
   return fixed;
 }
 
