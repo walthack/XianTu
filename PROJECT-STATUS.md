@@ -5,29 +5,37 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 大祭结清其余国家线（R-019）
+
+[PR #306](https://github.com/walthack/XianTu/pull/306) 已合并（`866282f3`）。点开祭的当下，把还没收束的判档线写成失败档；已收束的线不动，太泉不写。世界事件新增可选字段 [`settlesOpenLinesAs`](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)。[新测试](tests/festivalSettlesLines.test.mjs)和默认主线整链断言通过，全量 5735 项、5686 通过、0 失败。Codex 两轮只读复核通过。未做：开祭前已进秦的档仍能留在秦关里走；小紫找回线未完按失败（R-062）；本改动前已开祭又切过关的旧档补写不到。8095 切片不读这部分，未重新部署。
+
+## 2026-12-29 lint 与 mod:validate
+
+[PR #307](https://github.com/walthack/XianTu/pull/307) 已合并（`e67139b0`）。`lint:check` 既有 4 处报错清零。`mod:validate` 补上 `@` 别名后能跑，对 37 个内置关报 8 个失败：10 处事件完成旗标未在 `initialFlags` 声明，`lyl.luoyang_cloud_secret` 一处章节循环依赖，均未修。`if:validate` 仍缺 `axis-binding.json`。只动脚本和测试，未重新部署到 8095。
+
 ## 2026-12-29 8095 立绘截断修复
 
-`fix/slice-portrait-background-clip` 保留苏妲己 v2 和原素材锁，按[实际图像检测截断段](docs/slice-8095.md)，同步光晕、悬停和查看，修复 820 宽窄高窗二次裁切。[回归测试](tests/slicePortrait.test.mjs)随指定测试 370 项通过，素材 58 项、带图冒烟 122 项通过。独立实例核对 13 幕 × 7 档，另测状态回放、备用图和临时启用的站立表情。待复核，未合并、未部署。
+`fix/slice-portrait-background-clip` 保留苏妲己 v2 和原素材锁，按[实际图像检测截断段](docs/slice-8095.md)，同步光晕、悬停和查看，修复 820 宽窄高窗二次裁切。[回归测试](tests/slicePortrait.test.mjs)随指定测试 370 项通过，素材 58 项、带图冒烟 122 项通过。独立实例核对 13 幕 × 7 档，另测状态回放、备用图和临时启用的站立表情。PR #304 已于 12-29 21:23 合并（`7930e94c`），已部署到 8095（8095 现跑 `7930e94c`，12-29 21:23 重启）。
 
 ## 2026-12-29 8095 苏妲己追杀立绘 v2
 
-[PR #303](https://github.com/walthack/XianTu/pull/303)（`feat/slice-sudaji-chase-portrait-v2`）仅在桌面端内院追杀第 0 幕的追击、交战和暂被牵制时显示 v2。[查看范围跟随实际立绘](docs/slice-8095.md)，磨坊及第 1、2 幕保留原图和原范围。[回归测试](tests/sliceThreat.test.mjs)覆盖跨场、跨幕与其他角色，独立素材根校验 58 项，桌面冒烟 118 项通过，含同态换图前后实点手部。未合并，未部署。
+[PR #303](https://github.com/walthack/XianTu/pull/303)（`feat/slice-sudaji-chase-portrait-v2`）仅在桌面端内院追杀第 0 幕的追击、交战和暂被牵制时显示 v2。[查看范围跟随实际立绘](docs/slice-8095.md)，磨坊及第 1、2 幕保留原图和原范围。[回归测试](tests/sliceThreat.test.mjs)覆盖跨场、跨幕与其他角色，独立素材根校验 58 项，桌面冒烟 118 项通过，含同态换图前后实点手部。已于 12-29 20:33 合并（`839781d9`），已部署到 8095。
 
 ## 2026-12-29 8095 对话／动作第三批乙
 
-PR #302（`feat/slice-speech-deed-b3b`）已修复桌面单框断线回读丢稿。同档同版本保留新稿和选区，作废卡原话仅作兜底。[回归测试](tests/sliceShellRace.test.mjs)覆盖新旧稿冲突、撤回丢包和确认落账。指定测试 363 项、无素材冒烟 85 项、带素材冒烟 117 项均通过。未合并，未部署。
+PR #302（`feat/slice-speech-deed-b3b`）已修复桌面单框断线回读丢稿。同档同版本保留新稿和选区，作废卡原话仅作兜底。[回归测试](tests/sliceShellRace.test.mjs)覆盖新旧稿冲突、撤回丢包和确认落账。指定测试 363 项、无素材冒烟 85 项、带素材冒烟 117 项均通过。已于 12-29 14:32 合并（`77ba871d`），已部署到 8095。
 
 ## 2026-12-29 8095 对话／动作第二批乙
 
-`feat/slice-speech-deed-b2b` 已接入[逐条读法和条件事件](scripts/slice/readings.mjs)、分视角回执和协议隔离，沿用二甲追击甲案。乱码直接退回默认关闭。[固定回放](tests/sliceSpeechDeed.test.mjs)覆盖 T1–T4、七类 40 例和同义改写。PR #300 复核修复了位移方向、可见动作原文和未开放通行时的暂缓应诺。指定测试 341 项、桌面隔离冒烟 59 项通过。尚未跑本地 35B 全量验证，未部署。
+`feat/slice-speech-deed-b2b` 已接入[逐条读法和条件事件](scripts/slice/readings.mjs)、分视角回执和协议隔离，沿用二甲追击甲案。乱码直接退回默认关闭。[固定回放](tests/sliceSpeechDeed.test.mjs)覆盖 T1–T4、七类 40 例和同义改写。PR #300 复核修复了位移方向、可见动作原文和未开放通行时的暂缓应诺。指定测试 341 项、桌面隔离冒烟 59 项通过。尚未跑本地 35B 全量验证。PR #300 已于 12-29 13:29 合并（`945f7fb5`），已部署到 8095。
 
 ## 2026-12-29 8095 对话／动作第二批甲
 
-`feat/slice-speech-deed-b2a`：结算与预告先行，[四条现场转正](tests/sliceSpeechDeed.test.mjs)（T1 不再落承诺；T2 相邻补步、推中不留状态；T3／T4 当拍未遂并受反制，气血 80 → 80 → 68 → 56）。新增 `scripts/slice/actionPlan.mjs`，引号扫描器接进结算；`o_force` 四值必填，旧票走故障重判；裁判故障后台重试、耗尽报系统错误；追击与直接攻击合并为一拍至多一次，数值与策略进 `tuning.json`。普通说话与闲动作按甲实现，**待用户确认**。切片与自由行动测试 167 项、隔离冒烟 56 项通过。未跑真模型，未部署。
+`feat/slice-speech-deed-b2a`：结算与预告先行，[四条现场转正](tests/sliceSpeechDeed.test.mjs)（T1 不再落承诺；T2 相邻补步、推中不留状态；T3／T4 当拍未遂并受反制，气血 80 → 80 → 68 → 56）。新增 `scripts/slice/actionPlan.mjs`，引号扫描器接进结算；`o_force` 四值必填，旧票走故障重判；裁判故障后台重试、耗尽报系统错误；追击与直接攻击合并为一拍至多一次，数值与策略进 `tuning.json`。普通说话与闲动作按甲实现，**用户 12-29 17:45 已选甲案**（被贴身追杀时只说话或做无关的事、又没解围，不论掷骰成败都挨一下；第四批取消）。切片与自由行动测试 167 项、隔离冒烟 56 项通过。未跑真模型。PR #299 已于 12-29 12:45 合并（`384d2dd7`），已部署到 8095。
 
 ## 2026-12-29 8095 对话／动作第一批
 
-Codex 在 `feat/slice-speech-deed-b1` 已固定[旧四回合和构造对照](tests/sliceSpeechDeed.test.mjs)，修正测试判词。引号扫描器仅供独立测试。切片与自由行动测试 127 项、隔离冒烟 56 项通过，构建产物与改动前一致。未部署。
+Codex 在 `feat/slice-speech-deed-b1` 已固定[旧四回合和构造对照](tests/sliceSpeechDeed.test.mjs)，修正测试判词。引号扫描器仅供独立测试。切片与自由行动测试 127 项、隔离冒烟 56 项通过，构建产物与改动前一致。PR #298 已于 12-29 10:25 合并（`6938a8d2`），已部署到 8095。
 
 ## 2026-12-28 PR-C 与人物包纠偏
 
