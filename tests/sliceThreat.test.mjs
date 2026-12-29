@@ -201,7 +201,7 @@ const DM = await import('../scripts/slice/dm.mjs')
 DM.bindSource(source)
 // 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
 const judged = (input, kind, effects, over = {}) => ({
-  dc:13, result:{success:'本手结果。',great:'占先。',fail:'失手。',crit_fail:'失手。'},fail:effects,critical:[],  understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
+  dc:13, result:{success:'本手结果。',great:'占先。',fail:'失手。',crit_fail:'失手。'},fail:effects,critical:[],  understanding: 'readable', a_read: '读法', b_acts: [{ i_outcome: 'done', a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
   h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: effects, n_touch: [], o_force: 'na', ...over, // o_force：对话／动作第二批甲起必填（与亲近无关填 na）
 })
 function battle(scene) {
@@ -962,7 +962,7 @@ const readAll = (I, t, c, vars = { field: '' }) => {
 
 test('追击、交战里她笑着（真实结算，不替换视图神情）：头面读到带威胁、带戒备的笑，不回平日闲谈', () => {
   const { I, D } = stageKit('v7:sudaji', 0), HEAD = char('su_daji', 'head')
-  const say = (text) => ({ l_expr: 'happy', b_acts: [{ a_text: text, b_type: 'say', c_ref: '' }] })
+  const say = (text) => ({ l_expr: 'happy', b_acts: [{ i_outcome: 'done', a_text: text, b_type: 'say', c_ref: '' }] })
   const daily = stageKit('v7:sudaji', 2).I.layersFor(HEAD, { ...ctx(view('v7:sudaji', 2, null)), expr: 'happy' }, {}).layers
   assert.match(daily.join(''), /兴致好的时候，她肯多说两句.*像在等你接着往下说/, '对照：战后隔帘说话那一幕，平日的笑脸文案照旧')
   const cases = []

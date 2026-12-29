@@ -27,6 +27,7 @@ const fixture = JSON.parse(
 const { turns, controls } = fixture
 const [T1, T2, T3] = turns
 for (const {nextJudge:j} of fixture.turns) Object.assign(j, {
+  b_acts: j.b_acts.map(a => ({ ...a, i_outcome: 'done' })),
   q_dc: 17, r_result: { success:'做成了。', great:'占尽先机。', fail:'失手。', crit_fail:'露出破绽。' },
   s_fail: [], t_critical: [],
 })
@@ -684,6 +685,7 @@ test('做完与做成分别核验，失败时只发出完成后喊话', () => {
       const { src, sc, ticket } = scenario(row)
       bindSource(src)
       const s = newSession(fixture.scene)
+      ticket.acts[0].outcome = {success:'done',great:'done',fail:'failed',crit_fail:'failed'}
       ticket.acts[1].when.kind = when
       const { plan } = planAll(s, sc, row.input, normJudge(ticket)).list[0]
       const r = commitAction(s, sc, plan, choice, tier)

@@ -304,7 +304,7 @@ test('M3 切片：拒绝交付不执行，办不到仍照裁判明确给出的�
     const S = DM.newSession(scene);
     const raw = {
       dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], understanding: 'readable', a_read: '读法', b_acts: [{ a_text: actText, b_type: kind, c_ref: ref,
-        h_context: input.includes('“') ? { speaker:'hero', channel:kind, to:[npc], refSegment:1, refAct:'' } : null }, ...(rest ? [{ a_text: rest, b_type: 'say', c_ref: '' }] : [])], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
+        h_context: input.includes('“') ? { speaker:'hero', channel:kind, to:[npc], refSegment:1, refAct:'' } : null }, ...(rest ? [{ i_outcome: 'done', a_text: rest, b_type: 'say', c_ref: '' }] : [])], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
       h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [],
       p_impacts: [{ a_id: npc, b_tier: 2, c_ev: ev }], n_touch: [], o_force: 'na',
       ...(ref === '' ? { f_route: 'impossible', g_block: 'no_object' } : {}),
@@ -312,6 +312,7 @@ test('M3 切片：拒绝交付不执行，办不到仍照裁判明确给出的�
     const id = kind + ':F1';
     // 模拟重判结果，撤回后只有独立道谢的票给好感。
     const withdrawn = confirms[id] === false;
+    raw.b_acts[0].i_outcome = withdrawn ? 'skipped' : ref ? 'done' : 'failed';
     if (withdrawn && !rest) raw.p_impacts = [];
     const { plan, fault } = DM.buildPlan(S, chain, input, DM.normJudge(raw), {withheld: withdrawn ? [id] : []});
     if (fault) return { fault };

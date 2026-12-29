@@ -67,6 +67,7 @@ export interface SliceTuning {
   /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害、
    *  死气倒冲（qiBacklash：超出稳妥分量的每点折多少气血 hpRatio、没做成时的倍数 failMult、超出多少算重 heavyOver、轻重两档各损几层经脉）。 */
   battle: {
+    qi: { safeFloor: number; capLoss: number; overFraction: number; meridianMax: number; hpFloor: number; release: Record<string, number>; power: number };
     damage: Record<string, number>; hitMaxRatio: number; dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; ttlMax: number; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
   pursuit: { counter: number; expose: number; hpFloor: number };
   window: {
@@ -98,6 +99,10 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(int(t.battle?.ttlMax, 1), 'battle.ttlMax 须是正整数');
   need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
   need(int(t.battle?.hazardDamage, 0), 'battle.hazardDamage 须是非负整数');
+  const qi = t.battle?.qi;
+  const fraction = (v: number) => Number.isFinite(v) && v > 0 && v <= 1;
+  need(int(qi?.safeFloor, 0) && int(qi?.capLoss, 0) && int(qi?.meridianMax, 1) && int(qi?.hpFloor, 1), 'battle.qi 的稳妥下限、损失和经脉、气血界值须为有效整数');
+  need(fraction(qi?.overFraction) && ['quarter','half','all'].every(k => fraction(qi?.release?.[k])) && Number.isFinite(qi?.power) && qi.power >= 0, 'battle.qi 的吸纳、释放比例或威力倍率非法');
   const qb = t.battle?.qiBacklash;
   need(typeof qb?.hpRatio === 'number' && Number.isFinite(qb.hpRatio) && qb.hpRatio >= 0 && mul(qb?.failMult) && int(qb?.heavyOver, 0) && int(qb?.meridianLight, 0) && int(qb?.meridianHeavy, 0), 'battle.qiBacklash 的 hpRatio 须是非负数、failMult 须是不小于 1 的数、heavyOver、meridianLight、meridianHeavy 须是非负整数');
   need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
@@ -387,7 +392,7 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
       if (lineName) {
         const profile = act.eventId ? getCanonRailProfile({ modId: act.modId }) : null;
         const index = profile && act.eventId ? profile.orderedEventIds.indexOf(act.eventId) : -1;
-        const pos = index >= 0 ? `对应主仓这一关的轨道第 ${index + 1} 拍（共 ${profile!.orderedEventIds.length} 拍）。这一拍之后的事都还没有发生：不提前演出、不预告、不暗示后续剧情与人物结局；本幕成败仍只照掷骰与硬底线。`
+        const pos = index >= 0 ? `对应主仓这一关的轨道第 ${index + 1} 拍（共 ${profile!.orderedEventIds.length} 拍）。这一拍之后的事都还没有发生：不提前演出、不预告、不暗示后续剧情与人物结局；本幕由裁判自行判断是否掷骰与各项成败。`
           : act.eventId ? '对应主仓这一关的一件事（不在主线轨道上）。此后的事都还没有发生：不提前演出、不预告。'
             : '这一幕不对应主仓的任何一拍（城务、续幕或练习）：不要自行接到后续剧情上。';
         rail = `【国家线位置（只读取自主仓；后台参考，玩家不可见，不要复述）】本场属${lineName}。${pos}`;

@@ -79,7 +79,7 @@ export function fullJudge(t, input = '') {
   return {
     dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], understanding: 'readable', read: '', hidden: '', public: '', ask: 'none', route: 'talk', block: 'none', breach: false, tracks: [], touch: [], force: 'na', impacts: [], ...o,
     acts: bindActs(readInput(input), o.acts || []).map(({ at, ...a }) => ({
-      ref: '', class: a.type !== 'deed' ? 'verbal' : ({ force: 'forced', unsure: 'unclear', ask: 'probe' })[o.force] || 'self',
+      outcome: 'done', ref: '', class: a.type !== 'deed' ? 'verbal' : ({ force: 'forced', unsure: 'unclear', ask: 'probe' })[o.force] || 'self',
       segment: at?.seg ?? 0, variant: '', context: null, ...a,
     })),
     stake: { kind: 'none', tier: 'concede', stat: '智谋', leverage: 'none', risk: 'low', share: 0, ...(o.stake || {}) },

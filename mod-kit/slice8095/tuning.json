@@ -56,7 +56,7 @@
    }
   },
   "judge": {
-   "protocol": 6,
+   "protocol": 7,
    "retryBudget": 3,
    "sameRouteAttempts": 2,
    "numPredict": 2048,
@@ -82,6 +82,15 @@
    "ttlMax": 3,
    "statusTtlMax": 2,
    "hazardDamage": 15,
+   "qi": {
+    "safeFloor": 20,
+    "capLoss": 10,
+    "overFraction": 0.5,
+    "meridianMax": 4,
+    "hpFloor": 1,
+    "release": { "quarter": 0.25, "half": 0.5, "all": 1 },
+    "power": 1.2
+   },
    "qiBacklash": {
     "hpRatio": 0.4,
     "failMult": 2,

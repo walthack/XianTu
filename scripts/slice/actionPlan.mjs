@@ -83,6 +83,29 @@ export function bindActs(read, acts) {
 
 // —— 裁判协议 ——
 export const OUTCOMES = ["success", "great", "fail", "crit_fail"];
+const ACT_RESULTS = ["done", "failed", "skipped"];
+export const outcomeAt = (a, tier) => typeof a.outcome === "string" ? a.outcome : a.outcome?.[tier];
+export function actFault(acts, route) {
+  const waits = new Map();
+  const tiers = route === "check" ? OUTCOMES : ["success"];
+  for (const [i, a] of acts.entries()) {
+    const id = "A" + (i + 1);
+    if (!a || !OUTCOMES.every(k => ACT_RESULTS.includes(outcomeAt(a, k))))
+      return id + " 的 i_outcome 须为 done/failed/skipped 或完整四档结果";
+    if (["give","show","accept","fulfil","confess"].includes(a.type) && !a.ref &&
+        tiers.some(k => outcomeAt(a, k) === "done"))
+      return id + " " + a.type + " 已完成却缺少账面对象 c_ref";
+    if (["after", "on_success"].includes(a.when?.kind)) waits.set(id, a.when.refAct);
+  }
+  for (const start of waits.keys()) {
+    const path = new Set();
+    for (let id = start; waits.has(id); id = waits.get(id)) {
+      if (path.has(id)) return "g_when 循环依赖：" + [...path, id].join(" → ");
+      path.add(id);
+    }
+  }
+  return "";
+}
 export const verdictSchema = (eff) => ({
   q_dc: { type: "integer" },
   r_result: { type: "object", properties: Object.fromEntries(OUTCOMES.map(k => [k, { type:"string" }])), required: OUTCOMES },
@@ -126,16 +149,21 @@ export function checkJudge(raw, need, read) {
       if (a && typeof a === "object") checkItem(a, i, o.acts, need, read, bad);
       if (!a || !str(a.ref)) bad.push(`b_acts[${i}].c_ref 须是字符串（没有就填空串）`);
     });
+    const why = actFault(o.acts, o.route);
+    if (why) bad.push(why);
     if (o.understanding === "readable" && !o.acts.some(a => a && str(a.text) && locate(read, a.text).some(at => at.seg === a.segment))) bad.push("b_acts 里没有一条 a_text 是原话的连续片段：必须照抄原话，不能改写，也不能跨过引号拼接");
   }
   if ((need.tracks || o.tracks !== undefined) && (!Array.isArray(o.tracks) || o.tracks.some(k => !str(k) || !need.trackKeys?.includes(k)))) bad.push("m_tracks 须是数组（一条都不沾也要写出 []）");
   const codes = need.codes || [];
   if (need.touch && !Array.isArray(o.touch)) bad.push("n_touch 须是数组（一条都不沾也要写出 []）");
   else if (o.touch != null && (!Array.isArray(o.touch) || o.touch.some(k => !codes.includes(k)))) bad.push(codes.length ? `n_touch 只能填本回合【约束判别】给出的代号（${codes.join("、")}）` : "这一回合没有【约束判别】一栏：n_touch 只能是空数组");
-  if (need.impacts) {
+  if (need.impacts || o.impacts !== undefined) {
     if (!Array.isArray(o.impacts)) bad.push("p_impacts 须是数组（没有就写 []）");
     // 非空时逐条核 schema 的必填项与类型（空数组照旧合法）：缺项的票走纠错重判，不进缓存。结构合格而依据不成立的，仍由建案归零
-    else o.impacts.forEach((x, i) => { if (!x || typeof x !== "object" || Array.isArray(x) || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) bad.push(`p_impacts[${i}] 须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（字符串：照抄原话里的依据）`); });
+    else o.impacts.forEach((x, i) => {
+      if (!x || typeof x !== "object" || Array.isArray(x) || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) bad.push(`p_impacts[${i}] 须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（字符串：照抄原话里的依据）`);
+      else if (x.id !== need.people?.[0]) bad.push(`p_impacts[${i}] 的对象「${x.id}」不是本幕主对象`);
+    });
   }
   if (need.touch || o.force != null) one(o.force, FORCE, "o_force");
   if (o.expr != null) one(o.expr, need.expressions, "l_expr");
@@ -243,9 +271,10 @@ export function itemSchema(need, read) {
       e_variant: enumeration(variantsOf(need)),
       f_segment: { type: "integer", enum: read.segs.map((s) => s.id) },
       g_when: when,
+      i_outcome: { anyOf: [enumeration(ACT_RESULTS), object(Object.fromEntries(OUTCOMES.map(k => [k, enumeration(ACT_RESULTS)])))] },
       h_context: { anyOf: [{ type: "null" }, context, { type: "array", items: context }] },
     },
-    ["a_text", "b_type", "c_ref", "d_class", "e_variant", "f_segment", "h_context"],
+    ["a_text", "b_type", "c_ref", "d_class", "e_variant", "f_segment", "h_context", "i_outcome"],
   );
 }
 

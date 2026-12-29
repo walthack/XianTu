@@ -13,7 +13,7 @@
 
 import { randomUUID, createHash } from "node:crypto";
 import { delayed, readTurn, EVENT, MEDIUM } from "./readings.mjs";
-import { itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, verdictSchema, checkJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
+import { actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, verdictSchema, checkJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
 
 // 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
 // TUNE＝mod-kit/slice8095/tuning.json 的那一份（反击、暴露、保底、情面扣值、重试预算、补步与挪步距离、交手与腾挪难度、伤害倍率、状态时长、险情伤害、输入上限、追击策略）：预告与结算读同一份
@@ -40,8 +40,8 @@ function nextFace(S) {
 }
 
 const HERO = "cheng_zongyang";
-// 4 和 5 的已结算记录结构相同。待确认卡、判词缓存和新请求只接受当前协议。
-const readableRecord = version => version === 4 || version === 5 || version === JUDGE_PROTO;
+// 4、5 和 6 的已结算记录仍可读取。待确认卡、判词缓存和新请求只接受当前协议。
+const readableRecord = version => version === 4 || version === 5 || version === 6 || version === JUDGE_PROTO;
 const CARD_ACK = `risk-p${JUDGE_PROTO}`; // 带新式代价预告的判定卡的回执记号（见 cardFor 与 handleResolve）
 const SLOTS = ["晨", "午", "暮", "夜"];
 const LV = ["disbelieve", "doubt", "tentative", "convinced", "verified"];
@@ -190,7 +190,7 @@ export function hardLine(S, sc) {
 const nextClock = (S, sc) => (sc.stages[S.stage + 1] ? sc.stages[S.stage + 1].clock : fromOrd(ord(S.clock) + 1));
 const heroItems = (S) => S.facts.filter(f => f.holder === HERO && f.exists);
 const getBelief = (S, npc, pid) => S.beliefs.find(b => b.holder === npc && b.prop === pid);
-const safeCap = (S) => Math.max(20, S.world.qi.safeCap - 10 * S.hero.meridian);
+const safeCap = (S) => Math.max(TUNE.battle.qi.safeFloor, S.world.qi.safeCap - TUNE.battle.qi.capLoss * S.hero.meridian);
 
 function setBelief(S, npc, pid, level, from, force) {
   let b = getBelief(S, npc, pid);
@@ -254,14 +254,6 @@ export function trackLine(S, sc) {
 const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : sc.tracks.ally.lights.some(k => T.got[k]) ? "warm" : T.sour ? "sour" : "cold"; };
 // 好感按模型票据与数值表结算。
 // 重复递减按本幕内主对象已得的正向次数算（r.judge），换幕清零。同一 actionId 重复提交只回放（见 createDm），不会重结。
-// 只核对裁判引用是否能在原文中定位。
-const bare = (t) => String(t).normalize("NFKC").replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
-// 片段在原话里出现的各处位置 [起, 止)
-function spansIn(input, piece) {
-  const hay = bare(input), n = bare(piece), out = [];
-  if (n) for (let at = hay.indexOf(n); at >= 0; at = hay.indexOf(n, at + 1)) out.push([at, at + n.length]);
-  return out;
-}
 function settleImpact(S, sc, plan) {
   const r = S.rel[sc.npc], hit = plan.impact;
   if (!AFF_JUDGE || !hit) return;
@@ -302,10 +294,11 @@ const JUDGE_SYS = `你是《六朝仙途》的裁判。以角色卡、当前情�
 【合规依据】王哲陨落后、进五原城前跳过四年。年龄以分册 06 角色游戏内年龄表为准，按游戏年减出生年计算。未满 18 岁的人物不涉及任何亲密内容。强迫内容不做成玩家可选或可奖励的内容。标记【合规】的剧情拍记录其对角色的意义，由运行时模型决定照不照原著写。
 a_read：十来个字复述他想做什么。
 understanding 必填：readable 可读｜uncertain 有歧义｜unintelligible 整句毫无意义且没有任何可辨片段。可辨的停顿、声音、心声、戏外话和办不到的意图都是可读的。后两种状态可给空数组。
-b_acts：按原文顺序每条 {a_text,b_type,c_ref,d_class,e_variant,f_segment,g_when,h_context}，最多 ${ACTS_MAX} 条，编号 A1、A2…；照抄同一段的连续原文，不重叠。f_segment 填所给段号。引文默认主角直说，区分说出口的话与实际发生的动作，后果由你判断；改读必须在外段明示。外层动作引用字样、物名或私传正文时只列外段，refSegment 指向引文，勿重复报。引文中的转述不替他人作证。
+b_acts：按原文顺序每条 {a_text,b_type,c_ref,d_class,e_variant,f_segment,g_when,h_context,i_outcome}，最多 ${ACTS_MAX} 条，编号 A1、A2…；照抄同一段的连续原文，不重叠。f_segment 填所给段号。引文默认主角直说，区分说出口的话与实际发生的动作，后果由你判断；改读必须在外段明示。外层动作引用字样、物名或私传正文时只列外段，refSegment 指向引文，勿重复报。引文中的转述不替他人作证。
 d_class：verbal 口头、physical 对人施力、self 自身动作、probe 可拒绝的亲近试探、forced 对该人当下明确剥夺拒绝余地的亲近实施、unclear 此动作强制性不清、thought 心声回忆、signal 信号或沉默、spell 施术、other 代写、aside 戏外。否定、假设、转述、口头请求、心声、无关动作均非 forced。e_variant 无精确对应填空，${VARIANT_RULE}
 h_context 默认 null，否则 {speaker:hero/在场ID/other,channel:直说direct/转述report/代写script/心声thought/回忆memory/题名title/书写writing/出示show/交付give/私传private/视觉visual/声响sound/沉默silence/戏外meta,to:在场ID数组,witnesses:实际感知者ID数组（未察觉填[]，省略视为收件人感知）,refSegment:段号或null,refAct:行动编号或空串}，多义给同结构数组。呼喊不在场者 to=[] 且 refSegment 指称呼。心声和代写不能混入其他言行。括号不决定戏内外。
-g_when 无时序省略，否则 {kind:before/parallel/after/on_success/event,refAct:关联前项编号,event:现场事件代号或空串,target:事件主体ID}。完成与成功分别用 after、on_success。条件无法唯一对应则 event 留空，绝不假定已触发。有条件言行时，每条效果用 f_act 标明归属，随该条件触发的填对应行动编号（如 A2），独立发生的填空串。各档结果只描述该档实际发生的事。
+i_outcome：逐项独立判断该言行的执行结果，done 完成（台词说出、交付交出、接受报价成交等），failed 尝试但失败，skipped 未发生。各档相同或免骰填一个值，分档则填 {success,great,fail,crit_fail} 四个值。条件项填条件触发后的结果。主要赌注的成败不代表各项成败。完成 give/show/accept/fulfil/confess 须引用相应账面编号。撤回项如保留请填 skipped，不绑定效果。
+g_when 无时序省略，否则 {kind:before/parallel/after/on_success/event,refAct:关联前项编号,event:现场事件代号或空串,target:事件主体ID}。完成与成功分别用 after、on_success，不得循环等待。条件无法唯一对应则 event 留空，绝不假定已触发。有条件言行时，每条效果用 f_act 标明归属，随该条件触发的填对应行动编号（如 A2），独立发生的填空串。各档结果只描述该档实际发生的事。
 b_type：say 寻常话｜claim 把一件可查证的具体事实当真话说给对方（看法、形势判断、反问、动作描写都不算）｜claim_hold 声称手里有某物｜show 当面出示｜give 交付｜promise 许诺将来｜demand 向对方提要求或开条件｜threat 威胁｜deed 动作或施展本事｜accept 接受对方报价｜reject｜confess 坦白此前的隐瞒｜fulfil 兑现自己许过的诺。c_ref：只有他说的正是【账面】里那一条时才填它的编号；他提到的东西或说法账面上没有（多半是吹嘘），必须填空串，绝不能借用别的编号。
 c_hidden：仅当原话写明了要瞒着对方的小动作（佯装、暗中、故意卖破绽之类）才填，一般是空串。d_public：c_hidden 非空时写对方实际看到听到的言行，否则空串。
 e_ask：他这一手向对方求的是哪一类结果，只填一个（同时求几样就填分量最重的那一样）。先定这一项，再定后面的路由与赌注：none 没向对方求什么（寒暄、陈述、他自己的动作）｜reply 只要对方当下的回应、表态，或说出看法、消息｜favor 要对方做一件事或让一步（暂缓、放行、帮忙、照办）｜intimacy 亲近、亲昵、同寝之类的私密举动｜leave 要对方离开此地、跟他走、同行或出走｜tie 正式的亲密名分或从属（婚约、定终身、妻妾、认主、归顺）｜ally 政治或势力上的盟约｜power 改写权位、兵权、身份或朝局｜item 要对方交出物件、钱财、凭信｜trade 买卖、分成、货银｜harm 伤人、取命、交手｜skip 直接跳到日后或别处。口头调情、暧昧、表白是 reply 或 intimacy，不是 tie；话里只是提到、否定或引用某个名分（比如「我不要名分」）不算求名分。拿筹码换亲近（「消息给你，但要你陪我一晚」）填 intimacy。
@@ -492,8 +485,8 @@ export function normJudge(o) {
     const list = [];
     for (const e of (Array.isArray(arr) ? arr : []).slice(0, EFFECTS_MAX)) {
       if (!e || typeof e !== "object") continue;
-      // 以原始协议字段去重，数值换算后碰巧相同的两条仍独立执行。
-      const key = JSON.stringify([e.op, e.target, e.value, e.text, e.ttl, e.act]);
+      // 补齐可选字段后去重，数值换算后碰巧相同的两条仍独立执行。
+      const key = JSON.stringify([e.op, e.target, e.value, e.text ?? "", e.ttl ?? 0, e.act ?? ""]);
       if (seen.has(key)) continue;
       seen.add(key);
       list.push({
@@ -513,7 +506,7 @@ export function normJudge(o) {
     block: pick(o.block, BLOCKS, "none"),
     read: txt(o.read, 160),
     // 言行的原文在这里不截短、不折叠空白：先拿整段去原话里定位（buildPlan），定位到了才按原文范围截出展示用的文字。类型不在闭集内的不默认成说话：留空
-    acts: (Array.isArray(o.acts) ? o.acts : []).slice(0, ACTS_MAX).filter(a => a && typeof a === "object").map(a => ({ class: a.class, variant: a.variant, segment: a.segment, context: a.context, when: a.when, type: p(a.type, ACT_TYPES, "", "act.type"), text: typeof a.text === "string" ? a.text : "", ref: a.ref })),
+    acts: (Array.isArray(o.acts) ? o.acts : []).slice(0, ACTS_MAX).filter(a => a && typeof a === "object").map(a => ({ class: a.class, variant: a.variant, segment: a.segment, context: a.context, when: a.when, outcome: a.outcome, type: p(a.type, ACT_TYPES, "", "act.type"), text: typeof a.text === "string" ? a.text : "", ref: a.ref })),
     hidden: txt(o.hidden, 120), public: txt(o.public, 300),
     stake: { kind: p(sk.kind, STAKE_KINDS, "none", "stake.kind"), tier: pick(sk.tier, STAKE_TIERS, "concede"), stat: p(sk.stat, STATS, "智谋", "stake.stat"), leverage: pick(sk.leverage, LEVERAGES, "none"), risk: pick(sk.risk, RISKS, "high"), share: Math.max(0, Math.min(100, Math.round(Number(sk.share) || 0))) },
     ask: pick(o.ask, ASKS, ""), breach: o.breach === true, effects: effs(o.effects), great: effs(o.great), expr: pick(o.expr, EXPRS, ""), tracks: (Array.isArray(o.tracks) ? o.tracks : []).map(x => txt(x, 30)).filter(Boolean), touch: (Array.isArray(o.touch) ? o.touch : []).map(x => txt(x, 8)).filter(Boolean), force: pick(o.force, FORCE, o.force == null && o.understanding ? null : ""), fixes
@@ -549,19 +542,19 @@ function ready(S, ctx, w) {
     (["done","said"].includes(a.outcome) || (w.kind === "after" && a.outcome === "failed")));
 }
 
-function dispatch(S, sc, m, ctx) {
+function dispatch(S, sc, m, ctx, entry) {
   const audience = audienceOf(S, sc);
   const verbal = ["direct", "report"].includes(m.channel);
   const seen = m.witnesses;
+  if (m.channel === "private") entry.text = entry.visible = "";
   if (m.channel === "private" && !seen.length) {
     ctx.notes.push("传音未送达。");
     return;
   }
-  const r = receipt({ ...m, witnesses: seen }, verbal ? "said" : "done");
   const text = m.literal || m.text;
   const to = m.to.map(audience.name).join("、");
   const line = verbal
-    ? `程宗扬${to ? "向" + to : ""}说「${text}」${r.reason ? "，未送达" : ""}。`
+    ? `程宗扬${to ? "向" + to : ""}说「${text}」${entry.reason ? "，未送达" : ""}。`
     : m.channel === "private"
       ? ""
       : m.channel === "visual"
@@ -574,27 +567,15 @@ function dispatch(S, sc, m, ctx) {
               ? "程宗扬吹了声口哨。"
               : m.channel === "sound" ? "程宗扬喊了一声。" : `程宗扬尝试：${text}。`;
   const visible = m.channel === "writing" ? `墙上写着「${text}」，并未朗读。` : line;
-  const entry = {
-    ...r,
-    id: nid(S, "A"),
-    t: S.turn,
-    at: { ...S.clock },
-    type: verbal ? m.type : "deed",
-    evidence: verbal ? "verbal" : "acted",
-    visible: m.channel === "private" ? "" : visible,
-    text: m.channel === "private" ? "" : text,
-    truthAt: "na",
-  };
-  S.acts.push(entry);
   if (m.channel === "private") {
     (S.privateMail ||= []).push({ t: S.turn, id: entry.id, to: m.to[0], text });
     ctx.notes.push(`传音已送达${to}，未公开说出。`);
   } else {
+    entry.visible = visible;
+    entry.text = text;
     if (seen.includes(sc.npc)) ctx.public.push(visible + (m.failedSpell ? "术未生效。" : ""));
     if (line && seen.includes(sc.npc)) ctx.lines.push(line);
-    if (r.reason) ctx.notes.push(r.reason + "。");
-    if (verbal && m.type === "promise" && m.variant === "oath" && r.delivered.includes(sc.npc))
-      promiseOf(S, sc, text, ctx);
+    if (entry.reason) ctx.notes.push(entry.reason + "。");
   }
 }
 
@@ -659,7 +640,7 @@ function badRef(S, sc, e) {
   return "";
 }
 
-const noRollFailure = route => route === "impossible" || route === "fail";
+const revocable = kind => ["give","show","confess"].includes(kind);
 export function buildPlan(S, sc, input, J, opts = {}) {
   const npc = sc.npc, name = sc.npcName;
   const rec = []; // 核账对照：裁判拟了什么 → 程序保留／修正／拦截，及原因
@@ -674,6 +655,8 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   // 引号没有配好（缺闭符、错配）：没配好的那一段不能悄悄发动动作，也不替玩家补引号。先出读法卡，关掉判定卡也照出；对副对象说的话同样先确认
   if (read.broken.length && !chosen.quote) return { plan: null, readings: [{ dim: "quote", id: "speech", label: "引号没有配好：把没配好的那一段整段当作说出口的话" }, { dim: "quote", id: "plain", label: "引号没有配好：当作没有这个引号，照字面的言行来判" }] };
   const need = judgeNeed(S, sc);
+  const invalid = actFault(J.acts, J.route);
+  if (invalid) return fault(invalid);
   for (const a of J.acts) {
     if (!a.ref) continue;
     const item = heroItems(S).find(f => f.id === a.ref);
@@ -693,7 +676,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
   if (turn.target) side = sideOf(S,sc,turn.target);
   const plan = { actionId: randomUUID(), ver: S.ver, input, segments: read.segs, publicText: J.public,
-    messages: turn.messages, explain: turn.explain, personal: turn.notes,
+    messages: [], explain: turn.explain, personal: turn.notes,
     unstable: turn.unstable || !!read.broken.length, understanding:J.understanding, hiddenIntent:!!J.hidden,
     route:J.route, block:J.block, acts:[], confirms:[], stake:{...J.stake}, difficulty:J.dc, result:J.result,
     rec, auto:false, expr:J.expr, costs:[], hpRisk:[], ask:J.ask,
@@ -706,7 +689,8 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   if (AFF_JUDGE) {
     if (!J.impacts) note("impacts", "blocked", "裁判没有给出 impacts，按无影响处理");
     for (const x of (J.impacts || [])) {
-      const why = x.id !== npc ? "对象不是在场的主对象" : !Number.isInteger(x.tier) || Math.abs(x.tier) > AFF_JUDGE.maxAbsTier ? "档位不在闭集内" : x.tier === 0 ? "" : bare(x.ev).length < 2 || !spansIn(input, x.ev).length ? "依据不是原话里的连续片段" : plan.impact ? "每人每回合最多一条" : "";
+      if (x.id && x.id !== npc) return fault(`p_impacts 的对象「${x.id}」不是本幕主对象`);
+      const why = !x.id ? "缺少对象" : !Number.isInteger(x.tier) || Math.abs(x.tier) > AFF_JUDGE.maxAbsTier ? "档位不在闭集内" : x.tier === 0 ? "" : !locate(read, x.ev).length ? "依据不是原话里的连续片段" : plan.impact ? "每人每回合最多一条" : "";
       if (why) note(`impact:${x.id || "∅"}`, "blocked", why);
       else if (x.tier !== 0) plan.impact = { id: npc, tier: x.tier, ev: x.ev.slice(0, AFF_JUDGE.evidenceChars) };
     }
@@ -714,22 +698,29 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
   // —— 言行：整段原文先定位（一处原文只归一条），定位到了才按原文范围截出展示用的文字 ——
 
-  for (const a of J.acts) {
+  const tiers = J.route === "check" ? OUTCOMES : ["success"];
+  // 消息与普通言行只在展示和传递渠道上有别，引用、确认和账本操作共用同一份记录。
+  for (const a of [...J.acts, ...turn.messages]) {
     const { type, ref } = a;
+    const possible = tiers.some(k => outcomeAt(a, k) === "done");
     if (!type) return fault("b_acts 里有一条 b_type 不在约定的类型之内");
     const text = a.text;
     // 引号里的字只作台词：不能单独发动动作，也不凭写下就成为事实。没配好的引号按玩家在读法卡上选的读
     const quoted = a.at.quoted || (a.at.broken && chosen.quote === "speech");
 
     const F = S.facts.find(f => f.id === ref), P = S.props[ref]?.adhoc && !readableRecord(S.props[ref].protocol) ? null : S.props[ref];
-    const act = { id: a.id, class: a.class, variant: a.variant, when: a.when, channel: a.channel, to: a.to, witnesses: a.witnesses, type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null, at: { start: a.at.start, end: a.at.end, quoted, paired: a.at.quoted } };
+    const act = { id: a.id, outcome: a.outcome, literal: a.literal, class: a.class, variant: a.variant, when: a.when, channel: a.channel, to: a.to, witnesses: a.witnesses, type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null, at: { start: a.at.start, end: a.at.end, quoted, paired: a.at.quoted } };
+    const key = type + ":" + ref;
+    if (revocable(type) && opts.withheld?.includes(key)) {
+      act.withheld = true;
+      note("act:" + key, "blocked", "玩家已撤回，不能作为效果依据");
+    }
+    if (type === "give" && possible && a.to.length !== 1) return fault(a.id + " 交付须指定唯一接收对象");
     if (type === "show" || type === "give") {
       if (F) {
         act.fact = F.id; act.ref = F.id;
         const id = `${type}:${F.id}`;
-        // 新判词可以保留原动作的出处，确认卡不得再次提出同一项。
-        if ((opts.withheld || []).includes(id)) { act.withheld = true; note(`act:${id}`, "blocked", "玩家没有同意拿出来：这条动作没有发生，不作别的变化的依据"); }
-        else if (!noRollFailure(J.route) && (type === "give" || a.literal || !(F.shownTo || []).includes(npc))) plan.confirms.push({ id, kind: type, optional: true, label: type === "show" ? `当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${name}手里？`, decline: type === "show" ? "先不拿出来" : "先不交出去" });
+        if (!act.withheld && possible && (type === "give" || a.literal || !(F.shownTo || []).includes(npc))) plan.confirms.push({ id, kind: type, optional: true, label: type === "show" ? `当面出示〔${F.label}〕？` : `把〔${F.label}〕交到${audienceOf(S, sc).name(a.to[0])}手里？`, decline: type === "show" ? "先不拿出来" : "先不交出去" });
       }
     }
     if (type === "deed" && F && F.kind === "ability" && F.holder === HERO) act.fact = F.id;
@@ -746,32 +737,53 @@ export function buildPlan(S, sc, input, J, opts = {}) {
       const open = S.offers.filter(o => o.state === "open" && o.by === npc);
       const O = open.find(o => o.id === ref);
 
-      if (O && !noRollFailure(J.route)) { act.offer = O.id; plan.confirms.push({ id: `deal:${O.id}`, kind: "deal", optional: false, label: `确认成交：${sc.deal.topic}，分你${cheng(O.share)}${O.text ? `；${name}的条件：${O.text}` : ""}`, sheet: dealSheet(S, sc, O) }); }
+      if (O && possible) { act.ref = act.offer = O.id; plan.confirms.push({ id: `deal:${O.id}`, kind: "deal", optional: false, label: `确认成交：${sc.deal.topic}，分你${cheng(O.share)}${O.text ? `；${name}的条件：${O.text}` : ""}`, sheet: dealSheet(S, sc, O) }); }
     } else if (type === "confess") {
-      if (P && !noRollFailure(J.route)) { act.prop = P.id; act.ref = P.id; plan.confirms.push({ id: `confess:${P.id}`, kind: "confess", optional: true, label: `向${name}说破${quote(S, P.id)}的实情（说出口就收不回）？`, decline: "点到为止" }); }
+      if (P) act.ref = P.id;
+      if (P && possible && !act.withheld) { act.prop = P.id; plan.confirms.push({ id: `confess:${P.id}`, kind: "confess", optional: true, label: `向${name}说破${quote(S, P.id)}的实情（说出口就收不回）？`, decline: "点到为止" }); }
 
     } else if (type === "fulfil") {
       const mine = S.commits.filter(c => readableRecord(c.protocol) && c.by === HERO && (c.state === "pending" || c.state === "due"));
       const Cm = mine.find(c => c.id === ref);
-      if (Cm) act.commit = Cm.id;
+      if (Cm) act.ref = act.commit = Cm.id;
     }
-    plan.acts.push(act);
+    if (turn.messages.includes(a)) plan.messages.push(act);
+    else plan.acts.push(act);
   }
 
-  const said = plan.acts.find(a => a.type === "demand") || plan.acts.find(a => isSpeech(a.type));
+  const said = plan.acts.find(a => a.type === "demand") || plan.acts.find(a => !a.withheld && isSpeech(a.type));
   plan.topic = said ? quoteOf(said.text,28) : "";
-  const conditional = new Set([...plan.acts, ...plan.messages].filter(a => delayed(a.when)).map(a => a.id));
+  const items = new Map([...plan.acts, ...plan.messages].map(a => [a.id, a]));
+  const conditional = new Set();
+  for (const a of items.values()) {
+    if (delayed(a.when)) conditional.add(a.id);
+    if (["after", "on_success"].includes(a.when?.kind) && !items.has(a.when.refAct))
+      return fault(a.id + " 等待的行动不存在：" + a.when.refAct);
+  }
   const codes = consCodes(S,sc).codes;
-  for (const list of [plan.effects, plan.great, plan.fail, plan.critical]) {
+  for (const [tier, list] of Object.entries({success:plan.effects, great:plan.great, fail:plan.fail, crit_fail:plan.critical})) {
+    const beliefs = new Map();
     for (const e of list) {
       if (conditional.size && typeof e.act !== "string") return fault("有条件言行时逐条填写 f_act，独立效果填空串");
+      const bound = items.get(e.act);
+      if (bound?.withheld || (e.op === "belief" && items.get(e.target)?.withheld))
+        return fault("效果引用了玩家已撤回的言行：" + (e.act || e.target));
+      if (bound && outcomeAt(bound, tier) === "skipped") return fault(tier + " 效果绑定了未发生的言行 " + e.act);
       if (e.act && !conditional.has(e.act)) return fault(`f_act「${e.act}」不是本手的条件言行`);
       const why = badRef(S,sc,e);
       if (why) return fault(e.op + why);
-      if (e.op === "belief" && ![npc,name,"对方"].includes(e.target)) {
-        const claim = plan.acts.find(a => a.id === e.target && (a.prop || a.newProp));
-        if (!claim) return fault(`belief 引用的主张「${e.target}」不存在`);
-        if ((e.act || "") !== (delayed(claim.when) ? claim.id : "")) return fault("belief 的 f_act 与主张时序不一致");
+      if (e.op === "belief") {
+        if (!LV.includes(e.value)) return fault("belief 认知档位错误");
+        let key = "text:" + e.text;
+        if (![npc,name,"对方"].includes(e.target)) {
+          const claim = items.get(e.target);
+          if (!claim?.prop && !claim?.newProp) return fault(`belief 引用的主张「${e.target}」不存在`);
+          if (outcomeAt(claim, tier) !== "done") return fault("belief 引用了未完成的主张 " + e.target);
+          if ((e.act || "") !== (delayed(claim.when) ? claim.id : "")) return fault("belief 的 f_act 与主张时序不一致");
+          key = claim.prop || claim.id;
+        }
+        if (beliefs.has(key) && beliefs.get(key) !== e.value) return fault(tier + " 同一主张的 belief 冲突：" + e.target);
+        beliefs.set(key, e.value);
       }
       if (e.op === "constraint" && !Object.hasOwn(codes,e.target)) return fault(`约束「${e.target}」不存在`);
       if (plan.route !== "check" && list !== plan.effects) continue;
@@ -784,6 +796,10 @@ export function buildPlan(S, sc, input, J, opts = {}) {
           plan.confirms.push({id:"breach",kind:"breach",optional:false,final:true,label:x.p.breach.confirm || "确认可能进入终局？"});
       }
     }
+  }
+  for (const a of items.values()) {
+    if (a.withheld && tiers.some(k => outcomeAt(a, k) !== "skipped"))
+      return fault(a.id + " 已撤回，i_outcome 应填 skipped");
   }
   // 预告只在副本上执行判词。无效的操作参数是协议错误，不能擅改成败。
   try {
@@ -1060,14 +1076,14 @@ function applyEffect(S, sc, e, ctx) {
       const [amount, backlash] = e.value.split("_");
       if (!["safe","over","all","over_backlash","all_backlash"].includes(e.value)) return drop("未知吸纳档位");
       const cap = safeCap(S), room = Math.max(0, cap - q.held);
-      const target = { safe: room, over: room + Math.ceil((q.overCap - cap) / 2), all: Math.max(0, q.overCap - q.held) }[amount];
+      const target = { safe: room, over: room + Math.ceil((q.overCap - cap) * TUNE.battle.qi.overFraction), all: Math.max(0, q.overCap - q.held) }[amount];
       const take = Math.min(q.field, target), over = Math.max(0, q.held + take - cap);
       q.held += take; q.field = amount === "all" ? 0 : q.field - take;
       ctx.lines.push(`程宗扬吸纳了死气${over > 0 ? "，已超出稳妥的分量" : "，仍在稳妥的分量之内"}${amount === "all" ? "；余下的死气散逸一空" : ""}。`);
       if (backlash && over > 0) {
         // 倒冲是这一手确定要付的代价：单记一笔（预告与实扣读的是这同一笔），与追兵的那一下、险情波及分列
         const B = TUNE.battle.qiBacklash, back = Math.round(over * B.hpRatio * (isFail(ctx.tier) ? B.failMult : 1)), hp0 = S.hero.hp, m0 = S.hero.meridian;
-        S.hero.meridian = Math.min(4, m0 + (over > B.heavyOver ? B.meridianHeavy : B.meridianLight)); S.hero.hp = Math.max(1, hp0 - back);
+        S.hero.meridian = Math.min(TUNE.battle.qi.meridianMax, m0 + (over > B.heavyOver ? B.meridianHeavy : B.meridianLight)); S.hero.hp = Math.max(TUNE.battle.qi.hpFloor, hp0 - back);
         const q0 = ctx.cost.qi || { max: 0, loss: 0, meridian: 0 }; // 同一手不止一笔倒冲：逐笔累加，预告上限、回执与实扣是同一个总数
         ctx.cost.qi = { max: q0.max + back, loss: q0.loss + hp0 - S.hero.hp, meridian: q0.meridian + S.hero.meridian - m0 };
         ctx.lines.push(`死气倒冲经脉，程宗扬气血翻涌，经脉受损。`);
@@ -1078,8 +1094,8 @@ function applyEffect(S, sc, e, ctx) {
       const q = w.qi;
       if (q.held <= 0) throw new Pre("体内没有蓄着的死气可放");
       if (!["quarter","half","all"].includes(e.value)) return drop("未知释放档位");
-      const amt = Math.max(1, Math.round(q.held * { quarter: 0.25, half: 0.5, all: 1 }[e.value]));
-      q.held -= amt; ctx.qiPower += amt * 1.2;
+      const amt = Math.max(1, Math.round(q.held * TUNE.battle.qi.release[e.value]));
+      q.held -= amt; ctx.qiPower += amt * TUNE.battle.qi.power;
       ctx.lines.push(`程宗扬放出了体内${{ quarter: "一小股", half: "一半", all: "全部" }[e.value]}死气。`);
       return;
     }
@@ -1151,44 +1167,46 @@ function newOffer(S, sc, share, text, ctx) {
 
 export function commitAction(S, sc, plan, choice, tier) {
   const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc), r = S.rel[npc];
-  if (plan.confirms.some(c => ["give","show"].includes(c.kind) && choice.confirms[c.id] === false))
-    throw new Pre("出示或交付已撤回，须用玩家的实际选择重新判定");
+  if (plan.confirms.some(c => revocable(c.kind) && choice.confirms[c.id] === false))
+    throw new Pre("出示、交付或坦白已撤回，须用玩家的实际选择重新判定");
   const rolled = tier != null;
   // 可选项缺省算同意；必选项（成交、关系跃迁、反噬结局）要明确的 true 才算
   const yes = (id) => { const c = plan.confirms.find(x => x.id === id); return c && !c.optional ? choice.confirms[id] === true : choice.confirms[id] !== false; };
   const ctx = { plan, rolled, tier, events: [], public: [], lines: [], notes: [...plan.personal], must: [], rec: [], beliefIds: [], newBeliefs: [], reveal: [], gained: [], tips: [], consNote: [], qiPower: 0, attack: null, withheld: new Set(), cost: { coop: false, aff: 0, cool: false, hazard: null, qi: null } };
   const pre = exprSnap(S, sc);
-  const side = plan.side || null;
   S.turn += 1; S.stageTurns += 1;
   if (S.spell && S.spell.until <= S.turn) delete S.spell;
   if (S.passage && S.passage.turn < S.turn) delete S.passage;
-  const win = rolled ? !isFail(tier) : !noRollFailure(plan.route);
+  const band = tier || "success";
   const effects = ({great:plan.great,fail:plan.fail,crit_fail:plan.critical})[tier] || plan.effects;
   ctx.preview = !!choice.preview;
   ctx.yes = yes;
-  ctx.lines.push(plan.result[tier || "success"]);
+  ctx.lines.push(plan.result[band]);
   const record = (a, i) => {
     const type = a.type;
     const F = a.fact && S.facts.find(f => f.id === a.fact);
-    // 重判前已撤回的动作只留回执，不移动物权。
-    if (a.withheld) {
-      (ctx.unmet ||= []).push(a.text); ctx.withheld.add(i); ctx.lines.push("程宗扬没有拿出物件。");
-      S.acts.push({ id: nid(S, "A"), t: S.turn, at: { ...S.clock }, ...receipt(a, "withheld"), type, text: a.text, ref: a.ref, prop: null, evidence: "none", outcome: "withheld", truthAt: "na" });
+    const outcome = outcomeAt(a, band);
+    if (a.withheld || outcome !== "done") {
+      const status = a.withheld ? "withheld" : outcome === "failed" ? "failed" : "unsettled";
+      if (i >= 0) ctx.withheld.add(i);
+      if (a.withheld) ctx.lines.push(type === "confess" ? "程宗扬点到为止。" : "程宗扬没有拿出物件。");
+      S.acts.push({ id: nid(S, "A"), t: S.turn, at: { ...S.clock }, ...receipt(a, status), type,
+        text: a.channel === "private" ? "" : a.text, ref: a.ref, prop: null, evidence: "none", truthAt: "na" });
       return;
     }
     let evidence = isSpeech(type) ? "verbal" : "acted";
-    if (win && F && a.witnesses.includes(npc) && (type === "show" || type === "give" || type === "deed")) {
+    if (F && ["show","give","deed"].includes(type)) {
       evidence = type === "give" ? "handed" : "shown";
-      if (!F.shownTo.includes(npc)) F.shownTo.push(npc);
-      if (type === "give") F.holder = npc;
+      for (const who of a.witnesses) if (!F.shownTo.includes(who)) F.shownTo.push(who);
+      if (type === "give") F.holder = a.to[0];
     }
     let pid = a.prop;
     if (!pid && a.newProp && (type === "claim" || type === "claim_hold")) { pid = nid(S, "Q"); S.props[pid] = { id: pid, text: a.newProp.text.replace(/[。！？.!?]+$/, ""), said: a.newProp.text === a.text, truth: a.newProp.truth, heroKnows: true, protocol:JUDGE_PROTO, adhoc: true, ...(type === "claim_hold" ? { hold: null } : {}) }; }
     else if (pid && pid.startsWith("hold:")) pid = propFor(S, pid, `他手里有${(S.facts.find(f => f.id === a.ref) || {}).label || "此物"}`, a.ref);
-    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: pid || null, evidence, outcome: isSpeech(type) ? "said" : win ? "done" : "failed", truthAt: a.truthAt };
-    Object.assign(A, receipt(a, A.outcome));
+    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, ...receipt(a, isSpeech(type) ? "said" : "done"), type, text: a.text, ref: a.ref, prop: pid || null, evidence, truthAt: a.truthAt };
     A.visible = isSpeech(type) ? a.text : evidence === "shown" || evidence === "handed" ? F.label : "";
     S.acts.push(A);
+    if (i < 0) dispatch(S, sc, a, ctx, A);
     if (pid && ["claim","claim_hold","confess"].includes(type)) {
       const lv = effects.find(e => e.op === "belief" && e.target === a.id && (!e.act || e.act === a.id))?.value;
       if (lv) {
@@ -1200,15 +1218,15 @@ export function commitAction(S, sc, plan, choice, tier) {
       }
       if (lv) ctx.beliefIds.push(getBelief(S, npc, pid).id);
     }
-    if (type === "promise" && win) promiseOf(S, sc, a.text, ctx);
-    if (win && type === "confess" && a.prop && yes(`confess:${a.prop}`)) {
+    if (type === "promise") promiseOf(S, sc, a.text, ctx);
+    if (type === "confess" && a.prop && yes(`confess:${a.prop}`)) {
       const b = getBelief(S, npc, a.prop);
       if (b) b.confessed = true;
       r.lies += 1;
       if (sc.heroAs && sc.heroAs.prop === a.prop) S.identityKnown = true;
     }
-    if (type === "fulfil" && a.commit && win) { const c = S.commits.find(x => x.id === a.commit); c.state = "fulfilled"; ctx.lines.push(`程宗扬兑现了许诺：${c.text}。`); }
-    if (win && type === "accept" && a.offer) {
+    if (type === "fulfil" && a.commit) { const c = S.commits.find(x => x.id === a.commit); c.state = "fulfilled"; ctx.lines.push(`程宗扬兑现了许诺：${c.text}。`); }
+    if (type === "accept" && a.offer) {
       if (yes(`deal:${a.offer}`)) {
         const O = S.offers.find(o => o.id === a.offer); O.state = "sealed";
         for (const c of S.commits) if (c.kind === "deal" && c.state === "pending") c.state = "superseded";
@@ -1221,29 +1239,29 @@ export function commitAction(S, sc, plan, choice, tier) {
   };
 
   // 先执行独立项，再按回执触发条件项。每项至多运行一次，允许事件与前项形成链。
-  const pending = new Set([...plan.messages, ...plan.acts]);
+  const items = [...plan.messages, ...plan.acts];
+  const pending = new Set(items);
   const fired = new Set();
   const apply = (id) => {
     for (const e of effects) {
       if ((e.act || "") !== id) continue;
-      if (e.op === "belief" && plan.acts.some(a => a.id === e.target)) continue;
+      if (e.op === "belief" && items.some(a => a.id === e.target)) continue;
       applyEffect(S,sc,e,ctx);
     }
   };
   const run = a => {
     pending.delete(a);
-    const index = plan.acts.indexOf(a);
-    if (index < 0) dispatch(S, sc, a, ctx);
-    else record(a, index);
+    record(a, plan.acts.indexOf(a));
+    if (a.withheld || outcomeAt(a, band) === "skipped") return false;
     fired.add(a.id);
+    return true;
   };
   const drain = () => {
     let previous;
     do {
       previous = pending.size;
       for (const a of pending) if (ready(S, ctx, a.when)) {
-        run(a);
-        apply(a.id);
+        if (run(a)) apply(a.id);
       }
     } while (pending.size < previous);
   };
@@ -1825,6 +1843,7 @@ export function createDm(deps) {
     if (revision) {
       const facts = revision.withheld.map(id => {
         const kind = id.slice(0, id.indexOf(":")), ref = id.slice(id.indexOf(":") + 1);
+        if (kind === "confess") return `玩家选择点到为止，不坦白${quote(S, ref)}（${ref}）`;
         return `玩家选择不${kind === "give" ? "交出" : "出示"}〔${S.facts.find(f => f.id === ref)?.label}〕（${ref}）`;
       });
       const update = "\n【玩家确认后的实际选择】" + facts.join("；") + "。以此为准，原文中撤回的动作没有发生，请重新判断整手结果、反应和代价。" +
@@ -2091,7 +2110,7 @@ export function createDm(deps) {
     if (going) {
       const P = S.pending, side = P.opts && P.opts.side ? sideOf(S, sc, P.opts.side) : null;
       if (!P.J || !P.opts || (P.opts.side && !side)) return stale();
-      // rid＝这张卡结的是哪一种读法（刷新过的卡沿用当初选定的那一种）；withheld＝此前已经表示不拿出来的出示／交付
+      // rid＝这张卡结的是哪一种读法（刷新过的卡沿用当初选定的那一种）；withheld＝此前已撤回的出示、交付或坦白
       const base = { target: P.opts.target, alwaysCard: P.opts.alwaysCard, ...(side ? { side } : {}) }, rid = variants ? b.reading : P.opts.reading;
       const rebuild = (withheld) => { const all = planAll(S, sc, old.input, P.J, { ...base, withheld }); const v = all.fault ? null : rid != null ? all.list.find(x => x.id === rid) : all.list.length === 1 ? all.list[0] : null; if (v) v.plan.actionId = id; return v ? v.plan : null; };
       const held = P.opts.withheld || [], now = rebuild(held);
@@ -2099,7 +2118,7 @@ export function createDm(deps) {
       if (planKey(S, sc, now) !== planKey(S, sc, old)) return stale();
       plan = now;
       // 撤回改变了判词前提。复用完整裁判流程，绕开原票缓存，成功出新卡才原子替换旧卡。
-      const off = plan.confirms.filter(c => ["show","give"].includes(c.kind) && given[c.id] === false).map(c => c.id);
+      const off = plan.confirms.filter(c => revocable(c.kind) && given[c.id] === false).map(c => c.id);
       if (off.length) {
         const reading = P.card.readings?.find(x => x.id === rid)?.label;
         return handleAct({ text: old.input, target: base.target, alwaysCard: true, judge: rec.judge.requested },

@@ -14,7 +14,7 @@ const { GAME_NUMBERS } = await load('modules/sceneModule/numbers.ts');
 const P = await load('modules/scenarioMods/characterPhases.ts');
 const judged = (input, extra = {}) => ({
   q_dc: 17, r_result: { success: '本手结果', great: '占先', fail: '失手', crit_fail: '受挫' }, s_fail: [], t_critical: [],
-  understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
+  understanding: 'readable', a_read: '读法', b_acts: [{ i_outcome: 'done', a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
   h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [], n_touch: [], o_force: 'na', p_impacts: [], ...extra,
 });
 const stake = (a_kind) => ({ h_stake: { a_kind, b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 } });

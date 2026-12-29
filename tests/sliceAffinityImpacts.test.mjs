@@ -11,7 +11,7 @@ DM.bindSource(source);
 const sc = DM.scenesNow()[SCENE], NPC = sc.npc;
 const fresh = () => DM.newSession(SCENE);
 const judged = (input, extra = {}) => ({
-  dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
+  dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], understanding: 'readable', a_read: '读法', b_acts: [{ i_outcome: 'done', a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
   h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [], n_touch: [], o_force: 'na', ...extra,
 });
 const impacts = (...rows) => ({ p_impacts: rows.map(([a_id, b_tier, c_ev]) => ({ a_id, b_tier, c_ev })) });
@@ -58,9 +58,9 @@ test('十次寒暄不变：空数组、缺字段、0 档都不动好感', () => 
   assert.ok(plan.rec.some(row => row.item === 'impacts' && row.verdict === 'blocked'), '缺字段记进核账对照');
 });
 
-test('虚构对象、依据不是原话、档位越界、同一人第二条：归零并记进核账对照', () => {
+test('虚构对象纠错；依据不是原话、档位越界、同一人第二条：归零并记进核账对照', () => {
+  assert.match(DM.buildPlan(fresh(), sc, INPUT, DM.normJudge(judged(INPUT, impacts(['wang_mang', 3, '把随身的暖炉递给太后'])))).fault, /主对象/);
   for (const [rows, why] of [
-    [[['wang_mang', 3, '把随身的暖炉递给太后']], /主对象/],
     [[[NPC, 3, '臣救了太后的性命']], /原话/],
     [[[NPC, 5, '把随身的暖炉递给太后']], /闭集/],
     [[[NPC, 1.5, '把随身的暖炉递给太后']], /闭集/],
@@ -96,7 +96,7 @@ test('玩家撤回的交付不记账，模型判断缺物不被改成口头主�
   const scene = 'v7:lvzhi_chain', chain = DM.scenesNow()[scene], npc = chain.npc, input = '我将黑魔海密信原件递给吕雉';
   const give = (confirms, tier = 2) => {
     const S = DM.newSession(scene);
-    const raw = judged(input, { b_acts: [{ a_text: input, b_type: 'give', c_ref: 'F1' }], ...impacts([npc, tier, '黑魔海密信原件递给吕雉']) });
+    const raw = judged(input, { b_acts: [{ i_outcome: 'done', a_text: input, b_type: 'give', c_ref: 'F1' }], ...impacts([npc, tier, '黑魔海密信原件递给吕雉']) });
     const { plan } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
     assert.ok(plan.confirms.some(c => c.id === 'give:F1'), '前提：这一手要确认交付');
     const result = DM.commitAction(S, chain, plan, { confirms }, null);
@@ -108,10 +108,10 @@ test('玩家撤回的交付不记账，模型判断缺物不被改成口头主�
   assert.throws(() => give({ 'give:F1': false }, -2), /重新判定/);
 
   const S = DM.newSession(scene), ghost = '我把传国玉玺递给吕雉';
-  const ghostRaw = (extra = {}) => judged(ghost, { b_acts: [{ a_text: ghost, b_type: 'give', c_ref: 'F99' }], ...impacts([npc, 3, '把传国玉玺递给吕雉']), ...extra });
+  const ghostRaw = (extra = {}) => judged(ghost, { b_acts: [{ i_outcome: 'done', a_text: ghost, b_type: 'give', c_ref: 'F99' }], ...impacts([npc, 3, '把传国玉玺递给吕雉']), ...extra });
   assert.match(DM.buildPlan(S, chain, ghost, DM.normJudge(ghostRaw())).fault, /F99/);
 
-  const { plan } = DM.buildPlan(S, chain, ghost, DM.normJudge(ghostRaw({ b_acts: [{ a_text: ghost, b_type: 'give', c_ref: '' }], f_route: 'impossible', g_block: 'no_object' })));
+  const { plan } = DM.buildPlan(S, chain, ghost, DM.normJudge(ghostRaw({ b_acts: [{ i_outcome: 'failed', a_text: ghost, b_type: 'give', c_ref: '' }], f_route: 'impossible', g_block: 'no_object' })));
   assert.deepEqual([plan.route, plan.block], ['impossible', 'no_object']);
   assert.equal(DM.commitAction(S, chain, plan, { confirms: {} }, null).aff.delta, 10);
 
@@ -143,15 +143,15 @@ test('R2-4 取消出示或交付不能沿用旧票，重新判定后按新票结
   const scene = 'v7:lvzhi_chain', chain = DM.scenesNow()[scene], npc = chain.npc;
   for (const kind of ['show', 'give']) {
     const S = DM.newSession(scene), input = '拿出密信，谢过她昨夜留灯', id = kind + ':F1';
-    const ticket = (ref, tier, ev) => DM.normJudge(judged(input, {
-      b_acts: [{ a_text: '拿出密信', b_type: kind, c_ref: ref }, { a_text:'谢过她昨夜留灯', b_type:'say', c_ref:'' }],
+    const ticket = (ref, tier, ev, outcome = 'done') => DM.normJudge(judged(input, {
+      b_acts: [{ i_outcome: outcome, a_text: '拿出密信', b_type: kind, c_ref: ref }, { i_outcome: 'done', a_text:'谢过她昨夜留灯', b_type:'say', c_ref:'' }],
       ...impacts([npc, tier, ev]),
     }));
     assert.match(DM.buildPlan(S, chain, input, ticket('F99', 2, '拿出密信')).fault, /F99/);
     const old = DM.buildPlan(S, chain, input, ticket('F1', -2, '拿出密信')).plan;
     assert.throws(() => DM.commitAction(S, chain, old, { confirms: { [id]: false } }, null), /重新判定/);
     assert.equal(S.turn, 0);
-    const fresh = DM.buildPlan(S, chain, input, ticket('F1', 2, '谢过她昨夜留灯'), { withheld: [id] }).plan;
+    const fresh = DM.buildPlan(S, chain, input, ticket('F1', 2, '谢过她昨夜留灯', 'skipped'), { withheld: [id] }).plan;
     assert.deepEqual(fresh.confirms, []);
     const result = DM.commitAction(S, chain, fresh, { confirms: {} }, null);
     const item = S.facts.find(f => f.id === 'F1');
@@ -161,7 +161,7 @@ test('R2-4 取消出示或交付不能沿用旧票，重新判定后按新票结
 
 test('分类不覆盖裁判给出的正负影响', () => {
   const deed = '伸手去解她的衣带';
-  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ a_text: deed, d_class:'forced', b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
+  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ i_outcome: 'done', a_text: deed, d_class:'forced', b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
   for (const tier of [2,-2]) {
     const {plan,result} = act(fresh(),deed,forced(tier),'success');
     assert.equal(plan.route,'check');
