@@ -48,13 +48,21 @@ async function artifact() {
   const { createSliceSource } = createRequire(import.meta.url)(BUNDLE);
   const { createSliceServer, releaseAssets } = await import("./server.mjs");
   const tmp = mkdtempSync(path.join(tmpdir(), "xiantu-slice-smoke-"));
-  const judge = { n_read: "冒烟", f_route: "talk", a_acts: [{ type: "say", text: "问候" }], d_public: "你开口问候。", n_touch: [] };
+  const judge = { n_read: "冒烟", f_route: "talk", n_touch: [] };
+  // 接口与页面会提交不同原文。只从裁判消息末行取本手原话，沿用页面设置的路线和风险。
+  const judgeReply = (messages) => {
+    const line = messages.at(-1).content.split("\n").at(-1);
+    const prefix = "程宗扬：";
+    if (!line.startsWith(prefix)) throw new Error("冒烟裁判未找到本手原文");
+    const text = line.slice(prefix.length);
+    return JSON.stringify({ ...judge, a_acts: [{ type: "say", text }], d_public: text });
+  };
   const manifest = JSON.parse(readFileSync(path.join(PRIV, "manifest.json"), "utf8"));
   const assetRoot = !manifest.backendOnly && process.env.SLICE_ASSET_ROOT;
   const server = createSliceServer({
     publicFiles: manifest.public?.files, ...(assetRoot ? releaseAssets(manifest, process.env) : {}),
     source: createSliceSource({ personas: PERSONAS, build: manifest }), publicDir: path.join(ROOT, "dist-slice/public"), saveDir: path.join(tmp, "saves"), logDir: path.join(tmp, "logs"),
-    callJudge: async () => ({ ok: true, provider: "local", model: "fake", content: JSON.stringify(judge), attempts: [{ provider: "local", model: "fake", httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
+    callJudge: async ({ messages }) => ({ ok: true, provider: "local", model: "fake", content: judgeReply(messages), attempts: [{ provider: "local", model: "fake", httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
     writerStream: async ({ onChunk }) => { onChunk("（冒烟正文）"); return { text: "（冒烟正文）", promptTokens: null, evalCount: 1, doneReason: "stop" }; },
     judgeStats: () => ({ localModel: "fake", writerModel: "fake" }), writerModel: "fake",
   });

@@ -11,10 +11,11 @@ import { scrubAudit, createStore } from '../scripts/slice/store.mjs';
 import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
 const TENT = 'v7:lvji_tent';
-const SECRET_INPUT = '臣想请太后明示，刘建一事朝廷打算如何处置？暗号·QWERTY-INPUT-0042';
+const QUESTION = '臣想请太后明示，刘建一事朝廷打算如何处置？';
+const SECRET_INPUT = QUESTION + '暗号·QWERTY-INPUT-0042';
 const JUDGE = {
-  talk: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'talk', a_acts: [{ type: 'say', text: '问安' }], d_public: '你开口问安。', n_touch: [] },
-  check: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'check', a_acts: [{ type: 'say', text: '请太后示下' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] },
+  talk: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'talk', a_acts: [{ type: 'say', text: SECRET_INPUT }], d_public: SECRET_INPUT, n_touch: [] },
+  check: { n_read: '裁判读法·ZXQ-READ-5566', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] },
 };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
@@ -96,7 +97,7 @@ test('掷骰：未授权强骰在落账前被拒；正常掷骰落账；同一 a
   const s = await start();
   const open = await s.api('open', { scene: TENT });
   s.state.judge = JUDGE.check;
-  const card = await s.api('act', { save: open.save, text: '臣想请太后明示，刘建一事朝廷打算如何处置？' });
+  const card = await s.api('act', { save: open.save, text: QUESTION });
   assert.equal(card.kind, 'card'); assert.equal(card.card.check, true);
   const id = card.card.actionId, before = readFileSync(join(s.dirs.saves, `${open.save}.json`), 'utf8');
   for (const forceRoll of ['crit_success', 'crit_fail', 'success', 'fail', 'anything', true]) {
@@ -119,7 +120,7 @@ test('隔离实例显式开强骰：场目录下发 true，指定骰果生效', 
   assert.equal((await s.api('scenes')).allowForceRoll, true);
   const open = await s.api('open', { scene: TENT });
   s.state.judge = JUDGE.check;
-  const card = await s.api('act', { save: open.save, text: '臣想请太后明示，刘建一事朝廷打算如何处置？' });
+  const card = await s.api('act', { save: open.save, text: QUESTION });
   const r = await s.api('resolve', { save: open.save, actionId: card.card.actionId, choice: 'roll', forceRoll: 'crit_fail' });
   assert.deepEqual([r.roll.face, r.roll.tier], [1, 'crit_fail']);
   assert.equal(s.saved(open.save).dice.cursor, 0, '指定的骰果不走骰点游标');
