@@ -8,6 +8,110 @@
     "countsTowardClosedLines": true,
     "failureClosureEvents": [],
     "judged": true,
-    "failEndsGame": false
+    "failEndsGame": false,
+    "outcomeJudgement": {
+      "note": "总策划／开发细化（2026-12-29），不是用户逐项定案。用户 2026-12-29 22:59 只定了时机（汉线结束时综合判定）和既定局势（压住黑魔海、守住吕雉的身份）；下面的分项、权重、及格分是开发按现有可读信号拟的，可直接改这里。done.<事件> 只在玩家亲历时成立，场外自行了结的不算。",
+      "eventId": "lyg.event.han_succession_10_beat",
+      "groups": [
+        {
+          "id": "heimohai",
+          "label": "压住黑魔海",
+          "passScore": 3,
+          "items": [
+            {
+              "id": "yunshi_gold_defended",
+              "label": "亲自带人反击劫走云氏金铢的龙宸杀手",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "done.lyl.event.s05_09",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "id": "changqiu_held",
+              "label": "亲自守住长秋宫台阶",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "done.lyl.event.changqiu_palace_defense",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "id": "age_held",
+              "label": "亲自看住阿阁不让移宫",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "done.lyl.event.lvfengxian_breaks_line",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "id": "liujian_beheaded",
+              "label": "亲历永安宫斩刘建、擒成光",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "done.lyg.event.s01_01",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lvzhi_identity",
+          "label": "守住吕雉的身份",
+          "passScore": 2,
+          "items": [
+            {
+              "id": "abdication_witnessed",
+              "label": "吕雉退位、支持立定陶王时在场",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "done.lyg.event.s01_04",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "id": "lvji_sentence_presided",
+              "label": "亲自持懿旨到永巷主持处置吕冀",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "done.lyg.event.s01_09",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "id": "lvji_sentence_clean",
+              "label": "永巷处置程序完整、没留礼法争议",
+              "weight": 1,
+              "when": [
+                {
+                  "path": "knows.player.knowledge.player.lyg.s01_09.procedure_witnessed",
+                  "operator": "eq",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   }
 ]
