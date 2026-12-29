@@ -1,5 +1,6 @@
 // 构建期信息（webpack.config.js 与 webpack.combat-trial.config.js 共用，经 DefinePlugin 注入）。
 // BUILD_ID = git 短哈希-日期（工作区脏则加 -dirty）；git 不可用时回退 nogit-日期。
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS 文件，webpack 配置用 require 读它 */
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')

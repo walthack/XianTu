@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createJiti } from 'jiti';
+import { fileURLToPath } from 'node:url';
 
 const files = process.argv.slice(2);
 if (files.length === 0) {
   console.error('Usage: npm run mod:validate -- <mod.json> [more-mods.json]');
   process.exitCode = 2;
 } else {
-  const jiti = createJiti(import.meta.url, { interopDefault: true });
+  // '@' 别名同 tests/loadTs.mjs：校验器的依赖链里有 '@/utils/uuid'
+  const jiti = createJiti(import.meta.url, { interopDefault: true, alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } });
   const validatorPath = new URL('../src/modules/scenarioMods/validator.ts', import.meta.url).pathname;
   const analyzerPath = new URL('../src/modules/scenarioMods/analyzer.ts', import.meta.url).pathname;
   const { validateScenarioMod } = await jiti.import(validatorPath);
