@@ -1,5 +1,5 @@
 // R-019（用户 2026-12-16 定）：大祭开始后，其余国家线按实际走到哪里结算，没完成、没开始的一律按失败。
-// 包声明 world-events.json 的 settlesOpenLinesAs；写档在 syncLineOutcomes。已收束的线（写过档的、只靠收束事件回读的）不动；太泉不判档不写。
+// 包声明 world-events.json 的 settlesOpenLinesAs；开祭当下由 startWorldEvent 结算（整链测试与 qinEntryWiring 断言），syncLineOutcomes 里另有一遍旧档补写，本文件测的是后者。已收束的线（写过档的、只靠收束事件回读的）不动；太泉不判档不写。
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadTs } from './loadTs.mjs';
@@ -14,7 +14,7 @@ test('大祭声明把未收束的判档线写成失败档', () => {
   assert.equal(FESTIVAL.settlesOpenLinesAs, 'unresolved');
 });
 
-test('开祭后：没收束的判档线写 unresolved，已收束的不动，太泉不写', () => {
+test('旧档补写：没收束的判档线写 unresolved，已收束的不动，太泉不写', () => {
   // 南荒走完（无写档规则，靠收束事件回读）；宋打赢收束；晋、汉、唐、秦没完成
   const rt = { flags: { 'scene.song_s12_10.result': 'win' }, completedEventIds: [closer('nanhuang'), closer('song'), FESTIVAL.eventId] };
   assert.equal(O.syncLineOutcomes(rt), 5);

@@ -4,6 +4,8 @@
 // 六种情形：终关 rail 未走完（只出 warning）；终关 rail 走完（available）；秦内、从地图入口进来（blocked，可用性取 mapEntryResume.runtime，
 // 另加 rail 未走完的变体）；已开祭未入秦（秦线卡消失、口信不再投递、qinEntryReady=false、口信拍已删）；已开祭、之前入过秦（秦不关闭）；
 // 已开祭的档 JSON 往返再读回，view 不变（同 tests/mainlineWalkToEnding.test.mjs 的 d 段）。
+// 2026-12-29 行为改动（R-019）：开祭当下把没收束的判档线写成失败档，期望重出过一次——四种开祭成功的情形各多三条存档 diff
+// （flags.line.han／tang／qin.outcome 由缺失变 unresolved），其余逐字未变。
 // 期望文件只在重构前的旧代码上生成：FESTIVAL_REPLAY_WRITE=1 node --test tests/festivalReplay.test.mjs。以后改期望等于改行为，须另行说明。
 import test from 'node:test';
 import assert from 'node:assert/strict';

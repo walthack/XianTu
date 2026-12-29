@@ -97,7 +97,7 @@ const CASES = {
   },
 };
 
-// 2026-12-29 行为改动（R-019，不是重构）：festival-before-qin 这一条在开祭后再推进一次，合成档里没收束的汉、唐、秦被写成失败档，
+// 2026-12-29 行为改动（R-019，不是重构）：两条 synthetic/festival-* 在开祭当下，合成档里没收束的汉、唐、秦被写成失败档，
 // lineClosed 三项由 false 变 true、计数 3 → 5；其余各条不变。
 const EXPECTED = {
   "qin-replay/qin-before-entry": {"qinEntryReady":true,"anyLineClosed":true,"nationClosedLineCount":3,"lineClosed":{"nanhuang":true,"jin":true,"song":true,"han":false,"tang":false,"qin":false,"taiquan":false},"mapEntryReady":true,"lineCompass":{"current":null,"others":[{"lineId":"han","name":"汉国","locked":false,"hintLines":[]},{"lineId":"tang","name":"唐国","locked":false,"hintLines":[]},{"lineId":"taiquan","name":"太泉古阵 · 时机未到","locked":true,"hintLines":["王哲的托付还记着：「等你的修为突破六阳后，往苍澜的太泉古阵去一趟。」「如果未达六阳之境，根本无法进入太泉古阵。」六阳，差不多就是第五级坐照的修为——眼下还没到。"]}],"entryHints":[]}},
@@ -117,7 +117,7 @@ const EXPECTED = {
   "lines-replay/tang-mid": {"qinEntryReady":true,"anyLineClosed":true,"nationClosedLineCount":4,"lineClosed":{"nanhuang":true,"jin":true,"song":true,"han":true,"tang":false,"qin":false,"taiquan":false},"mapEntryReady":true,"lineCompass":{"current":{"lineId":"tang","name":"唐国","step":"","source":"focus"},"others":[{"lineId":"taiquan","name":"太泉古阵","locked":false,"hintLines":[]}],"entryHints":[]}},
   "lines-replay/tang-end": {"qinEntryReady":true,"anyLineClosed":true,"nationClosedLineCount":5,"lineClosed":{"nanhuang":true,"jin":true,"song":true,"han":true,"tang":true,"qin":false,"taiquan":false},"mapEntryReady":true,"lineCompass":{"current":{"lineId":"taiquan","name":"太泉古阵","step":"","source":"recent"},"others":[],"entryHints":[]}},
   "synthetic/festival-before-qin": {"qinEntryReady":false,"anyLineClosed":true,"nationClosedLineCount":5,"lineClosed":{"nanhuang":true,"jin":true,"song":true,"han":true,"tang":true,"qin":true,"taiquan":false},"mapEntryReady":false,"lineCompass":{"current":null,"others":[],"entryHints":[]}},
-  "synthetic/festival-after-qin": {"qinEntryReady":true,"anyLineClosed":true,"nationClosedLineCount":3,"lineClosed":{"nanhuang":true,"jin":true,"song":true,"han":false,"tang":false,"qin":false,"taiquan":false},"mapEntryReady":false,"lineCompass":{"current":null,"others":[],"entryHints":[]}},
+  "synthetic/festival-after-qin": {"qinEntryReady":true,"anyLineClosed":true,"nationClosedLineCount":5,"lineClosed":{"nanhuang":true,"jin":true,"song":true,"han":true,"tang":true,"qin":true,"taiquan":false},"mapEntryReady":false,"lineCompass":{"current":null,"others":[],"entryHints":[]}},
 };
 
 for (const [name, make] of Object.entries(CASES)) {
