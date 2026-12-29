@@ -1,5 +1,18 @@
 // 只在本次冒烟自建的模拟实例上写入，--base 模式不调用。
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
+
+// 内院追杀第 0 幕该用哪张全身立绘、哪张背景：从展示配置算（追击态配了图用配置的，留空用原图）。
+// 以后接入新立绘只改素材和 presentation.json，这里的预期跟着配置走。
+const PRESENT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/presentation.json', import.meta.url), 'utf8'))
+const INSPECT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/inspect.json', import.meta.url), 'utf8'))
+const first = (x) => (Array.isArray(x) ? x[0] : x) || ''
+// 内院第 0 幕背景上的实物热区（院门、廊下灯笼、石凳……）：从查看配置读，换图换热区时这里不用跟着改
+const YARD_HOTS = INSPECT.scenes['v7:sudaji'].hotspots.filter((h) => !h.when || !h.when.stages || h.when.stages.includes(0))
+const YARD = PRESENT.art['v7:sudaji'],
+  YARD_CHASE = (YARD.threat || {}).chase || {},
+  OPEN_LEAD = first(YARD_CHASE.lead) || YARD.lead,
+  OPEN_BG = first(YARD_CHASE.bg) || first(YARD.bg)
 
 export async function checkShell(page, base, check, assets, mockJudge) {
   page.setDefaultTimeout(6000)
@@ -24,8 +37,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
       ),
     )
   }
-  const advance = async () => {
-    await page.locator('[data-page]').last().click()
+  const advance = async (intro = true) => {
+    if (intro) await page.locator('[data-page]').last().click()
     await page.locator('#v7-adv').click()
     await Promise.all([
       page.waitForResponse((r) => r.url().endsWith('/stage')),
@@ -137,7 +150,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     const last = await text.innerText()
     await page.locator('#intro-next').click()
     check('末页再翻收图，保留末页文字', !(await cg.count()) && (await text.innerText()) === last)
-    await advance()
+    await checkThreat(page, check)
+    await advance(false)
     await image('v7_mochou_rescue.jpg')
     await advance()
     await page.locator('#sc-box[data-turn-state=idle]').waitFor()
@@ -311,4 +325,226 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   const detail = await page.getByTestId('hero-detail').innerText()
   check('离开营帐后保留吕冀简介，撤下当幕伤情', detail.includes('襄邑侯吕冀是太后吕雉之弟') && !detail.includes('重伤卧床'))
   await page.locator('#modal-close').click()
+}
+
+// 危机态的画面：同一幕里不刷新页面，只改回包里的对方战术／状态与当幕按态选图的配置（测试替身图键），
+// 看全身立绘、背景、头像神情、状态牌、查看文案和人物卡跟着换、再还原。进来时停在内院追杀第 0 幕（真实开场视图）。
+async function checkThreat(page, check) {
+  const patch = { foe: null, art: null, expr: '' }
+  const actUrl = '**/api/v7/act'
+  await page.route(actUrl, async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    if (json.view && json.view.field) {
+      Object.assign(json.view.field.foe, patch.foe)
+      if (patch.art) json.view.dyn.art.threat = patch.art
+      if (patch.expr) json.view.expr = patch.expr
+    }
+    await route.fulfill({ response, json })
+  })
+  const input = page.getByTestId('game-input')
+  const turn = async (foe, art = null, expr = '') => {
+    Object.assign(patch, { foe, art, expr })
+    if (!(await input.isVisible())) await page.locator('[data-verb=act]').click()
+    await input.fill('且慢。')
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
+    await page.locator('#sc-box[data-turn-state=idle]').waitFor()
+  }
+  const now = () =>
+    page.evaluate(() => {
+      const badge = document.querySelector('[data-testid="threat-badge"]')
+      return {
+        lead: document.querySelector('#sc-lead img').getAttribute('src'),
+        bg: document.getElementById('sc-pic').dataset.bg,
+        face: document.getElementById('sc-face').dataset.x || '',
+        state: document.getElementById('scene-view').dataset.threatState || '',
+        badge: badge ? badge.textContent : '',
+      }
+    })
+  // 在立绘上找一个命中指定部位的点
+  const spot = (zone) =>
+    page.evaluate((key) => {
+      const f = window.__inspectFigs()[0]
+      for (let j = 1; j < 60; j++)
+        for (let i = 1; i < 30; i++) {
+          const x = Math.round(f.box[0] + (f.box[2] * i) / 30),
+            y = Math.round(f.box[1] + (f.box[3] * j) / 60)
+          // 四邻也命中同一处才用：不取压在轮廓边上的点
+          if ([[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dy]) => (window.__inspectHit(x + dx, y + dy) || {}).key === key))
+            return [x, y]
+        }
+      return null
+    }, zone.includes(':') ? zone : 'char:su_daji:' + zone)
+  const look = async (zone) => {
+    if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
+      await page.locator('[data-verb=look]').click()
+    const at = await spot(zone)
+    await page.mouse.click(at[0], at[1])
+    return { text: await page.locator('#v7-say').innerText(), ...(await now()) }
+  }
+  const more = async () => (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText())
+  // 背景上的实物热区：在整幅画面里找一个命中它的点（没被立绘、界面盖住），真点上去，读到的是它自己的首层
+  const spotPic = (key) =>
+    page.evaluate((key) => {
+      const r = document.getElementById('sc-pic').getBoundingClientRect()
+      for (let j = 1; j < 80; j++)
+        for (let i = 1; i < 120; i++) {
+          const x = Math.round(r.left + (r.width * i) / 120),
+            y = Math.round(r.top + (r.height * j) / 80)
+          if ([[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dy]) => (window.__inspectHit(x + dx, y + dy) || {}).key === key))
+            return [x, y]
+        }
+      return null
+    }, key)
+  const hots = []
+  for (const h of YARD_HOTS) {
+    if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
+      await page.locator('[data-verb=look]').click()
+    const at = await spotPic('scene:' + h.id)
+    if (at) await page.mouse.click(at[0], at[1])
+    hots.push({ id: h.id, at, text: at ? await page.locator('#v7-say').innerText() : '' })
+    await page.keyboard.press('Escape')
+  }
+  check(
+    '内院实物热区（院门、廊下灯笼、石凳）在画面上点得到，读到各自的首层',
+    hots.length >= 3 && hots.every((x, i) => x.at && x.text.includes(YARD_HOTS[i].text[0].slice(0, 12))),
+    hots.map((x) => `${x.id}@${x.at}:${x.text.slice(0, 10)}`).join('｜'),
+  )
+  const s0 = await now()
+  check(
+    '追击开场：全身立绘与背景按配置（追击态没配图就是原图）、怒容、追击牌',
+    s0.lead.endsWith(`/${OPEN_LEAD}.webp`) && s0.bg === OPEN_BG && s0.face.endsWith('/angry.png') && s0.state === 'chase' && s0.badge.includes('追击中'),
+    JSON.stringify(s0),
+  )
+  const a0 = await look('attire')
+  await page.keyboard.press('Escape')
+  check(
+    '追击中查看衣着：写眼下的逼迫，不断言她一步没停',
+    a0.text.includes('朝你这边压着') && !/一步也没有停|又近了/.test(a0.text),
+    a0.text.slice(0, 30),
+  )
+  const n1 = await look('neck'),
+    n2 = await look('neck')
+  await page.keyboard.press('Escape')
+  const n3 = await now()
+  check(
+    '追击中查看颈肩：前两层与退出查看后都是怒容，不回日常脸',
+    [n1, n2, n3].every((x) => x.face.endsWith('/angry.png')),
+    [n1, n2, n3].map((x) => x.face).join(' '),
+  )
+  // 同幕切换：chase 配了图 → fight 没配 → 被牵制 → 脱险
+  const ART = { chase: { lead: 'yun_cangfeng', bg: 'street__night' }, fight: { lead: '', bg: '' } }
+  await turn({ mode: 'pursue', status: [] }, ART)
+  const chase = await now()
+  check(
+    '按态选图：追击态配了全身立绘与背景就换图',
+    chase.lead.endsWith('/yun_cangfeng.webp') && chase.bg === 'street__night' && chase.face.endsWith('/su_daji/angry.png'),
+    JSON.stringify(chase),
+  )
+  await turn({ mode: 'guard', tactic: '守势', status: [] }, ART)
+  const fight = await now()
+  check(
+    '按态选图：转入交战（没配图）还原到原立绘与原背景',
+    fight.lead.endsWith(`/${YARD.lead}.webp`) && fight.bg === first(YARD.bg) && fight.state === 'fight' && fight.badge.includes('交战中'),
+    JSON.stringify(fight),
+  )
+  const attire = await look('attire'),
+    hands = await look('hands')
+  await page.keyboard.press('Escape')
+  check(
+    '交战中查看苏妲己：衣着与手部第一层是守势文案，不回平日文案',
+    attire.text.includes('没有往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
+    attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
+  )
+  // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈
+  await turn({ mode: 'guard', tactic: '守势', status: [] }, ART, 'happy')
+  const gh = await look('head'),
+    guardHappy = [gh.text, await more(), await more(), await more()]
+  await page.keyboard.press('Escape')
+  await turn({ mode: 'pursue', tactic: '紧追', status: [] }, null, 'happy')
+  const ch = await look('head'),
+    chaseHappy = [ch.text, await more(), await more(), await more()]
+  await page.keyboard.press('Escape')
+  check(
+    '交战、追击中她笑着：头像是笑脸，查看头面四层是交手时的笑，不读平日闲谈',
+    gh.state === 'fight' &&
+      ch.state === 'chase' &&
+      [gh, ch].every((x) => x.face.endsWith('/happy.png')) &&
+      guardHappy[0].includes('那笑却只浮在面上') &&
+      guardHappy[3].includes('这一笑是饵') &&
+      chaseHappy[0].includes('一瞬不瞬地咬着你') &&
+      chaseHappy[3].includes('没有打算放过你') &&
+      !/被逗乐|兴致好的时候|多说两句|接着往下说/.test(guardHappy.join('') + chaseHappy.join('')),
+    [...guardHappy, ...chaseHappy].map((x) => x.slice(0, 12)).join('｜'),
+  )
+  await turn({ mode: 'pursue', tactic: '紧追', status: ['受制'] }, ART)
+  const held = await now()
+  check(
+    '对方受制：状态牌写暂被牵制，不写紧追',
+    held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith(`/${YARD.lead}.webp`),
+    JSON.stringify(held),
+  )
+  await turn({ mode: 'pursue', tactic: '紧追', status: ['目盲'] }, ART)
+  const blind = [(await look('head')).text, await more(), await more(), (await look('neck')).text, await more()]
+  await page.keyboard.press('Escape')
+  check(
+    '对方目盲：查看头面、颈肩与续看都不写她看着你',
+    blind[0].includes('被绊住') && blind[3].includes('肩颈却没有松') && !/盯着你|钉在你身上|目光在你身上|察觉了你的目光|看够了没有/.test(blind.join('')),
+    blind.map((x) => x.slice(0, 16)).join('｜'),
+  )
+  await turn({ mode: 'search', tactic: '搜寻', status: [] }, ART)
+  const lullHands = await look('hands'),
+    lullHands2 = { text: (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText()) },
+    lullAttire = await look('attire')
+  await page.keyboard.press('Escape')
+  check(
+    '暂时甩开后查看苏妲己：手部首层、续看与衣着都是搜寻文案，不回平日文案',
+    lullHands.state === 'lull' &&
+      lullHands.badge.includes('暂时甩开') &&
+      lullHands.text.includes('失了你的踪迹') &&
+      lullHands2.text.includes('她是在找你') &&
+      lullAttire.text.includes('一处一处地找') &&
+      !/像是全不设防|这副闲散的样子|松松闲闲/.test(lullHands.text + lullHands2.text + lullAttire.text),
+    [lullHands, lullHands2, lullAttire].map((x) => x.text.slice(0, 20)).join('｜'),
+  )
+  const whoHere = async () => ((await page.locator('.who-here').count()) ? await page.locator('.who-here').innerText() : '')
+  const hereLull = await whoHere()
+  await turn({ mode: 'withdraw', tactic: '已退走', status: [] }, ART)
+  const clear = await now()
+  const hereClear = await whoHere()
+  check('底栏「在场」：搜寻时仍列她，退走后不再列她（无人可列就不显示这一栏）', hereLull.includes('苏妲己') && hereClear === '', `${hereLull}｜${hereClear}`)
+  const clearHands = await look('hands'),
+    clearAttire = await look('attire')
+  const deep = [(await look('hands')).text]
+  for (let i = 0; i < 3; i++) deep.push((await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText()))
+  await page.keyboard.press('Escape')
+  check(
+    '脱险后手部续看到底：只说眼下够不到、下一回仍得提防，不断言这一回有没有挨打',
+    deep.some((x) => x.includes('眼下已经拉开了距离') && x.includes('仍得提防')) && !/没有落到你身上|侥幸|自始至终/.test(deep.join('')),
+    deep.map((x) => x.slice(0, 16)).join('｜'),
+  )
+  check(
+    '脱险后查看苏妲己：手部与衣着写拉开距离后的情形，不接平日文案',
+    clearHands.text.startsWith('拉开了这一段') &&
+      clearAttire.text.startsWith('拉开了这一段') &&
+      !/像是全不设防|这副闲散的样子|松松闲闲|朱红织金的衣裙，领口/.test(clearHands.text + clearAttire.text),
+    clearHands.text.slice(0, 20) + '｜' + clearAttire.text.slice(0, 20),
+  )
+  const bg = [(await look('scene:bg')).text, await more()]
+  await page.keyboard.press('Escape')
+  check(
+    '对方退走后查看环境续看：在场名单里只有你，没有她',
+    bg[1].includes('（你在这里）') && !/苏妲己[^）]*在这里）/.test(bg.join('')),
+    bg.map((x) => x.slice(0, 40)).join('｜'),
+  )
+  await page.locator('[data-menu=hero]').click()
+  await page.locator('[data-hero=su_daji]').click()
+  const card = await page.getByTestId('hero-detail').innerText()
+  await page.locator('#modal-close').click()
+  check(
+    '脱险：撤下状态牌，人物卡不再写就在你面前',
+    clear.state === 'clear' && !clear.badge && clear.lead.endsWith(`/${YARD.lead}.webp`) && card.includes('已退走') && !card.includes('就在你面前'),
+    JSON.stringify(clear),
+  )
+  await page.unroute(actUrl)
 }

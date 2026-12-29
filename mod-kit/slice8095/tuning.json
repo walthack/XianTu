@@ -18,6 +18,42 @@
    "魅力": 2,
    "商才": 3
   },
-  "inputMax": 200
+  "inputMax": 200,
+  "presentation": {
+   "threat": {
+    "danger": {
+     "vignette": 0.62,
+     "tint": 0.16,
+     "pulse": "2.4s",
+     "pulse-min": 0.72,
+     "lamp-pulse": "1s",
+     "lead-contrast": 1.06,
+     "lead-saturate": 0.94,
+     "lead-glow": 0.55
+    },
+    "wary": {
+     "vignette": 0.4,
+     "tint": 0.06,
+     "pulse": "0s",
+     "pulse-min": 1,
+     "lamp-pulse": "0s",
+     "lead-contrast": 1,
+     "lead-saturate": 1,
+     "lead-glow": 0
+    }
+   },
+   "grade": {
+    "dusk": {
+     "brightness": 0.72,
+     "saturate": 0.8,
+     "tint": "#c98a6a"
+    },
+    "night": {
+     "brightness": 0.5,
+     "saturate": 0.65,
+     "tint": "#5b6fae"
+    }
+   }
+  }
  }
 }

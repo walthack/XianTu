@@ -25,7 +25,24 @@ export function createInspect(D, B) {
     const bt = base && base.text,
       ot = over.text
     if (ot && !Array.isArray(ot)) out.text = { ...(Array.isArray(bt) ? { neutral: bt } : bt || {}), ...ot }
+    if (ot && !over.threat) delete out.threat // 人物自己写了这一处的文案：通用的危机态文案不再盖上来
     return out
+  }
+  // 危机态（追击、交战、脱险……见 threat.js）：部位、场景、热区都可以带一份 threat: { 态: { 要换的字段 } }，眼下是哪一态就盖哪一份。
+  // 正文若两边都按神情分（{ 神情: [层] }），按神情合并：那一态只写要换的神情，没写的神情沿用原有那一套
+  const byExpr = (x) => !!x && !Array.isArray(x) && typeof x === 'object'
+  // 按神情分的正文眼下选中的是哪一份：这一神情的；沉醉没有就读笑脸；再没有读平常的。正文与已看层数的键都用它
+  const exprKey = (text, expr) =>
+    text[expr] ? expr : expr === 'bliss' && text.happy ? 'happy' : text.neutral ? 'neutral' : Object.keys(text)[0]
+  const byThreat = (def, threat) => {
+    const o = def && def.threat && threat && def.threat[threat]
+    if (!o) return def
+    return byExpr(def.text) && byExpr(o.text) ? { ...def, ...o, text: { ...def.text, ...o.text } } : { ...def, ...o }
+  }
+  // 热区对着战场里的一件东西（thing＝视图里的物件名、出口名，或区域名）时，可以按它眼下的状态（已毁、已用、封死……；区域是「对方在此」）换文案：states: { 状态: { 要换的字段 } }
+  const byThing = (def, things) => {
+    const o = def && def.thing && def.states && things && def.states[things[def.thing]]
+    return o ? { ...def, ...o } : def
   }
   function charCfg(id, sceneId, stage) {
     const sc = SCENES[sceneId],
@@ -68,24 +85,28 @@ export function createInspect(D, B) {
       o = def && def.tiers && def.tiers[k]
     return o ? { ...def, ...o } : def
   }
-  function zoneAt(cfg, u, v) {
+  // threat：眼下的危机态。那一态若给部位另配了范围（换了姿势的全身立绘），命中跟着用那一份，和正文读的是同一份定义
+  function zoneAt(cfg, u, v, threat) {
+    const z = (k) => byThreat(cfg[k], threat)
     for (const s of cfg.special || []) if (inRects(s.rects, u, v)) return { zone: `special:${s.id}`, def: s }
-    if (inRects(cfg.head.rects, u, v)) return { zone: 'head', def: cfg.head }
-    if (inRects(cfg.hands.rects, u, v)) return { zone: 'hands', def: cfg.hands }
-    if (cfg.neck && inRects(cfg.neck.rects, u, v)) return { zone: 'neck', def: cfg.neck }
-    return { zone: 'attire', def: cfg.attire }
+    if (inRects(z('head').rects, u, v)) return { zone: 'head', def: z('head') }
+    if (inRects(z('hands').rects, u, v)) return { zone: 'hands', def: z('hands') }
+    if (cfg.neck && inRects(z('neck').rects, u, v)) return { zone: 'neck', def: z('neck') }
+    return { zone: 'attire', def: z('attire') }
   }
-  function sceneCfg(sceneId, stage, clock) {
+  function sceneCfg(sceneId, stage, clock, threat, things) {
     const sc = SCENES[sceneId],
       cast = D.CAST[sceneId],
       at = (x) => (Array.isArray(x) ? x[clampI(stage, x.length)] : x)
-    const stg = sc ? sc.stages[clampI(stage, sc.stages.length)] : null
+    const stg = byThreat(sc ? sc.stages[clampI(stage, sc.stages.length)] : null, threat)
     const slot = slotOf(clock)
-    const hotspots = (sc ? sc.hotspots || [] : []).filter(
-      (h) =>
-        !h.when ||
-        ((!h.when.stages || h.when.stages.includes(stage)) && (!h.when.slots || h.when.slots.includes(slot))),
-    )
+    const hotspots = (sc ? sc.hotspots || [] : [])
+      .filter(
+        (h) =>
+          !h.when ||
+          ((!h.when.stages || h.when.stages.includes(stage)) && (!h.when.slots || h.when.slots.includes(slot))),
+      )
+      .map((h) => byThing(byThreat(h, threat), things))
     return {
       name: (stg && stg.name) || (cast && at(cast.env.label)) || '四周',
       bg: stg ? stg.bg : null,
@@ -144,7 +165,7 @@ export function createInspect(D, B) {
       const cfg = charCfg(f.id, scene, stage),
         a = f.alpha ? f.alpha(p[0], p[1]) : null
       if (a == null ? !inRect(cfg.body, p[0], p[1]) : a <= ALPHA_MIN) continue // 透明：穿到下一层
-      const z = zoneAt(cfg, p[0], p[1])
+      const z = zoneAt(cfg, p[0], p[1], o.threat)
       return {
         key: `char:${f.id}:${z.zone}`,
         kind: 'char',
@@ -157,7 +178,7 @@ export function createInspect(D, B) {
     }
     const p = o.pic ? imgPoint(o.pic.box, o.pic.nat, 'cover', [0.5, 0.5], x, y) : null
     if (!p) return null
-    const sc = sceneCfg(scene, stage, clock)
+    const sc = sceneCfg(scene, stage, clock, o.threat, o.things)
     for (const h of sc.hotspots)
       if (inRects(h.rects, p[0], p[1]))
         return { key: `scene:${h.id}`, kind: 'hot', id: h.id, label: h.name, rects: h.rects }
@@ -193,14 +214,14 @@ export function createInspect(D, B) {
         ? cfg.special.find((s) => `special:${s.id}` === t.zone) || cfg.attire
         : cfg[t.zone] || cfg.attire
       if (t.zone === 'neck') def = neckDef(def, t, v) // 颈肩身段按态度档位取文案与封顶提示
+      def = byThreat(def, v.threat)
       const cap = fill(def.cap || cfg.cap, pv) // 部位自己有封顶提示的（颈肩身段）用自己的
       if (!D.PEOPLE[t.id]) return { layers: NOBODY, cap }
       let text = def.text
-      if (text && !Array.isArray(text))
-        text = text[v.expr] || (v.expr === 'bliss' && text.happy) || text.neutral || Object.values(text)[0]
+      if (text && !Array.isArray(text)) text = text[exprKey(text, v.expr)]
       return { layers: tidy(text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
     }
-    const sc = sceneCfg(v.scene, stage, v.clock)
+    const sc = sceneCfg(v.scene, stage, v.clock, v.threat, v.things)
     if (t.kind === 'hot') {
       const h = sc.hotspots.find((x) => x.id === t.id) || {}
       return {
@@ -224,8 +245,30 @@ export function createInspect(D, B) {
   }
 
   const scopeKey = (v) => `${v.scene}|${v.stage}|${v.clock}`
+  // 已看层数的键。只有这一处的文案真的跟着危机态（或物件状态）换了一套，才分开计数；文案没变的目标换了状态也接着原来的层数
+  function seenKey(t, v) {
+    const sc = SCENES[v.scene]
+    let def = null
+    if (t.kind === 'char') {
+      const cfg = charCfg(t.id, v.scene, v.stage)
+      def = t.zone.startsWith('special:') ? null : t.zone === 'neck' ? neckDef(cfg.neck, t, v) : cfg[t.zone]
+    } else if (sc)
+      def =
+        t.kind === 'hot' ? (sc.hotspots || []).find((h) => h.id === t.id) : sc.stages[clampI(v.stage, sc.stages.length)]
+    const swaps = (o) => !!o && (o.text != null || o.bg != null) // 只换了名字、范围、反应而正文没换的，不分开计
+    const o = def && def.threat && v.threat && def.threat[v.threat]
+    let th = swaps(o) ? `|${v.threat}` : ''
+    // 那一态的正文按神情合并进原文的：眼下选中的那一份是那一态写的才分开计（带上神情，同一态里换了神情从头看）；选中的仍是原文就接着原来的层数
+    if (th && byExpr(def.text) && byExpr(o.text)) {
+      const k = exprKey({ ...def.text, ...o.text }, v.expr)
+      th = k in o.text ? `${th}:${k}` : ''
+    }
+    const thing =
+      def && def.thing && def.states && v.things && swaps(def.states[v.things[def.thing]]) ? `|${v.things[def.thing]}` : ''
+    return `${scopeKey(v)}|${t.key}${th}${thing}`
+  }
   function look(seen, t, v, vars) {
-    const k = `${scopeKey(v)}|${t.key}`,
+    const k = seenKey(t, v),
       had = seen[k] || 0,
       L = layersFor(t, v, vars),
       depth = L.layers.length,
@@ -245,7 +288,7 @@ export function createInspect(D, B) {
   }
   function reactFor(t, n, v) {
     if (!t || t.kind !== 'char' || t.zone !== 'neck') return ''
-    const r = neckDef(charCfg(t.id, v.scene, v.stage).neck, t, v).react || []
+    const r = byThreat(neckDef(charCfg(t.id, v.scene, v.stage).neck, t, v), v.threat).react || [] // 与正文读同一份定义
     return r[Math.min(n, r.length) - 1] || ''
   }
 
@@ -271,6 +314,7 @@ export function createInspect(D, B) {
     layersFor,
     depthFor,
     scopeKey,
+    seenKey,
     look,
     advance,
     reactFor,

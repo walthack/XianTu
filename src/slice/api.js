@@ -176,6 +176,7 @@ export function bootMain(W, KEYS, mount) {
       bg: fill(n, a.bg || ''),
       node: fill(n, a.node || ''),
       next: fill(n, a.next || ''),
+      threat: a.threat || {},
     }
     const people = Object.keys(dyn.people || {}).filter((k) => base.people[k])
     for (const k of people) d.people[k] = { ...clone(base.people[k]), ...dyn.people[k] }
@@ -355,6 +356,9 @@ export function bootMain(W, KEYS, mount) {
       factions: c.factions,
       cast,
       exprs: c.exprs,
+      threat: c.threat,
+      timeOfDay: c.timeOfDay,
+      fx: c.fx,
       map: { ...c.map, width: m.width, height: m.height },
       goal: {},
       intro: {},

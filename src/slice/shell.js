@@ -1,5 +1,6 @@
 import { createData } from './data.js'
 import { createInspect } from './inspect.js'
+import { createThreat } from './threat.js'
 import { bindInput } from './input.js'
 import { NEW_KEY as KEY } from './api.js'
 
@@ -7,7 +8,9 @@ export function createShell(window, boot) {
   const { document, Image, EventSource, location } = window
   const D = createData(boot.data)
   const I = createInspect(D, boot.data)
+  const T = createThreat(boot.data)
   const { JK, NATIONS, CITY, ART, OPEN, EXTRA, INTRO, PEOPLE, FACTIONS, CAST, TOPICS } = D
+  const showNow = (v, react) => T.showFor(v, ART[v.scene], react) // 画面上此刻该用的危机态、全身立绘键、背景键与神情（见 threat.js）
   const HERO = 'cheng_zongyang'
   const $ = (id) => document.getElementById(id)
   const esc = (t) =>
@@ -933,23 +936,7 @@ export function createShell(window, boot) {
       const now = latestPublic(v)
       return `${clean(v.stage.place).split('，')[0]}。${now ? `眼下：${now}` : ''}\n前情（刚到这里时）：${open}`
     }
-    const L = [
-      f.zones
-        .map(
-          (z) =>
-            `${z.name}${z.here.length ? `（${z.here.map((n) => (n === '程宗扬' ? '你' : n)).join('、')}在这里）` : ''}${z.hazard ? `，有${z.hazard}` : ''}${z.sight ? `，${z.sight}` : ''}`,
-        )
-        .join('；') + '。',
-    ]
-    if (f.exits.length) L.push(f.exits.map((e) => `${e.name}${e.state}`).join('，') + '。')
-    if (f.objects.length)
-      L.push(
-        '手边可用的：' +
-          f.objects.map((o) => `${o.zone}的${o.name}${o.state === '完好' ? '' : `（${o.state}）`}`).join('、') +
-          '。',
-      )
-    if (f.qi) L.push(`此地死气${f.qi.field === '无' ? '全无' : `很${f.qi.field}`}，你体内蓄着 ${f.qi.held}。`)
-    return L.join('')
+    return T.fieldText(v, PEOPLE[HERO].name)
   }
   function topicsFor(v, w) {
     if (!w.main) return []
@@ -1136,7 +1123,7 @@ export function createShell(window, boot) {
     if (seen(lead)) {
       const img = lead.querySelector('img.un-lead-img'),
         sil = lead.querySelector('svg.un-sil')
-      if (img && art.lead) {
+      if (img) {
         if (img.complete && img.naturalWidth && Number(window.getComputedStyle(img).opacity) > 0.05)
           out.push(imgFig(leadId(v), img))
       } else if (sil) out.push({ id: v.npc.id, sil: true, el: sil, hit: (x, y) => silHit(sil, x, y) })
@@ -1151,9 +1138,14 @@ export function createShell(window, boot) {
     scene: v.scene,
     stage: v.stage.index,
     clock: v.clock,
-    expr: v.expr,
-    tier: I.tierFor(v),
+    expr: showNow(v).expr,
+    tier: T.tierFor(showNow(v).state, I.tierFor(v)),
     npc: v.npc && v.npc.id,
+    threat: (showNow(v).state || {}).id || '',
+    things: {
+      ...T.foeAt(v),
+      ...Object.fromEntries((v.field ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])),
+    },
   }) // tier＝对方当下的态度档位（只读视图里已有的字段），颈肩身段的反应按它分三档
   function inspHit(x, y) {
     // 页面坐标（clientX／clientY）→ 命中的目标；不在画面上返回 null
@@ -1282,7 +1274,7 @@ export function createShell(window, boot) {
             label: t.label,
             tip: `查看：${t.label}`,
             kind: t.kind,
-            seen: inspSeen[`${I.scopeKey(inspCtx(v))}|${t.key}`] || 0,
+            seen: inspSeen[I.seenKey(t, inspCtx(v))] || 0,
             scope: I.scopeKey(inspCtx(v)),
           }
         : null
@@ -1465,7 +1457,9 @@ export function createShell(window, boot) {
     const old = $('v7-text'),
       focused = old && document.activeElement === old
     const art = ART[v.scene] || { lead: '', bg: [] },
-      bg = art.bg[Math.min(v.stage.index, art.bg.length - 1)] || ''
+      pid = leadId(v)
+    const show = showNow(v, st.look && st.look.t.id === pid && st.look.expr), // 察看颈肩身段时对方的反应只换这里的显示；st.look 一清就回到后端给的表情
+      bg = show.bg
     const cur = current(v),
       over = v.stage.done && v.field
     const pad = padHtml(v),
@@ -1478,6 +1472,17 @@ export function createShell(window, boot) {
       pic.dataset.bg = bg
       pic.style.backgroundImage = bg ? `url('./art/scenes/${bg}.png')` : 'none'
     }
+    const threat = show.state,
+      tone = (threat && threat.tone) || '',
+      grade = T.gradeFor(bg, v.clock)
+    const mark = (node, name, val, vars) => {
+      if (val) node.dataset[name] = val
+      else delete node.dataset[name]
+      for (const [k, x] of vars) node.style.setProperty(k, x)
+    }
+    mark(el, 'threat', tone, T.cssVars('threat', tone)) // 危机态：整个场面区换色调、压暗角（样式见 slice.css 的 [data-threat]）
+    mark(el, 'threatState', threat ? threat.id : '', [])
+    mark(pic, 'grade', grade, T.cssVars('grade', grade)) // 背景图没有这一时段的版本：按时段调色
     if (bg && !bgNat[bg]) {
       const im = new Image()
       im.onload = () => {
@@ -1486,15 +1491,14 @@ export function createShell(window, boot) {
       im.src = `./art/scenes/${bg}.png`
     } // 场景原图尺寸：察看热区换算用
     const lead = $('sc-lead'),
-      leadKey = art.lead || `sil:${v.npc.name}`
+      leadKey = show.lead || `sil:${v.npc.name}` // 缓存键按最终图键：危机态配了别的全身立绘就换图，离开那一态换回来
     if (lead.dataset.k !== leadKey) {
       lead.dataset.k = leadKey
       lead.dataset.lead = v.npc.name
       lead.classList.add('off')
-      lead.innerHTML = art.lead ? `<img class="un-lead-img" src="./art/lead/${art.lead}.webp" alt="" />` : SIL
+      lead.innerHTML = show.lead ? `<img class="un-lead-img" src="./art/lead/${show.lead}.webp" alt="" />` : SIL
     }
-    const pid = leadId(v)
-    setExpr(v.scene, pid, (st.look && st.look.expr && st.look.t.id === pid && st.look.expr) || v.expr) // 察看颈肩身段时对方的反应只换这里的显示；st.look 一清就回到后端给的表情
+    setExpr(v.scene, pid, show.expr)
     setEndCg(v, cur)
     const stand = $('sc-stand'),
       face = $('sc-face')
@@ -1516,7 +1520,7 @@ export function createShell(window, boot) {
     overEl.className = `un-over${st.card ? ' scene-card' : ''}`
     overEl.innerHTML = st.card
       ? deckCard(st.card)
-      : `${trackHtml(v)}${res && res.roll ? resultCard(res, !!pad) : ''}${pad}${insp ? `<div class="sl-insp-banner" data-testid="inspect-banner" role="status"><b>查看中</b>${cur.look ? '点下方字框接着细看，点画面换一处' : '点画面上的人或景物'}<small>右键或 Esc 结束</small></div>` : ''}`
+      : `${trackHtml(v)}${threat && threat.label ? `<div class="sl-threat" data-testid="threat-badge" role="status"><i></i><b>${esc(threat.label)}</b>${threat.status ? `<span>${esc(v.npc.name)}${esc(threat.status)}</span>` : ''}</div>` : ''}${res && res.roll ? resultCard(res, !!pad) : ''}${pad}${insp ? `<div class="sl-insp-banner" data-testid="inspect-banner" role="status"><b>查看中</b>${cur.look ? '点下方字框接着细看，点画面换一处' : '点画面上的人或景物'}<small>右键或 Esc 结束</small></div>` : ''}`
     const box = $('sc-box')
     box.dataset.turnState = st.busy ? 'busy' : st.card ? 'card' : cur.live ? 'streaming' : 'idle'
     $('sc-boxw').classList.toggle('sl-looking', !!cur.look)
@@ -1809,14 +1813,17 @@ export function createShell(window, boot) {
         : h
           ? `${h.country}·${h.name}`
           : '晋·建康'
+    // 对方已退走的不列；被隔在后头没走的照列。一个人也不剩就不显示这一栏
+    const here = v
+      ? castNow(v)
+          .who.filter((w) => !(w.id === v.npc.id && T.gone(v)))
+          .map((w) => PEOPLE[w.id].name)
+          .join('、')
+      : ''
     $('bar').innerHTML =
       `<b>${esc(where)}</b><span>${esc(v ? v.clock : st.layer === 'city' ? '城内图' : '六朝大地图')}</span>${
-        v
-          ? `<span class="who-here">在场　${esc(
-              castNow(v)
-                .who.map((w) => PEOPLE[w.id].name)
-                .join('、'),
-            )}</span>`
+        here
+          ? `<span class="who-here">在场　${esc(here)}</span>`
           : ''
       }<span class="sp"></span>` +
       stat('气血', hp ? hp.hp : null, hp ? hp.maxHp : 0) +
@@ -1878,7 +1885,9 @@ export function createShell(window, boot) {
     const p = PEOPLE[pid],
       mv = mainView(pid),
       rows = []
-    if (presentNow(pid)) rows.push(kv('眼下', '就在你面前'))
+    const threat = st.view && st.view.npc.id === pid ? showNow(st.view).state : null
+    const now = threat ? threat.status : '就在你面前' // 危机态里按那一态的说明写；那一态没有说明（已脱险）就不写这一行，免得和战况对不上
+    if (presentNow(pid) && now) rows.push(kv('眼下', now))
     if (p.state) rows.push(kv('近况', p.state))
     if (mv) {
       rows.push(kv('交情', mv.npc.relation))
