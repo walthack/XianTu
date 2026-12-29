@@ -195,7 +195,7 @@ const CHANNELS = [
   "silence",
   "meta",
 ];
-const VARIANTS = [
+export const VARIANTS = [
   "",
   "attack",
   "push",
@@ -213,6 +213,18 @@ const VARIANTS = [
   "whistle",
   "cry",
 ];
+// 这一回合可填的 e_variant：有主库投影时由 dm.judgeNeed 按本幕许可给出（need.variants），没有投影时是上面那份固定清单
+const variantsOf = (need) => need.variants || VARIANTS;
+// 主库事实档（第三批甲）：这一档在主库事实表里是什么，只作上限，不产生任何切片状态。
+// 保护降档只用这个变体自己的那张表（攻击的降档不套给抓住）；场景声明不擒（caps.noCapture）时，算「擒住」的档退回该变体没做成的那一档。
+// 返回 { fact, by: 降档的原因 protected｜noCapture, damage: 这一档许不许伤害落账 }
+export function factOf(spec, tier, caps, rules) {
+  let fact = spec.facts[tier];
+  const by = [];
+  if (caps.noDeath && spec.protectedCap[fact]) { fact = spec.protectedCap[fact]; by.push("protected"); }
+  if (caps.noCapture && rules.captureFacts.includes(fact)) { fact = spec.facts.fail; by.push("noCapture"); }
+  return { fact, by, damage: rules.damageFacts.includes(fact) };
+}
 const WHEN = ["before", "parallel", "after", "on_success", "event"];
 const string = { type: "string" },
   enumeration = (values) => ({ ...string, enum: values });
@@ -245,7 +257,7 @@ export function itemSchema(need, read) {
       b_type: enumeration(ACT_TYPES),
       c_ref: string,
       d_class: enumeration(CLASSES),
-      e_variant: enumeration(VARIANTS),
+      e_variant: enumeration(variantsOf(need)),
       f_segment: { type: "integer", enum: read.segs.map((s) => s.id) },
       g_when: when,
       h_context: { anyOf: [{ type: "null" }, context, { type: "array", items: context }] },
@@ -259,7 +271,7 @@ function checkItem(a, i, acts, need, read, bad) {
   const id = `A${i + 1}`;
   const ref = (k) => !k || (k !== id && acts.some((_, j) => k === `A${j + 1}`));
   if (!CLASSES.includes(a.class)) fail("d_class 缺失或非法");
-  if (!VARIANTS.includes(a.variant)) fail("e_variant 缺失或非法");
+  if (!variantsOf(need).includes(a.variant)) fail(need.variants ? `e_variant 只能填空串或本回合【可用变体】里的（${need.variants.filter(Boolean).join("、")}）` : "e_variant 缺失或非法");
   if (!Number.isInteger(a.segment) || !read.segs[a.segment]) fail("f_segment 必须是本次段号");
   if (["forced", "unclear", "physical", "spell"].includes(a.class) && a.type !== "deed")
     fail("d_class 实施动作必须是 deed");

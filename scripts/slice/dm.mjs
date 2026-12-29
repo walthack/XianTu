@@ -13,14 +13,15 @@
 
 import { randomUUID, createHash } from "node:crypto";
 import { readTurn, EVENT, MEDIUM } from "./readings.mjs";
-import { itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, forceFault, checkJudge, retryNote, strikeOf } from "./actionPlan.mjs";
+import { itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, forceFault, checkJudge, retryNote, strikeOf, factOf, VARIANTS } from "./actionPlan.mjs";
 
 // 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
 // TUNE＝mod-kit/slice8095/tuning.json 的那一份（反击、暴露、保底、情面扣值、重试预算、补步与挪步距离、交手与腾挪难度、伤害倍率、状态时长、险情伤害、输入上限、追击策略）：预告与结算读同一份
-let SRC = null, SCENES = {}, HERO_MODS = {}, TUNE = null, RELEASE = "", AFF_JUDGE = null;
+// CANON＝主库自由行动的只读投影（source.freeAction；没有启用时为 null，引擎按第二批的来源与边界校验照常跑）
+let SRC = null, SCENES = {}, HERO_MODS = {}, TUNE = null, RELEASE = "", AFF_JUDGE = null, CANON = null;
 // 发布号＝构建提交＋切片数据摘要：公开目录、地图、当幕动态表都带它，前端据此拒收混版响应
 export const releaseOf = (source) => { const v = source.version(); return `${v.sha || "dev"}:${v.digest.slice}:p${JUDGE_PROTO}`; };
-export function bindSource(source) { SRC = source; SCENES = source.scenes; TUNE = source.tuning; HERO_MODS = TUNE.heroMods; RELEASE = releaseOf(source); AFF_JUDGE = source.affinityJudge && source.affinityJudge.enabled ? source.affinityJudge : null; }
+export function bindSource(source) { SRC = source; SCENES = source.scenes; TUNE = source.tuning; HERO_MODS = TUNE.heroMods; RELEASE = releaseOf(source); AFF_JUDGE = source.affinityJudge && source.affinityJudge.enabled ? source.affinityJudge : null; CANON = source.freeAction && TUNE.freeAction ? source.freeAction : null; }
 export const scenesNow = () => SCENES;
 // 从切片存档里逐项取出给主仓读视图的事实（不整份传入、不回写）：只有主对象的关系标签与好感
 const factsOf = (S, sc) => { const r = (S.rel || {})[sc.npc] || {}; return { relations: [{ characterId: sc.canonId, name: sc.npcName, label: r.pact || r.stage || "", affinity: Number(r.affinity) || 0 }] }; };
@@ -328,11 +329,12 @@ function settleTracks(S, sc, plan, tier, ctx) {
 // ======================== 裁判提示词（控短：只注入本拍子与本回合的最小必要上下文） ========================
 
 // 字段名带字母前缀：Ollama 的结构化输出按键名字母序生成，前缀用来固定「先抄原话、再判类型；先定他求的是哪一类结果、再定路由与赌注、最后才写后果」的顺序
+const VARIANT_RULE = `允许 ${VARIANTS.filter(Boolean).join("/")}。`;
 const JUDGE_SYS = `你是《六朝仙途》的裁判。读程宗扬（玩家）这一回合的原话，只输出一个 JSON，把它拆成结构。不写剧情，不替对方说台词。合情理的奇招要认；空口吹牛也允许去赌，不要因为是谎话就判办不到。
 a_read：十来个字复述他想做什么。
 understanding 必填：readable 可读｜uncertain 有歧义｜unintelligible 整句毫无意义且没有任何可辨片段。可辨的停顿、声音、心声、戏外话和办不到的意图都是可读的。后两种状态可给空数组。
 b_acts：按原文顺序每条 {a_text,b_type,c_ref,d_class,e_variant,f_segment,g_when,h_context}，最多 ${ACTS_MAX} 条，编号 A1、A2…；照抄同一段的连续原文，不重叠。f_segment 填所给段号。引文默认主角直说，不从引文生成动作或事实；改读必须在外段明示。外层动作引用字样、物名或私传正文时只列外段，refSegment 指向引文，勿重复报。引文中的转述不替他人作证。
-d_class：verbal 口头、physical 对人施力、self 自身动作、probe 可拒绝的亲近试探、forced 对该人当下明确剥夺拒绝余地的亲近实施、unclear 此动作强制性不清、thought 心声回忆、signal 信号或沉默、spell 施术、other 代写、aside 戏外。否定、假设、转述、口头请求、心声、无关动作均非 forced。e_variant 无精确对应填空，允许 attack/push/grab/threat/request/oath/contract/order/identity/pass/dodge/step/tone/whistle/cry。
+d_class：verbal 口头、physical 对人施力、self 自身动作、probe 可拒绝的亲近试探、forced 对该人当下明确剥夺拒绝余地的亲近实施、unclear 此动作强制性不清、thought 心声回忆、signal 信号或沉默、spell 施术、other 代写、aside 戏外。否定、假设、转述、口头请求、心声、无关动作均非 forced。e_variant 无精确对应填空，${VARIANT_RULE}
 h_context 默认 null，否则 {speaker:hero/在场ID/other,channel:直说direct/转述report/代写script/心声thought/回忆memory/题名title/书写writing/出示show/交付give/私传private/视觉visual/声响sound/沉默silence/戏外meta,to:在场ID数组,refSegment:段号或null,refAct:行动编号或空串}，多义给同结构数组。呼喊不在场者 to=[] 且 refSegment 指称呼。心声和代写不能混入其他言行。括号不决定戏内外。
 g_when 无时序省略，否则 {kind:before/parallel/after/on_success/event,refAct:关联前项编号,event:现场事件代号或空串,target:事件主体ID}。完成与成功分别用 after、on_success。条件无法唯一对应则 event 留空，绝不假定已触发。
 b_type：say 寻常话｜claim 把一件可查证的具体事实当真话说给对方（看法、形势判断、反问、动作描写都不算）｜claim_hold 声称手里有某物｜show 当面出示｜give 交付｜promise 许诺将来｜demand 向对方提要求或开条件｜threat 威胁｜deed 动作或施展本事｜accept 接受对方报价｜reject｜confess 坦白此前的隐瞒｜fulfil 兑现自己许过的诺。c_ref：只有他说的正是【账面】里那一条时才填它的编号；他提到的东西或说法账面上没有（多半是吹嘘），必须填空串，绝不能借用别的编号。
@@ -408,8 +410,13 @@ export function judgeNeed(S, sc) {
   const st = stageOf(S, sc);
   const people = [sc.npc, ...(sc.others || []).filter(x => sideOf(S,sc,x.id)).map(x => x.id)];
   const events = S.world && !st.social ? ["attack","enter","trigger", ...(st.allies && !S.alliesCame ? ["allies"] : [])] : [];
-  return { people, events, codes: kc.lines.length ? Object.keys(kc.codes) : [], touch: kc.lines.length > 0, tracks: tk.length > 0, trackKeys: tk.map(t => t.key), impacts: !!AFF_JUDGE };
+  return { people, events, codes: kc.lines.length ? Object.keys(kc.codes) : [], touch: kc.lines.length > 0, tracks: tk.length > 0, trackKeys: tk.map(t => t.key), impacts: !!AFF_JUDGE, ...(CANON ? { variants: variantsNow(S, sc) } : {}) };
 }
+// 主库投影里本幕许可的变体：交手类（判定类别 combat）只在战场上；车帘幕与社交幕不动手，只剩言语类
+const canonNow = (S, sc) => { const battle = !!S.world && !stageOf(S, sc).social; return Object.values(CANON.variants).filter(v => v.kind !== "combat" || battle); };
+// 这一回合下发给裁判的 e_variant：切片自己的 ＋ 主库已启用、切片支持、本幕许可的。支持表里其余的（主库停用、本幕不许）一概不下发
+const variantsNow = (S, sc) => [...VARIANTS.filter(v => !CANON.support.includes(v)), ...canonNow(S, sc).map(v => v.key)];
+const canonOf = (S, sc, act) => (CANON && act && canonNow(S, sc).find(v => v.key === act.variant)) || null;
 
 export function judgePrompt(S, sc, input, cx, side = null) {
   const st = stageOf(S, sc), npc = sc.npc, ops = sceneOps(S, sc), need = judgeNeed(S, sc);
@@ -459,6 +466,7 @@ export function judgePrompt(S, sc, input, cx, side = null) {
   if (side) L.push(`【这一手的对象】他这一回合是冲着在场的${side.name}去的，不是${sc.npcName}：照样逐条拆出他的言行；e_ask 填 none，j_effects、k_great 填空数组。`);
   const read = readInput(input);
   L.push(`【在场】${need.people.map(k => k+"="+(sideOf(S,sc,k)?.name || sc.npcName)).join("、")}。【可用事件】${need.events.map(k => k+"="+EVENT[k]).join("、") || "无"}。`);
+  if (need.variants) { const c = canonNow(S, sc); L.push(`【可用变体】${need.variants.filter(Boolean).map(k => { const v = c.find(x => x.key === k); return v ? `${k}＝${v.label}` : k; }).join("、")}`); }
   L.push(`【本手段号】${JSON.stringify(read.segs)}`);
   L.push(`程宗扬：${input}`);
   const eff = { type: "object", properties: { a_op: { type: "string", enum: ops }, b_target: { type: "string" }, c_value: { type: "string" }, d_text: { type: "string" }, e_ttl: { type: "integer" } }, required: ["a_op", "b_target", "c_value"] };
@@ -482,7 +490,7 @@ export function judgePrompt(S, sc, input, cx, side = null) {
     },
     required: ["understanding", "a_read", "b_acts", "c_hidden", "d_public", "e_ask", "f_route", "g_block", "h_stake", "i_breach", "j_effects", "k_great", ...(need.tracks ? ["m_tracks"] : []), ...(need.touch ? ["n_touch","o_force"] : []), ...(need.impacts ? ["p_impacts"] : [])]
   };
-  const sys = JUDGE_SYS + (AFF_JUDGE ? IMPACTS_SYS(AFF_JUDGE.maxAbsTier) : "");
+  const sys = (need.variants ? JUDGE_SYS.replace(VARIANT_RULE, "只填【可用变体】里的。") : JUDGE_SYS) + (AFF_JUDGE ? IMPACTS_SYS(AFF_JUDGE.maxAbsTier) : "");
   const messages = [{ role: "system", content: sys }, { role: "user", content: L.join("\n") }];
   return { messages, schema, need, chars: sys.length + messages[1].content.length };
 }
@@ -823,6 +831,10 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const sk = plan.stake;
     const primary = plan.acts.find(a => a.class === "physical" || a.class === "spell") || plan.acts.find(a => physical(sk.kind) ? a.type === "deed" : isSpeech(a.type)) || plan.acts[0];
     plan.primaryActId = plan.quiet || plan.fate ? null : primary?.id;
+    // 主项精确对上主库已启用、切片支持、本幕许可的变体：带上它的定义（判定类别、四档事实表、该变体自己的保护降档），落账时只作事实上限。
+    // 难度、好感、骰子仍是切片自己的那一套；交手类须落在裁判自己报的动作上，言语类须是出了口的话
+    const cv = plan.quiet || plan.fate || plan.side ? null : canonOf(S, sc, primary);
+    plan.canon = cv && (cv.kind === "combat" ? primary.type === "deed" && !primary.recast && physical(sk.kind) : isSpeech(primary.type)) ? cv : null;
     const deed = plan.acts.find(a => !isSpeech(a.type));
     plan.deedTopic = deed && !plan.fate ? { id: deed.id, text: "尝试行动" } : null;
     plan.dc = computeDC(S, sc, plan, null);
@@ -1074,6 +1086,8 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   }
   // 战场上冲着伤人去的动作就是交手：裁判把它判成不掷骰、或判成言语类的赌注，是自相矛盾的票，重判（不让它免骰记成做到了）
   if (battle && plan.askRaw === "harm" && doing.length && !physical(J0.stake.kind)) return fault("e_ask 是 harm，且有引号外的动作：这是交手，h_stake.a_kind 须填 combat（借环境的填 maneuver），f_route 须填 check");
+  // 裁判把引号外的动作对上了主库的交手类变体（攻击、抓住）：判定类别照主库的定义就是交手，不能凭言语类赌注、免骰或夹带的话改走说服
+  if (battle && !physical(J0.stake.kind) && acting.some(a => !a.at.quoted && canonOf(S, sc, a)?.kind === "combat")) return fault("b_acts 里有引号外的动作填了交手类的 e_variant：这是交手，h_stake.a_kind 须填 combat（借环境的填 maneuver），f_route 须填 check");
   // 只有动作、裁判却写了言语类的赌注：这一手确有实际变化（挪步、物件、险情之类）的照腾挪判，不走说服；
   // 什么实际变化都没有的（点头之类）是闲动作，只看对方的反应，不算应对了追击
   if (battle && !said && plan.route === "check" && plan.askRaw !== "intimacy" && ["belief", "will", "action", "pact", "deal"].includes(sk.kind)) {
@@ -1337,6 +1351,7 @@ function applyEffect(S, sc, e, ctx) {
         if (needRoll()) return;
         if (sc.caps.immovable) return drop("这一拍的边界：对方不会离开此地");
         if (ctx.plan.stake.kind === "combat" && !reach(true)) return drop("隔着地方够不着对方：推不动、也引不走");
+        if (z === w.pos[npc]) return drop("对方本就在此处：没有挪动，也不算踏入"); // 原地不是到达：不写到达、不发动此处的后手
         if (!bfs(w, w.pos[npc], z)) return drop("对方过不去");
         w.pos[npc] = z; ctx.lines.push(`${name}被引到了${w.zones[z].name}。`); fireTriggers(S, sc, npc, z, ctx);
         return;
@@ -1428,6 +1443,7 @@ function applyEffect(S, sc, e, ctx) {
     }
     case "damage": {
       if (needRoll()) return;
+      if (ctx.fact && ctx.fact.kind === "combat" && !ctx.fact.damage) return drop(`主库事实表里「${ctx.plan.canon.label}」的这一档没有伤：不落伤害`);
       if (who(e.target) !== npc) return drop("只能伤到在场的对方");
       const nz = w.pos[npc];
       if (!reach(false)) { if (nz !== w.pos[HERO]) { ctx.told = true; ctx.lines.push(`${name}在${w.zones[nz].name}，隔着地方，这一击没有够着${sc.pron || "对方"}。`); } return drop("出手前隔着地方打不到对方（除非险情起在对方所在之处）"); }
@@ -1477,7 +1493,8 @@ function fireTriggers(S, sc, who, z, ctx) {
     ctx.events.push({ kind:"trigger", target:who });
     S.triggers = S.triggers.filter(x => x !== t);
     ctx.lines.push(`${sc.npcName}踏进${S.world.zones[z].name}，后手发动。`);
-    const sub = { ...ctx, rolled: true, tier: "success", hazards: new Set([z]), consumed: t.armed ? 1 : 0 };
+    // 机关是先前布下的独立来源：照它自己的距离、封顶与不死核验，不继承本拍主项的主库事实档（主项没做成，不吞机关的伤）
+    const sub = { ...ctx, rolled: true, tier: "success", hazards: new Set([z]), consumed: t.armed ? 1 : 0, fact: null };
     applyEffect(S, sc, t.effect, sub);
   }
 }
@@ -1506,6 +1523,15 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (S.passage && S.passage.turn < S.turn) delete S.passage;
   const win = !rolled || !isFail(tier); // 大失败同样是没做成
 
+  // 主库事实档：掷出的这一档在主库事实表里是什么，按场景能力封顶（不死＝该变体自己的保护降档；不擒＝擒住退回没做成）。
+  // 只作上限——事实表里没有伤的档不落伤害；不据此挂任何状态、不改难度、不另掷骰、不另记好感
+  if (plan.canon && rolled && !plan.quiet && !plan.fate) {
+    const f = ctx.fact = { key: plan.canon.key, ref: `${plan.canon.actionClass}.${plan.canon.variant}`, kind: plan.canon.kind, ...factOf(plan.canon, tier, sc.caps, TUNE.freeAction) };
+    ctx.rec.push({ item: `fact:${f.ref}`, verdict: f.by.length ? "fixed" : "kept", reason: `主库事实档 ${f.fact}${f.by.length ? `（场景能力封顶：${f.by.map(k => ({ protected: "本幕不死", noCapture: "本幕不擒" })[k]).join("、")}）` : ""}：只作上限，不产生状态` });
+  }
+  // 封顶后的实际结果：骰子做成、主项却因本幕不擒没有擒住——主项的回执记没做成，「做成才」的后续言行不放行（「做完以后」的照常）。
+  // 骰子的档位、交手当拍的效果、追兵这一拍的应对都照原骰，不因此改
+  const uncaught = !!ctx.fact && ctx.fact.by.includes("noCapture");
   dispatch(S, sc, plan, ctx, "before");
   if (plan.spell && !plan.fate) {
     S.hero.charges -= TUNE.communication.spellCost;
@@ -1537,7 +1563,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     if (type === "claim_hold" && a.fact && !pid) pid = propFor(S, `hold:${a.fact}`, `他手里有${F.label}`, a.fact);
     if (!pid && a.newProp && (type === "claim" || type === "claim_hold")) { pid = nid(S, "Q"); S.props[pid] = { id: pid, text: a.newProp.text.replace(/[。！？.!?]+$/, ""), said: a.newProp.text === a.text, truth: a.newProp.truth, heroKnows: true, protocol:JUDGE_PROTO, adhoc: true, ...(type === "claim_hold" ? { hold: null } : {}) }; }
     else if (pid && pid.startsWith("hold:")) pid = propFor(S, pid, `他手里有${(S.facts.find(f => f.id === a.ref) || {}).label || "此物"}`, a.ref);
-    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: pid || null, evidence, outcome: isSpeech(type) ? "said" : win ? "done" : "failed", truthAt: a.truthAt };
+    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: pid || null, evidence, outcome: isSpeech(type) ? "said" : win && !(uncaught && a.id === plan.primaryActId) ? "done" : "failed", truthAt: a.truthAt };
     Object.assign(A, receipt(a, A.outcome));
     A.visible = isSpeech(type) ? a.text : evidence === "shown" || evidence === "handed" ? F.label : "";
     S.acts.push(A);
@@ -1614,7 +1640,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     for (const e of plan.effects) applyEffect(S, sc, e, ctx);
     if (tier === "great") for (const e of plan.great) applyEffect(S, sc, e, ctx);
     // 交手做成、却没有别的结算条目（伤害、状态）：只写当拍得手的一下。不挂状态、不加伤、不移动对方，下一拍没有余效
-    if (battle && rolled && sk.kind === "combat" && !ctx.told) ctx.lines.push(S.world.pos[npc] !== S.world.pos[HERO] ? `隔着地方，这一下没有够着${sc.pron || "对方"}。` : tier === "great" ? `程宗扬这一下得了手：${name}踉跄了一步，撑住了身形。` : `程宗扬这一下得了手：${name}脚下一晃，随即站稳。`);
+    if (battle && rolled && sk.kind === "combat" && !ctx.told) ctx.lines.push(S.world.pos[npc] !== S.world.pos[HERO] ? `隔着地方，这一下没有够着${sc.pron || "对方"}。` : uncaught ? `程宗扬这一下占了先手，却没有擒住${name}。` : tier === "great" ? `程宗扬这一下得了手：${name}踉跄了一步，撑住了身形。` : `程宗扬这一下得了手：${name}脚下一晃，随即站稳。`);
     if (ctx.withheld.size === plan.acts.length) ctx.lines.push("程宗扬没有拿出物件。");
     else if (side) ctx.lines.push(`程宗扬这一回是冲着${side.name}去的。${side.state || ""}${name}在一旁，没有就此应下或表态什么。`);
     else if (plan.cons && plan.cons.mode === "cool") consNoRoll(S, sc, plan, ctx, false);
@@ -1669,7 +1695,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   S.expr = plan.quiet ? "neutral" : exprFor(S, sc, plan, tier, pre);
   // cost＝这一拍在「耗一回合」之外确定要付的代价：预告（判定卡）与落定读的是同一次结算
   // shown＝交给执笔的「所言所为」：按这一拍实际发生的写（没拿出来的东西不写成递了出去）
-  return { lines: ctx.lines, notes: [...new Set(ctx.notes)], must: ctx.must, rec: ctx.rec, tier, tips, aff: { delta: dAff, now: r.affinity }, reveal: ctx.reveal, gained: ctx.gained, consNote: ctx.consNote, ended: !!S.ended, cost: { ...ctx.cost, attack: ctx.attack }, events: ctx.events, receipts: S.acts.filter(a => a.t === S.turn).map(({actId, by, to, channel, witnesses, outcome, delivered, understood, obeyed, reason}) => ({actId, by, to, channel, witnesses, outcome, delivered, understood, obeyed, reason})),
+  return { lines: ctx.lines, notes: [...new Set(ctx.notes)], must: ctx.must, rec: ctx.rec, tier, tips, aff: { delta: dAff, now: r.affinity }, reveal: ctx.reveal, gained: ctx.gained, consNote: ctx.consNote, ended: !!S.ended, cost: { ...ctx.cost, attack: ctx.attack }, fact: ctx.fact || null, events: ctx.events, receipts: S.acts.filter(a => a.t === S.turn).map(({actId, by, to, channel, witnesses, outcome, delivered, understood, obeyed, reason}) => ({actId, by, to, channel, witnesses, outcome, delivered, understood, obeyed, reason})),
     shown: [...ctx.public, plan.quiet ? "" : shownOf(plan, ctx.withheld, npc)].filter(Boolean).join("；") || "一息过去，没有可回应的言行" };
 }
 
