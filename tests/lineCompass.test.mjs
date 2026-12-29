@@ -30,11 +30,15 @@ const CURED = ['lcq.stage_05b', 'lcq.event.shanghou_cures_ice_gu'];
 const saveOf = ({ modId = S07, done = [[S02, WANGZHE], [S07, JIN_ANCHOR]], flags = {}, realm = { 名称: '坐照', 阶段: '初期' } } = {}) => ({
   角色: { 属性: { 境界: realm } },
   世界: { 状态: { 剧本模组: {
-    modId, events: [], completedEventIds: [], flags: structuredClone(flags), acquaintances: {},
+    // 晋「去建康」一步现在读「见过殇侯＋主角状态栏里没有冰蛊」（总策划 2026-12-29 代定 V5）：手搭的存档要认得出主角；做过解蛊那一拍的档按游戏里的记法算见过殇侯
+    modId, events: [], completedEventIds: [], flags: structuredClone(flags), opening: { playerCharacterId: 'liuchao.character.cheng_zongyang' },
+    acquaintances: done.some(([, eventId]) => eventId === 'lcq.event.shanghou_cures_ice_gu') ? { 'liuchao.character.shang_zhen_yu': { kind: 'encountered' } } : {},
     chronicle: done.map(([stageId, eventId], i) => chronicleEntry(stageId, eventId, i + 1)),
   } } },
 });
 const CURE = 'lcq.event.shanghou_cures_ice_gu';
+// 见过殇侯的档，表里排在「去建康」前面的「殇侯交代商号」一步也成立；这里要看的是它之后的入晋那一句，所以算它做过
+const TRADING_HOUSE = 'lcq.event.s07_00a_shanghou_trading_house';
 const POINTER = '去建康 · 见某人';
 const view = (save, focusEventId, extra = {}) => compass.lineCompassView(save, { focusEventId, compassPointer: () => POINTER, ...extra });
 const quiet = fn => { const saved = { warn: console.warn, error: console.error, info: console.info }; console.warn = console.error = console.info = () => {}; try { return fn(); } finally { Object.assign(console, saved); } };
@@ -126,19 +130,19 @@ test('validator：只许账本路径、国家线、文案在 texts、正式文�
 });
 
 test('当前线＝焦点事件所在国家线；下一步按表取（走完南荒的存档：入晋那一句），占位文案永不出现', () => {
-  const v = view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), KILL_WU);
+  const v = view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, TRADING_HOUSE], [S07, JIN_ANCHOR]] }), KILL_WU);
   assert.equal(v.current.lineId, 'jin');
   assert.equal(v.current.source, 'focus');
   assert.equal(v.current.name, texts['lineCompass.jin.name']);
   assert.equal(v.current.step, '去建康，把商号开起来');
   // 焦点正好是入口那一拍 → 主线指南针
-  assert.equal(view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), 'lcq.event.s07_00c_arrive_jiankang').current.step, POINTER);
+  assert.equal(view(saveOf({ done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, TRADING_HOUSE], [S07, JIN_ANCHOR]] }), 'lcq.event.s07_00c_arrive_jiankang').current.step, POINTER);
   assert.ok(!JSON.stringify(v).includes(compass.LINE_COMPASS_DRAFT_MARK));
   assert.ok(!JSON.stringify(v).includes(secondary.SECONDARY_LINES.find(l => l.id === 'jin').entryHint), '不回退旧 entryHint');
 });
 
 test('焦点不在国家线上（塞外）：取编年史最近推进过、未收束的线；都没有返回 null（右栏退回原指南针）', () => {
-  const recent = view(saveOf({ modId: S02, done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, JIN_ANCHOR]] }), 'lcq.event.s02_05');
+  const recent = view(saveOf({ modId: S02, done: [[S02, WANGZHE], ['lcq.stage_05b', CURE], [S07, TRADING_HOUSE], [S07, JIN_ANCHOR]] }), 'lcq.event.s02_05');
   assert.equal(recent.current.lineId, 'jin');
   assert.equal(recent.current.source, 'recent');
   assert.equal(recent.current.step, '去建康，把商号开起来', '不是焦点所在的线，不借焦点事件的指南针，按表出入口句');
