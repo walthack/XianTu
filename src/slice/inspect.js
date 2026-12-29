@@ -197,6 +197,27 @@ export function createInspect(D, B) {
     const out = [...new Set((arr || []).map((x) => fill(x, vars)).filter(Boolean))]
     return out.length ? out : [fb]
   }
+  const poseText = (source, lead, expr) => {
+    const pose = source?.textByLead?.[lead]
+    return byExpr(pose) ? pose[expr] : pose
+  }
+  // 正文和计层共用同一次选择。危机态可以只配图文；沿用部位或态度档原文时，也沿用那里的图文。
+  function charCopy(def, t, v) {
+    const active = byThreat(def, v.threat)
+    const state = def.threat?.[v.threat]
+    const expr = byExpr(active.text) ? exprKey(active.text, v.expr) : null
+    const merged = byExpr(def.text) && byExpr(state?.text)
+    const lead = t.fig?.lead
+    const statePose = poseText(state, lead, expr)
+    const useState = !!statePose || (merged ? expr in state.text : state?.text != null)
+    const layers = useState ? statePose : poseText(def, lead, expr)
+    const th = useState ? `|${v.threat}${merged ? ':' + expr : ''}` : ''
+    return {
+      text: layers || (expr ? active.text[expr] : active.text),
+      cap: active.cap,
+      suffix: layers ? `${th}|${lead}` : th,
+    }
+  }
   function layersFor(t, v, vars) {
     const stage = v.stage
     if (t.kind === 'char') {
@@ -217,12 +238,10 @@ export function createInspect(D, B) {
         ? cfg.special.find((s) => `special:${s.id}` === t.zone) || cfg.attire
         : cfg[t.zone] || cfg.attire
       if (t.zone === 'neck') def = neckDef(def, t, v) // 颈肩身段按态度档位取文案与封顶提示
-      def = byThreat(def, v.threat)
-      const cap = fill(def.cap || cfg.cap, pv) // 部位自己有封顶提示的（颈肩身段）用自己的
+      const copy = charCopy(def, t, v)
+      const cap = fill(copy.cap || cfg.cap, pv)
       if (!D.PEOPLE[t.id]) return { layers: NOBODY, cap }
-      let text = def.text
-      if (text && !Array.isArray(text)) text = text[exprKey(text, v.expr)]
-      return { layers: tidy(text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
+      return { layers: tidy(copy.text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
     }
     const sc = sceneCfg(v.scene, stage, v.clock, v.threat, v.things)
     if (t.kind === 'hot') {
@@ -255,17 +274,13 @@ export function createInspect(D, B) {
     if (t.kind === 'char') {
       const cfg = charCfg(t.id, v.scene, v.stage)
       def = t.zone.startsWith('special:') ? null : t.zone === 'neck' ? neckDef(cfg.neck, t, v) : cfg[t.zone]
+      return `${scopeKey(v)}|${t.key}${def ? charCopy(def, t, v).suffix : ''}`
     } else if (sc)
       def =
         t.kind === 'hot' ? (sc.hotspots || []).find((h) => h.id === t.id) : sc.stages[clampI(v.stage, sc.stages.length)]
     const swaps = (o) => !!o && (o.text != null || o.bg != null) // 只换了名字、范围、反应而正文没换的，不分开计
     const o = def && def.threat && v.threat && def.threat[v.threat]
-    let th = swaps(o) ? `|${v.threat}` : ''
-    // 那一态的正文按神情合并进原文的：眼下选中的那一份是那一态写的才分开计（带上神情，同一态里换了神情从头看）；选中的仍是原文就接着原来的层数
-    if (th && byExpr(def.text) && byExpr(o.text)) {
-      const k = exprKey({ ...def.text, ...o.text }, v.expr)
-      th = k in o.text ? `${th}:${k}` : ''
-    }
+    const th = swaps(o) ? `|${v.threat}` : ''
     const thing =
       def && def.thing && def.states && v.things && swaps(def.states[v.things[def.thing]]) ? `|${v.things[def.thing]}` : ''
     return `${scopeKey(v)}|${t.key}${th}${thing}`
