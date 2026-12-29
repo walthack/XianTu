@@ -150,7 +150,12 @@ function outcomeConditionHolds(condition: ScenarioCondition, runtime: unknown, s
 /** 按完成顺序扫规则表写 runtime.flags['line.<lineId>.outcome']；返回改动条数。 */
 export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions = {}): number {
   const rules = opts.rules ?? playerLedgerRules();
-  if (!rules.lineOutcomes.length) return 0;
+  // 世界事件声明 settlesOpenLinesAs（R-019，大祭）：事件开始后，还没收束的判档线一律写成该档；已收束的（含只靠收束事件回读的）不动。
+  const settles = new Map<string, string>();
+  for (const def of ((CONTENT_PACKS as { worldEvents?: Array<{ eventId: string; settlesOpenLinesAs?: string }> }).worldEvents) ?? []) {
+    if (def.settlesOpenLinesAs) settles.set(def.eventId, def.settlesOpenLinesAs);
+  }
+  if (!rules.lineOutcomes.length && !settles.size) return 0;
   const rt = runtime as { flags?: Record<string, unknown> };
   const byEvent = new Map<string, PlayerLedgerRules['lineOutcomes']>();
   for (const rule of rules.lineOutcomes) byEvent.set(rule.eventId, [...(byEvent.get(rule.eventId) || []), rule]);
@@ -160,6 +165,13 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
       if (rule.when && !rule.when.every(condition => outcomeConditionHolds(condition, runtime, opts.save))) continue;
       rt.flags ||= {};
       if (writeLineOutcome(rt.flags, rule.lineId, rule.outcome, eventId)) changed += 1;
+    }
+    const tier = settles.get(eventId);
+    if (tier === undefined) continue;
+    for (const lineId of judgedLineIds()) {
+      if (lineClosed(lineId, runtime)) continue;
+      rt.flags ||= {};
+      if (writeLineOutcome(rt.flags, lineId, tier, eventId)) changed += 1;
     }
   }
   return changed;

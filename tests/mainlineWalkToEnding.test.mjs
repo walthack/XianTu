@@ -79,6 +79,17 @@ test('正式新档沿默认主链用结构化动作推进到终关 rail 走完�
     assert.equal(F.festivalView(save).available, false);
     assert.equal(F.festivalView(save).transition, F.FESTIVAL.transition);
 
+    // R-019：开祭后同步收束档——默认主线上南荒、晋、宋、汉、唐已收束不动，没去过的秦写成失败档（在副本上算，不改下面 d 段的存档）。
+    {
+      const O = await loadTs('../src/modules/scenarioMods/lineOutcomes.ts');
+      const copy = structuredClone(rt(save));
+      const before = O.judgedLineIds().filter(id => O.lineClosed(id, copy));
+      assert.deepEqual(before, ['nanhuang', 'jin', 'song', 'han', 'tang']);
+      assert.equal(O.syncLineOutcomes(copy), 1);
+      assert.equal(copy.flags['line.qin.outcome'], 'unresolved');
+      assert.deepEqual(O.judgedLineIds().filter(id => O.lineClosed(id, copy)), [...before, 'qin']);
+    }
+
     // d：存档校验 + JSON 往返再读一致。
     valid(save, '大祭开始后');
     const reread = JSON.parse(JSON.stringify(save));

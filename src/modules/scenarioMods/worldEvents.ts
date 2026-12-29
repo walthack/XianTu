@@ -24,6 +24,8 @@ export interface WorldEvent {
   blockedInStageIds: string[];
   /** 开始后、从没进过 stageId 的，关闭 lineId，并删掉当前关里的 messageEventId 口信拍 */
   closes: WorldEventClose[];
+  /** 可选：开始后把还没收束的判档线一律写成这一档（story.lineOutcome.tiers 之一；R-019）。写档在 lineOutcomes.ts 的 syncLineOutcomes，这里只声明 */
+  settlesOpenLinesAs?: string;
   textKeys: { label: string; warning: string; transition: string; blocked: string };
 }
 export interface WorldEventView { warning: string; available: boolean; blocked: string; transition: string }
