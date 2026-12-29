@@ -1117,9 +1117,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   if (sk.kind === "will" && !sk.react && plan.route === "check" && !plan.effects.some(e => e.op === "will") && (plan.topic || plan.askRaw === "intimacy")) { note("effect:will", "fixed", "赌的是对方的态度却没写态度变化：按松动一档补记"); plan.effects.push({ op: "will", target: npc, value: "议价", text: "", ttl: 0 }); }
   // 要对方做事：承诺只此一条，内容就是他出了口的那句要求（核准事项），档位取赌注档位。
   // 没有真正出口的要求（只是陈述、主张、动作）就不生成：陈述不能冒充要求，场景的承诺上限也证明不了对方应下过什么
-  if (sk.kind === "action" && demand?.variant === "pass") {
+  if (sk.kind === "action" && demand?.variant === "pass" && sc.caps.communication?.pass) {
     const claim = plan.acts.find(a => a.variant === "identity" && a.type === "claim");
-    plan.pass = !!(sc.caps.communication?.pass && sk.tier === "pass" && claim?.prop && getBelief(S,npc,claim.prop)?.level === "verified");
+    plan.pass = !!(sk.tier === "pass" && claim?.prop && getBelief(S,npc,claim.prop)?.level === "verified");
   } else if (sk.kind === "action" && demand) plan.effects.unshift({ op: "commit", target: npc, value: sk.tier, text: quoteOf(demand.text), ttl: 0, src: "demand" });
   else if (sk.kind === "action") note("effect:commit", "kept", "原话里没有出了口的要求：这一掷只定话术奏不奏效，不生成承诺");
   if (battle) {
@@ -1631,7 +1631,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     // 只承接程序认可的位移，不把裁判自由描写或玩家宣称的结果记成事实。
     const step = plan.acts.find(a => a.type === "deed" && a.variant === "step");
     if (step && !battle && !side && !sk.react && !plan.cons && step.witnesses.includes(npc))
-      applyEffect(S,sc,{ op:"beat", src:"hero", text:"程宗扬退了一步" },ctx);
+      applyEffect(S,sc,{ op:"beat", src:"hero", text:`程宗扬${noSelf(step.text)}` },ctx);
     // 已配合时顺着同一件事提的要求：对方没有推拒（这是配合状态本身的含义，不另记承诺）
     if (plan.softDemand && coopOf(S, sc)) ctx.lines.push(`${name}顺着${topicRef(plan)}，没有推拒。`);
     // 账面没有别的变化：记一句，不让回合落成空白。有话出口才说「话已出口」，只有动作的不套这一句
@@ -1978,6 +1978,7 @@ export function shownOf(plan, withheld = null, npc = null) {
   return plan.acts.map((a,i) => {
     if (a.withheld || withheld?.has(i) || npc && !a.witnesses.includes(npc)) return "";
     if (isSpeech(a.type)) return a.variant === "request" ? "提出请求（不逐字引用）" : say(a);
+    if (a.type === "deed" && a.at && a.witnesses.includes(npc ?? a.to[0])) return `${plan.fate ? "试着" : "做"}：${a.text}`;
     if (a.type === "give" || a.type === "show") return plan.fate ? `试着：${a.text}，未能办到` : MEDIUM[a.channel];
     return plan.fate ? "尝试未成" : "有所动作，只按已定结果描写";
   }).filter(Boolean).join("；") || "没有实际出口的话，也没有做成什么动作";

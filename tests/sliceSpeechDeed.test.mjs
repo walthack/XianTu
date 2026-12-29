@@ -168,6 +168,63 @@ test('T1 对照 · 真正出口的要求在言语主判、成功、场景允许�
   assert.equal(f.commits.length, 0, '没说动：不应诺')
 })
 
+test('正式内院 · pass 未开放时，通行要求检定成功仍只应诺暂缓', () => {
+  const s = fresh()
+  assert.equal(scene.caps.communication.pass, false)
+  const { plan, result } = play(s, '「夫人先停手让我过去」', {
+    acts: [{ type: 'demand', text: '夫人先停手让我过去', variant: 'pass' }],
+    route: 'check', ask: 'favor', stake: { kind: 'action', tier: 'pass' },
+  }, 'success')
+  assert.match(plan.preview.success.join(''), /应下.*暂缓拖延/)
+  assert.deepEqual(s.commits.map(c => [c.by, c.kind, c.text]), [[NPC, 'delay', '夫人先停手让我过去']])
+  assert.match(result.lines.join(''), /应下.*暂缓拖延/)
+  assert.ok(!s.passage)
+})
+
+function socialTurn(input, judge) {
+  const sc = source.scenes['v7:yunruyao'], s = newSession('v7:yunruyao')
+  const ticket = fullJudge(judge, input)
+  assert.deepEqual(checkJudge(ticket, judgeNeed(s, sc), readInput(input)), [])
+  const r = planAll(s, sc, input, normJudge(ticket))
+  assert.equal(r.fault, undefined, r.fault)
+  const [{ plan }] = r.list
+  const result = commitAction(s, sc, plan, choice, plan.route === 'check' ? 'success' : null)
+  const writer = writerPrompt(s, sc, plan, result, '').messages[1].content
+  return { s, plan, result, writer }
+}
+
+for (const text of ['上前一步', '起身走到窗边', '后退一步']) {
+  test(`社交幕 · 位移按原文记入结果和情景：${text}`, () => {
+    const { s, result } = socialTurn(text, { acts: [{ type: 'deed', text, variant: 'step' }] })
+    assert.deepEqual(result.lines, [`程宗扬${text}。`])
+    assert.deepEqual(s.beats.map(b => b.text), [`程宗扬${text}`])
+  })
+}
+
+test('社交幕 · 执笔得到可见尝试，成败只看已定，混写分开动作与台词', () => {
+  const tea = { type: 'deed', text: '替她斟了一杯茶' }
+  const hair = { type: 'deed', text: '伸手替她理了理鬓发' }
+  const moon = { type: 'deed', text: '徒手摘下月亮' }
+  const { plan, writer } = socialTurn(tea.text, { acts: [tea] })
+  assert.match(writer, /【程宗扬所言所为】做：替她斟了一杯茶/)
+  const npc = source.scenes['v7:yunruyao'].npc
+  assert.doesNotMatch(shownOf(plan, new Set([0]), npc), /斟了一杯茶/, '收回的动作不交给执笔')
+  for (const patch of [{ witnesses: [] }, { withheld: true }, { at: null }]) {
+    const hidden = { ...plan, acts: [{ ...plan.acts[0], ...patch }] }
+    assert.doesNotMatch(shownOf(hidden, null, npc), /斟了一杯茶/)
+  }
+  const probe = socialTurn(hair.text, {
+    acts: [hair], force: 'ask', ask: 'intimacy', route: 'check', stake: { kind: 'will', stat: '魅力' },
+  })
+  assert.match(probe.writer, /【程宗扬所言所为】做：伸手替她理了理鬓发/)
+  assert.match(probe.writer, /【已定】.*有了回应/)
+  const impossible = socialTurn(moon.text, { acts: [moon], route: 'impossible', block: 'nonsense' })
+  assert.match(impossible.writer, /【程宗扬所言所为】试着：徒手摘下月亮/)
+  assert.match(impossible.writer, /【已定】.*办不到/)
+  const mixed = socialTurn('替她斟了一杯茶『请用』', { acts: [tea, { type: 'say', text: '请用' }] })
+  assert.match(mixed.writer, /【程宗扬所言所为】做：替她斟了一杯茶；说：「请用」/)
+})
+
 for (const tier of ['success', 'fail', 'crit_fail']) {
   test(`T2 距离 · 院中对厅内 ${tier}：补步只在做成时发生，隔区失败不挨反击`, () => {
     const s = fresh()
@@ -1074,7 +1131,10 @@ for (const row of examples)
       assert.equal(commitAction(initial, sc, now, choice, 'success').cost.attack, null)
       assert.equal(positions(initial)[0], 'yard')
     }
-    if (id === 'F4') assert.match(writer, /退了一步/)
+    if (id === 'F4') {
+      assert.match(writer, /【已定】.*程宗扬后退一步。/)
+      assert.deepEqual(s.beats.map(b => b.text), ['程宗扬后退一步'])
+    }
     if (id === 'F5') assert.equal(a[0].text, '存档')
     if (id === 'G1' || id === 'G3') assert.equal(a[0].channel, 'sound')
     const loss = ['D1', 'D2', 'E2', 'E7', 'G2'].includes(id)

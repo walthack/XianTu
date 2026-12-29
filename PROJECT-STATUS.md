@@ -7,7 +7,7 @@
 
 ## 2026-12-29 8095 对话／动作第二批乙
 
-`feat/slice-speech-deed-b2b` 已接入[逐条读法和条件事件](scripts/slice/readings.mjs)、分视角回执和协议隔离，沿用二甲追击甲案。乱码直接退回默认关闭。[固定回放](tests/sliceSpeechDeed.test.mjs)覆盖 T1–T4、七类 40 例和同义改写。指定测试 336 项、桌面隔离冒烟 59 项通过。尚未跑本地 35B 全量验证，未部署。
+`feat/slice-speech-deed-b2b` 已接入[逐条读法和条件事件](scripts/slice/readings.mjs)、分视角回执和协议隔离，沿用二甲追击甲案。乱码直接退回默认关闭。[固定回放](tests/sliceSpeechDeed.test.mjs)覆盖 T1–T4、七类 40 例和同义改写。PR #300 复核修复了位移方向、可见动作原文和未开放通行时的暂缓应诺。指定测试 341 项、桌面隔离冒烟 59 项通过。尚未跑本地 35B 全量验证，未部署。
 
 ## 2026-12-29 8095 对话／动作第二批甲
 
