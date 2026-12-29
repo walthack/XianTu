@@ -221,6 +221,44 @@ test('晋线线卡「去建康」一步与秦桧两拍同一判据：冰蛊挂�
 });
 
 test('旧档：已在本关、事件表里还是旧条件的两拍，读档对齐到读状态栏；对不上的不动；做完的不动；再读一次不变', () => withFixedHost(async () => {
+  const toOld = (save, state = rt(save)) => {
+    for (const id of [QIN_DEBUT, QIN_JOIN]) {
+      const event = state.events.find(e => e.id === id);
+      event.conditions = event.conditions.map(c => (c.path === NEW_CONDITION.path ? { ...OLD_CONDITION } : c));
+    }
+    return save;
+  };
+  const conditionsOf = (save, id) => rt(save).events.find(e => e.id === id).conditions;
+  const builtin = id => stageOf(W.mods, id).scenario.events.find(e => e.id === id).conditions;
+  const old = toOld(clone(W.open[QIN_DEBUT]));
+  assert.ok(conditionsOf(old, QIN_DEBUT).some(c => c.path === OLD_CONDITION.path));
+  assert.equal(LR.repairStage07StatusConditions(old), 2);
+  for (const id of [QIN_DEBUT, QIN_JOIN]) assert.deepEqual(conditionsOf(old, id), builtin(id), id);
+  assert.equal(LR.repairStage07StatusConditions(old), 0, '幂等');
+  // 对不上的不动：条数不同；同条数但那一条不是「done.* eq true」；别的条目被作者改过
+  const longer = toOld(clone(W.open[QIN_DEBUT]));
+  conditionsOf(longer, QIN_DEBUT).push({ path: 'flags.custom.extra', operator: 'eq', value: true });
+  const negated = toOld(clone(W.open[QIN_DEBUT]));
+  conditionsOf(negated, QIN_DEBUT).find(c => c.path === OLD_CONDITION.path).value = false;
+  const edited = toOld(clone(W.open[QIN_DEBUT]));
+  conditionsOf(edited, QIN_DEBUT).find(c => c.path !== OLD_CONDITION.path).value = 'custom';
+  for (const [name, save] of Object.entries({ longer, negated, edited })) {
+    const before = structuredClone(conditionsOf(save, QIN_DEBUT));
+    assert.equal(LR.repairStage07StatusConditions(save), 1, name + '：只换对得上的「归入麾下」');
+    assert.deepEqual(conditionsOf(save, QIN_DEBUT), before, name);
+  }
+  // 字段书写顺序不同照样认
+  const reordered = toOld(clone(W.open[QIN_DEBUT]));
+  rt(reordered).events.find(e => e.id === QIN_DEBUT).conditions = conditionsOf(reordered, QIN_DEBUT).map(c => ({ value: c.value, operator: c.operator, path: c.path }));
+  assert.equal(LR.repairStage07StatusConditions(reordered), 2);
+  // 做完的不动；别的关不动
+  const played = toOld(play(clone(W.open[QIN_DEBUT]), QIN_DEBUT).save);
+  assert.equal(LR.repairStage07StatusConditions(played), 1, '「再现」已完成不换，只换「归入麾下」');
+  assert.equal(LR.repairStage07StatusConditions(clone(W.open[ZHAO])), 0);
+}));
+
+test('旧档：两拍已在活跃列表、身上挂着冰蛊——读档后当场就不出按钮、手打原句也不认（不等下一次推进）', () => withFixedHost(async () => {
+  const B = await loadTs('../src/modules/scenarioMods/beatProgress.ts');
   const toOld = save => {
     for (const id of [QIN_DEBUT, QIN_JOIN]) {
       const event = rt(save).events.find(e => e.id === id);
@@ -228,30 +266,36 @@ test('旧档：已在本关、事件表里还是旧条件的两拍，读档对�
     }
     return save;
   };
-  const conditionsOf = (save, id) => rt(save).events.find(e => e.id === id).conditions;
-  const old = toOld(clone(W.open[QIN_DEBUT]));
-  assert.ok(conditionsOf(old, QIN_DEBUT).some(c => c.path === OLD_CONDITION.path));
-  assert.equal(LR.repairStage07StatusConditions(rt(old)), 2);
-  for (const id of [QIN_DEBUT, QIN_JOIN]) {
-    assert.deepEqual(conditionsOf(old, id), stageOf(W.mods, id).scenario.events.find(e => e.id === id).conditions, id);
+  for (const [id, base] of [[QIN_DEBUT, clone(W.open[QIN_DEBUT])], [QIN_JOIN, play(clone(W.open[QIN_DEBUT]), QIN_DEBUT).save]]) {
+    const save = toOld(base);
+    poison(save);
+    assert.ok(rt(save).activeEventIds.includes(id), id + ' 旧条件下已在活跃列表');
+    const line = offers(save, id)[0]?.actionText;
+    assert.ok(line, id + ' 读档前有按钮');
+    LR.applyLoadRepairs(save);
+    assert.ok(!rt(save).activeEventIds.includes(id), id + ' 读档后摘出活跃列表');
+    assert.equal(offers(save, id).length, 0, id + ' 读档后当场没有按钮');
+    const hit = B.resolveBeatText(save, line, W.mods);
+    assert.notEqual(hit?.action?.selection?.eventId, id, id + ' 手打原句不认');
   }
-  assert.equal(LR.repairStage07StatusConditions(rt(old)), 0, '幂等');
-  // 整条读档修补也走到这里：旧档挂着冰蛊时，修补后秦桧不出现
-  const viaLoad = toOld(clone(W.open[QIN_DEBUT]));
-  poison(viaLoad);
-  LR.applyLoadRepairs(viaLoad);
-  rt(viaLoad).activeEventIds = rt(viaLoad).activeEventIds.filter(id => id !== QIN_DEBUT);
-  assert.equal(offers(R.advanceScenarioRuntime(viaLoad).saveData, QIN_DEBUT).length, 0);
-  // 对不上的不动：条数不同
-  const custom = toOld(clone(W.open[QIN_DEBUT]));
-  conditionsOf(custom, QIN_DEBUT).push({ path: 'flags.custom.extra', operator: 'eq', value: true });
-  const before = structuredClone(conditionsOf(custom, QIN_DEBUT));
-  assert.equal(LR.repairStage07StatusConditions(rt(custom)), 1, '只换对得上的那一拍');
-  assert.deepEqual(conditionsOf(custom, QIN_DEBUT), before);
-  // 做完的不动
-  const played = toOld(play(clone(W.open[QIN_DEBUT]), QIN_DEBUT).save);
-  assert.equal(LR.repairStage07StatusConditions(rt(played)), 1, '「再现」已完成不换，只换「归入麾下」');
-  // 别的关不动
-  const elsewhere = clone(W.open[ZHAO]);
-  assert.equal(LR.repairStage07StatusConditions(rt(elsewhere)), 0);
+  // 没挂冰蛊的旧档：条件换了，按钮照常在
+  const healthy = toOld(clone(W.open[QIN_DEBUT]));
+  LR.applyLoadRepairs(healthy);
+  assert.equal(offers(healthy, QIN_DEBUT).length, 1);
+}));
+
+test('旧档：从本关进了地图支线，暂存的出发关也对齐（回来不再按旧条件出秦桧）', () => withFixedHost(async () => {
+  const save = clone(W.open[QIN_DEBUT]);
+  const paused = structuredClone(rt(save));
+  for (const id of [QIN_DEBUT, QIN_JOIN]) {
+    const event = paused.events.find(e => e.id === id);
+    event.conditions = event.conditions.map(c => (c.path === NEW_CONDITION.path ? { ...OLD_CONDITION } : c));
+  }
+  save.系统 = { ...(save.系统 || {}), 扩展: { ...(save.系统?.扩展 || {}), mapEntryResume: { entryId: 'test', runtime: paused, position: structuredClone(save.角色.位置) } } };
+  rt(save).modId = 'lyl.guangyang_canal';
+  assert.equal(LR.repairStage07StatusConditions(save), 2);
+  for (const id of [QIN_DEBUT, QIN_JOIN]) {
+    assert.deepEqual(paused.events.find(e => e.id === id).conditions, stageOf(W.mods, id).scenario.events.find(e => e.id === id).conditions, id);
+  }
+  assert.equal(LR.repairStage07StatusConditions(save), 0, '幂等');
 }));
