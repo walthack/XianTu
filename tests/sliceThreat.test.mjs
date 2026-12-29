@@ -197,14 +197,15 @@ test('界面接了危机态：场面区标记、状态牌、立绘神情与样�
 const DM = await import('../scripts/slice/dm.mjs')
 DM.bindSource(source)
 // 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
-const judged = (input, kind, effects) => ({
+const judged = (input, kind, effects, over = {}) => ({
   a_read: '读法', b_acts: [{ a_text: input, b_type: 'do', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
-  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [],
+  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [], ...over,
 })
 function battle(scene) {
   const sc = DM.scenesNow()[scene], S = DM.newSession(scene)
-  const turn = (input, kind, effects, tier = 'success') => {
-    const { plan } = DM.buildPlan(S, sc, input, DM.normJudge(judged(input, kind, effects)))
+  // over：裁判回包里要另填的字段（例如可选的 l_expr、b_acts）
+  const turn = (input, kind, effects, tier = 'success', over = {}) => {
+    const { plan } = DM.buildPlan(S, sc, input, DM.normJudge(judged(input, kind, effects, over)))
     const result = DM.commitAction(S, sc, plan, { confirms: {} }, tier)
     return { result, v: DM.viewFor(S, sc) }
   }
@@ -855,4 +856,142 @@ test('最终文本矩阵：各态读到的文字不与那一态矛盾，也不�
   assert.match(dry.find((r) => r.target === '环境').texts[1], /此地死气全无/)
   each(dry, /死气.{0,12}(流|浓|最多)|伤不到她/, '死气吸尽、护体已破')
   assert.match(T.fieldText(lake().view(), HERO_NAME), /手边可用的：系在栈桥的小舟。/, '名字里带着所在之处的物件不重复一遍')
+})
+
+// —— 第五轮复核返修 ——
+// 平日闲谈的写法：预设玩家刚说过话、她有兴致往下听、不设防
+const CHAT = /被逗乐|兴致好的时候|多说两句|接着往下说|舍不得让这点乐子断|像是全不设防|看不出杀意|由着你看|胆子再大些|没有动手的打算/
+// 照界面的拼法（shell.js 的 inspCtx）从视图取查看上下文：神情用视图里结算出来的那一个，不另外替换
+const liveCtx = (I, D, v) => {
+  const show = T.showFor(v, D.ART[v.scene])
+  return { show, c: { ...ctx(v), expr: show.expr, tier: T.tierFor(show.state, I.tierFor(v)) } }
+}
+// 一路点到封顶：返回各层和封顶提示
+const readAll = (I, t, c, vars = { field: '' }) => {
+  const seen = {}, out = []
+  for (let k = 0; k < 9; k++) { const r = I.look(seen, t, c, vars); out.push(r.text); if (r.capped) break }
+  return out
+}
+
+test('追击、交战里她笑着（真实结算，不替换视图神情）：头面读到带威胁、带戒备的笑，不回平日闲谈', () => {
+  const { I, D } = stageKit('v7:sudaji', 0), HEAD = char('su_daji', 'head')
+  const say = (text) => ({ b_acts: [{ a_text: text, b_type: 'say', c_ref: '' }] })
+  const daily = stageKit('v7:sudaji', 2).I.layersFor(HEAD, { ...ctx(view('v7:sudaji', 2, null)), expr: 'happy' }, {}).layers
+  assert.match(daily.join(''), /兴致好的时候，她肯多说两句.*像在等你接着往下说/, '对照：战后隔帘说话那一幕，平日的笑脸文案照旧')
+  const cases = []
+  // 一、只有动作，直接逼她转守，裁判指定高兴／沉醉
+  for (const l_expr of ['happy', 'bliss']) {
+    const r = battle('v7:sudaji').turn('我虚晃一刀逼她收招', 'combat', [eff('tactic', 'su_daji', 'guard')], 'great', { l_expr })
+    assert.ok(r.result.lines.includes('苏妲己转攻为守。'), r.result.lines.join(''))
+    cases.push([`转守·裁判给 ${l_expr}`, r.v, 'guard', l_expr, 'fight'])
+  }
+  // 二、开口问话的意愿检定做成，裁判省略神情：结算自己给出高兴，同一回合她照旧出手
+  const ASK = '夫人可敢告诉我，你为何非取我性命不可？'
+  const b2 = battle('v7:sudaji'), hp = b2.view().hero.hp
+  const r2 = b2.turn(ASK, 'will', [], 'great', say(ASK))
+  assert.ok(r2.v.hero.hp < hp, `这一回合仍挨了打：${hp} → ${r2.v.hero.hp}`)
+  cases.push(['追击·问话做成·省略神情', r2.v, 'pursue', 'happy', 'chase'])
+  // 三、先逼她转守，再问话
+  const b3 = battle('v7:sudaji')
+  b3.turn('我抢先出手，逼她回防', 'combat', [eff('tactic', 'su_daji', 'guard')], 'great')
+  cases.push(['转守后问话·省略神情', b3.turn(ASK, 'will', [], 'great', say(ASK)).v, 'guard', 'happy', 'fight'])
+  for (const [name, v, mode, expr, state] of cases) {
+    assert.deepEqual([v.field.foe.mode, v.expr], [mode, expr], `${name}：视图里的战术与神情来自结算`)
+    const { show, c } = liveCtx(I, D, v)
+    assert.deepEqual([show.state.id, show.expr, c.threat], [state, expr, state], `${name}：画面上照旧是笑脸`)
+    const read = readAll(I, HEAD, c)
+    assert.equal(read.length, 5, `${name}：四层连封顶`)
+    for (const line of read) assert.doesNotMatch(line, CHAT, `${name}：${line.slice(0, 16)}`)
+    assert.notDeepEqual(read.slice(0, 4), daily, `${name}：不是平日那一套`)
+    assert.match(read[0], state === 'chase' ? /^苏妲己在笑。.*一瞬不瞬地咬着你/ : /那笑却只浮在面上.*守着你的肩和手/, `${name} 首层`)
+    assert.match(read[1], state === 'chase' ? /她笑着，也一样下得去手/ : /是在笑，也是在防/, `${name} 续看`)
+    assert.match(read[3], state === 'chase' ? /没有打算放过你/ : /这一笑是饵/, `${name} 末层`)
+    assert.match(read.join(''), /簪花.*流苏/, '头面的细节还在')
+    assert.match(read[4], /^你又打量了苏妲己一回/, `${name} 封顶`)
+  }
+  // 对照：怒容、惊讶在追击与交战里照旧
+  for (const mode of ['pursue', 'guard']) {
+    const at = (expr) => I.layersFor(HEAD, { ...ctx(view('v7:sudaji', 0, mode)), expr }, {}).layers
+    assert.match(at('angry')[0], /眉头拧起.*只剩冷意/)
+    assert.match(at('surprised')[0], /眼睛睁圆了，朱唇微张，像是没料准你/)
+    assert.deepEqual(at('bliss'), at('happy'), '沉醉没有单独的图：读笑脸那一套')
+    assert.notDeepEqual(at('happy'), at('angry'))
+  }
+  // 被牵制时笑着：同样不回平日的笑，也不写她看着你（那一态可能是目盲）
+  const held = battle('v7:sudaji').turn('我扬手迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 2)], 'great', { l_expr: 'happy' }).v
+  assert.deepEqual([held.field.foe.status, held.expr], [['目盲'], 'happy'])
+  const hr = readAll(I, HEAD, liveCtx(I, D, held).c)
+  assert.match(hr[0], /被绊住了，没有逼上来，唇角却还挂着笑/)
+  for (const line of hr) assert.doesNotMatch(line, new RegExp(`${CHAT.source}|${SEES.source}`), line.slice(0, 16))
+  // 搜寻、脱险各有一套不分神情的文案，照旧
+  for (const mode of ['search', 'withdraw']) for (const expr of ['happy', 'bliss'])
+    assert.deepEqual(I.layersFor(HEAD, { ...ctx(view('v7:sudaji', 0, mode)), expr }, {}).layers, I.layersFor(HEAD, ctx(view('v7:sudaji', 0, mode)), {}).layers)
+})
+
+test('危机态按神情合并正文：那一态只写要换的神情，没写的神情沿用原有那一套；整段数组照旧整套替换', () => {
+  const { I } = stageKit('v7:sudaji', 0), own = readJson('mod-kit/slice8095/inspect.json').chars.su_daji.head
+  for (const state of ['chase', 'fight']) assert.deepEqual(Object.keys(own.threat[state].text), ['happy'], `${state} 只补笑脸`)
+  const c = (mode, expr) => ({ ...ctx(view('v7:sudaji', 0, mode)), expr })
+  assert.deepEqual(I.layersFor(char('su_daji', 'head'), c('pursue', 'angry'), {}).layers, own.text.angry)
+  assert.deepEqual(I.layersFor(char('su_daji', 'head'), c('pursue', 'happy'), {}).layers, own.threat.chase.text.happy)
+  assert.deepEqual(I.layersFor(char('su_daji', 'head'), c('search', 'happy'), {}).layers, own.threat.lull.text, '数组：整套替换')
+  // 这一态的正文换了一套：已看层数与平日分开记
+  assert.notEqual(I.seenKey(char('su_daji', 'head'), c('pursue', 'happy')), I.seenKey(char('su_daji', 'head'), { ...c('pursue', 'happy'), threat: '' }))
+})
+
+test('最终文本矩阵与全体在场人物：追击、交战、被牵制里各部位、各神情都读不到平日闲谈；笑脸不回落到平日那一套', () => {
+  const crisis = rowsOf((r) => ['chase', 'fight', 'held'].includes(r.state) && r.target.startsWith('苏妲己'))
+  assert.ok(crisis.length > 500, `共 ${crisis.length} 格`)
+  each(crisis, CHAT, '危机里不读闲谈')
+  // 通用检查，不认场名：凡有战场的幕，名单上的每个人、每个部位、每一态，笑脸与沉醉读到的都不是平日那一套
+  let n = 0
+  for (const [id, sc] of Object.entries(SCENES)) sc.stages.forEach((st, i) => {
+    if (!(sc.world || st.world) || st.social) return
+    // 平日对照取平常、亲近两档（颈肩按档分文案）；危机里的档位照界面的算法：那一态定了档位用它，没定的按最亲近的算
+    const { I, dyn } = stageKit(id, i), base = { scene: id, stage: i, clock: clock(id, i) }
+    for (const w of dyn.cast.who) for (const zone of ['head', 'hands', 'neck', 'attire', 'figure']) for (const expr of ['happy', 'bliss']) {
+      const daily = ['plain', 'warm'].map((tier) => I.layersFor(char(w.id, zone), { ...base, npc: w.id, expr, tier, threat: '' }, {}).layers)
+      for (const [state, def] of Object.entries(PRESENT.threat.states)) {
+        const L = I.layersFor(char(w.id, zone), { ...base, npc: w.id, expr, tier: T.tierFor(def, 'warm'), threat: state }, {})
+        for (const d of daily) assert.notDeepEqual(L.layers, d, `${id}#${i} ${w.id} ${zone} ${state} ${expr}：回落到了平日文案`)
+        for (const line of [...L.layers, L.cap]) assert.doesNotMatch(line, CHAT, `${id}#${i} ${w.id} ${zone} ${state} ${expr}`)
+        n++
+      }
+    }
+  })
+  assert.ok(n >= 150, `查了 ${n} 格`)
+  // 通用人形（没有专属文案的人）同查
+  const people = { foe: { name: '刀手', she: '他', role: '', brief: '' } }
+  const G = createInspect({ PEOPLE: people, CAST: { x: { env: { label: '四周', text: [''] }, who: [{ id: 'foe', main: true, look: '刀手提刀立在巷口。' }] } }, INTRO: {} }, { inspect: { ...catalog.inspect, chars: {}, scenes: {} } })
+  for (const zone of ['head', 'hands', 'neck', 'attire', 'figure']) for (const expr of PRESENT.exprs) for (const tier of catalog.inspect.tiers) {
+    const base = { scene: 'x', stage: 0, clock: '第1日·午', expr, tier, npc: 'foe' }, daily = G.layersFor(char('foe', zone), { ...base, threat: '' }, {}).layers
+    for (const [state, def] of Object.entries(PRESENT.threat.states)) {
+      const L = G.layersFor(char('foe', zone), { ...base, tier: T.tierFor(def, tier), threat: state }, {})
+      assert.notDeepEqual(L.layers, daily, `通用 ${zone} ${state} ${expr} ${tier}`)
+      for (const line of [...L.layers, L.cap]) assert.doesNotMatch(line, /察觉了你的目光|失礼|没有多余的动作|没有动手的打算|由着你看|不拿你当外人/, `通用 ${zone} ${state} ${expr} ${tier}：${line.slice(0, 16)}`)
+    }
+  }
+})
+
+test('封门脱出后查看苏妲己：写的是回想，不写隔着门还看得见；长街灯笼热区不定位到某一盏', () => {
+  const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
+  b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
+  const out = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]).v
+  assert.deepEqual([out.stage.done, T.gone(out)], [true, false], '她被隔在门里')
+  const c = liveCtx(I, D, out).c
+  for (const zone of ZONES) {
+    const read = readAll(I, char('su_daji', zone), c)
+    assert.match(read[0], /^拉开了这一段.*眼下已经看不见了/, `${zone} 首层`)
+    for (const line of read) assert.doesNotMatch(line, /看不真切|还留着一点亮|只剩一点碎光|只剩暗处一点颜色|看得出的只有/, `${zone}：${line.slice(0, 16)}`)
+  }
+  assert.match(readAll(I, char('su_daji', 'neck'), c)[0], /你记得的只有方才那几眼/)
+  // 她自己退走读同一套
+  const gone = strike(battle('v7:sudaji')).view()
+  for (const zone of ZONES) assert.deepEqual(I.layersFor(char('su_daji', zone), liveCtx(I, D, gone).c, {}).layers, I.layersFor(char('su_daji', zone), c, {}).layers)
+  // 长街灯笼：挪进磨坊后热区三层都不说哪一盏挂在哪里
+  const mill = stageKit('v7:mill', 0), mv = battle('v7:mill').turn('我摘下灯笼提进磨坊', 'maneuver', [eff('object', '檐下灯笼', 'moved:磨坊')]).v
+  const lamp = mill.I.layersFor({ key: 'scene:lantern', kind: 'hot', id: 'lantern', label: '檐下灯笼' }, liveCtx(mill.I, mill.D, mv).c, {}).layers
+  assert.equal(lamp.length, 3)
+  assert.match(lamp[2], /这一排灯笼都是拿细麻绳系在檐钩上的/)
+  assert.doesNotMatch(lamp.join(''), /那一盏|窗板/)
 })

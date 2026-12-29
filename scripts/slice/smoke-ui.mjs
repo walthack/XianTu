@@ -5,7 +5,10 @@ import path from 'node:path'
 // 内院追杀第 0 幕该用哪张全身立绘、哪张背景：从展示配置算（追击态配了图用配置的，留空用原图）。
 // 以后接入新立绘只改素材和 presentation.json，这里的预期跟着配置走。
 const PRESENT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/presentation.json', import.meta.url), 'utf8'))
+const INSPECT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/inspect.json', import.meta.url), 'utf8'))
 const first = (x) => (Array.isArray(x) ? x[0] : x) || ''
+// 内院第 0 幕背景上的实物热区（院门、廊下灯笼、石凳……）：从查看配置读，换图换热区时这里不用跟着改
+const YARD_HOTS = INSPECT.scenes['v7:sudaji'].hotspots.filter((h) => !h.when || !h.when.stages || h.when.stages.includes(0))
 const YARD = PRESENT.art['v7:sudaji'],
   YARD_CHASE = (YARD.threat || {}).chase || {},
   OPEN_LEAD = first(YARD_CHASE.lead) || YARD.lead,
@@ -327,7 +330,7 @@ export async function checkShell(page, base, check, assets, mockJudge) {
 // 危机态的画面：同一幕里不刷新页面，只改回包里的对方战术／状态与当幕按态选图的配置（测试替身图键），
 // 看全身立绘、背景、头像神情、状态牌、查看文案和人物卡跟着换、再还原。进来时停在内院追杀第 0 幕（真实开场视图）。
 async function checkThreat(page, check) {
-  const patch = { foe: null, art: null }
+  const patch = { foe: null, art: null, expr: '' }
   const actUrl = '**/api/v7/act'
   await page.route(actUrl, async (route) => {
     const response = await route.fetch()
@@ -335,12 +338,13 @@ async function checkThreat(page, check) {
     if (json.view && json.view.field) {
       Object.assign(json.view.field.foe, patch.foe)
       if (patch.art) json.view.dyn.art.threat = patch.art
+      if (patch.expr) json.view.expr = patch.expr
     }
     await route.fulfill({ response, json })
   })
   const input = page.getByTestId('game-input')
-  const turn = async (foe, art = null) => {
-    Object.assign(patch, { foe, art })
+  const turn = async (foe, art = null, expr = '') => {
+    Object.assign(patch, { foe, art, expr })
     if (!(await input.isVisible())) await page.locator('[data-verb=act]').click()
     await input.fill('且慢。')
     await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
@@ -378,6 +382,34 @@ async function checkThreat(page, check) {
     await page.mouse.click(at[0], at[1])
     return { text: await page.locator('#v7-say').innerText(), ...(await now()) }
   }
+  const more = async () => (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText())
+  // 背景上的实物热区：在整幅画面里找一个命中它的点（没被立绘、界面盖住），真点上去，读到的是它自己的首层
+  const spotPic = (key) =>
+    page.evaluate((key) => {
+      const r = document.getElementById('sc-pic').getBoundingClientRect()
+      for (let j = 1; j < 80; j++)
+        for (let i = 1; i < 120; i++) {
+          const x = Math.round(r.left + (r.width * i) / 120),
+            y = Math.round(r.top + (r.height * j) / 80)
+          if ([[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([dx, dy]) => (window.__inspectHit(x + dx, y + dy) || {}).key === key))
+            return [x, y]
+        }
+      return null
+    }, key)
+  const hots = []
+  for (const h of YARD_HOTS) {
+    if ((await page.locator('[data-verb=look]').getAttribute('aria-pressed')) !== 'true')
+      await page.locator('[data-verb=look]').click()
+    const at = await spotPic('scene:' + h.id)
+    if (at) await page.mouse.click(at[0], at[1])
+    hots.push({ id: h.id, at, text: at ? await page.locator('#v7-say').innerText() : '' })
+    await page.keyboard.press('Escape')
+  }
+  check(
+    '内院实物热区（院门、廊下灯笼、石凳）在画面上点得到，读到各自的首层',
+    hots.length >= 3 && hots.every((x, i) => x.at && x.text.includes(YARD_HOTS[i].text[0].slice(0, 12))),
+    hots.map((x) => `${x.id}@${x.at}:${x.text.slice(0, 10)}`).join('｜'),
+  )
   const s0 = await now()
   check(
     '追击开场：全身立绘与背景按配置（追击态没配图就是原图）、怒容、追击牌',
@@ -424,6 +456,27 @@ async function checkThreat(page, check) {
     attire.text.includes('没有往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
+  // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈
+  await turn({ mode: 'guard', tactic: '守势', status: [] }, ART, 'happy')
+  const gh = await look('head'),
+    guardHappy = [gh.text, await more(), await more(), await more()]
+  await page.keyboard.press('Escape')
+  await turn({ mode: 'pursue', tactic: '紧追', status: [] }, null, 'happy')
+  const ch = await look('head'),
+    chaseHappy = [ch.text, await more(), await more(), await more()]
+  await page.keyboard.press('Escape')
+  check(
+    '交战、追击中她笑着：头像是笑脸，查看头面四层是交手时的笑，不读平日闲谈',
+    gh.state === 'fight' &&
+      ch.state === 'chase' &&
+      [gh, ch].every((x) => x.face.endsWith('/happy.png')) &&
+      guardHappy[0].includes('那笑却只浮在面上') &&
+      guardHappy[3].includes('这一笑是饵') &&
+      chaseHappy[0].includes('一瞬不瞬地咬着你') &&
+      chaseHappy[3].includes('没有打算放过你') &&
+      !/被逗乐|兴致好的时候|多说两句|接着往下说/.test(guardHappy.join('') + chaseHappy.join('')),
+    [...guardHappy, ...chaseHappy].map((x) => x.slice(0, 12)).join('｜'),
+  )
   await turn({ mode: 'pursue', tactic: '紧追', status: ['受制'] }, ART)
   const held = await now()
   check(
@@ -432,7 +485,6 @@ async function checkThreat(page, check) {
     JSON.stringify(held),
   )
   await turn({ mode: 'pursue', tactic: '紧追', status: ['目盲'] }, ART)
-  const more = async () => (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText())
   const blind = [(await look('head')).text, await more(), await more(), (await look('neck')).text, await more()]
   await page.keyboard.press('Escape')
   check(

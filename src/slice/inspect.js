@@ -28,10 +28,13 @@ export function createInspect(D, B) {
     if (ot && !over.threat) delete out.threat // 人物自己写了这一处的文案：通用的危机态文案不再盖上来
     return out
   }
-  // 危机态（追击、交战、脱险……见 threat.js）：部位、场景、热区都可以带一份 threat: { 态: { 要换的字段 } }，眼下是哪一态就盖哪一份
+  // 危机态（追击、交战、脱险……见 threat.js）：部位、场景、热区都可以带一份 threat: { 态: { 要换的字段 } }，眼下是哪一态就盖哪一份。
+  // 正文若两边都按神情分（{ 神情: [层] }），按神情合并：那一态只写要换的神情，没写的神情沿用原有那一套
+  const byExpr = (x) => !!x && !Array.isArray(x) && typeof x === 'object'
   const byThreat = (def, threat) => {
     const o = def && def.threat && threat && def.threat[threat]
-    return o ? { ...def, ...o } : def
+    if (!o) return def
+    return byExpr(def.text) && byExpr(o.text) ? { ...def, ...o, text: { ...def.text, ...o.text } } : { ...def, ...o }
   }
   // 热区对着战场里的一件东西（thing＝视图里的物件名、出口名，或区域名）时，可以按它眼下的状态（已毁、已用、封死……；区域是「对方在此」）换文案：states: { 状态: { 要换的字段 } }
   const byThing = (def, things) => {
