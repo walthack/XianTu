@@ -436,8 +436,9 @@ export const knownEventIds = (): Set<string> => (knownEventIdSet ||= new Set([
  * ② 本关 completedEventIds 里尚未出现的按原顺序补在后面，只为补「已完成、编年史尚未落账」的同回合空档；
  *    场外结算（offscreenResolvedEventIds / eventTimeline.outcome='offscreen'）与玩家尚未获知的事件不补，同编年史入账口径。
  * travelLedger 不参与。
+ * extraKnownEventIds：调用方另外认的事件 id（世界事件的 eventId 不在 knownEventIds 里；收束档同步要按编年史里开祭的真实位置排，见 lineOutcomes.ts）。
  */
-export function orderedDoneEventIds(runtime: unknown): string[] {
+export function orderedDoneEventIds(runtime: unknown, extraKnownEventIds?: ReadonlySet<string>): string[] {
   const rt = (runtime || {}) as {
     chronicle?: Array<{ id: string; type: string; stageId: string; sequence: number }>;
     completedEventIds?: string[];
@@ -446,7 +447,7 @@ export function orderedDoneEventIds(runtime: unknown): string[] {
     events?: Array<{ id: string; timeline?: unknown }>;
   };
   const stageEvents = new Map((rt.events || []).map(e => [e?.id, e]));
-  const isEventId = (id: string): boolean => stageEvents.has(id) || knownEventIds().has(id);
+  const isEventId = (id: string): boolean => stageEvents.has(id) || knownEventIds().has(id) || extraKnownEventIds?.has(id) === true;
   const out: string[] = [];
   const seen = new Set<string>();
   const push = (id: string | undefined): void => { if (id && !seen.has(id)) { seen.add(id); out.push(id); } };

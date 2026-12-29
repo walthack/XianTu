@@ -164,7 +164,7 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
  // 运行时 NATION_LINE_IDS（numbersRegistry.ts）与地区→线映射都从它派生；编译期一律用这次编译出的值，不读磁盘上的旧 catalog（M2）
  {const byOrder=new Map(),byRegion=new Map(),str=v=>typeof v==='string'&&v.trim().length>0;
   for(const {packId,value:x} of nationLines){const at=`nation line ${x?.lineId}`;
-   if(!object(x)||Object.keys(x).some(k=>!['lineId','order','regions','countsTowardClosedLines','failureClosureEvents','judged','failEndsGame'].includes(k))||!str(x.lineId)||!Number.isSafeInteger(x.order)||x.order<1||!Array.isArray(x.regions)||!x.regions.length||!x.regions.every(str)||new Set(x.regions).size!==x.regions.length)fail(`${at}: invalid fields`);
+   if(!object(x)||Object.keys(x).some(k=>!['lineId','order','regions','countsTowardClosedLines','failureClosureEvents','judged','failEndsGame','outcomeJudgement'].includes(k))||!str(x.lineId)||!Number.isSafeInteger(x.order)||x.order<1||!Array.isArray(x.regions)||!x.regions.length||!x.regions.every(str)||new Set(x.regions).size!==x.regions.length)fail(`${at}: invalid fields`);
    if(byOrder.has(x.order))fail(`${at}: order ${x.order} also used by ${byOrder.get(x.order)}`);byOrder.set(x.order,x.lineId);
    for(const r of x.regions){if(byRegion.has(r))fail(`${at}: region ${r} also registered to ${byRegion.get(r)} (${packId})`);byRegion.set(r,x.lineId);}}
   catalog.nationLines=nationLines.map(x=>x.value).sort((a,b)=>a.order-b.order);unique(catalog.nationLines,x=>x.lineId,'nation line');}
@@ -184,6 +184,30 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
   if(x.judged!==undefined&&typeof x.judged!=='boolean')fail(`${at}: judged must be true or false`);
   if(x.judged!==true){if(x.failEndsGame!==undefined)fail(`${at}: failEndsGame is only for lines with judged: true`);continue;}
   if(typeof x.failEndsGame!=='boolean')fail(`${at}: judged line must set failEndsGame to true or false`);}
+ // 综合判定（2026-12-29）：outcomeJudgement 只许写在判档线上；eventId 是已知事件；每组 passScore 为正且不超过本组权重之和（否则永远过不了）；
+ // 分项 when 的 path 只许运行时读得到的前缀（收束档同步不带存档本体，item.*.held／attr.*／favor.*／unlock.* 读不到）
+ {const str=v=>typeof v==='string'&&v.trim().length>0,pos=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+  // 各前缀运行时实际支持的 operator（同 ledgerConditions.ts 的 LEDGER_OPERATORS；flags.* 走 lineOutcomes.ts outcomeConditionHolds，只有 eq／neq）；boolOnly＝读数恒为布尔
+  const pathOps={'done.':['eq','neq'],'flags.':['eq','neq'],'knows.player.':['eq','neq'],'identity.':['eq','neq','exists'],'party.':['eq','neq'],'acq.':['eq','neq','exists'],'line.':['eq','neq','exists']},boolOnly=['done.','knows.player.','party.'],prefixes=Object.keys(pathOps);
+  for(const x of catalog.nationLines){const j=x.outcomeJudgement;if(j===undefined)continue;const at=`nation line ${x.lineId}: outcomeJudgement`;
+   if(x.judged!==true)fail(`${at} is only for lines with judged: true`);
+   if(!object(j)||Object.keys(j).some(k=>!['note','eventId','groups'].includes(k))||!str(j.eventId)||!Array.isArray(j.groups)||!j.groups.length)fail(`${at}: invalid fields`);
+   if(!events.has(j.eventId))fail(`${at}: unknown event ${j.eventId}`);
+   unique(j.groups,g=>g?.id,`${at} group`);
+   for(const g of j.groups){const gat=`${at} group ${g?.id}`;
+    if(!object(g)||Object.keys(g).some(k=>!['id','label','passScore','items'].includes(k))||!str(g.id)||!str(g.label)||!pos(g.passScore)||!Array.isArray(g.items)||!g.items.length)fail(`${gat}: invalid fields`);
+    unique(g.items,i=>i?.id,`${gat} item`);
+    for(const i of g.items){const iat=`${gat} item ${i?.id}`;
+     if(!object(i)||Object.keys(i).some(k=>!['id','label','weight','when'].includes(k))||!str(i.id)||!str(i.label)||!pos(i.weight)||!Array.isArray(i.when)||!i.when.length)fail(`${iat}: invalid fields`);
+     for(const c of i.when){
+      if(!object(c)||Object.keys(c).some(k=>!['path','operator','value'].includes(k))||!str(c.path))fail(`${iat}: when entries only take path / operator / value`);
+      const prefix=prefixes.find(p=>c.path.startsWith(p));
+      if(!prefix)fail(`${iat}: when path ${c.path} must start with ${prefixes.join(' / ')}`);
+      if(!pathOps[prefix].includes(c.operator))fail(`${iat}: when path ${c.path} only supports operator ${pathOps[prefix].join('/')}`);
+      if(c.operator==='exists'?c.value!==undefined:boolOnly.includes(prefix)?typeof c.value!=='boolean':!['string','number','boolean'].includes(typeof c.value))fail(`${iat}: when path ${c.path} ${c.operator} needs ${c.operator==='exists'?'no value':boolOnly.includes(prefix)?'a boolean value':'a value'}`);
+      if(c.path.startsWith('done.')&&!events.has(c.path.slice(5)))fail(`${iat}: when reads unknown event ${c.path.slice(5)}`);}}
+    if(g.passScore>g.items.reduce((n,i)=>n+i.weight,0))fail(`${gat}: passScore ${g.passScore} exceeds total weight`);}}
+ }
  // 线顺序（右栏「别处」的显示顺序）与包顺序无关：按这次编译出的 nationLines 顺序稳定排序
  {const ids=catalog.nationLines.map(x=>x.lineId);const rank=id=>{const i=ids.indexOf(id);return i<0?Infinity:i;};catalog.lineCompass.lines.sort((x,y)=>rank(x?.lineId)-rank(y?.lineId));}
  {const catalogLocationNames=Object.fromEntries(JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-catalog/locations.json'),'utf8')).entries.map(e=>[e.id,e.definition?.name]).filter(([,n])=>n));const stageOfEvent=new Map([...stages.values()].flatMap(s=>(s.scenario?.events||[]).map(e=>[e.id,s])));for(const line of catalog.lineCompass.lines)for(const step of line.steps||[]){if(typeof step.eventId!=='string'||step.pending||!events.has(step.eventId)||step.eventId in catalog.lineCompassPlaces)continue;const locationId=events.get(step.eventId).locationId;const name=locationId?String((stageOfEvent.get(step.eventId)?.canon?.locations||[]).find(l=>l?.id===locationId)?.name||catalogLocationNames[locationId]||''):'';catalog.lineCompassPlaces[step.eventId]=name;catalog.lineCompassPlaceIds[step.eventId]=locationId||'';}}
