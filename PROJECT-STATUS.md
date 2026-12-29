@@ -15,6 +15,8 @@ PR #308 返修（Fable 第一轮建议 1）已补齐苏妲己动作图的冷档�
 
 ## 2026-12-29 PR-E 人物阶段与好感区间
 
+[PR #309 返修](https://github.com/walthack/XianTu/pull/309) 撤回人物线好感的四项新增拦截、变化流的回合标记和拍后果的额外死亡判断。两条回归先复现再通过，覆盖[同人待取变化不吞作者好感](tests/questLineSamples.test.mjs)和[地图返回合并两关阶段登记](tests/mapEntryReturn.test.mjs)。相关测试 510 项全过，类型检查、37 关校验和冻结门禁通过。正典源树仍缺，按方案分项验证。
+
 [`feat/rel-v3-pre-phases`](https://github.com/walthack/XianTu/compare/feat/fast-no-legacy...feat/rel-v3-pre-phases) 已实现[阶段区间](src/modules/scenarioMods/characterPhases.ts)、好感写入和[主干可达性检查](tests/relationSlotValidator.test.mjs)，待合并。生产表为空，[汉宫配置](tests/fixtures/character-phases.han.json)仅供测试。基于 `fe99136e` 全量 5769 项、5720 通过、0 失败、13 跳过、36 TODO。同步 #308 后另跑 389 项全过，37 关、类型、lint、构建通过。正典源树缺失，按方案分项验证。秦线入场前地图冒烟在基线同样失败。未测真人或真实模型。
 
 ## 2026-12-29 大祭结清其余国家线（R-019）

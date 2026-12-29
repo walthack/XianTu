@@ -179,19 +179,11 @@ test('模型 add 双向裁剪，整批 phase_bound 拒收不占位，同一行�
     assert.equal(submit(-sign), 'replayed');
   }
 });
-test('作者 bypassWindow 校验和死亡判定', () => {
-  const { save, r, event } = ready(ceiling);
+test('作者 bypassWindow 布尔字段校验', () => {
   const grant = { kind: 'affinityGrant', characterId: id, grade: 'normal', bypassWindow: true };
   const known = { characterIds: new Set([id]) };
   assert.equal(beat.checkBeatConsequence(grant, known), undefined);
   assert.match(beat.checkBeatConsequence({ ...grant, bypassWindow: 'true' }, known), /bypassWindow/);
-  r.flags['character.lv_zhi.status'] = 'dead';
-  event.consequences = [grant];
-  assert.equal(
-    beat.settleBeatConsequences(save, r, event, undefined, 'success', () => true),
-    0,
-  );
-  assert.equal(npc(save).好感度, ceiling);
 });
 test('直接好感写入清单按文件和次数锁定，含冻结共历、绝对值、初始化和修补', () => {
   const files = [];

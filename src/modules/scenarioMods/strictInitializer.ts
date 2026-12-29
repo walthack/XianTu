@@ -497,9 +497,16 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   }
   base.chronicle = chronicle;
   // lineRelationLabels：人物线写下的名分回执，是玩家历史，入口关里新写的要带回来。
-  for (const field of ['playerIdentities', 'acquaintances', 'stanceStates', 'playerKnowledge', 'pathReceipts', 'characterPhases', 'npcPrivateKnowledge', 'lineRelationLabels']) {
+  for (const field of ['playerIdentities', 'acquaintances', 'stanceStates', 'playerKnowledge', 'pathReceipts', 'npcPrivateKnowledge', 'lineRelationLabels']) {
     if (base[field] === undefined && cur[field] === undefined) continue;
     base[field] = { ...(base[field] || {}), ...(cur[field] || {}) };
+  }
+  // 阶段登记按 seen 内的阶段 id 合并，保留出发关独有的首次登记位置。
+  if (cur.characterPhases) {
+    base.characterPhases = {
+      ...cur.characterPhases,
+      seen: { ...base.characterPhases?.seen, ...cur.characterPhases.seen },
+    };
   }
   // 自由行动的重复递减、已结算回执等以入口关当前值为准（入关时就是从出发关带过去的），不退回入关前的快照。
   const freeActionLedger = carriedFreeActionState(cur);

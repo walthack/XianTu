@@ -19,7 +19,6 @@ import { debugLog } from '../diagnostics/debugLog';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { affinityCapFor } from './affinityCaps';
 import { settleAffinityDelta } from './characterPhases';
-import { recordedDead, characterSlug } from './partyAbsenceRules';
 import { affinityBeatTaken, writableFreeActionState } from './freeAction/state';
 import { authoritativeAbsentCharacterIds } from './presence';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -123,7 +122,6 @@ export const BEAT_CONSEQUENCE_HANDLERS: Record<string, Handler> = {
       const id = String(c.characterId);
       const npc = relationshipOf(save as any, id)?.profile as { 好感度?: unknown; 与玩家关系?: unknown; 名字?: unknown } | undefined;
       if (!npc) return 'no_relationship_record';
-      if (recordedDead(runtime, characterSlug(id))) return 'dead';
       if (c.requirePresent !== false && authoritativeAbsentCharacterIds(runtime as any).includes(id)) return 'absent';
       const turn = getNarrativeTurn(save);
       if (affinityBeatTaken(save, id, turn)) return 'beat_taken';
