@@ -72,12 +72,16 @@ export function tempDirs(tag = 'slice') {
  * 把测试里只写了要紧几项的假裁判票补成合乎协议的整票（必填项与闭集都齐）；已写的字段原样保留，键名去掉字母前缀。
  * 专测「缺项／坏票」的用例不要经过它。
  */
-export function fullJudge(t) {
+import { bindActs, readInput } from '../scripts/slice/actionPlan.mjs';
+export function fullJudge(t, input = '') {
   const un = v => (Array.isArray(v) ? v.map(un) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/^[a-z]_/, ''), un(x)])) : v);
   const o = un(t), fx = l => (l || []).map(e => ({ op: '', target: '', value: '', ...e }));
   return {
-    read: '', hidden: '', public: '', ask: 'none', route: 'talk', block: 'none', breach: false, tracks: [], touch: [], force: 'na', impacts: [], ...o,
-    acts: (o.acts || []).map(a => ({ ref: '', ...a })),
+    understanding: 'readable', read: '', hidden: '', public: '', ask: 'none', route: 'talk', block: 'none', breach: false, tracks: [], touch: [], force: 'na', impacts: [], ...o,
+    acts: bindActs(readInput(input), o.acts || []).map(({ at, ...a }) => ({
+      ref: '', class: a.type !== 'deed' ? 'verbal' : ({ force: 'forced', unsure: 'unclear', ask: 'probe' })[o.force] || 'self',
+      segment: at?.seg ?? 0, variant: '', context: null, ...a,
+    })),
     stake: { kind: 'none', tier: 'concede', stat: '智谋', leverage: 'none', risk: 'low', share: 0, ...(o.stake || {}) },
     effects: fx(o.effects), great: fx(o.great),
   };

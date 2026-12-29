@@ -1,5 +1,6 @@
 // 六朝仙途 · 8095 切片 —— 模型调用（裁判：本机或云端带额度闸；执笔：本机流式）
 // createModels(env) 才读环境变量；导入本文件不发任何请求。测试一律注入假模型，不走这里。
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 
 export class LlmError extends Error { constructor(code, message) { super(message); this.code = code; } }
@@ -154,7 +155,7 @@ export function createModels(env = process.env, deps = {}) {
   }
 
   // 裁判：指定云端时先过额度闸，过不了或云端出错就明确降级到本机（降级原因随结果带回）
-  async function callJudge({ provider, messages, schema, numPredict }) {
+  async function callJudge({ provider, messages, schema, numPredict, remaining = Infinity, retryNote }) {
     const out = { ok: false, provider: "local", model: JUDGE_LOCAL_MODEL, content: "", attempts: [], outbound: 0, degraded: null, promptTokens: null };
     if (provider === "minimax") {
       const guard = await minimaxGuard();
@@ -166,8 +167,11 @@ export function createModels(env = process.env, deps = {}) {
         out.degraded = { from: "minimax", errorClass: a.errorClass, httpStatus: a.httpStatus, finishReason: a.finishReason, refusal: a.refusal || null };
       }
       JSTAT.minimax.degraded += 1;
+      if (out.attempts.length >= remaining) return { ...out, provider: "minimax", model: MM.model };
+      if (retryNote && out.attempts.length) messages = [...messages, { role:"user", content:retryNote(out.attempts.length + 1, { cls:out.degraded.errorClass }) }];
     }
     const { a, content } = await localJudgeOnce({ messages, schema, numPredict });
+    a.requestHash = createHash("sha256").update(JSON.stringify(messages)).digest("hex");
     out.attempts.push(a); out.outbound += 1;
     return { ...out, ok: !a.errorClass, content, promptTokens: a.promptTokens };
   }

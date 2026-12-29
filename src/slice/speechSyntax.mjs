@@ -49,3 +49,6 @@ export function scanSpeechSyntax(input) {
   if (cursor < input.length) segments.push({ start: cursor, end: input.length, quoted: false })
   return { quotes, segments }
 }
+
+// 只用于完整引文的缺省朗读。无字的引文保留为停顿，不能用它判断整句是否有意义。
+export const hasVoice = (text) => /[\p{L}\p{N}]/u.test(text)

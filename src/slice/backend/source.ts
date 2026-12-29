@@ -57,9 +57,10 @@ const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tier
 /** 切片调参表的一份：纯数值与策略值都在 mod-kit/slice8095/tuning.json，预告与结算读同一份。 */
 export interface SliceTuning {
   tiers: Json; heroMods: Record<string, number>; inputMax: number; presentation?: Json;
-  judge: { retryBudget: number };
+  judge: { protocol: number; rejectUnintelligible: boolean; retryBudget: number; sameRouteAttempts: number; numPredict: number; maxReadings: number; actsMax: number; effectsMax: number };
+  communication: { spellCost: number; spellTurns: number };
   /** stepZones：交手时预告的补步最多跨几区；moveZones：自己一手挪步最多走几区。 */
-  reach: { stepZones: number; moveZones: number };
+  reach: { voiceZones: number; privateZones: number; stepZones: number; moveZones: number };
   /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害、
    *  死气倒冲（qiBacklash：超出稳妥分量的每点折多少气血 hpRatio、没做成时的倍数 failMult、超出多少算重 heavyOver、轻重两档各损几层经脉）。 */
   battle: { dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
@@ -74,6 +75,11 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   const bad: string[] = [], int = (v: unknown, min: number) => Number.isInteger(v) && (v as number) >= min;
   const need = (ok: boolean, what: string) => { if (!ok) bad.push(`调参表 ${ref}：${what}`); };
   if (!t) return [`调参表 ${ref}：缺失`];
+  need(typeof t.judge?.rejectUnintelligible === 'boolean', '乱码退回开关须是布尔值');
+  for (const k of ['protocol', 'numPredict', 'maxReadings', 'actsMax', 'effectsMax'] as const) need(int(t.judge?.[k], 1), `judge.${k} 须是正整数`);
+  need(int(t.judge?.sameRouteAttempts, 2) && t.judge.sameRouteAttempts <= t.judge.retryBudget, '同路次数须在重试预算内');
+  need(int(t.reach?.voiceZones, 0) && int(t.reach?.privateZones, 0), '声音和传音距离须是非负整数');
+  need(int(t.communication?.spellCost, 1) && int(t.communication?.spellTurns, 1), '施术消耗和时长须是正整数');
   need(int(t.inputMax, 1), 'inputMax 须是正整数');
   need(int(t.judge?.retryBudget, 2), 'judge.retryBudget 须是不小于 2 的整数（至少自动重试一次）');
   need(int(t.reach?.stepZones, 0), 'reach.stepZones 须是非负整数');
@@ -348,7 +354,7 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
         sha: options.build?.sha || '', builtAt: options.build?.builtAt || '',
         builtinVersion: BUILTIN_VERSION, catalogVersion: CONTENT_PACKS.version, registryVersion: REGISTRY_VERSION,
         counts: { mods: mods.length, scenes: SCOPE.scenes.length, acts: SCOPE.scenes.reduce((n, sc) => n + sc.acts.length, 0), locations: LOCATIONS.length, constraints: constraints.constraints.length, nationLines: NATION_LINES.length },
-        digest: { slice: sliceDigest, rails: short(JSON.stringify(railDigest)) },
+        digest: { protocol: TUNING.default.judge.protocol, slice: sliceDigest, rails: short(JSON.stringify(railDigest)) },
         compat: 'v7-shell-1',
       };
     },

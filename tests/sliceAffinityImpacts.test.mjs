@@ -11,7 +11,7 @@ DM.bindSource(source);
 const sc = DM.scenesNow()[SCENE], NPC = sc.npc;
 const fresh = () => DM.newSession(SCENE);
 const judged = (input, extra = {}) => ({
-  a_read: '读法', b_acts: [{ a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
+  understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'say', c_ref: '' }], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
   h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [], n_touch: [], o_force: 'na', ...extra,
 });
 const impacts = (...rows) => ({ p_impacts: rows.map(([a_id, b_tier, c_ev]) => ({ a_id, b_tier, c_ev })) });
@@ -193,7 +193,7 @@ test('R2-4 出示与交付同一口径：确认、取消、缺物都按那条言
 
 test('二甲 用强未遂：裁判报的好感档位正负都不结，只按配置折一次情面；裁判自称「瞒住了」不作数', () => {
   const deed = '伸手去解她的衣带';
-  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ a_text: deed, b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
+  const forced = (tier, extra = {}) => ({ ...judged(deed, impacts([NPC, tier, deed])), b_acts: [{ a_text: deed, d_class:'forced', b_type: 'deed', c_ref: '' }], e_ask: 'intimacy', f_route: 'check', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'strong', e_risk: 'low', f_share: 0 }, n_touch: ['k2'], o_force: 'force', ...extra });
   const loss = source.tuning.social.critFailAffinity;
   for (const tier of [2, -2]) {
     const S = fresh(); S.rel[NPC].affinity = 20;

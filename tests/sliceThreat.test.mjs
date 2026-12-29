@@ -198,7 +198,7 @@ const DM = await import('../scripts/slice/dm.mjs')
 DM.bindSource(source)
 // 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
 const judged = (input, kind, effects, over = {}) => ({
-  a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
+  understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
   h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [], n_touch: [], o_force: 'na', ...over, // o_force：对话／动作第二批甲起必填（与亲近无关填 na）
 })
 function battle(scene) {

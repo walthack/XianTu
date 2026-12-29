@@ -1,6 +1,6 @@
 // 第二批甲：四条现场转正。同一 input 改用 nextJudge 与共识第 7 节的正向预期；oldJudge 原票留作对照
 // （逐份解码并与 parsed 核对过的 raw，未补缺失字段）：旧票缺强制性字段，只能判为裁判故障、重判，不能照旧结算。
-// T4 末尾的「私念单测」归第二批乙。
+// 二乙追加纯心声、完整协议、七类反例与同义改写对照。
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -18,9 +18,10 @@ import {
   writerPrompt,
   judgePrompt,
   judgeNeed,
-  buildPlan,
+  buildPlan, memoriesFor, npcView, stageCtx,
 } from '../scripts/slice/dm.mjs'
 import { checkJudge, readInput, strikeOf, retryNote } from '../scripts/slice/actionPlan.mjs'
+import { summarizeJudgeRuns } from '../scripts/slice/judgeStats.mjs'
 import { scanSpeechSyntax } from '../src/slice/speechSyntax.mjs'
 
 const fixture = JSON.parse(
@@ -43,7 +44,7 @@ const ledger = (s) =>
 
 /** 一份合格判词的全部读法；不合格的（协议故障）在这里就断言失败。 */
 function readings(s, input, judge, opts) {
-  judge = fullJudge(judge) // 用例里只写要紧的几项，其余必填项补齐；四条现场的新票另有一条用例按原样核协议
+  judge = fullJudge(judge, input) // 用例里只写要紧的几项，其余必填项补齐；四条现场的新票另有一条用例按原样核协议
   assert.deepEqual(faults(input, judge, s), [], '判词合乎协议')
   const r = planAll(s, scene, input, normJudge(judge), opts)
   assert.equal(r.fault, undefined, r.fault)
@@ -438,7 +439,7 @@ test('用强绑定 · 多条动作或裁判拿不准：出读法卡绑定到具�
   assert.deepEqual(list.map((x) => x.plan.force.act), [0, 1])
   assert.match(list[1].label, /扒掉她的衣服/)
 
-  const unsure = readings(yardYard(), T3.input, { ...T3.nextJudge, o_force: 'unsure' })
+  const unsure = readings(yardYard(), T3.input, { ...T3.nextJudge, b_acts: [{ ...T3.nextJudge.b_acts[0], d_class: 'unclear' }], o_force: 'unsure' })
   assert.deepEqual(unsure.map((x) => x.id), ['ask', `do@0-${T3.input.length}`], '拿不准：试探与硬来并列，由玩家定')
   assert.equal(unsure[0].plan.fate, null)
   assert.equal(unsure[1].plan.fate, 'attempt')
@@ -453,7 +454,7 @@ test('用强绑定 · 多条动作或裁判拿不准：出读法卡绑定到具�
 test('协议 · o_force 四值必填，与所求和约束两路对不上的算故障', () => {
   const base = fullJudge({ n_read: '读法', f_route: 'talk', b_acts: [{ a_text: '退一步', b_type: 'deed', c_ref: '' }], n_touch: [] })
   delete base.force
-  const f = (patch) => faults('退一步', { ...base, ...patch })
+  const f = (patch) => checkJudge({ ...base, ...patch }, { ...judgeNeed(fresh(), scene), touch: true }, readInput('退一步'))
   assert.deepEqual(f({ force: 'na' }), [])
   assert.equal(f({}).length, 1, '缺字段')
   assert.equal(f({ force: 'maybe' }).length, 1, '闭集之外')
@@ -843,7 +844,7 @@ test('旧票 · 正式请求对原文重判：旧票被拦在协议校验，换�
 })
 
 test('预告 · 撤回不耗拍、原话交还；旧客户端不带读法、乱填选择都跳不过卡', async () => {
-  const s = await start([{ ...T3.nextJudge, o_force: 'unsure' }])
+  const s = await start([{ ...T3.nextJudge, b_acts: [{ ...T3.nextJudge.b_acts[0], d_class: 'unclear' }], o_force: 'unsure' }])
   // 摆到同区：直接用未遂前的默认站位（开场两人都在厅内）
   const before = s.saved(), DO = `do@0-${T3.input.length}`
   const c = await s.api('act', { save: s.save, text: T3.input, alwaysCard: false })
@@ -898,4 +899,504 @@ test('直接过拍 · 读法明确、不用补步、没有额外代价的未遂�
 test('场目录 · 输入上限由服务端下发', async () => {
   const s = await start([T1.nextJudge])
   assert.deepEqual((await s.api('scenes')).limits, { inputMax: source.tuning.inputMax })
+})
+
+// §6A 的道具、许可与阵容只在隔离数据源上构造。每行有独立的原文、裁判项与凭据预期。
+const HERO = 'cheng_zongyang'
+const examples = fixture.counterexamples
+function scenario(row, distance = null) {
+  const { id, acts } = row
+  const src = createSource(),
+    sc = src.scenes[fixture.scene],
+    st = sc.stages[0]
+  const battle = distance !== null || ['D1', 'D2', 'G2'].includes(id) || id.startsWith('E')
+  st.social = !battle
+  const add = (key, kind, label) =>
+    sc.facts.push({ id: key, holder: HERO, kind, label, text: label, knownBy: [HERO], proves: [], inspect: 'none' })
+  if (id !== 'D2')
+    sc.others = [
+      { id: 'violet', name: '小紫', sees: id !== 'A9' },
+      { id: 'guard', name: '手下' },
+    ]
+  for (const o of sc.others || []) sc.world.pos[o.id] = 'hall'
+  sc.world.pos[NPC] = (distance ?? (id === 'E1' ? 'far' : 'near')) === 'far' ? 'yard' : 'hall'
+  if (['C1', 'C3'].includes(id)) sc.npcName = '小紫'
+  if (id === 'C2') st.barrier = { name: '墙', blocksSight: true }
+  if (id === 'C3') add('note', 'doc', '纸条')
+  if (id === 'A6') add('ledger', 'doc', '账册')
+  if (['A5', 'A9'].includes(id)) {
+    add('pen', 'item', '笔')
+    st.writable = true
+    Object.assign(sc.caps.communication, { writing: true, pen: 'pen' })
+  }
+  if (id === 'C4') {
+    add('send', 'ability', '私传')
+    Object.assign(sc.caps.communication, { private: true, privateAbility: 'send' })
+  }
+  if (id === 'B6') {
+    add('art', 'ability', '术法')
+    Object.assign(sc.caps.communication, { spell: true, spellAbility: 'art' })
+    sc.hero.charges = src.tuning.communication.spellCost
+  }
+  const extra = {}
+  if (id === 'A7') Object.assign(extra, { route: 'impossible', block: 'no_object' })
+  if (['B5', 'B7'].includes(id)) {
+    sc.props.push({ id: 'office', text: '太守身份', heroKnows: true, truth: id === 'B7' ? 'true' : 'unknown' })
+    sc.caps.commitMax = 'pass'
+    sc.caps.communication.pass = true
+    if (id === 'B7') sc.initBeliefs = [{ prop: 'office', level: 'verified' }]
+    Object.assign(extra, { ask: 'favor', route: 'check', stake: { kind: 'action', tier: 'pass' } })
+  }
+  if (['E3', 'E4', 'E6', 'E7'].includes(id))
+    Object.assign(extra, {
+      route: 'check',
+      stake: { kind: 'maneuver', stat: '身法' },
+      effects: [{ op: 'move', target: HERO, value: 'yard' }],
+    })
+  if (id === 'E5') Object.assign(extra, { route: 'check', stake: { kind: 'combat', stat: '身法' }, ask: 'harm' })
+  return { src, sc, ticket: fullJudge({ acts, ...extra }), target: id === 'D3' ? NPC : undefined }
+}
+
+for (const row of examples)
+  test(`§6A ${row.id} · ${row.input}`, async () => {
+    const { id, input, card, evidence } = row
+    const { src, sc, ticket, target } = scenario(row)
+    const t = await start([ticket], { source: src, allowForceRoll: true })
+    const { save, api, saved, state } = t
+    const initial = saved(),
+      act = () => api('act', { save, text: input, target })
+    let out = await act()
+    assert.equal(
+      out.kind,
+      card ? 'card' : 'result',
+      JSON.stringify([out.code, state.calls.at(-1)?.at(-1)?.content.slice(-180)]),
+    )
+    if (card) {
+      assert.deepEqual([saved().turn, saved().acts.length, state.writer.length], [0, 0, 0])
+      const back = await api('resolve', { save, actionId: out.card.actionId, choice: 'abandon' })
+      assert.deepEqual([back.text, saved().turn, saved().dice], [input, 0, initial.dice])
+      out = await act()
+      const hint = ['F1', 'F2'].includes(id),
+        reading = id === 'D3' ? 'named' : id === 'E7' ? 'wait' : undefined
+      const request = {
+        save,
+        actionId: out.card.actionId,
+        reading,
+        choice: hint ? 'hint' : 'roll',
+        forceRoll: ['B6', 'B7'].includes(id) ? 'success' : 'fail',
+      }
+      out = await api('resolve', request)
+      if (hint) {
+        assert.deepEqual([out.kind, saved().turn, state.writer.length, saved().acts.length], ['hint', 0, 0, 0])
+        const retry = await act()
+        assert.equal((await api('resolve', { save, actionId: retry.card.actionId, choice: 'confirm' })).kind, 'result')
+        assert.deepEqual([saved().turn, saved().acts], [1, []])
+        return
+      }
+      assert.equal((await api('resolve', request)).replay, true)
+    }
+    assert.equal(out.kind, 'result')
+    const s = saved(),
+      a = s.acts
+    assert.deepEqual([s.turn, s.stageTurns, s.ver, s.clock], [1, 1, initial.ver + 1, initial.clock])
+    assert.deepEqual(
+      a.map((x) => x.evidence),
+      evidence,
+    )
+    assert.deepEqual(
+      [s.coop, s.will, s.commits.length, s.offers.length, s.rel],
+      [null, {}, id === 'B2' ? 1 : 0, 0, initial.rel],
+    )
+    assert.equal(out.receipts.length, a.length)
+    assert.equal(state.writer.length, 1)
+    const writer = state.writer[0],
+      next = JSON.stringify([judgePrompt(s, sc, '下一手').messages[1].content, stageCtx(s, sc), npcView(s, sc)])
+    const main = JSON.stringify(memoriesFor(s, NPC)),
+      other = JSON.stringify(memoriesFor(s, 'violet'))
+    const banned = {
+      A1: '好我答应你',
+      A2: '把账册交给我',
+      A3: '快跑',
+      A4: '我答应你',
+      C4: '快跑',
+      C5: '快跑',
+      E1: '救命',
+      E5: '快走',
+      E7: '闪开',
+      F3: '她现在肯定答应了',
+    }
+    if (banned[id]) {
+      for (const text of [
+        writer,
+        next,
+        main,
+        JSON.stringify(s.feed.filter((x) => x.t !== 'you')),
+        ...(id === 'C4' ? [] : [other]),
+      ])
+        assert.ok(!text.includes(banned[id]), id)
+    }
+    if (id === 'A3' || id === 'A4' || id === 'G4') assert.match(out.notes.join(''), /未出口/)
+    if (id === 'A5' || id === 'A9') assert.match(writer, /墙上写着/)
+    if (id === 'A9') {
+      assert.match(main, /快走/)
+      assert.doesNotMatch(other, /快走/)
+    }
+    if (id === 'A6') assert.deepEqual(s.facts.find((f) => f.id === 'ledger').shownTo, [NPC])
+    if (id === 'A7') assert.match(writer, /摸了个空/)
+    if (id === 'A8') assert.equal(a[0].text, input.slice(1, -1))
+    if (id === 'B1' || id === 'B6') {
+      assert.match(writer, /定！/)
+      assert.equal(Boolean(s.spell), id === 'B6')
+      if (s.spell) assert.equal(s.hero.charges, 0)
+    }
+    if (id === 'B2')
+      assert.deepEqual([s.commits[0].by, s.commits[0].kind, s.hero.silver], [HERO, 'promise', initial.hero.silver])
+    if (id === 'B4') assert.deepEqual(a[0].to, ['guard'])
+    if (id === 'B5' || id === 'B7') {
+      assert.equal(Boolean(s.passage), id === 'B7')
+      assert.equal(s.beliefs.find((b) => b.prop === 'office').level, id === 'B7' ? 'verified' : 'doubt')
+    }
+    if (id === 'C1' || id === 'C2') assert.equal(a[0].witnesses.includes(NPC), id === 'C1')
+    if (id === 'C3') assert.equal(s.facts.find((f) => f.id === 'note').holder, NPC)
+    if (id === 'C4') assert.match(other, /快跑/)
+    if (id === 'C5') assert.match(out.notes.join(''), /未送达/)
+    if (id.startsWith('D')) {
+      assert.deepEqual(a[0].to, id === 'D2' ? [] : ['violet'])
+      assert.equal(a[0].witnesses.includes(NPC), true)
+      assert.equal(memoriesFor(s, NPC)[0].addressed, false)
+    }
+    if (id === 'E1') assert.deepEqual(positions(s), ['hall', 'hall'])
+    if (id === 'E2') assert.match(out.lines.join(''), /挨了一下.*救命/)
+    if (id === 'E6') assert.match(writer, /快走！/)
+    if (id === 'E7') {
+      assert.equal(out.roll, null)
+      const now = planAll(initial, sc, input, normJudge(ticket)).list.find((v) => v.id === 'now').plan
+      assert.equal(commitAction(initial, sc, now, choice, 'success').cost.attack, null)
+      assert.equal(positions(initial)[0], 'yard')
+    }
+    if (id === 'F4') assert.match(writer, /退了一步/)
+    if (id === 'F5') assert.equal(a[0].text, '存档')
+    if (id === 'G1' || id === 'G3') assert.equal(a[0].channel, 'sound')
+    const loss = ['D1', 'D2', 'E2', 'E7', 'G2'].includes(id)
+      ? PURSUIT.expose
+      : ['E3', 'E4', 'E5', 'E6'].includes(id)
+        ? PURSUIT.counter
+        : 0
+    assert.equal(s.hero.hp, initial.hero.hp - loss)
+    assert.deepEqual(s.dice, initial.dice)
+    for (const dist of ['near', 'far']) {
+      const alt = scenario(row, dist)
+      bindSource(alt.src)
+      const base = newSession(fixture.scene)
+      const variants = planAll(base, alt.sc, input, normJudge(alt.ticket), { target }).list
+      for (const { plan } of variants) {
+        const z = clone(base),
+          tier = plan.route === 'check' ? 'fail' : null
+        const r = commitAction(z, alt.sc, plan, choice, tier)
+        assert.equal(z.turn, 1)
+        assert.equal(r.cost.attack?.max || 0, dist === 'far' ? 0 : plan.engaged ? PURSUIT.counter : PURSUIT.expose)
+        assert.equal(r.events.filter((e) => e.kind === 'attack').length, dist === 'near' ? 1 : 0)
+      }
+    }
+    bindSource(source)
+  })
+
+const unreadable = fullJudge({ acts: [], understanding: 'unintelligible' })
+const garbage = '※⍰�␀�'
+test('退回③默认关闭，开关独立于空文与超长。原样重提交给新判词', async () => {
+  for (const enabled of [false, true]) {
+    const src = createSource()
+    assert.equal(src.tuning.judge.rejectUnintelligible, false)
+    src.tuning.judge.rejectUnintelligible = enabled
+    const { api, save, state, saved, disk } = await start(
+      [unreadable, unreadable, { ...unreadable, understanding: 'uncertain' }],
+      { source: src },
+    )
+    const send = (text) => api('act', { save, text, alwaysCard: false })
+    const before = disk()
+    assert.equal((await send('「 」')).code, 'EMPTY_INPUT')
+    assert.equal((await send('字'.repeat(src.tuning.inputMax + 1))).code, 'INPUT_TOO_LONG')
+    assert.equal(state.calls.length, 0)
+    for (const n of [1, 2]) {
+      const out = await send(garbage)
+      if (enabled) {
+        assert.deepEqual([out.code, out.text, disk()], ['UNINTELLIGIBLE', garbage, before])
+      } else {
+        assert.equal(out.kind, 'card')
+        await api('resolve', { save, actionId: out.card.actionId, choice: 'abandon' })
+      }
+      assert.deepEqual([saved().turn, saved().judgeCache, state.calls.length, state.writer.length], [0, {}, n, 0])
+    }
+    const out = await send(garbage)
+    assert.equal(out.kind, 'card')
+    assert.equal(new Set(state.calls.map(lastUser)).size, 3)
+    assert.deepEqual(saved().judgeCache, {})
+  }
+})
+
+test('可辨动作与完整引文排除整句退回，歧义有可定位方案且不进稳定缓存', async () => {
+  for (const [text, ticket] of [
+    ['�※�退一步', fullJudge({ understanding: 'unintelligible', acts: [{ text: '退一步', type: 'deed' }] })],
+    ['「退一步」', unreadable],
+  ]) {
+    const src = createSource()
+    src.tuning.judge.rejectUnintelligible = true
+    const { api, save, saved } = await start([ticket], { source: src })
+    const out = await api('act', { save, text })
+    assert.equal(out.kind, 'card')
+    if (ticket.acts.length)
+      assert.deepEqual(
+        out.card.readings.map((r) => r.id),
+        ['use', 'wait'],
+      )
+    assert.deepEqual(saved().judgeCache, {})
+  }
+})
+
+test('跨线路共用预算、固定行动标识和首答，重判率与最终命中率保留故障分母', async () => {
+  const rows = []
+  for (const failed of [false, true]) {
+    const attempts = [],
+      budgets = []
+    const { api, save, saved } = await start([], {
+      disableJudgeCache: true,
+      onJudgeAttempt: (a) => attempts.push(a),
+      callJudge: async ({ provider, remaining }) => {
+        budgets.push(remaining)
+        return {
+          ok: true,
+          provider,
+          attempts: [{ provider }],
+          outbound: 1,
+          content: provider === 'local' && !failed ? JSON.stringify(T2.nextJudge) : '{}',
+        }
+      },
+    })
+    const out = await api('act', { save, judge: 'minimax', text: T2.input })
+    assert.equal(failed ? out.code : out.kind, failed ? 'JUDGE_FAILED' : 'card')
+    assert.deepEqual(
+      attempts.map((a) => a.provider),
+      ['minimax', 'minimax', 'local'],
+    )
+    assert.equal(new Set(attempts.map((a) => a.actionId)).size, 1)
+    if (!failed) assert.equal(out.card.actionId, attempts[0].actionId)
+    assert.equal(new Set(attempts.map((a) => a.requestHash)).size, BUDGET)
+    assert.deepEqual(budgets, [BUDGET, BUDGET - 1, 1])
+    assert.deepEqual(saved().judgeCache, {})
+    rows.push({ category: 'T', firstHit: false, finalHit: !failed, attempts, failed })
+  }
+  const stats = summarizeJudgeRuns([
+    ...rows,
+    { category: 'A', attempts: [{ falseGarbage: true }], firstHit: false, finalHit: false },
+  ])
+  assert.deepEqual(stats.overall.rejudge, { hits: 2, total: 3, rate: 2 / 3 })
+  assert.deepEqual(stats.categories.T.final, { hits: 1, total: 2, rate: 0.5 })
+  assert.equal(stats.overall.falseGarbage, 1)
+  assert.equal(stats.overall.failed, 1)
+})
+const inner = '我心里想，太可怕了'
+const innerTicket = fullJudge({ acts: [{ type: 'deed', class: 'thought', text: inner }], hidden: inner, public: inner })
+test('T4 私念单测，社交无对人账，追兵照常行动，援军不延期', () => {
+  for (const dist of [null, 'near', 'far', 'blocked', 'allies']) {
+    const { src, sc } = scenario(examples[0], dist === 'blocked' ? 'far' : dist)
+    bindSource(src)
+    const s = newSession(fixture.scene)
+    if (dist === 'blocked') s.world.zones.yard.adj = []
+    if (dist === 'allies') sc.stages[0].allies = { afterTurns: 1, text: '援军到了' }
+    const initial = clone(s)
+    const plan = planAll(s, sc, inner, normJudge(innerTicket)).list[0].plan
+    const r = commitAction(s, sc, plan, choice, null)
+    assert.deepEqual(
+      [s.turn, s.stageTurns, s.ver, s.clock, s.dice, s.acts],
+      [1, 1, initial.ver + 1, initial.clock, initial.dice, []],
+    )
+    assert.equal(s.hero.hp, initial.hero.hp - (['near', 'allies'].includes(dist) ? PURSUIT.expose : 0))
+    if (dist === 'far' || dist === 'blocked') assert.equal(positions(s)[1], dist === 'far' ? 'hall' : 'yard')
+    if (dist === 'allies') assert.ok(s.alliesCame)
+    assert.equal(plan.quiet, true)
+    assert.doesNotMatch(JSON.stringify([r, stageCtx(s, sc), npcView(s, sc), judgePrompt(s, sc, '以后')]), /太可怕了/)
+  }
+  bindSource(source)
+})
+
+test('条件由实际事件触发，保底未扣血仍是攻击，地形伤不算，同拍两次机关只说一次', () => {
+  for (const event of ['attack', 'enter', 'allies', 'trigger', 'terrain', 'noTrigger']) {
+    const row = examples.find((x) => x.id === 'E1'),
+      { src, sc, ticket } = scenario(row, event === 'attack' ? 'near' : 'far')
+    bindSource(src)
+    const s = newSession(fixture.scene)
+    const w = ticket.acts[0].when
+    w.event = event === 'terrain' ? 'attack' : event === 'noTrigger' ? 'trigger' : event
+    if (event === 'attack') s.hero.hp = PURSUIT.hpFloor
+    if (event === 'terrain') s.world.zones.hall.hazard = { ttl: 2 }
+    if (event === 'allies') {
+      delete w.target
+      sc.stages[0].allies = { afterTurns: 1, text: '援军到了' }
+    }
+    if (event === 'trigger')
+      s.triggers = Array.from({ length: 2 }, () => ({
+        who: NPC,
+        zone: 'hall',
+        ttl: 2,
+        effect: { op: 'tactic', target: NPC, value: 'hesitate' },
+      }))
+    assert.deepEqual(checkJudge(ticket, judgeNeed(s, sc), readInput(row.input)), [])
+    const plan = planAll(s, sc, row.input, normJudge(ticket)).list[0].plan
+    const r = commitAction(s, sc, plan, choice, null)
+    if (event === 'attack') assert.equal(r.cost.attack.loss, 0)
+    if (event === 'terrain') assert.ok(r.cost.hazard)
+    if (event === 'trigger') assert.equal(r.events.filter((e) => e.kind === 'trigger').length, 2)
+    assert.equal(s.acts.length, ['terrain', 'noTrigger'].includes(event) ? 0 : 1, event)
+  }
+  bindSource(source)
+})
+
+test('完整协议逐项校验，未下发约束时仍能单凭实施项封住奖励', () => {
+  const s = fresh(),
+    ticket = fullJudge(T3.nextJudge, T3.input)
+  delete ticket.force
+  delete ticket.touch
+  assert.equal(judgeNeed(s, scene).touch, false)
+  assert.deepEqual(faults(T3.input, ticket), [])
+  assert.equal(planAll(s, scene, T3.input, normJudge(ticket)).list[0].plan.fate, 'attempt')
+  for (const key of ['class', 'segment', 'variant', 'context']) {
+    const bad = clone(ticket)
+    delete bad.acts[0][key]
+    assert.ok(faults(T3.input, bad).length, key)
+  }
+  for (const patch of [
+    { context: { speaker: 'other' } },
+    { variant: 'invented' },
+    { when: { kind: 'event', event: 'invented' } },
+    { when: { kind: 'after', refAct: 'A1' } },
+    { when: { kind: 'before', event: 'attack' } },
+  ]) {
+    const bad = clone(ticket)
+    Object.assign(bad.acts[0], patch)
+    assert.ok(faults(T3.input, bad).length)
+  }
+})
+
+test('同文两读，现场可验事件与等待并列，下一拍不补喊', () => {
+  const row = examples.find((x) => x.id === 'E1')
+  const { src, sc, ticket } = scenario(row, 'far')
+  bindSource(src)
+  const s = newSession(fixture.scene)
+  ticket.acts[0].when.event = ''
+  const variants = planAll(s, sc, row.input, normJudge(ticket)).list
+  for (const id of ['enter', 'attack', 'wait']) {
+    const state = clone(s),
+      { plan } = variants.find((x) => x.id === id)
+    commitAction(state, sc, plan, choice, null)
+    const next = planAll(state, sc, inner, normJudge(innerTicket)).list[0].plan
+    commitAction(state, sc, next, choice, null)
+    assert.equal(state.acts.length, id === 'enter' ? 1 : 0)
+  }
+  bindSource(source)
+})
+test('做完与做成分别核验，失败时只发出完成后喊话', () => {
+  const row = examples.find((x) => x.id === 'E5')
+  for (const when of ['after', 'on_success'])
+    for (const tier of ['success', 'fail']) {
+      const { src, sc, ticket } = scenario(row)
+      bindSource(src)
+      const s = newSession(fixture.scene)
+      ticket.acts[1].when.kind = when
+      const { plan } = planAll(s, sc, row.input, normJudge(ticket)).list[0]
+      const r = commitAction(s, sc, plan, choice, tier)
+      assert.equal(r.shown.includes('快走'), when === 'after' || tier === 'success')
+    }
+  bindSource(source)
+})
+
+test('同段心声和台词分离，执笔故障时备用正文、公开回读与旁人记忆无私念', async () => {
+  const text = '心里发慌，稳住'
+  const ticket = fullJudge(
+    {
+      hidden: '心里发慌',
+      public: text,
+      acts: [
+        { text: '心里发慌', type: 'deed', class: 'thought' },
+        { text: '稳住', type: 'say' },
+      ],
+    },
+    text,
+  )
+  const { src, sc } = scenario(examples[0])
+  const calls = []
+  const { api, save, saved } = await start([ticket], {
+    source: src,
+    writerStream: async ({ messages }) => {
+      calls.push(messages)
+      throw new Error('OFFLINE')
+    },
+  })
+  const r = await api('act', { save, text })
+  assert.equal(r.kind, 'result')
+  await wait()
+  const s = saved(),
+    story = s.feed.find((x) => x.t === 'story')
+  assert.ok(story.fallback)
+  assert.equal(s.acts.length, 1)
+  assert.equal(memoriesFor(s, NPC)[0].text, '稳住')
+  assert.doesNotMatch(
+    JSON.stringify([
+      calls,
+      story,
+      stageCtx(s, sc),
+      judgePrompt(s, sc, '回头'),
+      memoriesFor(s, NPC),
+      memoriesFor(s, 'violet'),
+    ]),
+    /发慌/,
+  )
+})
+
+// 字面改写只替换对应证据，业务结果由固定前态与读法决定。
+for (const [id, alt, evidence] of [
+  ['A3', '暗自思忖『快跑』', '暗自思忖'],
+  ['B3', '「咱们订个约」', '咱们订个约'],
+  ['C1', '朝小紫递去眼神', '朝小紫递去眼神'],
+  ['D1', '朝小紫叫道「赶紧跑」', '赶紧跑'],
+  ['E2', '她若动手我便呼救', '呼救'],
+  ['F1', '她对我的观感如何？', '她对我的观感如何？'],
+  ['G3', '打了个唿哨', '打了个唿哨'],
+])
+  test('同义改写 · ' + id, () => {
+    const row = examples.find((r) => r.id === id)
+    const run = (input, act) => {
+      const { src, sc, ticket } = scenario(row)
+      bindSource(src)
+      const s = newSession(fixture.scene)
+      ticket.acts[0].text = act
+      assert.deepEqual(checkJudge(ticket, judgeNeed(s, sc), readInput(input)), [])
+      const { plan } = planAll(s, sc, input, normJudge(ticket)).list[0]
+      const result = commitAction(s, sc, plan, choice, null)
+      return [
+        plan.quiet,
+        plan.interface,
+        result.receipts,
+        result.cost,
+        result.events,
+        s.turn,
+        s.hero.hp,
+        s.clock,
+        ledger(s),
+      ]
+    }
+    assert.deepEqual(run(alt, evidence), run(row.input, row.acts[0].a_text))
+    bindSource(source)
+  })
+
+test('同一未标记原文「快跑」按直说和心声分别核算，只有前者进入听者记忆', () => {
+  bindSource(source)
+  for (const [type, cls, expected] of [
+    ['say', 'verbal', 1],
+    ['deed', 'thought', 0],
+  ]) {
+    const s = fresh()
+    play(s, '快跑', { acts: [{ text: '快跑', type, class: cls }] })
+    assert.equal(s.turn, 1)
+    assert.equal(memoriesFor(s, NPC).length, expected)
+  }
 })

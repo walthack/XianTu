@@ -95,7 +95,7 @@ export function createSliceServer(deps) {
   const route = createDm({
     source, store, sendJson, readBody, parseModelJson, stripThink, log,
     callJudge: deps.callJudge, writerStream: deps.writerStream, judgeStats: deps.judgeStats, writerModel: deps.writerModel,
-    allowForceRoll: deps.allowForceRoll === true, storyWaitMs: deps.storyWaitMs, degraded: deps.degraded,
+    onJudgeAttempt: deps.onJudgeAttempt, disableJudgeCache: deps.disableJudgeCache === true, allowForceRoll: deps.allowForceRoll === true, storyWaitMs: deps.storyWaitMs, degraded: deps.degraded,
   });
   return http.createServer(async (req, res) => {
     const t0 = Date.now();

@@ -56,10 +56,19 @@
    }
   },
   "judge": {
-   "retryBudget": 3
+   "protocol": 4,
+   "rejectUnintelligible": false,
+   "retryBudget": 3,
+   "sameRouteAttempts": 2,
+   "numPredict": 2048,
+   "maxReadings": 16,
+   "actsMax": 8,
+   "effectsMax": 6
   },
   "reach": {
    "stepZones": 1,
+   "voiceZones": 2,
+   "privateZones": 1,
    "moveZones": 2
   },
   "battle": {
@@ -87,6 +96,10 @@
    "hpFloor": 1,
    "idlePolicy": "甲",
    "idlePolicyStatus": "待用户确认（共识方案第 10 节）：贴身追杀时普通说话与闲动作没有解围，甲＝成败都挨一次；乙＝成功免伤；丙＝失败免伤。未答复前按甲"
+  },
+  "communication": {
+   "spellCost": 1,
+   "spellTurns": 1
   },
   "social": {
    "critFailAffinity": 2

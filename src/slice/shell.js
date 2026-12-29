@@ -1,6 +1,7 @@
 import { createData } from './data.js'
 import { createInspect } from './inspect.js'
 import { createThreat } from './threat.js'
+import { scanSpeechSyntax } from './speechSyntax.mjs'
 import { bindInput } from './input.js'
 import { NEW_KEY as KEY } from './api.js'
 
@@ -736,7 +737,7 @@ export function createShell(window, boot) {
       draft,
       lastInput: '',
       verb: draft ? 'act' : null,
-      talkTo: null,
+      talkTo: null, targetPicked: false,
       look: null,
       page: 0,
       advArm: false,
@@ -920,15 +921,16 @@ export function createShell(window, boot) {
         : '')
     // 终局确认与普通确认分开：要玩家自己勾选，前端不替他预填
     const unsure = c.confirms.some((x) => x.final && st.picks[x.id] !== true)
-    const go = unread ? '请先选定读法' : c.check ? '确认并掷骰' : c.fate || (c.costs || []).length ? '照此进行' : '确认'
+    const details = unread ? '' : [...(c.explain || []), ...(c.proposed || [])].map(line => `<small>${esc(line)}</small>`).join('')
+    const go = unread ? '请先选定读法' : c.hint ? '按戏内继续' : c.understanding === 'unintelligible' ? '按原文继续' : c.check ? '确认并掷骰' : c.fate || (c.costs || []).length ? '照此进行' : '确认'
     return `<div class="un-deck" data-testid="ui-new-deck"><section class="judgement-preflight-card" data-testid="judgement-card" data-action="${esc(c.actionId)}">
       <div class="judgement-preflight-title">${c.check ? '行动判定（尚未掷骰）' : '行动确认'} · ${esc(c.title)}</div>
       ${st.lastInput ? `<div class="judgement-preflight-action">${esc(st.lastInput)}</div>` : ''}
       ${c.check ? `<div class="judgement-preflight-factors"><span>${esc(c.stat)} +${c.mod}</span><span>${esc(c.base)}</span>${c.parts.map((p) => `<span>${esc(p.label)} ${p.v > 0 ? '+' : ''}${p.v}</span>`).join('')}<span class="dc">难度 ${c.dc}</span></div>` : ''}
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
-      ${reads}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
-      <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
+      ${reads}${details}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
+      <div class="judgement-preflight-actions">${!unread && c.hint ? '<button type="button" id="v7-hint">查看提示</button>' : ''}<button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
     </section></div>`
   }
 
@@ -986,7 +988,7 @@ export function createShell(window, boot) {
       ? `<div class="sl-chips" data-testid="pad-chips"><span>可提及</span>${v.items.map((i, n) => `<button type="button" data-chip="${n}" title="${esc(you(i.text))}">${esc(i.label)}</button>`).join('')}</div>`
       : ''
     const input = (ph, btn) =>
-      `<div class="un-inp sl-inp"><input type="text" id="v7-text" class="game-input" data-testid="game-input" placeholder="${esc(ph)}"><span class="sl-inp-cnt" id="v7-cnt" data-testid="input-count" role="status" aria-live="polite" hidden></span><button type="button" class="pq sm on" id="v7-send" data-testid="send-button">${btn}</button></div>`
+      `<div class="un-inp sl-inp"><input type="text" id="v7-text" class="game-input" data-testid="game-input" placeholder="${esc(ph)}"><span class="sl-inp-cnt" id="v7-cnt" data-testid="input-count" role="status" aria-live="polite" hidden></span><button type="button" class="pq sm on" id="v7-send" data-testid="send-button">${st.retry === st.draft ? '按原文再判一次' : btn}</button></div><small id="v7-syntax" role="status"></small>`
     if (k === 'look') return '' // 察看不再弹列表：进入画布点选（见下面「察看：画布点选」）
     if (k === 'go') {
       const c = CITY[ART[v.scene].loc]
@@ -1041,6 +1043,9 @@ export function createShell(window, boot) {
     const t = $('v7-text'),
       c = $('v7-cnt')
     if (!t || !c) return
+    const issue = scanSpeechSyntax(t.value).quotes.find(q => !['closed', 'empty'].includes(q.status))
+    const hint = $('v7-syntax')
+    if (hint) hint.textContent = issue ? `第 ${issue.start + 1} 处引号未配对，提交后可选择读法。` : ''
     const n = t.value.length
     c.hidden = n < INPUT_MAX - INPUT_WARN
     c.classList.toggle('full', n >= INPUT_MAX)
@@ -1055,7 +1060,9 @@ export function createShell(window, boot) {
     const t = $('v7-text')
     if (t) {
       t.focus()
-      t.setSelectionRange(t.value.length, t.value.length)
+      const sel = st.selection
+      if (sel?.text === t.value) t.setSelectionRange(sel.start, sel.end, sel.direction)
+      else t.setSelectionRange(t.value.length, t.value.length)
     }
   }
   function prefill(text) {
@@ -1065,8 +1072,8 @@ export function createShell(window, boot) {
   }
   function submit() {
     const t = $('v7-text'),
-      text = String(t ? t.value : '').trim()
-    if (!text) {
+      text = String(t ? t.value : '')
+    if (!text.trim()) {
       focusInput()
       return
     }
@@ -1076,7 +1083,8 @@ export function createShell(window, boot) {
       return
     } // 点「可提及」等填进来超了上限：不发，原文留着让玩家自己删
     const w = castNow(st.view).who.find((x) => x.id === st.talkTo)
-    act(text, text, w && !w.main ? w.id : '') // 对场上别的人说或做：对象单独传给后端（只作叙述，不替主对象记承诺或配合）；主对象与「不指定」都原样发
+    st.selection = { text, start: t.selectionStart, end: t.selectionEnd, direction: t.selectionDirection }
+    act(text, text, w && (!w.main || st.targetPicked) ? w.id : '') // 对场上别的人说或做：对象单独传给后端（只作叙述，不替主对象记承诺或配合）；主对象与「不指定」都原样发
   }
 
   const inspSeen = {},
@@ -1636,6 +1644,7 @@ export function createShell(window, boot) {
       }
       overEl.querySelectorAll('[data-tgt]').forEach((b) => {
         b.onclick = () => {
+          st.targetPicked = true
           st.talkTo = b.dataset.tgt
           render()
           focusInput()
@@ -1673,6 +1682,7 @@ export function createShell(window, boot) {
       }
     }
     if (st.card) {
+      if ($('v7-hint')) $('v7-hint').onclick = () => resolve('hint')
       $('v7-roll').onclick = () => resolve('roll')
       $('v7-revise').onclick = () => resolve('revise')
       $('v7-abandon').onclick = () => resolve('abandon')
@@ -2289,7 +2299,7 @@ export function createShell(window, boot) {
       : ''
   }
   async function act(raw, shown, target) {
-    const text = String(raw || '').trim(),
+    const text = String(raw || ''),
       draft = shown || text
     if (!text || st.busy || st.card || !st.view) return
     {
@@ -2301,6 +2311,7 @@ export function createShell(window, boot) {
     st.look = null
     st.advArm = false
     st.showTopics = false
+    st.retry = null
     st.lastInput = target && PEOPLE[target] ? `对${PEOPLE[target].name}：${draft}` : draft
     st.busy = '裁判正在读你的原话…'
     render()
@@ -2308,6 +2319,7 @@ export function createShell(window, boot) {
     const r = await api('act', {
       save: st.view.save,
       text,
+      protocol: boot.protocol,
       judge: store.judge,
       alwaysCard: store.rollCard !== false,
       ...(target ? { target } : {}),
@@ -2320,7 +2332,9 @@ export function createShell(window, boot) {
     if (!r.ok) {
       st.banner = r.message || '这一步没有成功，请再试。'
       st.draft = draft
+      if (r.code === 'UNINTELLIGIBLE') st.retry = draft
       render()
+      refocus()
       return
     }
     if (r.kind === 'card') {
@@ -2330,7 +2344,7 @@ export function createShell(window, boot) {
       render()
       return
     }
-    if (r.kind === 'result') startStream(r.actionId)
+    if (r.kind === 'result') { st.selection = null; startStream(r.actionId) }
     render()
     refocus() // 出手之后面板不收：接着说、接着做
   }
@@ -2390,14 +2404,19 @@ export function createShell(window, boot) {
       render()
       return
     }
+    if (r.kind === 'hint') {
+      st.banner = r.message
+      render()
+      return
+    }
     if (r.kind === 'revised') {
-      st.draft = st.lastInput || r.text || ''
+      st.draft = r.text || st.lastInput || ''
       st.verb = 'act'
       render()
       focusInput()
       return
     }
-    if (r.kind === 'result') startStream(r.actionId)
+    if (r.kind === 'result') { st.selection = null; startStream(r.actionId) }
     render()
     refocus()
   }

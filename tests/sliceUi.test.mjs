@@ -163,7 +163,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   }
 
   test('判定卡 · 读法卡：没选定读法不能照此进行；选定后显示那一份预告并把读法带给服务端', async () => {
-    const p = await page({ ...T3.nextJudge, o_force: 'unsure' })
+    const p = await page({ ...T3.nextJudge, b_acts: [{ ...T3.nextJudge.b_acts[0], d_class: 'unclear' }], o_force: 'unsure' })
     assert.equal(p.boot.limits.inputMax, 200, '输入上限取自服务端')
     await p.T.act(T3.input)
     const DO = p.T.st.card.readings[1].id
@@ -182,7 +182,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.doesNotMatch(p.html(), /必大成功|成功<\/b>|难度/, '未遂：不展示成功档、成功率与强骰')
     await going
     assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.reading, DO)
-    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, 'risk-p3', '代价卡的回执记号原样带回')
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, 'risk-p4', '代价卡的回执记号原样带回')
     assert.equal(p.T.st.card, null)
     assert.equal(p.T.st.view.hero.hp, 68)
     await p.settle()
@@ -215,7 +215,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     const p = await page(T1.nextJudge)
     const final = { id: 'breach', label: '执意强行越界？', optional: false, final: true }
     const deal = { id: 'deal', label: '成交？', optional: false }
-    p.T.st.card = { actionId: 'final-card', check: false, title: '终局确认', fate: 'breach', confirms: [deal, final], mentions: [], success: [], great: [], fail: [], critFail: [], costs: ['这是终局确认：一旦确认，这一局就此终了。'], hpRisk: [], step: '', gate: '这一步一旦做下，无可挽回。', risk: '', ack: 'risk-p3' }
+    p.T.st.card = { actionId: 'final-card', check: false, title: '终局确认', fate: 'breach', confirms: [deal, final], mentions: [], success: [], great: [], fail: [], critFail: [], costs: ['这是终局确认：一旦确认，这一局就此终了。'], hpRisk: [], step: '', gate: '这一步一旦做下，无可挽回。', risk: '', ack: 'risk-p4' }
     p.T.setMode(p.T.st.mode)
     assert.match(p.html(), /data-testid="card-final"><input type="checkbox" name="v7f-breach" >/, '终局确认单独一栏，默认不勾')
     assert.match(p.html(), /data-testid="judgement-roll" disabled>/, '没勾：照此进行按不了')
@@ -224,7 +224,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     p.T.st.picks.breach = true
     await p.T.resolve('roll')
     const sent = p.state.sent.filter((x) => x.path === 'resolve').pop().body
-    assert.deepEqual([sent.confirms, sent.ack], [{ deal: true, breach: true }, 'risk-p3'], '勾了才带 true；普通必选项仍是点了照此进行即确认')
+    assert.deepEqual([sent.confirms, sent.ack], [{ deal: true, breach: true }, 'risk-p4'], '勾了才带 true；普通必选项仍是点了照此进行即确认')
   })
 
   test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {
