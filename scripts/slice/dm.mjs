@@ -960,7 +960,8 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     }
     // 真正的交锋、确实在应对追击的腾挪，才算「这一拍已经应对了追击」。腾挪要有获准的应对依据——核账之后还留在普通包里的实际变化
     //（挪步、物件、通路、险情、状态之类），或让对方改了打法（tactic）；什么变化都没有的，不能只凭赌注写着腾挪就免这一下
-    plan.engaged = plan.route === "check" && (sk.kind === "combat" || (sk.kind === "maneuver" && (worldFx(plan.effects) || plan.effects.some(e => e.op === "tactic"))));
+    // 获准补步的贴身推击（plan.step）本身就是在与对方交手：后效被核掉、普通包空了，也算已应对追击，不按闲动作挨那一下
+    plan.engaged = plan.route === "check" && (sk.kind === "combat" || (sk.kind === "maneuver" && (!!plan.step || worldFx(plan.effects) || plan.effects.some(e => e.op === "tactic"))));
   }
 
   return finish();
@@ -1220,7 +1221,8 @@ function applyEffect(S, sc, e, ctx) {
         // 倒冲是这一手确定要付的代价：单记一笔（预告与实扣读的是这同一笔），与追兵的那一下、险情波及分列
         const B = TUNE.battle.qiBacklash, back = Math.round(over * B.hpRatio * (isFail(ctx.tier) ? B.failMult : 1)), hp0 = S.hero.hp, m0 = S.hero.meridian;
         S.hero.meridian = Math.min(4, m0 + (over > B.heavyOver ? B.meridianHeavy : B.meridianLight)); S.hero.hp = Math.max(1, hp0 - back);
-        ctx.cost.qi = { max: back, loss: hp0 - S.hero.hp, meridian: S.hero.meridian - m0 };
+        const q0 = ctx.cost.qi || { max: 0, loss: 0, meridian: 0 }; // 同一手不止一笔倒冲：逐笔累加，预告上限、回执与实扣是同一个总数
+        ctx.cost.qi = { max: q0.max + back, loss: q0.loss + hp0 - S.hero.hp, meridian: q0.meridian + S.hero.meridian - m0 };
         ctx.lines.push(`死气倒冲经脉，程宗扬气血翻涌，经脉受损。`);
       }
       return;
@@ -2248,6 +2250,8 @@ export function createDm(deps) {
     const sc = SCENES[S0.scene], id = String(b.actionId || ""), A0 = S0.actions[id];
     if (!A0) return sendJson(res, 200, { ok: false, code: "NO_ACTION", message: "没有这张判定卡" });
     if (A0.status === "resolved") return sendJson(res, 200, { ok: true, ...A0.result, replay: true, view: viewFor(S0, sc) }); // 幂等：只回放，不重掷
+    // 刷新过的卡换了行动标识：旧标识的请求（含原样重发）一律不落账，只把眼下那张新卡再交回去，回合与骰游标不动
+    if (A0.status === "superseded" && S0.pending && S0.pending.plan.actionId === A0.by) return sendJson(res, 200, { ok: true, kind: "card", refreshed: true, replay: true, card: S0.pending.card, text: S0.pending.plan.input, message: "这一手的判定与代价已经变了：请照新的预告再确认一次。", view: viewFor(S0, sc) });
     if (A0.status !== "pending" || !S0.pending || S0.pending.plan.actionId !== id) return sendJson(res, 200, { ok: true, kind: A0.status, replay: true, view: viewFor(S0, sc) });
     const S = draft(S0), A = S.actions[id], { rec, tTurn, judge, cx, variants } = S.pending;
     // 读法卡：照此进行时必须带上选定的读法（卡上列出的那几种之一），照那一份方案结算
@@ -2281,6 +2285,8 @@ export function createDm(deps) {
         const cut = rebuild([...held, ...off]);
         if (!cut) return stale();
         if (gist(cut) !== gist(plan)) {
+          // 新卡换新的行动标识：针对旧卡发出的确认认不到新卡头上，只有照新卡再确认才结算
+          cut.actionId = randomUUID(); A.status = "superseded"; A.by = cut.actionId; S.actions[cut.actionId] = { status: "pending" }; rec.actionId = cut.actionId;
           const card = cardFor(S, sc, cut);
           S.pending = { ...P, plan: cut, card, opts: { ...P.opts, withheld: [...held, ...off], ...(rid != null ? { reading: rid } : {}) } };
           delete S.pending.variants;

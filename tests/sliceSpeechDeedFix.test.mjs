@@ -802,13 +802,42 @@ const MILL = 'v7:mill'
     const again = await s.api('resolve', { save: s.save, actionId: c.card.actionId, choice: 'roll', confirms: { 'show:F1': false }, forceRoll: 'success', ack: c.card.ack })
     assert.deepEqual([again.ok, again.kind, again.refreshed, s.saved().turn], [true, 'card', true, 0], '没有动骰、没有耗拍')
     assert.ok(again.card.dc > c.card.dc, `难度照没有实据重算（${c.card.dc} → ${again.card.dc}）`)
-    assert.deepEqual([again.card.actionId, again.card.confirms, again.view.pending.actionId], [c.card.actionId, [], c.card.actionId])
-    const r = await s.api('resolve', { save: s.save, actionId: c.card.actionId, choice: 'roll', confirms: {}, forceRoll: 'success', ack: again.card.ack })
+    // 新卡换了行动标识：针对旧卡的确认认不到新卡头上
+    assert.notEqual(again.card.actionId, c.card.actionId)
+    assert.deepEqual([again.card.confirms, again.view.pending.actionId], [[], again.card.actionId])
+    const r = await s.api('resolve', { save: s.save, actionId: again.card.actionId, choice: 'roll', confirms: {}, forceRoll: 'success', ack: again.card.ack })
     assert.equal(r.kind, 'result')
     await wait()
     const S = s.saved(), F = S.facts.find((f) => f.id === 'F1')
     assert.deepEqual([S.turn, F.shownTo.includes(chain.npc), S.acts.map((a) => [a.type, a.outcome])], [1, false, [['show', 'withheld'], ['claim', 'said']]])
     assert.equal(S.beliefs.some((x) => x.level === 'verified'), false, '没出示就没有验明')
+  })
+
+  test('B3 旧确认原样重发（不指定骰果）：停在新卡，不落账、回合为 0、骰游标不动；只有按新卡确认才结算一次', async () => {
+    const text = '亮出密信「黑魔海要另寻靠山」'
+    const show = fullJudge({ a_read: '亮信', b_acts: [act('亮出密信', 'show', 'F1'), act('黑魔海要另寻靠山', 'claim', 'P1')], e_ask: 'reply', f_route: 'check', h_stake: stake('belief', '智谋'), n_touch: [], o_force: 'na' })
+    const s = await start([show], { scene: CHAIN })
+    const c = await s.api('act', { save: s.save, text })
+    const old = { save: s.save, actionId: c.card.actionId, choice: 'roll', confirms: { 'show:F1': false }, ...(c.card.ack ? { ack: c.card.ack } : {}) }
+    const cursor = s.saved().dice.cursor
+    const first = await s.api('resolve', old)
+    assert.deepEqual([first.kind, first.refreshed, first.card.actionId !== c.card.actionId], ['card', true, true])
+    for (const n of [1, 2]) {
+      const again = await s.api('resolve', old)
+      const S = s.saved()
+      assert.deepEqual([again.ok, again.kind, again.card.actionId, again.card.dc, again.view.pending.actionId], [true, 'card', first.card.actionId, first.card.dc, first.card.actionId], `第 ${n} 次重发：仍停在新卡`)
+      assert.deepEqual([S.turn, S.dice.cursor, S.acts.length, S.pending.plan.actionId], [0, cursor, 0, first.card.actionId], `第 ${n} 次重发：不落账、回合与骰游标不动`)
+    }
+    const neu = { save: s.save, actionId: first.card.actionId, choice: 'roll', confirms: {}, ...(first.card.ack ? { ack: first.card.ack } : {}) }
+    const r = await s.api('resolve', neu)
+    assert.deepEqual([r.kind, r.actionId], ['result', first.card.actionId])
+    await wait()
+    const done = s.saved()
+    assert.equal(done.turn, 1)
+    // 结算之后：新旧两个标识再发都只回放，不再结第二次
+    for (const b of [neu, old]) await s.api('resolve', b)
+    await wait()
+    assert.deepEqual([s.saved().turn, s.saved().dice.cursor, s.saved().acts.length], [1, done.dice.cursor, done.acts.length])
   })
 }
 
@@ -829,6 +858,43 @@ const MILL = 'v7:mill'
     // 对照：只是自己挪过去、不落在对方身上的腾挪，不算对人施力，不强加补步
     const run = only(yard('yard', 'hall'), sc, T2.input, { ...raw, e_ask: 'none', j_effects: [fx('move', '程宗扬', 'hall')], k_great: [] })
     assert.equal(run.step, null)
+  })
+
+  test('B4 补步推击（maneuver 赌注、后效被核掉）算已应对追击：成功／大成功补步且主角气血 80 → 80，失败不补步', async () => {
+    const raw = { ...T2.nextJudge, h_stake: stake('maneuver', '身法'), j_effects: [fx('move', '程宗扬', 'hall'), fx('status', 'su_daji', '受制', 2)], k_great: [fx('damage', 'su_daji', 'mid')] }
+    const plan = only(yard('yard', 'hall'), sc, T2.input, raw)
+    assert.deepEqual([plan.step, plan.engaged], [T2.expected.step, true])
+    assert.deepEqual(plan.hpRisk.filter((x) => ['success', 'great'].includes(x.tier) && x.max > 0), [], '两个成功档不预告挨打')
+    for (const tier of ['success', 'great']) {
+      const S = yard('yard', 'hall'), npc = clone(S.world.npc), res = go(S, sc, only(S, sc, T2.input, raw), tier)
+      assert.equal(S.hero.hp, 80, `${tier}：主角气血 80 → 80`)
+      assert.deepEqual([S.world.pos[HERO], S.world.pos.su_daji, S.world.npc.status, S.world.npc.guard, S.world.npc.hp, res.cost.attack], ['hall', 'hall', npc.status, npc.guard, npc.hp, null], tier)
+    }
+    const F = yard('yard', 'hall')
+    go(F, sc, only(F, sc, T2.input, raw), 'fail')
+    assert.equal(F.world.pos[HERO], 'yard', '失败不补步')
+    // 接口：强骰大成功，双方同在 hall，主角气血不动
+    const s = await start([fullJudge(raw)])
+    const disk = s.saved()
+    disk.world.pos[HERO] = 'yard'; disk.world.pos.su_daji = 'hall'
+    writeFileSync(s.file, JSON.stringify(disk))
+    const t = await start([fullJudge(raw)], { dirs: s.dirs, save: s.save })
+    const c = await t.api('act', { save: t.save, text: T2.input })
+    assert.equal(c.kind, 'card')
+    assert.doesNotMatch(JSON.stringify([c.card.success, c.card.great, (c.card.hpRisk || []).filter((x) => ['success', 'great'].includes(x.tier))]), /"max":[1-9]/)
+    const r = await t.api('resolve', { save: t.save, actionId: c.card.actionId, choice: 'roll', confirms: {}, forceRoll: 'crit_success', ack: c.card.ack })
+    assert.equal(r.kind, 'result')
+    await wait()
+    const S = t.saved()
+    assert.deepEqual([disk.hero.hp, S.hero.hp, S.world.pos[HERO], S.world.pos.su_daji, S.world.npc.guard, S.world.npc.status], [80, 80, 'hall', 'hall', 60, []])
+    // 对照：真正无效果也无补步的贴身「点头」（maneuver）仍不算应对追击，成败各扣 8
+    const nod = { a_read: '点头', b_acts: [act('点头')], e_ask: 'none', f_route: 'check', h_stake: stake('maneuver', '身法'), n_touch: [], o_force: 'na' }
+    for (const tier of ['success', 'fail']) {
+      const N = yard(), p = only(N, sc, '点头', nod)
+      assert.deepEqual([p.step, p.engaged], [null, false])
+      go(N, sc, p, tier)
+      assert.equal(N.hero.hp, 80 - 8, `点头 ${tier}：80 → 72`)
+    }
   })
 
   test('B4 无落点的险情：耗掉一件东西不等于够得着门外——火起不到封死的门那边，伤害与状态也落不过去', () => {
@@ -937,5 +1003,32 @@ const MILL = 'v7:mill'
     assert.equal(r.kind, 'result')
     await wait()
     assert.deepEqual([t.saved().hero.hp, t.saved().hero.meridian], [hp - 24, 2])
+  })
+
+  test('B9 同一手两笔倒冲（先超量吸纳、再吸尽）：预告上限、回执与实扣是同一个总数（气血 100 → 60，经脉 0 → 3）', async () => {
+    const sc = SC[MILL], input = '先超量吸纳一部分死气，再吸尽剩下的死气'
+    const raw = { a_read: '分两回吸尽死气', b_acts: [act('先超量吸纳一部分死气'), act('再吸尽剩下的死气')], f_route: 'auto', j_effects: [fx('qi_absorb', '程宗扬', 'over'), fx('qi_absorb', '程宗扬', 'all')], n_touch: [], o_force: 'na' }
+    const S = newSession(MILL)
+    S.world.npc.tactic = 'hesitate'
+    const plan = only(S, sc, input, raw)
+    assert.deepEqual([S.hero.hp, S.hero.meridian, plan.costs.length], [100, 0, 1], plan.costs.join('|'))
+    assert.match(plan.costs[0], /倒冲经脉：最多损失 40 点气血，经脉受损/)
+    const res = go(S, sc, plan)
+    assert.deepEqual([S.hero.hp, S.hero.meridian, res.cost.qi, res.cost.attack, res.cost.hazard], [60, 3, { max: 40, loss: 40, meridian: 3 }, null, null])
+    assert.match(res.tips.join(''), /死气倒冲，气血 -40（现为 60）/)
+    // 接口：卡上预告 40，确认后实扣 40、经脉 +3，回执同数
+    const s = await start([fullJudge(raw)], { scene: MILL })
+    const disk = s.saved()
+    disk.world.npc.tactic = 'hesitate'
+    writeFileSync(s.file, JSON.stringify(disk))
+    const t = await start([fullJudge(raw)], { dirs: s.dirs, save: s.save })
+    const c = await t.api('act', { save: t.save, text: input, alwaysCard: false })
+    assert.equal(c.kind, 'card')
+    assert.match(c.card.costs.join(''), /最多损失 40 点气血/)
+    const r = await t.api('resolve', { save: t.save, actionId: c.card.actionId, choice: 'confirm', ack: c.card.ack })
+    assert.equal(r.kind, 'result')
+    assert.match(r.tips.join(''), /死气倒冲，气血 -40（现为 60）/)
+    await wait()
+    assert.deepEqual([t.saved().hero.hp, t.saved().hero.meridian], [60, 3])
   })
 }
