@@ -56,7 +56,7 @@
    }
   },
   "judge": {
-   "protocol": 7,
+   "protocol": 8,
    "retryBudget": 3,
    "sameRouteAttempts": 2,
    "numPredict": 2048,
@@ -80,6 +80,7 @@
     "great": 1.25
    },
    "ttlMax": 3,
+   "alliesHpRatio": 0.8,
    "statusTtlMax": 2,
    "hazardDamage": 15,
    "qi": {
@@ -115,6 +116,7 @@
    "spellTurns": 1
   },
   "social": {
+   "verifyDelaySlots": 2,
    "critFailAffinity": 2,
    "exposedLieAffinity": 10
   },

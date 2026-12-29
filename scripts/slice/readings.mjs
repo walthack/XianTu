@@ -83,16 +83,16 @@ export function readTurn(read, J, need, selected, chosen, audience) {
     }
     if (c?.refAct && !bound.some((x, i) => x.at && `A${i + 1}` === c.refAct)) return fault("refAct 未定位");
     if (inactive.includes(channel)) {
-      if (["thought", "memory", "silence"].includes(channel)) notes.push(`${MEDIUM[channel]}，未出口。`);
+      // 仅供时序和条件效果定位，内部回执不携带正文、见证人或收件人。
+      messages.push({ ...a, id, channel, internal: true, text: "", literal: "", to: [], witnesses: [] });
       continue;
     }
     const text =
       seg.quoted && bound.filter((b) => b.at?.seg === seg.id).length === 1
         ? seg.text
         : read.input.slice(a.at.start, a.at.end);
-    const absent =
-      c && !c.to.length && link && !link.quoted && ["direct", "report", "private", "visual"].includes(channel);
-    let to = absent ? [] : c?.to.length ? c.to : [selected || need.people[0]];
+    // 只有缺省上下文沿用当前对象。裁判显式给出的空名单不能补人。
+    let to = c?.to ?? [selected || need.people[0]];
     if (c?.to.length && selected && !to.includes(selected)) {
       const dim = "target" + id;
       if (!chosen[dim])
@@ -107,13 +107,11 @@ export function readTurn(read, J, need, selected, chosen, audience) {
     if (speech && !isSpeech(a.type)) {
       a.type = "say";
       a.ref = "";
-      channel = "direct";
+      channel = c?.channel || "direct";
     }
     const item = { ...a, id, text, channel, to, literal: quote?.text || "", witnesses: c?.witnesses ?? to };
-    if (a.class === "spell" && quote) {
-      messages.push({ ...item, id: id + "-voice", channel: "direct", type: "say", text: quote.text });
-    }
     if (
+      (quote && ["direct", "report"].includes(channel)) ||
       ["private", "visual", "sound", "writing"].includes(channel) ||
       (delayed(item.when) && isSpeech(a.type)) ||
       (isSpeech(a.type) &&

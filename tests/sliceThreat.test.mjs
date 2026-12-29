@@ -746,7 +746,7 @@ const ROUTES = [
   ['自己脱出·封门', 'clear', (b, i, id) => (id === 'v7:sudaji' && i === 0 ? act1(act1(b, '我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')]), '我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'), eff('tactic', 'su_daji', 'search'), eff('escape', '程宗扬', '')]) : null)],
   ['追击·换了区域', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
   ['追击·同区挨打', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]), '我近身挥刀', 'combat', [eff('strike', '程宗扬', 'riposte')], 'fail') : null)],
-  ['被牵制·目盲·分处两区', 'held', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 3)]), '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
+  ['被牵制·目盲·分处两区', 'held', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 2)]), '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
 ]
 function matrix() {
   const rows = []
@@ -911,7 +911,7 @@ test('长街街口（真实结算）：同区、分区、目盲、退走时的�
   for (const line of same) assert.doesNotMatch(line, NEAR)
   // 她目盲留在长街，你进了磨坊：分处两区
   const b2 = battle('v7:mill')
-  b2.turn('我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 3)])
+  b2.turn('我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 2)])
   const apart = b2.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]).v
   assert.deepEqual([apart.field.zones.find((z) => z.name === '长街').here, apart.field.foe.status], [['苏妲己'], ['目盲']])
   const blind = all(apart)

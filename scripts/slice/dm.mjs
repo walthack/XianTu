@@ -40,8 +40,8 @@ function nextFace(S) {
 }
 
 const HERO = "cheng_zongyang";
-// 4、5 和 6 的已结算记录仍可读取。待确认卡、判词缓存和新请求只接受当前协议。
-const readableRecord = version => version === 4 || version === 5 || version === 6 || version === JUDGE_PROTO;
+// 协议 4 至 7 的已结算记录仍可读取。待确认卡、判词缓存和新请求只接受当前协议。
+const readableRecord = version => version === 4 || version === 5 || version === 6 || version === 7 || version === JUDGE_PROTO;
 const CARD_ACK = `risk-p${JUDGE_PROTO}`; // 带新式代价预告的判定卡的回执记号（见 cardFor 与 handleResolve）
 const SLOTS = ["晨", "午", "暮", "夜"];
 const LV = ["disbelieve", "doubt", "tentative", "convinced", "verified"];
@@ -416,7 +416,9 @@ export function judgePrompt(S, sc, input, cx, side = null) {
   for (const p of Object.values(S.props)) if (p.heroKnows && (!p.adhoc || readableRecord(p.protocol))) book.push(`${p.id} 说法：${p.text.replace(/（.*?）/g, "")}`);
   for (const o of S.offers) if (o.state === "open") book.push(`${o.id} ${sc.npcName}的报价：分他${cheng(o.share)}`);
   for (const k of S.checks) if (k.state === "done") book.push(`查证回执 ${k.prop} ${quote(S,k.prop)}＝${k.result}`);
-  for (const c of S.commits) if (readableRecord(c.protocol) && ["pending","due"].includes(c.state)) book.push(`${c.id} ${c.by === HERO ? "他许过的诺" : `${sc.npcName}应下的事`}：${c.text}`);
+  for (const c of S.commits) if (readableRecord(c.protocol) && ["pending","due"].includes(c.state)) book.push(c.channel === "private"
+    ? `${c.id} 他私下向${c.to}许过的诺（正文不公开）`
+    : `${c.id} ${c.by === HERO ? "他许过的诺" + (c.to ? "（向" + c.to + "）" : "") : `${sc.npcName}应下的事`}：${c.text}`);
   L.push(`【账面】（他确有的只有这些；原话里提到的别的东西都不在账面；应下的事已落账，不要重复写进 j_effects）${book.length ? book.join("；") : "他两手空空"}`);
   const beats = cx.beats.slice(-6);
   if (beats.length) L.push(`【情景】（本幕里他已经做过的动作，按先后；是事实）${beats.join("；")}`);
@@ -440,11 +442,12 @@ export function judgePrompt(S, sc, input, cx, side = null) {
   if (kc.lines.length) L.push(consJudgeLine(S, sc));
   if (tk.length) L.push(`【暗线】（后台判定用，玩家看不到；只据此填 m_tracks，不要写进别的字段）m_tracks：他这一手本身会触达下面哪几条，就填它们的代号；一条都不沾就填空数组。${tk.map(t => `${t.key}＝${t.judge}`).join("；")}。${sc.tracks.judgeNote || ""}`);
   L.push(`【可用变化】${ops.map(o => OPS_HELP[o]).join("；")}`);
+  if (ops.includes("sight")) L.push(`时长 e_ttl 如填写，status 为 1..${TUNE.battle.statusTtlMax}，sight、hazard、trigger 为 1..${TUNE.battle.ttlMax}。trigger 内层只用 damage、status、hazard、exit 或 tactic。`);
   if (side) L.push(`【这一手的对象】${side.name}（${side.id}）${side.state || ""}`);
   const read = readInput(input);
   L.push(`【在场】${need.people.map(k => k+"="+(sideOf(S,sc,k)?.name || sc.npcName)).join("、")}。【可用事件】${need.events.map(k => k+"="+EVENT[k]).join("、") || "无"}。`);
   if (need.variants) { const c = canonNow(S, sc); L.push(`【可用变体】${need.variants.filter(Boolean).map(k => { const v = c.find(x => x.key === k); return v ? `${k}＝${v.label}` : k; }).join("、")}`); }
-  for (const seg of read.segs) if (seg.quoted) L.push(`【第${seg.id}段】这一段是引号里说出口的话。听者的反应和后果由你判断。`);
+  for (const seg of read.segs) if (seg.quoted) L.push(`【第${seg.id}段】这一段是引文。按上下文指定渠道、接收人和实际感知者。`);
   L.push(`【本手段号】${JSON.stringify(read.segs)}`);
   L.push(`程宗扬：${input}`);
   const eff = { type: "object", properties: { a_op: { type: "string", enum: ops }, b_target: { type: "string" }, c_value: { type: "string" }, d_text: { type: "string" }, e_ttl: { type: "integer" }, f_act: { type: "string" } }, required: ["a_op", "b_target", "c_value"] };
@@ -480,18 +483,19 @@ export function normJudge(o) {
   o = unprefix(o);
   const fixes = [];
   const p = (v, list, d, name) => (list.includes(v) ? v : (fixes.push(name), d));
+  const hasConditions = Array.isArray(o.acts) && o.acts.some(a => delayed(a?.when));
   const effs = (arr) => {
     const seen = new Set();
     const list = [];
     for (const e of (Array.isArray(arr) ? arr : []).slice(0, EFFECTS_MAX)) {
       if (!e || typeof e !== "object") continue;
-      // 补齐可选字段后去重，数值换算后碰巧相同的两条仍独立执行。
-      const key = JSON.stringify([e.op, e.target, e.value, e.text ?? "", e.ttl ?? 0, e.act ?? ""]);
+      // 有条件言行时 f_act 必填，不能让显式空串掩盖缺字段。commit 的最终去重在触发时处理。
+      const key = JSON.stringify([e.op, e.target, e.value, e.text ?? "", e.ttl, e.act ?? (hasConditions ? null : "")]);
       if (seen.has(key)) continue;
       seen.add(key);
       list.push({
         op: e.op, target: e.target, value: e.value, text: e.text ?? "", act: e.act,
-        ttl: Math.max(0, Math.min(TUNE.battle.ttlMax, e.ttl || 0)),
+        ttl: e.ttl,
       });
     }
     return list;
@@ -545,9 +549,9 @@ function ready(S, ctx, w) {
 function dispatch(S, sc, m, ctx, entry) {
   const audience = audienceOf(S, sc);
   const verbal = ["direct", "report"].includes(m.channel);
-  const seen = m.witnesses;
+  const seen = entry.witnesses;
   if (m.channel === "private") entry.text = entry.visible = "";
-  if (m.channel === "private" && !seen.length) {
+  if (m.channel === "private" && !entry.delivered.length) {
     ctx.notes.push("传音未送达。");
     return;
   }
@@ -568,36 +572,42 @@ function dispatch(S, sc, m, ctx, entry) {
               : m.channel === "sound" ? "程宗扬喊了一声。" : `程宗扬尝试：${text}。`;
   const visible = m.channel === "writing" ? `墙上写着「${text}」，并未朗读。` : line;
   if (m.channel === "private") {
-    (S.privateMail ||= []).push({ t: S.turn, id: entry.id, to: m.to[0], text });
-    ctx.notes.push(`传音已送达${to}，未公开说出。`);
+    for (const id of entry.delivered) (S.privateMail ||= []).push({ t: S.turn, id: entry.id, to: id, text });
+    ctx.notes.push(`传音已送达${entry.delivered.map(audience.name).join("、")}，未公开说出。`);
   } else {
     entry.visible = visible;
     entry.text = text;
-    if (seen.includes(sc.npc)) ctx.public.push(visible + (m.failedSpell ? "术未生效。" : ""));
+    if (seen.includes(sc.npc)) ctx.public.push(visible);
     if (line && seen.includes(sc.npc)) ctx.lines.push(line);
     if (entry.reason) ctx.notes.push(entry.reason + "。");
   }
 }
 
-function promiseOf(S, sc, text, ctx) {
+function publicPromise(c, npc) {
+  return c.channel !== "private" && (!c.to || c.to === npc);
+}
+
+function promiseOf(S, sc, text, entry, ctx) {
+  if (!entry.delivered.length) return;
   const due =
     sc.promiseDueStage != null && sc.stages[sc.promiseDueStage] && S.stage < sc.promiseDueStage
       ? sc.stages[sc.promiseDueStage].clock
       : null;
-  S.commits.push({
+  for (const to of entry.delivered) S.commits.push({
     protocol: JUDGE_PROTO,
     id: nid(S, "C"),
     by: HERO,
-    to: sc.npc,
+    to,
+    channel: entry.channel,
     kind: "promise",
     text,
     dependsOn: [],
     due,
     state: "pending",
-    known: [sc.npc, HERO],
+    known: [to, HERO],
     at: { ...S.clock, turn: S.turn },
   });
-  ctx.lines.push(`程宗扬许诺：${text}。`);
+  if (entry.channel !== "private" && entry.delivered.includes(sc.npc)) ctx.lines.push(`程宗扬许诺：${text}。`);
 }
 
 // 给指定人物回读的只有本人的见闻。公开执笔、裁判与摘要均不访问私信。
@@ -616,30 +626,70 @@ export function memoriesFor(S, id) {
     }));
 }
 
-// 效果里指到的物件、区域、通路、人，场上得真有：指不到的是裁判错报，不算玩家办不到（返回原因，空串＝指得到）
-function badRef(S, sc, e) {
+// 建案时逐档核对静态参数，不依赖预览是否恰好触发了条件。
+const effectValues = {
+  commit: STAKE_TIERS, will: WILL, belief: LV, intercept: ["delay", "block"],
+  constraint: ["cool", "hint", "warn", "breach"], spell: ["cast", "spent"],
+  strike: ["riposte", "counter", "expose"], hazard_hit: Object.keys(HAZARDS),
+  exit: ["blocked", "open"], sight: ["blocked"], hazard: Object.keys(HAZARDS),
+  status: Object.keys(TAGS), tactic: TACTICS,
+  qi_absorb: ["safe", "over", "all", "over_backlash", "all_backlash"],
+  qi_release: ["quarter", "half", "all"],
+  beat: [""], escape: [""], passage: [""], pact: [""], verify: [""],
+};
+function triggerEffect(text) {
+  const parts = text.split(/[:：]/).map(s => s.trim());
+  const [op, target, value] = parts;
+  if (parts.length !== 3 || !["damage","status","hazard","exit","tactic"].includes(op)) return null;
+  return { op, target, value, text: "", ttl: 1 };
+}
+
+function effectFault(S, sc, e, topic) {
   const hero = [HERO, "程宗扬", "他", "自己"].includes(e.target);
   const opponent = [sc.npc, sc.npcName, "对方"].includes(e.target);
   const unknown = `的对象「${e.target}」不存在或不符合该操作的目标类型`;
   if (["strike","hazard_hit"].includes(e.op) && !hero) return unknown;
   if (["commit","will","counter","intercept","beat","damage","status","tactic","trigger"].includes(e.op) && !opponent) return unknown;
   if (["escape","qi_release","qi_absorb","spell","verify","passage","pact"].includes(e.op) && e.target && !hero && !opponent) return unknown;
+  const allowed = effectValues[e.op];
+  if (allowed && !allowed.includes(e.value)) return ` 的 c_value「${e.value}」非法，应为 ${allowed.join("|") || "空串"}`;
+  if (e.op === "damage" && !Object.hasOwn(TUNE.battle.damage, e.value)) return " 伤害档位非法：" + e.value;
+  if (e.op === "counter") {
+    const digits = e.value.trim();
+    if (!digits || [...digits].some(ch => ch < "0" || ch > "9") || Number(digits) > 100)
+      return " 分成须为 0..100 的整数百分数";
+  }
+  if (e.op === "commit" && !(e.text || topic).trim()) return " 缺少承诺事项";
+  if (e.op === "belief" && opponent && !e.text.trim()) return " 缺少看法";
+  if (e.op === "beat" && !beatText(e.text)) return " 情景记事没有内容";
+  if (e.op === "intercept" && !S.checks.some(c => c.by === sc.npc && c.state === "pending")) return " 没有可更新的查证记录";
+  if (["sight","status","hazard","trigger"].includes(e.op) && e.ttl !== undefined) {
+    const max = e.op === "status" ? TUNE.battle.statusTtlMax : TUNE.battle.ttlMax;
+    if (!Number.isInteger(e.ttl) || e.ttl < 1 || e.ttl > max) return ` 的 e_ttl「${e.ttl}」须为 1..${max} 的整数`;
+  }
   const w = S.world;
   if (!w) return "";
   const zone = (z) => !!z && (Object.hasOwn(w.zones,z) || Object.values(w.zones).some(x => x.name === z));
-  if (e.op === "object") { if (!Object.hasOwn(w.objects,e.target) && !Object.values(w.objects).some(x => x.name === e.target)) return `指到了场上没有的物件「${e.target}」`; const to = String(e.value).split(":")[1]; if (to != null && !zone(to)) return `指到了场上没有的区域「${to}」`; }
+  if (e.op === "object") {
+    if (!Object.hasOwn(w.objects,e.target) && !Object.values(w.objects).some(x => x.name === e.target)) return `指到了场上没有的物件「${e.target}」`;
+    const [action, to, extra] = e.value.split(":");
+    if (!["moved","used","destroyed"].includes(action) || extra !== undefined) return " 未知物件操作：" + e.value;
+    if ((action === "moved" || to !== undefined) && !zone(to)) return `指到了场上没有的区域「${to || ""}」`;
+  }
   if (e.op === "move" && ((!hero && !opponent) || !zone(e.value))) return `的对象或去向（${e.target} → ${e.value}）不在场上`;
   if (e.op === "exit" && !Object.hasOwn(w.exits,e.target) && !Object.values(w.exits).some(x => x.name === e.target)) return `指到了场上没有的通路「${e.target}」`;
   if (e.op === "trigger") {
     if (!zone(e.value)) return `指到了场上没有的区域「${e.value}」`;
-    const [op, target, value] = e.text.split(/[:：]/).map(s => s.trim());
-    if (!["damage","status","hazard","exit","tactic"].includes(op)) return "的嵌套操作不存在";
-    return badRef(S, sc, {op, target, value});
+    const nested = triggerEffect(e.text);
+    if (!nested) return " 的嵌套操作须为 op:target:value";
+    const why = effectFault(S, sc, nested, topic);
+    if (why) return " 内层 " + nested.op + why;
   }
   if ((e.op === "sight" || e.op === "hazard") && !zone(e.target)) return `指到了场上没有的区域「${e.target}」`;
   return "";
 }
 
+const beatText = text => text.trim().replace(/[。.！!？?；;，,\s]+$/, "");
 const revocable = kind => ["give","show","confess"].includes(kind);
 export function buildPlan(S, sc, input, J, opts = {}) {
   const npc = sc.npc, name = sc.npcName;
@@ -710,6 +760,10 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
     const F = S.facts.find(f => f.id === ref), P = S.props[ref]?.adhoc && !readableRecord(S.props[ref].protocol) ? null : S.props[ref];
     const act = { id: a.id, outcome: a.outcome, literal: a.literal, class: a.class, variant: a.variant, when: a.when, channel: a.channel, to: a.to, witnesses: a.witnesses, type, text, ref: "", prop: null, newProp: null, truthAt: "na", fact: null, offer: null, commit: null, at: { start: a.at.start, end: a.at.end, quoted, paired: a.at.quoted } };
+    if (a.internal) {
+      plan.messages.push({ ...act, internal: true });
+      continue;
+    }
     const key = type + ":" + ref;
     if (revocable(type) && opts.withheld?.includes(key)) {
       act.withheld = true;
@@ -751,6 +805,8 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     else plan.acts.push(act);
   }
 
+  // 不同骰档可引用同一物件或报价，确认一次。各档预览按实际执行顺序核对持有人与报价状态。
+  plan.confirms = plan.confirms.filter((c, i, all) => all.findIndex(x => x.id === c.id) === i);
   const said = plan.acts.find(a => a.type === "demand") || plan.acts.find(a => !a.withheld && isSpeech(a.type));
   plan.topic = said ? quoteOf(said.text,28) : "";
   const items = new Map([...plan.acts, ...plan.messages].map(a => [a.id, a]));
@@ -770,8 +826,9 @@ export function buildPlan(S, sc, input, J, opts = {}) {
         return fault("效果引用了玩家已撤回的言行：" + (e.act || e.target));
       if (bound && outcomeAt(bound, tier) === "skipped") return fault(tier + " 效果绑定了未发生的言行 " + e.act);
       if (e.act && !conditional.has(e.act)) return fault(`f_act「${e.act}」不是本手的条件言行`);
-      const why = badRef(S,sc,e);
-      if (why) return fault(e.op + why);
+      if (!need.ops.includes(e.op)) return fault("本幕没有该操作：" + e.op);
+      const why = effectFault(S, sc, e, plan.topic);
+      if (why) return fault(tier + " " + e.op + why);
       if (e.op === "belief") {
         if (!LV.includes(e.value)) return fault("belief 认知档位错误");
         let key = "text:" + e.text;
@@ -786,13 +843,13 @@ export function buildPlan(S, sc, input, J, opts = {}) {
         beliefs.set(key, e.value);
       }
       if (e.op === "constraint" && !Object.hasOwn(codes,e.target)) return fault(`约束「${e.target}」不存在`);
-      if (plan.route !== "check" && list !== plan.effects) continue;
-      if (e.op === "pact" && sc.caps.pact && !plan.confirms.some(c=>c.id==="pact"))
+      const active = plan.route === "check" || list === plan.effects;
+      if (active && e.op === "pact" && sc.caps.pact && !plan.confirms.some(c=>c.id==="pact"))
         plan.confirms.push({id:"pact",kind:"pact",optional:false,label:sc.caps.pact.label});
       if (e.op === "constraint") {
         const x = consNow(S,sc).find(x => x.id === codes[e.target]);
         if (!x || (["warn","breach"].includes(e.value) && !x.p.breach)) return fault("约束操作缺少对应配置");
-        if (e.value === "breach" && !plan.confirms.some(c=>c.id==="breach"))
+        if (active && e.value === "breach" && !plan.confirms.some(c=>c.id==="breach"))
           plan.confirms.push({id:"breach",kind:"breach",optional:false,final:true,label:x.p.breach.confirm || "确认可能进入终局？"});
       }
     }
@@ -849,7 +906,7 @@ export function planAll(S, sc, input, J, opts = {}, reading = {}, labels = []) {
 export const sideOf = (S, sc, targetId) => (sc.others || []).find(x => x.id === targetId && (!x.stages || x.stages.includes(S.stage))) || null;
 
 function dealSheet(S, sc, O) {
-  const mine = S.commits.filter(c => readableRecord(c.protocol) && c.by === HERO && c.state === "pending").map(c => c.text);
+  const mine = S.commits.filter(c => readableRecord(c.protocol) && c.by === HERO && publicPromise(c, sc.npc) && c.state === "pending").map(c => c.text);
   return { 标的: sc.deal.topic, 分成: `程宗扬${cheng(O.share)}，${sc.npcName}${cheng(100 - O.share)}`, 对方条件: O.text || "无", 你的义务: mine.length ? mine.join("；") : "无", 报价编号: O.id };
 }
 
@@ -949,6 +1006,10 @@ function applyEffect(S, sc, e, ctx) {
       const text = e.text || ctx.plan.topic;
       if (!text) return drop("缺少承诺事项");
 
+      // 只在实际触发后按履约对象、档位和有效事项去重，条件编号和时长不参与履约。
+      const key = JSON.stringify([npc, HERO, kind, text]);
+      if (ctx.commitKeys.has(key)) return;
+      ctx.commitKeys.add(key);
       const ask = ctx.plan.ask || "favor";
       const c = { id: nid(S, "C"), by: npc, to: HERO, kind, ask, text, dependsOn: [...ctx.beliefIds], due: nextClock(S, sc), state: "pending", known: [npc, HERO], at: { ...S.clock, turn: S.turn, stage: S.stage } };
       c.protocol = JUDGE_PROTO; S.commits.push(c);
@@ -986,7 +1047,7 @@ function applyEffect(S, sc, e, ctx) {
       return;
     }
     case "beat": {
-      const t = txt(e.text, 90).replace(/[。.！!？?；;，,\s]+$/, "");
+      const t = beatText(e.text);
       if (!t) return drop("情景记事没有内容");
       S.beats = S.beats || [];
       const last = S.beats[S.beats.length - 1];
@@ -1003,7 +1064,7 @@ function applyEffect(S, sc, e, ctx) {
 
       const k = S.checks.find(c => c.by === npc && c.state === "pending");
       if (!k) return drop("没有可更新的查证记录");
-      if (e.value === "delay") { k.due = fromOrd(ord(k.due) + 2); ctx.notes.push("对方的查证被拖住了，回音会晚一些。"); }
+      if (e.value === "delay") { k.due = fromOrd(ord(k.due) + TUNE.social.verifyDelaySlots); ctx.notes.push("对方的查证被拖住了，回音会晚一些。"); }
       else { k.state = "blocked"; ctx.notes.push("对方派去查证的人被拦下了。"); }
       ctx.lines.push(`程宗扬设法绊住了${name}派去查证的人。`);
       return;
@@ -1059,14 +1120,14 @@ function applyEffect(S, sc, e, ctx) {
       const z = zone(e.target);
       if (!z) return drop("区域不明");
 
-      w.zones[z].sight = { ttl: Math.max(1, e.ttl || 1), fresh: true }; ctx.lines.push(`${w.zones[z].name}一带视线受阻。`);
+      w.zones[z].sight = { ttl: e.ttl ?? 1, fresh: true }; ctx.lines.push(`${w.zones[z].name}一带视线受阻。`);
       return;
     }
     case "hazard": {
       const z = zone(e.target);
       if (!z || !Object.hasOwn(HAZARDS,e.value)) return drop("区域或险情种类不明");
 
-      w.zones[z].hazard = { kind: e.value, ttl: Math.max(1, e.ttl || 2), fresh: true };
+      w.zones[z].hazard = { kind: e.value, ttl: e.ttl ?? 2, fresh: true };
       ctx.lines.push(`${w.zones[z].name}起了${HAZARDS[e.value]}，一时进不得人。`);
       return;
     }
@@ -1114,7 +1175,7 @@ function applyEffect(S, sc, e, ctx) {
       if (!p || !Object.hasOwn(TAGS,e.value)) return drop("对象或状态不在可用之列");
       if (p === HERO) return drop("这种状态只落在对方身上");
 
-      const ttl = Math.max(1, Math.min(TUNE.battle.statusTtlMax, e.ttl || 1));
+      const ttl = e.ttl ?? 1;
       w.npc.status = w.npc.status.filter(s => s.tag !== e.value); w.npc.status.push({ tag: e.value, ttl, fresh: true });
       ctx.lines.push(`${name}一时${e.value}。`);
       return;
@@ -1130,12 +1191,8 @@ function applyEffect(S, sc, e, ctx) {
       return;
     }
     case "trigger": {
-      const p = who(e.target), z = zone(e.value), [op, target, value] = String(e.text || "").split(/[:：]/).map(s => s.trim());
-      if (p !== npc || !z || !["damage", "status", "hazard", "exit", "tactic"].includes(op)) return drop("延迟触发的条件或后果写得不合规");
-      const effect = { op, target, value: value || "", text: "", ttl: 1 };
-      // 在副本验证嵌套操作，避免把错误值持久化到未来回合。
-      applyEffect(clone(S), sc, effect, {...ctx, rec:[], lines:[]});
-      S.triggers.push({ id: nid(S, "T"), who: npc, zone: z, effect, ttl: Math.max(1, e.ttl || 2), fresh: true });
+      const z = zone(e.value), effect = triggerEffect(e.text);
+      S.triggers.push({ id: nid(S, "T"), who: npc, zone: z, effect, ttl: e.ttl ?? 2, fresh: true });
       ctx.lines.push(`程宗扬在${w.zones[z].name}布下了后手，只等${name}踏进来。`);
       return;
     }
@@ -1156,7 +1213,7 @@ function fireTriggers(S, sc, who, z, ctx) {
 
 function newOffer(S, sc, share, text, ctx) {
   for (const o of S.offers) if (o.state === "open") o.state = "superseded";
-  const o = { id: nid(S, "O"), by: sc.npc, share, text: txt(text, 60), state: "open", dependsOn: [...ctx.beliefIds], at: { ...S.clock } };
+  const o = { id: nid(S, "O"), by: sc.npc, share, text, state: "open", dependsOn: [...ctx.beliefIds], at: { ...S.clock } };
   S.offers.push(o);
   const line = `${sc.deal.topic}，分给程宗扬${cheng(share)}`;
   ctx.lines.push(`${sc.npcName}的报价（${o.id}）：${line}${o.text ? `；条件：${o.text}` : ""}。`); ctx.must.push(line);
@@ -1179,6 +1236,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (S.passage && S.passage.turn < S.turn) delete S.passage;
   const band = tier || "success";
   const effects = ({great:plan.great,fail:plan.fail,crit_fail:plan.critical})[tier] || plan.effects;
+  ctx.commitKeys = new Set();
   ctx.preview = !!choice.preview;
   ctx.yes = yes;
   ctx.lines.push(plan.result[band]);
@@ -1186,6 +1244,14 @@ export function commitAction(S, sc, plan, choice, tier) {
     const type = a.type;
     const F = a.fact && S.facts.find(f => f.id === a.fact);
     const outcome = outcomeAt(a, band);
+    if (a.internal) {
+      const status = outcome === "skipped" ? "unsettled" : outcome;
+      S.acts.push({ id: nid(S, "A"), t: S.turn, at: { ...S.clock }, ...receipt(a, status),
+        reason: "", type, text: "", ref: "", prop: null, evidence: "none", truthAt: "na" });
+      if (outcome === "done" && ["thought","memory","silence"].includes(a.channel))
+        ctx.notes.push(`${MEDIUM[a.channel]}，未出口。`);
+      return;
+    }
     if (a.withheld || outcome !== "done") {
       const status = a.withheld ? "withheld" : outcome === "failed" ? "failed" : "unsettled";
       if (i >= 0) ctx.withheld.add(i);
@@ -1196,6 +1262,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     }
     let evidence = isSpeech(type) ? "verbal" : "acted";
     if (F && ["show","give","deed"].includes(type)) {
+      if (type === "give" && F.holder !== HERO) throw new Pre(a.id + " 重复交付已转手物件 " + F.id);
       evidence = type === "give" ? "handed" : "shown";
       for (const who of a.witnesses) if (!F.shownTo.includes(who)) F.shownTo.push(who);
       if (type === "give") F.holder = a.to[0];
@@ -1218,17 +1285,19 @@ export function commitAction(S, sc, plan, choice, tier) {
       }
       if (lv) ctx.beliefIds.push(getBelief(S, npc, pid).id);
     }
-    if (type === "promise") promiseOf(S, sc, a.text, ctx);
+    if (type === "promise") promiseOf(S, sc, a.literal || a.text, A, ctx);
     if (type === "confess" && a.prop && yes(`confess:${a.prop}`)) {
       const b = getBelief(S, npc, a.prop);
       if (b) b.confessed = true;
       r.lies += 1;
       if (sc.heroAs && sc.heroAs.prop === a.prop) S.identityKnown = true;
     }
-    if (type === "fulfil" && a.commit) { const c = S.commits.find(x => x.id === a.commit); c.state = "fulfilled"; ctx.lines.push(`程宗扬兑现了许诺：${c.text}。`); }
+    if (type === "fulfil" && a.commit) { const c = S.commits.find(x => x.id === a.commit); c.state = "fulfilled"; if (publicPromise(c, npc)) ctx.lines.push(`程宗扬兑现了许诺：${c.text}。`); }
     if (type === "accept" && a.offer) {
       if (yes(`deal:${a.offer}`)) {
-        const O = S.offers.find(o => o.id === a.offer); O.state = "sealed";
+        const O = S.offers.find(o => o.id === a.offer);
+        if (O.state !== "open") throw new Pre(a.id + " 重复成交或引用已失效报价 " + O.id);
+        O.state = "sealed";
         for (const c of S.commits) if (c.kind === "deal" && c.state === "pending") c.state = "superseded";
         S.deal = { offer: O.id, share: O.share, baseShare: S.deal ? S.deal.share : sc.deal.npcOpen, dependsOn: [...O.dependsOn] };
         S.commits.push({ protocol:JUDGE_PROTO, id: nid(S, "C"), by: npc, to: HERO, kind: "deal", text: `${sc.deal.topic}分程宗扬${cheng(O.share)}`, dependsOn: [...O.dependsOn], due: nextClock(S, sc), state: "pending", known: [npc, HERO], at: { ...S.clock, turn: S.turn } });
@@ -1239,7 +1308,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   };
 
   // 先执行独立项，再按回执触发条件项。每项至多运行一次，允许事件与前项形成链。
-  const items = [...plan.messages, ...plan.acts];
+  const items = [...plan.messages, ...plan.acts].sort((a,b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
   const pending = new Set(items);
   const fired = new Set();
   const apply = (id) => {
@@ -1343,7 +1412,7 @@ function propFor(S, key, text, factId) {
 function alliesArrive(S, sc, st, lines) {
   const n = S.world.npc;
   S.alliesCame = true; n.tactic = "withdraw"; S.stageDone = true;
-  if (n.hp >= n.maxHp) n.hp = Math.round(n.maxHp * 0.8);
+  if (n.hp >= n.maxHp) n.hp = Math.round(n.maxHp * TUNE.battle.alliesHpRatio);
   addFact(S, "event", st.allies.text, ["all"], "anchor"); lines.push(st.allies.text);
 }
 function npcStep(S, sc, plan, ctx) {
@@ -1372,7 +1441,7 @@ export function advanceTo(S, sc, clock) {
   for (const k of S.checks.filter(k => k.state === "blocked" && ord(k.due) <= now && !k.noted)) { k.noted = true; lines.push(`${name}派去查证的人迟迟没有回音。`); }
   for (const c of S.commits.filter(c => c.state === "pending" && c.due && ord(c.due) <= now)) {
     if (c.by === npc) { c.state = "fulfilled"; if (c.kind !== "deal") { addFact(S, "event", `${name}依约：${c.text}`, ["all"], `commit:${c.id}`); lines.push(`${name}依约行事：${c.text.replace(/[。.]+$/, "")}。`); } }
-    else { c.state = "due"; lines.push(`${name}问起程宗扬许下的「${c.text}」办得如何了。`); } // 到期未践不直接判违约：挂着，交给后续裁判
+    else { c.state = "due"; if (publicPromise(c, npc)) lines.push(`${name}问起程宗扬许下的「${c.text}」办得如何了。`); } // 到期未践不直接判违约：挂着，交给后续裁判
   }
   const bound = settleAff(r, affBefore);
   if (bound) lines.push(affBoundTip(name, bound, r.affinity - affBefore));
@@ -1549,7 +1618,7 @@ export function npcView(S, sc) {
   const npc = sc.npc, L = [];
   const bs = S.beliefs.filter(b => b.holder === npc && (!S.props[b.prop]?.adhoc || readableRecord(S.props[b.prop].protocol))).slice(-5).map(b => `${LV_LABEL[b.level]}${quote(S, b.prop)}`);
   if (bs.length) L.push(`${sc.npcName}眼下的看法：${bs.join("；")}`);
-  const cs = S.commits.filter(c => readableRecord(c.protocol) && c.known?.includes(npc)).filter(c => c.state === "pending" || (c.kind === "pact" && c.state === "fulfilled")).slice(-3).map(c => `${c.by === npc ? "已应下" : "他许过"}「${c.text}」`);
+  const cs = S.commits.filter(c => readableRecord(c.protocol) && c.channel !== "private" && c.known?.includes(npc)).filter(c => c.state === "pending" || (c.kind === "pact" && c.state === "fulfilled")).slice(-3).map(c => `${c.by === npc ? "已应下" : "他许过"}「${c.text}」`);
   if (cs.length) L.push(cs.join("；"));
   const w = Object.entries(S.will).filter(([k]) => readableRecord(S.trustedWill?.[k]) && (S.willAt ? S.willAt[k] === S.stage : S.stage === 0)).slice(-2).map(([k, v]) => `对「${k}」${v}`);
   if (w.length) L.push(w.join("；"));
@@ -1646,7 +1715,7 @@ export function viewFor(S, sc) {
     hero: { hp: S.hero.hp, maxHp: S.hero.maxHp, silver: S.hero.silver, mods: HERO_MODS },
     items: heroItems(S).map(f => ({ id: f.id, label: f.label, text: f.text, kind: f.kind, shown: f.shownTo.includes(npc) })),
     known: S.facts.filter(f => f.exists && f.knownBy.includes("all")).map(f => f.text),
-    promises: S.commits.filter(c => c.known.includes(HERO) && c.kind !== "deal").map(c => ({ by: c.by === HERO ? "你" : sc.npcName, text: c.text, state: { pending: "待践", fulfilled: "已践", due: "到期未践", void: "已作废", superseded: "已被新约取代", lapsed: "已过" }[c.state] })),
+    promises: S.commits.filter(c => c.known.includes(HERO) && c.kind !== "deal").map(c => ({ by: c.by === HERO ? "你" : sc.npcName, to: c.to, recipient: c.to === npc ? sc.npcName : sc.others?.find(x => x.id === c.to)?.name, channel: c.channel, medium: MEDIUM[c.channel], text: c.text, state: { pending: "待践", fulfilled: "已践", due: "到期未践", void: "已作废", superseded: "已被新约取代", lapsed: "已过" }[c.state] })),
     offers: S.offers.filter(o => o.state === "open" || o.state === "sealed").map(o => ({ id: o.id, share: cheng(o.share), text: o.text, state: o.state === "sealed" ? "已成交" : "待你答复" })),
     attitudes: Object.entries(S.will).map(([k, x]) => ({ topic: k, value: x })),
     hooks: S.hooks.map(h => h.text),

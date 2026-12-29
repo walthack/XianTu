@@ -137,8 +137,15 @@ export function checkJudge(raw, need, read) {
   for (const [k, name] of [["effects", "j_effects"], ["great", "k_great"], ["fail","s_fail"], ["critical","t_critical"]]) {
     if (!Array.isArray(o[k])) bad.push(`${name} 须是数组（没有就写 []）`);
     else if (o[k].length > EFFECTS_MAX) bad.push(`${name} 至多 ${EFFECTS_MAX} 条`);
-    else if (o[k].some(e => e && e.act !== undefined && !str(e.act))) bad.push(name + " 的 f_act 须是行动编号或空串");
-    else if (o[k].some(e => !e || typeof e !== "object" || !str(e.op) || !str(e.target) || !str(e.value) || (e.text !== undefined && !str(e.text)) || (e.ttl !== undefined && !Number.isInteger(e.ttl)) || (need.ops && !need.ops.includes(e.op)))) bad.push(`${name} 每条都要有 a_op、b_target、c_value`);
+    else o[k].forEach((e, i) => {
+      const path = name + "[" + i + "]";
+      if (!e || typeof e !== "object" || Array.isArray(e)) return bad.push(path + " 须是操作对象");
+      if (!str(e.op) || (need.ops && !need.ops.includes(e.op))) bad.push(path + " 的 a_op 不在本幕可用变化内");
+      if (!str(e.target) || !str(e.value)) bad.push(path + " 的 b_target、c_value 须为字符串");
+      if (e.text !== undefined && !str(e.text)) bad.push(path + " 的 d_text 须为字符串");
+      if (e.ttl !== undefined && !Number.isInteger(e.ttl)) bad.push(path + " 的 e_ttl 须为整数");
+      if (e.act !== undefined && !str(e.act)) bad.push(path + " 的 f_act 须是行动编号或空串");
+    });
   }
   if (!Array.isArray(o.acts) || (!o.acts.length && o.understanding === "readable")) bad.push("b_acts 不能为空：逐条列出他的言行");
   else if (o.acts.length > ACTS_MAX) bad.push(`b_acts 至多 ${ACTS_MAX} 条：合并零碎的片段，只列原话里有的言行`);

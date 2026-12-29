@@ -2209,7 +2209,7 @@ export function createShell(window, boot) {
     const chips = v.items.filter((i) => i.kind === 'event' || i.kind === 'state')
     const led = [
       ...v.offers.map((o) => kv('报价', `分你${o.share}${o.text ? `；${o.text}` : ''}`, o.state)),
-      ...v.promises.map((p) => kv(p.by === '你' ? '你许的' : `${p.by}应的`, clean(p.text), p.state)),
+      ...v.promises.map((p) => kv(p.by === '你' ? '你许的' : `${p.by}应的`, clean(p.text), [p.medium, p.recipient, p.state].filter(Boolean).join(' · '))),
       ...v.attitudes.map((a) => kv('态度', `对「${a.topic}」`, a.value)),
       ...v.hooks.map((h) => kv('后患', clean(h))),
     ]

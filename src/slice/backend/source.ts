@@ -68,13 +68,13 @@ export interface SliceTuning {
    *  死气倒冲（qiBacklash：超出稳妥分量的每点折多少气血 hpRatio、没做成时的倍数 failMult、超出多少算重 heavyOver、轻重两档各损几层经脉）。 */
   battle: {
     qi: { safeFloor: number; capLoss: number; overFraction: number; meridianMax: number; hpFloor: number; release: Record<string, number>; power: number };
-    damage: Record<string, number>; hitMaxRatio: number; dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; ttlMax: number; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
+    alliesHpRatio: number; damage: Record<string, number>; hitMaxRatio: number; dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; ttlMax: number; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
   pursuit: { counter: number; expose: number; hpFloor: number };
   window: {
     ambush: { hpLoss: { none: number; warn: number; pre_fortify: number } };
     assault: { hpLoss: { none: number; pass_neutral: number; guards_intact: number }; dc: number; standdownDc: number; failHalf: number };
   };
-  social: { critFailAffinity: number; exposedLieAffinity: number };
+  social: { verifyDelaySlots: number; critFailAffinity: number; exposedLieAffinity: number };
   /** 主库自由行动的只读投影（第三批甲）：variants＝切片的 e_variant → 主库「类.变体」；damageFacts＝许伤害落账的事实档；captureFacts＝算「擒住」的事实档。整段撤掉＝不用投影。 */
   freeAction?: { variants: Record<string, string>; damageFacts: string[]; captureFacts: string[] };
 }
@@ -96,6 +96,8 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(int(t.battle?.dc?.combat, 1) && int(t.battle?.dc?.maneuver, 1), 'battle.dc 的 combat、maneuver 须是正整数');
   const mul = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 1;
   need(mul(t.battle?.damageUp?.offBalance) && mul(t.battle?.damageUp?.great), 'battle.damageUp 的 offBalance、great 须是不小于 1 的数');
+  need(int(t.social?.verifyDelaySlots, 1), 'social.verifyDelaySlots 须是正整数');
+  need(Number.isFinite(t.battle?.alliesHpRatio) && t.battle.alliesHpRatio > 0 && t.battle.alliesHpRatio <= 1, 'battle.alliesHpRatio 须在 (0, 1] 内');
   need(int(t.battle?.ttlMax, 1), 'battle.ttlMax 须是正整数');
   need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
   need(int(t.battle?.hazardDamage, 0), 'battle.hazardDamage 须是非负整数');

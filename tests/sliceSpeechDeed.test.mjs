@@ -554,7 +554,7 @@ for (const row of examples) {
     assert.ok(out.lines.includes(ticket.result.success))
     assert.equal(t.saved().turn,1)
     assert.equal(out.view.hero.hp,sc.hero.hp)
-    if (['A1','A2','A3','A4','F1','F2','F3'].includes(row.id)) assert.equal(out.receipts.length,0)
+    if (['A1','A2','A3','A4','F1','F2','F3'].includes(row.id)) assert.deepEqual(out.receipts.map(a => [a.actId,a.outcome,a.witnesses]), [["A1","done",[]]])
     await wait(20)
   })
 }
@@ -624,8 +624,8 @@ test('T4 私念单测，社交无对人账，无模型代价不扣血，援军�
     const plan = planAll(s, sc, inner, normJudge(innerTicket)).list[0].plan
     const r = commitAction(s, sc, plan, choice, null)
     assert.deepEqual(
-      [s.turn, s.stageTurns, s.ver, s.clock, s.dice, s.acts],
-      [1, 1, initial.ver + 1, initial.clock, initial.dice, []],
+      [s.turn, s.stageTurns, s.ver, s.clock, s.dice, s.acts.map(a => [a.channel, a.text, a.witnesses])],
+      [1, 1, initial.ver + 1, initial.clock, initial.dice, [["thought", "", []]]],
     )
     assert.equal(s.hero.hp, initial.hero.hp)
 
@@ -722,7 +722,7 @@ test('同段心声和台词分离，执笔故障时备用正文、公开回读�
   const s = saved(),
     story = s.feed.find((x) => x.t === 'story')
   assert.ok(story.fallback)
-  assert.equal(s.acts.length, 1)
+  assert.deepEqual(s.acts.map(a => a.channel), ["thought","direct"])
   assert.equal(memoriesFor(s, NPC)[0].text, '稳住')
   assert.doesNotMatch(
     JSON.stringify([

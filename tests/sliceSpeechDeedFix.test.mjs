@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createSource, tempDirs, fullJudge, sourceModule } from './loadSliceHarness.mjs'
 import { createSliceServer } from '../scripts/slice/server.mjs'
-import { bindSource, newSession, nextStage, normJudge, planAll, commitAction, writerPrompt, judgePrompt, judgeNeed, computeDC } from '../scripts/slice/dm.mjs'
+import { bindSource, newSession, nextStage, advanceTo, memoriesFor, viewFor, normJudge, planAll, commitAction, writerPrompt, judgePrompt, judgeNeed, computeDC } from '../scripts/slice/dm.mjs'
 import { checkJudge, readInput, locate, bindActs, ACTS_MAX } from '../scripts/slice/actionPlan.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/sliceSpeechDeed.json', import.meta.url), 'utf8'))
@@ -319,7 +319,7 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
   test('#10 交手／腾挪难度、跨区上限、伤害倍率、状态时长上限都读 tuning.json，并经 source.ts 校验', () => {
     const raw = JSON.parse(readFileSync(new URL('../mod-kit/slice8095/tuning.json', import.meta.url), 'utf8')).default
     assert.deepEqual(sourceModule.validateTuning(raw), [])
-    assert.deepEqual(raw.battle, { damage:{light:15,mid:35,heavy:60},hitMaxRatio:0.6, dc: { combat: 15, maneuver: 12 }, damageUp: { offBalance: 1.3, great: 1.25 }, ttlMax: 3, statusTtlMax: 2, hazardDamage: 15,
+    assert.deepEqual(raw.battle, { damage:{light:15,mid:35,heavy:60},hitMaxRatio:0.6, alliesHpRatio:0.8, dc: { combat: 15, maneuver: 12 }, damageUp: { offBalance: 1.3, great: 1.25 }, ttlMax: 3, statusTtlMax: 2, hazardDamage: 15,
       qi: { safeFloor:20, capLoss:10, overFraction:0.5, meridianMax:4, hpFloor:1, release:{quarter:0.25,half:0.5,all:1}, power:1.2 },
       qiBacklash: { hpRatio: 0.4, failMult: 2, heavyOver: 30, meridianLight: 1, meridianHeavy: 2 } })
     assert.deepEqual(raw.reach, { stepZones: 1, moveZones: 2, voiceZones: 2, privateZones: 1 })
@@ -327,6 +327,8 @@ test('#5 旧客户端 · 认不出新式代价卡（带不回回执记号）就�
 
     const tuned = (patch) => sourceModule.validateTuning(patch(clone(raw)))
     for (const bad of [
+      (t) => { delete t.social.verifyDelaySlots; return t },
+      (t) => { t.battle.alliesHpRatio = 2; return t },
       (t) => { delete t.battle.ttlMax; return t },
       (t) => { delete t.battle.damage; return t },
       (t) => { t.battle.dc.combat = 0; return t },
@@ -503,7 +505,7 @@ test('同样的买卖请求，裁判给九成就记九成，空效果不自行�
 })
 
 test('物件操作与延迟效果的未知数值不能默认为摧毁或污染存档', () => {
-  for (const e of [fx('object', '石凳', 'unknown'), { ...fx('trigger', 'su_daji', '院中'), d_text: 'damage:su_daji:unknown' }]) {
+  for (const e of [fx('object', '石凳', 'unknown'), { ...fx('trigger', 'su_daji', '院中', 1), d_text: 'damage:su_daji:unknown' }]) {
     const S = yard(), before = clone(S)
     const r = judged(S, SC[YARD], '抬手', { b_acts: [act('抬手')], j_effects: [e] })
     assert.match(r.fault, /未知物件|伤害档位/)
@@ -556,7 +558,7 @@ test('PR314 · 引文事实与合规依据进入六场裁判上下文，不指�
       assert.ok(p.schema.properties.b_acts.items.required.includes('i_outcome'))
       return p.messages.map(m => m.content).join('\n')
     }).join('\n')
-    for (const fact of ['这一段是引号里说出口的话', '游戏年减出生年', '未满 18 岁', '强迫内容不做成玩家可选或可奖励', '运行时模型决定照不照原著写'])
+    for (const fact of ['这一段是引文。按上下文指定渠道', '游戏年减出生年', '未满 18 岁', '强迫内容不做成玩家可选或可奖励', '运行时模型决定照不照原著写'])
       assert.ok(prompt.includes(fact), fact)
     assert.doesNotMatch(prompt, /必须填\s*(check|fail|impossible|talk|auto)|不掷骰|强制未遂|填 concede 占位|本幕成败仍只照|强制免骰|固定档位/)
   }
@@ -581,7 +583,7 @@ for (const [label, bad] of [
 test('PR314 · 四档内相同承诺幂等，不同事项保留，预览、落账与到期事实逐一相符', () => {
   const sc = SC[YARD], text = '请放行'
   const grant = {...fx('commit',sc.npc,'pass'),d_text:'开门'}
-  const list = [grant, clone(grant), {...grant,f_act:''}, {a_op:'commit',b_target:sc.npc,c_value:'pass',d_text:'开门'}, {...grant,d_text:'撤哨'}]
+  const list = [grant, {...grant,b_target:'对方'}, {...grant,f_act:'',e_ttl:1}, {...grant,b_target:sc.npcName}, {a_op:'commit',b_target:sc.npc,c_value:'pass',d_text:'开门'}, {...grant,d_text:'撤哨'}]
   for (const tier of ['success','great','fail','crit_fail']) {
     const S = newSession(YARD)
     const plan = only(S,sc,text,{acts:[act(text,'demand')],route:'check',effects:list,great:list,fail:list,critical:list})
@@ -633,6 +635,7 @@ test('PR314 · 条件动作只在触发时移动，回执和执笔没有虚构�
   const acts = [{...act(text),g_when:{kind:'event',event:'attack',target:sc.npc}}]
   const move = fx('move',HERO,'yard')
   assert.match(judged(newSession(YARD),sc,text,{acts,effects:[move]}).fault,/f_act/)
+  assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:''},move]}).fault,/f_act/)
   assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:'A99'}]}).fault,/A99/)
   assert.match(judged(newSession(YARD),sc,text,{acts,effects:[{...move,f_act:1}]}).bad.join(),/f_act/)
   for (const hit of [true,false]) {
@@ -667,7 +670,7 @@ test('PR314 · 一次通行不带到湖畔，短时术法按行动回合到期�
   const S = newSession(YARD), sc = SC[YARD], text = '示意'
   S.hero.charges = TUNE.communication.spellCost
   const acts = [act(text)]
-  go(S,sc,only(S,sc,text,{acts,effects:[fx('passage',''),fx('spell','','cast'),fx('status',sc.npc,'迟疑',6),fx('hazard','yard','fire',6)]}))
+  go(S,sc,only(S,sc,text,{acts,effects:[fx('passage',''),fx('spell','','cast'),fx('status',sc.npc,'迟疑',TUNE.battle.statusTtlMax),fx('hazard','yard','fire',TUNE.battle.ttlMax)]}))
   assert.deepEqual([S.world.npc.status[0].ttl,S.world.zones.yard.hazard.ttl],[TUNE.battle.statusTtlMax,TUNE.battle.ttlMax])
   assert.ok(S.passage)
   const until = S.turn + TUNE.communication.spellTurns
@@ -827,4 +830,186 @@ test('协议 7 · 退的单字原文可作好感依据',()=>{
   assert.equal(p.impact.ev,'退')
   const expected = source.affinityJudge.delta(2,S.rel[sc.npc].affinity,0)
   assert.equal(go(S,sc,p).aff.delta,expected)
+})
+
+const contextFor = (channel, to, witnesses = to, refSegment = null) =>
+  ({ speaker:'hero', channel, to, witnesses, refSegment, refAct:'' })
+
+test('协议 8 · 施术引用引文只分发一次，私传、直说按指定渠道和实际收件人回读', async () => {
+  const text = '施术传音「暗号清晨」', npc = SC[TENT].npc
+  for (const channel of ['private','direct']) {
+    const context = contextFor(channel,[npc,'lv_ji'],[npc],1)
+    const acts = [{...act('施术传音'),class:'spell',context}]
+    const t = await start([fullJudge({acts},text)],{scene:TENT})
+    const r = await t.api('act',{save:t.save,text})
+    assert.equal(r.kind,'result')
+    assert.deepEqual(r.receipts.map(a=>[a.actId,a.channel,a.delivered]),[['A1',channel,[npc]]])
+    const S = t.saved()
+    assert.equal(S.acts.length,1)
+    assert.match(memoriesFor(S,npc)[0].text,/暗号清晨/)
+    assert.deepEqual(memoriesFor(S,'lv_ji'),[])
+    assert.ok(t.state.writer.length)
+    if (channel === 'private') {
+      assert.deepEqual(S.privateMail.map(m=>[m.to,m.text]),[[npc,'暗号清晨']])
+      assert.doesNotMatch(JSON.stringify([r.lines,r.notes,S.acts,t.state.writer]),/暗号清晨|送达吕雉、吕冀/)
+    } else {
+      assert.equal(r.lines.filter(l=>l.includes('暗号清晨')).length,1)
+      assert.equal(S.privateMail?.length || 0,0)
+    }
+  }
+})
+
+test('协议 8 · 私约只登记实际收件人，后续执笔、查账、到期和履约不披露正文',()=>{
+  const sc = SC[TENT], text = '传音「密约清晨三刻」'
+  for (const delivered of [[sc.npc],['lv_ji'],[sc.npc,'lv_ji'],[]]) {
+    const S = newSession(TENT)
+    const context = contextFor('private',[sc.npc,'lv_ji'],delivered,1)
+    const p = only(S,sc,text,{acts:[{...act('传音','promise'),context}]})
+    const r = go(S,sc,p)
+    assert.deepEqual(S.commits.map(c=>[c.to,c.known,c.channel,c.text]),delivered.map(id=>[id,[id,HERO],'private','密约清晨三刻']))
+    assert.deepEqual((S.privateMail || []).map(m=>m.to),delivered)
+    assert.deepEqual(viewFor(S,sc).promises.map(c=>[c.to,c.medium]),delivered.map(id=>[id,'传音']))
+    const material = [p.preview,r,writerPrompt(S,sc,p,r),judgePrompt(S,sc,'等候')]
+    if (delivered.length) {
+      S.commits[0].due = S.clock
+      material.push(advanceTo(S,sc,S.clock))
+      assert.equal(S.commits[0].state,'due')
+      const next = only(S,sc,'履约',{acts:[act('履约','fulfil',S.commits[0].id)]})
+      const result = go(S,sc,next)
+      assert.equal(S.commits[0].state,'fulfilled')
+      material.push(result,writerPrompt(S,sc,next,result))
+    }
+    assert.doesNotMatch(JSON.stringify(material),/密约清晨三刻/)
+  }
+})
+
+test('协议 8 · 副对象的直说承诺按交集登记，未送达或没有接收人时不登记',()=>{
+  for (const [to,witnesses] of [[['lv_ji'],['lv_ji']],[['lv_ji'],[]],[[],[]]]) {
+    const S = newSession(TENT), sc = SC[TENT], text = '明晨相会'
+    const context = contextFor('direct',to,witnesses)
+    const p = only(S,sc,text,{acts:[{...act(text,'promise'),context}]})
+    const r = go(S,sc,p)
+    assert.deepEqual(r.receipts[0].delivered,witnesses)
+    assert.deepEqual(S.commits.map(c=>c.to),witnesses)
+    assert.doesNotMatch(JSON.stringify(writerPrompt(S,sc,p,r)),/明晨相会/)
+  }
+})
+
+for (const channel of ['thought','memory','silence']) test('协议 8 · '+channel+' 回执能触发后续行动，正文隔离', async()=>{
+  const text = '心底暗号随后前行'
+  const acts = [{...act('心底暗号'),context:contextFor(channel,[])},
+    {...act('随后前行'),when:{kind:channel === 'memory' ? 'on_success' : 'after',refAct:'A1'}}]
+  const effects = [{...fx('move',HERO,'yard'),f_act:'A2'}]
+  const t = await start([fullJudge({acts,effects},text)])
+  const r = await t.api('act',{save:t.save,text})
+  assert.equal(t.state.calls.length,1)
+  assert.deepEqual(r.receipts.map(a=>[a.actId,a.outcome]),[['A1','done'],['A2','done']])
+  const S = t.saved()
+  assert.equal(S.world.pos[HERO],'yard')
+  assert.deepEqual(S.acts[0].witnesses,[])
+  assert.doesNotMatch(JSON.stringify([S.acts,r.lines,t.state.writer,memoriesFor(S,SC[YARD].npc)]),/心底暗号/)
+})
+
+test('协议 8 · 承诺按有效事项判重，省略事项回退到同一议题，条件分开触发也只兑现一次',()=>{
+  const sc = SC[YARD], S = newSession(YARD), text = '开门点头'
+  const acts = [act('开门','demand'),{...act('点头'),when:{kind:'after',refAct:'A1'}}]
+  const effects = [{...fx('commit',sc.npc,'pass'),f_act:''},
+    {...fx('commit','对方','pass',1),f_act:'A2',d_text:'开门'}]
+  go(S,sc,only(S,sc,text,{acts,effects}))
+  nextStage(S,sc)
+  assert.equal(S.facts.filter(f=>f.src.startsWith('commit:')).length,1)
+})
+
+for (const [type,scene,ref,reason] of [
+  ['give',YARD,'F2',/重复交付.*F2/],['accept','v7:yuncangfeng','O1',/重复成交.*O1/],
+]) test('协议 8 · 重复 '+type+' 带原因重试，确认和实际结算各一次',async()=>{
+  const text = '第一项第二项', script = []
+  if (type === 'accept') script.push(fullJudge({acts:[act('询价','demand')],effects:[fx('counter',SC[scene].npc,'40')]},'询价'))
+  const acts = [act('第一项',type,ref),{...act('第二项',type,ref),when:{kind:'after',refAct:'A1'}}]
+  script.push(fullJudge({acts},text),fullJudge({acts:[act(text,type,ref)]},text))
+  const t = await start(script,{scene}), save = t.save
+  if (type === 'accept') assert.equal((await t.api('act',{save,text:'询价'})).kind,'result')
+  const before = t.saved()
+  const {card} = await t.api('act',{save,text})
+  assert.equal(t.state.calls.length,script.length)
+  assert.match(t.state.calls.at(-1).at(-1).content,reason)
+  assert.deepEqual([t.saved().turn,t.saved().facts,t.saved().offers],[before.turn,before.facts,before.offers])
+  const id = type === 'give' ? 'give:F2' : 'deal:O1'
+  assert.deepEqual(card.confirms.map(x=>x.id),[id])
+  const out = await t.api('resolve',{save,actionId:card.actionId,choice:'confirm',confirms:{[id]:true},ack:card.ack})
+  assert.equal(out.kind,'result')
+  const S = t.saved()
+  if (type === 'give') assert.equal(S.acts.filter(a=>a.evidence==='handed').length,1)
+  else assert.equal(S.facts.filter(f=>f.src===id).length,1)
+})
+
+test('协议 8 · 不同骰档各交一次同一物件不冲突，只出一次确认',()=>{
+  const S = newSession(YARD), sc = SC[YARD]
+  const acts = ['甲','乙'].map((text,i)=>act(text,'give','F2',{
+    success:i?'skipped':'done',great:i?'done':'skipped',fail:'failed',crit_fail:'skipped'
+  }))
+  const plan = only(S,sc,'甲乙',{acts,route:'check'})
+  assert.deepEqual(plan.confirms.map(c=>c.id),['give:F2'])
+  for (const tier of ['success','great']) {
+    const copy = clone(S)
+    go(copy,sc,plan,tier)
+    assert.equal(copy.acts.filter(a=>a.evidence==='handed').length,1)
+  }
+})
+
+for (const [bad,reason] of [
+  [fx('sight','yard','clear',9),/sight.*clear/],
+  [fx('sight','yard','blocked',9),/sight.*e_ttl.*9/],
+  [fx('sight','yard','blocked','2'),/j_effects.*e_ttl/],
+  [fx('hazard','yard','fire',-1),/hazard.*e_ttl/],
+  [fx('status','su_daji','迟疑',3),/status.*e_ttl/],
+  [fx('trigger','su_daji','yard',0),/trigger.*e_ttl/],
+  [{...fx('trigger','su_daji','yard',1),d_text:'damage:su_daji:bad'},/trigger.*伤害档位/],
+  [fx('damage','su_daji','bad'),/伤害档位.*bad/],
+  [fx('object','bench','used:yard:bad'),/未知物件操作/],
+  [fx('tactic','su_daji','bad'),/tactic.*bad/],
+  [fx('qi_release',HERO,'bad'),/qi_release.*bad/],
+]) test('协议 8 · 未触发的条件效果也要在建案时报错重试 '+JSON.stringify(bad),async()=>{
+  const text = '伺机而动', acts = [{...act(text),when:{kind:'event',event:'attack'}}]
+  const t = await start([fullJudge({acts,effects:[{...bad,f_act:'A1'}]},text),fullJudge({acts,route:'check'},text)])
+  const out = await t.api('act',{save:t.save,text})
+  assert.equal(out.kind,'card')
+  assert.equal(t.state.calls.length,2)
+  assert.match(t.state.calls[1].at(-1).content,reason)
+  const S = t.saved()
+  assert.deepEqual([S.turn,S.dice.cursor,S.acts,S.world.zones.yard.sight ?? null],[0,0,[],null])
+})
+
+test('协议 8 · 磨坊单击继续按配置封顶，先扣护体再扣气血',()=>{
+  const scene = 'v7:mill', S = newSession(scene), sc = SC[scene], n = S.world.npc
+  const effects = [fx('qi_absorb',HERO,'all'),fx('qi_release',HERO,'all'),fx('damage',sc.npc,'heavy')]
+  const r = go(S,sc,only(S,sc,'出手',{acts:[act('出手')],effects}))
+  assert.deepEqual([n.guard,n.maxHp-n.hp],[0,84])
+  assert.ok(r.rec.some(x=>x.item==='damage' && x.verdict==='fixed'))
+})
+
+test('协议 8 · 查证延迟与援军到场气血沿用原值',()=>{
+  const S = newSession(YARD), sc = SC[YARD]
+  S.checks.push({by:sc.npc,state:'pending',due:{day:1,slot:'夜'}})
+  go(S,sc,only(S,sc,'等候',{acts:[act('等候')],effects:[fx('intercept',sc.npc,'delay')]}))
+  assert.deepEqual(S.checks[0].due,{day:2,slot:'午'})
+  S.checks = []
+  nextStage(S,sc)
+  for (let i=0;i<2;i++) go(S,sc,only(S,sc,'等候',{acts:[act('等候')]}))
+  assert.ok(S.alliesCame)
+  assert.equal(S.world.npc.hp,Math.round(S.world.npc.maxHp*0.8))
+})
+
+test('协议 8 · 视线错误值持续返回时不改成阻挡，重试耗尽仍然零回合', async()=>{
+  const text = '望向院中', acts = [act(text)]
+  const t = await start([fullJudge({acts,effects:[fx('sight','yard','clear',9)]},text)])
+  const before = t.saved()
+  const r = await t.api('act',{save:t.save,text})
+  assert.equal(r.code,'JUDGE_FAILED')
+  assert.equal(t.state.calls.length,BUDGET)
+  for (const call of t.state.calls.slice(1)) assert.match(call.at(-1).content,/sight.*clear/)
+  assert.deepEqual([t.saved().turn,t.saved().world,t.saved().dice,t.state.writer],[0,before.world,before.dice,[]])
+  const p = only(before,SC[YARD],text,{acts,effects:[fx('sight','yard','blocked',2)]})
+  go(before,SC[YARD],p)
+  assert.equal(before.world.zones.yard.sight.ttl,2)
 })
