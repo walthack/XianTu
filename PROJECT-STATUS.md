@@ -1,5 +1,11 @@
 # 六朝仙途 · 当前项目状态
 
+## 2026-12-29 8095 危机表现推广
+
+`feat/slice-crisis-presentation-all` 核对 6 场 13 幕，莫愁湖畔与长街夜战接入[三态动作图和按图查看](docs/slice-8095.md)，内院交战手部同步校正。隔离浏览器核对三幕五态及十幕对照。切片测试 337 过，带图冒烟 122 过，全仓 5733 项、0 失败、13 跳过、36 TODO。内置关卡校验 8 份失败与基线相同，正典构建缺源树。待复核，未合并、未部署。
+
+## 项目进度入口
+
 更新时间：2026-11-08 02:10（Asia/Singapore，日更）；分支 `feat/fast-no-legacy`；对齐代码 HEAD `d5b45412`（自 11-06 日更起无新代码提交，见「一句话现状」11-08）。
 **权威进度入口（双件）**：本文件（叙述与勾选总表）+ [docs/MASTER-GANTT.md](docs/MASTER-GANTT.md)（总甘特时间线）。勿另造第二份 status。  
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  

@@ -197,6 +197,8 @@ export function createInspect(D, B) {
     const out = [...new Set((arr || []).map((x) => fill(x, vars)).filter(Boolean))]
     return out.length ? out : [fb]
   }
+  // 和部位范围一样，以实际点中的图为准。表情图或未配专文的立绘沿用本态正文。
+  const poseText = (state, t) => state?.textByLead?.[t.fig?.lead]
   function layersFor(t, v, vars) {
     const stage = v.stage
     if (t.kind === 'char') {
@@ -220,7 +222,7 @@ export function createInspect(D, B) {
       def = byThreat(def, v.threat)
       const cap = fill(def.cap || cfg.cap, pv) // 部位自己有封顶提示的（颈肩身段）用自己的
       if (!D.PEOPLE[t.id]) return { layers: NOBODY, cap }
-      let text = def.text
+      let text = poseText(def.threat?.[v.threat], t) || def.text
       if (text && !Array.isArray(text)) text = text[exprKey(text, v.expr)]
       return { layers: tidy(text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
     }
@@ -260,6 +262,8 @@ export function createInspect(D, B) {
         t.kind === 'hot' ? (sc.hotspots || []).find((h) => h.id === t.id) : sc.stages[clampI(v.stage, sc.stages.length)]
     const swaps = (o) => !!o && (o.text != null || o.bg != null) // 只换了名字、范围、反应而正文没换的，不分开计
     const o = def && def.threat && v.threat && def.threat[v.threat]
+    // 同态换图只在文案也换了时另计层数，切回来可接着看。
+    if (poseText(o, t)) return `${scopeKey(v)}|${t.key}|${v.threat}|${t.fig.lead}`
     let th = swaps(o) ? `|${v.threat}` : ''
     // 那一态的正文按神情合并进原文的：眼下选中的那一份是那一态写的才分开计（带上神情，同一态里换了神情从头看）；选中的仍是原文就接着原来的层数
     if (th && byExpr(def.text) && byExpr(o.text)) {

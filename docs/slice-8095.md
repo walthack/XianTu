@@ -44,7 +44,9 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE
 cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daji_chase_v2.webp" "$ASSET_SOURCE/art/lead/"
 ```
 
-`v7:sudaji` 第 0 幕「内院追杀」在追击（`chase`）、交战（`fight`）、暂被牵制（`held`）时使用 v2。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局用原图。三态的 `lead` 均为 `["su_daji_chase_v2", ""]`，仅第 0 幕的 `assetRefs` 引用 v2。第 1、2 幕和 `v7:mill`（磨坊）即使处于相同危机态，也用原图和原部位范围。头像和表情仍按原角色键读取。
+`v7:sudaji` 第 0 幕程宅内院、第 1 幕莫愁湖畔和 `v7:mill` 第 0 幕长街夜战，在追击（`chase`）、交战（`fight`）、暂被牵制（`held`）时使用 v2。三幕分别在 `scope.json` 的 `assetRefs` 登记。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局用原图。`v7:sudaji` 三态的 `lead` 均为 `["su_daji_chase_v2", "su_daji_chase_v2", ""]`，末项为空，隔帘对话保持原图。头像和表情仍按原角色键读取。
+
+内院用 `courtyard__dusk`。莫愁湖畔暂借 `loc_jiankang` 水岸图和 `night` 调色，船只热区绑定该幕战场的「系在栈桥的小舟」，换专图时需一起校正位置。长街夜战沿用 `street__night` 和「截杀中」。
 
 ### 立绘边缘与查看（2026-12-29）
 
@@ -60,7 +62,7 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daj
 
 1. 把透明 WebP 放进素材源的 `art/lead/`，在仓内 `scripts/slice/assets.lock.json` 的 `files` 中按字母序登记相对路径及 `shasum -a 256` 的结果。按上文同步新素材根和部署锁。
 2. 在 `presentation.json` 配置各态的 `lead`，并在 `scope.json` 每个用到该图的幕次的 `assetRefs` 中追加 `"lead:<新图键>"`。
-3. 若姿势变了，在 `inspect.json` 的 `chars.<角色编号>.<部位>.rectsByLead.<立绘键>` 填矩形数组，部位可选 `head`、`hands`、`neck`。每个矩形按该图宽高归一化为 `[左, 上, 右, 下]`，例如 `chars.su_daji.hands.rectsByLead.su_daji_chase_v2`。桌面查看优先用实际显示的 `lead` 对应范围，未配时依次沿用 `threat.<态>.rects`、部位默认 `rects`。文案仍按原角色、幕和危机态读取。核对同一角色在其他幕和其他场的命中，尤其是同态显示不同图时。
+3. 若姿势变了，在 `inspect.json` 的 `chars.<角色编号>.<部位>.rectsByLead.<立绘键>` 填矩形数组，部位可选 `head`、`hands`、`neck`。每个矩形按该图宽高归一化为 `[左, 上, 右, 下]`，例如 `chars.su_daji.hands.rectsByLead.su_daji_chase_v2`。桌面查看优先用实际显示的 `lead` 对应范围，未配时依次沿用 `threat.<态>.rects`、部位默认 `rects`。动作姿势需要独立文案时，在同一部位的 `threat.<态>.textByLead.<立绘键>` 配分层文字数组。以实际命中图为准，没配时沿用该态的 `text`。专文另计已看层数，切回原图时接着原来的层数读。核对同一角色在其他幕和其他场的命中，尤其是同态显示不同图时。
 4. 更新上文素材数量，运行 `npm run build:slice` 和 `node scripts/slice/smoke.mjs`。实点头面、双手、颈肩、衣着与附近场景热区，确认换图和还原后都能命中。
 5. `tests/sliceThreat.test.mjs` 按配置核对各幕各态的图键、素材锁和立绘引用，并用原画上的具体位置检查苏妲己 v2。`scripts/slice/smoke-ui.mjs` 在桌面页面检查三态换图和脱险还原，并在同一交战态分别点击原图、动作图的手部。新增其他角色无需改选图代码。
 
