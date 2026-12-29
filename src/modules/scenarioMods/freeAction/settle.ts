@@ -7,12 +7,11 @@
  *   judge：玩家已确认的判定回执（resolution.outcome）决定结果档；table：不掷骰，按好感档/阶段门/气质或物品效果查表。
  * 必须活着的保护只在自由行动路径里生效（经 protect.ts）；剧情合同安排的死亡不受它限制。
  */
-import { packText } from '@/modules/contentPacks';
 import type { SaveData } from '@/types/game';
 import { applyDeterministicEffects, getJudgementState, noteResolutionEffects, verifyResolvedJudgementReceipt, type JudgementResolution } from '@/utils/judgementEngine';
 import { getNarrativeTurn } from '@/utils/actionGate';
 import { removePlayerInjuriesByRest, removeSceneInjury, sceneTime } from '../../sceneModule/host/injuries';
-import { settleAffinityDelta, type AffinityBound } from '../characterPhases';
+import { affinityBoundText, settleAffinityDelta, type AffinityBound } from '../characterPhases';
 import { AFFINITY_TIERS, stanceOf, tierOf } from '../affinityLadder';
 import { affinityCapFor } from '../affinityCaps';
 import { relationshipOf, runtimeEntityName } from '../ledger/affinityIdentity';
@@ -44,7 +43,9 @@ export interface SettleResult {
   key?: string;
   resultKey?: string;
   facts: string[];
-  /** 到顶／习以为常的叙事附注（与 facts 末尾 notes 同文）；界面轻回执可选用。 */
+  /** 单独用于给予回执的行动事实，不含叙事好感附注。 */
+  givenFacts?: string[];
+  /** 界面轻回执，含实际变化或阶段提示。 */
   affinityNotes?: string[];
   affinity?: { from: number; to: number; delta: number; applied: boolean; bound?: AffinityBound };
   major?: boolean;
@@ -407,7 +408,9 @@ function settleRegistered(save: SaveData, ticket: FreeActionTicket, resolution: 
   const notes = shaped.worn ? [affinityNoteText('worn', slots)]
     : affinity.bound ? [affinityNoteText(affinity.bound === 'floor' ? 'floored' : 'capped', slots)] : [];
   // 界面回执：卡住这一侧的人物阶段写了提示就用它，没有才用通用句；交给叙事的事实仍是通用句。
-  const receiptNotes = !shaped.worn && affinity.hintTextIds?.length ? affinity.hintTextIds.map(packText) : notes;
+  const receiptNotes = affinity.bound
+    ? [affinityBoundText({ bound: affinity.bound, from: affinity.from, to: affinity.to, hintTextIds: affinity.hintTextIds ?? [] }, slots.target)]
+    : notes;
   const text = memoryText(spec.variant, resultKey, slots);
   pushLightMemory(save, targetId, text);
   if (major) {
@@ -423,13 +426,15 @@ function settleRegistered(save: SaveData, ticket: FreeActionTicket, resolution: 
       receiptId: key, name: slots.target,
     });
   }
-  const facts = [factText(spec.variant, resultKey, slots), ...planned.extraFacts, ...aftermath, ...notes];
+  const actionFacts = [factText(spec.variant, resultKey, slots), ...planned.extraFacts, ...aftermath];
+  const facts = [...actionFacts, ...notes];
+  const givenFacts = cfg.classes[ticket.actionClass]?.receipt === 'given' ? actionFacts : undefined;
   const state = writableFreeActionState(save);
   state.log.push({ key, turn, actionClass: spec.actionClass, variant: spec.variant, targetId: targetId, resultKey, delta: shaped.delta, major });
   state.log = state.log.slice(-cfg.state.logKeep);
   state.focus = { turn, targetIds: [...new Set([...(state.focus?.turn === turn ? state.focus.targetIds : []), targetId])] };
   noteSettled(state, key, { facts, resultKey });
-  return { ok: true, key, resultKey, facts, ...(receiptNotes.length ? { affinityNotes: receiptNotes } : {}), affinity: { from: affinity.from, to: affinity.to, applied: affinity.applied, ...(affinity.bound && { bound: affinity.bound }), delta: shaped.delta }, major };
+  return { ok: true, key, resultKey, facts, ...(givenFacts && { givenFacts }), ...(receiptNotes.length ? { affinityNotes: receiptNotes } : {}), affinity: { from: affinity.from, to: affinity.to, applied: affinity.applied, ...(affinity.bound && { bound: affinity.bound }), delta: shaped.delta }, major };
 }
 
 /** 判定确认后：票取自判定回执（不重跑 intent），回执必须与判定账本一致。 */

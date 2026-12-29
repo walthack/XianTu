@@ -60,6 +60,13 @@ test('配置体检：默认通过；漏档、重复、跨组不连续、顺序�
   };
   assert.deepEqual(numbers.validateAffinityBands(N.affinity), []);
   const bad = [
+    ['四组也能覆盖九档，但不符合五档合同', (b) => {
+      b.order.pop();
+      b.tiers.high.push(...b.tiers.veryHigh);
+      delete b.tiers.veryHigh;
+      delete b.checkModifier.veryHigh;
+    }],
+    ['含逗号的拼接项不能冒充两个 id', (b) => { b.tiers.low = ['hostile,wary']; }],
     ['漏一档', (b) => b.tiers.low.pop()],
     ['一档出现两次', (b) => b.tiers.high.push('sworn')],
     ['组内不连续', (b) => { b.tiers.low = ['hostile', 'stranger']; b.tiers.neutral = ['wary', 'acquainted']; }],
@@ -83,6 +90,40 @@ test('热改不合格的五档配置整份拒绝（LCQ-NUM-008），GAME_NUMBERS
   assert.throws(() => numbers.applyGameNumbers({ affinity: { bands: { tiers: { veryHigh: ['close', 'sworn'] } } } }), (err) => err.code === 'LCQ-NUM-008' && /bands/.test(err.message));
   assert.throws(() => numbers.applyGameNumbers({ affinity: { bands: { checkModifier: { low: 1.5 } } } }), (err) => err.code === 'LCQ-NUM-008');
   assert.deepEqual(N.affinity.bands, before);
+});
+
+test('九档区间断裂、重叠或倒置都拒绝，热改失败不污染当前配置', () => {
+  const before = structuredClone(N.affinity);
+  for (const trusted of [[41, 59], [39, 59], [40, 39]]) {
+    const tiers = { ...before.tiers, trusted };
+    assert.match(numbers.validateAffinityBands({ ...before, tiers }).join(), /tiers\.trusted/);
+    assert.throws(() => numbers.applyGameNumbers({ affinity: { tiers: { trusted } } }), { code: 'LCQ-NUM-008' });
+    assert.deepEqual(N.affinity, before);
+  }
+  assert.throws(() => numbers.applyGameNumbers({ affinity: { bands: { tiers: { low: ['hostile,wary'] } } } }), { code: 'LCQ-NUM-008' });
+  assert.deepEqual(N.affinity, before);
+});
+
+test('热改内部档界同步更新既有九档引用、五档与难度，整体上下限须重启', async () => {
+  const { tierOf } = await loadTs('../src/modules/scenarioMods/affinityLadder.ts');
+  const before = structuredClone(N.affinity), trusted = tierOf(40), acquainted = tierOf(39);
+  try {
+    numbers.applyGameNumbers({ affinity: { tiers: { acquainted: [20, 40], trusted: [41, 59] } } });
+    assert.equal(tierOf(40), acquainted);
+    assert.equal(tierOf(41), trusted);
+    assert.deepEqual([acquainted.max, trusted.min], [40, 41]);
+    assert.deepEqual([P.affinityBandOf(40), P.bandCheckModifier(40), P.bandCheckModifier(41)], ['neutral', 0, -1]);
+  } finally {
+    numbers.applyGameNumbers({ affinity: { tiers: before.tiers } });
+  }
+  assert.equal(tierOf(40), trusted);
+  for (const affinity of [
+    { range: { min: -101 }, tiers: { nemesis: [-101, -80] } },
+    { range: { max: 101 }, tiers: { sworn: [80, 101] } },
+  ]) {
+    assert.throws(() => numbers.applyGameNumbers({ affinity }), /全局上下限变更须重启/);
+    assert.deepEqual(N.affinity, before);
+  }
 });
 
 test('档名正文在内容包文本 affinity.band.<id>，数值文件里没有档名', () => {

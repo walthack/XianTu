@@ -75,6 +75,8 @@ const summary = save => {
     completed: s.completedEventIds.length, active: s.activeEventIds.length, closedLines: O.closedLineIds(s), lineOutcomes: lineOutcomes(s),
     nextStageId: s.nextStageId ?? null, nextStageReadyId: s.nextStageReadyId ?? null, stallTurns: s.stallTurns ?? 0, location: save.角色.位置?.locationId ?? null };
 };
+// 汉线综合判定（2026-12-29）：判定拍 han_succession_10_beat 已完成而没有档位的旧档，读档后首次同步补写 line.han.outcome（这三份分项全亲历 → resolved）。夹具不改，期望在这里补。
+const JUDGED_ON_LOAD = { 'han-end': { 'line.han.outcome': 'resolved' }, 'tang-mid': { 'line.han.outcome': 'resolved' }, 'tang-end': { 'line.han.outcome': 'resolved' } };
 const checkpointSummary = key => { const { kind, fixture, expect, ...rest } = checkpoint(key); return rest; };
 
 /** 导入链：unwrapDadBundle →（非 V3 才）migrateSaveDataToLatest → validateSaveDataV3 → assertEntitySaveFormat。 */
@@ -156,7 +158,7 @@ for (const [key, meta] of Object.entries(FIXTURES)) {
     assert.equal(trace[0].kind, 'source');
     assert.deepEqual(trace[0].nonEngineProgress, [], '本批夹具全部由引擎真实推进');
     const loaded = await loadLikeGame(save, key);
-    assert.deepEqual(progress(loaded), progress(save));
+    assert.deepEqual(progress(loaded), { ...progress(save), flags: { ...progress(save).flags, ...JUDGED_ON_LOAD[key] } });
     // 进度：mid 恰好 rail 前 k 拍结算；end rail 全部结算、下一关就绪
     const rail = CR.getCanonRailProfile(rt(loaded)).orderedEventIds;
     // taiquan-end 是出阵 4 拍排上 rail（2026-12-01）之前的旧档：这 4 拍没结算，但下一关已就绪，照常切关（见下面「正式切关」一项）
@@ -200,7 +202,8 @@ for (const [key, meta] of Object.entries(FIXTURES)) {
       const result = await quiet(async () => I.transitionToNextScenarioStage(save, MODS));
       assert.ok(result.ok, result.reason);
       assert.equal(rt(result.saveData).modId, meta.next);
-      assert.deepEqual(summary(result.saveData), checkpoint(key).expect.afterTransition);
+      const after = checkpoint(key).expect.afterTransition;
+      assert.deepEqual(summary(result.saveData), { ...after, lineOutcomes: { ...after.lineOutcomes, ...JUDGED_ON_LOAD[key] } });
     });
   }
 }

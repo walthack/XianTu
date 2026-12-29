@@ -99,6 +99,22 @@ test('触底：只差 1 点到下限时 −3 档实得 −1，写明已到下限
   assert.ok(!mid.tips.some((tip) => /已到(上|下)限/.test(tip)));
 });
 
+test('换幕查实谎言扣 10，触底只报实际扣分，截成零也进换幕记录', () => {
+  for (const [from, to, applied] of [[-99, -100, -1], [-100, -100, 0], [-80, -90, null]]) {
+    const S = session(from);
+    S.props.P1 = { text: '援军已经到了', truth: 'false' };
+    S.beliefs.push({ id: 'B1', holder: NPC, prop: 'P1', level: 'convinced', truthAt: 'false' });
+    S.checks.push({ id: 'K1', prop: 'P1', belief: 'B1', means: '遣人查证', due: sc.stages[1].clock, state: 'pending' });
+    const result = DM.nextStage(S, sc);
+    assert.equal(S.checks.at(-1).result, 'false');
+    assert.equal(S.rel[NPC].affinity, to);
+    const expected = applied === null ? [] : [`${sc.npcName}好感已到下限，实得 ${applied}`];
+    for (const lines of [result.lines, S.feed.at(-1).lines]) {
+      assert.deepEqual(lines.filter(line => line.includes('好感')), expected);
+    }
+  }
+});
+
 test('数据源的限幅口径：到上限、到下限各带标记，区间之内与零变化不带', () => {
   assert.deepEqual(source.bounds.apply(min + 2, -10), { to: min, bound: 'floor' });
   assert.deepEqual(source.bounds.apply(max - 2, 10), { to: max, bound: 'ceiling' });

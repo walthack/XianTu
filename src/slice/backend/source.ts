@@ -69,7 +69,7 @@ export interface SliceTuning {
   battle: { dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
   /** idlePolicy：贴身追击时普通说话与闲动作没有解围挨不挨打（甲｜乙｜丙）。现值按甲，待用户确认。 */
   pursuit: { counter: number; expose: number; hpFloor: number; idlePolicy: string; idlePolicyStatus?: string };
-  social: { critFailAffinity: number };
+  social: { critFailAffinity: number; exposedLieAffinity: number };
   /** 主库自由行动的只读投影（第三批甲）：variants＝切片的 e_variant → 主库「类.变体」；damageFacts＝许伤害落账的事实档；captureFacts＝算「擒住」的事实档。整段撤掉＝不用投影。 */
   freeAction?: { variants: Record<string, string>; damageFacts: string[]; captureFacts: string[] };
 }
@@ -98,6 +98,7 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(typeof qb?.hpRatio === 'number' && Number.isFinite(qb.hpRatio) && qb.hpRatio >= 0 && mul(qb?.failMult) && int(qb?.heavyOver, 0) && int(qb?.meridianLight, 0) && int(qb?.meridianHeavy, 0), 'battle.qiBacklash 的 hpRatio 须是非负数、failMult 须是不小于 1 的数、heavyOver、meridianLight、meridianHeavy 须是非负整数');
   need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
   need(IDLE_POLICIES.includes(t.pursuit?.idlePolicy), 'pursuit.idlePolicy 须是 甲｜乙｜丙 之一');
+  need(int(t.social?.exposedLieAffinity, 0), 'social.exposedLieAffinity 须是非负整数');
   need(int(t.social?.critFailAffinity, 0), 'social.critFailAffinity 须是非负整数');
   if (t.freeAction !== undefined) {
     const f = t.freeAction, words = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string' && !!x);

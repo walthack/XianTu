@@ -84,7 +84,7 @@ for (const [from, sign, to, bound] of cases) {
     assert.equal(result.affinity.bound, bound);
     // 界面回执（PR-F）：上限由写了提示的阶段卡住，用阶段提示；下限那条阶段没写提示，用通用句。
     if (bound === 'ceiling') assert.deepEqual(result.affinityNotes, [textTable['phase.lv_zhi.hint']]);
-    else assert.match(result.affinityNotes[0], /下限/);
+    else assert.deepEqual(result.affinityNotes, [`吕雉的好感已到眼下的下限，这回实得 ${to - from}。`]);
     assert.ok(result.facts.some((fact) => /到此刻所能到的顶|当前下限/.test(fact)), '交给叙事的仍是通用句');
     assert.ok(r.freeAction.settled[result.key]);
     if (from !== to) assert.equal(r.pendingLineAffinityGrants[0].bound, bound);

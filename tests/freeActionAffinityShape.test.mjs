@@ -155,7 +155,7 @@ test('A10 同拍被拦下的不计次：本拍已有作者回执时送礼不改�
   assert.deepEqual(mods.state.readFreeActionState(save).repeatLedger, {});
 });
 
-test('A11 到顶：好感已到上限（或被上限截短）时叙事拿到“没有更近一步”的事实；没到顶则没有', () => {
+test('A11 到顶：好感已到上限（或被上限截短）时叙事只说明已到上限；没到顶则没有', () => {
   const full = saveWith({ favor: { [DUAN_QIANG]: 100 } });
   const atTop = settle(full, gift(DUAN_QIANG));
   assert.equal(favorOf(full, DUAN_QIANG), 100);
@@ -289,7 +289,8 @@ test('A19 共历写入后同拍自由行动被拦：先结算共历好感，同�
 test('A20 到顶轻回执：结算带 affinityNotes；回合汇入；renderReceipts 可挂；关 lightReceipt 仍保留叙事事实', async () => {
   const full = saveWith({ favor: { [DUAN_QIANG]: 100 } });
   const atTop = settle(full, gift(DUAN_QIANG));
-  assert.deepEqual(atTop.affinityNotes, [note(full, DUAN_QIANG, 'capped')]);
+  const zero = '段强的好感已到眼下的上限，这回实得 0。';
+  assert.deepEqual(atTop.affinityNotes, [zero]);
   assert.equal(atTop.facts.at(-1), note(full, DUAN_QIANG, 'capped'), '叙事事实仍在');
 
   const wornSave = saveWith({ favor: { [DUAN_QIANG]: 50 } });
@@ -302,20 +303,41 @@ test('A20 到顶轻回执：结算带 affinityNotes；回合汇入；renderRecei
 
   const turnSave = saveWith({ favor: { [DUAN_QIANG]: 100 }, items: { [GIFT]: itemEntry(GIFT, { 数量: 2 }) } });
   const turn = mods.turn.settleFreeActionTurn(turnSave, [gift(DUAN_QIANG)], undefined);
-  assert.deepEqual(turn.affinityNotes, [note(turnSave, DUAN_QIANG, 'capped')]);
+  assert.deepEqual(turn.affinityNotes, [zero]);
   assert.ok(turn.givenFacts.length >= 1, '给予回执仍在');
 
   const lines = mods.facts.renderReceipts({ refused: [], given: turn.givenFacts, others: 0, affinity: turn.affinityNotes });
   assert.equal(lines.length, 2);
-  assert.match(lines[1], /亲近未再加深/);
-  assert.ok(lines[1].includes(note(turnSave, DUAN_QIANG, 'capped')));
+  assert.equal(lines[1], zero);
+  assert.doesNotMatch(lines[0], /到此刻所能到的顶|实得/);
   assert.deepEqual(mods.facts.renderReceipts({ refused: [], given: [], others: 0 }), []);
 
   await patched({ freeAction: { affinity: { lightReceipt: false } } }, { freeAction: { affinity: { lightReceipt: true } } }, () => {
     assert.equal(cfg().affinity.lightReceipt, false);
     const again = saveWith({ favor: { [DUAN_QIANG]: 100 } });
     const r = settle(again, gift(DUAN_QIANG));
-    assert.deepEqual(r.affinityNotes, [note(again, DUAN_QIANG, 'capped')]);
+    assert.deepEqual(r.affinityNotes, [zero]);
     assert.equal(r.facts.at(-1), note(again, DUAN_QIANG, 'capped'));
   });
+});
+
+test('赠物 99 → 100，给予回执只报动作，轻回执只报一次实得 +1', () => {
+  const save = saveWith({ favor: { [DUAN_QIANG]: 99 } });
+  const turn = mods.turn.settleFreeActionTurn(save, [gift(DUAN_QIANG)], undefined);
+  assert.equal(favorOf(save, DUAN_QIANG), 100);
+  const lines = mods.facts.renderReceipts({ refused: [], given: turn.givenFacts, others: 0, affinity: turn.affinityNotes });
+  assert.equal(lines.length, 2);
+  assert.doesNotMatch(lines[0], /到此刻所能到的顶|实得|上限/);
+  assert.equal(lines[1], '段强的好感已到眼下的上限，这回实得 +1。');
+  assert.doesNotMatch([turn.block, ...lines].join(''), /没有更近一步|亲近未再加深|实得 [+-]?0/);
+});
+
+test('自由行动触底，部分截断与完全截断都只报实际变化', () => {
+  for (const [from, applied] of [[-99, -1], [-100, 0]]) {
+    const save = makeSave({ present: [WANG_ZHE], favor: { [WANG_ZHE]: from } });
+    const { result } = runJudged(save, ticket('physical', 'attack', WANG_ZHE), 'success');
+    assert.equal(favorOf(save, WANG_ZHE), -100);
+    assert.equal(result.affinity.bound, 'floor');
+    assert.deepEqual(result.affinityNotes, [`王哲的好感已到眼下的下限，这回实得 ${applied}。`]);
+  }
 });

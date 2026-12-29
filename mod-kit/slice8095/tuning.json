@@ -102,7 +102,8 @@
    "spellTurns": 1
   },
   "social": {
-   "critFailAffinity": 2
+   "critFailAffinity": 2,
+   "exposedLieAffinity": 10
   },
   "freeAction": {
    "variants": {

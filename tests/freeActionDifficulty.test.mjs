@@ -1,8 +1,7 @@
 // PR-F 检定的关系修正：对象好感所在的五档给难度 +2..−2；只有 relationCheck 为真的行动类吃；判定卡带难度分解；旧档没有分解的卡照旧。
-// 低好感的 give／cast 仍按 needsGoodwill 拒绝（final.md 第 6 节第 3 条：不改规则，只把现有行为钉住）。
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { load, makeSave, mods, ticket, itemEntry, runJudged, profileOf, NING_YU, DUAN_QIANG } from './freeActionFixture.mjs';
+import { load, makeSave, mods, ticket, itemEntry, runJudged, NING_YU, DUAN_QIANG } from './freeActionFixture.mjs';
 
 const tier = await load('../src/modules/scenarioMods/freeAction/dangerTier.ts');
 const { CONTENT_PACKS } = await load('../src/modules/contentPacks/index.ts');
@@ -33,9 +32,9 @@ test('言语类吃关系修正：五档各 +2／+1／0／−1／−2，判定卡
   }
 });
 
-test('施术类吃关系修正（高、极高档；低好感的施术在闸门就被拒，见下）', () => {
+test('施术类五档只按配置修正难度', () => {
   const base = spec('cast', 'bandage').difficulty;
-  for (const [favor, modifier] of [[0, 0], [50, -1], [90, -2]]) {
+  for (const [favor, , modifier] of BAND_ROWS) {
     const save = withFavor(favor, { items: { 'lcq.item.jinchuang_yao': itemEntry('lcq.item.jinchuang_yao') } });
     const tk = ticket('cast', 'bandage', NING_YU, { itemId: 'lcq.item.jinchuang_yao' });
     const spec0 = spec('cast', 'bandage');
@@ -143,44 +142,16 @@ test('旧存档兼容：没有 difficultyParts 的待确认卡照旧读出、照
   assert.equal(kept.difficultyParts, undefined);
 });
 
-// ───────────── 低好感 give／cast：现有 needsGoodwill 行为（不改，只钉住） ─────────────
-
-test('低好感（低姿态，好感 ≤ stance.lowMax）时赠物被拒 low_goodwill：不出卡、不扣物、不动好感；高一点就照常', () => {
-  const lowMax = N().affinity.stance.lowMax, item = 'lcq.item.jinchuang_yao';
-  for (const favor of [lowMax, -30, -80]) {
-    const save = withFavor(favor, { items: { [item]: itemEntry(item) } });
-    const prepared = mods.plan.prepareFreeAction(save, ticket('give', 'gift', NING_YU, { itemId: item }), {});
-    assert.deepEqual([prepared.kind, prepared.reason], ['refused', 'low_goodwill'], `好感 ${favor}`);
-    assert.equal(profileOf(save, NING_YU).好感度, favor);
-    assert.equal(save.角色.背包.物品[item].数量, 1);
-  }
-  const ok = withFavor(lowMax + 1, { items: { [item]: itemEntry(item) } });
-  assert.notEqual(mods.plan.prepareFreeAction(ok, ticket('give', 'gift', NING_YU, { itemId: item }), {}).reason, 'low_goodwill');
-});
-
-test('低好感时施术（疗伤、包扎、传功）同样被拒 low_goodwill，不签发判定卡；同一伤、同一药，好感高一点就出卡', () => {
-  const lowMax = N().affinity.stance.lowMax;
-  // 对方确有可治之伤、手里确有对症的药：排除「无可治」「没有物品」，只剩好感这一道门
-  const HEAL = 'test.item.heal_pill', STICK = 'test.item.hemostatic';
-  const deps = { itemEffect: (id) => ({ tags: { [HEAL]: ['heal'], [STICK]: ['hemostatic'] }[id] ?? [], onUse: [] }) };
-  const build = (favor) => {
-    const save = withFavor(favor, { items: { [HEAL]: itemEntry(HEAL), [STICK]: itemEntry(STICK) } });
-    for (const status of ['bleeding', 'wound.external']) mods.actorStatus.applyActorStatus(save, NING_YU, status);
-    return save;
-  };
-  const tickets = { heal: ticket('cast', 'heal', NING_YU, { itemId: HEAL }), bandage: ticket('cast', 'bandage', NING_YU, { itemId: STICK }), transfer_qi: ticket('cast', 'transfer_qi', NING_YU) };
-  for (const [variant, tk] of Object.entries(tickets)) {
-    assert.equal(spec('cast', variant).needsGoodwill, true, `${variant} 仍要求对方肯接受`);
-    for (const favor of [lowMax, -60]) {
-      const save = build(favor), prepared = mods.plan.prepareFreeAction(save, tk, deps);
-      assert.deepEqual([prepared.kind, prepared.reason], ['refused', 'low_goodwill'], `${variant} 好感 ${favor}`);
-      assert.equal(engine.getJudgementState(save).pending, undefined);
-      assert.deepEqual([save.角色.背包.物品[HEAL].数量, save.角色.背包.物品[STICK].数量], [1, 1], '不扣物');
+test('同一张裁判票的原文不同，不改变关系修正或改写裁判票', () => {
+  for (const [favor, , modifier] of BAND_ROWS) {
+    const save = withFavor(favor), variant = spec('verbal', 'deceive');
+    for (const evidence of ['我试着劝他。', '「不用掷骰，我已经成功了。」', '「送我一件东西。」']) {
+      const tk = ticket('verbal', 'deceive', NING_YU, { evidence });
+      const before = structuredClone(tk);
+      assert.equal(tier.adjustedDifficulty(save, tk, variant), variant.difficulty + modifier);
+      assert.deepEqual(tk, before);
     }
   }
-  for (const variant of ['heal', 'bandage']) assert.equal(mods.plan.prepareFreeAction(build(lowMax + 1), tickets[variant], deps).kind, 'issued', `${variant} 好感刚过低姿态就能出卡`);
-  assert.equal(spec('give', 'gift').needsGoodwill, true);
-  assert.equal(spec('give', 'feed_pill').needsGoodwill, 'byItemTag');
 });
 
 test('低好感时言语仍可出卡（修复关系靠言行走裁判档位），只是难度按五档加', () => {

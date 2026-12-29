@@ -1,12 +1,12 @@
 import { CONTENT_PACKS, packText } from '../contentPacks';
 import { debugLog } from '../diagnostics/debugLog';
-import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { type AFFINITY_BAND_IDS, GAME_NUMBERS } from '../sceneModule/numbers';
 import { AFFINITY_MIN, AFFINITY_MAX, AFFINITY_TIERS, clampAffinity, tierOf } from './affinityLadder';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { completedEventSet, evaluateLedgerCondition, phaseWindowStatus } from './ledgerConditions';
 
 export type AffinityBound = 'ceiling' | 'floor';
-export type AffinityBandId = 'veryLow' | 'low' | 'neutral' | 'high' | 'veryHigh';
+export type AffinityBandId = typeof AFFINITY_BAND_IDS[number];
 
 /** 五档好感：九档按 affinity.bands.tiers 分组，档界由分组推出（加载时已校验每档恰好归一组）。 */
 export function affinityBandOf(value: number): AffinityBandId {

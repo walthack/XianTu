@@ -3119,12 +3119,12 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
 	  }
 	  // 叙述包带上背包的实际账（增减 + 现有），叙事才不会把没发生的交付写成已成。
 	  if (freeActionBlock) freeActionBlock += renderInventoryBlock(inventoryBefore, gameStateStore.toSaveData());
-	  // 回执：被拒、给予成功、到顶轻回执（可关）、其他——持久显示（不是一闪而过的 toast），玩家下次发送或点“收起”才清除。
+	  // 回执：被拒、给予成功、触顶／触底与递减轻回执（可关）、其他——持久显示（不是一闪而过的 toast），玩家下次发送或点“收起”才清除。
 	  freeActionReceipts.value = renderReceipts({
 	    refused: [...new Set(freeActionRefusedFacts)],
 	    given: givenFacts,
 	    others: routedFreeActionOthers,
-	    ...(freeActionConfig().affinity.lightReceipt && affinityNotes.length ? { affinity: affinityNotes } : {}),
+	    affinity: freeActionConfig().affinity.lightReceipt ? affinityNotes : [],
 	  });
 	  if (selfUse) freeActionReceipts.value.push(renderSelfConsumableReceipt(selfUse));
 	  freeActionReceipts.value.push(...buttonUsed.map(renderSelfConsumableReceipt));

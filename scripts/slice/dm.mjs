@@ -227,6 +227,8 @@ function addFact(S, kind, text, knownBy, src, extra = {}) {
 // 好感是独立的轴，中间不设任何名分前的假上限。落账的限幅与主库同一个方向性函数（数据源的 bounds.apply；切片首版没有人物阶段，只有全局范围）：
 // 把 from 之后攒下的变化按区间落定，返回这一下是被上限（ceiling）还是下限（floor）截住，没截住返回 null。
 const settleAff = (r, from) => { const b = SRC.bounds.apply(from, r.affinity - from); r.affinity = b.to; return b.bound || null; };
+const affBoundTip = (name, bound, delta) =>
+  `${name}好感${bound === "ceiling" ? "已到上限" : "已到下限"}，实得 ${delta > 0 || (delta === 0 && bound === "ceiling") ? "+" : ""}${delta}`;
 export const tracksOf = (S) => { const t = (S && S.tracks) || {}; return { got: t.got || {}, ally: t.ally || null, sour: t.sour || 0 }; };
 const tracksRW = (S) => { const t = (S.tracks = S.tracks || {}); t.got = t.got || {}; t.ally = t.ally || null; t.sour = t.sour || 0; return t; };
 // 本幕此刻还能达成的暗轨（只在场景指定的幕里判；已达成的不再列）
@@ -1694,7 +1696,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   const hzd = ctx.cost.hazard;
   const qib = ctx.cost.qi, later = ((ctx.attack && ctx.attack.loss) || 0) + ((hzd && hzd.loss) || 0); // 倒冲先于追兵的那一下与险情波及
   // 触顶／触底：截成 0 的也报一条（实得按这一拍的净变化）
-  const boundTip = affBound ? [`${name}好感${affBound === "ceiling" ? "已到上限" : "已到下限"}，实得 ${affBound === "ceiling" ? "+" : "-"}${Math.abs(dAff)}`] : [];
+  const boundTip = affBound ? [affBoundTip(name, affBound, dAff)] : [];
   const tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...boundTip, ...ctx.tips, ...(qib && (qib.loss || qib.meridian) ? [`死气倒冲，气血 -${qib.loss}（现为 ${S.hero.hp + later}），经脉受损`] : []), ...(ctx.attack && ctx.attack.loss ? [`气血 -${ctx.attack.loss}（现为 ${hzd ? S.hero.hp + hzd.loss : S.hero.hp}）`] : []), ...(hzd && hzd.loss ? [`被${HAZARDS[hzd.kind]}波及，气血 -${hzd.loss}（现为 ${S.hero.hp}）`] : [])];
   S.ver += 1;
   S.expr = plan.quiet ? "neutral" : exprFor(S, sc, plan, tier, pre);
@@ -1907,7 +1909,7 @@ export function advanceTo(S, sc, clock) {
     if (t === "true") { setBelief(S, npc, k.prop, "verified", null); lines.push(`${name}${k.means}，回话是：${said}属实。${sc.pron}看他的眼神定了几分。`); }
     else if (t === "unknown") { setBelief(S, npc, k.prop, "doubt", null); lines.push(`${name}${k.means}，却查无实据；${said}，${sc.pron}如今将信将疑。`); }
     else {
-      setBelief(S, npc, k.prop, "disbelieve", null, true); r.lies += 1; r.affinity -= 10;
+      setBelief(S, npc, k.prop, "disbelieve", null, true); r.lies += 1; r.affinity -= TUNE.social.exposedLieAffinity;
       lines.push(`${name}${k.means}，查实${said}并无其事。${sc.pron}记下了这一笔。`);
       for (const c of S.commits.filter(c => c.by === npc && c.dependsOn.includes(b.id))) {
         if (c.kind === "deal") continue;
@@ -1924,7 +1926,8 @@ export function advanceTo(S, sc, clock) {
     if (c.by === npc) { c.state = "fulfilled"; if (c.kind !== "deal") { addFact(S, "event", `${name}依约：${c.text}`, ["all"], `commit:${c.id}`); lines.push(`${name}依约行事：${c.text.replace(/[。.]+$/, "")}。`); } }
     else { c.state = "due"; lines.push(`${name}问起程宗扬许下的「${c.text}」办得如何了。`); } // 到期未践不直接判违约：挂着，影响后续难度，仍可补上
   }
-  settleAff(r, affBefore); // 换幕没有结果条，这里只限幅，不出提示
+  const bound = settleAff(r, affBefore);
+  if (bound) lines.push(affBoundTip(name, bound, r.affinity - affBefore));
   S.ver += 1;
   return { lines, priv };
 }
