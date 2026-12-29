@@ -50,6 +50,13 @@ export interface JudgementFactor {
   source: 'attribute' | 'realm' | 'skill' | 'talent' | 'item' | 'condition' | 'environment' | 'ally';
 }
 
+/** 难度的一条分解，只供判定卡展示：base＝基础难度，dangerTier＝地点危险档，relation＝与对象的情分。各条之和等于 difficulty.value。 */
+export interface JudgementDifficultyPart {
+  label: string;
+  value: number;
+  source: 'base' | 'dangerTier' | 'relation';
+}
+
 export interface JudgementProposal {
   id: string;
   status: 'pending';
@@ -59,6 +66,8 @@ export interface JudgementProposal {
   target?: string;
   whyNow: string;
   difficulty: { band: JudgementDifficultyBand; value: number };
+  /** 难度分解（可选）。旧存档里的待确认卡和回执没有这一项，界面只显示难度总数。 */
+  difficultyParts?: JudgementDifficultyPart[];
   factors: JudgementFactor[];
   stakes: {
     perfect?: string;
@@ -158,6 +167,19 @@ function normalizeFactor(raw: unknown): JudgementFactor | null {
   return { label, value, source: source as JudgementFactor['source'] };
 }
 
+const DIFFICULTY_PART_SOURCES = ['base', 'dangerTier', 'relation'];
+/** 有一条不合格就整项不要：缺了一条的分解加不回难度总数。 */
+function normalizeDifficultyParts(raw: unknown): JudgementDifficultyPart[] | undefined {
+  if (!Array.isArray(raw) || !raw.length) return undefined;
+  const parts: JudgementDifficultyPart[] = [];
+  for (const item of raw) {
+    const label = normalizeText(item?.label), value = Number(item?.value);
+    if (!label || !Number.isFinite(value) || !DIFFICULTY_PART_SOURCES.includes(String(item?.source))) return undefined;
+    parts.push({ label, value, source: item.source });
+  }
+  return parts;
+}
+
 function normalizeSpiritCost(raw: unknown): JudgementSpiritCost | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const value = raw as Partial<JudgementSpiritCost>;
@@ -222,6 +244,7 @@ function normalizeProposal(raw: unknown): JudgementProposal | null {
   const factors = Array.isArray(value.factors)
     ? value.factors.map(normalizeFactor).filter((factor): factor is JudgementFactor => !!factor)
     : [];
+  const difficultyParts = normalizeDifficultyParts(value.difficultyParts);
 
   return {
     id: normalizeText(value.id),
@@ -232,6 +255,7 @@ function normalizeProposal(raw: unknown): JudgementProposal | null {
     ...(normalizeText(value.target) ? { target: normalizeText(value.target) } : {}),
     whyNow,
     difficulty: { band: difficultyBand, value: difficultyValue },
+    ...(difficultyParts ? { difficultyParts } : {}),
     factors,
     stakes: {
       ...(normalizeText(stakes.perfect) ? { perfect: normalizeText(stakes.perfect) } : {}),
@@ -309,6 +333,7 @@ function judgementAuthoritySnapshot(resolution: JudgementResolution): Record<str
     target: resolution.target ?? null,
     whyNow: resolution.whyNow,
     difficulty: resolution.difficulty,
+    ...(resolution.difficultyParts ? { difficultyParts: resolution.difficultyParts } : {}),
     factors: resolution.factors,
     stakes: resolution.stakes,
     canonPolicy: resolution.canonPolicy,

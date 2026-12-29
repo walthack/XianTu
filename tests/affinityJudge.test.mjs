@@ -667,7 +667,7 @@ test('B7 裁判上下文（旧结构 worldActor.agendas 兼容）：动机取此
   assert.deepEqual(person.keyMemories, ['程宗扬替她挡过一刀'], '大事留着');
   assert.deepEqual(person.memories, ['闲事四', '闲事五'], '近期记忆照旧只带最近几条，不重复大事');
   assert.ok(person.keyMemories.length <= cfg().context.keyMemories && person.memories.length <= cfg().context.memories);
-  assert.deepEqual(Object.keys(person).sort(), ['id', 'identity', 'keyMemories', 'memories', 'motive', 'name', 'relation', 'stance'].filter(key => key in person).sort(), '只有这些栏：不带底线、约束原因、解除条件');
+  assert.deepEqual(Object.keys(person).sort(), ['band', 'id', 'identity', 'keyMemories', 'memories', 'motive', 'name', 'relation', 'stance'].filter(key => key in person).sort(), '只有这些栏：不带底线、约束原因、解除条件');
   // 请求里带的是同一份；系统提示讲清动机与身份的区别
   const calls = [];
   await intent(save, HELP, async input => { calls.push(input); return reply([]); });
@@ -974,7 +974,7 @@ test('R2-6 动机按现行决策合同读取：现有事件 s01_04 的 worldActo
   assert.equal(people.find(p => p.id === NING_YU).motive, undefined, '合同里没有登记目标的人：留空，不拿身份顶替');
   assert.equal(people.find(p => p.id === DUAN_QIANG).motive, undefined);
   // 只带目标这一句：合同里的知情条目、升级步骤、资源、性格、允许动作、叙事护栏、约束一概不进请求
-  const allowed = ['id', 'name', 'stance', 'relation', 'motive', 'identity', 'keyMemories', 'memories'];
+  const allowed = ['id', 'name', 'stance', 'band', 'leverage', 'relation', 'motive', 'identity', 'keyMemories', 'memories'];
   for (const person of people) assert.deepEqual(Object.keys(person).filter(key => !allowed.includes(key)), [], person.id);
   const sent = JSON.stringify(people), core = event.worldActor.decisionCore;
   const leaks = [...actor.knowledge, ...actor.agendas.flatMap(a => [a.id, ...a.escalation]), ...actor.allowedActionIds, ...Object.keys(core.knowledgeFacts || {}), 'decisionCore', 'narrativeGuard', 'canonPolicy', 'forbiddenBefore'];

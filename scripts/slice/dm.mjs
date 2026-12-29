@@ -224,7 +224,11 @@ function addFact(S, kind, text, knownBy, src, extra = {}) {
 // ======================== 后台暗轨、盟友状态与好感（2026-12-25） ========================
 // 暗轨＝场景数据里的隐藏里程碑（场面数据的 tracks）。玩家视图里没有清单；达成后只以「已得情报／筹码」（主角持有的事实）出现。
 // 存档字段 S.tracks = { got: { key: { turn, stage, via } }, ally: null | { turn, stage }, sour: n }；旧存档没有这个字段，一律按未达成读，不报错。
-const AFF_MIN = -100, AFF_MAX = 100; // 好感是独立的轴：下限留负值表示敌意，上限 100，中间不设任何名分前的假上限
+// 好感是独立的轴，中间不设任何名分前的假上限。落账的限幅与主库同一个方向性函数（数据源的 bounds.apply；切片首版没有人物阶段，只有全局范围）：
+// 把 from 之后攒下的变化按区间落定，返回这一下是被上限（ceiling）还是下限（floor）截住，没截住返回 null。
+const settleAff = (r, from) => { const b = SRC.bounds.apply(from, r.affinity - from); r.affinity = b.to; return b.bound || null; };
+const affBoundTip = (name, bound, delta) =>
+  `${name}好感${bound === "ceiling" ? "已到上限" : "已到下限"}，实得 ${delta > 0 || (delta === 0 && bound === "ceiling") ? "+" : ""}${delta}`;
 export const tracksOf = (S) => { const t = (S && S.tracks) || {}; return { got: t.got || {}, ally: t.ally || null, sour: t.sour || 0 }; };
 const tracksRW = (S) => { const t = (S.tracks = S.tracks || {}); t.got = t.got || {}; t.ally = t.ally || null; t.sour = t.sour || 0; return t; };
 // 本幕此刻还能达成的暗轨（只在场景指定的幕里判；已达成的不再列）
@@ -1193,7 +1197,7 @@ function dealSheet(S, sc, O) {
 // DC 全由程序算。裁判只能在 leverage 的 3 点区间里评价策略；证据按来源去重；谎言与失败的惩罚有上限。
 export function computeDC(S, sc, plan, choice) {
   const npc = sc.npc, sk = plan.stake, r = S.rel[npc], parts = [];
-  const add = (label, v, hidden = false) => { if (v) parts.push({ label, v, hidden }); };
+  const add = (label, v, hidden = false, kind = "") => { if (v) parts.push({ label, v, hidden, ...(kind ? { kind } : {}) }); };
   let base = 12, baseLabel = "改变态度";
   if (sk.kind === "belief") { base = 10; baseLabel = "让对方相信"; }
   else if (sk.kind === "action") { base = KIND_DC[sk.tier]; baseLabel = (plan.effects || []).some(e => e.op === "commit") ? `要对方${KIND_LABEL[sk.tier]}` : "以话术牵制"; } // 没有出口的要求时不说「要对方应下」
@@ -1214,7 +1218,8 @@ export function computeDC(S, sc, plan, choice) {
   add("对方记得你骗过", Math.min(4, 2 * r.lies));
   add("你有诺到期未践", Math.min(4, 2 * S.commits.filter(c => c.protocol === JUDGE_PROTO && c.by === HERO && c.state === "due").length));
   if (!["combat", "maneuver"].includes(sk.kind)) add("同一件事碰过钉子", Math.min(4, 2 * (S.fails[`${sk.kind}:${sk.tier}`] || 0)));
-  add("彼此的情分", r.affinity >= 60 ? -2 : r.affinity >= 30 ? -1 : r.affinity <= -30 && !["combat", "maneuver"].includes(sk.kind) ? 2 : 0);
+  // 情分：与主库同一份五档修正（affinity.bands.checkModifier），正负同一口径；交手、腾挪不吃
+  if (!physical(sk.kind)) add(`彼此的情分（${SRC.affinityBands.label(SRC.affinityBands.bandOf(r.affinity))}）`, SRC.affinityBands.checkModifier(r.affinity), false, "relation");
   if (S.world) for (const s of S.world.npc.status) if (TAGS[s.tag] && ["combat", "maneuver"].includes(sk.kind)) add(`对方${s.tag}`, TAGS[s.tag].dc);
   if (S.secret && S.secret.dcMod && !["combat", "maneuver"].includes(sk.kind)) add("对方另有隐情", S.secret.dcMod, true);
   if (plan.cons && plan.cons.dc) add(plan.cons.dcLabel, plan.cons.dc);
@@ -1668,7 +1673,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (plan.cons && plan.cons.mode === "residual") { const x = consNow(S, sc).find(y => y.id === plan.cons.id); if (x && x.p.now) ctx.consNote.push(x.p.now); }
   if (!choice.preview && !plan.fate && !plan.quiet && !plan.spell) settleTracks(S, sc, plan, tier, ctx); // 未遂与办不到的一拍：不走暗轨、亲近加分、盟友与好感判定
   if (!choice.preview && !plan.fate && !plan.quiet && !plan.spell) settleImpact(S, sc, plan, tier, pre, ctx);
-  r.affinity = Math.max(AFF_MIN, Math.min(AFF_MAX, r.affinity));
+  const affBound = settleAff(r, pre.affinity) || ctx.affBound || null;
   const dAff = r.affinity - pre.affinity;
 
   // 核查：由 NPC 的疑心、此事对她的分量、她有没有手段决定；与这话客观上是真是假无关
@@ -1690,7 +1695,9 @@ export function commitAction(S, sc, plan, choice, tier) {
   // 结果条的显性提示（不进执笔的【已定】）：好感升降、追兵这一下的实扣。保底没掉血的不报损失
   const hzd = ctx.cost.hazard;
   const qib = ctx.cost.qi, later = ((ctx.attack && ctx.attack.loss) || 0) + ((hzd && hzd.loss) || 0); // 倒冲先于追兵的那一下与险情波及
-  const tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...ctx.tips, ...(qib && (qib.loss || qib.meridian) ? [`死气倒冲，气血 -${qib.loss}（现为 ${S.hero.hp + later}），经脉受损`] : []), ...(ctx.attack && ctx.attack.loss ? [`气血 -${ctx.attack.loss}（现为 ${hzd ? S.hero.hp + hzd.loss : S.hero.hp}）`] : []), ...(hzd && hzd.loss ? [`被${HAZARDS[hzd.kind]}波及，气血 -${hzd.loss}（现为 ${S.hero.hp}）`] : [])];
+  // 触顶／触底：截成 0 的也报一条（实得按这一拍的净变化）
+  const boundTip = affBound ? [affBoundTip(name, affBound, dAff)] : [];
+  const tips = [...(dAff ? [`${name}好感 ${dAff > 0 ? "+" : "-"}${Math.abs(dAff)}（现为 ${r.affinity}）`] : []), ...boundTip, ...ctx.tips, ...(qib && (qib.loss || qib.meridian) ? [`死气倒冲，气血 -${qib.loss}（现为 ${S.hero.hp + later}），经脉受损`] : []), ...(ctx.attack && ctx.attack.loss ? [`气血 -${ctx.attack.loss}（现为 ${hzd ? S.hero.hp + hzd.loss : S.hero.hp}）`] : []), ...(hzd && hzd.loss ? [`被${HAZARDS[hzd.kind]}波及，气血 -${hzd.loss}（现为 ${S.hero.hp}）`] : [])];
   S.ver += 1;
   S.expr = plan.quiet ? "neutral" : exprFor(S, sc, plan, tier, pre);
   // cost＝这一拍在「耗一回合」之外确定要付的代价：预告（判定卡）与落定读的是同一次结算
@@ -1728,7 +1735,7 @@ function fateTurn(S, sc, plan, ctx, confirmed) {
   const r = S.rel[npc], before = r.affinity;
   if (coopOf(S, sc)) { S.coop = null; ctx.cost.coop = true; }
   for (const id of plan.attempt.cool) { consRW(S, id).coolStage = S.stage; ctx.cost.cool = true; }
-  r.affinity = Math.max(AFF_MIN, r.affinity - TUNE.social.critFailAffinity); ctx.cost.aff = before - r.affinity;
+  r.affinity -= TUNE.social.critFailAffinity; ctx.affBound = settleAff(r, before) || ctx.affBound; ctx.cost.aff = before - r.affinity;
   ctx.lines.push(`${veil}${name}察觉了他这一步，当即避开，没有让他得逞。`);
   beat(`程宗扬一步冒进，被${name}避开`);
 }
@@ -1893,7 +1900,7 @@ function npcStep(S, sc, plan, ctx) {
 // ======================== 时间推进：同一时刻先核查回音、再作废、再履约、再判违约 ========================
 
 export function advanceTo(S, sc, clock) {
-  const npc = sc.npc, name = sc.npcName, r = S.rel[npc], now = ord(clock), lines = [], priv = [];
+  const npc = sc.npc, name = sc.npcName, r = S.rel[npc], now = ord(clock), lines = [], priv = [], affBefore = r.affinity;
   S.clock = { ...clock };
   for (const k of S.checks.filter(k => k.state === "pending" && ord(k.due) <= now)) {
     const b = S.beliefs.find(x => x.id === k.belief), t = truthNow(S, k.prop), said = quote(S, k.prop);
@@ -1902,7 +1909,7 @@ export function advanceTo(S, sc, clock) {
     if (t === "true") { setBelief(S, npc, k.prop, "verified", null); lines.push(`${name}${k.means}，回话是：${said}属实。${sc.pron}看他的眼神定了几分。`); }
     else if (t === "unknown") { setBelief(S, npc, k.prop, "doubt", null); lines.push(`${name}${k.means}，却查无实据；${said}，${sc.pron}如今将信将疑。`); }
     else {
-      setBelief(S, npc, k.prop, "disbelieve", null, true); r.lies += 1; r.affinity -= 10;
+      setBelief(S, npc, k.prop, "disbelieve", null, true); r.lies += 1; r.affinity -= TUNE.social.exposedLieAffinity;
       lines.push(`${name}${k.means}，查实${said}并无其事。${sc.pron}记下了这一笔。`);
       for (const c of S.commits.filter(c => c.by === npc && c.dependsOn.includes(b.id))) {
         if (c.kind === "deal") continue;
@@ -1919,7 +1926,8 @@ export function advanceTo(S, sc, clock) {
     if (c.by === npc) { c.state = "fulfilled"; if (c.kind !== "deal") { addFact(S, "event", `${name}依约：${c.text}`, ["all"], `commit:${c.id}`); lines.push(`${name}依约行事：${c.text.replace(/[。.]+$/, "")}。`); } }
     else { c.state = "due"; lines.push(`${name}问起程宗扬许下的「${c.text}」办得如何了。`); } // 到期未践不直接判违约：挂着，影响后续难度，仍可补上
   }
-  r.affinity = Math.max(AFF_MIN, Math.min(AFF_MAX, r.affinity));
+  const bound = settleAff(r, affBefore);
+  if (bound) lines.push(affBoundTip(name, bound, r.affinity - affBefore));
   S.ver += 1;
   return { lines, priv };
 }
@@ -2117,7 +2125,7 @@ function cardFor(S, sc, plan) {
     actionId: plan.actionId, ver: plan.ver, title,
     explain: plan.explain, hint: !!plan.interface, understanding: plan.understanding,
     proposed: [...plan.acts,...plan.messages].map(a => `${a.id}${plan.unstable && !plan.fate ? "「"+a.text+"」" : ""} · ${MEDIUM[a.channel]} · ${a.to.map(k => sideOf(S,sc,k)?.name || sc.npcName).join("、") || "未在场"}${a.when?.kind === "event" ? " · "+EVENT[a.when.event]+"时" : a.when?.kind === "on_success" ? " · 成功后" : a.when?.kind === "after" ? " · 完成后" : ""}`), check: plan.route === "check",
-    stat: d.stat, mod: d.mod, dc: d.publicDc, base: `${d.baseLabel} ${d.base}`, parts: d.parts.filter(p => !p.hidden).map(p => ({ label: p.label, v: p.v })),
+    stat: d.stat, mod: d.mod, dc: d.publicDc, base: `${d.baseLabel} ${d.base}`, parts: d.parts.filter(p => !p.hidden).map(p => ({ label: p.label, v: p.v, ...(p.kind ? { kind: p.kind } : {}) })),
     mentions, confirms: plan.confirms.map(c => ({ id: c.id, label: c.label, optional: c.optional, decline: c.decline || "", sheet: c.sheet || null, ...(c.final ? { final: true } : {}) })), // final＝终局确认：与普通确认分开摆，前端不得替玩家预填
     // ack＝这张卡带着旧版界面不会显示的必读内容（代价、补步、四档气血、未遂／警告／终局的定性）：照此进行时必须原样带回这个记号，带不回来的客户端确认不了
     ...(plan.explain.length || plan.fate || (plan.costs || []).length || (plan.hpRisk || []).length || plan.step ? { ack: CARD_ACK } : {}),

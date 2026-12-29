@@ -12,6 +12,7 @@ import {
   phases,
   CONTENT_PACKS,
   GAME_NUMBERS,
+  textTable,
 } from './characterPhasesFixture.mjs';
 
 const judge = await scenario('affinityJudge'),
@@ -24,6 +25,8 @@ const floor = tiers.wary[0],
   ceiling = tiers.close[1],
   eventId = 'lyl.event.han_palace_endgame_03_beat';
 CONTENT_PACKS.characterPhases = phases;
+// 生产表里阶段提示的正文由编译器保证存在；这里挂的是测试配置，正文一并挂上。
+Object.assign(CONTENT_PACKS.texts, textTable);
 function ready(from) {
   const save = start(from),
     r = rt(save);
@@ -79,7 +82,10 @@ for (const [from, sign, to, bound] of cases) {
     const result = run();
     assert.ok(result.ok, JSON.stringify(result));
     assert.equal(result.affinity.bound, bound);
-    assert.ok(result.affinityNotes?.length);
+    // 界面回执（PR-F）：上限由写了提示的阶段卡住，用阶段提示；下限那条阶段没写提示，用通用句。
+    if (bound === 'ceiling') assert.deepEqual(result.affinityNotes, [textTable['phase.lv_zhi.hint']]);
+    else assert.deepEqual(result.affinityNotes, [`吕雉的好感已到眼下的下限，这回实得 ${to - from}。`]);
+    assert.ok(result.facts.some((fact) => /到此刻所能到的顶|当前下限/.test(fact)), '交给叙事的仍是通用句');
     assert.ok(r.freeAction.settled[result.key]);
     if (from !== to) assert.equal(r.pendingLineAffinityGrants[0].bound, bound);
     assert.equal(run().replay, true);

@@ -294,6 +294,8 @@ export async function compileCharacterPhases(
         if (!Array.isArray(x.when) || (x.leverage !== undefined && (!texts(x.leverage) || !distinct(x.leverage))))
           fail(at + ': invalid when/leverage');
         if (x.hintTextId !== undefined) body(at, x.hintTextId);
+        // 筹码标签进裁判上下文和界面时用正文（phase.leverage.<标签>），不把内部 id 给出去。
+        for (const tag of x.leverage ?? []) body(at, 'phase.leverage.' + tag);
         const when = x.when.map((c) => condition(c, at, false));
         for (const tier of [x.floorTier, x.ceilingTier])
           if (tier !== undefined && (!text(tier) || !Object.hasOwn(affinity.tiers, tier)))

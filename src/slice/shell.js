@@ -838,7 +838,7 @@ export function createShell(window, boot) {
     return out
   }
   const tipHtml = (l) =>
-    `<span class="sl-tip${/好感 -|^危险/.test(l) ? ' down' : ''}" data-testid="flow-tip">${esc(l)}</span>`
+    `<span class="sl-tip${/好感 -|^危险|已到下限/.test(l) ? ' down' : ''}${/好感已到(上|下)限/.test(l) ? ' bound' : ''}" data-testid="flow-tip">${esc(l)}</span>`
   function flowHtml(v) {
     const all = rounds(v),
       rs = all.slice(-FLOW_MAX),
@@ -935,7 +935,7 @@ export function createShell(window, boot) {
     return `<div class="un-deck" data-testid="ui-new-deck"><section class="judgement-preflight-card" data-testid="judgement-card" data-action="${esc(c.actionId)}">
       <div class="judgement-preflight-title">${c.check ? '行动判定（尚未掷骰）' : '行动确认'} · ${esc(c.title)}</div>
       ${st.lastInput ? `<div class="judgement-preflight-action">${esc(st.lastInput)}</div>` : ''}
-      ${c.check ? `<div class="judgement-preflight-factors"><span>${esc(c.stat)} +${c.mod}</span><span>${esc(c.base)}</span>${c.parts.map((p) => `<span>${esc(p.label)} ${p.v > 0 ? '+' : ''}${p.v}</span>`).join('')}<span class="dc">难度 ${c.dc}</span></div>` : ''}
+      ${c.check ? `<div class="judgement-preflight-factors"><span>${esc(c.stat)} +${c.mod}</span><span>${esc(c.base)}</span>${c.parts.map((p) => `<span${p.kind === 'relation' ? ' class="rel" data-testid="card-relation"' : ''}>${esc(p.label)} ${p.v > 0 ? '+' : ''}${p.v}</span>`).join('')}<span class="dc">难度 ${c.dc}</span></div>` : ''}
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
       ${repair}${reads}${details}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}

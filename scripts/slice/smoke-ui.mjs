@@ -453,6 +453,44 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   const detail = await page.getByTestId('hero-detail').innerText()
   check('离开营帐后保留吕冀简介，撤下当幕伤情', detail.includes('襄邑侯吕冀是太后吕雉之弟') && !detail.includes('重伤卧床'))
   await page.locator('#modal-close').click()
+  await checkBands(page, go, check, mockJudge)
+}
+
+// 五档情分（PR-F）：判定卡上关系因子单列、带档名与修正值；结果条的好感提示显示触顶。
+// 云苍峰一场起始好感在「有交情」档。触顶提示由拦截的结算回包注入（一场之内打不到上限），这里只验界面渲染；引擎何时产出见 tests/sliceAffinityBands.test.mjs。
+async function checkBands(page, go, check, mockJudge) {
+  await go('yuncangfeng')
+  if ((await page.locator('[data-verb=act]').getAttribute('aria-pressed')) !== 'true') await page.locator('[data-verb=act]').click()
+  Object.assign(mockJudge, { understanding: 'readable', f_route: 'check', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'none', risk: 'high' } })
+  await page.getByTestId('game-input').fill('云老哥，这笔买卖我是诚心来谈的。')
+  const [acted] = await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), page.getByTestId('send-button').click()])
+  const sent = await acted.json()
+  const factor = page.getByTestId('card-relation')
+  await factor.waitFor()
+  const label = await factor.innerText(), part = (sent.card?.parts || []).find((p) => p.kind === 'relation')
+  check(
+    '判定卡出现关系因子：单列、带档名与修正值、醒目样式',
+    (await factor.count()) === 1 && !!part && part.v === -1 && label === `${part.label} -1` && /^彼此的情分（.+）$/.test(part.label) &&
+      (await factor.evaluate((el) => el.classList.contains('rel') && getComputedStyle(el).fontWeight >= 600)),
+    label,
+  )
+  const tip = '云苍峰好感已到上限，实得 +0'
+  const resolveUrl = (url) => url.pathname.endsWith('/resolve')
+  await page.route(resolveUrl, async (route) => {
+    const response = await route.fetch(), data = await response.json()
+    const last = [...(data.view?.feed || [])].reverse().find((it) => it.t === 'result')
+    if (last) last.tips = [...(last.tips || []), tip]
+    await route.fulfill({ response, json: data })
+  })
+  await page.getByTestId('judgement-roll').click()
+  await page.locator('#sc-box[data-turn-state=idle]').waitFor()
+  await page.unroute(resolveUrl)
+  const shown = page.getByTestId('flow-state').last().locator('.sl-tip.bound')
+  check(
+    '结果条出现触顶提示：好感提示标明已到上限与实得',
+    (await shown.count()) === 1 && (await shown.innerText()) === tip && !(await shown.evaluate((el) => el.classList.contains('down'))),
+    (await shown.count()) ? await shown.innerText() : '没有渲染',
+  )
 }
 
 // 危机态的画面：同一幕里不刷新页面，只改回包里的对方战术／状态与当幕按态选图的配置（测试替身图键），
