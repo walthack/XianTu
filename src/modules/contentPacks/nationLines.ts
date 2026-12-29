@@ -14,7 +14,12 @@ export interface NationLine {
   judged?: boolean;
   /** 该判档线失败（unresolved）是否当场结束游戏（G4 自 numbers 的 story.lineOutcome.failEndsGame 搬来）；只许、且必须写在 judged: true 的线上 */
   failEndsGame?: boolean;
+  /** 综合判定（2026-12-29）：eventId 完成时按分项算分写收束档，每组得分都够 passScore 才是 resolved，否则 unresolved；只许写在 judged: true 的线上。写档在 lineOutcomes.ts */
+  outcomeJudgement?: LineOutcomeJudgement;
 }
+export interface LineOutcomeJudgementItem { id: string; label: string; weight: number; when: Array<{ path: string; operator: string; value?: unknown }> }
+export interface LineOutcomeJudgementGroup { id: string; label: string; passScore: number; items: LineOutcomeJudgementItem[] }
+export interface LineOutcomeJudgement { note?: string; eventId: string; groups: LineOutcomeJudgementGroup[] }
 
 /** 参数化派生条件 compass.<id>（阶段 2a，各包 manifest.compassConditions）：已收束的计入线数 ≥ min；min 是整数或数值权威路径（运行时现读，热改有效）；
  * unlessLineClosedByWorldEvent：该线已被世界事件关闭时恒为 false（先判这一条、后计数）。 */
@@ -46,3 +51,6 @@ export const FAIL_ENDS_GAME: Readonly<Record<string, boolean>> = Object.fromEntr
 
 /** 包声明的参数化派生条件（编译器已查过 id 唯一、不是保留 id anyLineClosed）。 */
 export const COMPASS_CONDITIONS: readonly CompassCondition[] = (raw as unknown as { compassConditions: CompassCondition[] }).compassConditions;
+
+/** 各线的综合判定声明（nation-lines.json outcomeJudgement），键＝lineId；没声明的线不在其中。 */
+export const LINE_OUTCOME_JUDGEMENTS: Readonly<Record<string, LineOutcomeJudgement>> = Object.fromEntries(NATION_LINES.filter(line => line.outcomeJudgement).map(line => [line.lineId, line.outcomeJudgement as LineOutcomeJudgement]));

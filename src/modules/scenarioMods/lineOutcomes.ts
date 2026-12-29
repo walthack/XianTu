@@ -9,7 +9,8 @@ import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { orderedDoneEventIds, playerLedgerRules, type PlayerLedgerRules } from './playerLedgerRules';
 import { logError } from '../diagnostics/log';
 import { debugEnabled, debugLog } from '../diagnostics/debugLog';
-import { CONTENT_PACKS, CLOSURE_TALLY_LINE_IDS, FAILURE_CLOSURE_EVENTS, JUDGED_LINE_IDS, FAIL_ENDS_GAME } from '../contentPacks';
+import { CONTENT_PACKS, CLOSURE_TALLY_LINE_IDS, FAILURE_CLOSURE_EVENTS, JUDGED_LINE_IDS, FAIL_ENDS_GAME, LINE_OUTCOME_JUDGEMENTS } from '../contentPacks';
+import type { LineOutcomeJudgement } from '../contentPacks';
 
 export const lineOutcomeTiers = (): readonly string[] => GAME_NUMBERS.story.lineOutcome.tiers;
 
@@ -128,6 +129,8 @@ export interface SyncLineOutcomesOptions {
   rules?: PlayerLedgerRules;
   /** 持物等账本条件需要的存档；不传时沿用账本求值的缺省行为 */
   save?: unknown;
+  /** 测试夹具可替换综合判定表；缺省读各线包 nation-lines.json 的 outcomeJudgement */
+  judgements?: Readonly<Record<string, LineOutcomeJudgement>>;
 }
 
 /** 与事件变体相同：账本条件交现有求值器，flags 路径兼容嵌套及扁平场景旗标，仅 eq/neq。 */
@@ -147,12 +150,32 @@ function outcomeConditionHolds(condition: ScenarioCondition, runtime: unknown, s
     : condition.operator === 'neq' ? actual !== condition.value : false;
 }
 
-/** 把还没收束的判档线（lineClosed 为假）一律写成 tier；已收束的不动，非判档线不写。返回改动条数。世界事件 settlesOpenLinesAs 用（R-019）。 */
-export function settleOpenLines(runtime: unknown, tier: string, eventId?: string): number {
+export interface JudgementGroupScore { id: string; label: string; score: number; passScore: number; passed: boolean; items: Array<{ id: string; label: string; weight: number; met: boolean }> }
+/**
+ * 综合判定算分（纯读）：分项的 when 全成立才得它的 weight；每组得分都够 passScore 才是 resolved。
+ * 条件求值同规则表的 when（账本条件＋flags.* 的 eq/neq）；这里拿不到存档本体，item.*.held／attr.*／favor.*／unlock.* 读不到，别用。
+ */
+export function judgeLineOutcome(judgement: LineOutcomeJudgement, runtime: unknown, save?: unknown): { outcome: 'resolved' | 'unresolved'; groups: JudgementGroupScore[] } {
+  const groups = judgement.groups.map(group => {
+    const items = group.items.map(item => ({ id: item.id, label: item.label, weight: item.weight,
+      met: item.when.every(condition => outcomeConditionHolds(condition as ScenarioCondition, runtime, save)) }));
+    const score = items.reduce((sum, item) => sum + (item.met ? item.weight : 0), 0);
+    return { id: group.id, label: group.label, score, passScore: group.passScore, passed: score >= group.passScore, items };
+  });
+  return { outcome: groups.every(group => group.passed) ? 'resolved' : 'unresolved', groups };
+}
+
+/**
+ * 把还没判出成败的判档线一律写成 tier；已有结果的不动，非判档线不写。返回改动条数。世界事件 settlesOpenLinesAs 用（R-019）。
+ * 「还没判出成败」：声明了综合判定（outcomeJudgement）的线看有没有档位——它的 closedWhen 只管计数，过了收束点但判定拍还没到也算没判；
+ * 其余的线沿用 lineClosed（没有档位时退回 closedWhen）。
+ */
+export function settleOpenLines(runtime: unknown, tier: string, eventId?: string, judgements: Readonly<Record<string, LineOutcomeJudgement>> = LINE_OUTCOME_JUDGEMENTS): number {
   const rt = runtime as { flags?: Record<string, unknown> };
   let changed = 0;
   for (const lineId of judgedLineIds()) {
-    if (lineClosed(lineId, runtime)) continue;
+    const settled = Object.prototype.hasOwnProperty.call(judgements, lineId) ? readLineOutcome(rt.flags, lineId) !== undefined : lineClosed(lineId, runtime);
+    if (settled) continue;
     rt.flags ||= {};
     if (writeLineOutcome(rt.flags, lineId, tier, eventId)) changed += 1;
   }
@@ -167,20 +190,36 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
   for (const def of ((CONTENT_PACKS as { worldEvents?: Array<{ eventId: string; settlesOpenLinesAs?: string }> }).worldEvents) ?? []) {
     if (def.settlesOpenLinesAs) settles.set(def.eventId, def.settlesOpenLinesAs);
   }
-  if (!rules.lineOutcomes.length && !settles.size) return 0;
+  const judgementsByEvent = new Map<string, Array<[string, LineOutcomeJudgement]>>();
+  for (const [lineId, judgement] of Object.entries(opts.judgements ?? LINE_OUTCOME_JUDGEMENTS)) {
+    judgementsByEvent.set(judgement.eventId, [...(judgementsByEvent.get(judgement.eventId) || []), [lineId, judgement]]);
+  }
+  if (!rules.lineOutcomes.length && !settles.size && !judgementsByEvent.size) return 0;
   const rt = runtime as { flags?: Record<string, unknown> };
   const byEvent = new Map<string, PlayerLedgerRules['lineOutcomes']>();
   for (const rule of rules.lineOutcomes) byEvent.set(rule.eventId, [...(byEvent.get(rule.eventId) || []), rule]);
   let changed = 0;
-  for (const eventId of orderedDoneEventIds(runtime)) {
+  // 世界事件的 eventId 不在已知事件表里：不另外认的话，编年史里的开祭条目会被滤掉、只能从本关 completedEventIds 补在末尾，开祭与判定拍的先后就丢了（跨关后甚至读不到）。
+  for (const eventId of orderedDoneEventIds(runtime, new Set(settles.keys()))) {
     for (const rule of byEvent.get(eventId) || []) {
       if (rule.when && !rule.when.every(condition => outcomeConditionHolds(condition, runtime, opts.save))) continue;
       rt.flags ||= {};
       if (writeLineOutcome(rt.flags, rule.lineId, rule.outcome, eventId)) changed += 1;
     }
+    // 综合判定（nation-lines.json outcomeJudgement）：判定拍完成时算分写档；writeOnce 下已写过的不再动。
+    for (const [lineId, judgement] of judgementsByEvent.get(eventId) || []) {
+      if (readLineOutcome(rt.flags, lineId) !== undefined) continue;
+      const judged = judgeLineOutcome(judgement, runtime, opts.save);
+      rt.flags ||= {};
+      if (writeLineOutcome(rt.flags, lineId, judged.outcome, eventId)) {
+        changed += 1;
+        if (debugEnabled('identity')) debugLog('identity', `[收束] ${lineId} 综合判定 → ${judged.outcome}`, () => ({ lineId, eventId, groups: judged.groups }));
+      }
+    }
     // 旧档补写：开祭当下已由 startWorldEvent 结算过的档，这里各线都已收束，不再改。
+    // 按完成顺序走到开祭这一条时，排在它后面的判定拍还没轮到，带综合判定的线此刻没有档位 → 记成 tier；之后轮到判定拍时已有档位，不再改（开祭在先的旧档不会被补成 resolved）。
     const tier = settles.get(eventId);
-    if (tier !== undefined) changed += settleOpenLines(runtime, tier, eventId);
+    if (tier !== undefined) changed += settleOpenLines(runtime, tier, eventId, opts.judgements);
   }
   return changed;
 }

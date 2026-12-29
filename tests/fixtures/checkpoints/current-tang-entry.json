@@ -16663,7 +16663,8 @@
                 "event.qinglongsi_te_master.done": false,
                 "event.xiaozi_teleported_into_dayanta.done": false,
                 "character.xie_yi.status": "dead",
-                "branch.ningyu.farewell": "silent"
+                "branch.ningyu.farewell": "silent",
+                "line.han.outcome": "resolved"
               },
               "affinityGrantedEventIds": [],
               "canon": {
