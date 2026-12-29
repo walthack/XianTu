@@ -225,9 +225,10 @@ test('按危机态选全身立绘与背景：配置位在当幕美术配置里�
     SCENES[id].stages.forEach((_, i) => {
       const { dyn, D } = stageKit(id, i)
       for (const [state, o] of Object.entries(a.threat)) assert.deepEqual([dyn.art.threat[state].lead, dyn.art.threat[state].bg], [at(o.lead, i), at(o.bg, i)], `${id}#${i} ${state}：当幕动态表把配置位带给前端`)
-      for (const mode of ['pursue', 'guard', 'search', 'withdraw']) {
+      for (const mode of ['pursue', 'guard', 'hesitate', 'search', 'withdraw']) {
         const show = T.showFor(view(id, i, mode), D.ART[id]), o = a.threat[show.state.id] || {}
         assert.deepEqual([show.lead, show.bg], [at(o.lead, i) || a.lead, at(o.bg, i) || at(a.bg, i)], `${id}#${i} ${mode}：配了用配置的，没配用原图`)
+        if (show.lead) assert.ok(SCOPE.scenes.find((s) => s.id === id).acts[i].assetRefs.includes(`lead:${show.lead}`))
       }
     })
   }
@@ -241,6 +242,29 @@ test('按危机态选全身立绘与背景：配置位在当幕美术配置里�
     for (const k of [o.lead].flat().filter(Boolean)) assert.match(LOCK.files[`art/lead/${k}.webp`] || '', /^[a-f0-9]{64}$/, `${id} ${state} 立绘 ${k} 已登记`)
     for (const k of [o.bg].flat().filter(Boolean)) assert.match(LOCK.files[`art/scenes/${k}.png`] || '', /^[a-f0-9]{64}$/, `${id} ${state} 背景 ${k} 已登记`)
   }
+})
+
+test('内院追杀：三种危机态使用动作立绘和对应部位，脱险、收幕、结局还原', () => {
+  const id = 'v7:sudaji', { D, I } = stageKit(id, 0), cfg = I.charCfg('su_daji', id, 0)
+  const show = (mode, over) => T.showFor(view(id, 0, mode, over), D.ART[id])
+  const held = { field: { foe: { mode: 'pursue', status: ['受制'] } } }
+  for (const s of [show('pursue'), show('guard'), show('pursue', held)]) {
+    assert.equal(s.lead, 'su_daji_chase_v2')
+    // 取自 987 × 1400 原画的下颌、前手、后手、颈链、衣袖。
+    for (const [x, y, zone] of [[500, 493, 'head'], [260, 880, 'hands'], [905, 671, 'hands'], [507, 534, 'neck'], [360, 619, 'attire']])
+      assert.equal(I.zoneAt(cfg, x / 987, y / 1400, s.state.id).zone, zone, `${s.state.id} @ ${x},${y}`)
+  }
+  for (const s of [show(null), show('search'), show('withdraw'), show('pursue', { stage: { index: 0, done: true } }), show('guard', { ending: { title: '终' } })]) {
+    assert.equal(s.lead, 'su_daji')
+    assert.equal(I.zoneAt(cfg, 0.37, 0.44, s.state?.id).zone, 'hands')
+  }
+})
+
+test('另一角色只配危机态立绘即可换图，未配的状态仍用自己的常态图', () => {
+  const id = 'v7:yuncangfeng', { D } = stageKit(id, 0)
+  const art = { ...D.ART[id], threat: { fight: { lead: 'yun_cangfeng_guard' } } }
+  const lead = (mode) => T.showFor(view(id, 0, mode, { npc: { id: art.lead, name: '云苍峰' } }), art).lead
+  assert.deepEqual([lead('guard'), lead('pursue'), lead(null)], ['yun_cangfeng_guard', 'yun_cangfeng', 'yun_cangfeng'])
 })
 
 test('按危机态选图：同幕同神情 chase → fight → clear，配了图就换图，没配的态还原', () => {
