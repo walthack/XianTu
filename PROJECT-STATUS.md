@@ -11,7 +11,7 @@
 
 ## 2026-12-29 lint 与 mod:validate
 
-[PR #307](https://github.com/walthack/XianTu/pull/307) 已合并（`e67139b0`）。`lint:check` 既有 4 处报错清零。`mod:validate` 补上 `@` 别名后能跑，对 37 个内置关报 8 个失败：10 处事件完成旗标未在 `initialFlags` 声明，`lyl.luoyang_cloud_secret` 一处章节循环依赖，均未修。`if:validate` 仍缺 `axis-binding.json`。
+[PR #307](https://github.com/walthack/XianTu/pull/307) 已合并（`e67139b0`）。`lint:check` 既有 4 处报错清零。`mod:validate` 补上 `@` 别名后能跑，对 37 个内置关报 8 个失败：10 处事件完成旗标未在 `initialFlags` 声明，`lyl.luoyang_cloud_secret` 一处章节循环依赖，均未修。`if:validate` 仍缺 `axis-binding.json`。只动脚本和测试，未重新部署到 8095。
 
 ## 2026-12-29 8095 立绘截断修复
 
