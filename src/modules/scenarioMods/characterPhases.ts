@@ -1,9 +1,24 @@
-import { CONTENT_PACKS } from '../contentPacks';
+import { CONTENT_PACKS, packText } from '../contentPacks';
 import { debugLog } from '../diagnostics/debugLog';
-import { AFFINITY_MIN, AFFINITY_MAX, AFFINITY_TIERS, clampAffinity } from './affinityLadder';
+import { type AFFINITY_BAND_IDS, GAME_NUMBERS } from '../sceneModule/numbers';
+import { AFFINITY_MIN, AFFINITY_MAX, AFFINITY_TIERS, clampAffinity, tierOf } from './affinityLadder';
+import { relationshipOf } from './ledger/affinityIdentity';
 import { completedEventSet, evaluateLedgerCondition, phaseWindowStatus } from './ledgerConditions';
 
 export type AffinityBound = 'ceiling' | 'floor';
+export type AffinityBandId = typeof AFFINITY_BAND_IDS[number];
+
+/** 五档好感：九档按 affinity.bands.tiers 分组，档界由分组推出（加载时已校验每档恰好归一组）。 */
+export function affinityBandOf(value: number): AffinityBandId {
+  const tier = tierOf(value).id,
+    groups = GAME_NUMBERS.affinity.bands.tiers as Record<AffinityBandId, string[]>;
+  return (GAME_NUMBERS.affinity.bands.order as AffinityBandId[]).find((id) => groups[id].includes(tier))!;
+}
+/** 对此人行动的检定难度修正（正数更难）。哪些行动类吃它由 freeAction.classes.<类>.relationCheck 定。 */
+export const bandCheckModifier = (value: number): number =>
+  (GAME_NUMBERS.affinity.bands.checkModifier as Record<AffinityBandId, number>)[affinityBandOf(value)];
+/** 档名正文（内容包文本 affinity.band.<id>）。 */
+export const affinityBandLabel = (band: AffinityBandId): string => packText(`affinity.band.${band}`);
 interface Bounds {
   floor: number;
   ceiling: number;
@@ -13,7 +28,19 @@ interface PhaseRuntime {
   events?: Array<{ id: string }>;
   chronicle?: Array<{ stageId: string }>;
   characterPhases?: { v: 1; seen: Record<string, number> };
-  affinityJudge?: { stats?: Record<string, number> };
+  affinityJudge?: { stats?: Record<string, number>; bounds?: BoundLedger };
+}
+/** 触顶／触底通知，每人只留最近一条；seq 单调递增，界面按它取「这一拍新出的」。 */
+export interface AffinityBoundNotice {
+  seq: number;
+  bound: AffinityBound;
+  from: number;
+  to: number;
+  hintTextIds: string[];
+}
+interface BoundLedger {
+  seq: number;
+  by: Record<string, AffinityBoundNotice>;
 }
 type PhaseSave = { 世界?: { 状态?: { 剧本模组?: PhaseRuntime } } };
 const runtimeOf = (save: unknown) => (save as PhaseSave | undefined)?.世界?.状态?.剧本模组;
@@ -49,6 +76,7 @@ export function resolveCharacterPhases(save: unknown, actorId: string, staticCap
   let floor = AFFINITY_MIN,
     ceiling = Math.min(staticCap, AFFINITY_MAX);
   let completed: Set<string> | undefined;
+  const matched: Array<{ floorTier?: string; ceilingTier?: string; hintTextId?: string }> = [];
   for (const phase of CONTENT_PACKS.characterPhases?.phases ?? []) {
     if (!rt || phase.actorId !== actorId) continue;
     const seen = rt.characterPhases?.seen?.[phase.id] ?? rt.chronicle?.length ?? 0;
@@ -75,13 +103,26 @@ export function resolveCharacterPhases(save: unknown, actorId: string, staticCap
       continue;
     }
     phaseIds.push(phase.id);
+    matched.push(phase);
     for (const tag of phase.leverage ?? []) leverage.add(tag);
     if (phase.hintTextId) hintTextIds.add(phase.hintTextId);
     if (phase.floorTier) floor = Math.max(floor, AFFINITY_TIERS.find((t) => t.id === phase.floorTier)!.min);
     if (phase.ceilingTier) ceiling = Math.min(ceiling, AFFINITY_TIERS.find((t) => t.id === phase.ceilingTier)!.max);
   }
   const conflict = floor > ceiling;
+  // 触顶／触底时给玩家看的提示：只取真正卡住这一侧的阶段的；全局范围卡住的、区间冲突的没有阶段提示。
+  const hintsAt = (side: 'floorTier' | 'ceilingTier', edge: number) => [
+    ...new Set(
+      matched.flatMap((phase) => {
+        const tier = AFFINITY_TIERS.find((t) => t.id === phase[side]);
+        return !conflict && phase.hintTextId && tier && (side === 'floorTier' ? tier.min : tier.max) === edge
+          ? [phase.hintTextId]
+          : [];
+      }),
+    ),
+  ];
   return {
+    boundHintTextIds: { floor: hintsAt('floorTier', floor), ceiling: hintsAt('ceilingTier', ceiling) },
     floor: conflict ? AFFINITY_MIN : floor,
     ceiling: conflict ? AFFINITY_MAX : ceiling,
     phaseIds,
@@ -115,7 +156,7 @@ export function settleAffinityDelta(
   from: number,
   delta: number,
   opts: { staticCap?: number; bypassWindow?: boolean } = {},
-) {
+): { to: number; bound?: AffinityBound; hintTextIds?: string[] } {
   const bounds = resolveCharacterPhases(save, actorId, opts.staticCap);
   const rt = runtimeOf(save);
   if (bounds.conflict && rt) {
@@ -124,13 +165,46 @@ export function settleAffinityDelta(
     debugLog('story', '人物阶段好感区间冲突，本次只用全局范围', { actorId, phaseIds: bounds.phaseIds });
   }
   // 作者只能越过阶段，保留旧接口上限。
-  return applyDirectionalBounds(
+  const bypass = opts.bypassWindow === true && !bounds.conflict;
+  const result = applyDirectionalBounds(
     from,
     delta,
-    opts.bypassWindow === true && !bounds.conflict
-      ? { floor: AFFINITY_MIN, ceiling: Math.min(opts.staticCap ?? AFFINITY_MAX, AFFINITY_MAX) }
-      : bounds,
+    bypass ? { floor: AFFINITY_MIN, ceiling: Math.min(opts.staticCap ?? AFFINITY_MAX, AFFINITY_MAX) } : bounds,
   );
+  if (!result.bound) return result;
+  const hintTextIds = bypass ? [] : bounds.boundHintTextIds[result.bound];
+  if (rt) {
+    // 冻结的好感变化流不带 bound，截成 0 的也不进那条流：四个写入点和模型 add 的触顶／触底都在这里留一条，界面读它。
+    const ledger = (((rt.affinityJudge ??= {}).bounds ??= { seq: 0, by: {} }) as BoundLedger);
+    ledger.by[actorId] = { seq: ++ledger.seq, bound: result.bound, from, to: result.to, hintTextIds };
+  }
+  return { ...result, hintTextIds };
+}
+
+/** 触顶／触底提示正文：有阶段提示用阶段的，没有用通用句（{target}、{applied}＝这回实得的变化）。 */
+export function affinityBoundText(notice: Omit<AffinityBoundNotice, 'seq'>, target: string): string {
+  if (notice.hintTextIds.length) return notice.hintTextIds.map(packText).join('');
+  const applied = notice.to - notice.from;
+  return packText(`affinity.bound.${notice.bound}`)
+    .split('{target}')
+    .join(target)
+    .split('{applied}')
+    .join(`${applied > 0 ? '+' : ''}${applied}`);
+}
+/** 触顶／触底通知的当前序号；界面在发出一拍之前记下它。 */
+export const affinityBoundSeq = (save: unknown): number => Number(runtimeOf(save)?.affinityJudge?.bounds?.seq) || 0;
+/** 序号在 afterSeq 之后的通知（这一拍新出的）换成给玩家看的句子，按发生先后。 */
+export function affinityBoundLines(save: unknown, afterSeq: number): string[] {
+  const nameOf = (actorId: string) =>
+    String((relationshipOf(save as never, actorId)?.profile as { 名字?: unknown } | undefined)?.名字 || actorId);
+  const by = runtimeOf(save)?.affinityJudge?.bounds?.by;
+  if (!by || typeof by !== 'object') return [];
+  return Object.entries(by)
+    .filter(([, notice]) => notice?.seq > afterSeq && (notice.bound === 'ceiling' || notice.bound === 'floor'))
+    .sort((a, b) => a[1].seq - b[1].seq)
+    .map(([actorId, notice]) =>
+      affinityBoundText({ ...notice, hintTextIds: Array.isArray(notice.hintTextIds) ? notice.hintTextIds : [] }, nameOf(actorId)),
+    );
 }
 
 export function windowClosed(save: unknown, windowId: string) {

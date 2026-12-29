@@ -77,12 +77,21 @@ export function fullJudge(t, input = '') {
   const un = v => (Array.isArray(v) ? v.map(un) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/^[a-z]_/, ''), un(x)])) : v);
   const o = un(t), fx = l => (l || []).map(e => ({ op: '', target: '', value: '', ...e }));
   return {
-    understanding: 'readable', read: '', hidden: '', public: '', ask: 'none', route: 'talk', block: 'none', breach: false, tracks: [], touch: [], force: 'na', impacts: [], ...o,
+    dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], understanding: 'readable', read: '', hidden: '', public: '', ask: 'none', route: 'talk', block: 'none', breach: false, tracks: [], touch: [], force: 'na', impacts: [], ...o,
     acts: bindActs(readInput(input), o.acts || []).map(({ at, ...a }) => ({
-      ref: '', class: a.type !== 'deed' ? 'verbal' : ({ force: 'forced', unsure: 'unclear', ask: 'probe' })[o.force] || 'self',
+      outcome: 'done', ref: '', class: a.type !== 'deed' ? 'verbal' : ({ force: 'forced', unsure: 'unclear', ask: 'probe' })[o.force] || 'self',
       segment: at?.seg ?? 0, variant: '', context: null, ...a,
     })),
     stake: { kind: 'none', tier: 'concede', stat: '智谋', leverage: 'none', risk: 'low', share: 0, ...(o.stake || {}) },
     effects: fx(o.effects), great: fx(o.great),
+  };
+}
+
+// 明确给逐项分类，不从 o_force 推断。协议 9 的免骰未遂只填失败档。
+export function failedContact(j, costs = []) {
+  return {
+    ...j, b_acts: j.b_acts.map(a => ({ ...a, i_outcome: a.d_class === 'forced' ? 'failed' : 'done' })),
+    f_route: 'fail', q_dc: 0, r_result: { success: '', great: '', fail: '她侧身闪开，冷冷盯住他。', crit_fail: '' },
+    j_effects: [], k_great: [], s_fail: costs, t_critical: [],
   };
 }

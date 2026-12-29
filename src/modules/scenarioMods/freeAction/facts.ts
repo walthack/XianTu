@@ -4,6 +4,7 @@
  * 不收玩家原话、不收模型文字。事实行用词受 previewWangZheStayEnding 等关键词守卫约束，见 tests/freeActionFacts.test.mjs。
  */
 import { CONTENT_PACKS, packText } from '@/modules/contentPacks';
+import { GAME_NUMBERS } from '../../sceneModule/numbers';
 import { enabledVariants, freeActionConfig, resultKeysOf, variantSpecOf, type VariantSpec } from './config';
 import { aftermathConfig } from './outcomeEffects';
 import { tagsHaveDowngrade } from './itemUse';
@@ -138,6 +139,10 @@ export function validateFreeActionTexts(texts: Record<string, string> = CONTENT_
   for (const id of ['judge.aftermath.reason', 'judge.aftermath.effect', 'free.fact.aftermath.hp', 'free.fact.aftermath.downed', 'free.skill.label', 'free.talent.label', 'free.skill.none']) need(id, 'judgement');
   for (const outcome of Object.keys(aftermathConfig().gate.outcomeByResult)) need(`judge.aftermath.severity.${outcome}`, 'aftermath');
   for (const kind of ['worn', 'capped', 'floored']) need(`free.fact.affinity.${kind}`, 'affinity');
+  // 判定卡的难度分解、五档档名、触顶／触底通用句（PR-F）
+  for (const part of ['base', 'dangerTier', 'relation']) need(`free.judgement.difficulty.${part}`, 'judgement');
+  for (const band of GAME_NUMBERS.affinity.bands.order) need(`affinity.band.${band}`, 'affinity');
+  for (const bound of ['ceiling', 'floor']) need(`affinity.bound.${bound}`, 'affinity');
   need('free.why', 'why');
   need('free.why.self', 'why');
   for (const id of ['free.block.settled', 'free.block.refused', 'free.block.inventory.changed', 'free.block.inventory.unchanged', 'free.block.inventory.empty', 'free.block.inventory.item',

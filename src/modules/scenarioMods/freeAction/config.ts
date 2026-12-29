@@ -124,6 +124,8 @@ interface RawClass {
   defaults?: Record<string, unknown>;
   /** 地点危险档 id → 难度加值；没写的档、没写这张表的类都是 0（见 dangerTier.ts）。 */
   dangerTierShift?: Record<string, number>;
+  /** 这一类的检定吃不吃「与对象的情分」修正（affinity.bands.checkModifier，见 dangerTier.ts）；没写 = 不吃。 */
+  relationCheck?: boolean;
   intimacy?: IntimacyConfig;
   variants: Record<string, Record<string, unknown>>;
 }
@@ -318,6 +320,7 @@ export function validateFreeActionConfig(cfg: FreeActionConfig = freeActionConfi
   if (!Array.isArray(cfg.dangerTiers) || !cfg.dangerTiers.length || cfg.dangerTiers.some(tier => typeof tier !== 'string' || !tier) || new Set(cfg.dangerTiers).size !== cfg.dangerTiers.length) errors.push('dangerTiers 须为不重复的非空字符串数组');
   else if (!cfg.dangerTiers.includes(cfg.defaultDangerTier)) errors.push(`defaultDangerTier ${String(cfg.defaultDangerTier)} 不在 dangerTiers 里`);
   for (const [cls, raw] of Object.entries(cfg.classes)) {
+    if (raw.relationCheck !== undefined && typeof raw.relationCheck !== 'boolean') errors.push(`${cls}.relationCheck 须为布尔值`);
     if (raw.dangerTierShift === undefined) continue;
     if (!raw.dangerTierShift || typeof raw.dangerTierShift !== 'object' || Array.isArray(raw.dangerTierShift)) { errors.push(`${cls}.dangerTierShift 须为对象`); continue; }
     for (const [tier, shift] of Object.entries(raw.dangerTierShift)) {

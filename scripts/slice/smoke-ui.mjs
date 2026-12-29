@@ -6,6 +6,7 @@ import path from 'node:path'
 // 以后接入新立绘只改素材和 presentation.json，这里的预期跟着配置走。
 const PRESENT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/presentation.json', import.meta.url), 'utf8'))
 const INSPECT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/inspect.json', import.meta.url), 'utf8'))
+const FIGHT_SAMPLE = JSON.parse(readFileSync(new URL('../../tests/fixtures/slice-sudaji-fight.json', import.meta.url), 'utf8'))
 const first = (x) => (Array.isArray(x) ? x[0] : x) || ''
 // 内院第 0 幕背景上的实物热区（院门、廊下灯笼、石凳……）：从查看配置读，换图换热区时这里不用跟着改
 const YARD_HOTS = INSPECT.scenes['v7:sudaji'].hotspots.filter((h) => !h.when || !h.when.stages || h.when.stages.includes(0))
@@ -255,6 +256,36 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     await lead.evaluate((el) => el.decode())
     check('云苍峰长立绘', (await lead.getAttribute('src')).endsWith('/yun_cangfeng.webp'))
   }
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const touch = await page.context().browser().newPage({ hasTouch: true, viewport })
+    try {
+      touch.setDefaultTimeout(6000)
+      await touch.goto(base + '/?v7=v7%3Alvji_tent')
+      await touch.locator('[data-verb=act]').tap()
+      const buttons = touch.locator('.sl-modes button')
+      const boxes = await buttons.evaluateAll(keys =>
+        keys.map(key => {
+          const { width, height } = key.getBoundingClientRect()
+          return [width, height]
+        }),
+      )
+      check(
+        `触屏 ${viewport.width}px 两键各至少 44×44`,
+        await touch.evaluate(() => matchMedia('(pointer: coarse)').matches) &&
+          boxes.length === 2 && boxes.every(([w, h]) => w >= 44 && h >= 44),
+        JSON.stringify(boxes),
+      )
+      await touch.locator('#v7-speech').tap()
+      const field = touch.getByTestId('game-input')
+      const speech = await field.inputValue()
+      await field.press('F2')
+      check('触屏点对话加引号，F2 不切换', speech === '「」' && await field.inputValue() === speech)
+      await touch.locator('#v7-deed').tap()
+      check('触屏点动作退回空输入', await field.inputValue() === '')
+    } finally {
+      await touch.close()
+    }
+  }
   await go('lvji_tent')
   if (assets) await image('v7_lvji_tent_visit.jpg')
   await page.locator('[data-verb=act]').click()
@@ -377,8 +408,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   await page.locator('[data-verb=act]').click()
   const [side, sideResult] = await submit('lv_ji', '请问吕将军可曾收到信？')
   check(
-    '对副对象只作叙述',
-    side.target === 'lv_ji' && sideResult.kind === 'result' && !sideResult.roll,
+    '对副对象照裁判判词检定',
+    side.target === 'lv_ji' && sideResult.kind === 'result' && !!sideResult.roll,
   )
   const [none, low] = await submit('none', '可否听我一言？')
   check(
@@ -388,12 +419,10 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   mockJudge.understanding = 'uncertain'
   const [, ambiguous] = await submit('lv_zhi', '臣有个想法。')
   const confirm = page.getByTestId('judgement-roll')
-  check('歧义未选择前不可确认', ambiguous.kind === 'card' && await confirm.isDisabled())
-  await page.locator('input[name=v7-reading][value=wait]').check()
+  check('裁判给出检定即可确认', ambiguous.kind === 'card' && !await confirm.isDisabled())
   const [decision] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/resolve')), confirm.click()])
   const chosen = await decision.json()
-  check('选定未对外行动并结算一拍', decision.request().postDataJSON().reading === 'wait' &&
-    chosen.kind === 'result' && !chosen.roll && chosen.view.dyn.ver === ambiguous.view.dyn.ver + 1)
+  check('按裁判检定并结算一拍', chosen.kind === 'result' && !!chosen.roll && chosen.view.dyn.ver === ambiguous.view.dyn.ver + 1)
   await page.locator('#sc-box[data-turn-state=idle]').waitFor()
   mockJudge.understanding = 'readable'
   mockJudge.e_stake.risk = 'high'
@@ -452,6 +481,40 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   const detail = await page.getByTestId('hero-detail').innerText()
   check('离开营帐后保留吕冀简介，撤下当幕伤情', detail.includes('襄邑侯吕冀是太后吕雉之弟') && !detail.includes('重伤卧床'))
   await page.locator('#modal-close').click()
+  await checkBands(page, go, check, mockJudge)
+  await checkWindow(page, base, check, mockJudge)
+}
+
+// 五档情分（PR-F）：判定卡沿用裁判给出的最终难度；结果条的好感提示显示触顶。
+// 云苍峰一场起始好感在「有交情」档。触顶提示由拦截的结算回包注入（一场之内打不到上限），这里只验界面渲染；引擎何时产出见 tests/sliceAffinityBands.test.mjs。
+async function checkBands(page, go, check, mockJudge) {
+  await go('yuncangfeng')
+  if ((await page.locator('[data-verb=act]').getAttribute('aria-pressed')) !== 'true') await page.locator('[data-verb=act]').click()
+  Object.assign(mockJudge, { understanding: 'readable', f_route: 'check', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'none', risk: 'high' } })
+  await page.getByTestId('game-input').fill('云老哥，这笔买卖我是诚心来谈的。')
+  const [acted] = await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), page.getByTestId('send-button').click()])
+  const sent = await acted.json()
+  await page.getByTestId('judgement-roll').waitFor()
+  const factors = await page.locator('.judgement-preflight-factors').innerText()
+  check('云苍峰有交情时仍显示裁判难度，不二次修正',
+    sent.card.dc === 13 && factors.includes('裁判难度 13') && await page.getByTestId('card-relation').count() === 0)
+  const tip = '云苍峰好感已到上限，实得 +0'
+  const resolveUrl = (url) => url.pathname.endsWith('/resolve')
+  await page.route(resolveUrl, async (route) => {
+    const response = await route.fetch(), data = await response.json()
+    const last = [...(data.view?.feed || [])].reverse().find((it) => it.t === 'result')
+    if (last) last.tips = [...(last.tips || []), tip]
+    await route.fulfill({ response, json: data })
+  })
+  await page.getByTestId('judgement-roll').click()
+  await page.locator('#sc-box[data-turn-state=idle]').waitFor()
+  await page.unroute(resolveUrl)
+  const shown = page.getByTestId('flow-state').last().locator('.sl-tip.bound')
+  check(
+    '结果条出现触顶提示：好感提示标明已到上限与实得',
+    (await shown.count()) === 1 && (await shown.innerText()) === tip && !(await shown.evaluate((el) => el.classList.contains('down'))),
+    (await shown.count()) ? await shown.innerText() : '没有渲染',
+  )
 }
 
 // 危机态的画面：同一幕里不刷新页面，只改回包里的对方战术／状态与当幕按态选图的配置（测试替身图键），
@@ -476,7 +539,6 @@ async function checkThreat(page, check) {
     await input.fill('且慢。')
     const [response] = await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
     if ((await response.json()).kind === 'card') {
-      await page.getByTestId('card-cost').first().waitFor()
       await page.getByTestId('judgement-roll').click()
     }
     await page.locator('#sc-box[data-turn-state=idle]').waitFor()
@@ -621,15 +683,18 @@ async function checkThreat(page, check) {
     original.lead.endsWith(`/${YARD.lead}.webp`) && original.text.includes('一手抬在胸前'),
     original.text.slice(0, 30),
   )
-  // 同一交战态换回真实配置，实点动作图的前手，姿势专文从首层开始。
+  // 同一交战态换回真实配置，实点胸前、腰侧两手，姿势专文从首层开始。
   await turn({ mode: 'guard', tactic: '守势', status: [] })
-  check('同幕换回动作图，恢复局部遮罩', (await portrait()).masked)
+  await ready()
+  const guard = await portrait()
+  check('交战图等比入框，先遮罩再投光，边缘点穿', guard.fits && guard.masked === FIGHT_SAMPLE.masked && guard.glow && guard.through, JSON.stringify(guard))
   const attire = await look('attire'),
-    hands = await look('hands', [260 / 987, 880 / 1400])
+    hands = await look('hands', FIGHT_SAMPLE.points.hands[0]),
+    waist = await look('hands', FIGHT_SAMPLE.points.hands[1])
   await page.keyboard.press('Escape')
   check(
-    '交战时换回动作图：实点前手读到探手封招，衣着也按交战态读取',
-    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('一手向前探出'),
+    '交战时换回动作图：实点两手续读封挡和蓄势，衣着也按交战态读取',
+    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('狐裘绕过腰带') && hands.text.includes('一手横在胸前') && waist.text.includes('掌心朝外'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
   // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈
@@ -723,4 +788,96 @@ async function checkThreat(page, check) {
     JSON.stringify(clear),
   )
   await page.unroute(actUrl)
+}
+
+// 新上下文从洛都城内开档，按钮、确认、换幕和读档走真实接口。只替换裁判票与临时档骰序。
+async function checkWindow(page, base, check, judge) {
+  const browser = page.context().browser()
+  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' })
+  p.setDefaultTimeout(8000)
+  const errors = []
+  p.on('pageerror', e => errors.push(e.message))
+  const shot = async name => {
+    await p.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all([...document.images].filter(i => i.src && i.offsetWidth).map(i => i.decode().catch(() => null)))
+    })
+    const dir = process.env.SLICE_SCREENSHOT_DIR
+    await p.screenshot({ animations: 'disabled', ...(dir ? { path: path.join(dir, name + '.png') } : {}) })
+  }
+  const click = sel => p.locator(sel).click()
+  const tid = name => p.getByTestId(name)
+  const advance = async intro => {
+    if (intro) await p.locator('[data-page]').last().click()
+    await click('#v7-adv')
+    await Promise.all([p.waitForResponse(r => r.url().endsWith('/stage')), click('#v7-adv')])
+    await p.locator('#sc-box[data-turn-state=idle]').waitFor()
+  }
+  async function play(text, track) {
+    Object.assign(judge, { f_route: 'check', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'none', risk: 'high' },
+      tracks: [track], impacts: [{ id: 'lv_zhi', tier: 2, ev: text.slice(0, 8) }] })
+    if (!(await tid('game-input').isVisible())) await click('[data-verb=act]')
+    if (await p.locator('[data-tgt=lv_zhi]').count()) await click('[data-tgt=lv_zhi]')
+    await tid('game-input').fill(text)
+    await tid('send-button').click()
+    await tid('judgement-roll').waitFor()
+    if (track === 'hook_private_talk') {
+      const factors = await p.locator('.judgement-preflight-factors').innerText()
+      check('深交 · 保留裁判难度，不重复计入情分', factors.includes('裁判难度 13') && await tid('card-relation').count() === 0)
+      await shot('03-relation')
+    }
+    await tid('judgement-roll').click()
+    await p.locator('#sc-box[data-turn-state=idle]').waitFor()
+  }
+  try {
+    await p.goto(base + '/?v7=1', { waitUntil: 'networkidle' })
+    await click('#nation-index [data-nation=han]')
+    await tid('map-goto-city').click()
+    await tid('map-enter-city').click()
+    await click('[data-node=lvji]')
+    const preset = tid('start-band')
+    check('入口 · 四档默认平常', await preset.inputValue() === 'neutral' && await preset.locator('option').count() === 4)
+    await preset.selectOption('veryHigh')
+    await shot('01-entry')
+    await click('[data-enter="v7:lvji_tent"]')
+    await tid('trial').waitFor()
+    check('深交 · 试玩预设标记', (await tid('trial').innerText()).includes('深交'))
+    await shot('02-preset')
+    await play('臣愿当面说明北宫异动的来由，可否入夜再谈？', 'hook_private_talk')
+    const tip = tid('flow-state').last().locator('.sl-tip').first()
+    check('深交 · 实际好感变化', (await tip.innerText()).includes('吕雉好感 +'))
+    await shot('04-affinity')
+    await advance(false)
+    await play('臣已回绝剑玉姬，今夜你我各行其便，彼此留一线照应。', 'private_pact')
+    await tid('aid-card').waitFor()
+    check('长秋密约 · 三项互斥按钮', await p.locator('[data-aid]').count() === 3)
+    check('不可改选提示完整可见', await tid('aid-card').evaluate(el => el.scrollHeight <= el.clientHeight + 1))
+    await shot('05-choice')
+    await click('#aid-toggle')
+    check('可暂收暗助卡继续互动', await tid('game-input').isVisible())
+    await click('#aid-toggle')
+    const [response] = await Promise.all([p.waitForResponse(r => r.url().endsWith('/aid')), click('[data-aid=north_standdown]')])
+    const picked = await response.json()
+    check('暗助落账，选择卡消失', picked.ok && !picked.view.aidChoice && picked.view.window.aid.includes('暗中按兵'))
+    const replay = await p.request.post(base + '/api/v7/aid', { data: response.request().postDataJSON() })
+    const data = await replay.json()
+    check('按钮请求实际重放不重记', data.replay && data.view.ver === picked.view.ver)
+    await advance(false)
+    await tid('arrival').waitFor()
+    check('复道遇伏 · 气血实损', (await tid('arrival').innerText()).includes('实损 15'))
+    await shot('06-ambush')
+    await advance(true)
+    const lines = await tid('arrival').innerText()
+    check('永安宫 · 按兵降难，失败减半', lines.includes('吕雉已令北宫巡卫按兵') && lines.includes('少损 8') && lines.includes('实损 8'), lines)
+    await shot('07-assault')
+    await click('[data-menu=hero]')
+    await click('[data-hero=lv_zhi]')
+    const detail = await tid('hero-detail').innerText()
+    check('关窗 · 人物栏与常驻标记', ['当前处境','已得承诺','私下约定','暗助状态','窗口状态','宫变已了 · 暗助「暗中按兵」已兑现'].every(t => detail.includes(t)) && await tid('trial').isVisible())
+    await shot('08-closed')
+    check('宫变窗口无页面异常', !errors.length, errors.join('；'))
+  } catch (error) {
+    await shot('window-error')
+    throw new Error(error.message + errors.join('；'))
+  } finally { await p.close() }
 }

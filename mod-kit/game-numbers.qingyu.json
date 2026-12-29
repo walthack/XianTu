@@ -665,6 +665,44 @@
       "lowMax": -10,
       "highMin": 40
     },
+    "bands": {
+      "note": "五档好感（人物关系方案 PR-F）：把九档按 order 的顺序分成五组，每组在九档顺序上连续，档界由分组推出，不另写数字。checkModifier＝对此人行动的检定难度修正（正数更难，负数更易），只作用于 freeAction.classes.<类>.relationCheck 为 true 的行动类。档名正文在内容包文本 affinity.band.<id>。",
+      "order": [
+        "veryLow",
+        "low",
+        "neutral",
+        "high",
+        "veryHigh"
+      ],
+      "tiers": {
+        "veryLow": [
+          "nemesis",
+          "grudge"
+        ],
+        "low": [
+          "hostile",
+          "wary"
+        ],
+        "neutral": [
+          "stranger",
+          "acquainted"
+        ],
+        "high": [
+          "trusted",
+          "close"
+        ],
+        "veryHigh": [
+          "sworn"
+        ]
+      },
+      "checkModifier": {
+        "veryLow": 2,
+        "low": 1,
+        "neutral": 0,
+        "high": -1,
+        "veryHigh": -2
+      }
+    },
     "thresholds": {
       "intimacyShallow": 20,
       "intimacyDeep": 60,
@@ -996,6 +1034,7 @@
     "classes": {
       "physical": {
         "label": "肢体冲突",
+        "relationCheck": false,
         "defaults": {
           "route": "judge",
           "kind": "combat",
@@ -1115,6 +1154,7 @@
       },
       "verbal": {
         "label": "言语施压",
+        "relationCheck": true,
         "defaults": {
           "route": "judge",
           "kind": "social",
@@ -1318,6 +1358,7 @@
       },
       "cast": {
         "label": "施术",
+        "relationCheck": true,
         "defaults": {
           "route": "judge",
           "kind": "craft",
@@ -1408,6 +1449,7 @@
       },
       "solo": {
         "label": "自修",
+        "relationCheck": false,
         "defaults": {
           "enabled": true,
           "target": "none",
@@ -1458,6 +1500,7 @@
       },
       "field": {
         "label": "场面",
+        "relationCheck": false,
         "defaults": {
           "enabled": true,
           "target": "none",

@@ -1,5 +1,5 @@
 {
-  "version": "2b9a2586e2e8e4ee",
+  "version": "5b95aba644d028f6",
   "contracts": [
     {
       "meta": {
@@ -32157,7 +32157,7 @@
     "free.fact.protected": "{target}的伤到此为止，不会更重，更不会因此丧命。",
     "free.fact.affinity.worn": "这类举动{target}已领受过几回，不再添新的亲近。",
     "free.fact.affinity.floored": "{target}对{player}的好感已到当前下限。",
-    "free.fact.affinity.capped": "{target}对{player}眼下的亲近已到此刻所能到的顶，这回没有更近一步。",
+    "free.fact.affinity.capped": "{target}对{player}眼下的亲近已到此刻所能到的顶。",
     "free.fact.gate.not_present": "{target}此刻不在眼前，这一下落了空。",
     "free.fact.gate.scene_active": "此刻有紧要的交锋在身，顾不上这件事。",
     "free.fact.gate.low_goodwill": "{target}对{player}戒备太深，不肯接受。",
@@ -32342,7 +32342,17 @@
     "free.skill.label": "正典技能·{name}",
     "free.talent.label": "天赋·{name}",
     "free.skill.none": "未掌握相关技能或天赋（无加成）",
-    "free.receipt.affinity": "亲近未再加深：{facts}",
+    "free.receipt.affinity": "{facts}",
+    "affinity.band.veryLow": "交恶",
+    "affinity.band.low": "冷淡",
+    "affinity.band.neutral": "平常",
+    "affinity.band.high": "有交情",
+    "affinity.band.veryHigh": "深交",
+    "affinity.bound.ceiling": "{target}的好感已到眼下的上限，这回实得 {applied}。",
+    "affinity.bound.floor": "{target}的好感已到眼下的下限，这回实得 {applied}。",
+    "free.judgement.difficulty.base": "基础难度",
+    "free.judgement.difficulty.dangerTier": "此地戒备",
+    "free.judgement.difficulty.relation": "与{target}的情分（{band}）",
     "line.taiquan.locked.title": "太泉古阵 · 时机未到",
     "line.taiquan.locked.realm": "王哲的托付还记着：「等你的修为突破六阳后，往苍澜的太泉古阵去一趟。」「如果未达六阳之境，根本无法进入太泉古阵。」六阳，差不多就是第五级坐照的修为——眼下还没到。",
     "line.taiquan.locked.lines": "手头的事还没了结。至少还得先了结{X}处的大事，才腾得出手。",
@@ -35250,7 +35260,87 @@
       "countsTowardClosedLines": true,
       "failureClosureEvents": [],
       "judged": true,
-      "failEndsGame": false
+      "failEndsGame": false,
+      "outcomeJudgement": {
+        "note": "总策划／开发细化（2026-12-29，12-30 按 Codex 复核调整），不是用户逐项定案。用户 2026-12-29 22:59 只定了时机（汉线结束时综合判定）和既定局势（压住黑魔海、守住吕雉的身份）；下面的分项、权重、及格分是开发按现有可读信号拟的，可直接改这里。done.<事件> 只在玩家亲历时成立，场外自行了结的不算。不收开场就算完成的拍（定陶关 s01_01–s01_04 进关即完成，读它们等于白送分）。",
+        "eventId": "lyg.event.han_succession_10_beat",
+        "groups": [
+          {
+            "id": "heimohai",
+            "label": "压住黑魔海",
+            "passScore": 2,
+            "items": [
+              {
+                "id": "yunshi_gold_defended",
+                "label": "亲自带人反击劫走云氏金铢的龙宸杀手",
+                "weight": 1,
+                "when": [
+                  {
+                    "path": "done.lyl.event.s05_09",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "changqiu_held",
+                "label": "亲自守住长秋宫台阶",
+                "weight": 1,
+                "when": [
+                  {
+                    "path": "done.lyl.event.changqiu_palace_defense",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "age_held",
+                "label": "亲自看住阿阁不让移宫",
+                "weight": 1,
+                "when": [
+                  {
+                    "path": "done.lyl.event.lvfengxian_breaks_line",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "lvzhi_identity",
+            "label": "守住吕雉的身份",
+            "passScore": 2,
+            "items": [
+              {
+                "id": "lvji_sentence_presided",
+                "label": "亲自持懿旨到永巷主持处置吕冀",
+                "weight": 1,
+                "when": [
+                  {
+                    "path": "done.lyg.event.s01_09",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "lvji_sentence_clean",
+                "label": "永巷处置程序完整、没留礼法争议",
+                "weight": 1,
+                "when": [
+                  {
+                    "path": "knows.player.knowledge.player.lyg.s01_09.procedure_witnessed",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "lineId": "tang",

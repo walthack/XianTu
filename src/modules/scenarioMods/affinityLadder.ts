@@ -1,6 +1,6 @@
 import { gameTimeMinutes } from '@/utils/time';
 import { splitRecordPath } from './ledger/affinityIdentity';
-import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { type AFFINITY_TIER_IDS, GAME_NUMBERS } from '../sceneModule/numbers';
 import { claimsIntimateTitle, claimsJoinedRelation } from './acquaintanceLedger';
 /**
  * 好感阶梯（R3-9 / R3 项 5「好感分阶段化」）——`社交.关系.<NPC>.好感度` 的**单一真值源**。
@@ -16,9 +16,7 @@ import { claimsIntimateTitle, claimsJoinedRelation } from './acquaintanceLedger'
  * 角色画像、阶段人格、动机锚、知识门禁、正典边界都不在此处，也不可被好感改写。
  */
 
-export type AffinityTierId =
-  | 'nemesis' | 'grudge' | 'hostile' | 'wary' | 'stranger'
-  | 'acquainted' | 'trusted' | 'close' | 'sworn';
+export type AffinityTierId = typeof AFFINITY_TIER_IDS[number];
 
 /** 三档姿态：表现层（R3-9）消费的粒度。LLM 只看姿态，不看八档。 */
 export type AffinityStance = 'low' | 'mid' | 'high';
@@ -36,26 +34,31 @@ export interface AffinityTier {
   desc?: string;
 }
 
-/** 档位区间取自 game-numbers.affinity.tiers（按档 id）。 */
-const tierRange = (id: AffinityTierId) => ({ min: GAME_NUMBERS.affinity.tiers[id][0], max: GAME_NUMBERS.affinity.tiers[id][1] });
-
 const tierDesc = (id: AffinityTierId) => {
   const desc = (GAME_NUMBERS.affinity.tierDesc as Partial<Record<AffinityTierId, string>>)[id];
   return typeof desc === 'string' && desc ? { desc } : {};
 };
 
 /** 九档阶梯。区间连续且不重叠，覆盖 [-100, 100]。数值与描述在 game-numbers.affinity。 */
-export const AFFINITY_TIERS: readonly AffinityTier[] = [
-  { id: 'nemesis', name: '不共戴天', ...tierRange('nemesis'), ...tierDesc('nemesis'), stance: 'low', gist: '已认定必须除掉你' },
-  { id: 'grudge', name: '积怨已久', ...tierRange('grudge'), ...tierDesc('grudge'), stance: 'low', gist: '结下深仇，不愿善罢甘休' },
-  { id: 'hostile', name: '敌意', ...tierRange('hostile'), ...tierDesc('hostile'), stance: 'low', gist: '视你为对手，可谈但每句都在算计' },
-  { id: 'wary', name: '戒备', ...tierRange('wary'), ...tierDesc('wary'), stance: 'low', gist: '不信任，保持距离' },
-  { id: 'stranger', name: '陌路', ...tierRange('stranger'), ...tierDesc('stranger'), stance: 'mid', gist: '无所谓，按公事公办' },
-  { id: 'acquainted', name: '相识', ...tierRange('acquainted'), ...tierDesc('acquainted'), stance: 'mid', gist: '认得你，愿意搭话' },
-  { id: 'trusted', name: '信重', ...tierRange('trusted'), ...tierDesc('trusted'), stance: 'high', gist: '把你算进自己的盘子里' },
-  { id: 'close', name: '亲厚', ...tierRange('close'), ...tierDesc('close'), stance: 'high', gist: '关系本身有分量' },
-  { id: 'sworn', name: '生死', ...tierRange('sworn'), ...tierDesc('sworn'), stance: 'high', gist: '你在其底线之内' },
+const tierDefinitions = [
+  { id: 'nemesis', name: '不共戴天', stance: 'low', gist: '已认定必须除掉你' },
+  { id: 'grudge', name: '积怨已久', stance: 'low', gist: '结下深仇，不愿善罢甘休' },
+  { id: 'hostile', name: '敌意', stance: 'low', gist: '视你为对手，可谈但每句都在算计' },
+  { id: 'wary', name: '戒备', stance: 'low', gist: '不信任，保持距离' },
+  { id: 'stranger', name: '陌路', stance: 'mid', gist: '无所谓，按公事公办' },
+  { id: 'acquainted', name: '相识', stance: 'mid', gist: '认得你，愿意搭话' },
+  { id: 'trusted', name: '信重', stance: 'high', gist: '把你算进自己的盘子里' },
+  { id: 'close', name: '亲厚', stance: 'high', gist: '关系本身有分量' },
+  { id: 'sworn', name: '生死', stance: 'high', gist: '你在其底线之内' },
 ] as const;
+
+// 保持档位对象的引用稳定，热改区间后，既有引用与 tierOf 都读到新边界。
+export const AFFINITY_TIERS: readonly AffinityTier[] = tierDefinitions.map(tier => ({
+  ...tier,
+  ...tierDesc(tier.id),
+  get min() { return GAME_NUMBERS.affinity.tiers[tier.id][0]; },
+  get max() { return GAME_NUMBERS.affinity.tiers[tier.id][1]; },
+}));
 
 /** 姿态边界：low ≤ -10 ＜ mid ＜ 40 ≤ high。与上表 stance 列一致。 */
 export const STANCE_LOW_MAX = GAME_NUMBERS.affinity.stance.lowMax;

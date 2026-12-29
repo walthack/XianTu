@@ -161,6 +161,7 @@ html, body { margin: 0; height: 100%; background: #15110e; overflow: hidden; }
 .ui-new .judgement-preflight-factors { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .ui-new .judgement-preflight-factors span { padding: 2px 8px; border-radius: 4px; background: #4a3c28; font-size: .85em; }
 .ui-new .judgement-preflight-factors span.dc { background: #6b3a22; }
+.ui-new .judgement-preflight-factors span.rel { background: #3a3324; color: #ffe9a8; box-shadow: inset 0 0 0 1px #a88a4e; font-weight: 700; }
 .ui-new .judgement-preflight-factors span.tier-great { background: #7a5a16; color: #ffe9a8; } .ui-new .judgement-preflight-factors span.tier-success { background: #2f4a2f; color: #d8ead6; } .ui-new .judgement-preflight-factors span.tier-fail { background: #5a2a22; color: #f1c9c0; }
 
 .ui-new .judgement-preflight-factors span.tier-crit_fail { background: #6e1512; color: #f0d48a; box-shadow: inset 0 0 0 1px #a88a4e; letter-spacing: .08em; }
@@ -251,6 +252,7 @@ html, body { margin: 0; height: 100%; background: #15110e; overflow: hidden; }
 
 .ui-new .sl-tip { flex: none; padding: 0 .7em; border: 1px solid #a88a4e; border-radius: 999px; color: #ffe9a8; background: rgba(122, 90, 22, .38); letter-spacing: .04em; white-space: nowrap; }
 .ui-new .sl-tip.down { border-color: #8a3a30; color: #f1c9c0; background: rgba(110, 21, 18, .38); }
+.ui-new .sl-tip.bound { border-style: dashed; }
 .ui-new .sl-tips { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); margin-top: calc(4 * var(--u)); }
 
 .ui-new .sl-track.goal .s { color: var(--color-text); font-size: .92em; }
@@ -545,6 +547,14 @@ html.sl-fixed .ui-new .un-cmd .pq.sl-insp-on { font-size: 18px; gap: 2px; }
   font: inherit; color: var(--un-sub); padding: .35em .65em; letter-spacing: .08em;
   background: none; border: 0; cursor: pointer; white-space: nowrap;
 }
+@media (pointer: coarse) {
+  /* 固定画布会整体缩放，反算点击区并给亚像素舍入留出 1px。 */
+  .ui-new .sl-modes button {
+    --touch-size: max(44px, calc(45px / var(--sl-fit, 1)));
+    min-width: var(--touch-size);
+    min-height: var(--touch-size);
+  }
+}
 .ui-new .sl-modes button:hover { color: var(--un-acc); }
 .ui-new .sl-modes button[aria-pressed=true] {
   color: #ffe9a8; background: rgba(168, 138, 78, .24); box-shadow: inset 0 -2px var(--un-acc);
@@ -554,3 +564,25 @@ html.sl-fixed .ui-new .un-cmd .pq.sl-insp-on { font-size: 18px; gap: 2px; }
 .ui-new #v7-syntax:empty { display: none; }
 .ui-new .sl-inp:has(.sl-modes) input:focus { outline: 1px solid var(--un-line); outline-offset: .1em; }
 .ui-new .sl-inp:has(.sl-modes) + #v7-syntax { align-self: flex-start; background: rgba(20, 16, 12, .9); padding: .2em .5em; }
+
+/* 宫变窗口，沿用乌木底色与金线。 */
+.ui-new .sl-preset, .ui-new .sl-trial { display: inline-flex; align-items: center; gap: .8em; color: #f4d392; }
+.ui-new .sl-preset select, .ui-new .sl-trial { padding: .3em .7em; border: 1px solid #947342; background: #221d17; color: #f4d392; font: inherit; }
+.ui-new .sl-window { position: absolute; z-index: 3; box-sizing: border-box; overflow: auto; max-height: 94%; padding: 1.35em 1.6em; border: 1px solid #a98750; box-shadow: inset 0 0 0 4px #181611, inset 0 0 0 5px #59452e, 0 12px 40px #0008; background: linear-gradient(130deg,#29241efa,#121414f7); color: #e4d7c4; line-height: 1.65; font-size: clamp(14px, calc(17 * var(--u)), 20px); pointer-events: auto; }
+.ui-new .sl-window h3, .ui-new .sl-window b { margin: 0; font: 1.4em var(--un-font-title); color: #f9d997; letter-spacing: .12em; }
+.ui-new .sl-window p { margin: .7em 0; }
+.ui-new .sl-window strong { display: block; color: #e5c587; }
+.ui-new .sl-choice { top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(92%, 68em); font-size: clamp(14px, calc(16 * var(--u)), 19px); line-height: 1.5; padding: 1em 1.4em; }
+.ui-new .sl-choice > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8em; margin: .7em 0; }
+.ui-new .sl-choice button { display: flex; flex-direction: column; gap: .55em; text-align: left; background: #372f25; border: 1px solid #806339; padding: 1em; font: inherit; color: inherit; cursor: pointer; }
+.ui-new .sl-choice button:hover, .ui-new .sl-choice button:focus-visible { background: #54412a; border-color: #f7d392; }
+.ui-new .sl-choice small { color: #d9c4a3; }
+.ui-new .sl-choice #aid-toggle, .ui-new .sl-reopen { float: right; padding: .15em .7em; color: #f9d997; background: #33281c; border: 1px solid #917447; cursor: pointer; pointer-events: auto; }
+.ui-new .sl-reopen { position: absolute; top: 0; right: 0; font: inherit; }
+.ui-new .un-over:has(.sl-choice, .sl-arrival) .sl-track { visibility: hidden; }
+.ui-new .sl-arrival { left: 1%; top: 3%; width: min(48%, 31em); }
+.ui-new .sl-check { margin-top: .85em; padding: .65em 0; border-block: 1px solid #685539; }
+@media(max-width: 820px) {
+  .ui-new .sl-choice > div { grid-template-columns: 1fr; }
+  .ui-new .sl-arrival { width: 60%; }
+}

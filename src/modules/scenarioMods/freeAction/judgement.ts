@@ -14,7 +14,7 @@ import { CONTENT_PACKS, packText } from '@/modules/contentPacks';
 import { currentActorLevel } from '../actorLevels';
 import { namingChapter } from '../ledger/naming';
 import { freeActionConfig, type VariantSpec } from './config';
-import { adjustedDifficulty } from './dangerTier';
+import { difficultyPartsOf } from './dangerTier';
 import { whyNowText, whySelfText } from './facts';
 import { skillTalentFactors } from './skillMatch';
 import { maiguFactors } from './maigu';
@@ -44,7 +44,7 @@ export function freeActionText(spec: VariantSpec, targetName: string): string {
 export function buildFreeActionJudgementProposal(
   save: SaveData, currentTurn: number, ticket: FreeActionTicket, spec: VariantSpec, names: { player: string; target: string },
 ): JudgementProposal {
-  const kind = spec.kind!, root = save as any, difficulty = adjustedDifficulty(save, ticket, spec);
+  const kind = spec.kind!, root = save as any, difficultyParts = difficultyPartsOf(save, ticket, spec), difficulty = difficultyParts.reduce((sum, part) => sum + part.value, 0);
   const data = calculateTurnJudgementData(root?.角色?.身份?.先天六司, root?.角色?.身份?.后天六司, root?.角色?.位置);
   const factors: JudgementFactor[] = [
     // 调息疗伤（applyRecovery）不吃“重伤”减值：越伤越难治是底座 bug（2026-10-19 用户定）。
@@ -72,6 +72,7 @@ export function buildFreeActionJudgementProposal(
     target: ticket.targetId ?? undefined,
     whyNow: (ticket.targetId || spec.target !== 'none' ? whyNowText : whySelfText)({ ...names, label: spec.label }),
     difficulty: { band: bandFor(difficulty), value: difficulty },
+    difficultyParts,
     factors,
     stakes: {
       perfect: stake('perfect'), greatSuccess: stake('greatSuccess'), success: stake('success'),

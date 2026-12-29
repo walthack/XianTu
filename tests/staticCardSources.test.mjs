@@ -50,7 +50,8 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
   // 23987 → 23985：剑玉姬、泉玉姬两条好感上限按定案移除（规则库 R-033／R-063，上限放开到 100），它们的 affinityCaps.reason 随之从来源清单里消失。
   // 23985 → 23986：旧提示词「与玩家」一行在存档没有关系名时只写好感（PR #293 复审 P1-6），多一条固定文字「与玩家：好感」。
   // PR-C 移除九条 reason（其中两条 FP）和剑玉姬禁令，蛇夫人新增投奔前姿态。
-  assert.equal(actual.length, 23977);
+  // 23977 → 23978：04b 关启程按钮文字按关覆盖（stageMeta departureLabel「随弥骨去峒里的住处安顿」，总策划 2026-12-29 代定），按抽取基线登记，无剧透裁定。
+  assert.equal(actual.length, 23978);
   assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 549]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
   assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);
@@ -332,7 +333,7 @@ test('37 关加 CONTENT_PACKS.stages，秦包主角 14 条跨线记忆逐条登�
         r.text.includes('在舞都安顿'),
     ),
   );
-  assert.deepEqual(count(actual, 'kind', ['railExtraBeats', 'stageMeta', 'storyAxis']), [492, 136, 44]);
+  assert.deepEqual(count(actual, 'kind', ['railExtraBeats', 'stageMeta', 'storyAxis']), [492, 137, 44]);
 });
 
 test('后台、场景宿主、意图和拍子判定的发送出口与冻结叙事回读', () => {
