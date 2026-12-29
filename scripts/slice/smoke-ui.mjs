@@ -507,8 +507,12 @@ async function checkThreat(page, check) {
       !/像是全不设防|这副闲散的样子|松松闲闲/.test(lullHands.text + lullHands2.text + lullAttire.text),
     [lullHands, lullHands2, lullAttire].map((x) => x.text.slice(0, 20)).join('｜'),
   )
+  const whoHere = async () => ((await page.locator('.who-here').count()) ? await page.locator('.who-here').innerText() : '')
+  const hereLull = await whoHere()
   await turn({ mode: 'withdraw', tactic: '已退走', status: [] }, ART)
   const clear = await now()
+  const hereClear = await whoHere()
+  check('底栏「在场」：搜寻时仍列她，退走后不再列她（无人可列就不显示这一栏）', hereLull.includes('苏妲己') && hereClear === '', `${hereLull}｜${hereClear}`)
   const clearHands = await look('hands'),
     clearAttire = await look('attire')
   const deep = [(await look('hands')).text]

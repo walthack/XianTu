@@ -1813,14 +1813,17 @@ export function createShell(window, boot) {
         : h
           ? `${h.country}·${h.name}`
           : '晋·建康'
+    // 对方已退走的不列；被隔在后头没走的照列。一个人也不剩就不显示这一栏
+    const here = v
+      ? castNow(v)
+          .who.filter((w) => !(w.id === v.npc.id && T.gone(v)))
+          .map((w) => PEOPLE[w.id].name)
+          .join('、')
+      : ''
     $('bar').innerHTML =
       `<b>${esc(where)}</b><span>${esc(v ? v.clock : st.layer === 'city' ? '城内图' : '六朝大地图')}</span>${
-        v
-          ? `<span class="who-here">在场　${esc(
-              castNow(v)
-                .who.map((w) => PEOPLE[w.id].name)
-                .join('、'),
-            )}</span>`
+        here
+          ? `<span class="who-here">在场　${esc(here)}</span>`
           : ''
       }<span class="sp"></span>` +
       stat('气血', hp ? hp.hp : null, hp ? hp.maxHp : 0) +

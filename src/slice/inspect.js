@@ -31,6 +31,9 @@ export function createInspect(D, B) {
   // 危机态（追击、交战、脱险……见 threat.js）：部位、场景、热区都可以带一份 threat: { 态: { 要换的字段 } }，眼下是哪一态就盖哪一份。
   // 正文若两边都按神情分（{ 神情: [层] }），按神情合并：那一态只写要换的神情，没写的神情沿用原有那一套
   const byExpr = (x) => !!x && !Array.isArray(x) && typeof x === 'object'
+  // 按神情分的正文眼下选中的是哪一份：这一神情的；沉醉没有就读笑脸；再没有读平常的。正文与已看层数的键都用它
+  const exprKey = (text, expr) =>
+    text[expr] ? expr : expr === 'bliss' && text.happy ? 'happy' : text.neutral ? 'neutral' : Object.keys(text)[0]
   const byThreat = (def, threat) => {
     const o = def && def.threat && threat && def.threat[threat]
     if (!o) return def
@@ -215,8 +218,7 @@ export function createInspect(D, B) {
       const cap = fill(def.cap || cfg.cap, pv) // 部位自己有封顶提示的（颈肩身段）用自己的
       if (!D.PEOPLE[t.id]) return { layers: NOBODY, cap }
       let text = def.text
-      if (text && !Array.isArray(text))
-        text = text[v.expr] || (v.expr === 'bliss' && text.happy) || text.neutral || Object.values(text)[0]
+      if (text && !Array.isArray(text)) text = text[exprKey(text, v.expr)]
       return { layers: tidy(text, pv, `${pv.name}，${pv.role}。${pv.brief}`), cap }
     }
     const sc = sceneCfg(v.scene, stage, v.clock, v.threat, v.things)
@@ -254,7 +256,13 @@ export function createInspect(D, B) {
       def =
         t.kind === 'hot' ? (sc.hotspots || []).find((h) => h.id === t.id) : sc.stages[clampI(v.stage, sc.stages.length)]
     const swaps = (o) => !!o && (o.text != null || o.bg != null) // 只换了名字、范围、反应而正文没换的，不分开计
-    const th = def && def.threat && v.threat && swaps(def.threat[v.threat]) ? `|${v.threat}` : ''
+    const o = def && def.threat && v.threat && def.threat[v.threat]
+    let th = swaps(o) ? `|${v.threat}` : ''
+    // 那一态的正文按神情合并进原文的：眼下选中的那一份是那一态写的才分开计（带上神情，同一态里换了神情从头看）；选中的仍是原文就接着原来的层数
+    if (th && byExpr(def.text) && byExpr(o.text)) {
+      const k = exprKey({ ...def.text, ...o.text }, v.expr)
+      th = k in o.text ? `${th}:${k}` : ''
+    }
     const thing =
       def && def.thing && def.states && v.things && swaps(def.states[v.things[def.thing]]) ? `|${v.things[def.thing]}` : ''
     return `${scopeKey(v)}|${t.key}${th}${thing}`

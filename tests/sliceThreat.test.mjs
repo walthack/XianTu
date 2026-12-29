@@ -198,14 +198,16 @@ const DM = await import('../scripts/slice/dm.mjs')
 DM.bindSource(source)
 // 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
 const judged = (input, kind, effects, over = {}) => ({
-  a_read: '读法', b_acts: [{ a_text: input, b_type: 'do', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
+  a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
   h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [], ...over,
 })
 function battle(scene) {
   const sc = DM.scenesNow()[scene], S = DM.newSession(scene)
   // over：裁判回包里要另填的字段（例如可选的 l_expr、b_acts）
   const turn = (input, kind, effects, tier = 'success', over = {}) => {
-    const { plan } = DM.buildPlan(S, sc, input, DM.normJudge(judged(input, kind, effects, over)))
+    const judge = DM.normJudge(judged(input, kind, effects, over))
+    assert.equal(judge.acts[0].type, over.b_acts ? over.b_acts[0].b_type : 'deed', '回包里的动作类型合法：清洗后原样保留，不被改成台词')
+    const { plan } = DM.buildPlan(S, sc, input, judge)
     const result = DM.commitAction(S, sc, plan, { confirms: {} }, tier)
     return { result, v: DM.viewFor(S, sc) }
   }
@@ -937,6 +939,63 @@ test('危机态按神情合并正文：那一态只写要换的神情，没写�
   assert.deepEqual(I.layersFor(char('su_daji', 'head'), c('search', 'happy'), {}).layers, own.threat.lull.text, '数组：整套替换')
   // 这一态的正文换了一套：已看层数与平日分开记
   assert.notEqual(I.seenKey(char('su_daji', 'head'), c('pursue', 'happy')), I.seenKey(char('su_daji', 'head'), { ...c('pursue', 'happy'), threat: '' }))
+})
+
+test('已看层数与正文共用神情选择：那一态没换的神情跨追击、交战接着看；那一态换了的笑脸各自从首层看起', () => {
+  const { I, D } = stageKit('v7:sudaji', 0), HEAD = char('su_daji', 'head'), own = readJson('mod-kit/slice8095/inspect.json').chars.su_daji.head
+  const c = (mode, expr) => ({ ...ctx(view('v7:sudaji', 0, mode)), expr })
+  const CAP = /^你又打量了苏妲己一回/
+  // 怒容、惊讶：追击、交战都读原文，同一份已看记录接着往下，读完封顶
+  for (const expr of ['angry', 'surprised']) {
+    const seen = {}, got = ['pursue', 'guard', 'pursue', 'guard', 'guard', 'pursue'].map((m) => I.look(seen, HEAD, c(m, expr), {}))
+    assert.deepEqual(got.slice(0, 4).map((r) => r.text), own.text[expr], `${expr}：追击转守、再转回，一层一层接着看`)
+    assert.deepEqual(got.map((r) => r.n), [1, 2, 3, 4, 5, 5], `${expr} 层数`)
+    for (const r of got.slice(4)) assert.ok(r.capped && CAP.test(r.text), `${expr}：读完后两态都是封顶`)
+    assert.equal(I.seenKey(HEAD, c('pursue', expr)), I.seenKey(HEAD, { ...c('pursue', expr), threat: '' }), `${expr}：与没有危机态时是同一份记录`)
+  }
+  // 笑脸：追击、交战各有一套，各自从首层看起，互不相扰；沉醉回落到笑脸，与笑脸同一份记录
+  const seen = {}
+  for (let k = 0; k < 5; k++) I.look(seen, HEAD, c('pursue', 'angry'), {})
+  assert.ok(I.look(seen, HEAD, c('pursue', 'angry'), {}).capped, '追击怒容已读满')
+  const smile = [c('pursue', 'happy'), c('pursue', 'bliss'), c('guard', 'bliss'), c('pursue', 'happy'), c('guard', 'happy')].map((x) => I.look(seen, HEAD, x, {}))
+  assert.deepEqual(smile.map((r) => r.n), [1, 2, 1, 3, 2], '同一战术下怒容读满后换成笑脸：从首层看起，不直接封顶')
+  assert.deepEqual(smile.map((r) => r.text), [0, 1, 0, 2, 1].map((i, k) => own.threat[k === 2 || k === 4 ? 'fight' : 'chase'].text.happy[i]))
+  assert.ok(I.look(seen, HEAD, c('guard', 'angry'), {}).capped, '换回怒容：原文早已读满，仍是封顶')
+  for (const m of ['pursue', 'guard']) {
+    for (let k = 0; k < 4; k++) I.look(seen, HEAD, c(m, 'happy'), {})
+    const r = I.look(seen, HEAD, c(m, 'bliss'), {})
+    assert.ok(r.capped && CAP.test(r.text), `${m} 笑脸读完封顶`)
+  }
+  // 整套数组替换（搜寻、脱险）照旧按态分开计，不带神情；没有危机态的幕，键照旧不分神情
+  const key = (mode, expr, over = {}) => I.seenKey(HEAD, { ...c(mode, expr), ...over })
+  for (const [mode, state] of [['search', 'lull'], ['withdraw', 'clear']]) {
+    assert.ok(key(mode, 'happy').endsWith(`|${state}`), `${mode}：${key(mode, 'happy')}`)
+    assert.equal(key(mode, 'happy'), key(mode, 'angry'))
+  }
+  const daily = (expr) => stageKit('v7:sudaji', 2).I.seenKey(HEAD, { ...ctx(view('v7:sudaji', 2, null)), expr })
+  assert.equal(daily('happy'), daily('angry'))
+  assert.ok(daily('happy').endsWith('|char:su_daji:head'), daily('happy'))
+  // 真实结算复现：追击里读到第一层，逼她转守（裁判省略神情，头像仍是怒容），同一幕同一时钟再看是第二层；读满后再转回也是封顶
+  for (const first of [1, 4]) {
+    const b = battle('v7:sudaji'), seen2 = {}, at = (v) => liveCtx(I, D, v).c
+    const before = at(b.view())
+    assert.deepEqual([before.threat, before.expr], ['chase', 'angry'])
+    for (let k = 0; k < first; k++) I.look(seen2, HEAD, before, {})
+    const r = b.turn('我虚晃一刀逼她收招', 'combat', [eff('tactic', 'su_daji', 'guard')], 'great')
+    const after = at(r.v)
+    assert.deepEqual([after.threat, after.expr, after.clock], ['fight', 'angry', before.clock], '转守后仍是怒容，时钟没动')
+    const next = I.look(seen2, HEAD, after, {})
+    if (first === 1) assert.deepEqual([next.n, next.text], [2, own.text.angry[1]], '读过一层：转守后接第二层')
+    else assert.ok(next.capped && CAP.test(next.text), '读满四层：转守后是封顶提示，不从头重读')
+  }
+})
+
+test('底栏「在场」不列已退走的对方；被隔在后头没走的照列', () => {
+  const shell = readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8')
+  assert.match(shell, /const here = v\s*\? castNow\(v\)\s*\.who\.filter\(\(w\) => !\(w\.id === v\.npc\.id && T\.gone\(v\)\)\)/)
+  assert.match(shell, /here\s*\? `<span class="who-here">在场　\$\{esc\(here\)\}<\/span>`/)
+  assert.equal(T.gone(view('v7:sudaji', 0, 'withdraw')), true, '退走')
+  assert.equal(T.gone(view('v7:sudaji', 0, 'pursue', { stage: { index: 0, done: true } })), false, '本幕收束但她没走（封门隔在院内）')
 })
 
 test('最终文本矩阵与全体在场人物：追击、交战、被牵制里各部位、各神情都读不到平日闲谈；笑脸不回落到平日那一套', () => {
