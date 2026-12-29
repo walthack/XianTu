@@ -1,3 +1,4 @@
+import { portraitCache } from './portrait.js'
 import { createData } from './data.js'
 import { createInspect } from './inspect.js'
 import { createThreat } from './threat.js'
@@ -1101,33 +1102,16 @@ export function createShell(window, boot) {
 
   const inspSeen = {},
     inspSent = {},
-    alphaCache = new Map(),
+    portrait = portraitCache(document),
     bgNat = {}
   const inspecting = () => st.mode === 'scene' && st.verb === 'look' && !!st.view && !st.card && !st.busy && !st.modal
-  function alphaReader(img) {
-    const key = img.currentSrc || img.src
-    if (!alphaCache.has(key)) {
-      let a = null
-      try {
-        const c = document.createElement('canvas')
-        c.width = img.naturalWidth
-        c.height = img.naturalHeight
-        const g = c.getContext('2d', { willReadFrequently: true })
-        g.drawImage(img, 0, 0)
-        const px = g.getImageData(0, 0, c.width, c.height).data,
-          d = new Uint8Array(c.width * c.height)
-        for (let i = 0; i < d.length; i++) d[i] = px[i * 4 + 3]
-        a = { w: c.width, h: c.height, d }
-      } catch {
-        // lcq-allow: 浏览器限制读取像素时用人物热区兜底
-        a = null
-      }
-      alphaCache.set(key, a)
-    }
-    const a = alphaCache.get(key)
-    return a
-      ? (u, v) => a.d[Math.min(a.h - 1, Math.floor(v * a.h)) * a.w + Math.min(a.w - 1, Math.floor(u * a.w))]
-      : () => null
+  function preparePortrait(img) {
+    const { mask, foot } = portrait(img)
+    img.style.maskImage = mask
+    img.style.setProperty('--foot', (100 * foot) + '%')
+    img.style.setProperty('--ratio', img.naturalWidth / img.naturalHeight)
+    img.classList.add('sl-ready')
+    queueInspHover()
   }
   const objPos = (t) => {
     const p = String(t || '')
@@ -1137,6 +1121,8 @@ export function createShell(window, boot) {
   }
   function imgFig(id, img, lead) {
     const cs = window.getComputedStyle(img)
+    const opacity = Number(cs.opacity) * Number(window.getComputedStyle(img.parentNode).opacity)
+    const { alpha } = portrait(img)
     return {
       id,
       lead,
@@ -1145,7 +1131,10 @@ export function createShell(window, boot) {
       nat: { w: img.naturalWidth, h: img.naturalHeight },
       fit: cs.objectFit || 'fill',
       pos: objPos(cs.objectPosition),
-      alpha: alphaReader(img),
+      alpha: (u, v) => {
+        const a = alpha(u, v)
+        return a == null ? null : a * opacity
+      },
     }
   }
   function silHit(svg, x, y) {
@@ -1171,13 +1160,16 @@ export function createShell(window, boot) {
       const img = lead.querySelector('img.un-lead-img'),
         sil = lead.querySelector('svg.un-sil')
       if (img) {
-        if (img.complete && img.naturalWidth && Number(window.getComputedStyle(img).opacity) > 0.05)
+        if (img.classList.contains('sl-ready') && Number(window.getComputedStyle(img).opacity) > 0.05)
           out.push(imgFig(leadId(v), img, lead.dataset.k))
       } else if (sil) out.push({ id: v.npc.id, sil: true, el: sil, hit: (x, y) => silHit(sil, x, y) })
     }
     if (art.lead && seen(stand) && stand.classList.contains('on')) {
-      const ly = [...stand.querySelectorAll('img.sl-ly')].pop()
-      if (ly && ly.naturalWidth) out.push(imgFig(leadId(v), ly))
+      // 表情叠化中，按绘制顺序从新到旧命中；画框之外的部分不可点。
+      const box = stand.getBoundingClientRect()
+      for (const ly of [...stand.querySelectorAll('img.sl-ly')].reverse()) {
+        if (seen(ly)) out.push({ ...imgFig(leadId(v), ly), clip: box })
+      }
     }
     return out
   }
@@ -1220,14 +1212,21 @@ export function createShell(window, boot) {
     inspRaf = 0
     const t = inspAt && inspecting() ? inspHit(inspAt[0], inspAt[1]) : null
     inspHoverSet(t && t.kind === 'char' ? t.fig.el.parentNode : null)
+    // 指针不动时，人物也可能正在入场、换图或切换表情。
+    if (inspAt && inspecting() && [$('sc-lead'), $('sc-stand')].some((n) => n?.getAnimations({ subtree: true }).length))
+      inspRaf = window.requestAnimationFrame(inspHoverSync)
   }
+  function queueInspHover() {
+    if (inspAt && !inspRaf) inspRaf = window.requestAnimationFrame(inspHoverSync)
+  }
+  window.addEventListener('resize', queueInspHover)
   function inspHoverMove(e) {
     if (!inspecting() || !e.target.closest('.un-top')) {
       inspHoverClear()
       return
     }
     inspAt = [e.clientX, e.clientY]
-    if (!inspRaf) inspRaf = window.requestAnimationFrame(inspHoverSync) // 每帧至多判一次
+    queueInspHover() // 每帧至多判一次
   }
   function inspHoverClear() {
     inspAt = null
@@ -1368,12 +1367,16 @@ export function createShell(window, boot) {
       img.onerror = () => load(i + 1) // 这一张不成：试下一张，都不成就撤层
       img.onload = () => {
         if (host.dataset.x !== want || !host.isConnected) return
+        if (host.id === 'sc-stand') preparePortrait(img)
         const olds = [...host.querySelectorAll('img.sl-ly')]
         if (!olds.length) img.classList.add('first') // 头一张：跟着所在区整体淡入，不另做动效
         host.appendChild(img)
         host.classList.add('on')
         host.dataset.expr = u.k
-        window.setTimeout(() => olds.forEach((n) => n.remove()), 900) // 新图盖稳之后再撤旧图
+        if (olds.length) window.setTimeout(() => {
+          olds.forEach((n) => n.remove())
+          if (host.id === 'sc-stand') queueInspHover()
+        }, 900) // 新图盖稳之后再撤旧图
       }
       img.src = u.src
     }
@@ -1543,7 +1546,16 @@ export function createShell(window, boot) {
       lead.dataset.k = leadKey
       lead.dataset.lead = v.npc.name
       lead.classList.add('off')
-      lead.innerHTML = show.lead ? `<img class="un-lead-img" src="./art/lead/${show.lead}.webp" alt="" />` : SIL
+      if (show.lead) {
+        const img = new Image()
+        img.className = 'un-lead-img'
+        img.alt = ''
+        img.onload = () => {
+          if (img.parentNode === lead) preparePortrait(img)
+        }
+        lead.replaceChildren(img)
+        img.src = `./art/lead/${show.lead}.webp`
+      } else lead.innerHTML = SIL
     }
     setExpr(v.scene, pid, show.expr)
     setEndCg(v, cur)
@@ -1555,15 +1567,21 @@ export function createShell(window, boot) {
         (cur.pages[cur.page].k === '其间' && cur.pages.some((p) => p.k === '前情提要')))
     )
     for (const n of [lead, stand, face]) {
+      n.classList.toggle('sl-intro-hidden', hideLead)
       if (hideLead) n.classList.add('off')
-      else if (n.classList.contains('off'))
-        window.requestAnimationFrame(() => window.requestAnimationFrame(() => n.classList.remove('off')))
+      else if (n.classList.contains('off')) {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          if (n.classList.contains('sl-intro-hidden')) return
+          n.classList.remove('off')
+          queueInspHover()
+        }))
+      }
     }
     const overEl = $('sc-over')
     const insp = inspecting()
     el.querySelector('.un-top').classList.toggle('sl-inspect', insp)
     if (!insp) inspHoverClear()
-    else if (inspAt && !inspRaf) inspRaf = window.requestAnimationFrame(inspHoverSync) // 退出查看：立刻撤掉人物高亮；仍在查看：按鼠标此刻的位置重判一次（画面换了就跟着撤）
+    else queueInspHover() // 退出查看：立刻撤掉人物高亮；仍在查看：按鼠标此刻的位置重判一次（画面换了就跟着撤）
     overEl.className = `un-over${st.card ? ' scene-card' : ''}`
     overEl.innerHTML = st.card
       ? deckCard(st.card)

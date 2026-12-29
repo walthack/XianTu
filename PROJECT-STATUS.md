@@ -5,6 +5,10 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 8095 立绘截断修复
+
+`fix/slice-portrait-background-clip` 保留苏妲己 v2 和原素材锁，按[实际图像检测截断段](docs/slice-8095.md)，同步光晕、悬停和查看，修复 820 宽窄高窗二次裁切。[回归测试](tests/slicePortrait.test.mjs)随指定测试 370 项通过，素材 58 项、带图冒烟 122 项通过。独立实例核对 13 幕 × 7 档，另测状态回放、备用图和临时启用的站立表情。待复核，未合并、未部署。
+
 ## 2026-12-29 8095 苏妲己追杀立绘 v2
 
 [PR #303](https://github.com/walthack/XianTu/pull/303)（`feat/slice-sudaji-chase-portrait-v2`）仅在桌面端内院追杀第 0 幕的追击、交战和暂被牵制时显示 v2。[查看范围跟随实际立绘](docs/slice-8095.md)，磨坊及第 1、2 幕保留原图和原范围。[回归测试](tests/sliceThreat.test.mjs)覆盖跨场、跨幕与其他角色，独立素材根校验 58 项，桌面冒烟 118 项通过，含同态换图前后实点手部。已于 12-29 20:33 合并（`839781d9`），已部署到 8095（8095 现跑 `839781d9`（12-29 20:34 重启））。

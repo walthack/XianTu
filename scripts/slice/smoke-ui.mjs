@@ -493,8 +493,31 @@ async function checkThreat(page, check) {
       }
     })
   // 换姿势时图片会重建，等解码完成再按透明度寻找命中点。
-  const ready = () => page.locator('#sc-lead img').evaluate((img) => img.decode())
+  const ready = () => page.locator('#sc-lead img.sl-ready').evaluate((img) => img.decode())
   await ready()
+  const portrait = () => page.locator('#sc-lead img.sl-ready').evaluate((img) => {
+    const b = img.getBoundingClientRect(), pic = document.querySelector('#sc-pic').getBoundingClientRect()
+    const hit = (u, v) => window.__inspectHit(b.left + u * b.width, b.top + v * b.height)?.kind
+    return {
+      fits: getComputedStyle(img).objectFit === 'contain' && b.left >= pic.left && b.right <= pic.right &&
+        Math.abs(b.width - b.height * img.naturalWidth / img.naturalHeight) < 1,
+      masked: getComputedStyle(img).maskImage !== 'none',
+      glow: getComputedStyle(img.parentNode).filter.includes('drop-shadow'),
+      // v2 原图左右毛皮都不透明，遮罩后应穿透；前手和脸部仍然可点。
+      through: [hit(.005, .86), hit(.995, .86)].every(k => k === 'bg' || k === 'hot'),
+      solid: hit(.5, .27) === 'char' && hit(.26, .63) === 'char',
+    }
+  })
+  const viewport = page.viewportSize()
+  for (const width of [820, 821]) {
+    await page.setViewportSize({ width, height: 1200 })
+    await page.waitForFunction(fixed => document.documentElement.classList.contains('sl-fixed') === fixed, width > 820)
+    const shot = await portrait()
+    check(`追击立绘 ${width}×1200：等比入框，先遮罩再投光，边缘点穿`,
+      shot.fits && shot.masked && shot.glow && shot.through && shot.solid, JSON.stringify(shot))
+  }
+  await page.setViewportSize(viewport)
+  await page.waitForFunction(() => document.documentElement.classList.contains('sl-fixed'))
   // 在立绘上找一个命中指定部位的点
   const spot = (zone) =>
     page.evaluate((key) => {
@@ -577,6 +600,8 @@ async function checkThreat(page, check) {
   const ART = { chase: { lead: 'yun_cangfeng', bg: 'street__night' }, fight: { lead: '', bg: '' } }
   await turn({ mode: 'pursue', status: [] }, ART)
   const chase = await now()
+  const complete = await portrait()
+  check('同幕切换到完整轮廓，不沿用前图遮罩', complete.fits && !complete.masked, JSON.stringify(complete))
   check(
     '按态选图：追击态配了全身立绘与背景就换图',
     chase.lead.endsWith('/yun_cangfeng.webp') && chase.bg === 'street__night' && chase.face.endsWith('/su_daji/angry.png'),
@@ -598,6 +623,7 @@ async function checkThreat(page, check) {
   )
   // 同一交战态换回真实配置，实点动作图的前手，查看层数沿用。
   await turn({ mode: 'guard', tactic: '守势', status: [] })
+  check('同幕换回动作图，恢复局部遮罩', (await portrait()).masked)
   const attire = await look('attire'),
     hands = await look('hands', [260 / 987, 880 / 1400])
   await page.keyboard.press('Escape')
