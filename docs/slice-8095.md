@@ -47,6 +47,7 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE
 3. 在 `presentation.json` 把 `art["v7:sudaji"].threat.chase.lead` 填成 `"su_daji_chase"`；该幕 `scope.json` 的 `assetRefs` 加 `"lead:su_daji_chase"`。
 4. 新图姿势变了、头面／手部／颈肩的位置对不上时，在 `inspect.json` 的 `chars.su_daji.<部位>.threat.chase` 里加 `rects`（与文案同一处），命中和正文会一起换。
 5. 把上文「外置素材校验通过」的张数加一，跑 `npm run build:slice` 与 `node scripts/slice/smoke.mjs`，再实点一遍院门等热区（新姿势可能挡住或让出热区）。
+6. 门禁里与图键有关的预期都从 `presentation.json` 算：`tests/sliceThreat.test.mjs` 按配置核对各幕各态的立绘键、背景键（留空回落到原图另用替身配置验证），`scripts/slice/smoke-ui.mjs` 的开场断言同样读配置。只换素材和配置不用改这两处；只有新图改了部位范围、点不中原来的部位时，才按第 4 步补 `rects`。
 
 阻住追击的状态（`threat.byStatus`：迟疑、目盲、受制）优先于战术显示为「暂被牵制」；热区可以用 `thing`＋`states` 按战场物件、出口的状态（已用、已毁、封死）换文案。危机效果的数值都在 `tuning.json` 的 `default.presentation.threat`。
 

@@ -88,18 +88,18 @@ test('立绘神情：追击与交战里待机脸换成怒容，裁判给的别�
   }
 })
 
-test('内院追杀：查看苏妲己读到的是她正逼过来，不是平日的静态描述', () => {
+test('内院追杀：查看苏妲己读到的是眼下的逼迫，不是平日的静态描述', () => {
   const { I } = stageKit('v7:sudaji', 0)
   const chase = ctx(view('v7:sudaji', 0, 'pursue'))
   assert.equal(chase.threat, 'chase')
   const attire = I.layersFor(char('su_daji', 'attire'), chase, {}).layers
-  assert.match(attire[0], /正朝你逼过来/)
+  assert.match(attire[0], /整个人都朝你这边压着/)
   assert.match(I.layersFor(char('su_daji', 'hands'), chase, {}).layers[0], /指尖已经转过来对着你/)
   assert.match(I.layersFor(char('su_daji', 'head'), chase, {}).layers[0], /只剩冷意/, '头面文案跟着画面上的怒容走')
-  // 她退走之后回到原来的文案
+  // 她退走之后是拉开距离的文案，不回平日的近看描述（细节见第二轮返修的测试）
   const clear = ctx(view('v7:sudaji', 0, 'withdraw'))
-  assert.match(I.layersFor(char('su_daji', 'attire'), clear, {}).layers[0], /^苏妲己一身朱红织金的衣裙/)
-  assert.match(I.layersFor(char('su_daji', 'head'), clear, {}).layers[0], /眉眼含着三分笑/)
+  assert.match(I.layersFor(char('su_daji', 'attire'), clear, {}).layers[0], /^拉开了这一段/)
+  assert.doesNotMatch(I.layersFor(char('su_daji', 'head'), clear, {}).layers[0], /眉眼含着三分笑/)
   // 危机态换了一套文案：已看层数分开记
   const seen = {}
   assert.equal(I.look(seen, char('su_daji', 'attire'), chase, {}).n, 1)
@@ -119,7 +119,7 @@ test('内院追杀：背景换成暮色内院，环境文案与热区对上新�
   assert.ok(world.objects.lantern && world.objects.bench && world.exits.door, '热区对应的是战场里真有的物件与出口')
   const all = JSON.stringify([dyn.inspect.scene, I.layersFor(BG, chase, { field: '' }).layers])
   assert.doesNotMatch(all, /石桥|河巷|垂柳|一派安宁/)
-  assert.match(I.layersFor(BG, chase, { field: '' }).layers[0], /暮色.*步步逼命/)
+  assert.match(I.layersFor(BG, chase, { field: '' }).layers[0], /暮色.*冲着你的命来/)
   assert.match(I.layersFor(BG, ctx(view('v7:sudaji', 0, 'search')), { field: '' }).layers[0], /追不过来/)
   assert.match(I.layersFor(BG, ctx(view('v7:sudaji', 0, 'pursue', { stage: { index: 0, done: true } })), { field: '' }).layers[0], /静了下来/)
 })
@@ -127,7 +127,7 @@ test('内院追杀：背景换成暮色内院，环境文案与热区对上新�
 test('同类危机拍复用同一机制：湖畔追击与长街夜战', () => {
   const lake = stageKit('v7:sudaji', 1)
   const lakeChase = ctx(view('v7:sudaji', 1, 'pursue'))
-  assert.match(lake.I.layersFor(char('su_daji', 'attire'), lakeChase, {}).layers[0], /正朝你逼过来/)
+  assert.match(lake.I.layersFor(char('su_daji', 'attire'), lakeChase, {}).layers[0], /整个人都朝你这边压着/)
   assert.match(lake.I.layersFor(BG, ctx(view('v7:sudaji', 1, 'withdraw')), { field: '' }).layers[0], /已经退走/)
   const mill = stageKit('v7:mill', 0)
   const done = ctx(view('v7:mill', 0, 'withdraw'))
@@ -213,15 +213,24 @@ function battle(scene) {
 }
 const eff = (a_op, b_target, c_value, e_ttl = 0) => ({ a_op, b_target, c_value, d_text: '', e_ttl })
 
-test('按危机态选全身立绘与背景：配置位在当幕美术配置里，眼下留空，回落到原图', () => {
-  const slots = PRESENT.art['v7:sudaji'].threat
-  assert.deepEqual([slots.chase, slots.fight, slots.held], [{ lead: '', bg: '' }, { lead: '', bg: '' }, { lead: '', bg: '' }], '配置位留好，没有接新图')
-  const { dyn, D } = stageKit('v7:sudaji', 0)
-  assert.deepEqual(dyn.art.threat.chase, { lead: '', bg: '' }, '当幕动态表把配置位带给前端')
-  for (const mode of ['pursue', 'guard', 'search', 'withdraw']) {
-    const show = T.showFor(view('v7:sudaji', 0, mode), D.ART['v7:sudaji'])
-    assert.deepEqual([show.lead, show.bg], ['su_daji', 'courtyard__dusk'], `${mode}：没配图用旧图`)
+test('按危机态选全身立绘与背景：配置位在当幕美术配置里，填了用配置的图键，留空回落到原图', () => {
+  // 预期图键一律从配置算：以后接新立绘只改素材和 presentation.json，这里不用跟着改
+  const at = (x, i) => (Array.isArray(x) ? x[Math.min(i, x.length - 1)] : x) || ''
+  for (const [id, a] of Object.entries(PRESENT.art)) {
+    if (!a.threat) continue
+    for (const state of ['chase', 'fight', 'held']) assert.ok(a.threat[state] && 'lead' in a.threat[state] && 'bg' in a.threat[state] || id !== 'v7:sudaji', `${id} 的 ${state} 配置位留好`)
+    SCENES[id].stages.forEach((_, i) => {
+      const { dyn, D } = stageKit(id, i)
+      for (const [state, o] of Object.entries(a.threat)) assert.deepEqual([dyn.art.threat[state].lead, dyn.art.threat[state].bg], [at(o.lead, i), at(o.bg, i)], `${id}#${i} ${state}：当幕动态表把配置位带给前端`)
+      for (const mode of ['pursue', 'guard', 'search', 'withdraw']) {
+        const show = T.showFor(view(id, i, mode), D.ART[id]), o = a.threat[show.state.id] || {}
+        assert.deepEqual([show.lead, show.bg], [at(o.lead, i) || a.lead, at(o.bg, i) || at(a.bg, i)], `${id}#${i} ${mode}：配了用配置的，没配用原图`)
+      }
+    })
   }
+  // 配置留空的替身：回落到原图
+  const blank = T.showFor(view('v7:sudaji', 0, 'pursue'), { lead: 'base_lead', bg: ['base_bg'], threat: { chase: { lead: '', bg: '' } } })
+  assert.deepEqual([blank.lead, blank.bg], ['base_lead', 'base_bg'])
   assert.deepEqual(source.dynamicFor('v7:yunruyao', 0).art.threat, {}, '没有危机拍的场不带配置')
   // 配置里填了的图键都得是登记在素材锁里的
   for (const [id, a] of Object.entries(PRESENT.art)) for (const [state, o] of Object.entries(a.threat || {})) {
@@ -353,6 +362,13 @@ test('查看层数：只有文案跟着状态换了的目标才分开计数', ()
   assert.deepEqual([chase, chase, fight, chase, clear].map((c) => I.look(seen, gate, c, {}).n), [1, 2, 3, 4, 4], '院门的文案不随危机态变：接着看，看完就封顶')
   assert.deepEqual([chase, fight, chase].map((c) => I.look(seen, attire, c, {}).n), [1, 1, 2], '衣着换了一套文案：分开数，回到旧状态接着看')
   assert.deepEqual([chase, fight, clear].map((c) => I.look(seen, BG, c, { field: '' }).n), [1, 2, 1], '环境只有脱险那一套不同')
+  // 只换名字、范围（换了姿势的图）而正文没换的覆盖：不分开计数
+  const I2 = createInspect({ PEOPLE: {}, CAST: {}, INTRO: {} }, { inspect: { ...catalog.inspect, chars: {}, scenes: { x: { stages: [{ name: '院', bg: ['一', '二', '三'] }], hotspots: [
+    { id: 'door', name: '门', rects: [[0, 0, 0.1, 0.1]], text: ['门一', '门二', '门三'], thing: '门扇', threat: { fight: { name: '半掩的门', rects: [[0.5, 0.5, 0.6, 0.6]] } }, states: { 封死: { name: '封死的门' } } },
+  ] } } } })
+  const door = { key: 'scene:door', kind: 'hot', id: 'door', label: '门' }, at = (threat, state) => ({ scene: 'x', stage: 0, clock: '', threat, things: { 门扇: state } }), seen2 = {}
+  assert.equal(I2.sceneCfg('x', 0, '', 'fight', {}).hotspots[0].name, '半掩的门', '名字与范围照换')
+  assert.deepEqual([at('chase', '开着'), at('fight', '开着'), at('chase', '封死')].map((c) => I2.look(seen2, door, c, {}).text), ['门一', '门二', '门三'], '正文没换：接着往下看')
 })
 
 test('危机效果的纯数值都在 tuning.json，样式里只读变量；保留减少动效', () => {
@@ -366,4 +382,127 @@ test('危机效果的纯数值都在 tuning.json，样式里只读变量；保�
   assert.deepEqual(Object.keys(fx.danger).sort(), Object.keys(fx.wary).sort(), '各色调给全同一组变量，切换时不留上一档的值')
   assert.deepEqual([fx.danger['pulse-min'], fx.danger['lead-contrast'], fx.danger['lead-saturate'], fx.danger['lamp-pulse']], [0.72, 1.06, 0.94, '1s'], '数值与原先写死的一致')
   assert.match(block, /prefers-reduced-motion: reduce\) \{ \.ui-new \[data-threat\] \.un-scene \.un-pic::after, \.ui-new \.sl-threat > i \{ animation: none; \} \}/)
+})
+
+// —— 第二轮复核返修 ——
+const ZONES = ['head', 'hands', 'neck', 'attire']
+const DAILY = /像是全不设防|这副闲散的样子|松松闲闲|^苏妲己一身朱红织金的衣裙|眉眼含着三分笑|她察觉了你的目光|看够了没有/ // 平日（近看、对着你）的文案
+// 点选：按苏妲己立绘上的相对位置命中部位（手部取胸前那只手，衣着取裙幅）
+const SPOT = { hands: [0.37, 0.44], attire: [0.5, 0.62] }
+function click(I, zone, c) {
+  const z = I.zoneAt(I.charCfg('su_daji', c.scene, c.stage), SPOT[zone][0], SPOT[zone][1], c.threat)
+  assert.equal(z.zone, zone, `${c.threat || '平日'}：点到 ${zone}`)
+  return char('su_daji', z.zone)
+}
+
+test('暂时甩开（真实结算）：点选苏妲己手部、衣着，首层与续看都是搜寻中的文案，不回平日文案', () => {
+  const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
+  const { result, v } = b.turn('我藏身柱后，甩开她', 'maneuver', [eff('tactic', 'su_daji', 'search')])
+  assert.ok(result.lines.some((l) => /失了.*踪迹/.test(l)), result.lines.join(''))
+  assert.equal(v.field.foe.mode, 'search')
+  const show = T.showFor(v, D.ART['v7:sudaji']), c = { ...ctx(v), expr: show.expr }
+  assert.deepEqual([show.state.id, show.state.label, c.threat], ['lull', '暂时甩开', 'lull'])
+  const seen = {}, vars = { field: '' }
+  for (const zone of ['hands', 'attire']) {
+    const t = click(I, zone, c), first = I.look(seen, t, c, vars), next = I.advance(seen, { t, ...first }, c, vars)
+    assert.match(first.text, /失了你的踪迹/, `${zone} 首层`)
+    assert.equal(next.n, 2)
+    assert.match(next.text, /找|搜/, `${zone} 续看仍是搜寻`)
+  }
+  for (const zone of ZONES) {
+    const L = I.layersFor(char('su_daji', zone), c, vars)
+    assert.ok(L.layers.length >= 3, `${zone} 有 lull 文案`)
+    for (const line of [...L.layers, L.cap]) assert.doesNotMatch(line, DAILY, `${zone}：${line.slice(0, 16)}`)
+    assert.match(L.layers.join(''), /找|搜/, `${zone} 留着搜寻的压力`)
+  }
+  assert.equal(I.reactFor(char('su_daji', 'neck'), 1, c), '', '她没察觉你在看：不给反应神情')
+  // 先在追击里看过的层数不带进来
+  const seen2 = {}, chase = ctx(view('v7:sudaji', 0, 'pursue'))
+  I.look(seen2, char('su_daji', 'hands'), chase, vars)
+  assert.equal(I.look(seen2, char('su_daji', 'hands'), c, vars).n, 1)
+})
+
+test('脱险收场（真实结算）：点选苏妲己手部、衣着，写的是拉开距离后的情形，不写她仍在面前', () => {
+  const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
+  b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
+  const { result, v } = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')])
+  assert.ok(result.lines.some((l) => /脱出/.test(l)), result.lines.join(''))
+  assert.equal(v.stage.done, true, '这一幕已经收场')
+  const show = T.showFor(v, D.ART['v7:sudaji']), c = { ...ctx(v), expr: show.expr }
+  assert.deepEqual([show.state.id, show.state.label, c.threat], ['clear', '', 'clear'])
+  const HERE = /就在眼前|在你面前|对着你；|她察觉|朝你轻轻勾|你退|你往哪边/ // 仍在面前、还在对你出手的写法
+  const seen = {}, vars = { field: '' }
+  for (const zone of ['hands', 'attire']) {
+    const t = click(I, zone, c), first = I.look(seen, t, c, vars), next = I.advance(seen, { t, ...first }, c, vars)
+    assert.match(first.text, /^拉开了这一段/, `${zone} 首层`)
+    assert.equal(next.n, 2)
+    assert.doesNotMatch(first.text + next.text, DAILY)
+  }
+  for (const zone of ZONES) {
+    const L = I.layersFor(char('su_daji', zone), c, vars)
+    for (const line of [...L.layers, L.cap]) {
+      assert.doesNotMatch(line, DAILY, `${zone}：${line.slice(0, 16)}`)
+      assert.doesNotMatch(line, HERE, `${zone}：${line.slice(0, 16)}`)
+    }
+    assert.match(L.layers[0], /拉开了这一段/, `${zone} 首层交代已经拉开距离`)
+  }
+  // 对方自己退走同样走这一套（文案兼容两种脱险）
+  const gone = ctx(view('v7:sudaji', 0, 'withdraw'))
+  assert.deepEqual(I.layersFor(char('su_daji', 'hands'), gone, vars).layers, I.layersFor(char('su_daji', 'hands'), c, vars).layers)
+  assert.doesNotMatch(ZONES.map((z) => I.layersFor(char('su_daji', z), gone, vars).layers.join('')).join(''), /你抢先|闩|门/, '不写死是哪一种脱险、哪一处场地')
+  // lull 里看过一层，再到 clear：从首层看起，不接平日第二层
+  const seen2 = {}, lull = ctx(view('v7:sudaji', 0, 'search'))
+  I.look(seen2, char('su_daji', 'hands'), lull, vars)
+  assert.match(I.look(seen2, char('su_daji', 'hands'), c, vars).text, /^拉开了这一段/)
+})
+
+test('第 2 幕（隔帘说话）的日常文本保留；lull／clear 文案不写死场名', () => {
+  const s2 = stageKit('v7:sudaji', 2), calm = ctx(view('v7:sudaji', 2, null))
+  assert.match(s2.I.layersFor(char('su_daji', 'hands'), calm, {}).layers[0], /像是全不设防/)
+  assert.match(s2.I.layersFor(char('su_daji', 'hands'), calm, {}).layers[1], /这副闲散的样子/)
+  assert.match(s2.I.layersFor(char('su_daji', 'attire'), calm, {}).layers[0], /^苏妲己一身朱红织金的衣裙/)
+  assert.match(s2.I.layersFor(char('su_daji', 'attire'), calm, {}).layers[1], /松松闲闲/)
+  assert.match(s2.I.layersFor(char('su_daji', 'head'), calm, {}).layers[0], /同前几日动手时判若两人/)
+  assert.match(s2.I.layersFor(char('su_daji', 'neck'), { ...calm, tier: 'plain' }, {}).layers[0], /她察觉了你的目光/)
+  const own = readJson('mod-kit/slice8095/inspect.json').chars.su_daji
+  for (const zone of ZONES) for (const state of ['lull', 'clear']) {
+    assert.ok(own[zone].threat[state].text.length >= 2, `${zone} 有 ${state} 文案`)
+    assert.doesNotMatch(JSON.stringify(own[zone].threat[state]), /院|廊|巷|湖|街|磨坊|灯笼|石凳/, `${zone}.${state} 是人物文案，哪一场都能用`)
+  }
+})
+
+test('战术迟疑成功（真实结算）：结算写这一息没有逼上来，追击态查看不作连续移动的断言', () => {
+  const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
+  const { result, v } = b.turn('我虚晃一刀，叫她一时迟疑', 'combat', [eff('tactic', 'su_daji', 'hesitate')])
+  assert.ok(result.lines.includes('苏妲己这一息没有逼上来。'), result.lines.join(''))
+  assert.deepEqual([v.field.foe.mode, v.field.foe.status], ['pursue', []], '与持续状态「迟疑」不同：战术当手还原，身上不留状态')
+  const show = T.showFor(v, D.ART['v7:sudaji']), c = { ...ctx(v), expr: show.expr }
+  assert.deepEqual([show.state.id, show.state.label], ['chase', '追击中'], '状态牌仍报追击：说的是接下来的威胁')
+  const MOVING = /一步也没有停|没有停|一步不落|又近了|越来越近|步步|正朝你逼过来|逼了上来|便进一步|追上来了/ // 对刚过去这一息的连续移动断言
+  const vars = { field: '' }
+  const attire = I.layersFor(click(I, 'attire', c), c, vars).layers
+  assert.match(attire[0], /朝你这边压着.*没有半点要放过你的意思/, '首层写眼下的逼迫感')
+  for (const zone of ZONES) for (const line of I.layersFor(char('su_daji', zone), c, vars).layers) assert.doesNotMatch(line, MOVING, `${zone}：${line.slice(0, 16)}`)
+  for (const line of I.layersFor(BG, c, vars).layers) assert.doesNotMatch(line, MOVING, `环境：${line.slice(0, 16)}`)
+  // 通用人形的追击文案同样不作这类断言
+  const H = catalog.inspect.humanoid
+  for (const zone of ['head', 'hands', 'attire', 'figure']) assert.doesNotMatch(H[zone].threat.chase.text.join(''), MOVING, `通用 ${zone}`)
+  // 持续状态「迟疑」是另一条路：身上带状态，显示暂被牵制
+  const b2 = battle('v7:sudaji'), held = b2.turn('我喝住她', 'combat', [eff('status', 'su_daji', '迟疑', 2)]).v
+  assert.deepEqual([held.field.foe.status, T.showFor(held, D.ART['v7:sudaji']).state.id], [['迟疑'], 'held'])
+})
+
+test('物件消耗后（真实结算）：环境文案不再说灯笼刚点上，汇总把可用的与用不上的分开列', () => {
+  const b = battle('v7:sudaji'), { I } = stageKit('v7:sudaji', 0)
+  const { v } = b.turn('我扯下灯笼砸过去', 'combat', [eff('object', '廊下灯笼', 'destroyed')])
+  assert.equal(v.field.objects.find((o) => o.name === '廊下灯笼').state, '已毁')
+  for (const mode of ['pursue', 'guard', 'search', 'withdraw']) {
+    const c = { ...ctx(v), threat: T.stateFor(view('v7:sudaji', 0, mode)).id }
+    assert.doesNotMatch(I.layersFor(BG, c, { field: '' }).layers.join(''), /灯笼/, `${mode}：环境正文不依赖灯笼还在`)
+  }
+  assert.doesNotMatch(stageKit('v7:mill', 0).I.layersFor(BG, ctx(view('v7:mill', 0, 'pursue')), { field: '' }).layers.join(''), /灯笼/)
+  const shell = readFileSync(`${ROOT}/src/slice/shell.js`, 'utf8')
+  assert.match(shell, /const ready = f\.objects\.filter\(\(o\) => o\.state === '完好'\)/)
+  assert.match(shell, /'手边可用的：' \+ ready\.map/)
+  assert.match(shell, /'已经用不上的：' \+ spent\.map/)
 })

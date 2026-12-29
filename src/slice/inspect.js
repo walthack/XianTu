@@ -250,8 +250,10 @@ export function createInspect(D, B) {
     } else if (sc)
       def =
         t.kind === 'hot' ? (sc.hotspots || []).find((h) => h.id === t.id) : sc.stages[clampI(v.stage, sc.stages.length)]
-    const th = def && def.threat && v.threat && def.threat[v.threat] ? `|${v.threat}` : ''
-    const thing = byThing(def, v.things) !== def ? `|${v.things[def.thing]}` : ''
+    const swaps = (o) => !!o && (o.text != null || o.bg != null) // 只换了名字、范围、反应而正文没换的，不分开计
+    const th = def && def.threat && v.threat && swaps(def.threat[v.threat]) ? `|${v.threat}` : ''
+    const thing =
+      def && def.thing && def.states && v.things && swaps(def.states[v.things[def.thing]]) ? `|${v.things[def.thing]}` : ''
     return `${scopeKey(v)}|${t.key}${th}${thing}`
   }
   function look(seen, t, v, vars) {

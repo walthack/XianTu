@@ -1,5 +1,15 @@
 // 只在本次冒烟自建的模拟实例上写入，--base 模式不调用。
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
+
+// 内院追杀第 0 幕该用哪张全身立绘、哪张背景：从展示配置算（追击态配了图用配置的，留空用原图）。
+// 以后接入新立绘只改素材和 presentation.json，这里的预期跟着配置走。
+const PRESENT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/presentation.json', import.meta.url), 'utf8'))
+const first = (x) => (Array.isArray(x) ? x[0] : x) || ''
+const YARD = PRESENT.art['v7:sudaji'],
+  YARD_CHASE = (YARD.threat || {}).chase || {},
+  OPEN_LEAD = first(YARD_CHASE.lead) || YARD.lead,
+  OPEN_BG = first(YARD_CHASE.bg) || first(YARD.bg)
 
 export async function checkShell(page, base, check, assets, mockJudge) {
   page.setDefaultTimeout(6000)
@@ -370,9 +380,16 @@ async function checkThreat(page, check) {
   }
   const s0 = await now()
   check(
-    '追击开场：原全身立绘、怒容、追击牌',
-    s0.lead.endsWith('/su_daji.webp') && s0.face.endsWith('/angry.png') && s0.state === 'chase' && s0.badge.includes('追击中'),
+    '追击开场：全身立绘与背景按配置（追击态没配图就是原图）、怒容、追击牌',
+    s0.lead.endsWith(`/${OPEN_LEAD}.webp`) && s0.bg === OPEN_BG && s0.face.endsWith('/angry.png') && s0.state === 'chase' && s0.badge.includes('追击中'),
     JSON.stringify(s0),
+  )
+  const a0 = await look('attire')
+  await page.keyboard.press('Escape')
+  check(
+    '追击中查看衣着：写眼下的逼迫，不断言她一步没停',
+    a0.text.includes('朝你这边压着') && !/一步也没有停|又近了/.test(a0.text),
+    a0.text.slice(0, 30),
   )
   const n1 = await look('neck'),
     n2 = await look('neck')
@@ -396,7 +413,7 @@ async function checkThreat(page, check) {
   const fight = await now()
   check(
     '按态选图：转入交战（没配图）还原到原立绘与原背景',
-    fight.lead.endsWith('/su_daji.webp') && fight.bg === s0.bg && fight.state === 'fight' && fight.badge.includes('交战中'),
+    fight.lead.endsWith(`/${YARD.lead}.webp`) && fight.bg === first(YARD.bg) && fight.state === 'fight' && fight.badge.includes('交战中'),
     JSON.stringify(fight),
   )
   const attire = await look('attire'),
@@ -411,18 +428,43 @@ async function checkThreat(page, check) {
   const held = await now()
   check(
     '对方受制：状态牌写暂被牵制，不写紧追',
-    held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith('/su_daji.webp'),
+    held.state === 'held' && held.badge.includes('暂被牵制') && !held.badge.includes('紧追') && held.lead.endsWith(`/${YARD.lead}.webp`),
     JSON.stringify(held),
+  )
+  await turn({ mode: 'search', tactic: '搜寻', status: [] }, ART)
+  const lullHands = await look('hands'),
+    lullHands2 = { text: (await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText()) },
+    lullAttire = await look('attire')
+  await page.keyboard.press('Escape')
+  check(
+    '暂时甩开后查看苏妲己：手部首层、续看与衣着都是搜寻文案，不回平日文案',
+    lullHands.state === 'lull' &&
+      lullHands.badge.includes('暂时甩开') &&
+      lullHands.text.includes('失了你的踪迹') &&
+      lullHands2.text.includes('她是在找你') &&
+      lullAttire.text.includes('一处一处地找') &&
+      !/像是全不设防|这副闲散的样子|松松闲闲/.test(lullHands.text + lullHands2.text + lullAttire.text),
+    [lullHands, lullHands2, lullAttire].map((x) => x.text.slice(0, 20)).join('｜'),
   )
   await turn({ mode: 'withdraw', tactic: '已退走', status: [] }, ART)
   const clear = await now()
+  const clearHands = await look('hands'),
+    clearAttire = await look('attire')
+  await page.keyboard.press('Escape')
+  check(
+    '脱险后查看苏妲己：手部与衣着写拉开距离后的情形，不接平日文案',
+    clearHands.text.startsWith('拉开了这一段') &&
+      clearAttire.text.startsWith('拉开了这一段') &&
+      !/像是全不设防|这副闲散的样子|松松闲闲|朱红织金的衣裙，领口/.test(clearHands.text + clearAttire.text),
+    clearHands.text.slice(0, 20) + '｜' + clearAttire.text.slice(0, 20),
+  )
   await page.locator('[data-menu=hero]').click()
   await page.locator('[data-hero=su_daji]').click()
   const card = await page.getByTestId('hero-detail').innerText()
   await page.locator('#modal-close').click()
   check(
     '脱险：撤下状态牌，人物卡不再写就在你面前',
-    clear.state === 'clear' && !clear.badge && clear.lead.endsWith('/su_daji.webp') && card.includes('已退走') && !card.includes('就在你面前'),
+    clear.state === 'clear' && !clear.badge && clear.lead.endsWith(`/${YARD.lead}.webp`) && card.includes('已退走') && !card.includes('就在你面前'),
     JSON.stringify(clear),
   )
   await page.unroute(actUrl)

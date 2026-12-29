@@ -945,12 +945,10 @@ export function createShell(window, boot) {
         .join('；') + '。',
     ]
     if (f.exits.length) L.push(f.exits.map((e) => `${e.name}${e.state}`).join('，') + '。')
-    if (f.objects.length)
-      L.push(
-        '手边可用的：' +
-          f.objects.map((o) => `${o.zone}的${o.name}${o.state === '完好' ? '' : `（${o.state}）`}`).join('、') +
-          '。',
-      )
+    const ready = f.objects.filter((o) => o.state === '完好'),
+      spent = f.objects.filter((o) => o.state !== '完好')
+    if (ready.length) L.push('手边可用的：' + ready.map((o) => `${o.zone}的${o.name}`).join('、') + '。')
+    if (spent.length) L.push('已经用不上的：' + spent.map((o) => `${o.zone}的${o.name}（${o.state}）`).join('、') + '。')
     if (f.qi) L.push(`此地死气${f.qi.field === '无' ? '全无' : `很${f.qi.field}`}，你体内蓄着 ${f.qi.held}。`)
     return L.join('')
   }
