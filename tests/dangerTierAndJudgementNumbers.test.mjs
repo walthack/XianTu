@@ -76,8 +76,8 @@ test('地点总表标的 dangerTier 不在词表里时按默认档处理（不�
   } finally { c.dangerTiers = saved; }
 });
 
-test('难度修正挂点默认恒为 0', () => {
-  assert.equal(tier.difficultyModifiers({ save: makeSave(), spec: {}, ticket: field, tier: 'safe' }), 0);
+test('难度修正明细：无对象的票没有任何修正（空明细），难度不变', () => {
+  assert.deepEqual(tier.difficultyModifiers({ save: makeSave(), spec: mods.config.variantSpecOf('field', 'scene_act'), ticket: field, tier: 'safe' }), []);
 });
 
 test('地点总表：已标的 tier 都在词表里，已标的 id 就是约定的这几个', () => {

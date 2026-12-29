@@ -74,6 +74,7 @@
               <div class="judgement-preflight-factors">
                 <span v-for="factor in pendingJudgement.factors" :key="factor.label">{{ factor.label }} {{ factor.value >= 0 ? '+' : '' }}{{ factor.value }}</span>
                 <span>难度 {{ pendingJudgement.difficulty.value }}</span>
+                <span v-for="part in judgementDifficultyParts(pendingJudgement)" :key="part.label" class="judgement-difficulty-part" :class="`is-${part.source}`" data-testid="judgement-difficulty-part">{{ part.label }} {{ part.source === 'base' ? '' : part.value >= 0 ? '+' : '' }}{{ part.value }}</span>
               </div>
               <small>
                 <template v-if="pendingJudgement.stakes.perfect">完美成功：{{ pendingJudgement.stakes.perfect }}　</template>
@@ -698,6 +699,7 @@
         <div class="judgement-preflight-factors">
           <span v-for="factor in pendingJudgement.factors" :key="factor.label">{{ factor.label }} {{ factor.value >= 0 ? '+' : '' }}{{ factor.value }}</span>
           <span>难度 {{ pendingJudgement.difficulty.value }}</span>
+          <span v-for="part in judgementDifficultyParts(pendingJudgement)" :key="part.label" class="judgement-difficulty-part" :class="`is-${part.source}`" data-testid="judgement-difficulty-part">{{ part.label }} {{ part.source === 'base' ? '' : part.value >= 0 ? '+' : '' }}{{ part.value }}</span>
         </div>
         <small>
           <template v-if="pendingJudgement.stakes.perfect">完美成功：{{ pendingJudgement.stakes.perfect }}　</template>
@@ -1127,6 +1129,7 @@ import { issueFreeActionJudgement, settleFreeActionTurn } from '@/modules/scenar
 import { armJudgeBeat, holdJudgeBeat, noteJudgeBeat, noteJudgeOutcome, releaseJudgeBeat, type JudgedImpacts } from '@/modules/scenarioMods/affinityJudge';
 import { settleSelfConsumable, settleButtonUses, renderSelfConsumableBlock, renderSelfConsumableReceipt } from '@/modules/scenarioMods/freeAction/selfConsumable';
 import { freeActionConfig } from '@/modules/scenarioMods/freeAction/config';
+import { affinityBoundLines, affinityBoundSeq } from '@/modules/scenarioMods/characterPhases';
 import { finishCombatNarrative } from '@/modules/sceneModule/host/combatWriteback';
 import { gateText, inventoryCounts, renderInventoryBlock, restoreButtonUses, renderReceipts, renderRefusedBlock } from '@/modules/scenarioMods/freeAction/facts';
 import { notePlayerText } from '@/modules/scenarioMods/freeAction/playerTextDebug';
@@ -1537,6 +1540,8 @@ const selectedScenarioEngineAction = ref<ScenarioEngineActionSelection | null>(n
 const intentHoldMessage = ref('');
 /** 自由行动持久回执（被拒 / 给予成功 / 到顶轻回执 / 其他）：不随 toast 消失，下一次发送或点“收起”才清除。 */
 const freeActionReceipts = ref<string[]>([]);
+/** 判定卡的难度分解：只有基础一条（没有地点、情分修正）时不列，旧存档的卡没有这一项也不列。 */
+const judgementDifficultyParts = (proposal: JudgementProposal) => (proposal.difficultyParts?.length ?? 0) > 1 ? proposal.difficultyParts! : [];
 const qingyuOpeningDemo = computed(() => isQingyuOpeningPlaytestSave(gameStateStore.toSaveData()));
 const showScenarioActionMechanics = (option: ScenarioEngineActionSelection) => (
   !qingyuOpeningDemo.value || option.source !== 'event_engine'
@@ -3123,6 +3128,8 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
 	  });
 	  if (selfUse) freeActionReceipts.value.push(renderSelfConsumableReceipt(selfUse));
 	  freeActionReceipts.value.push(...buttonUsed.map(renderSelfConsumableReceipt));
+	  // 自由行动票的触顶／触底已在上面的回执里；这之后（裁判档位、作者后果、模型指令）新出的，等回包处理完再补进回执。
+	  const affinityBoundSeqBefore = affinityBoundSeq(gameStateStore.toSaveData());
 
 	  const userMessage = inputText.value.trim();
 	  console.log('[前端] 用户输入 inputText.value:', inputText.value);
@@ -3510,6 +3517,13 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
         latestMessageText.value = null;
         console.error('[AI响应处理] 没有找到有效的文本内容');
       }
+
+    // 好感触顶／触底反馈：冻结的状态变更流不带这一项，截成 0 的也不进那条流，这里从存档里的通知补一行（持久回执，下次发送或点“收起”才清）。
+    if (aiResponse) {
+      const boundSave = gameStateStore.toSaveData();
+      const boundLines = boundSave ? affinityBoundLines(boundSave, affinityBoundSeqBefore) : [];
+      if (boundLines.length) freeActionReceipts.value = [...new Set([...freeActionReceipts.value, ...boundLines])];
+    }
 
     // 处理游戏状态更新（仅在有有效AI响应时执行）
     if (aiResponse && aiResponse.stateChanges) {
@@ -7125,6 +7139,9 @@ watch(unLogOpen, async open => {
 .judgement-preflight-card p, .judgement-preflight-card small { display: block; margin: 7px 0; line-height: 1.5; }
 .judgement-preflight-factors { display: flex; flex-wrap: wrap; gap: 6px; }
 .judgement-preflight-factors span { padding: 2px 6px; border-radius: 4px; background: #f4e6c9; font-size: .8rem; }
+/* 难度分解排在「难度」之后，只描边不填底，与加值因子分开；情分一条加重。 */
+.judgement-preflight-factors span.judgement-difficulty-part { background: transparent; box-shadow: inset 0 0 0 1px #c9a45a; }
+.judgement-preflight-factors span.judgement-difficulty-part.is-relation { box-shadow: inset 0 0 0 1px #9a6517; color: #9a6517; font-weight: 700; }
 .judgement-preflight-actions { display: flex; gap: 8px; margin-top: 10px; }
 .judgement-preflight-actions button { border: 0; border-radius: 5px; padding: 6px 10px; cursor: pointer; background: #9a6517; color: white; }
 .judgement-preflight-actions button:nth-child(2), .judgement-preflight-actions button:nth-child(3) { background: #7a6c57; }
@@ -7133,6 +7150,8 @@ watch(unLogOpen, async open => {
 [data-theme="dark"] .judgement-preflight-card { background: #30281d; color: #eadcc2; border-color: #a77b35; }
 [data-theme="dark"] .judgement-preflight-title { color: #f0c878; }
 [data-theme="dark"] .judgement-preflight-factors span { background: #4a3c28; }
+[data-theme="dark"] .judgement-preflight-factors span.judgement-difficulty-part { background: transparent; }
+[data-theme="dark"] .judgement-preflight-factors span.judgement-difficulty-part.is-relation { box-shadow: inset 0 0 0 1px #f0c878; color: #f0c878; }
 
 /* 手机端响应式修复 */
 @media (max-width: 768px) {

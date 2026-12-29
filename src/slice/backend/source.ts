@@ -18,6 +18,8 @@ import { canonicalLocationId } from '@/modules/scenarioMods/travel/locationIds';
 import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
 import { variantSpecOf, type FreeActionConfig } from '@/modules/scenarioMods/freeAction/config';
 import { tierAffinityDelta } from '@/modules/scenarioMods/affinityTier';
+import { affinityBandLabel, affinityBandOf, applyDirectionalBounds, bandCheckModifier, type AffinityBandId } from '@/modules/scenarioMods/characterPhases';
+import { AFFINITY_MAX, AFFINITY_MIN } from '@/modules/scenarioMods/affinityLadder';
 import { resolveCheck, resolveSettings } from '@/modules/sceneModule/tiers';
 import type { ScenarioMod } from '@/modules/scenarioMods/schema';
 import locationsJson from '../../../mod-kit/entity-catalog/locations.json';
@@ -282,6 +284,17 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
     affinityJudge: {
       enabled: GAME_NUMBERS.affinity.judge.enabled, maxAbsTier: GAME_NUMBERS.affinity.judge.maxAbsTier, evidenceChars: GAME_NUMBERS.affinity.judge.evidenceChars,
       delta: (tier: number, currentAffinity: number, repeatUsed = 0): number => tierAffinityDelta(tier, currentAffinity, repeatUsed).delta,
+    },
+
+    /** 五档好感与检定修正：与主仓同一组纯函数、同一份数值（game-numbers 的 affinity.bands），档名正文取内容包文本。 */
+    affinityBands: {
+      bandOf: (value: number): AffinityBandId => affinityBandOf(value),
+      checkModifier: (value: number): number => bandCheckModifier(value),
+      label: (band: AffinityBandId): string => affinityBandLabel(band),
+    },
+    /** 好感落账的方向性区间：切片首版没有人物阶段，只有全局范围；返回的 bound 标明这一下被上限还是下限截住。 */
+    bounds: {
+      apply: (from: number, delta: number) => applyDirectionalBounds(from, delta, { floor: AFFINITY_MIN, ceiling: AFFINITY_MAX }),
     },
 
     /** 四档判定：切片阈值覆盖主仓默认，再交主仓的 resolveCheck。grounded 只影响自然 20 的开关。 */

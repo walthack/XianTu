@@ -16,6 +16,8 @@ import { scenarioPlayerId } from '../playerIdentity';
 import { selfConsumableTarget } from '../selfConsumableIntent';
 import { getRegistryCanonicalId, isRegistryPerson } from '../characterResolver';
 import { tierOf } from '../affinityLadder';
+import { affinityBandLabel, affinityBandOf, resolveCharacterPhases } from '../characterPhases';
+import { packText } from '@/modules/contentPacks';
 import { GAME_NUMBERS } from '../../sceneModule/numbers';
 
 export interface FreeActionTicket {
@@ -311,6 +313,10 @@ const clip = (text: unknown, chars: number): string => [...String(text ?? '')].s
 
 export interface AffinityPerson {
   id: string; name: string; stance: string; relation?: string;
+  /** 五档好感的档名正文（affinity.band.<id>）：对此人的检定难度按这一档修正。 */
+  band: string;
+  /** 此人眼下握有、可以谈的筹码（当前命中的人物阶段的筹码标签正文）；判不准的阶段不带。 */
+  leverage?: string[];
   /** 此人眼下在图谋的事（本拍世界行动合同里登记在他名下的目标）；没有登记就不带，不拿身份顶替。 */
   motive?: string;
   /** 本关身份。只说明他是谁，不是动机。 */
@@ -354,20 +360,22 @@ function majorEpisodeSummariesOf(save: SaveData, id: string): string[] {
 
 /**
  * 裁判请求用的精简人物上下文：立场（好感档与当前关系名）、动机（眼下的图谋）、身份、关键记忆与近期记忆。只读存档。
- * 不带内部备注、底线、现实约束的原因与解除条件。
+ * 不带内部备注、底线、现实约束的原因与解除条件；人物阶段只带档名和筹码标签，不带好感上下限数字、未来事件、窗口关闭条件。
  */
 export function affinityPeopleOf(save: SaveData): AffinityPerson[] {
   const cfg = affinityJudgeConfig().context;
   return freeActionRosterOf(save).map(entry => {
     const profile = relationshipOf(save as any, entry.id)?.profile as { 好感度?: unknown; 与玩家关系?: unknown; 记忆?: unknown } | undefined;
-    const tier = tierOf(Number(profile?.好感度) || 0);
+    const favor = Number(profile?.好感度) || 0, tier = tierOf(favor);
+    const leverage = resolveCharacterPhases(save, entry.id).leverage.map(tag => packText(`phase.leverage.${tag}`));
     const canon = canonCharacterOf(save, entry.id) as { role?: unknown } | undefined;
     const motive = agendaGoalOf(save, entry.id);
     const keyMemories = majorEpisodeSummariesOf(save, entry.id).slice(-cfg.keyMemories).map(item => clip(item, cfg.memoryChars));
     const memories = (Array.isArray(profile?.记忆) ? profile.记忆 : []).filter((item): item is string => typeof item === 'string' && item.trim() !== '')
       .map(item => clip(item, cfg.memoryChars)).filter(item => !keyMemories.includes(item)).slice(-cfg.memories);
     return {
-      id: entry.id, name: entry.name, stance: `${tier.name}：${tier.gist}`,
+      id: entry.id, name: entry.name, stance: `${tier.name}：${tier.gist}`, band: affinityBandLabel(affinityBandOf(favor)),
+      ...(leverage.length ? { leverage } : {}),
       ...(typeof profile?.与玩家关系 === 'string' && profile.与玩家关系 ? { relation: profile.与玩家关系 } : {}),
       ...(motive ? { motive: clip(motive, cfg.motiveChars) } : {}),
       ...(typeof canon?.role === 'string' && canon.role ? { identity: clip(canon.role, cfg.motiveChars) } : {}),
@@ -384,6 +392,7 @@ export function impactsPromptSection(save: SaveData): { system: string; payload:
     '好感影响impacts（必填，恒为数组）：玩家这一句里确实对affinityPeople里某人做了或说了什么、足以改变对方对玩家看法的，才列一条{"id","tier","ev"}，不许有别的字段；没有就返回空数组。寒暄、问路、打听、观察、例行公事一律不列。',
     `id只能取affinityPeople里的id，每人最多一条。tier只填整数档位-${max}..${max}，不要输出分值：-3重大伤害或背叛，-2明显冒犯或损害，-1轻微冒犯，1小的善意或体贴，2明显帮助或投其所好，3重大恩情（救命、履行重诺、为对方担大风险）。`,
     '按affinityPeople里此人的motive（他眼下在图谋的事，没有这一项就是没有登记，不要拿identity当动机）、identity（身份）、stance、keyMemories（与玩家之间的大事）和memories（近期记忆）判断这件事对他意味着什么，同一件事对不同的人档位可以不同。',
+    'band是此人与玩家情分的粗档（只影响求他办事的难易，不要据此加减档位），leverage是此人眼下握有、可以拿来谈的筹码（没有这一项就是没有，也不算已经给了玩家），玩家这句话帮到或损到其中一项时按它对此人的分量定档。',
     `ev必须逐字摘自玩家原话的连续片段（不超过${cfg.evidenceChars}字）。问句、假设、转述别人的话、否定、只是想想的不列；只许诺将来要做的不按已经做到算。`,
   ].join('');
   return { system, payload: { affinityPeople: affinityPeopleOf(save) } };

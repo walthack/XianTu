@@ -18,7 +18,12 @@ export const raw = json('./fixtures/character-phases.han.json');
 export const stages = new Map(
   [han, ding].map((key) => [key, json('../src/modules/scenarioMods/builtins/data/' + key + '.json')]),
 );
-export const textTable = { 'phase.lv_zhi.hint': '此刻已至上限。', 'phase.han_coup.closed': '这件事已经过去。' };
+export const textTable = {
+  'phase.lv_zhi.hint': '此刻已至上限。',
+  'phase.han_coup.closed': '这件事已经过去。',
+  'phase.leverage.court_intel': '宫中消息',
+  'phase.leverage.north_palace_standdown': '北宫按兵',
+};
 export const compile = (value = raw, source = stages) =>
   compileCharacterPhases([{ packId: 'qingyu.characters', value }], {
     stages: source,

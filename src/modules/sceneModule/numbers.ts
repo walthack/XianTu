@@ -12,6 +12,30 @@ import { mergeNumberPacks, validateAgainstRegistry } from './numbersRegistry';
 
 const numError = (code: string, message: string): Error => Object.assign(Error(`[${code}] ${message}`), { code });
 
+/**
+ * 五档好感（affinity.bands）体检：九档每档恰好出现一次、每组在九档顺序上连续、五组先后与 order 一致，checkModifier 的键与 order 齐全且为整数。
+ * 档界不在配置里写数字，由分组推出（见 scenarioMods/characterPhases.ts 的 affinityBandOf）。返回错误列表，空 = 通过。
+ */
+export function validateAffinityBands(affinity: unknown): string[] {
+  const { tiers, bands } = (affinity || {}) as {
+    tiers?: Record<string, number[]>;
+    bands?: { order?: unknown; tiers?: Record<string, unknown>; checkModifier?: Record<string, unknown> };
+  };
+  const texts = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && x);
+  if (!tiers || !bands || !texts(bands.order) || new Set(bands.order).size !== bands.order.length) return ['affinity.bands.order 须为不重复的非空档名数组'];
+  const errors: string[] = [], order = bands.order;
+  const sameKeys = (table: unknown) => !!table && typeof table === 'object' && !Array.isArray(table)
+    && Object.keys(table).filter(key => key !== 'note').sort().join() === [...order].sort().join();
+  if (!sameKeys(bands.tiers) || order.some(id => !texts(bands.tiers![id]))) errors.push('affinity.bands.tiers 须给 order 里每一档一个非空的九档 id 数组，不多不少');
+  else {
+    const ladder = Object.keys(tiers).sort((a, b) => tiers[a][0] - tiers[b][0]);
+    const grouped = order.flatMap(id => bands.tiers![id] as string[]);
+    if (grouped.join() !== ladder.join()) errors.push(`affinity.bands.tiers 须按 order 把九档（${ladder.join('、')}）连续分组，每档恰好出现一次`);
+  }
+  if (!sameKeys(bands.checkModifier) || order.some(id => !Number.isInteger(bands.checkModifier![id]))) errors.push('affinity.bands.checkModifier 须给 order 里每一档一个整数，不多不少');
+  return errors;
+}
+
 function loadDefaults(): Record<string, unknown> {
   const merged = mergeNumberPacks(
     runtimePack as Record<string, unknown>,
@@ -19,7 +43,7 @@ function loadDefaults(): Record<string, unknown> {
     progressPack as Record<string, unknown>,
     assistPack as Record<string, unknown>,
   );
-  const cold = validateAgainstRegistry(merged, 'cold');
+  const cold = [...validateAgainstRegistry(merged, 'cold'), ...validateAffinityBands(merged.affinity)];
   if (cold.length) throw numError('LCQ-NUM-007', `默认数值包未通过 registry：${cold.join('；')}`);
   return merged;
 }
@@ -54,7 +78,7 @@ export function applyGameNumbers(patch: unknown): void {
       || typeof profile.levelGap !== 'boolean')
   ) throw numError('LCQ-NUM-005', '目标修正配置无效');
 
-  const registryProblems = validateAgainstRegistry(next, 'patch');
+  const registryProblems = [...validateAgainstRegistry(next, 'patch'), ...validateAffinityBands(next.affinity)];
   if (registryProblems.length) throw numError('LCQ-NUM-008', `数值 registry 范围／类型无效：${registryProblems.join('；')}`);
 
   // Keep nested references alive for H1 readers and already-imported defaults.
