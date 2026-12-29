@@ -147,10 +147,27 @@ function outcomeConditionHolds(condition: ScenarioCondition, runtime: unknown, s
     : condition.operator === 'neq' ? actual !== condition.value : false;
 }
 
+/** 把还没收束的判档线（lineClosed 为假）一律写成 tier；已收束的不动，非判档线不写。返回改动条数。世界事件 settlesOpenLinesAs 用（R-019）。 */
+export function settleOpenLines(runtime: unknown, tier: string, eventId?: string): number {
+  const rt = runtime as { flags?: Record<string, unknown> };
+  let changed = 0;
+  for (const lineId of judgedLineIds()) {
+    if (lineClosed(lineId, runtime)) continue;
+    rt.flags ||= {};
+    if (writeLineOutcome(rt.flags, lineId, tier, eventId)) changed += 1;
+  }
+  return changed;
+}
+
 /** 按完成顺序扫规则表写 runtime.flags['line.<lineId>.outcome']；返回改动条数。 */
 export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions = {}): number {
   const rules = opts.rules ?? playerLedgerRules();
-  if (!rules.lineOutcomes.length) return 0;
+  // 世界事件声明 settlesOpenLinesAs（R-019，大祭）：开始当下由 worldEvents.ts 的 startWorldEvent 结算；这里按编年史补写本改动之前就已开祭的旧档。
+  const settles = new Map<string, string>();
+  for (const def of ((CONTENT_PACKS as { worldEvents?: Array<{ eventId: string; settlesOpenLinesAs?: string }> }).worldEvents) ?? []) {
+    if (def.settlesOpenLinesAs) settles.set(def.eventId, def.settlesOpenLinesAs);
+  }
+  if (!rules.lineOutcomes.length && !settles.size) return 0;
   const rt = runtime as { flags?: Record<string, unknown> };
   const byEvent = new Map<string, PlayerLedgerRules['lineOutcomes']>();
   for (const rule of rules.lineOutcomes) byEvent.set(rule.eventId, [...(byEvent.get(rule.eventId) || []), rule]);
@@ -161,6 +178,9 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
       rt.flags ||= {};
       if (writeLineOutcome(rt.flags, rule.lineId, rule.outcome, eventId)) changed += 1;
     }
+    // 旧档补写：开祭当下已由 startWorldEvent 结算过的档，这里各线都已收束，不再改。
+    const tier = settles.get(eventId);
+    if (tier !== undefined) changed += settleOpenLines(runtime, tier, eventId);
   }
   return changed;
 }

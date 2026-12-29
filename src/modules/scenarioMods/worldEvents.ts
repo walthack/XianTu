@@ -7,6 +7,7 @@ import type { SaveData } from '@/types/game';
 import { CONTENT_PACKS, packText } from '../contentPacks';
 import { getCanonRailProfile } from './canonRail';
 import { activeScene } from '../sceneModule/host/ext';
+import { settleOpenLines } from './lineOutcomes';
 
 export interface WorldEventClose { lineId: string; stageId: string; messageEventId: string }
 export interface WorldEvent {
@@ -24,6 +25,8 @@ export interface WorldEvent {
   blockedInStageIds: string[];
   /** 开始后、从没进过 stageId 的，关闭 lineId，并删掉当前关里的 messageEventId 口信拍 */
   closes: WorldEventClose[];
+  /** 可选：开始后把还没收束的判档线一律写成这一档（story.lineOutcome.tiers 之一；R-019）。开始当下由 startWorldEvent 调 lineOutcomes.ts 的 settleOpenLines 写档 */
+  settlesOpenLinesAs?: string;
   textKeys: { label: string; warning: string; transition: string; blocked: string };
 }
 export interface WorldEventView { warning: string; available: boolean; blocked: string; transition: string }
@@ -95,5 +98,7 @@ export function startWorldEvent(save: SaveData, id: string, choice: { source: st
     rt.activeEventIds = rt.activeEventIds.filter((x: string) => x !== close.messageEventId);
     for (const chapter of rt.chapters) chapter.eventIds = chapter.eventIds.filter((x: string) => x !== close.messageEventId);
   }
+  // R-019：开始当下按此刻进度结算——还没收束的判档线写成声明的档，存档时就已落定。
+  if (def.settlesOpenLinesAs) settleOpenLines(rt, def.settlesOpenLinesAs, def.eventId);
   return { ok: true, note: worldEventText(def, 'transition') };
 }

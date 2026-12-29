@@ -25,7 +25,7 @@ fields.push('compassConditions');
 fields.push('contractRevisions');
 // 图片挂位（2026-11-16）：manifest.assets 是文件列表，每个文件是 {note?,portraits?,scenes?,cg?}；编译后进 catalog.assets（末尾），见 content-pack-assets.mjs
 fields.push('assets');
-// 世界事件（阶段 2b）：manifest.worldEvents 是文件列表，每个文件是 [{id,eventId,actionId,startedExtensionKey,stageId,availableWhen,blockedInStageIds,closes,textKeys}]；编译后进 catalog.worldEvents
+// 世界事件（阶段 2b）：manifest.worldEvents 是文件列表，每个文件是 [{id,eventId,actionId,startedExtensionKey,stageId,availableWhen,blockedInStageIds,closes,textKeys,settlesOpenLinesAs?}]；编译后进 catalog.worldEvents
 fields.push('worldEvents');
 // 世界事件 startedExtensionKey 不得占用的 系统.扩展 键：src 里读写过的键（tests/contentPackValidation.test.mjs 扫描 src 核对，新加的键没登记会红）；
 // 另在编译时并上试玩 extensionKey（catalog.playtests）与 mod-kit/dual-model.json 的后端 extensionKey。只有 ^[A-Za-z][A-Za-z0-9]*$ 的键会真撞上，其余照登记
@@ -367,10 +367,12 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
   const stageRegions={...JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-ledger/overrides.json'),'utf8')).stageRegions,...Object.fromEntries(catalog.stageMeta.filter(m=>m.region!==undefined).map(m=>[m.stageId,m.region]))};
   const lineOfStage=id=>catalog.nationLines.find(l=>l.regions.includes(stageRegions[id]))?.lineId;
   const textKeyNames=['label','warning','transition','blocked'],closedLines=new Map();
+  const lineOutcomeTiers=numbers.story.lineOutcome.tiers;
   unique(worldEvents,x=>x?.id,'world event');
   for(const k of ['eventId','actionId','startedExtensionKey'])unique(worldEvents,x=>x?.[k],`world event ${k}`);
   for(const x of worldEvents){const at=`world event ${x?.id}`;
-   if(!object(x)||Object.keys(x).some(k=>!['id','eventId','actionId','startedExtensionKey','stageId','availableWhen','blockedInStageIds','closes','textKeys'].includes(k))||!['id','eventId','actionId','startedExtensionKey','stageId'].every(k=>str(x[k])))fail(`${at}: invalid fields`);
+   if(!object(x)||Object.keys(x).some(k=>!['id','eventId','actionId','startedExtensionKey','stageId','availableWhen','blockedInStageIds','closes','textKeys','settlesOpenLinesAs'].includes(k))||!['id','eventId','actionId','startedExtensionKey','stageId'].every(k=>str(x[k])))fail(`${at}: invalid fields`);
+   if(x.settlesOpenLinesAs!==undefined&&!lineOutcomeTiers.includes(x.settlesOpenLinesAs))fail(`${at}: settlesOpenLinesAs must be one of story.lineOutcome.tiers (${lineOutcomeTiers.join('/')})`);
    if(events.has(x.eventId))fail(`${at}: eventId ${x.eventId} is also a stage event`);
    if(!/^[A-Za-z][A-Za-z0-9]*$/.test(x.startedExtensionKey)||reservedKeys.has(x.startedExtensionKey))fail(`${at}: startedExtensionKey ${x.startedExtensionKey} must match ^[A-Za-z][A-Za-z0-9]*$ and not be a reserved key`);
    if(!stages.has(x.stageId))fail(`${at}: unknown stage ${x.stageId}`);

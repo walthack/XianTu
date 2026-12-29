@@ -1,5 +1,5 @@
 {
-  "version": "ec46caf3cdd016a6",
+  "version": "42c2d3655d80c394",
   "contracts": [
     {
       "meta": {
@@ -36700,6 +36700,7 @@
           "messageEventId": "liuchao.event.qin_hook_fangshi_rumor"
         }
       ],
+      "settlesOpenLinesAs": "unresolved",
       "textKeys": {
         "label": "worldEvent.heimohaiFestival.label",
         "warning": "worldEvent.heimohaiFestival.warning",

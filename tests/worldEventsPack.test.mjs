@@ -34,6 +34,7 @@ test('世界事件：编译期字段与引用校验', async () => {
   await withFestival({ events: [OK, { ...OK, id: 'other', eventId: 'x', startedExtensionKey: 'y', closes: [] }] }, compile => assert.rejects(compile, /world event actionId missing\/duplicate id/));
   await withFestival({ events: [OK, { ...OK, id: 'other', eventId: 'x', actionId: 'y', closes: [] }] }, compile => assert.rejects(compile, /world event startedExtensionKey missing\/duplicate id/));
   await bad({ note: 'x' }, /world event heimohaiFestival: invalid fields/);
+  await bad({ settlesOpenLinesAs: 'failed' }, /settlesOpenLinesAs must be one of story\.lineOutcome\.tiers/);
   await bad({ stageId: '' }, /world event heimohaiFestival: invalid fields/);
   await bad({ actionId: '' }, /world event actionId missing\/duplicate id/);
   await bad({ eventId: 'lyg.event.shituolin_endgame_15_beat' }, /eventId lyg\.event\.shituolin_endgame_15_beat is also a stage event/);

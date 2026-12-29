@@ -372,7 +372,7 @@ test('L6 the written condition is the plain sum: every combination of stop choic
  const options=Object.values(STOPS).map(([id,values])=>[[id,undefined],...values.map(v=>[id,v])]);
  let hit=0,miss=0,combos=0;
  const walk=(i,flags)=>{
-  if(i===options.length){for(const [name,own] of Object.entries(OWN)){combos++;const w=JSON.parse(JSON.stringify(when));w.stateScoreAtLeast.plus=own;const got=q.lineConditionMet(w,ctx(flags)),want=scoreOf(flags,own)>=LINE;assert.equal(got,want,JSON.stringify({flags,name}));got?hit++:miss++;}return;}
+  if(i===options.length){for(const [name,own] of Object.entries(OWN)){combos++;const w=JSON.parse(JSON.stringify(when));w.stateScoreAtLeast.plus=own;const got=q.lineConditionMet(w,ctx(flags)),want=scoreOf(flags,own)>=LINE;assert.equal(got,want,JSON.stringify({flags,name}));if(got)hit++;else miss++;}return;}
   for(const [id,v] of options[i])walk(i+1,v===undefined?flags:{...flags,[id]:v});
  };
  walk(0,{});
