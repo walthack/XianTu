@@ -123,11 +123,12 @@ test('大祭：时间/回合推进不启动，必须明确玩家选择；重复�
  assert.equal(start(s).ok,false);
  assert.deepEqual(s,before);
 });
-test('大祭：未入秦隐藏提示、停止口信、禁用咸阳且无秦收束记录', () => {
+test('大祭：未入秦隐藏提示、停止口信、禁用咸阳，秦线当下记为失败档（R-019）', () => {
  let s = advanceScenarioRuntime(finalSave()).saveData;
  assert.ok(rt(s).activeEventIds.includes(entry.eventId));
  const beforeChronicle = structuredClone(rt(s).chronicle);
  assert.equal(start(s).ok,true);
+ assert.equal(rt(s).flags['line.qin.outcome'],'unresolved');
  assert.equal(selectMapTravel(s,entry.locationId),undefined);
  assert.ok(!getCurrentStoryExplorationActions(s).some(a=>a.eventId===entry.eventId));
  s = advanceScenarioRuntime(s).saveData;
