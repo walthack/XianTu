@@ -5,6 +5,10 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 8095 对话／动作第三批乙
+
+PR #302（`feat/slice-speech-deed-b3b`）已修复桌面单框断线回读丢稿。同档同版本保留新稿和选区，作废卡原话仅作兜底。[回归测试](tests/sliceShellRace.test.mjs)覆盖新旧稿冲突、撤回丢包和确认落账。指定测试 363 项、无素材冒烟 85 项、带素材冒烟 117 项均通过。未合并，未部署。
+
 ## 2026-12-29 8095 对话／动作第二批乙
 
 `feat/slice-speech-deed-b2b` 已接入[逐条读法和条件事件](scripts/slice/readings.mjs)、分视角回执和协议隔离，沿用二甲追击甲案。乱码直接退回默认关闭。[固定回放](tests/sliceSpeechDeed.test.mjs)覆盖 T1–T4、七类 40 例和同义改写。PR #300 复核修复了位移方向、可见动作原文和未开放通行时的暂缓应诺。指定测试 341 项、桌面隔离冒烟 59 项通过。尚未跑本地 35B 全量验证，未部署。

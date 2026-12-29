@@ -527,3 +527,21 @@ html.sl-fixed .ui-new .un-cmd .pq.sl-insp-on { font-size: 18px; gap: 2px; }
 .ui-new [data-threat="wary"] .sl-threat > b { color: #f0d48a; }
 .ui-new .un-scene:has(> .sl-endcg) .sl-threat { display: none; }
 @media (prefers-reduced-motion: reduce) { .ui-new [data-threat] .un-scene .un-pic::after, .ui-new .sl-threat > i { animation: none; } }
+
+.ui-new .sl-modes {
+  display: flex; flex: none; align-self: center; border: 1px solid var(--un-line);
+  background: rgba(20, 16, 12, .72); font: calc(17 * var(--u)) var(--un-font-body);
+}
+.ui-new .sl-modes button {
+  font: inherit; color: var(--un-sub); padding: .35em .65em; letter-spacing: .08em;
+  background: none; border: 0; cursor: pointer; white-space: nowrap;
+}
+.ui-new .sl-modes button:hover { color: var(--un-acc); }
+.ui-new .sl-modes button[aria-pressed=true] {
+  color: #ffe9a8; background: rgba(168, 138, 78, .24); box-shadow: inset 0 -2px var(--un-acc);
+}
+.ui-new .sl-modes button:focus-visible { outline: 1px solid var(--un-acc); }
+.ui-new #v7-syntax { color: var(--un-acc); font-size: calc(15 * var(--u)); }
+.ui-new #v7-syntax:empty { display: none; }
+.ui-new .sl-inp:has(.sl-modes) input:focus { outline: 1px solid var(--un-line); outline-offset: .1em; }
+.ui-new .sl-inp:has(.sl-modes) + #v7-syntax { align-self: flex-start; background: rgba(20, 16, 12, .9); padding: .2em .5em; }

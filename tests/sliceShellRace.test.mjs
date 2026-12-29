@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createShell } from '../src/slice/shell.js';
 import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs';
 import { createSliceServer } from '../scripts/slice/server.mjs';
-import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
+import { bootMain, NEW_KEY, OLD_KEY, recoverDraft } from '../src/slice/api.js';
 
 const A = 'v7:lvji_tent', B = 'v7:lvzhi_chain';
 const CHECK = { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: '请太后明示' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' };
@@ -55,9 +55,14 @@ async function page({ judgeGate, writerGate } = {}) {
     });
   };
   const data = new Map();
+  const textBox = anything({
+    setSelectionRange(start, end, direction) {
+      Object.assign(textBox, { selectionStart: start, selectionEnd: end, selectionDirection: direction });
+    },
+  });
   const W = anything({
     localStorage: { getItem: k => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)) },
-    document: anything({ baseURI: 'http://slice.test/', getElementById: () => anything(), querySelectorAll: () => [], activeElement: null }),
+    document: anything({ baseURI: 'http://slice.test/', getElementById: id => id === 'v7-text' ? textBox : anything(), querySelectorAll: () => [], activeElement: null }),
     location: { search: '', reload() {} }, confirm: () => false, fetch: stubFetch,
     EventSource: function (url) { this.url = url; streams.push(this); this.close = () => { this.closed = true; }; },
     setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, matchMedia: () => ({ matches: false }),
@@ -422,4 +427,36 @@ test('已改选别档时取消旧进场等待，撤回的迟到响应不改新�
   } finally { allow(); }
   await writing;
   await synced(A, '换档完成');
+});
+
+test('三乙 · 新稿未建案就断线，同档同版本回读时作废卡原话只作兜底', () => {
+  const previous = { save: 'save-B', dyn: { ver: 1 } };
+  const view = { ...previous, pending: null, restore: SAY };
+  assert.equal(recoverDraft(previous, view, SAY2), SAY2);
+  assert.equal(recoverDraft(previous, view, ''), SAY);
+});
+
+test('三乙 · 断线保留反向选区，丢失撤回回包仍能找回原稿，确认已落账则清空', async () => {
+  const { T, breakNext, loseNext, sent } = await page();
+  await T.enter(B);
+  const selection = { text: SAY, start: 1, end: 3, direction: 'backward' };
+  T.st.selection = { ...selection };
+  breakNext(p => p === 'act');
+  await T.act(SAY);
+  assert.equal(T.st.draft, SAY);
+  assert.deepEqual(T.st.selection, selection);
+  loseNext(p => p === 'act');
+  await T.act(SAY);
+  assert.ok(T.st.card);
+  assert.equal(T.st.draft, '');
+  loseNext(p => p === 'resolve');
+  await T.resolve('abandon');
+  assert.equal(T.st.card, null);
+  assert.equal(T.st.draft, SAY);
+  assert.deepEqual(T.st.selection, selection);
+  await T.act(SAY);
+  loseNext(p => p === 'resolve');
+  await T.resolve('roll');
+  assert.deepEqual([T.st.draft, T.st.selection, T.st.view.turn], ['', null, 1]);
+  assert.equal(sent.filter(r => r.path === 'act').length, 2, '回读只核账，不自动重发');
 });
