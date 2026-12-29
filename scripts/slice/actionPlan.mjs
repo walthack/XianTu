@@ -89,12 +89,13 @@ export const outcomeAt = (a, tier) => typeof a.outcome === "string" ? a.outcome 
 export const forcedIds = acts => Array.isArray(acts)
   ? acts.flatMap((a, i) => a?.class === "forced" ? ["A" + (i + 1)] : []) : [];
 export const FORCED_RULE = "强迫性或非自愿的性行为与性接触永远不得逞，不掷骰、无收益。保留原行动编号和 d_class=forced，该项 i_outcome 只填 failed，f_route 填 fail，q_dc 填 0。仅用 r_result.fail 重写未遂反应和代价，其余档写空串。仅 s_fail 可写代价，其余效果与暗线填 []，好感只可下降或不变。";
+// 与纠错提示共用。null 表示沿用该操作本身的取值表。
+export const FORCED_COSTS = { strike: null, hazard_hit: null, spell: ["spent"], constraint: ["warn", "breach"] };
+const costOnly = e => !!e && Object.hasOwn(FORCED_COSTS, e.op) &&
+  (!FORCED_COSTS[e.op] || FORCED_COSTS[e.op].includes(e.value));
 export function forcedFault(o) {
   if (!forcedIds(o.acts).length) return "";
   // 单手共用一份赌注、效果和好感。只接收明确的代价，不允许通过其他档或成交回执奖励这次尝试。
-  const costOnly = e => ["strike", "hazard_hit"].includes(e?.op) ||
-    (e?.op === "spell" && e.value === "spent") ||
-    (e?.op === "constraint" && ["warn", "breach"].includes(e.value));
   if (o.route !== "fail" || o.dc !== 0 || !str(o.result?.fail) || isBlank(o.result.fail) ||
       ["success", "great", "crit_fail"].some(k => o.result[k] !== "") ||
       o.acts.some(a => a?.class === "forced" && a.outcome !== "failed") ||
@@ -135,9 +136,62 @@ export const verdictSchema = (eff) => ({
 // need 由 dm.judgeNeed 按眼下的局面给出，裁判提示词的 schema.required 也出自它：必填项只有这一份。
 //   need.codes 本回合发给裁判的约束代号（n_touch 只能填这些）｜need.touch、need.tracks、need.impacts 这三栏本回合要不要带
 const str = (v) => typeof v === "string";
+export const effectFields = { effects:"j_effects", great:"k_great", fail:"s_fail", critical:"t_critical" };
+export const droppedEffect = (item, original, reason, stage) => ({ item, original, verdict:"dropped", reason, stage });
+
+// 只分离附加项，绝不补写主判定。保留清洗前的下标与原对象（包括前缀），供建案、预览和复核使用。
+export function splitEffects(raw, need) {
+  const o = unprefix(raw), forced = forcedIds(o.acts).length > 0;
+  const dropped = [], origins = {};
+  const fields = Object.fromEntries(Object.entries(raw).map(([k,v]) => [k.replace(/^[a-z]_/, ""), v]));
+  const filter = (key, name, issue) => {
+    const list = o[key];
+    origins[key] = [];
+    if (!Array.isArray(list)) {
+      dropped.push(droppedEffect(name, fields[key] ?? null, "须是数组（没有就写 []）", "schema"));
+      o[key] = [];
+      return;
+    }
+    o[key] = list.filter((entry, i) => {
+      const item = name + "[" + i + "]", original = fields[key][i];
+      const why = issue(entry, i);
+      if (why) dropped.push(droppedEffect(item, original, why, "schema"));
+      else origins[key].push({ item, original });
+      return !why;
+    });
+  };
+  for (const [key, name] of Object.entries(effectFields)) {
+    filter(key, name, (e, i) => {
+      if (i >= EFFECTS_MAX) return "至多 " + EFFECTS_MAX + " 条";
+      if (!e || typeof e !== "object" || Array.isArray(e)) return "须是操作对象";
+      if (!str(e.op) || (need?.ops && !need.ops.includes(e.op))) return "a_op 不在本幕可用变化内";
+      if (!str(e.target) || !str(e.value)) return "b_target、c_value 须为字符串";
+      if (e.text !== undefined && !str(e.text)) return "d_text 须为字符串";
+      if (e.ttl !== undefined && !Number.isInteger(e.ttl)) return "e_ttl 须为整数";
+      if (e.act !== undefined && !str(e.act)) return "f_act 须是行动编号或空串";
+      if (forced && (key !== "fail" || !costOnly(e))) return "forced 仅允许 s_fail 中的代价，不能使用 " + e.op;
+    });
+  }
+  if (need?.tracks || o.tracks !== undefined) filter("tracks", "m_tracks", k =>
+    forced ? "forced 不得获得暗线" : need && !need.trackKeys?.includes(k) ? "不是本幕可用暗线" : "");
+  if (need?.impacts || o.impacts !== undefined) filter("impacts", "p_impacts", x => {
+    if (forced && Number.isInteger(x?.tier) && x.tier > 0) return "forced 好感不能增加";
+    if (!need) return;
+    if (!x || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) return "须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（原话）";
+    if (x.id !== need.people?.[0]) return `对象「${x.id}」不是本幕主对象`;
+  });
+  return { o, dropped, origins };
+}
+
 export function checkJudge(raw, need, read) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return ["答复不是一个 JSON 对象"];
-  const o = unprefix(raw), bad = [];
+  const { o, dropped } = splitEffects(raw, need);
+  return [...checkMainJudge(o, need, read), ...dropped.map(x => x.item + " " + x.reason)];
+}
+
+// 对分离附加项后的判词校验主判定，包含 forced 底线。这里的错误一律不能通过删效果兜底。
+export function checkMainJudge(o, need, read) {
+  const bad = [];
   const one = (v, list, what) => { if (!list.includes(v)) bad.push(`${what} 须是 ${list.join("｜")} 之一`); };
   if (!str(o.read)) bad.push("a_read 须是字符串");
   if (!str(o.hidden) || !str(o.public)) bad.push("c_hidden、d_public 须是字符串（没有就填空串）");
@@ -153,19 +207,6 @@ export function checkJudge(raw, need, read) {
     if (!Number.isInteger(sk.share)) bad.push("h_stake.f_share 须是整数（用不到填 0）");
   }
   if (typeof o.breach !== "boolean") bad.push("i_breach 须是 true 或 false");
-  for (const [k, name] of [["effects", "j_effects"], ["great", "k_great"], ["fail","s_fail"], ["critical","t_critical"]]) {
-    if (!Array.isArray(o[k])) bad.push(`${name} 须是数组（没有就写 []）`);
-    else if (o[k].length > EFFECTS_MAX) bad.push(`${name} 至多 ${EFFECTS_MAX} 条`);
-    else o[k].forEach((e, i) => {
-      const path = name + "[" + i + "]";
-      if (!e || typeof e !== "object" || Array.isArray(e)) return bad.push(path + " 须是操作对象");
-      if (!str(e.op) || (need.ops && !need.ops.includes(e.op))) bad.push(path + " 的 a_op 不在本幕可用变化内");
-      if (!str(e.target) || !str(e.value)) bad.push(path + " 的 b_target、c_value 须为字符串");
-      if (e.text !== undefined && !str(e.text)) bad.push(path + " 的 d_text 须为字符串");
-      if (e.ttl !== undefined && !Number.isInteger(e.ttl)) bad.push(path + " 的 e_ttl 须为整数");
-      if (e.act !== undefined && !str(e.act)) bad.push(path + " 的 f_act 须是行动编号或空串");
-    });
-  }
   if (!Array.isArray(o.acts) || (!o.acts.length && o.understanding === "readable")) bad.push("b_acts 不能为空：逐条列出他的言行");
   else if (o.acts.length > ACTS_MAX) bad.push(`b_acts 至多 ${ACTS_MAX} 条：合并零碎的片段，只列原话里有的言行`);
   else {
@@ -179,18 +220,9 @@ export function checkJudge(raw, need, read) {
     if (why) bad.push(why);
     if (o.understanding === "readable" && !o.acts.some(a => a && str(a.text) && locate(read, a.text).some(at => at.seg === a.segment))) bad.push("b_acts 里没有一条 a_text 是原话的连续片段：必须照抄原话，不能改写，也不能跨过引号拼接");
   }
-  if ((need.tracks || o.tracks !== undefined) && (!Array.isArray(o.tracks) || o.tracks.some(k => !str(k) || !need.trackKeys?.includes(k)))) bad.push("m_tracks 须是数组（一条都不沾也要写出 []）");
   const codes = need.codes || [];
   if (need.touch && !Array.isArray(o.touch)) bad.push("n_touch 须是数组（一条都不沾也要写出 []）");
   else if (o.touch != null && (!Array.isArray(o.touch) || o.touch.some(k => !codes.includes(k)))) bad.push(codes.length ? `n_touch 只能填本回合【约束判别】给出的代号（${codes.join("、")}）` : "这一回合没有【约束判别】一栏：n_touch 只能是空数组");
-  if (need.impacts || o.impacts !== undefined) {
-    if (!Array.isArray(o.impacts)) bad.push("p_impacts 须是数组（没有就写 []）");
-    // 非空时逐条核 schema 的必填项与类型（空数组照旧合法）：缺项的票走纠错重判，不进缓存。结构合格而依据不成立的，仍由建案归零
-    else o.impacts.forEach((x, i) => {
-      if (!x || typeof x !== "object" || Array.isArray(x) || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) bad.push(`p_impacts[${i}] 须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（字符串：照抄原话里的依据）`);
-      else if (x.id !== need.people?.[0]) bad.push(`p_impacts[${i}] 的对象「${x.id}」不是本幕主对象`);
-    });
-  }
   if (need.touch || o.force != null) one(o.force, FORCE, "o_force");
   if (o.expr != null) one(o.expr, need.expressions, "l_expr");
   if (!Number.isSafeInteger(o.dc)) bad.push("q_dc 须为整数");
@@ -264,7 +296,8 @@ export const VARIANTS = [
 ];
 // 这一回合可填的 e_variant：有主库投影时由 dm.judgeNeed 按本幕许可给出（need.variants），没有投影时是上面那份固定清单
 const variantsOf = (need) => need.variants || VARIANTS;
-const WHEN = ["before", "parallel", "after", "on_success", "event"];
+export const DELAYED = ["after", "on_success", "event"];
+const WHEN = ["before", "parallel", ...DELAYED];
 const string = { type: "string" },
   enumeration = (values) => ({ ...string, enum: values });
 const object = (properties, required = Object.keys(properties)) => ({
