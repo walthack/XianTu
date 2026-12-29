@@ -22,7 +22,7 @@ npm run build:slice
 node scripts/slice/smoke.mjs
 ```
 
-当前版本应打印「外置素材校验通过：58」。构建逐项读取文件并对比摘要，缺图或摘要不符时先检查素材包版本和路径，不要重新生成锁来绕过校验。冒烟使用临时端口、独立存档和模拟模型。安装 Chrome 后还会运行页面检查。
+当前版本应打印「外置素材校验通过：59」。构建逐项读取文件并对比摘要，缺图或摘要不符时先检查素材包版本和路径，不要重新生成锁来绕过校验。冒烟使用临时端口、独立存档和模拟模型。安装 Chrome 后还会运行页面检查。
 
 ### 2026-12-29 新增：暮色内院背景
 
@@ -44,7 +44,24 @@ cp "$HOME/agy-jobs/sudaji-chase-20261229/art/courtyard__dusk.png" "$ASSET_SOURCE
 cp "$HOME/agy-jobs/sudaji-chase-20261229/integrate-v2/asset-root/art/lead/su_daji_chase_v2.webp" "$ASSET_SOURCE/art/lead/"
 ```
 
-`v7:sudaji` 第 0 幕程宅内院、第 1 幕莫愁湖畔和 `v7:mill` 第 0 幕长街夜战，在追击（`chase`）、交战（`fight`）、暂被牵制（`held`）时使用 v2。三幕分别在 `scope.json` 的 `assetRefs` 登记。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局用原图。`v7:sudaji` 三态的 `lead` 均为 `["su_daji_chase_v2", "su_daji_chase_v2", ""]`，末项为空，隔帘对话保持原图。头像和表情仍按原角色键读取。
+### 2026-12-30 新增苏妲己交战立绘
+
+交战 v2 采用稳定文件名 `art/lead/su_daji_fight.webp`（987×1400，透明无损 WebP）。若从已有的 58 项版本升级，按上文新建空的 `SLICE_ASSET_ROOT` 后，在候选工作树根执行以下命令，保留旧版素材与锁供回退。其他机器将 `fight` 指向收到的核准 WebP。
+
+```bash
+old="$HOME/Library/Application Support/XianTu8095/assets/release.uvbtr4v7"
+fight="$HOME/Documents/Codex/2026-06-21/xiantu/work/sudaji-fight-20261230/assets/su_daji_fight.webp"
+node -e 'for (const f of Object.keys(require("./scripts/slice/assets.lock.json").files)) if (f !== "art/lead/su_daji_fight.webp") console.log(f)' |
+  rsync -a --files-from=- "$old/" "$SLICE_ASSET_ROOT/"
+cp "$fight" "$SLICE_ASSET_ROOT/art/lead/su_daji_fight.webp"
+cp scripts/slice/assets.lock.json "$SLICE_ASSET_ROOT/"
+npm run build:slice
+npm run smoke:slice
+```
+
+`v7:sudaji` 第 0 幕程宅内院、第 1 幕莫愁湖畔和 `v7:mill` 第 0 幕长街夜战均在 `scope.json` 的 `assetRefs` 登记两张动作图。交战（`fight`）用 `su_daji_fight`，追击（`chase`）和暂被牵制（`held`）仍用 `su_daji_chase_v2`。`v7:sudaji` 三态的 `lead` 数组末项均为空，隔帘对话保持原图。暂时甩开（`lull`）、脱险（`clear`）、无战场、收幕和结局也用原图。头像和表情仍按原角色键读取。
+
+当前交战图两侧衣缘在原画中已截断。补边图获批后，保持同名，更新锁中该文件的 SHA-256。若构图变化，按下文调整 `inspect.json` 中该键的热区与专文，并在 [交战图测试配置](../tests/fixtures/slice-sudaji-fight.json) 按新图独立取样（手部前两点依次为胸前、腰侧），完整轮廓无需渐隐时将 `masked` 改为 `false`。重新校验并实点两手与颈肩。
 
 内院用 `courtyard__dusk`。莫愁湖畔暂借 `loc_jiankang` 水岸图和 `night` 调色，船只热区绑定该幕战场的「系在栈桥的小舟」，换专图时需一起校正位置。长街夜战沿用 `street__night` 和「截杀中」。
 

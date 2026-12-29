@@ -6,6 +6,7 @@ import path from 'node:path'
 // 以后接入新立绘只改素材和 presentation.json，这里的预期跟着配置走。
 const PRESENT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/presentation.json', import.meta.url), 'utf8'))
 const INSPECT = JSON.parse(readFileSync(new URL('../../mod-kit/slice8095/inspect.json', import.meta.url), 'utf8'))
+const FIGHT_SAMPLE = JSON.parse(readFileSync(new URL('../../tests/fixtures/slice-sudaji-fight.json', import.meta.url), 'utf8'))
 const first = (x) => (Array.isArray(x) ? x[0] : x) || ''
 // 内院第 0 幕背景上的实物热区（院门、廊下灯笼、石凳……）：从查看配置读，换图换热区时这里不用跟着改
 const YARD_HOTS = INSPECT.scenes['v7:sudaji'].hotspots.filter((h) => !h.when || !h.when.stages || h.when.stages.includes(0))
@@ -621,15 +622,18 @@ async function checkThreat(page, check) {
     original.lead.endsWith(`/${YARD.lead}.webp`) && original.text.includes('一手抬在胸前'),
     original.text.slice(0, 30),
   )
-  // 同一交战态换回真实配置，实点动作图的前手，姿势专文从首层开始。
+  // 同一交战态换回真实配置，实点胸前、腰侧两手，姿势专文从首层开始。
   await turn({ mode: 'guard', tactic: '守势', status: [] })
-  check('同幕换回动作图，恢复局部遮罩', (await portrait()).masked)
+  await ready()
+  const guard = await portrait()
+  check('交战图等比入框，先遮罩再投光，边缘点穿', guard.fits && guard.masked === FIGHT_SAMPLE.masked && guard.glow && guard.through, JSON.stringify(guard))
   const attire = await look('attire'),
-    hands = await look('hands', [260 / 987, 880 / 1400])
+    hands = await look('hands', FIGHT_SAMPLE.points.hands[0]),
+    waist = await look('hands', FIGHT_SAMPLE.points.hands[1])
   await page.keyboard.press('Escape')
   check(
-    '交战时换回动作图：实点前手读到探手封招，衣着也按交战态读取',
-    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('没有往前逼') && hands.text.includes('一手向前探出'),
+    '交战时换回动作图：实点两手续读封挡和蓄势，衣着也按交战态读取',
+    hands.lead.endsWith(`/${yardLead('fight')}.webp`) && attire.text.includes('狐裘绕过腰带') && hands.text.includes('一手横在胸前') && waist.text.includes('掌心朝外'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
   // 交手时她笑着（裁判给了高兴的神情）：头像照旧是笑脸，头面读到的是带戒备、带威胁的笑，不回平日闲谈

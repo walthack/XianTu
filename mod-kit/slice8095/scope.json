@@ -107,7 +107,8 @@
      "assetRefs": [
       "scene:courtyard__dusk",
       "lead:su_daji",
-      "lead:su_daji_chase_v2"
+      "lead:su_daji_chase_v2",
+      "lead:su_daji_fight"
      ],
      "tuningRef": "default"
     },
@@ -131,7 +132,8 @@
      "assetRefs": [
       "scene:loc_jiankang",
       "lead:su_daji",
-      "lead:su_daji_chase_v2"
+      "lead:su_daji_chase_v2",
+      "lead:su_daji_fight"
      ],
      "tuningRef": "default"
     },
@@ -428,7 +430,8 @@
      "assetRefs": [
       "scene:street__night",
       "lead:su_daji",
-      "lead:su_daji_chase_v2"
+      "lead:su_daji_chase_v2",
+      "lead:su_daji_fight"
      ],
      "tuningRef": "default"
     }
