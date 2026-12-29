@@ -6,6 +6,7 @@
  */
 import type { SaveData } from '@/types/game';
 import { contentDefinition, contentName } from '../entityCatalog';
+import { isKeyItem } from '../keyItems';
 import { relationshipOf } from '../ledger/affinityIdentity';
 import { readLocalMemoryCapsule } from '../legacyNarratorPacket';
 import { itemEffectOf } from './itemUse';
@@ -93,7 +94,8 @@ function backpackEntries(save: SaveData): Array<{ id: string; name: string; equi
 
 /** 校验用的完整名单：背包里的所有物品。 */
 export function freeActionItemIds(save: SaveData): Set<string> {
-  return new Set(backpackEntries(save).map(entry => entry.id));
+  // 重要道具（R-009）不进可用物品清单：报了它的票按 item_unavailable 退回
+  return new Set(backpackEntries(save).map(entry => entry.id).filter(id => !isKeyItem(id)));
 }
 
 /** 提示用名单（≤ itemListMax）：先放有效果标签的，再放可赠的其余物品；已装备与剧情物品不列。 */

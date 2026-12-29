@@ -192,16 +192,17 @@
           {
             "when": [
               {
-                "path": "done.lcq.event.yun_ruyao_private_vow",
+                "path": "item.lcq.item.yunwen_handkerchief.held",
                 "operator": "eq",
                 "value": true
               },
               {
-                "path": "done.lyl.event.han_wudu_bingsi",
+                "path": "cardState.liuchao.cardstate.yun_ru_yao_wudu_reunion",
                 "operator": "eq",
                 "value": false
               }
             ],
+            "playerVisibleHint": "身上有云如瑶的信物，还没在舞都重逢",
             "name": "剑玉姬真身",
             "description": "保宁寺殿后的放生池边，程宗扬劈头质问云家小姐那件事，剑玉姬承认此事是她所为。随后程宗扬识破她水中无影，逼出真身，屠龙刀异变引发龙吟。",
             "axisBeat": "放生池边剑玉姬承认云家小姐一事是她所为；程宗扬在保宁寺放生池发现剑玉姬水中无影，识破幻术；剑玉姬露出真身，郭槐以龙爪手攻击，程宗扬用屠龙刀搏斗，真气耗尽时引丹田异变，屠龙刀寒力涌入引发龙吟。",
@@ -251,7 +252,7 @@
           {
             "when": [
               {
-                "path": "done.lyl.event.han_wudu_bingsi",
+                "path": "cardState.liuchao.cardstate.yun_ru_yao_wudu_reunion",
                 "operator": "eq",
                 "value": true
               }
@@ -264,16 +265,17 @@
           {
             "when": [
               {
-                "path": "done.lcq.event.yun_ruyao_private_vow",
+                "path": "item.lcq.item.yunwen_handkerchief.held",
                 "operator": "eq",
                 "value": true
               },
               {
-                "path": "done.lyl.event.han_wudu_bingsi",
+                "path": "cardState.liuchao.cardstate.yun_ru_yao_wudu_reunion",
                 "operator": "eq",
                 "value": false
               }
             ],
+            "playerVisibleHint": "身上有云如瑶的信物，还没在舞都重逢",
             "name": "云家断援",
             "description": "程宗扬在临安梵天寺与云秀峰谈运往江州的援助与生意，话到一半，云家随从送来急讯。云秀峰看罢传讯大怒，一句「好个小侯爷」，当场宣布云氏与江州一刀两断、与盘江程氏的生意照旧，随即带人离寺。程宗扬断定这是剑玉姬设的局，遣秦桧追上去问清缘由。秦桧回报：云家那位深居内宅的小姐出了小产之事，云家认定是小侯爷萧遥逸所为。程宗扬这才恼起自己一直顶着小侯爷的名义——这口黑锅是萧遥逸替他背的。云氏的援助就此中断，江州只靠殇侯坐镇支撑。",
             "axisBeat": "梵天寺。剑玉姬借云如瑶小产一事嫁祸萧遥逸；云秀峰当场与江州一刀两断；程宗扬断定是剑玉姬设局，遣秦桧追问，恼自己一直顶着小侯爷名义。云家断援，江州只靠殇侯坐镇。",

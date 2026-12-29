@@ -1,0 +1,167 @@
+// 重要道具（规则库 R-009，用户 2026-12-29 定）：不能交易、出售、赠送、丢弃，剧情里的搜身／抢夺／没收也拿不走。
+// 每条会让背包物品减少的路径各一条：背包里放一件 keyItem，走该路径，断言物品还在、数量不变，且返回失败／拒绝。
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { DUAN_QIANG, itemEntry, makeSave, mods, runtimeOf, ticket } from './freeActionFixture.mjs';
+import { loadTs } from './loadTs.mjs';
+
+const K = await loadTs('../src/modules/scenarioMods/keyItems.ts');
+const cat = await loadTs('../src/modules/scenarioMods/entityCatalog.ts');
+const self = await loadTs('../src/modules/scenarioMods/freeAction/selfConsumable.ts');
+const R = await loadTs('../src/modules/scenarioMods/shiweimoRescue.ts');
+const turn = await loadTs('../src/modules/scenarioMods/freeAction/turn.ts');
+const trades = await loadTs('../src/modules/scenarioMods/storyTrades.ts');
+const heal = await loadTs('../src/modules/sceneModule/host/combatHeal.ts');
+const pipeline = await loadTs('../src/utils/modelCommandPipeline.ts');
+const { GAME_NUMBERS } = await loadTs('../src/modules/sceneModule/numbers.ts');
+const { auditEntityCatalog, keyItemTradeErrors } = await import('../scripts/validate-entity-catalog.mjs');
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+const KEY = 'lcq.item.yunwen_handkerchief';
+const keyEntry = (n = 1) => ({ 物品ID: KEY, 名称: '云纹素帕', 类型: '其他', 数量: n, 描述: '' });
+const qty = save => save.角色.背包.物品[KEY]?.数量;
+
+test('物品表：云纹素帕是重要道具（storyItem + keyItem + keepsakeOf 云如瑶）；现有 37 件剧情物品一件都没标 keyItem', () => {
+  const def = cat.catalogItem(KEY);
+  assert.equal(def.name, '云纹素帕');
+  assert.equal(def.storyItem, true);
+  assert.equal(def.keyItem, true);
+  assert.equal(def.keepsakeOf, 'liuchao.character.yun_ru_yao');
+  assert.equal(K.isKeyItem(KEY), true);
+  for (const id of ['lcq.item.ajiman_bond', 'lcq.item.jin_nang', 'lyl.item.np025', 'lcq.item.np006', 'no.such.item', undefined, '']) assert.equal(K.isKeyItem(id), false, String(id));
+  const keyed = cat.contentEntries('item').filter(e => e.definition.keyItem === true).map(e => e.id);
+  assert.deepEqual(keyed, [KEY]);
+  assert.equal(cat.contentEntries('item').filter(e => e.definition.storyItem === true).length, 38);
+});
+
+test('配置校验：keyItem 须同时 storyItem；keepsakeOf 须是已知人物；story.trades 的 removeItemId 不得指向重要道具', () => {
+  assert.deepEqual(auditEntityCatalog().errors, []);
+  const items = new Map(cat.contentEntries('item').map(e => [e.id, e]));
+  assert.deepEqual(keyItemTradeErrors(GAME_NUMBERS.story.trades, items), []);
+  assert.deepEqual(keyItemTradeErrors([{ eventId: 'e', actionId: 'a', removeItemId: KEY }, { eventId: 'e', actionId: 'b', removeItemId: 'lcq.item.ajiman_bond' }], items), ['story.trades e/a: removeItemId 指向重要道具 lcq.item.yunwen_handkerchief']);
+});
+
+test('丢弃（老背包面板）：discardItemWithQuantity、removeItemFromInventory 开头就拦 isKeyItem；说明文字换成重要道具那句', () => {
+  const panel = read('src/components/dashboard/InventoryPanel.vue');
+  const body = fn => panel.slice(panel.indexOf(`const ${fn} = async`), panel.indexOf(`const ${fn} = async`) + 200);
+  assert.match(body('discardItemWithQuantity'), /if \(isKeyItem\(item\.物品ID\)\) \{\s*toast\.info\(t\(KEY_ITEM_NOTE\)\)\s*return\s*\}/);
+  assert.match(body('removeItemFromInventory'), /if \(isKeyItem\(item\.物品ID\)\) throw new Error\(t\(KEY_ITEM_NOTE\)\)/);
+  assert.equal(panel.match(/t\(isKeyItem\(selectedItem\?\.物品ID\) \? KEY_ITEM_NOTE : STORY_ITEM_NOTE\)/g).length, 2);
+  assert.equal(K.KEY_ITEM_NOTE, '重要道具：不能交易、赠送或丢弃，也不会被人拿走。');
+});
+
+test('使用（enhancedActionQueue.useItem）：扣数量之前拦 isKeyItem，返回 false', () => {
+  const src = read('src/utils/enhancedActionQueue.ts');
+  const at = src.indexOf('async useItem(item: Item');
+  const guard = src.indexOf('if (isKeyItem(item.物品ID)) { toast.info(KEY_ITEM_NOTE); return false; }', at);
+  assert.ok(at > 0 && guard > at, '有拦截');
+  assert.ok(guard < src.indexOf('delete backpack.物品[item.物品ID]', at), '拦截在删除之前');
+});
+
+test('自由行动赠物：重要道具一律拒绝（不看 denyStoryItem），物品还在', () => {
+  const save = makeSave({ items: { [KEY]: keyEntry() } });
+  const r = mods.settle.settleFreeAction(save, ticket('give', 'gift', DUAN_QIANG, { itemId: KEY }), undefined);
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'equipped_or_story');
+  assert.equal(qty(save), 1);
+  const npcPack = Object.values(save.社交.关系).find(p => p.角色ID === DUAN_QIANG)?.背包?.物品 || {};
+  assert.equal(npcPack[KEY], undefined, '没到对方背包');
+});
+
+test('自由行动票：可用物品清单（freeActionItemIds）不含重要道具，提示名单也不列', () => {
+  const save = makeSave({ items: { [KEY]: keyEntry(), 'lcq.item.np006': itemEntry('lcq.item.np006') } });
+  const ids = mods.ticket.freeActionItemIds(save);
+  assert.equal(ids.has(KEY), false);
+  assert.equal(ids.has('lcq.item.np006'), true);
+  assert.equal(mods.ticket.freeActionItemListOf(save).some(row => row.id === KEY), false);
+});
+
+test('嘴上服下（settleSelfConsumable）：重要道具不服，返回 undefined，数量不变', () => {
+  const save = makeSave({ items: { [KEY]: keyEntry() } });
+  assert.equal(self.settleSelfConsumable(save, '我服下云纹素帕'), undefined);
+  assert.equal(qty(save), 1);
+});
+
+test('诗薇莫施救（settleShiweimoAction）：拿重要道具施救不处理、不扣、不动施救记录', () => {
+  const save = { 元数据: { 时间: { 年: 1, 月: 3, 日: 5, 小时: 22, 分钟: 0 } }, 角色: { 背包: { 物品: { [KEY]: keyEntry() } } }, 社交: { 关系: {} }, 系统: { 扩展: {} }, 世界: { 状态: { 剧本模组: { canon: { characters: [] } } } } };
+  R.recordShiweimoEnding(save, '被制住');
+  const before = structuredClone(R.shiweimoRecord(save));
+  const r = R.settleShiweimoAction(save, { targetId: R.SHIWEIMO_ID, itemId: KEY });
+  assert.deepEqual(r, { handled: false, facts: [] });
+  assert.deepEqual(R.shiweimoRecord(save), before);
+  assert.equal(qty(save), 1);
+  // 走整回合（施救未处理 → 普通结算的闸门同样拒绝），物品仍在
+  turn.settleFreeActionTurn(save, [{ actionClass: 'give', variant: 'feed', targetId: R.SHIWEIMO_ID, degree: 'normal', performed: 'yes', evidence: '喂她', itemId: KEY }], undefined);
+  assert.equal(qty(save), 1);
+});
+
+test('剧情固定交易（settleStoryTrade）：removeItemId 指向重要道具时跳过移除，其余照常结算', () => {
+  const list = GAME_NUMBERS.story.trades;
+  list.push({ eventId: 'test.event.keyitem', actionId: 'take', goldDelta: 5, removeItemId: KEY });
+  try {
+    const save = { 角色: { 背包: { 物品: { [KEY]: keyEntry() }, 货币: {} } } };
+    const rt = { flags: {} };
+    trades.settleStoryTrade(save, rt, 'test.event.keyitem', 'take');
+    assert.equal(qty(save), 1);
+    assert.equal(save.角色.背包.货币.金铢.数量, 5);
+  } finally { list.pop(); }
+});
+
+test('战斗疗伤（combatHeal）：重要道具不当药，applyCombatHeal 点名它也不扣', () => {
+  const save = { 角色: { 背包: { 物品: { [KEY]: keyEntry() } }, 属性: { 气血: { 当前: 10, 上限: 100 } } } };
+  assert.equal(heal.healItemById(save, KEY), undefined);
+  const r = heal.applyCombatHeal(save, {}, 'p', '用云纹素帕裹伤', KEY);
+  assert.equal(r.item, undefined);
+  assert.equal(r.hpGained, 0);
+  assert.equal(qty(save), 1);
+});
+
+test('炼制（CraftingPanel）：材料筛选与两处结算校验都拦重要道具', () => {
+  const src = read('src/components/dashboard/CraftingPanel.vue');
+  assert.match(src, /const isItemSuitable = \(item: Item\) => \{\s*if \(\(item as any\)\.已装备\) return false;\s*if \(isKeyItem\(item\.物品ID\)\) return false;/);
+  assert.equal(src.match(/if \(isKeyItem\(inv\.物品ID \|\| itemId\)\) throw new Error/g).length, 2);
+});
+
+test('模型指令（keyItemCommandViolation）：删除、减数量、改 id、整条或祖先容器覆盖丢了它都拒；加数量、改已装备、别的物品放行', () => {
+  const save = { 角色: { 背包: { 物品: { [KEY]: keyEntry(1), other: { 物品ID: 'other', 名称: '杂物', 数量: 3 } } } } };
+  const v = cmd => K.keyItemCommandViolation(save, cmd);
+  const root = `角色.背包.物品.${KEY}`;
+  for (const cmd of [
+    { action: 'delete', key: root },
+    { action: 'delete', key: `${root}.数量` },
+    { action: 'set', key: `${root}.数量`, value: 0 },
+    { action: 'add', key: `${root}.数量`, value: -1 },
+    { action: 'set', key: `${root}.物品ID`, value: 'x' },
+    { action: 'set', key: root, value: { 物品ID: KEY, 名称: '云纹素帕', 数量: 0 } },
+    { action: 'set', key: root, value: null },
+    { action: 'set', key: '角色.背包.物品', value: {} },
+    { action: 'set', key: '角色.背包', value: { 物品: { other: { 名称: '杂物', 数量: 3 } } } },
+    { action: 'delete', key: '角色.背包.物品' },
+  ]) assert.match(v(cmd) || '', /重要道具「云纹素帕」/, JSON.stringify(cmd));
+  for (const cmd of [
+    { action: 'add', key: `${root}.数量`, value: 1 },
+    { action: 'set', key: `${root}.已装备`, value: true },
+    { action: 'delete', key: '角色.背包.物品.other' },
+    { action: 'set', key: '角色.背包.物品', value: { [KEY]: keyEntry(1) } },
+    { action: 'set', key: '角色.属性.气血.当前', value: 1 },
+  ]) assert.equal(v(cmd), null, JSON.stringify(cmd));
+  assert.equal(K.keyItemCommandViolation({ 角色: { 背包: { 物品: {} } } }, { action: 'delete', key: root }), null, '背包里没有就不管');
+});
+
+test('模型指令走校验链：非 lcq 剧本按重要道具拒；lcq.* 剧本仍是原来的整体拒绝原因', async () => {
+  const save = makeSave({ items: { [KEY]: keyEntry() } });
+  const cmd = { action: 'delete', key: `角色.背包.物品.${KEY}` };
+  const lcq = await pipeline.validateModelCommandPipeline([structuredClone(cmd)], save);
+  assert.equal(lcq.validCommands.length, 0);
+  assert.match(lcq.rejectedCommands[0].errors[0], /道具身份、数量与获得\/消耗仅可由本地道具合同写入/);
+  runtimeOf(save).modId = 'lyl.xiaoyingzhou_blacksea_trap';
+  const other = await pipeline.validateModelCommandPipeline([structuredClone(cmd)], save);
+  assert.equal(other.validCommands.length, 0);
+  assert.match(other.rejectedCommands[0].errors[0], /重要道具「云纹素帕」/);
+  assert.equal(qty(save), 1);
+});
+
+test('调试面板（GameVariableSaveDataSection.handleDeleteItem）不拦：调试工具', () => {
+  assert.doesNotMatch(read('src/components/dashboard/components/GameVariableSaveDataSection.vue'), /isKeyItem/);
+});
