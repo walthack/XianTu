@@ -1156,7 +1156,10 @@ export function createShell(window, boot) {
     tier: I.tierFor(v),
     npc: v.npc && v.npc.id,
     threat: (showNow(v).state || {}).id || '',
-    things: Object.fromEntries((v.field ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])),
+    things: {
+      ...T.foeAt(v, ART[v.scene]),
+      ...Object.fromEntries((v.field ? [...v.field.objects, ...v.field.exits] : []).map((o) => [o.name, o.state])),
+    },
   }) // tier＝对方当下的态度档位（只读视图里已有的字段），颈肩身段的反应按它分三档
   function inspHit(x, y) {
     // 页面坐标（clientX／clientY）→ 命中的目标；不在画面上返回 null

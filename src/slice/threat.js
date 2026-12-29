@@ -39,6 +39,13 @@ export function createThreat(B) {
       expr: exprFor(state, react || v.expr),
     }
   }
+  // 对方眼下所在的区域，给查看热区按「对方在不在这一处」换文案用（热区的 thing 写区域名，states 的键是配置里的 foeHere）。
+  // 已脱险那一态不算在场：对方已经退走，或已经被甩在后头
+  function foeAt(v, art) {
+    const s = stateFor(v, art),
+      z = s && s.id !== T.done && T.foeHere && (v.field.zones || []).find((z) => z.here.includes(v.npc.name))
+    return z ? { [z.name]: T.foeHere } : {}
+  }
   // 背景键的变体后缀（xx__night）对不上此刻时段时，回落到这一时段的调色；对得上或白天返回空
   function gradeFor(bg, clock) {
     const d = DAY[slotOf(clock)]
@@ -48,5 +55,5 @@ export function createThreat(B) {
   // 数值（暗角、色调、脉动、立绘滤镜、调色）来自 tuning.json 的 presentation，原样变成样式变量
   const cssVars = (group, key) =>
     Object.entries(((B.fx || {})[group] || {})[key] || {}).map(([k, v]) => [`--sl-${group}-${k}`, String(v)])
-  return { STATES, stateFor, exprFor, showFor, gradeFor, cssVars }
+  return { STATES, stateFor, exprFor, showFor, foeAt, gradeFor, cssVars }
 }

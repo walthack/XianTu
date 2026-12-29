@@ -421,7 +421,7 @@ async function checkThreat(page, check) {
   await page.keyboard.press('Escape')
   check(
     '交战中查看苏妲己：衣着与手部第一层是守势文案，不回平日文案',
-    attire.text.includes('不再往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
+    attire.text.includes('没有往前逼') && hands.text.includes('收了回来') && !hands.text.includes('像是全不设防'),
     attire.text.slice(0, 24) + '｜' + hands.text.slice(0, 24),
   )
   await turn({ mode: 'pursue', tactic: '紧追', status: ['受制'] }, ART)
@@ -450,7 +450,14 @@ async function checkThreat(page, check) {
   const clear = await now()
   const clearHands = await look('hands'),
     clearAttire = await look('attire')
+  const deep = [(await look('hands')).text]
+  for (let i = 0; i < 3; i++) deep.push((await page.locator('#v7-say').click(), await page.locator('#v7-say').innerText()))
   await page.keyboard.press('Escape')
+  check(
+    '脱险后手部续看到底：只说眼下够不到、下一回仍得提防，不断言这一回有没有挨打',
+    deep.some((x) => x.includes('眼下已经拉开了距离') && x.includes('仍得提防')) && !/没有落到你身上|侥幸|自始至终/.test(deep.join('')),
+    deep.map((x) => x.slice(0, 16)).join('｜'),
+  )
   check(
     '脱险后查看苏妲己：手部与衣着写拉开距离后的情形，不接平日文案',
     clearHands.text.startsWith('拉开了这一段') &&

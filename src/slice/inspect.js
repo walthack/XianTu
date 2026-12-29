@@ -33,7 +33,7 @@ export function createInspect(D, B) {
     const o = def && def.threat && threat && def.threat[threat]
     return o ? { ...def, ...o } : def
   }
-  // 热区对着战场里的一件东西（thing＝视图里的物件名或出口名）时，可以按它眼下的状态（已毁、已用、封死……）换文案：states: { 状态: { 要换的字段 } }
+  // 热区对着战场里的一件东西（thing＝视图里的物件名、出口名，或区域名）时，可以按它眼下的状态（已毁、已用、封死……；区域是「对方在此」）换文案：states: { 状态: { 要换的字段 } }
   const byThing = (def, things) => {
     const o = def && def.thing && def.states && things && def.states[things[def.thing]]
     return o ? { ...def, ...o } : def
