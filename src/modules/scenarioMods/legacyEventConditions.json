@@ -1,0 +1,10 @@
+{
+  "note": "内置关事件出现条件的旧→新对照：已在关里的旧档把事件烘焙进了存档，读档时只把逐字等于 from 的那一条换成 to（loadRepairs.ts 的 repairStage07StatusConditions）。别的写法一律不动。",
+  "replaced": [
+    {
+      "from": { "path": "done.lcq.event.shanghou_cures_ice_gu", "operator": "eq", "value": true },
+      "to": { "path": "status.poison.ice_gu", "operator": "eq", "value": false },
+      "note": "总策划 2026-12-29 代定 V5：秦桧两拍改读主角状态栏里冰蛊已解"
+    }
+  ]
+}

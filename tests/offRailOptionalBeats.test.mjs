@@ -235,14 +235,16 @@ test('旧档：已在本关、事件表里还是旧条件的两拍，读档对�
   assert.equal(LR.repairStage07StatusConditions(old), 2);
   for (const id of [QIN_DEBUT, QIN_JOIN]) assert.deepEqual(conditionsOf(old, id), builtin(id), id);
   assert.equal(LR.repairStage07StatusConditions(old), 0, '幂等');
-  // 对不上的不动：条数不同；同条数但那一条不是「done.* eq true」；别的条目被作者改过
+  // 对不上的不动：条数不同；那一条的值不同；别的条目被作者改过；那一条读的是别的事件（仍是 done.* eq true）
   const longer = toOld(clone(W.open[QIN_DEBUT]));
   conditionsOf(longer, QIN_DEBUT).push({ path: 'flags.custom.extra', operator: 'eq', value: true });
   const negated = toOld(clone(W.open[QIN_DEBUT]));
   conditionsOf(negated, QIN_DEBUT).find(c => c.path === OLD_CONDITION.path).value = false;
   const edited = toOld(clone(W.open[QIN_DEBUT]));
   conditionsOf(edited, QIN_DEBUT).find(c => c.path !== OLD_CONDITION.path).value = 'custom';
-  for (const [name, save] of Object.entries({ longer, negated, edited })) {
+  const otherPath = toOld(clone(W.open[QIN_DEBUT]));
+  conditionsOf(otherPath, QIN_DEBUT).find(c => c.path === OLD_CONDITION.path).path = 'done.lcq.event.s07_10_dragon_fang';
+  for (const [name, save] of Object.entries({ longer, negated, edited, otherPath })) {
     const before = structuredClone(conditionsOf(save, QIN_DEBUT));
     assert.equal(LR.repairStage07StatusConditions(save), 1, name + '：只换对得上的「归入麾下」');
     assert.deepEqual(conditionsOf(save, QIN_DEBUT), before, name);
