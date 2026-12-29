@@ -297,17 +297,17 @@ test('M3 同句独立夸奖：赠礼因缺物未成，凝羽本人「夸凝羽�
   }
 });
 
-test('M3 切片：原话里带引号的出示／递给，裁判抄动作时省了引号——确认选 false、缺物（F99）四组都不得 +5（原来 +5）；无引号对照为 0；确认成功与独立道谢照结', () => {
+test('M3 切片：拒绝交付不执行，办不到仍照裁判明确给出的好感落账，不伪造物件', () => {
   DM.bindSource(createSource());
   const scene = 'v7:lvzhi_chain', chain = DM.scenesNow()[scene], npc = chain.npc;
   const run = (kind, ref, input, actText, ev, confirms, rest = '') => {
     const S = DM.newSession(scene);
     const raw = {
-      understanding: 'readable', a_read: '读法', b_acts: [{ a_text: actText, b_type: kind, c_ref: ref,
+      dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], understanding: 'readable', a_read: '读法', b_acts: [{ a_text: actText, b_type: kind, c_ref: ref,
         h_context: input.includes('“') ? { speaker:'hero', channel:kind, to:[npc], refSegment:1, refAct:'' } : null }, ...(rest ? [{ a_text: rest, b_type: 'say', c_ref: '' }] : [])], c_hidden: '', d_public: '', e_ask: 'none', f_route: 'talk', g_block: 'none',
       h_stake: { a_kind: 'none', b_tier: 'concede', c_stat: '智谋', d_leverage: 'none', e_risk: 'low', f_share: 0 }, i_breach: false, j_effects: [], k_great: [],
       p_impacts: [{ a_id: npc, b_tier: 2, c_ev: ev }], n_touch: [], o_force: 'na',
-      ...(ref === 'F99' ? { f_route: 'impossible', g_block: 'no_object' } : {}), // 账上没有的东西：裁判须报办不到（没报的算错判、重判，见 sliceSpeechDeedFix #7）
+      ...(ref === 'F99' ? { f_route: 'impossible', g_block: 'no_object' } : {}),
     };
     const { plan, fault } = DM.buildPlan(S, chain, input, DM.normJudge(raw));
     if (fault) return { fault };
@@ -327,19 +327,19 @@ test('M3 切片：原话里带引号的出示／递给，裁判抄动作时省�
       assert.match(run(kind, ref, quoted, bare, '黑魔海密信原件', confirms).fault, /找到出处/, `${kind} 跨引号拼接`);
       assert.match(run(kind, ref, quoted, quoted, '“黑魔海密信原件”', confirms).fault, /找到出处/);
     }
-    // 合格的抄法（只抄引号外的动作那一段）：确认选 false、缺物都不得 +5
+    // 合格的抄法（只抄引号外的动作那一段）：拒绝交付不生效。缺物不改写裁判另给的影响
     assert.deepEqual(run(kind, 'F1', quoted, part, '黑魔海密信原件', { [`${kind}:F1`]: false }), untouched, `${kind} 带引号，确认选 false`);
-    assert.deepEqual(run(kind, 'F99', quoted, part, '黑魔海密信原件', {}), untouched, `${kind} 带引号，缺物`);
+    assert.deepEqual(run(kind, 'F99', quoted, part, '黑魔海密信原件', {}), { ...untouched, delta: 5 }, `${kind} 带引号，缺物`);
     // 无引号对照
     assert.equal(run(kind, 'F1', bare, bare, '黑魔海密信原件', { [`${kind}:F1`]: false }).delta, 0, `${kind} 无引号，确认选 false`);
-    assert.equal(run(kind, 'F99', bare, bare, '黑魔海密信原件', {}).delta, 0, `${kind} 无引号，缺物`);
+    assert.equal(run(kind, 'F99', bare, bare, '黑魔海密信原件', {}).delta, 5, `${kind} 无引号，缺物`);
     // 实际确认成功：照给
     const done = run(kind, 'F1', quoted, part, '黑魔海密信原件', { [`${kind}:F1`]: true });
     assert.deepEqual([done.delta, done.shown, done.holder], [5, true, kind === 'give' ? npc : 'cheng_zongyang'], `${kind} 确认成功`);
     // 独立道谢：出示／递给没发生，另外说出口的话照结
     const thanks = `${quoted}，又谢过她昨夜留灯`;
     assert.equal(run(kind, 'F1', thanks, part, '谢过她昨夜留灯', { [`${kind}:F1`]: false }, '又谢过她昨夜留灯').delta, 5, `${kind} 取消，道谢照结`);
-    assert.equal(run(kind, 'F99', thanks, part, '谢过她昨夜留灯', {}, '又谢过她昨夜留灯').delta, 0, `${kind} 缺物：整手办不到，只过一拍，不结好感`);
+    assert.equal(run(kind, 'F99', thanks, part, '谢过她昨夜留灯', {}, '又谢过她昨夜留灯').delta, 5, `${kind} 缺物仍按判词结算`);
   }
 });
 

@@ -163,12 +163,12 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   }
 
   test('判定卡 · 读法卡：没选定读法不能照此进行；选定后显示那一份预告并把读法带给服务端', async () => {
-    const p = await page({ ...T3.nextJudge, b_acts: [{ ...T3.nextJudge.b_acts[0], d_class: 'unclear' }], o_force: 'unsure' })
+    const p = await page({ ...T3.nextJudge, f_route:'auto',j_effects:[{op:'strike',target:'程宗扬',value:'counter'}] })
     assert.equal(p.boot.limits.inputMax, 200, '输入上限取自服务端')
-    await p.T.act(T3.input)
+    await p.T.act('「'+T3.input)
     const DO = p.T.st.card.readings[1].id
-    assert.equal(p.T.st.card.readings[0].id, 'ask')
-    assert.match(DO, /^do@\d+-\d+$/, '读法标识带原文范围：同文不同段也分得开')
+    assert.equal(p.T.st.card.readings[0].id,'speech')
+    assert.equal(DO,'plain')
     assert.match(p.html(), /data-testid="card-readings"/)
     assert.match(p.html(), /data-testid="judgement-roll" disabled>请先选定读法/)
     assert.doesNotMatch(p.html(), /card-cost/, '没选之前不摆任何一份的后果')
@@ -176,13 +176,13 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.equal(p.state.sent.filter((x) => x.path === 'resolve').length, 0, '没选读法：请求根本不发')
     p.T.st.reading = DO
     const going = p.T.resolve('roll')
-    assert.match(p.html(), /data-testid="card-cost"><b>代价<\/b>这件事不会发生，也换不来什么。/)
+    assert.doesNotMatch(p.html(), /不会得逞|换不来什么/)
     assert.match(p.html(), /最多损失 12 点气血/)
     assert.match(p.html(), />照此进行</)
     assert.doesNotMatch(p.html(), /必大成功|成功<\/b>|难度/, '未遂：不展示成功档、成功率与强骰')
     await going
     assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.reading, DO)
-    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, 'risk-p4', '代价卡的回执记号原样带回')
+    assert.equal(p.state.sent.filter((x) => x.path === 'resolve').pop().body.ack, 'risk-p5', '代价卡的回执记号原样带回')
     assert.equal(p.T.st.card, null)
     assert.equal(p.T.st.view.hero.hp, 68)
     await p.settle()
@@ -193,9 +193,10 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     await p.T.act(T1.input)
     await p.T.resolve('roll', 'crit_success')
     await p.settle()
-    p.state.judge = T2.nextJudge
+    const riposte=[{op:'strike',target:'程宗扬',value:'riposte'}]
+    p.state.judge = {...T2.nextJudge,s_fail:riposte,t_critical:riposte}
     await p.T.act(T2.input)
-    assert.match(p.html(), /data-testid="card-step"><b>补步<\/b>做成了先从院中抢到厅内，再出手；没成则留在原地。/)
+    assert.doesNotMatch(p.html(), /card-step/)
     assert.match(p.html(), />确认并掷骰</)
     await p.T.resolve('abandon')
     assert.deepEqual([p.T.st.card, p.T.st.draft, p.T.st.view.turn], [null, T2.input, 1], '撤回不耗拍，原话回到输入框')
@@ -228,10 +229,11 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   })
 
   test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {
-    const p = await page({ n_read: '亮出账册', f_route: 'impossible', g_block: 'no_object', b_acts: [{ a_text: '掏出账册', b_type: 'deed', c_ref: '' }], n_touch: [], o_force: 'na' })
+    const p = await page({ j_effects:[{op:'strike',target:'程宗扬',value:'expose'}],result:{success:'账册未能取出。', great:'', fail:'', crit_fail:''},n_read: '亮出账册', f_route: 'impossible', g_block: 'no_object', b_acts: [{ a_text: '掏出账册', b_type: 'deed', c_ref: '' }], n_touch: [], o_force: 'na' })
     await p.T.act('掏出账册')
-    assert.equal(p.T.st.card.fate, 'impossible')
-    assert.match(p.html(), /行动确认 · 这一步办不到/)
+    assert.equal(p.T.st.card.check,false)
+    assert.match(p.html(), /账册未能取出/)
+
     assert.match(p.html(), /最多损失 8 点气血/)
     await p.T.resolve('roll')
     assert.deepEqual([p.T.st.view.turn, p.T.st.view.hero.hp], [1, 72], '照常过一拍，贴身暴露一次')

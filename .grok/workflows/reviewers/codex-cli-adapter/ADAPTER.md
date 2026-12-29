@@ -2,6 +2,11 @@
 
 Controller: Grok (`xiantu-review-loop`). This adapter does not own the loop, commits, tests, or CLOSE.
 
+## 自由行动与 PR 复核（2026-12-30）
+
+- 程序不得新增任何内容判断（拦截、强制档位、强制不掷骰、写死成败或收益封顶），只做动作/对话区分与技术兜底；需要新增必须先经用户拍板。
+- Codex 和 Fable 复核 PR 时必查「有没有新增程序侧内容判断」。发现未经用户拍板的新增判断即退回，包括通过提示词、读法、预览或结算变相改判。
+
 ## When this adapter runs
 
 Fallback reviewer for the rest of the current task after any of:

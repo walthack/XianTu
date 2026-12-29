@@ -58,7 +58,7 @@ async function artifact() {
     if (!line.startsWith(prefix)) throw new Error("冒烟裁判未找到本手原文");
     const text = line.slice(prefix.length);
     const now = bare(judge);
-    return JSON.stringify({ ...now, stake: { kind: "none", tier: "concede", stat: "智谋", leverage: "none", risk: "low", share: 0, ...(now.stake || {}) }, acts: [{ text, type: "say", ref: "", class: "verbal", variant: "", segment: 0, context: null }], public: text });
+    return JSON.stringify({ dc: 13, result: { success: '本手结果', great: '大成功结果', fail: '失败结果', crit_fail: '大失败结果' }, fail: [], critical: [], ...now, stake: { kind: "none", tier: "concede", stat: "智谋", leverage: "none", risk: "low", share: 0, ...(now.stake || {}) }, acts: [{ text, type: "say", ref: "", class: "verbal", variant: "", segment: 0, context: null }], public: text });
   };
   const manifest = JSON.parse(readFileSync(path.join(PRIV, "manifest.json"), "utf8"));
   const assetRoot = !manifest.backendOnly && process.env.SLICE_ASSET_ROOT;
@@ -107,18 +107,16 @@ async function artifact() {
   } finally { server.closeAllConnections(); await new Promise(r => server.close(r)); rmSync(tmp, { recursive: true, force: true }); }
 }
 
-// 五档情分各一条难度断言：打包产物里的五档修正与主库同一份（affinity.bands），判定卡难度＝基础＋修正；交手不吃
+// 情分档位提供背景，不在切片额外增减裁判最终难度。
 async function bands(source) {
   const DM = await import("./dm.mjs");
   DM.bindSource(source);
   const scene = source.sceneIds.find(id => /lvji_tent/.test(id)) || source.sceneIds[0], sc = DM.scenesNow()[scene], text = "臣请太后暂且宽心";
-  const plan = (S, kind) => { const p = DM.buildPlan(S, sc, text, DM.normJudge({ understanding: "readable", a_read: "冒烟", b_acts: [{ a_text: text, b_type: "say", c_ref: "" }], c_hidden: "", d_public: "", e_ask: "none", f_route: "talk", g_block: "none", h_stake: { a_kind: "belief", b_tier: "concede", c_stat: "智谋", d_leverage: "none", e_risk: "low", f_share: 0 }, i_breach: false, j_effects: [], k_great: [], n_touch: [], o_force: "na", p_impacts: [] })).plan; return kind ? { ...p, stake: { ...p.stake, kind } } : p; };
+  const plan = (S, kind) => { const p = DM.buildPlan(S, sc, text, DM.normJudge({ dc: 17, result: { success: "判断结果", great: "", fail: "", crit_fail: "" }, fail: [], critical: [], understanding: "readable", a_read: "冒烟", b_acts: [{ a_text: text, b_type: "say", c_ref: "" }], c_hidden: "", d_public: "", e_ask: "none", f_route: "talk", g_block: "none", h_stake: { a_kind: "belief", b_tier: "concede", c_stat: "智谋", d_leverage: "none", e_risk: "low", f_share: 0 }, i_breach: false, j_effects: [], k_great: [], n_touch: [], o_force: "na", p_impacts: [] })).plan; return kind ? { ...p, stake: { ...p.stake, kind } } : p; };
   const at = (affinity, kind) => { const S = DM.newSession(scene); S.rel[sc.npc].affinity = affinity; return DM.computeDC(S, sc, plan(S, kind), { confirms: {} }); };
-  const base = at(0).dc;
-  for (const [affinity, band, mod] of [[-80, "veryLow", 2], [-30, "low", 1], [0, "neutral", 0], [50, "high", -1], [90, "veryHigh", -2]]) {
-    const d = at(affinity), rel = d.parts.filter(p => p.kind === "relation");
-    const ok = source.affinityBands.bandOf(affinity) === band && d.dc === base + mod && (mod ? rel.length === 1 && rel[0].v === mod && rel[0].label === `彼此的情分（${source.affinityBands.label(band)}）` : rel.length === 0);
-    check(`五档情分 · ${band}（好感 ${affinity}）：难度修正 ${mod > 0 ? "+" : ""}${mod}`, ok, `难度 ${d.dc}，基础 ${base}`);
+  for (const [affinity, band] of [[-80, "veryLow"], [-30, "low"], [0, "neutral"], [50, "high"], [90, "veryHigh"]]) {
+    const d = at(affinity);
+    check(`五档情分 · ${band}（好感 ${affinity}）沿用裁判难度`, source.affinityBands.bandOf(affinity) === band && d.dc === 17 && !d.parts.length);
   }
   check("交手不吃情分修正", [-80, 90].every(a => at(a, "combat").parts.every(p => p.kind !== "relation")));
   const top = source.bounds.apply(98, 5), low = source.bounds.apply(-98, -5), free = source.bounds.apply(10, 5);

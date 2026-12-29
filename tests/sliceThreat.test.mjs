@@ -201,8 +201,8 @@ const DM = await import('../scripts/slice/dm.mjs')
 DM.bindSource(source)
 // 真实结算：裁判回包 → 清洗 → 定案 → 结算 → 玩家视图
 const judged = (input, kind, effects, over = {}) => ({
-  understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
-  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: [], n_touch: [], o_force: 'na', ...over, // o_force：对话／动作第二批甲起必填（与亲近无关填 na）
+  dc:13, result:{success:'本手结果。',great:'占先。',fail:'失手。',crit_fail:'失手。'},fail:effects,critical:[],  understanding: 'readable', a_read: '读法', b_acts: [{ a_text: input, b_type: 'deed', c_ref: '' }], c_hidden: '', d_public: '你出手。', e_ask: 'none', f_route: 'check', g_block: 'none',
+  h_stake: { a_kind: kind, b_tier: 'concede', c_stat: '武力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, i_breach: false, j_effects: effects, k_great: effects, n_touch: [], o_force: 'na', ...over, // o_force：对话／动作第二批甲起必填（与亲近无关填 na）
 })
 function battle(scene) {
   const sc = DM.scenesNow()[scene], S = DM.newSession(scene)
@@ -378,7 +378,7 @@ test('查看颈肩：对方的反应先选出来，再过一次危机态映射�
 
 test('对方受制（真实结算）：结算写没有逼上来，界面写暂被牵制，不写紧追；状态过了才回到追击', () => {
   const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0), art = D.ART['v7:sudaji']
-  const t1 = b.turn('我抄起石凳砸向她脚下，绊住她', 'combat', [eff('status', 'su_daji', '受制', 2)])
+  const t1 = b.turn('我抄起石凳砸向她脚下，绊住她', 'combat', [eff('status', 'su_daji', '受制', 2)], 'success', {result:{success:'苏妲己这一息没有逼上来。'}})
   assert.ok(t1.result.lines.includes('苏妲己这一息没有逼上来。'), t1.result.lines.join(''))
   assert.deepEqual([t1.v.field.foe.mode, t1.v.field.foe.status], ['pursue', ['受制']], '裁判这边：战术仍是紧追，身上带着受制')
   const s = T.showFor(t1.v, art).state
@@ -389,7 +389,7 @@ test('对方受制（真实结算）：结算写没有逼上来，界面写暂�
   const texts = ['attire', 'hands'].map((z) => I.layersFor(char('su_daji', z), c, {}).layers.join('')).join('') + I.layersFor(BG, c, { field: '' }).layers.join('')
   assert.match(texts, /这一息没有逼上来/)
   assert.doesNotMatch(texts, /一步也没有停|步步逼命|正朝你逼过来/)
-  const t2 = b.turn('我退后一步', 'maneuver', [])
+  const t2 = b.turn('我退后一步', 'maneuver', [], 'success', {result:{success:'苏妲己这一息没有逼上来。'}})
   assert.ok(t2.result.lines.includes('苏妲己这一息没有逼上来。'))
   assert.equal(T.showFor(t2.v, art).state.id, 'held')
   const t3 = b.turn('我再退一步', 'maneuver', [])
@@ -512,7 +512,7 @@ test('暂时甩开（真实结算）：点选苏妲己手部、衣着，首层�
 test('脱险收场（真实结算）：点选苏妲己手部、衣着，写的是拉开距离后的情形，不写她仍在面前', () => {
   const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
   b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
-  const { result, v } = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')])
+  const { result, v } = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'),eff('escape','程宗扬','')])
   assert.ok(result.lines.some((l) => /脱出/.test(l)), result.lines.join(''))
   assert.equal(v.stage.done, true, '这一幕已经收场')
   const show = T.showFor(v, D.ART['v7:sudaji']), c = { ...ctx(v), expr: show.expr }
@@ -560,7 +560,7 @@ test('第 2 幕（隔帘说话）的日常文本保留；lull／clear 文案不�
 
 test('战术迟疑成功（真实结算）：结算写这一息没有逼上来，追击态查看不作连续移动的断言', () => {
   const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
-  const { result, v } = b.turn('我虚晃一刀，叫她一时迟疑', 'combat', [eff('tactic', 'su_daji', 'hesitate')])
+  const { result, v } = b.turn('我虚晃一刀，叫她一时迟疑', 'combat', [eff('tactic', 'su_daji', 'hesitate'),eff('tactic','su_daji','pursue')], 'success', {result:{success:'苏妲己这一息没有逼上来。'}})
   assert.ok(result.lines.includes('苏妲己这一息没有逼上来。'), result.lines.join(''))
   assert.deepEqual([v.field.foe.mode, v.field.foe.status], ['pursue', []], '与持续状态「迟疑」不同：战术当手还原，身上不留状态')
   const show = T.showFor(v, D.ART['v7:sudaji']), c = { ...ctx(v), expr: show.expr }
@@ -601,7 +601,7 @@ const HANDS3 = /^眼下已经拉开了距离.*下一回再见，仍得提防/
 function lake() {
   const b = battle('v7:sudaji')
   b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
-  b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')])
+  b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'), eff('tactic', 'su_daji', 'search'), eff('escape', '程宗扬', '')])
   b.next()
   assert.equal(b.view().stage.index, 1)
   return b
@@ -617,10 +617,10 @@ test('湖畔第二手反击命中与援军到场同回合（真实结算）：�
     const b = lake(), hp0 = b.view().hero.hp
     const t1 = b.turn('我举刀虚晃，叫她迟疑', 'combat', [eff('tactic', 'su_daji', 'hesitate')])
     assert.equal(t1.v.stage.done, false, '第一手：援军未到')
-    const t2 = b.turn('我试着侧身闪开她这一击', kind2, [], tier2)
+    const t2 = b.turn('我试着侧身闪开她这一击', kind2, [], tier2, tier2==='fail' ? {fail:[eff('strike','程宗扬','riposte')],result:{fail:'苏妲己反手一击，程宗扬挨了一记。'}} : {})
     return { hp0, hp1: t1.v.hero.hp, t2 }
   }
-  // 第二手按交手失败结（反击 12）：什么效果都没有的腾挪不算应对了追击，按贴身暴露结，不是反击（对话／动作第二批甲 B9）
+  // 两份判词中仅第一份包含反击。
   const hit = run('combat', 'fail'), lines = hit.t2.result.lines.join('')
   assert.match(lines, /苏妲己反手一击，程宗扬挨了一记。/)
   assert.match(lines, /小紫与萧遥逸赶到湖畔/, '同一回合援军到场')
@@ -638,9 +638,9 @@ test('湖畔第二手反击命中与援军到场同回合（真实结算）：�
   assert.equal(third(I, 'hands', ctx(safe.t2.v)), text, '受没受击读到同一句：文案只看眼下')
   // 内院：先挨一记反击再封门脱出，同样不否认
   const yard = stageKit('v7:sudaji', 0), b = battle('v7:sudaji'), hp = b.view().hero.hp
-  assert.equal(b.turn('我挥刀硬拼', 'combat', [], 'fail').v.hero.hp, hp - 12)
+  assert.equal(b.turn('我挥刀硬拼', 'combat', [eff('strike', '程宗扬', 'riposte')], 'fail').v.hero.hp, hp - 12)
   b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
-  const out = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]).v
+  const out = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'), eff('tactic', 'su_daji', 'search'), eff('escape', '程宗扬', '')]).v
   assert.equal(out.stage.done, true)
   assert.equal(third(yard.I, 'hands', ctx(out)), text)
 })
@@ -700,7 +700,7 @@ test('长街夜战街口热区按对方眼下所在的区域显示（真实结�
   const v0 = b.view()
   assert.deepEqual(T.foeAt(v0), { 长街: PRESENT.threat.foeHere })
   assert.match(arch(v0)[0], /苏妲己眼下就在这条长街上/)
-  const v1 = b.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]).v
+  const v1 = b.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊'),eff('move','su_daji','磨坊')]).v
   assert.ok(v1.field.zones.find((z) => z.name === '磨坊').here.includes('苏妲己'), '她追进了磨坊')
   assert.deepEqual(T.foeAt(v1), { 磨坊: PRESENT.threat.foeHere })
   assert.match(arch(v1)[0], /苏妲己眼下不在长街上/)
@@ -725,7 +725,7 @@ test('长街夜战街口热区按对方眼下所在的区域显示（真实结�
 const HERO_NAME = '程宗扬'
 const ACTS = [['内院', 'v7:sudaji', 0], ['湖畔', 'v7:sudaji', 1], ['长街', 'v7:mill', 0]]
 const start = (id, i) => (i === 1 ? lake() : battle(id))
-const strike = (b) => { for (let k = 0; k < 12 && !b.view().stage.done; k++) b.turn('我全力重击', 'combat', [eff('damage', 'su_daji', 'heavy')], 'great'); return b }
+const strike = (b) => { b.turn('我全力重击', 'combat', [eff('damage', 'su_daji', 'heavy'), eff('tactic', 'su_daji', 'withdraw')], 'great'); return b }
 const act1 = (b, input, kind, effects, tier) => { b.turn(input, kind, effects, tier); return b }
 // 每条：[名称, 期望危机态, 怎样走到]。走不到的（那一幕没有这条路）返回 null
 const ROUTES = [
@@ -743,9 +743,9 @@ const ROUTES = [
   ['暂时甩开', 'lull', (b) => act1(b, '我藏身暗处，甩开她', 'maneuver', [eff('tactic', 'su_daji', 'search')])],
   ['对方退走·重击', 'clear', (b) => strike(b)],
   ['对方退走·援军到', 'clear', (b, i) => (i === 1 ? act1(act1(b, '我举刀虚晃', 'combat', [eff('tactic', 'su_daji', 'hesitate')]), '我抢攻', 'combat', []) : null)],
-  ['自己脱出·封门', 'clear', (b, i, id) => (id === 'v7:sudaji' && i === 0 ? act1(act1(b, '我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')]), '我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]) : null)],
+  ['自己脱出·封门', 'clear', (b, i, id) => (id === 'v7:sudaji' && i === 0 ? act1(act1(b, '我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')]), '我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'), eff('tactic', 'su_daji', 'search'), eff('escape', '程宗扬', '')]) : null)],
   ['追击·换了区域', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
-  ['追击·同区挨打', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]), '我近身挥刀', 'combat', [], 'fail') : null)],
+  ['追击·同区挨打', 'chase', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]), '我近身挥刀', 'combat', [eff('strike', '程宗扬', 'riposte')], 'fail') : null)],
   ['被牵制·目盲·分处两区', 'held', (b, i, id) => (id === 'v7:mill' ? act1(act1(b, '我扬起面粉迷她的眼', 'combat', [eff('status', 'su_daji', '目盲', 3)]), '我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')]) : null)],
 ]
 function matrix() {
@@ -877,8 +877,8 @@ test('对方退走（真实结算）：背景续看实际展开的名单里没�
   assert.deepEqual(T.foeAt(mv), {}, '退走：不算在任何一处')
   // 内院：封门脱出，收场但她没走
   const b = battle('v7:sudaji')
-  b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
-  const yv = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]).v
+  b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门'), eff('move', 'su_daji', '院中')])
+  const yv = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'), eff('tactic', 'su_daji', 'search'), eff('escape', '程宗扬', '')]).v
   assert.deepEqual([yv.stage.done, yv.field.foe.mode, T.gone(yv)], [true, 'search', false])
   const yt = second('v7:sudaji', 0, yv)
   assert.match(yt[1], /院中（苏妲己在这里）；院门；门外巷（你在这里）。院门门扇封死。/)
@@ -901,8 +901,8 @@ test('长街街口（真实结算）：同区、分区、目盲、退走时的�
   const NEAR = /不在跟前|眼皮底下|在她眼前|你就出不去|护体/
   // 两人都进了磨坊，近身挥刀失败，挨了反击
   const b = battle('v7:mill')
-  b.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊')])
-  const hp = b.view().hero.hp, hit = b.turn('我近身挥刀', 'combat', [], 'fail')
+  b.turn('我退进磨坊', 'maneuver', [eff('move', '程宗扬', '磨坊'), eff('move', 'su_daji', '磨坊')])
+  const hp = b.view().hero.hp, hit = b.turn('我近身挥刀', 'combat', [eff('strike', '程宗扬', 'riposte')], 'fail')
   assert.ok(hit.v.hero.hp < hp, '同在磨坊，挨了反击')
   assert.deepEqual(hit.v.field.zones.find((z) => z.name === '磨坊').here, ['程宗扬', '苏妲己'])
   const same = all(hit.v)
@@ -962,7 +962,7 @@ const readAll = (I, t, c, vars = { field: '' }) => {
 
 test('追击、交战里她笑着（真实结算，不替换视图神情）：头面读到带威胁、带戒备的笑，不回平日闲谈', () => {
   const { I, D } = stageKit('v7:sudaji', 0), HEAD = char('su_daji', 'head')
-  const say = (text) => ({ b_acts: [{ a_text: text, b_type: 'say', c_ref: '' }] })
+  const say = (text) => ({ l_expr: 'happy', b_acts: [{ a_text: text, b_type: 'say', c_ref: '' }] })
   const daily = stageKit('v7:sudaji', 2).I.layersFor(HEAD, { ...ctx(view('v7:sudaji', 2, null)), expr: 'happy' }, {}).layers
   assert.match(daily.join(''), /兴致好的时候，她肯多说两句.*像在等你接着往下说/, '对照：战后隔帘说话那一幕，平日的笑脸文案照旧')
   const cases = []
@@ -972,12 +972,12 @@ test('追击、交战里她笑着（真实结算，不替换视图神情）：�
     assert.ok(r.result.lines.includes('苏妲己转攻为守。'), r.result.lines.join(''))
     cases.push([`转守·裁判给 ${l_expr}`, r.v, 'guard', l_expr, 'fight'])
   }
-  // 二、开口问话的意愿检定做成，裁判省略神情：结算自己给出高兴，同一回合她照旧出手
+  // 二、开口问话的意愿检定做成，裁判指定高兴和反击，同一回合她照旧出手
   const ASK = '夫人可敢告诉我，你为何非取我性命不可？'
   const b2 = battle('v7:sudaji'), hp = b2.view().hero.hp
-  const r2 = b2.turn(ASK, 'will', [], 'great', say(ASK))
+  const r2 = b2.turn(ASK, 'will', [eff('strike', '程宗扬', 'expose')], 'great', say(ASK))
   assert.ok(r2.v.hero.hp < hp, `这一回合仍挨了打：${hp} → ${r2.v.hero.hp}`)
-  cases.push(['追击·问话做成·省略神情', r2.v, 'pursue', 'happy', 'chase'])
+  cases.push(['追击·问话做成·指定神情', r2.v, 'pursue', 'happy', 'chase'])
   // 三、先逼她转守，再问话
   const b3 = battle('v7:sudaji')
   b3.turn('我抢先出手，逼她回防', 'combat', [eff('tactic', 'su_daji', 'guard')], 'great')
@@ -1120,7 +1120,7 @@ test('最终文本矩阵与全体在场人物：追击、交战、被牵制里�
 test('封门脱出后查看苏妲己：写的是回想，不写隔着门还看得见；长街灯笼热区不定位到某一盏', () => {
   const b = battle('v7:sudaji'), { I, D } = stageKit('v7:sudaji', 0)
   b.turn('我夺路冲向院门', 'maneuver', [eff('move', '程宗扬', '院门')])
-  const out = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked')]).v
+  const out = b.turn('我冲出门去，反手闩死院门', 'maneuver', [eff('move', '程宗扬', '门外巷'), eff('exit', '院门门扇', 'blocked'), eff('tactic', 'su_daji', 'search'), eff('escape', '程宗扬', '')]).v
   assert.deepEqual([out.stage.done, T.gone(out)], [true, false], '她被隔在门里')
   const c = liveCtx(I, D, out).c
   for (const zone of ZONES) {
