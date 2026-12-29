@@ -157,6 +157,7 @@ export function createInspect(D, B) {
   function hitTest(o) {
     const { scene, stage, clock, x, y } = o
     for (const f of o.figs || []) {
+      if (f.clip && (x < f.clip.left || x > f.clip.right || y < f.clip.top || y > f.clip.bottom)) continue
       if (f.sil) {
         if (f.hit && f.hit(x, y))
           return { key: `char:${f.id}:figure`, kind: 'char', id: f.id, zone: 'figure', label: nameOf(f.id), fig: f }
