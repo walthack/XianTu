@@ -153,7 +153,7 @@ export function bindInput(input, button, change, submit, controls) {
     if (event.key === 'Enter') {
       event.preventDefault()
       if (!event.shiftKey && !event.repeat && !justEnded) submit()
-    } else if (event.key === 'F2' && controls && input.ownerDocument.activeElement === input) {
+    } else if (event.key === 'F2' && controls && controls.shortcut !== false && input.ownerDocument.activeElement === input) {
       event.preventDefault()
       if (!justEnded && !event.repeat) toggle(!speechPosition(selectionOf(input)).speech)
     } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key === 'z') {

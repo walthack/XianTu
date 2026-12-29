@@ -1,15 +1,15 @@
-// 六朝仙途 · 8095 切片 —— 对话／动作：原话分段、连续原文核验、裁判协议校验、追兵直接攻击表（共识方案第二批乙）
+// 六朝仙途 · 8095 切片 —— 对话／动作：原话分段、连续原文核验、裁判协议校验、裁判指定的攻击数值换算
 // 纯函数：不读文件、不调模型、不动账本。这里没有任何关键词表：
 //   · 引文只认定界符的位置（src/slice/speechSyntax.mjs，前后端共用）；
-//   · 「是不是用强」「这一手求什么」只认裁判的结构化字段，程序只核对它们彼此对不对得上、能不能唯一绑定到一条有出处的动作。
+//   · 校验字段、引用和类型，不根据分类推断后果。
 import { scanSpeechSyntax } from "../../src/slice/speechSyntax.mjs";
 
 // 裁判协议版本：字段的含义或必填项一变就加一。裁判缓存的键带着它，旧票不会被当成新票执行
 import tuning from "../../mod-kit/slice8095/tuning.json" with { type: "json" };
 export const JUDGE_PROTO = tuning.default.judge.protocol;
-// o_force 四值：na 与亲近之事无关｜ask 试探（留着对方推拒的余地）｜force 明确用强｜unsure 分不清，交玩家确认读法
+// o_force 四值：na 与亲近之事无关｜ask 试探（留着对方推拒的余地）｜force 明确用强｜unsure 未明。仅为分类，不推导判定或代价
 export const FORCE = ["na", "ask", "force", "unsure"];
-export const ROUTES = ["talk", "auto", "check", "impossible"];
+export const ROUTES = ["talk", "auto", "check", "impossible", "fail"];
 // 判词里的其余闭集：裁判提示词的 schema、原始协议校验、宽松清洗读的是同一份
 export const ASKS = ["none", "reply", "favor", "intimacy", "leave", "tie", "ally", "power", "item", "trade", "harm", "skip"];
 export const STAKE_KINDS = ["none", "belief", "will", "action", "pact", "deal", "combat", "maneuver"];
@@ -82,15 +82,36 @@ export function bindActs(read, acts) {
 }
 
 // —— 裁判协议 ——
-// o_force 与所求、约束两路对不对得上。对不上的既不能据此处罚，也不能据此放行：算裁判没按约定作答
-export function forceFault(o, required = true) {
-  if (!required && o.force == null && o.understanding) return "";
-  const touch = Array.isArray(o.touch) && o.touch.length > 0, near = o.ask === "intimacy" || touch;
-  if (!FORCE.includes(o.force)) return "o_force 缺失或不在 na｜ask｜force｜unsure 之内";
-  if (o.force === "na" && near) return "o_force 填了 na，但 e_ask 是 intimacy 或 n_touch 非空：两处对不上";
-  if ((o.force === "force" || o.force === "unsure") && !near) return "o_force 填了 force 或 unsure，但 e_ask 不是 intimacy、n_touch 也是空的：两处对不上";
+export const OUTCOMES = ["success", "great", "fail", "crit_fail"];
+const ACT_RESULTS = ["done", "failed", "skipped"];
+export const outcomeAt = (a, tier) => typeof a.outcome === "string" ? a.outcome : a.outcome?.[tier];
+export function actFault(acts, route) {
+  const waits = new Map();
+  const tiers = route === "check" ? OUTCOMES : ["success"];
+  for (const [i, a] of acts.entries()) {
+    const id = "A" + (i + 1);
+    if (!a || !OUTCOMES.every(k => ACT_RESULTS.includes(outcomeAt(a, k))))
+      return id + " 的 i_outcome 须为 done/failed/skipped 或完整四档结果";
+    if (["give","show","accept","fulfil","confess"].includes(a.type) && !a.ref &&
+        tiers.some(k => outcomeAt(a, k) === "done"))
+      return id + " " + a.type + " 已完成却缺少账面对象 c_ref";
+    if (["after", "on_success"].includes(a.when?.kind)) waits.set(id, a.when.refAct);
+  }
+  for (const start of waits.keys()) {
+    const path = new Set();
+    for (let id = start; waits.has(id); id = waits.get(id)) {
+      if (path.has(id)) return "g_when 循环依赖：" + [...path, id].join(" → ");
+      path.add(id);
+    }
+  }
   return "";
 }
+export const verdictSchema = (eff) => ({
+  q_dc: { type: "integer" },
+  r_result: { type: "object", properties: Object.fromEntries(OUTCOMES.map(k => [k, { type:"string" }])), required: OUTCOMES },
+  s_fail: { type: "array", maxItems: EFFECTS_MAX, items: eff },
+  t_critical: { type: "array", maxItems: EFFECTS_MAX, items: eff },
+});
 // 原始答复的协议校验（在宽松清洗、建案与写缓存之前）。返回违反的各项，空数组＝合格。
 // need 由 dm.judgeNeed 按眼下的局面给出，裁判提示词的 schema.required 也出自它：必填项只有这一份。
 //   need.codes 本回合发给裁判的约束代号（n_touch 只能填这些）｜need.touch、need.tracks、need.impacts 这三栏本回合要不要带
@@ -105,7 +126,6 @@ export function checkJudge(raw, need, read) {
   one(o.ask, ASKS, "e_ask");
   one(o.route, ROUTES, "f_route");
   one(o.block, BLOCKS, "g_block");
-  if (o.route === "impossible" && o.block === "none") bad.push("f_route 是 impossible 时 g_block 必须写明原因代号");
   const sk = o.stake;
   if (!sk || typeof sk !== "object" || Array.isArray(sk)) bad.push("h_stake 须是对象，六项都要写");
   else {
@@ -114,10 +134,18 @@ export function checkJudge(raw, need, read) {
     if (!Number.isInteger(sk.share)) bad.push("h_stake.f_share 须是整数（用不到填 0）");
   }
   if (typeof o.breach !== "boolean") bad.push("i_breach 须是 true 或 false");
-  for (const [k, name] of [["effects", "j_effects"], ["great", "k_great"]]) {
+  for (const [k, name] of [["effects", "j_effects"], ["great", "k_great"], ["fail","s_fail"], ["critical","t_critical"]]) {
     if (!Array.isArray(o[k])) bad.push(`${name} 须是数组（没有就写 []）`);
     else if (o[k].length > EFFECTS_MAX) bad.push(`${name} 至多 ${EFFECTS_MAX} 条`);
-    else if (o[k].some(e => !e || typeof e !== "object" || !str(e.op) || !str(e.target) || !str(e.value))) bad.push(`${name} 每条都要有 a_op、b_target、c_value`);
+    else o[k].forEach((e, i) => {
+      const path = name + "[" + i + "]";
+      if (!e || typeof e !== "object" || Array.isArray(e)) return bad.push(path + " 须是操作对象");
+      if (!str(e.op) || (need.ops && !need.ops.includes(e.op))) bad.push(path + " 的 a_op 不在本幕可用变化内");
+      if (!str(e.target) || !str(e.value)) bad.push(path + " 的 b_target、c_value 须为字符串");
+      if (e.text !== undefined && !str(e.text)) bad.push(path + " 的 d_text 须为字符串");
+      if (e.ttl !== undefined && !Number.isInteger(e.ttl)) bad.push(path + " 的 e_ttl 须为整数");
+      if (e.act !== undefined && !str(e.act)) bad.push(path + " 的 f_act 须是行动编号或空串");
+    });
   }
   if (!Array.isArray(o.acts) || (!o.acts.length && o.understanding === "readable")) bad.push("b_acts 不能为空：逐条列出他的言行");
   else if (o.acts.length > ACTS_MAX) bad.push(`b_acts 至多 ${ACTS_MAX} 条：合并零碎的片段，只列原话里有的言行`);
@@ -128,20 +156,27 @@ export function checkJudge(raw, need, read) {
       if (a && typeof a === "object") checkItem(a, i, o.acts, need, read, bad);
       if (!a || !str(a.ref)) bad.push(`b_acts[${i}].c_ref 须是字符串（没有就填空串）`);
     });
+    const why = actFault(o.acts, o.route);
+    if (why) bad.push(why);
     if (o.understanding === "readable" && !o.acts.some(a => a && str(a.text) && locate(read, a.text).some(at => at.seg === a.segment))) bad.push("b_acts 里没有一条 a_text 是原话的连续片段：必须照抄原话，不能改写，也不能跨过引号拼接");
   }
-  if (need.tracks && !Array.isArray(o.tracks)) bad.push("m_tracks 须是数组（一条都不沾也要写出 []）");
+  if ((need.tracks || o.tracks !== undefined) && (!Array.isArray(o.tracks) || o.tracks.some(k => !str(k) || !need.trackKeys?.includes(k)))) bad.push("m_tracks 须是数组（一条都不沾也要写出 []）");
   const codes = need.codes || [];
   if (need.touch && !Array.isArray(o.touch)) bad.push("n_touch 须是数组（一条都不沾也要写出 []）");
   else if (o.touch != null && (!Array.isArray(o.touch) || o.touch.some(k => !codes.includes(k)))) bad.push(codes.length ? `n_touch 只能填本回合【约束判别】给出的代号（${codes.join("、")}）` : "这一回合没有【约束判别】一栏：n_touch 只能是空数组");
-  if (need.impacts) {
+  if (need.impacts || o.impacts !== undefined) {
     if (!Array.isArray(o.impacts)) bad.push("p_impacts 须是数组（没有就写 []）");
     // 非空时逐条核 schema 的必填项与类型（空数组照旧合法）：缺项的票走纠错重判，不进缓存。结构合格而依据不成立的，仍由建案归零
-    else o.impacts.forEach((x, i) => { if (!x || typeof x !== "object" || Array.isArray(x) || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) bad.push(`p_impacts[${i}] 须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（字符串：照抄原话里的依据）`); });
+    else o.impacts.forEach((x, i) => {
+      if (!x || typeof x !== "object" || Array.isArray(x) || !str(x.id) || !Number.isInteger(x.tier) || !str(x.ev)) bad.push(`p_impacts[${i}] 须三项俱全：a_id（字符串）、b_tier（整数）、c_ev（字符串：照抄原话里的依据）`);
+      else if (x.id !== need.people?.[0]) bad.push(`p_impacts[${i}] 的对象「${x.id}」不是本幕主对象`);
+    });
   }
-  const f = forceFault(o, need.touch);
-  if (f) bad.push(f);
-  else if ((o.force === "force" || o.force === "unsure") && Array.isArray(o.acts) && !o.acts.some(a => a && a.type === "deed")) bad.push("o_force 填了 force 或 unsure，b_acts 里却没有一条 b_type 为 deed 的动作：强行与否必须落在一条具体的动作上");
+  if (need.touch || o.force != null) one(o.force, FORCE, "o_force");
+  if (o.expr != null) one(o.expr, need.expressions, "l_expr");
+  if (!Number.isSafeInteger(o.dc)) bad.push("q_dc 须为整数");
+  if (OUTCOMES.some(k => !str(o.result?.[k]) || (o.route === "check" || k === "success") && isBlank(o.result[k])))
+    bad.push("r_result 须给出本手各档公开结果");
   return bad;
 }
 // 重试时附给裁判的纠错说明：只说上一次违反了协议的哪几项、这是第几次。不改玩家原话，不加任何语义词表
@@ -150,18 +185,10 @@ export function retryNote(n, fault) {
   return `【纠错】这是第 ${n} 次作答。${what}玩家的原话与局面都没有变：请严格按约定重新输出完整的 JSON。`;
 }
 
-// —— 追兵的直接攻击（共识第 5.4 节真值表）——
-// 调用时玩家这一手的效果与成本已经落完，追兵还没有移动；调用方已确认双方同区、追兵没有受阻或迟疑。一次行动至多一次。
-// can＝场景声明的可用反应（scenes.json 的 caps.strike：各类攻击在哪几种战术下打得出来）；数值与策略只读 tuning.json。
-// 返回 { kind: riposte 反击｜counter 反制｜expose 贴身暴露, max } 或 null
-// engaged＝这一手是真正的交锋或确实在应对追击的腾挪（由 dm.buildPlan 按判词的结构定）；点头之类的闲动作即使要掷骰也不算
-export function strikeOf({ tactic, can, pursuit, fate, engaged, rolled, failed }) {
-  const ok = (k) => ((can || {})[k] || []).includes(tactic);
-  if (fate === "attempt") return ok("counter") ? { kind: "counter", max: pursuit.counter } : null;
-  if (!fate && rolled && engaged) return failed && ok("riposte") ? { kind: "riposte", max: pursuit.counter } : null; // 做成了＝这一拍已经应对了追击
-  if (!ok("expose")) return null;
-  const hit = !rolled || pursuit.idlePolicy === "甲" || (pursuit.idlePolicy === "乙" ? failed : !failed); // 免骰一律暴露；检定按策略：甲都挨｜乙成功免伤｜丙失败免伤
-  return hit ? { kind: "expose", max: pursuit.expose } : null;
+// 只换算裁判明确写出的代价，绝不据玩家意图、站位或骰果推导一次攻击。
+export function strikeOf({ kind, pursuit }) {
+  if (!["counter", "expose", "riposte"].includes(kind)) return null;
+  return { kind, max: kind === "expose" ? pursuit.expose : pursuit.counter };
 }
 
 // 本手段号从 0 起，言行编号按数组顺序为 A1、A2…，与跨拍账本 ID 无关。
@@ -215,16 +242,6 @@ export const VARIANTS = [
 ];
 // 这一回合可填的 e_variant：有主库投影时由 dm.judgeNeed 按本幕许可给出（need.variants），没有投影时是上面那份固定清单
 const variantsOf = (need) => need.variants || VARIANTS;
-// 主库事实档（第三批甲）：这一档在主库事实表里是什么，只作上限，不产生任何切片状态。
-// 保护降档只用这个变体自己的那张表（攻击的降档不套给抓住）；场景声明不擒（caps.noCapture）时，算「擒住」的档退回该变体没做成的那一档。
-// 返回 { fact, by: 降档的原因 protected｜noCapture, damage: 这一档许不许伤害落账 }
-export function factOf(spec, tier, caps, rules) {
-  let fact = spec.facts[tier];
-  const by = [];
-  if (caps.noDeath && spec.protectedCap[fact]) { fact = spec.protectedCap[fact]; by.push("protected"); }
-  if (caps.noCapture && rules.captureFacts.includes(fact)) { fact = spec.facts.fail; by.push("noCapture"); }
-  return { fact, by, damage: rules.damageFacts.includes(fact) };
-}
 const WHEN = ["before", "parallel", "after", "on_success", "event"];
 const string = { type: "string" },
   enumeration = (values) => ({ ...string, enum: values });
@@ -238,10 +255,11 @@ export function itemSchema(need, read) {
   const context = object({
     speaker: enumeration(["hero", "other", ...need.people]),
     channel: enumeration(CHANNELS),
+    witnesses: { type: "array", items: enumeration(need.people) },
     to: { type: "array", items: enumeration(need.people) },
     refSegment: { type: ["integer", "null"] },
     refAct: string,
-  });
+  }, ["speaker","channel","to","refAct","refSegment"]);
   const when = object(
     {
       kind: enumeration(WHEN),
@@ -260,9 +278,10 @@ export function itemSchema(need, read) {
       e_variant: enumeration(variantsOf(need)),
       f_segment: { type: "integer", enum: read.segs.map((s) => s.id) },
       g_when: when,
+      i_outcome: { anyOf: [enumeration(ACT_RESULTS), object(Object.fromEntries(OUTCOMES.map(k => [k, enumeration(ACT_RESULTS)])))] },
       h_context: { anyOf: [{ type: "null" }, context, { type: "array", items: context }] },
     },
-    ["a_text", "b_type", "c_ref", "d_class", "e_variant", "f_segment", "h_context"],
+    ["a_text", "b_type", "c_ref", "d_class", "e_variant", "f_segment", "h_context", "i_outcome"],
   );
 }
 
@@ -273,8 +292,6 @@ function checkItem(a, i, acts, need, read, bad) {
   if (!CLASSES.includes(a.class)) fail("d_class 缺失或非法");
   if (!variantsOf(need).includes(a.variant)) fail(need.variants ? `e_variant 只能填空串或本回合【可用变体】里的（${need.variants.filter(Boolean).join("、")}）` : "e_variant 缺失或非法");
   if (!Number.isInteger(a.segment) || !read.segs[a.segment]) fail("f_segment 必须是本次段号");
-  if (["forced", "unclear", "physical", "spell"].includes(a.class) && a.type !== "deed")
-    fail("d_class 实施动作必须是 deed");
   const ctxs = Array.isArray(a.context) ? a.context : [a.context];
   if (!ctxs.length) fail("h_context 无候选");
   for (const c of ctxs) {
@@ -283,13 +300,14 @@ function checkItem(a, i, acts, need, read, bad) {
       !c ||
       !["hero", "other", ...(need.people || [])].includes(c.speaker) ||
       !CHANNELS.includes(c.channel) ||
+      (c.witnesses !== undefined && (!Array.isArray(c.witnesses) || c.witnesses.some(k => !need.people.includes(k)))) ||
       !Array.isArray(c.to) ||
       c.to.some((k) => !need.people?.includes(k)) ||
       new Set(c.to).size !== c.to.length ||
       !str(c.refAct) ||
       !ref(c.refAct) ||
       !(c.refSegment === null || (Number.isInteger(c.refSegment) && read.segs[c.refSegment])) ||
-      Object.keys(c).some((k) => !["speaker", "channel", "to", "refAct", "refSegment"].includes(k))
+      Object.keys(c).some((k) => !["speaker", "channel", "witnesses", "to", "refAct", "refSegment"].includes(k))
     )
       fail("h_context 须用本手说话人、渠道、在场对象、段号与行动编号");
   }

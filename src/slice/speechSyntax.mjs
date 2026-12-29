@@ -50,9 +50,6 @@ export function scanSpeechSyntax(input) {
   return { quotes, segments }
 }
 
-// 只用于完整引文的缺省朗读。无字的引文保留为停顿，不能用它判断整句是否有意义。
-export const hasVoice = (text) => /[\p{L}\p{N}]/u.test(text)
-
 // 编辑只看位置与定界符。光标落在右引号前仍在引文内，越过它才退出。
 export function speechPosition({ text, start, end, direction }) {
   const { quotes } = scanSpeechSyntax(text)

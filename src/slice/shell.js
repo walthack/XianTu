@@ -900,7 +900,7 @@ export function createShell(window, boot) {
   // 读法卡：服务端并列给出几种读法，各带一份完整预告。玩家选定后才显示那一份，也才能照此进行
   const cardNow = (c) => (c && c.readings ? (c.readings.find((x) => x.id === st.reading) || {}).card || null : c)
   function deckCard(top) {
-    const c = cardNow(top) || { ...top, title: '先选定读法', check: false, confirms: [], mentions: [], success: [], great: [], fail: [], critFail: [], costs: [], hpRisk: [], step: '', gate: '', risk: '', fate: '' },
+    const c = cardNow(top) || { ...top, title: '先选定读法', check: false, confirms: [], mentions: [], success: [], great: [], fail: [], critFail: [], costs: [], hpRisk: [], gate: '', risk: '' },
       unread = !!top.readings && !cardNow(top)
     const syntax = !COARSE && top.readings && st.selection && speechPosition(st.selection)
     const repair = syntax?.hint
@@ -928,14 +928,13 @@ export function createShell(window, boot) {
       )
       .join('')
     const stakes = c.check
-      ? `<small><b>成功</b>${c.success.map(esc).join('') || '事成。'}</small>${c.great.length ? `<small><b>大成功</b>另外：${c.great.map(esc).join('')}</small>` : ''}<small class="bad"><b>失败</b>${c.fail.map(esc).join('')}</small>${(c.critFail || []).length ? `<small class="bad crit"><b>大失败</b>另外：${c.critFail.map(esc).join('')}</small>` : ''}`
+      ? `<small><b>成功</b>${c.success.map(esc).join('')}</small>${c.great.length ? `<small><b>大成功</b>${c.great.map(esc).join('')}</small>` : ''}<small class="bad"><b>失败</b>${c.fail.map(esc).join('')}</small>${(c.critFail || []).length ? `<small class="bad crit"><b>大失败</b>${c.critFail.map(esc).join('')}</small>` : ''}`
       : unread
         ? ''
-        : `<small><b>这一步会</b>${c.success.map(esc).join('') || '照你说的做。'}</small>`
+        : `<small><b>这一步会</b>${c.success.map(esc).join('')}</small>`
     // 服务端预告的代价：只展示，不在前端另算
     const hp = c.hpRisk || []
     const costs =
-      (c.step ? `<small data-testid="card-step"><b>补步</b>${esc(c.step)}</small>` : '') +
       (c.costs || []).map((l) => `<small class="bad" data-testid="card-cost"><b>代价</b>${esc(l)}</small>`).join('') +
       (hp.length
         ? `<small class="bad" data-testid="card-hp"><b>气血</b>${hp.every((x) => x.text === hp[0].text) ? `无论成败，${esc(hp[0].text)}。` : hp.map((x) => `${esc(x.label)}：${esc(x.text)}`).join('；') + '。'}</small>`
@@ -943,7 +942,7 @@ export function createShell(window, boot) {
     // 终局确认与普通确认分开：要玩家自己勾选，前端不替他预填
     const unsure = c.confirms.some((x) => x.final && st.picks[x.id] !== true)
     const details = unread ? '' : [...(c.explain || []), ...(c.proposed || [])].map(line => `<small>${esc(line)}</small>`).join('')
-    const go = unread ? '请先选定读法' : c.hint ? '按戏内继续' : c.understanding === 'unintelligible' ? '按原文继续' : c.check ? '确认并掷骰' : c.fate || (c.costs || []).length ? '照此进行' : '确认'
+    const go = unread ? '请先选定读法' : c.check ? '确认并掷骰' : (c.costs || []).length ? '照此进行' : '确认'
     return `<div class="un-deck" data-testid="ui-new-deck"><section class="judgement-preflight-card" data-testid="judgement-card" data-action="${esc(c.actionId)}">
       <div class="judgement-preflight-title">${c.check ? '行动判定（尚未掷骰）' : '行动确认'} · ${esc(c.title)}</div>
       ${st.lastInput ? `<div class="judgement-preflight-action">${esc(st.lastInput)}</div>` : ''}
@@ -951,7 +950,7 @@ export function createShell(window, boot) {
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
       ${repair}${reads}${details}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
-      <div class="judgement-preflight-actions">${!unread && c.hint ? '<button type="button" id="v7-hint">查看提示</button>' : ''}<button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
+      <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
     </section></div>`
   }
 
@@ -1008,7 +1007,7 @@ export function createShell(window, boot) {
     const chips = v.items.length
       ? `<div class="sl-chips" data-testid="pad-chips"><span>可提及</span>${v.items.map((i, n) => `<button type="button" data-chip="${n}" title="${esc(you(i.text))}">${esc(i.label)}</button>`).join('')}</div>`
       : ''
-    const modes = COARSE ? '' : `<div role="group" aria-label="对话／动作" class="sl-modes">
+    const modes = `<div role="group" aria-label="对话／动作" class="sl-modes">
       <button type="button" id="v7-speech" aria-pressed="false">对话</button>
       <button type="button" id="v7-deed" aria-pressed="true">动作</button></div>`
     const input = (ph, btn) =>
@@ -1757,7 +1756,8 @@ export function createShell(window, boot) {
             inputCount()
           },
           submit,
-          COARSE ? null : {
+          {
+            shortcut: !COARSE,
             speech: $('v7-speech'), deed: $('v7-deed'), hint: $('v7-syntax'),
             remember: sel => { st.selection = sel },
           },
@@ -1773,7 +1773,6 @@ export function createShell(window, boot) {
       }
     }
     if (st.card) {
-      if ($('v7-hint')) $('v7-hint').onclick = () => resolve('hint')
       $('v7-roll').onclick = () => resolve('roll')
       if ($('v7-repair')) $('v7-repair').onclick = () => resolve('abandon', undefined, true)
       $('v7-revise').onclick = () => resolve('revise')
@@ -2210,7 +2209,7 @@ export function createShell(window, boot) {
     const chips = v.items.filter((i) => i.kind === 'event' || i.kind === 'state')
     const led = [
       ...v.offers.map((o) => kv('报价', `分你${o.share}${o.text ? `；${o.text}` : ''}`, o.state)),
-      ...v.promises.map((p) => kv(p.by === '你' ? '你许的' : `${p.by}应的`, clean(p.text), p.state)),
+      ...v.promises.map((p) => kv(p.by === '你' ? '你许的' : `${p.by}应的`, clean(p.text), [p.medium, p.recipient, p.state].filter(Boolean).join(' · '))),
       ...v.attitudes.map((a) => kv('态度', `对「${a.topic}」`, a.value)),
       ...v.hooks.map((h) => kv('后患', clean(h))),
     ]
@@ -2502,12 +2501,6 @@ export function createShell(window, boot) {
       st.picks = {}
       st.reading = ''
       st.banner = r.message || ''
-      render()
-      return
-    }
-    if (r.kind === 'hint') {
-      st.selection = null
-      st.banner = r.message
       render()
       return
     }

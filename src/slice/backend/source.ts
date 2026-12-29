@@ -60,31 +60,30 @@ const INSPECT = inspectJson as unknown as { alphaMin: number; canvas: Json; tier
 /** 切片调参表的一份：纯数值与策略值都在 mod-kit/slice8095/tuning.json，预告与结算读同一份。 */
 export interface SliceTuning {
   tiers: Json; heroMods: Record<string, number>; inputMax: number; presentation?: Json;
-  judge: { protocol: number; rejectUnintelligible: boolean; retryBudget: number; sameRouteAttempts: number; numPredict: number; maxReadings: number; actsMax: number; effectsMax: number };
+  judge: { protocol: number; retryBudget: number; sameRouteAttempts: number; numPredict: number; maxReadings: number; actsMax: number; effectsMax: number };
   communication: { spellCost: number; spellTurns: number };
   /** stepZones：交手时预告的补步最多跨几区；moveZones：自己一手挪步最多走几区。 */
   reach: { voiceZones: number; privateZones: number; stepZones: number; moveZones: number };
   /** 战场数值：交手与腾挪的基础难度、伤害倍率（失衡增伤、大成功）、状态时长上限、险情每拍的伤害、
    *  死气倒冲（qiBacklash：超出稳妥分量的每点折多少气血 hpRatio、没做成时的倍数 failMult、超出多少算重 heavyOver、轻重两档各损几层经脉）。 */
-  battle: { dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
-  /** idlePolicy：贴身追击时普通说话与闲动作没有解围挨不挨打（甲｜乙｜丙）。现值按甲，待用户确认。 */
-  pursuit: { counter: number; expose: number; hpFloor: number; idlePolicy: string; idlePolicyStatus?: string };
+  battle: {
+    qi: { safeFloor: number; capLoss: number; overFraction: number; meridianMax: number; hpFloor: number; release: Record<string, number>; power: number };
+    alliesHpRatio: number; damage: Record<string, number>; hitMaxRatio: number; dc: { combat: number; maneuver: number }; damageUp: { offBalance: number; great: number }; ttlMax: number; statusTtlMax: number; hazardDamage: number; qiBacklash: { hpRatio: number; failMult: number; heavyOver: number; meridianLight: number; meridianHeavy: number } };
+  pursuit: { counter: number; expose: number; hpFloor: number };
   window: {
     ambush: { hpLoss: { none: number; warn: number; pre_fortify: number } };
     assault: { hpLoss: { none: number; pass_neutral: number; guards_intact: number }; dc: number; standdownDc: number; failHalf: number };
   };
-  social: { critFailAffinity: number; exposedLieAffinity: number };
+  social: { verifyDelaySlots: number; critFailAffinity: number; exposedLieAffinity: number };
   /** 主库自由行动的只读投影（第三批甲）：variants＝切片的 e_variant → 主库「类.变体」；damageFacts＝许伤害落账的事实档；captureFacts＝算「擒住」的事实档。整段撤掉＝不用投影。 */
   freeAction?: { variants: Record<string, string>; damageFacts: string[]; captureFacts: string[] };
 }
 const TUNING = tuningJson as unknown as Record<string, SliceTuning>;
-const IDLE_POLICIES = ['甲', '乙', '丙'];
 /** 调参表校验：缺项、不是正整数、策略值不在闭集内，一律拒绝接管（不拿代码里的默认值顶上）。 */
 export function validateTuning(t: SliceTuning | undefined, ref = 'default'): string[] {
   const bad: string[] = [], int = (v: unknown, min: number) => Number.isInteger(v) && (v as number) >= min;
   const need = (ok: boolean, what: string) => { if (!ok) bad.push(`调参表 ${ref}：${what}`); };
   if (!t) return [`调参表 ${ref}：缺失`];
-  need(typeof t.judge?.rejectUnintelligible === 'boolean', '乱码退回开关须是布尔值');
   for (const k of ['protocol', 'numPredict', 'maxReadings', 'actsMax', 'effectsMax'] as const) need(int(t.judge?.[k], 1), `judge.${k} 须是正整数`);
   need(int(t.judge?.sameRouteAttempts, 2) && t.judge.sameRouteAttempts <= t.judge.retryBudget, '同路次数须在重试预算内');
   need(int(t.reach?.voiceZones, 0) && int(t.reach?.privateZones, 0), '声音和传音距离须是非负整数');
@@ -93,15 +92,22 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(int(t.judge?.retryBudget, 2), 'judge.retryBudget 须是不小于 2 的整数（至少自动重试一次）');
   need(int(t.reach?.stepZones, 0), 'reach.stepZones 须是非负整数');
   need(int(t.reach?.moveZones, 1), 'reach.moveZones 须是正整数');
+  need(['light','mid','heavy'].every(k => int(t.battle?.damage?.[k], 0)) && t.battle.hitMaxRatio > 0 && t.battle.hitMaxRatio <= 1, '伤害数值或上限不合法');
   need(int(t.battle?.dc?.combat, 1) && int(t.battle?.dc?.maneuver, 1), 'battle.dc 的 combat、maneuver 须是正整数');
   const mul = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 1;
   need(mul(t.battle?.damageUp?.offBalance) && mul(t.battle?.damageUp?.great), 'battle.damageUp 的 offBalance、great 须是不小于 1 的数');
+  need(int(t.social?.verifyDelaySlots, 1), 'social.verifyDelaySlots 须是正整数');
+  need(Number.isFinite(t.battle?.alliesHpRatio) && t.battle.alliesHpRatio > 0 && t.battle.alliesHpRatio <= 1, 'battle.alliesHpRatio 须在 (0, 1] 内');
+  need(int(t.battle?.ttlMax, 1), 'battle.ttlMax 须是正整数');
   need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
   need(int(t.battle?.hazardDamage, 0), 'battle.hazardDamage 须是非负整数');
+  const qi = t.battle?.qi;
+  const fraction = (v: number) => Number.isFinite(v) && v > 0 && v <= 1;
+  need(int(qi?.safeFloor, 0) && int(qi?.capLoss, 0) && int(qi?.meridianMax, 1) && int(qi?.hpFloor, 1), 'battle.qi 的稳妥下限、损失和经脉、气血界值须为有效整数');
+  need(fraction(qi?.overFraction) && ['quarter','half','all'].every(k => fraction(qi?.release?.[k])) && Number.isFinite(qi?.power) && qi.power >= 0, 'battle.qi 的吸纳、释放比例或威力倍率非法');
   const qb = t.battle?.qiBacklash;
   need(typeof qb?.hpRatio === 'number' && Number.isFinite(qb.hpRatio) && qb.hpRatio >= 0 && mul(qb?.failMult) && int(qb?.heavyOver, 0) && int(qb?.meridianLight, 0) && int(qb?.meridianHeavy, 0), 'battle.qiBacklash 的 hpRatio 须是非负数、failMult 须是不小于 1 的数、heavyOver、meridianLight、meridianHeavy 须是非负整数');
   need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
-  need(IDLE_POLICIES.includes(t.pursuit?.idlePolicy), 'pursuit.idlePolicy 须是 甲｜乙｜丙 之一');
   need(int(t.social?.exposedLieAffinity, 0), 'social.exposedLieAffinity 须是非负整数');
   need(int(t.social?.critFailAffinity, 0), 'social.critFailAffinity 须是非负整数');
   const amb = t.window?.ambush?.hpLoss, assault = t.window?.assault, loss = assault?.hpLoss;
@@ -388,7 +394,7 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
       if (lineName) {
         const profile = act.eventId ? getCanonRailProfile({ modId: act.modId }) : null;
         const index = profile && act.eventId ? profile.orderedEventIds.indexOf(act.eventId) : -1;
-        const pos = index >= 0 ? `对应主仓这一关的轨道第 ${index + 1} 拍（共 ${profile!.orderedEventIds.length} 拍）。这一拍之后的事都还没有发生：不提前演出、不预告、不暗示后续剧情与人物结局；本幕成败仍只照掷骰与硬底线。`
+        const pos = index >= 0 ? `对应主仓这一关的轨道第 ${index + 1} 拍（共 ${profile!.orderedEventIds.length} 拍）。这一拍之后的事都还没有发生：不提前演出、不预告、不暗示后续剧情与人物结局；本幕由裁判自行判断是否掷骰与各项成败。`
           : act.eventId ? '对应主仓这一关的一件事（不在主线轨道上）。此后的事都还没有发生：不提前演出、不预告。'
             : '这一幕不对应主仓的任何一拍（城务、续幕或练习）：不要自行接到后续剧情上。';
         rail = `【国家线位置（只读取自主仓；后台参考，玩家不可见，不要复述）】本场属${lineName}。${pos}`;

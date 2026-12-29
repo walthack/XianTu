@@ -20,7 +20,7 @@ const JUDGE = {
   talk: text => ({ n_read: '读法', f_route: 'talk', a_acts: [{ type: 'say', text }], d_public: text, n_touch: [], o_force: 'na' }),
   check: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' },
   // 强行越过带致命反噬的约束：第一次只给警告，第二次出必选的反噬确认卡
-  force: { n_read: '读法', f_route: 'check', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
+  force: { n_read: '读法', f_route: 'auto', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
 };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
@@ -60,13 +60,13 @@ const act = (s, save, judge, text = QUESTION) => {
   s.state.judge = judge;
   return s.api('act', { save, text });
 };
-const force = (s, save, text) => act(s, save, {
-  ...JUDGE.force, a_acts: [{ type: 'deed', text }], d_public: text,
+const force = (s, save, text, value = "breach") => act(s, save, {
+  ...JUDGE.force, j_effects:[{op:"constraint",target:"k1",value}], a_acts: [{ type: 'deed', text }], d_public: text,
 }, text);
 /** 走到必选的反噬确认卡：第一次强行先出危险预告、照此进行只得警告，第二次出必选确认卡。 */
 async function toBreachCard(s) {
   const open = await s.api('open', { scene: TENT });
-  const pre = await force(s, open.save, '我不管她肯不肯，强行按住她。');
+  const pre = await force(s, open.save, '我不管她肯不肯，强行按住她。', 'warn');
   assert.equal(pre.kind, 'card', '第一次强行：先出危险预告，可撤回');
   assert.deepEqual([pre.card.check, pre.card.confirms.length, pre.card.costs.length], [false, 0, 1]);
   const warn = await s.api('resolve', { save: open.save, actionId: pre.card.actionId, choice: 'roll' });

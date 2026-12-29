@@ -256,6 +256,36 @@ export async function checkShell(page, base, check, assets, mockJudge) {
     await lead.evaluate((el) => el.decode())
     check('云苍峰长立绘', (await lead.getAttribute('src')).endsWith('/yun_cangfeng.webp'))
   }
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const touch = await page.context().browser().newPage({ hasTouch: true, viewport })
+    try {
+      touch.setDefaultTimeout(6000)
+      await touch.goto(base + '/?v7=v7%3Alvji_tent')
+      await touch.locator('[data-verb=act]').tap()
+      const buttons = touch.locator('.sl-modes button')
+      const boxes = await buttons.evaluateAll(keys =>
+        keys.map(key => {
+          const { width, height } = key.getBoundingClientRect()
+          return [width, height]
+        }),
+      )
+      check(
+        `触屏 ${viewport.width}px 两键各至少 44×44`,
+        await touch.evaluate(() => matchMedia('(pointer: coarse)').matches) &&
+          boxes.length === 2 && boxes.every(([w, h]) => w >= 44 && h >= 44),
+        JSON.stringify(boxes),
+      )
+      await touch.locator('#v7-speech').tap()
+      const field = touch.getByTestId('game-input')
+      const speech = await field.inputValue()
+      await field.press('F2')
+      check('触屏点对话加引号，F2 不切换', speech === '「」' && await field.inputValue() === speech)
+      await touch.locator('#v7-deed').tap()
+      check('触屏点动作退回空输入', await field.inputValue() === '')
+    } finally {
+      await touch.close()
+    }
+  }
   await go('lvji_tent')
   if (assets) await image('v7_lvji_tent_visit.jpg')
   await page.locator('[data-verb=act]').click()
@@ -378,8 +408,8 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   await page.locator('[data-verb=act]').click()
   const [side, sideResult] = await submit('lv_ji', '请问吕将军可曾收到信？')
   check(
-    '对副对象只作叙述',
-    side.target === 'lv_ji' && sideResult.kind === 'result' && !sideResult.roll,
+    '对副对象照裁判判词检定',
+    side.target === 'lv_ji' && sideResult.kind === 'result' && !!sideResult.roll,
   )
   const [none, low] = await submit('none', '可否听我一言？')
   check(
@@ -389,12 +419,10 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   mockJudge.understanding = 'uncertain'
   const [, ambiguous] = await submit('lv_zhi', '臣有个想法。')
   const confirm = page.getByTestId('judgement-roll')
-  check('歧义未选择前不可确认', ambiguous.kind === 'card' && await confirm.isDisabled())
-  await page.locator('input[name=v7-reading][value=wait]').check()
+  check('裁判给出检定即可确认', ambiguous.kind === 'card' && !await confirm.isDisabled())
   const [decision] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/resolve')), confirm.click()])
   const chosen = await decision.json()
-  check('选定未对外行动并结算一拍', decision.request().postDataJSON().reading === 'wait' &&
-    chosen.kind === 'result' && !chosen.roll && chosen.view.dyn.ver === ambiguous.view.dyn.ver + 1)
+  check('按裁判检定并结算一拍', chosen.kind === 'result' && !!chosen.roll && chosen.view.dyn.ver === ambiguous.view.dyn.ver + 1)
   await page.locator('#sc-box[data-turn-state=idle]').waitFor()
   mockJudge.understanding = 'readable'
   mockJudge.e_stake.risk = 'high'
@@ -457,7 +485,7 @@ export async function checkShell(page, base, check, assets, mockJudge) {
   await checkWindow(page, base, check, mockJudge)
 }
 
-// 五档情分（PR-F）：判定卡上关系因子单列、带档名与修正值；结果条的好感提示显示触顶。
+// 五档情分（PR-F）：判定卡沿用裁判给出的最终难度；结果条的好感提示显示触顶。
 // 云苍峰一场起始好感在「有交情」档。触顶提示由拦截的结算回包注入（一场之内打不到上限），这里只验界面渲染；引擎何时产出见 tests/sliceAffinityBands.test.mjs。
 async function checkBands(page, go, check, mockJudge) {
   await go('yuncangfeng')
@@ -466,15 +494,10 @@ async function checkBands(page, go, check, mockJudge) {
   await page.getByTestId('game-input').fill('云老哥，这笔买卖我是诚心来谈的。')
   const [acted] = await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), page.getByTestId('send-button').click()])
   const sent = await acted.json()
-  const factor = page.getByTestId('card-relation')
-  await factor.waitFor()
-  const label = await factor.innerText(), part = (sent.card?.parts || []).find((p) => p.kind === 'relation')
-  check(
-    '判定卡出现关系因子：单列、带档名与修正值、醒目样式',
-    (await factor.count()) === 1 && !!part && part.v === -1 && label === `${part.label} -1` && /^彼此的情分（.+）$/.test(part.label) &&
-      (await factor.evaluate((el) => el.classList.contains('rel') && getComputedStyle(el).fontWeight >= 600)),
-    label,
-  )
+  await page.getByTestId('judgement-roll').waitFor()
+  const factors = await page.locator('.judgement-preflight-factors').innerText()
+  check('云苍峰有交情时仍显示裁判难度，不二次修正',
+    sent.card.dc === 13 && factors.includes('裁判难度 13') && await page.getByTestId('card-relation').count() === 0)
   const tip = '云苍峰好感已到上限，实得 +0'
   const resolveUrl = (url) => url.pathname.endsWith('/resolve')
   await page.route(resolveUrl, async (route) => {
@@ -516,7 +539,6 @@ async function checkThreat(page, check) {
     await input.fill('且慢。')
     const [response] = await Promise.all([page.waitForResponse((r) => r.url().endsWith('/act')), input.press('Enter')])
     if ((await response.json()).kind === 'card') {
-      await page.getByTestId('card-cost').first().waitFor()
       await page.getByTestId('judgement-roll').click()
     }
     await page.locator('#sc-box[data-turn-state=idle]').waitFor()
@@ -800,7 +822,8 @@ async function checkWindow(page, base, check, judge) {
     await tid('send-button').click()
     await tid('judgement-roll').waitFor()
     if (track === 'hook_private_talk') {
-      check('深交 · 判定卡关系因子', (await tid('card-relation').innerText()).includes('-2'))
+      const factors = await p.locator('.judgement-preflight-factors').innerText()
+      check('深交 · 保留裁判难度，不重复计入情分', factors.includes('裁判难度 13') && await tid('card-relation').count() === 0)
       await shot('03-relation')
     }
     await tid('judgement-roll').click()
