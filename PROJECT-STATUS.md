@@ -5,6 +5,14 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 大祭结清其余国家线（R-019）
+
+[PR #306](https://github.com/walthack/XianTu/pull/306) 已合并（`866282f3`）。点开祭的当下，把还没收束的判档线写成失败档；已收束的线不动，太泉不写。世界事件新增可选字段 [`settlesOpenLinesAs`](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)。[新测试](tests/festivalSettlesLines.test.mjs)和默认主线整链断言通过，全量 5735 项、5686 通过、0 失败。Codex 两轮只读复核通过。未做：开祭前已进秦的档仍能留在秦关里走；小紫找回线未完按失败（R-062）；本改动前已开祭又切过关的旧档补写不到。8095 切片不读这部分，未重新部署。
+
+## 2026-12-29 lint 与 mod:validate
+
+[PR #307](https://github.com/walthack/XianTu/pull/307) 已合并（`e67139b0`）。`lint:check` 既有 4 处报错清零。`mod:validate` 补上 `@` 别名后能跑，对 37 个内置关报 8 个失败：10 处事件完成旗标未在 `initialFlags` 声明，`lyl.luoyang_cloud_secret` 一处章节循环依赖，均未修。`if:validate` 仍缺 `axis-binding.json`。
+
 ## 2026-12-29 8095 立绘截断修复
 
 `fix/slice-portrait-background-clip` 保留苏妲己 v2 和原素材锁，按[实际图像检测截断段](docs/slice-8095.md)，同步光晕、悬停和查看，修复 820 宽窄高窗二次裁切。[回归测试](tests/slicePortrait.test.mjs)随指定测试 370 项通过，素材 58 项、带图冒烟 122 项通过。独立实例核对 13 幕 × 7 档，另测状态回放、备用图和临时启用的站立表情。PR #304 已于 12-29 21:23 合并（`7930e94c`），已部署到 8095（8095 现跑 `7930e94c`，12-29 21:23 重启）。
