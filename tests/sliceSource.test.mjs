@@ -130,3 +130,92 @@ test('切片测试不依赖构建产物与旧目录', () => {
   assert.ok(!/from ['"][^'"]*dist-slice|liuchao-map-slice-demo/.test(harness));
   assert.ok(!Object.keys(require('node:module')._cache || {}).some(k => k.includes('dist-slice')), '进程里没有加载过构建产物');
 });
+
+// ======================== 第三批甲：主库自由行动的只读投影 ========================
+const TUNING_JSON = readJson('mod-kit/slice8095/tuning.json').default;
+const MAIN_TIERS = { crit_fail: 'critical_failure', fail: 'failure', success: 'success', great: 'great_success' };
+const mainFreeAction = async () => {
+  const [{ GAME_NUMBERS }, { variantSpecOf }] = await Promise.all([load('modules/sceneModule/numbers.ts'), load('modules/scenarioMods/freeAction/config.ts')]);
+  return { cfg: GAME_NUMBERS.freeAction, variantSpecOf };
+};
+
+test('主库投影：只收主库已启用、切片支持的变体，定义照主库合并后的那一份', async () => {
+  const { cfg, variantSpecOf } = await mainFreeAction(), P = src.freeAction;
+  assert.deepEqual(P.support, Object.keys(TUNING_JSON.freeAction.variants).sort());
+  assert.deepEqual(Object.keys(P.variants).sort(), ['attack', 'grab', 'threat'], '主库已启用 ∩ 切片支持');
+  for (const [key, v] of Object.entries(P.variants)) {
+    const [actionClass, variant] = TUNING_JSON.freeAction.variants[key].split('.');
+    const spec = variantSpecOf(actionClass, variant, cfg);
+    assert.ok(spec.enabled && spec.route === 'judge' && spec.effect === 'none', `${key} 在主库是启用的判定类变体`);
+    assert.deepEqual([v.key, v.actionClass, v.variant, v.label, v.kind], [key, actionClass, variant, spec.label, spec.kind], '类别、变体、称呼、判定类别照主库');
+    assert.deepEqual([v.target, v.needsItem, v.itemTags], [spec.target === 'none' ? 'none' : 'person', spec.needsItem === true, spec.itemTags || []], '目标及物品要求照主库');
+    assert.deepEqual(v.protectedCap, spec.protectedCap || {}, '保护降档是这个变体自己的那张表');
+    // 四档按 TIER_OUT 的键反查主库事实表
+    assert.deepEqual(Object.keys(v.facts).sort(), Object.keys(MAIN_TIERS).sort(), '只有切片的四档');
+    for (const [tier, main] of Object.entries(MAIN_TIERS)) assert.equal(v.facts[tier], spec.npcOutcomes[main], `${key} ${tier} → ${main}`);
+    // 难度、好感基础点、结果系数不进投影：切片保留自己的结算
+    for (const k of ['difficulty', 'base', 'outcomeFactor', 'modifierProfile', 'hint']) assert.ok(!(k in v), `${key} 不带主库的 ${k}`);
+  }
+  assert.deepEqual(P.variants.attack.protectedCap, { subdue: 'wound' });
+  assert.deepEqual(P.variants.grab.protectedCap, {}, '攻击的保护降档不套给抓住');
+  assert.ok(!/partial|perfect/.test(JSON.stringify(P)), '投影里没有 partial／perfect');
+});
+
+test('主库投影：停用的捆绑、没接入落账的夺元、主库没有的变体，写进支持表也不收', async () => {
+  const { cfg } = await mainFreeAction();
+  const P = sourceModule.projectFreeAction({ attack: 'physical.attack', bind: 'physical.bind', drain_qi: 'physical.drain_qi', kiss: 'intimate.kiss', ghost: 'physical.nope' });
+  assert.deepEqual(Object.keys(P.variants), ['attack']);
+  assert.ok(!/bind|drain|捆绑|夺元/.test(JSON.stringify([P.variants, P.intimate])), '捆绑与夺元的定义不进投影');
+  // 主库把某个变体停用、或整个自由行动关掉：投影跟着收掉
+  const off = structuredClone(cfg); off.classes.physical.variants.attack.enabled = false;
+  assert.deepEqual(Object.keys(sourceModule.projectFreeAction({ attack: 'physical.attack', grab: 'physical.grab' }, off).variants), ['grab']);
+  const closed = { ...structuredClone(cfg), enabled: false }, none = sourceModule.projectFreeAction(TUNING_JSON.freeAction.variants, closed);
+  assert.deepEqual([Object.keys(none.variants), none.intimate.variants], [[], []]);
+});
+
+test('主库投影：亲近类只有分类与边界，不带主库的关系表、门槛与反应效果，也不授许可', async () => {
+  const { cfg } = await mainFreeAction(), I = src.freeAction.intimate;
+  assert.equal(I.license, false);
+  assert.deepEqual(Object.keys(I).sort(), ['actionClass', 'label', 'license', 'variants']);
+  assert.deepEqual([I.actionClass, I.label], ['intimate', cfg.classes.intimate.label]);
+  assert.ok(I.variants.length > 0 && I.variants.every(v => Object.keys(v).sort().join() === 'label,variant'));
+  assert.ok(!Object.values(src.freeAction.variants).some(v => v.actionClass === 'intimate'), '亲近类不是可执行的变体');
+  assert.ok(!/matrix|reactionEffect|temperament|needsGoodwill|minGoodwill|gateTier/i.test(JSON.stringify(src.freeAction)), '不移植主库关系表');
+});
+
+test('主库投影只读：改投影副本不动主库数值，每份数据源各拿各的', async () => {
+  const { cfg } = await mainFreeAction(), before = JSON.stringify(cfg);
+  const a = createSource();
+  a.freeAction.variants.attack.facts.great = 'subdue'; a.freeAction.variants.attack.label = '改';
+  assert.equal(JSON.stringify(cfg), before, '主库数值没有被改');
+  assert.deepEqual(createSource().freeAction, src.freeAction);
+});
+
+test('主库投影摘要进版本摘要与发布号：主库定义一变，切片摘要与发布号跟着变；协议号不动', async () => {
+  const { cfg } = await mainFreeAction(), { releaseOf } = await import('../scripts/slice/dm.mjs');
+  const v = src.version();
+  assert.equal(v.digest.freeAction, src.freeAction.digest);
+  assert.match(v.digest.freeAction, /^[0-9a-f]{16}$/);
+  assert.equal(v.digest.protocol, TUNING_JSON.judge.protocol, '协议号照旧');
+  assert.equal(releaseOf(src), `dev:${v.digest.slice}:p${TUNING_JSON.judge.protocol}`);
+  // 主库的事实表变了：投影摘要、切片摘要、发布号都变
+  const changed = structuredClone(cfg); changed.classes.physical.variants.grab.npcOutcomes.success = 'block';
+  const other = createSource({ freeActionConfig: changed }), w = other.version();
+  assert.notEqual(w.digest.freeAction, v.digest.freeAction);
+  assert.notEqual(w.digest.slice, v.digest.slice);
+  assert.notEqual(releaseOf(other), releaseOf(src), '裁判缓存键与判定卡都带发布号：旧缓存、旧卡跟着作废');
+  // 投影不取的字段（难度、好感基础点）变了：摘要不动
+  const same = structuredClone(cfg); same.classes.physical.variants.attack.base = -99; same.classes.physical.variants.attack.difficulty = 30;
+  assert.equal(createSource({ freeActionConfig: same }).version().digest.slice, v.digest.slice);
+  assert.equal(createSource().version().digest.slice, v.digest.slice, '同一份定义摘要稳定');
+});
+
+test('调参表的 freeAction 段：形状不对拒绝接管；整段撤掉仍合格（回退）', () => {
+  const base = structuredClone(TUNING_JSON), bad = t => sourceModule.validateTuning(t);
+  assert.deepEqual(bad(base), []);
+  const { freeAction: _drop, ...without } = base;
+  assert.deepEqual(bad(without), [], '撤掉投影后调参表仍合格');
+  assert.ok(bad({ ...base, freeAction: { ...base.freeAction, variants: { attack: 'attack' } } }).length, '变体须写成 类.变体');
+  assert.ok(bad({ ...base, freeAction: { ...base.freeAction, captureFacts: 'subdue' } }).length);
+  assert.ok(bad({ ...base, freeAction: { ...base.freeAction, damageFacts: [''] } }).length);
+});

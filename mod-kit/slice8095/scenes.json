@@ -162,6 +162,7 @@
    "commitMax": "delay",
    "pact": null,
    "noDeath": true,
+   "noCapture": true,
    "strike": {
     "riposte": [
      "pursue",

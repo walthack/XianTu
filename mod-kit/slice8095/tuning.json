@@ -103,6 +103,19 @@
   },
   "social": {
    "critFailAffinity": 2
+  },
+  "freeAction": {
+   "variants": {
+    "attack": "physical.attack",
+    "grab": "physical.grab",
+    "threat": "verbal.threaten"
+   },
+   "damageFacts": [
+    "wound"
+   ],
+   "captureFacts": [
+    "subdue"
+   ]
   }
  }
 }

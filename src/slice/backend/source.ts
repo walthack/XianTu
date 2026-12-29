@@ -16,6 +16,7 @@ import { REGISTRY_VERSION, getRegistryCanonicalId, getRegistryNamesById } from '
 import { BONDED_TERM_RE } from '@/modules/scenarioMods/relationStanding';
 import { canonicalLocationId } from '@/modules/scenarioMods/travel/locationIds';
 import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
+import { variantSpecOf, type FreeActionConfig } from '@/modules/scenarioMods/freeAction/config';
 import { tierAffinityDelta } from '@/modules/scenarioMods/affinityTier';
 import { resolveCheck, resolveSettings } from '@/modules/sceneModule/tiers';
 import type { ScenarioMod } from '@/modules/scenarioMods/schema';
@@ -67,6 +68,8 @@ export interface SliceTuning {
   /** idlePolicy：贴身追击时普通说话与闲动作没有解围挨不挨打（甲｜乙｜丙）。现值按甲，待用户确认。 */
   pursuit: { counter: number; expose: number; hpFloor: number; idlePolicy: string; idlePolicyStatus?: string };
   social: { critFailAffinity: number };
+  /** 主库自由行动的只读投影（第三批甲）：variants＝切片的 e_variant → 主库「类.变体」；damageFacts＝许伤害落账的事实档；captureFacts＝算「擒住」的事实档。整段撤掉＝不用投影。 */
+  freeAction?: { variants: Record<string, string>; damageFacts: string[]; captureFacts: string[] };
 }
 const TUNING = tuningJson as unknown as Record<string, SliceTuning>;
 const IDLE_POLICIES = ['甲', '乙', '丙'];
@@ -94,6 +97,11 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   need(int(t.pursuit?.counter, 0) && int(t.pursuit?.expose, 0) && int(t.pursuit?.hpFloor, 1), 'pursuit 的 counter、expose、hpFloor 须是整数');
   need(IDLE_POLICIES.includes(t.pursuit?.idlePolicy), 'pursuit.idlePolicy 须是 甲｜乙｜丙 之一');
   need(int(t.social?.critFailAffinity, 0), 'social.critFailAffinity 须是非负整数');
+  if (t.freeAction !== undefined) {
+    const f = t.freeAction, words = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string' && !!x);
+    need(!!f && typeof f.variants === 'object' && !Array.isArray(f.variants) && Object.values(f.variants || {}).every(v => typeof v === 'string' && /^\w+\.\w+$/.test(v)), 'freeAction.variants 须是「切片变体 → 主库 类.变体」的表');
+    need(words(f?.damageFacts) && words(f?.captureFacts), 'freeAction 的 damageFacts、captureFacts 须是事实档名的数组');
+  }
   return bad;
 }
 const LOCATIONS = (locationsJson as unknown as { entries: LocationEntry[] }).entries;
@@ -102,6 +110,42 @@ const SOURCE_LABEL: Record<SourceKind, string> = { rail: '真实拍', event: '�
 const REAL_KINDS: SourceKind[] = ['rail', 'event'];
 const TIER_OUT = { great_success: 'great', success: 'success', failure: 'fail', critical_failure: 'crit_fail' } as const;
 export type SliceTier = typeof TIER_OUT[keyof typeof TIER_OUT];
+
+/** 投影里的一个变体：只有定义（类别、变体、目标及物品要求、判定类别、四档事实表、该变体自己的保护降档），没有难度、好感点与结果系数。 */
+export interface FreeActionVariant {
+  key: string; actionClass: string; variant: string; label: string; kind: string;
+  target: 'person' | 'none'; needsItem: boolean; itemTags: string[];
+  facts: Record<SliceTier, string>; protectedCap: Record<string, string>;
+}
+/**
+ * 主库自由行动定义的只读投影：主库已启用 ∩ 切片支持（support＝调参表的 freeAction.variants）。本幕许可由引擎按幕再筛。
+ * · 只收主库走判定、有四档事实表、且不带主库专属落账（effect 为 none）的变体：停用的（捆绑）与切片没有接入其落账的（夺元）即使写进支持表也不收。
+ * · 四档按 TIER_OUT 的键反查主库事实表，所以不会出现 partial／perfect；难度、好感基础点、结果系数都不取——切片保留自己的结算。
+ * · 亲近类只取分类与边界（类名、变体名与称呼），不带主库的关系表、门槛与反应效果，也不能成为可执行的变体。
+ */
+export function projectFreeAction(support: Record<string, string>, cfg: FreeActionConfig = GAME_NUMBERS.freeAction as unknown as FreeActionConfig) {
+  const variants: Record<string, FreeActionVariant> = {};
+  const BOUNDARY = 'intimate';
+  for (const key of Object.keys(support).sort()) {
+    const [actionClass, variant] = support[key].split('.');
+    const spec = cfg.enabled && actionClass !== BOUNDARY ? variantSpecOf(actionClass, variant, cfg) : undefined;
+    if (!spec || !spec.enabled || spec.route !== 'judge' || spec.effect !== 'none' || !spec.npcOutcomes) continue;
+    const table = spec.npcOutcomes;
+    variants[key] = {
+      key, actionClass, variant, label: spec.label, kind: String(spec.kind || ''),
+      target: spec.target === 'none' ? 'none' : 'person', needsItem: spec.needsItem === true, itemTags: [...(spec.itemTags || [])],
+      facts: Object.fromEntries(Object.entries(TIER_OUT).map(([main, tier]) => [tier, table[main as keyof typeof TIER_OUT]])) as Record<SliceTier, string>,
+      protectedCap: { ...(spec.protectedCap || {}) },
+    };
+  }
+  const cls = cfg.classes[BOUNDARY];
+  const intimate = {
+    actionClass: BOUNDARY, label: cls?.label || '', license: false as const,
+    variants: Object.keys(cls?.variants || {}).map(v => variantSpecOf(BOUNDARY, v, cfg)!).filter(x => cfg.enabled && x.enabled).map(x => ({ variant: x.variant, label: x.label })),
+  };
+  return { support: Object.keys(support).sort(), variants, intimate, digest: short(JSON.stringify([variants, intimate])) };
+}
+export type FreeActionProjection = ReturnType<typeof projectFreeAction>;
 
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
 const short = (text: string): string => sha(text).slice(0, 16);
@@ -112,6 +156,8 @@ export interface SliceSourceOptions {
   personas?: Record<string, PersonaInput>;
   /** 构建信息：只进 version 投影。 */
   build?: { sha?: string; builtAt?: string };
+  /** 主库自由行动定义（缺省读 GAME_NUMBERS.freeAction）。测试传改过的副本，核对投影摘要进发布摘要。 */
+  freeActionConfig?: FreeActionConfig;
 }
 
 /** 校验范围表并返回问题清单（空＝可接管）。 */
@@ -211,7 +257,10 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
     };
   }
 
-  const sliceDigest = short(JSON.stringify([SCOPE, SCENES, PRESENT, INSPECT, TUNING, constraints]));
+  // 主库自由行动的只读投影：调参表没有这一段就不建（回退：引擎仍按第二批的来源与边界校验）
+  const freeAction = TUNING.default.freeAction ? projectFreeAction(TUNING.default.freeAction.variants, options.freeActionConfig) : null;
+  // 投影摘要并进切片摘要（发布号与裁判缓存键都带着它）：主库的定义一变，旧卡与旧缓存一并作废
+  const sliceDigest = short(JSON.stringify([SCOPE, SCENES, PRESENT, INSPECT, TUNING, constraints, ...(freeAction ? [freeAction.digest] : [])]));
   const railDigest = Object.fromEntries([...new Set(SCOPE.scenes.flatMap(sc => sc.acts.map(a => a.modId)))].sort().map(modId => {
     const p = CANON_RAIL_PROFILES.find(x => x.modId === modId);
     return [modId, p ? { beats: p.orderedEventIds.length, digest: short(JSON.stringify([p.orderedEventIds, p.contracts])) } : null];
@@ -227,6 +276,8 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
     /** 引擎读的调参：预告（判定卡）与结算共用这一份，前端只展示服务端算好的预告。 */
     tuning: (({ tiers: _tiers, ...rest }) => structuredClone(rest))(TUNING.default),
     diceSides: GAME_NUMBERS.judgement.dice.sides,
+    /** 主库自由行动的只读投影（没有启用时为 null）。 */
+    freeAction: freeAction && structuredClone(freeAction),
     /** AI 好感判定：档位换算与主仓同一个纯函数、同一份数值（game-numbers 的 affinity.judge）。 */
     affinityJudge: {
       enabled: GAME_NUMBERS.affinity.judge.enabled, maxAbsTier: GAME_NUMBERS.affinity.judge.maxAbsTier, evidenceChars: GAME_NUMBERS.affinity.judge.evidenceChars,
@@ -354,7 +405,7 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
         sha: options.build?.sha || '', builtAt: options.build?.builtAt || '',
         builtinVersion: BUILTIN_VERSION, catalogVersion: CONTENT_PACKS.version, registryVersion: REGISTRY_VERSION,
         counts: { mods: mods.length, scenes: SCOPE.scenes.length, acts: SCOPE.scenes.reduce((n, sc) => n + sc.acts.length, 0), locations: LOCATIONS.length, constraints: constraints.constraints.length, nationLines: NATION_LINES.length },
-        digest: { protocol: TUNING.default.judge.protocol, slice: sliceDigest, rails: short(JSON.stringify(railDigest)) },
+        digest: { protocol: TUNING.default.judge.protocol, slice: sliceDigest, freeAction: freeAction ? freeAction.digest : '', rails: short(JSON.stringify(railDigest)) },
         compat: 'v7-shell-1',
       };
     },

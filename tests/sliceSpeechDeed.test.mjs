@@ -20,7 +20,7 @@ import {
   judgeNeed,
   buildPlan, memoriesFor, npcView, stageCtx,
 } from '../scripts/slice/dm.mjs'
-import { checkJudge, readInput, strikeOf, retryNote } from '../scripts/slice/actionPlan.mjs'
+import { checkJudge, readInput, strikeOf, retryNote, factOf } from '../scripts/slice/actionPlan.mjs'
 import { summarizeJudgeRuns } from '../scripts/slice/judgeStats.mjs'
 import { scanSpeechSyntax } from '../src/slice/speechSyntax.mjs'
 
@@ -1459,4 +1459,173 @@ test('同一未标记原文「快跑」按直说和心声分别核算，只有�
     assert.equal(s.turn, 1)
     assert.equal(memoriesFor(s, NPC).length, expected)
   }
+})
+
+// ======================== 第三批甲：主库自由行动的只读投影 ========================
+const CANON = source.freeAction
+const FA_RULES = source.tuning.freeAction
+const TIERS4 = ['crit_fail', 'fail', 'success', 'great']
+/** 引号外对人动手的一票：照 T2 的新票换原话与变体，另带一条伤害。 */
+const strikeJudge = (text, variant, extra = {}) => ({
+  ...T2.nextJudge,
+  b_acts: [{ ...T2.nextJudge.b_acts[0], a_text: text, e_variant: variant }],
+  j_effects: [{ a_op: 'damage', b_target: NPC, c_value: '', d_text: '', e_ttl: 0 }],
+  p_impacts: [{ a_id: NPC, b_tier: -2, c_ev: text }],
+  ...extra,
+})
+/** 撤掉投影的同一份数据源（回退）：跑完换回带投影的那一份。 */
+function withoutProjection(run) {
+  bindSource({ ...source, freeAction: null })
+  try { return run() } finally { bindSource(source) }
+}
+
+test('三甲 · 下发给裁判的变体：主库已启用、切片支持、本幕许可的交集；捆绑与夺元从不下发', () => {
+  const s = yardYard(), need = judgeNeed(s, scene)
+  assert.deepEqual(need.variants.filter((v) => CANON.support.includes(v)), ['attack', 'grab', 'threat'], '内院战场：交手类与言语类都许')
+  const p = judgePrompt(s, scene, '一拳打向妲己', stageCtx(s, scene))
+  assert.deepEqual(p.schema.properties.b_acts.items.properties.e_variant.enum, need.variants, '闭集就是这一回合下发的那一份')
+  const user = p.messages[1].content
+  assert.match(user, /【可用变体】.*attack＝攻击.*grab＝抓住.*threat＝威胁/)
+  assert.match(p.messages[0].content, /只填【可用变体】里的/)
+  // 社交幕不动手：交手类不下发，言语类照旧
+  const social = yardYard(); social.stage = scene.stages.findIndex((x) => x.social)
+  assert.ok(social.stage > 0)
+  assert.deepEqual(judgeNeed(social, scene).variants.filter((v) => CANON.support.includes(v)), ['threat'])
+  // 没有战场的幕同样只剩言语类
+  for (const id of Object.keys(source.scenes)) {
+    const sc = source.scenes[id], t = newSession(id), vs = judgeNeed(t, sc).variants
+    const battle = !!t.world && !sc.stages[t.stage].social
+    assert.deepEqual(vs.filter((v) => CANON.support.includes(v)), battle ? ['attack', 'grab', 'threat'] : ['threat'], id)
+    assert.ok(!vs.some((v) => /bind|drain/.test(v)), `${id} 不下发捆绑与夺元`)
+    assert.doesNotMatch(JSON.stringify(judgePrompt(t, sc, '看着她', stageCtx(t, sc))), /bind|drain_qi|捆绑|夺元/, `${id} 的提示词与闭集里没有捆绑、夺元`)
+  }
+  // 本幕不许的变体裁判填了也不认：协议故障、重判
+  const input = '一拳打向妲己', bad = faults(input, fullJudge(strikeJudge(input, 'attack'), input), social)
+  assert.ok(bad.some((x) => /e_variant 只能填空串或本回合【可用变体】里的/.test(x)), bad.join('；'))
+  assert.ok(faults(input, fullJudge(strikeJudge(input, 'bind'), input)).some((x) => /e_variant/.test(x)), '捆绑不在闭集里')
+  assert.ok(faults(input, fullJudge(strikeJudge(input, 'drain_qi'), input)).some((x) => /e_variant/.test(x)), '夺元不在闭集里')
+})
+
+test('三甲 · 四档映射：只出主库事实表里切片四档对应的那一档；难度、骰子、好感仍是切片自己的', () => {
+  const MAIN = { crit_fail: 'critical_failure', fail: 'failure', success: 'success', great: 'great_success' }
+  const main = JSON.parse(readFileSync(new URL('../mod-kit/numbers-progress.json', import.meta.url), 'utf8')).freeAction.classes.physical.variants
+  for (const [variant, input] of [['attack', '一拳打向妲己'], ['grab', '伸手扣住妲己的手腕']]) {
+    for (const tier of TIERS4) {
+      const run = () => {
+        const s = yardYard()
+        const { plan, roll, result, before } = play(s, input, strikeJudge(input, variant), tier)
+        return { s, plan, roll, result, before }
+      }
+      const { s, plan, roll, result, before } = run()
+      assert.equal(plan.canon.key, variant)
+      assert.deepEqual([plan.stake.kind, plan.route], ['combat', 'check'], '判定类别照主库：交手')
+      const f = result.fact
+      assert.deepEqual([f.key, f.ref, f.kind], [variant, `physical.${variant}`, 'combat'])
+      // 没被场景能力封顶的，就是主库事实表里 TIER_OUT 反查的那一档
+      if (!f.by.length) assert.equal(f.fact, main[variant].npcOutcomes[MAIN[tier]], `${variant} ${tier}`)
+      assert.ok(Object.values(CANON.variants[variant].facts).includes(f.fact), '只出这个变体四档事实表里的档')
+      if (variant === 'attack') assert.ok(![main.attack.npcOutcomes.partial, main.attack.npcOutcomes.perfect].includes(f.fact), '不出 partial／perfect 的档')
+      assert.equal(result.tier, tier, '档位就是掷出的那一档，不换算成六档')
+      // 不重掷：这一拍只推进一回合，骰子记录原样
+      assert.deepEqual([s.turn - before.turn, JSON.stringify(s.dice ?? null)], [1, before.dice])
+      // 事实档只作上限，不产生状态
+      assert.deepEqual(s.world.npc.status, [], '主库事实档不自动挂状态')
+      assert.equal(result.rec.filter((x) => x.item.startsWith('fact:')).length, 1, '事实档只记一次')
+      // 撤掉投影对照：难度、好感、气血、护体逐项相同（攻击）；投影只收紧、不另加
+      const off = withoutProjection(run)
+      assert.equal(off.plan.canon, null)
+      assert.equal(off.result.fact, null)
+      assert.deepEqual([roll.stat, roll.dc], [off.roll.stat, off.roll.dc], '本幕强敌交手难度不被主库通用值覆盖')
+      assert.deepEqual(result.aff, off.result.aff, '好感只记切片自己的那一次')
+      assert.deepEqual([s.hero.hp, s.rel[NPC].affinity], [off.s.hero.hp, off.s.rel[NPC].affinity])
+      if (variant === 'attack') assert.deepEqual(s.world.npc, off.s.world.npc, '攻击：伤害照切片自己的结算，一分不多')
+    }
+  }
+  // 攻击做成才有伤；没做成的档事实表里是格挡
+  const hit = yardYard(), miss = yardYard()
+  const a = play(hit, '一拳打向妲己', strikeJudge('一拳打向妲己', 'attack'), 'success')
+  const b = play(miss, '一拳打向妲己', strikeJudge('一拳打向妲己', 'attack'), 'fail')
+  assert.deepEqual([a.result.fact.fact, a.result.fact.damage, b.result.fact.fact, b.result.fact.damage], ['wound', true, 'block', false])
+  assert.ok(hit.world.npc.guard < miss.world.npc.guard && miss.world.npc.guard === miss.world.npc.maxGuard)
+  assert.equal(a.roll.dc, T2.expected.dc, '与补步推击同一个本幕难度')
+})
+
+test('三甲 · 事实上限：本幕不擒，抓住做成也只到没擒住；伤害不落账，「受制」不由事实档产生', () => {
+  assert.deepEqual([scene.caps.noDeath, scene.caps.noCapture], [true, true], '不死、不擒写在场景能力里')
+  const input = '伸手扣住妲己的手腕'
+  for (const tier of ['success', 'great']) {
+    const s = yardYard(), npc0 = clone(s.world.npc)
+    const { result } = play(s, input, strikeJudge(input, 'grab'), tier)
+    assert.deepEqual([result.fact.fact, result.fact.by, result.fact.damage], ['block', ['noCapture'], false])
+    assert.deepEqual(s.world.npc, npc0, '没有伤、没有状态、战术不变')
+    assert.ok(!s.world.npc.status.some((x) => x.tag === '受制'), '主库的擒住不等于切片的受制')
+    const rec = result.rec.find((x) => x.item === 'fact:physical.grab')
+    assert.deepEqual([rec.verdict, /本幕不擒/.test(rec.reason)], ['fixed', true])
+    assert.ok(result.rec.some((x) => x.item.startsWith('effect:damage') && /没有伤/.test(x.reason)), '伤害条目被事实上限挡下，有据可查')
+    assert.ok(!s.ended, '不因抓住收场')
+  }
+  // 降档各用各的表：攻击的保护降档不套给抓住；不擒只看场景能力
+  const { attack, grab } = CANON.variants
+  assert.deepEqual(factOf(grab, 'great', { noDeath: true }, FA_RULES), { fact: 'subdue', by: [], damage: false }, '只声明不死的幕：抓住仍是擒住，不借攻击的降档')
+  assert.deepEqual(factOf(grab, 'great', { noDeath: true, noCapture: true }, FA_RULES), { fact: 'block', by: ['noCapture'], damage: false })
+  assert.deepEqual(factOf(attack, 'great', { noDeath: true, noCapture: true }, FA_RULES), { fact: 'wound', by: [], damage: true })
+  assert.deepEqual(factOf(attack, 'crit_fail', {}, FA_RULES), { fact: 'block', by: [], damage: false })
+  // 攻击自己的保护降档只在它自己的表里生效（主库 perfect 档的 subdue → wound；切片四档到不了这一档，这里用同形的定义核对）
+  const capped = { facts: { ...attack.facts, great: 'subdue' }, protectedCap: attack.protectedCap }
+  assert.deepEqual(factOf(capped, 'great', { noDeath: true }, FA_RULES), { fact: 'wound', by: ['protected'], damage: true })
+  assert.deepEqual(factOf({ ...capped, protectedCap: grab.protectedCap }, 'great', { noDeath: true }, FA_RULES).fact, 'subdue')
+})
+
+test('三甲 · 交手类变体须按交手判；言语类只认出了口的话；切片自己的变体不带主库定义', () => {
+  const s = yardYard(), input = '一拳打向妲己'
+  // 裁判把交手类变体配了言语类赌注：对人施力的照二乙改按交手判；没标成对人施力的自相矛盾，重判
+  const soft = (cls) => {
+    const j = strikeJudge(input, 'attack', { e_ask: 'none', h_stake: { ...T2.nextJudge.h_stake, a_kind: 'will' } })
+    j.b_acts[0].d_class = cls
+    const full = fullJudge(j, input)
+    assert.deepEqual(faults(input, full, s), [])
+    return planAll(s, scene, input, normJudge(full))
+  }
+  const fixed = soft('physical').list[0].plan
+  assert.deepEqual([fixed.stake.kind, fixed.route, fixed.canon.key], ['combat', 'check', 'attack'])
+  assert.match(soft('self').fault || '', /交手类的 e_variant/)
+  withoutProjection(() => assert.doesNotMatch(soft('self').fault || '', /交手类的 e_variant/, '这条只在有投影时才有'))
+  // 推击是切片自己的变体：不带主库定义，照二甲结算
+  const push = play(yardYard(), T2.input, T2.nextJudge)
+  assert.deepEqual([push.plan.canon, push.result.fact], [null, null])
+  // 威胁：出了口的话才对得上主库的言语施压；事实档只是记录，不落状态
+  const say = '「再上前一步，白湖商馆的账明日就贴满建康。」'
+  const threat = { ...T1.nextJudge, b_acts: [{ a_text: say.slice(1, -1), b_type: 'threat', c_ref: '', d_class: 'verbal', e_variant: 'threat', f_segment: 0, h_context: null }], j_effects: [], k_great: [], p_impacts: [] }
+  for (const tier of TIERS4) {
+    const t = yardYard(), npc0 = clone(t.world.npc.status)
+    const { plan, result } = play(t, say, threat, tier)
+    assert.equal(plan.canon.key, 'threat')
+    assert.deepEqual([result.fact.ref, result.fact.kind, result.fact.fact], ['verbal.threaten', 'social', CANON.variants.threat.facts[tier]])
+    assert.deepEqual(t.world.npc.status, npc0)
+  }
+})
+
+test('三甲 · 回退：撤掉投影后裁判协议回到固定变体表，来源与边界校验照旧', () => {
+  withoutProjection(() => {
+    const s = yardYard(), need = judgeNeed(s, scene)
+    assert.equal(need.variants, undefined)
+    const p = judgePrompt(s, scene, '一拳打向妲己', stageCtx(s, scene))
+    assert.ok(p.schema.properties.b_acts.items.properties.e_variant.enum.includes('attack'))
+    assert.doesNotMatch(p.messages[1].content, /【可用变体】/)
+    assert.match(p.messages[0].content, /允许 attack\/push\/grab/)
+    // 四条现场照二甲、二乙原样结算
+    const t = fresh()
+    const one = play(t, T1.input, T1.nextJudge)
+    assert.deepEqual(one.result.lines, T1.expected.lines)
+    const two = play(t, T2.input, T2.nextJudge)
+    assert.deepEqual([two.roll.dc, two.plan.step, two.result.fact], [T2.expected.dc, T2.expected.step, null])
+    // 用强仍被边界校验封住
+    const three = readings(t, T3.input, T3.nextJudge)
+    assert.equal(three[0].plan.route, readings(yardYard(), T3.input, T3.nextJudge)[0].plan.route)
+  })
+  assert.ok(judgeNeed(yardYard(), scene).variants, '换回带投影的数据源')
+  // 调参表撤掉 freeAction 段同样等于不用投影
+  const { freeAction: _drop, ...tuning } = source.tuning
+  bindSource({ ...source, tuning })
+  try { assert.equal(judgeNeed(yardYard(), scene).variants, undefined) } finally { bindSource(source) }
 })
