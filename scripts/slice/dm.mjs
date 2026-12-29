@@ -1351,6 +1351,7 @@ function applyEffect(S, sc, e, ctx) {
         if (needRoll()) return;
         if (sc.caps.immovable) return drop("这一拍的边界：对方不会离开此地");
         if (ctx.plan.stake.kind === "combat" && !reach(true)) return drop("隔着地方够不着对方：推不动、也引不走");
+        if (z === w.pos[npc]) return drop("对方本就在此处：没有挪动，也不算踏入"); // 原地不是到达：不写到达、不发动此处的后手
         if (!bfs(w, w.pos[npc], z)) return drop("对方过不去");
         w.pos[npc] = z; ctx.lines.push(`${name}被引到了${w.zones[z].name}。`); fireTriggers(S, sc, npc, z, ctx);
         return;

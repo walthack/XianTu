@@ -1728,3 +1728,68 @@ test('三甲修复 · 「擒住才喊」走接口：卡上预告、回执、存�
     assert.doesNotMatch(JSON.stringify([memoriesFor(S, NPC), S.acts.filter((a) => a.witnesses?.length), t.state.writer]), /成了/)
   }
 })
+
+// ======================== 第三批甲定向复核修复：原地移动不算踏入 ========================
+const TRAP = { a_op: 'trigger', b_target: NPC, c_value: 'hall', d_text: `damage:${NPC}:light`, e_ttl: 3 }
+const moveNpc = (zone) => ({ a_op: 'move', b_target: NPC, c_value: zone, d_text: '', e_ttl: 0 })
+const SEIZE_IN_HALL = '伸手擒住妲己'
+/** 内院开局（两人都在厅内）出手抓住，普通包里的效果由用例给。 */
+const hallGrab = (effects) => strikeJudge(SEIZE_IN_HALL, 'grab', { j_effects: effects, p_impacts: [] })
+/** 只布设、不引人：借腾挪在厅内留下后手。 */
+const trapOnlyJudge = { ...lureJudge, j_effects: [TRAP] }
+const fired = (result) => result.events.filter((e) => e.kind === 'trigger').length
+const FIRED_TEXT = /后手发动|被引到/
+
+test('三甲复核修复 · 同拍布设：对方原地「移动」不算踏入，机关不发动、不伤、不消耗；真离开再回来只触发一次', () => {
+  const rows = [
+    ['只布设', [TRAP], 60, 1, 0],
+    ['布设＋厅内移到厅内', [TRAP, moveNpc('hall')], 60, 1, 0],
+    ['布设＋移到院中，追击返回厅内', [TRAP, moveNpc('yard')], 45, 0, 1],
+  ]
+  for (const [name, effects, guard, left, times] of rows) {
+    const s = fresh()
+    assert.deepEqual([positions(s), s.world.npc.guard], [['hall', 'hall'], 60], '内院开局：两人都在厅内')
+    const { plan, result } = play(s, SEIZE_IN_HALL, hallGrab(effects), 'success')
+    assert.deepEqual([s.world.npc.guard, s.triggers.length, fired(result)], [guard, left, times], name)
+    assert.deepEqual(positions(s), ['hall', 'hall'], name)
+    assert.equal(FIRED_TEXT.test(JSON.stringify([plan.preview, result.lines, result.shown])), times > 0, `${name}：预告与实结同一口径`)
+    if (left) assert.deepEqual([s.triggers[0].ttl, s.triggers[0].fresh], [3, undefined], `${name}：新布的机关本拍不走格`)
+  }
+})
+
+test('三甲复核修复 · 前拍留存：对方原地「移动」机关保留并正常计时；之后真离开再回来只触发一次', () => {
+  const s = fresh()
+  play(s, LURE, trapOnlyJudge, 'success')
+  assert.deepEqual([positions(s), s.triggers.length, s.triggers[0].ttl, s.world.npc.guard], [['hall', 'hall'], 1, 3, 60])
+  // 第二拍：抓住，普通包只有一条原地移动
+  const stay = play(s, SEIZE_IN_HALL, hallGrab([moveNpc('hall')]), 'success')
+  assert.deepEqual([s.world.npc.guard, s.triggers.length, fired(stay.result)], [60, 1, 0], '没有踏入：不发动、不伤、不消耗')
+  assert.equal(s.triggers[0].ttl, 2, '留存的机关照常走一格')
+  assert.doesNotMatch(JSON.stringify([stay.plan.preview, stay.result.lines, stay.result.shown]), FIRED_TEXT)
+  assert.ok(stay.result.rec.some((x) => x.item.startsWith('effect:move') && x.verdict === 'blocked'), '原地移动记为未执行')
+  // 第三拍：引到院中，对方当拍追回厅内——真实踏入，只触发一次
+  const back = play(s, SEIZE_IN_HALL, hallGrab([moveNpc('yard')]), 'success')
+  assert.deepEqual(positions(s), ['hall', 'hall'])
+  assert.deepEqual([s.world.npc.guard, s.triggers.length, fired(back.result)], [45, 0, 1], '真实返回：触发一次并消耗')
+  // 第四拍：再原地移动，已无机关可发
+  const again = play(s, SEIZE_IN_HALL, hallGrab([moveNpc('hall')]), 'success')
+  assert.deepEqual([s.world.npc.guard, fired(again.result)], [45, 0])
+})
+
+test('三甲复核修复 · 原地移动走接口：前拍布设后抓住，卡上预告与实结都没有发动，存档机关保留、护体不动', async () => {
+  const t = await start([fullJudge(trapOnlyJudge, LURE), fullJudge(hallGrab([moveNpc('hall')]), SEIZE_IN_HALL)], { allowForceRoll: true })
+  const c1 = await t.api('act', { save: t.save, text: LURE })
+  assert.equal(c1.kind, 'card')
+  await t.api('resolve', { save: t.save, actionId: c1.card.actionId, choice: 'roll', forceRoll: 'success' })
+  await wait()
+  assert.deepEqual([t.saved().triggers.length, t.saved().world.npc.guard], [1, 60])
+  const c2 = await t.api('act', { save: t.save, text: SEIZE_IN_HALL })
+  assert.equal(c2.kind, 'card')
+  assert.doesNotMatch(JSON.stringify(c2.card), FIRED_TEXT, '预告里没有发动')
+  const done = await t.api('resolve', { save: t.save, actionId: c2.card.actionId, choice: 'roll', forceRoll: 'success' })
+  assert.equal(done.kind, 'result')
+  assert.doesNotMatch(JSON.stringify([done.lines, done.notes, done.tips]), FIRED_TEXT)
+  await wait()
+  const S = t.saved()
+  assert.deepEqual([S.triggers.length, S.triggers[0].ttl, S.world.npc.guard, S.world.pos[NPC]], [1, 2, 60, 'hall'])
+})
