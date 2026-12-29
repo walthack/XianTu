@@ -13,7 +13,7 @@
 
 import { randomUUID, createHash } from "node:crypto";
 import { delayed, readTurn, EVENT, MEDIUM } from "./readings.mjs";
-import { forcedIds, forcedFault, FORCED_RULE, actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, verdictSchema, checkJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
+import { DELAYED, FORCED_COSTS, splitEffects, droppedEffect, effectFields, forcedIds, forcedFault, FORCED_RULE, actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, readInput, verdictSchema, checkMainJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
 
 // 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
 // TUNE＝mod-kit/slice8095/tuning.json 的那一份（反击、暴露、保底、情面扣值、重试预算、补步与挪步距离、交手与腾挪难度、伤害倍率、状态时长、险情伤害、输入上限、追击策略）：预告与结算读同一份
@@ -76,7 +76,7 @@ const fromOrd = (n) => ({ day: Math.floor(n / 4), slot: SLOTS[n % 4] });
 const clockLabel = (c) => `第${c.day}日·${c.slot}`;
 const cheng = (n) => (n % 10 === 0 ? `${"零一二三四五六七八九十"[n / 10]}成` : `百分之${n}`);
 export const estTokens = (chars) => Math.ceil(chars * 0.75); // 中文为主的粗估；有上游实报时以实报为准
-class Pre extends Error { } // 成本／前提不成立：整包作废
+class Pre extends Error { } // 成本／前提不成立。仅可定位到具体效果的错误允许逐项排除。
 
 // —— 情景记事（beat）、承诺判重、硬底线：都只作用在裁判输出与账本文本上 ——
 const bareText = (t) => String(t).replace(/[\s，。！？、；：,.!?;:「」『』“”"'…—-]/g, "");
@@ -479,34 +479,22 @@ export function judgePrompt(S, sc, input, cx, side = null) {
 }
 
 // 裁判输出 → 闭集清洗。清洗掉的字段记进 fixes（审计用）
-export function normJudge(o) {
-  if (!o || typeof o !== "object") return null;
-  o = unprefix(o);
+export function normJudge(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  return normalizePrepared(splitEffects(raw));
+}
+function normalizePrepared({ o, dropped, origins }) {
   const fixes = [];
   const p = (v, list, d, name) => (list.includes(v) ? v : (fixes.push(name), d));
-  const hasConditions = Array.isArray(o.acts) && o.acts.some(a => delayed(a?.when));
-  const effs = (arr) => {
-    const seen = new Set();
-    const list = [];
-    for (const e of (Array.isArray(arr) ? arr : []).slice(0, EFFECTS_MAX)) {
-      if (!e || typeof e !== "object") continue;
-      // 有条件言行时 f_act 必填，不能让显式空串掩盖缺字段。commit 的最终去重在触发时处理。
-      const key = JSON.stringify([e.op, e.target, e.value, e.text ?? "", e.ttl, e.act ?? (hasConditions ? null : "")]);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      list.push({
-        op: e.op, target: e.target, value: e.value, text: e.text ?? "", act: e.act,
-        ttl: e.ttl,
-      });
-    }
-    return list;
-  };
+  const effs = arr => arr.map(e => ({
+    op:e.op, target:e.target, value:e.value, text:e.text ?? "", act:e.act, ttl:e.ttl,
+  }));
   const sk = o.stake && typeof o.stake === "object" ? o.stake : {};
   // impacts：缺字段或不是数组记 null（按无影响处理，不回退别的加分）。条目按原始类型收：档位必须本来就是数字（true、"2"、[3] 不转换，记成 NaN，
   // 在 buildPlan 按「档位不在闭集内」归零留痕）；依据原样保留、不在这里截断——先整段核对是不是原话，核对过了才截；不是对象的条目同样留一条坏条目，不悄悄丢。
   const impacts = Array.isArray(o.impacts) ? o.impacts.slice(0, 4).map(x => (x && typeof x === "object" && !Array.isArray(x) ? x : {})).map(x => ({ id: typeof x.id === "string" ? x.id.trim() : "", tier: typeof x.tier === "number" ? x.tier : NaN, ev: typeof x.ev === "string" ? x.ev : "" })) : null;
   return {
-    impacts, understanding: o.understanding, dc:o.dc, result:o.result, fail:effs(o.fail), critical:effs(o.critical),
+    dropped, origins, impacts, understanding: o.understanding, dc:o.dc, result:o.result, fail:effs(o.fail), critical:effs(o.critical),
     route: p(o.route, ROUTES, "talk", "route"),
     block: pick(o.block, BLOCKS, "none"),
     read: txt(o.read, 160),
@@ -645,12 +633,40 @@ function triggerEffect(text) {
   return { op, target, value, text: "", ttl: 1 };
 }
 
+const heroOps = ["strike","hazard_hit"];
+const opponentOps = ["commit","will","counter","intercept","beat","damage","status","tactic","trigger"];
+
+// 独立附在纠错末尾，不占 retryNote 的错误条数。代号和可选值与本幕校验共用。
+function effectHelp(S, sc, need, locked, acts) {
+  const forced = locked.length > 0;
+  const codes = consCodes(S, sc).codes;
+  const constraints = consNow(S, sc);
+  const breach = need.codes.filter(k => constraints.some(x => x.id === codes[k] && x.p.breach));
+  const ops = need.ops.filter(op => !forced || Object.hasOwn(FORCED_COSTS, op));
+  const choices = ops.map(op => {
+    const values = (forced && FORCED_COSTS[op]) || (op === "damage" ? Object.keys(TUNE.battle.damage) : effectValues[op]);
+    const target = heroOps.includes(op) || op === "spell" ? HERO : opponentOps.includes(op) ? sc.npc : "";
+    if (op === "constraint") {
+      const targets = forced ? breach : need.codes;
+      if (!targets.length) return "constraint(" + values.join("|") + ") 本幕无可用代号，省略此项";
+      return "constraint(b_target=" + targets.join("|") + ", c_value=" + values.join("|") + "，warn/breach 仅限 " + (breach.join("|") || "无") + ")";
+    }
+    return op + (target ? "(b_target=" + target + ")" : "") + (values ? " c_value=" + (values.join("|") || '""') : "");
+  });
+  const refs = acts.flatMap((a,i) => delayed(a?.when) ? ["A" + (i+1)] : []);
+  return (forced ? locked.join("、") + " 已标 forced。" + FORCED_RULE : "") +
+    "【效果与代价格式】主角=" + HERO + "，对方=" + sc.npc + "，在场编号=" + need.people.join("|") +
+    "。可用 a_op：" + choices.join("；") + "。无合法项填 []。" +
+    '每项填写 f_act，独立效果填 ""，仅 g_when.kind 为 ' + DELAYED.join("|") +
+    ' 的条件行动可引用对应 b_acts 编号（从 A1 起），不得绑定 skipped。上次可引用：' + (refs.join("|") || '无，全部填 ""') + "。";
+}
+
 function effectFault(S, sc, e, topic) {
   const hero = [HERO, "程宗扬", "他", "自己"].includes(e.target);
   const opponent = [sc.npc, sc.npcName, "对方"].includes(e.target);
   const unknown = `的对象「${e.target}」不存在或不符合该操作的目标类型`;
-  if (["strike","hazard_hit"].includes(e.op) && !hero) return unknown;
-  if (["commit","will","counter","intercept","beat","damage","status","tactic","trigger"].includes(e.op) && !opponent) return unknown;
+  if (heroOps.includes(e.op) && !hero) return unknown;
+  if (opponentOps.includes(e.op) && !opponent) return unknown;
   if (["escape","qi_release","qi_absorb","spell","verify","passage","pact"].includes(e.op) && e.target && !hero && !opponent) return unknown;
   const allowed = effectValues[e.op];
   if (allowed && !allowed.includes(e.value)) return ` 的 c_value「${e.value}」非法，应为 ${allowed.join("|") || "空串"}`;
@@ -694,7 +710,7 @@ const beatText = text => text.trim().replace(/[。.！!？?；;，,\s]+$/, "");
 const revocable = kind => ["give","show","confess"].includes(kind);
 export function buildPlan(S, sc, input, J, opts = {}) {
   const npc = sc.npc, name = sc.npcName;
-  const rec = []; // 核账对照：裁判拟了什么 → 程序保留／修正／拦截，及原因
+  const rec = [...(J.dropped || [])]; // 核账对照：裁判拟了什么 → 程序保留／修正／拦截，及原因
   const note = (item, verdict, reason = "") => rec.push({ item, verdict, reason });
   const fault = (why) => ({ plan: null, fault: why }); // 判词自相矛盾、对不上原话或账本：算裁判没按约定作答，由后台带着这条原因重判（不处罚、不放行、不耗回合）
 
@@ -822,52 +838,79 @@ export function buildPlan(S, sc, input, J, opts = {}) {
       return fault(a.id + " 等待的行动不存在：" + a.when.refAct);
   }
   const codes = consCodes(S,sc).codes;
-  for (const [tier, list] of Object.entries({success:plan.effects, great:plan.great, fail:plan.fail, crit_fail:plan.critical})) {
+  const sources = new Map();
+  const discard = (e, reason, stage) => {
+    const { item, original } = sources.get(e);
+    rec.push(droppedEffect(item, original, reason, stage));
+  };
+  for (const [tier, key] of Object.entries(effectForTier)) {
+    const active = plan.route === "check" || tier === tiers[0];
     const beliefs = new Map();
-    for (const e of list) {
-      if (conditional.size && typeof e.act !== "string") return fault("有条件言行时逐条填写 f_act，独立效果填空串");
+    const issue = e => {
+      if (conditional.size && typeof e.act !== "string") return "有条件言行时逐条填写 f_act，独立效果填空串";
       const bound = items.get(e.act);
       if (bound?.withheld || (e.op === "belief" && items.get(e.target)?.withheld))
-        return fault("效果引用了玩家已撤回的言行：" + (e.act || e.target));
-      if (bound && outcomeAt(bound, tier) === "skipped") return fault(tier + " 效果绑定了未发生的言行 " + e.act);
-      if (e.act && !conditional.has(e.act)) return fault(`f_act「${e.act}」不是本手的条件言行`);
-      if (!need.ops.includes(e.op)) return fault("本幕没有该操作：" + e.op);
+        return "效果引用了玩家已撤回的言行：" + (e.act || e.target);
+      if (bound && outcomeAt(bound, tier) === "skipped") return tier + " 效果绑定了未发生的言行 " + e.act;
+      if (e.act && !conditional.has(e.act)) return `f_act「${e.act}」不是本手的条件言行`;
+      if (!need.ops.includes(e.op)) return "本幕没有该操作：" + e.op;
       const why = effectFault(S, sc, e, plan.topic);
-      if (why) return fault(tier + " " + e.op + why);
+      if (why) return tier + " " + e.op + why;
       if (e.op === "belief") {
-        if (!LV.includes(e.value)) return fault("belief 认知档位错误");
+        if (!LV.includes(e.value)) return "belief 认知档位错误";
         let key = "text:" + e.text;
         if (![npc,name,"对方"].includes(e.target)) {
           const claim = items.get(e.target);
-          if (!claim?.prop && !claim?.newProp) return fault(`belief 引用的主张「${e.target}」不存在`);
-          if (outcomeAt(claim, tier) !== "done") return fault("belief 引用了未完成的主张 " + e.target);
-          if ((e.act || "") !== (delayed(claim.when) ? claim.id : "")) return fault("belief 的 f_act 与主张时序不一致");
+          if (!claim?.prop && !claim?.newProp) return `belief 引用的主张「${e.target}」不存在`;
+          if (outcomeAt(claim, tier) !== "done") return "belief 引用了未完成的主张 " + e.target;
+          if ((e.act || "") !== (delayed(claim.when) ? claim.id : "")) return "belief 的 f_act 与主张时序不一致";
           key = claim.prop || claim.id;
         }
-        if (beliefs.has(key) && beliefs.get(key) !== e.value) return fault(tier + " 同一主张的 belief 冲突：" + e.target);
+        if (beliefs.has(key) && beliefs.get(key) !== e.value) return tier + " 同一主张的 belief 冲突：" + e.target;
         beliefs.set(key, e.value);
       }
-      if (e.op === "constraint" && !Object.hasOwn(codes,e.target)) return fault(`约束「${e.target}」不存在`);
-      const active = plan.route === "check" || list === (forced ? plan.fail : plan.effects);
+      if (e.op === "constraint" && !Object.hasOwn(codes,e.target)) return `约束「${e.target}」不存在`;
       if (active && e.op === "pact" && sc.caps.pact && !plan.confirms.some(c=>c.id==="pact"))
         plan.confirms.push({id:"pact",kind:"pact",optional:false,label:sc.caps.pact.label});
       if (e.op === "constraint") {
         const x = consNow(S,sc).find(x => x.id === codes[e.target]);
-        if (!x || (["warn","breach"].includes(e.value) && !x.p.breach)) return fault("约束操作缺少对应配置");
+        if (!x || (["warn","breach"].includes(e.value) && !x.p.breach)) return "约束操作缺少对应配置";
         if (active && e.value === "breach" && !plan.confirms.some(c=>c.id==="breach"))
           plan.confirms.push({id:"breach",kind:"breach",optional:false,final:true,label:x.p.breach.confirm || "确认可能进入终局？"});
       }
-    }
+    };
+    const seen = new Set();
+    plan[key] = plan[key].filter((e, i) => {
+      sources.set(e, J.origins?.[key]?.[i] || { item:effectFields[key] + "[" + i + "]", original:e });
+      const why = issue(e);
+      if (why) { discard(e, why, "plan"); return false; }
+      const signature = JSON.stringify([e.op, e.target, e.value, e.text, e.ttl, e.act ?? ""]);
+      if (seen.has(signature)) return false;
+      seen.add(signature);
+      return true;
+    });
   }
   for (const a of items.values()) {
     if (a.withheld && tiers.some(k => outcomeAt(a, k) !== "skipped"))
       return fault(a.id + " 已撤回，i_outcome 应填 skipped");
   }
-  // 预告只在副本上执行判词。无效的操作参数是协议错误，不能擅改成败。
+  // 动态代价（如余额不足、重复攻击）只能在执行时发现。剔除该项后用全新副本重演本档。
   try {
     const sk = plan.stake;
     plan.dc = computeDC(S, sc, plan);
-    const sim = (tier) => { const X = clone(S); return commitAction(X, sc, plan, { preview: true, confirms: Object.fromEntries(plan.confirms.map(c => [c.id, true])) }, plan.route === "check" ? tier : null); }; // preview：判定卡上的预告不带暗轨与内情（掷骰前不剧透）
+    const sim = tier => {
+      for (;;) {
+        try {
+          return commitAction(clone(S), sc, plan, { preview: true, confirms: Object.fromEntries(plan.confirms.map(c => [c.id, true])) }, plan.route === "check" ? tier : null);
+        } catch (err) {
+          if (!(err instanceof Pre) || !sources.has(err.effect)) throw err;
+          discard(err.effect, err.message, "preview");
+          sources.delete(err.effect);
+          const list = effectsFor(plan, forced ? "fail" : tier);
+          list.splice(list.indexOf(err.effect), 1);
+        }
+      }
+    };
     const ok = sim("success");
 
     for (const r of ok.rec) rec.push(r);
@@ -1227,6 +1270,10 @@ function newOffer(S, sc, share, text, ctx) {
 
 // ======================== 结算：唯一的写入口。纯代码、无随机；tier 由调用方给（真掷或重放） ========================
 
+const effectForTier = { success:"effects", great:"great", fail:"fail", crit_fail:"critical" };
+const effectsFor = (plan, tier) => plan[effectForTier[tier || "success"]];
+const dropsOf = plan => plan.rec.filter(x => x.verdict === "dropped");
+
 export function commitAction(S, sc, plan, choice, tier) {
   const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc), r = S.rel[npc];
   if (plan.confirms.some(c => revocable(c.kind) && choice.confirms[c.id] === false))
@@ -1241,9 +1288,10 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (S.spell && S.spell.until <= S.turn) delete S.spell;
   if (S.passage && S.passage.turn < S.turn) delete S.passage;
   const band = tier || "success";
-  const effects = ({great:plan.great,fail:plan.fail,crit_fail:plan.critical})[tier] || plan.effects;
+  const effects = effectsFor(plan, tier);
   ctx.commitKeys = new Set();
   ctx.preview = !!choice.preview;
+  if (!ctx.preview) ctx.rec.push(...dropsOf(plan));
   ctx.yes = yes;
   ctx.lines.push(plan.result[band]);
   const record = (a, i) => {
@@ -1321,7 +1369,11 @@ export function commitAction(S, sc, plan, choice, tier) {
     for (const e of effects) {
       if ((e.act || "") !== id) continue;
       if (e.op === "belief" && items.some(a => a.id === e.target)) continue;
-      applyEffect(S,sc,e,ctx);
+      try { applyEffect(S,sc,e,ctx); }
+      catch (err) {
+        if (err instanceof Pre) err.effect = e;
+        throw err;
+      }
     }
   };
   const run = a => {
@@ -1908,11 +1960,11 @@ export function createDm(deps) {
   const audit = (rec) => { try { store.audit(rec); } catch (e) { log(`v7 audit FAIL ${e.message}`); } };
   const baseRec = (S, sc) => ({ save: S.id, scene: sc.id, sceneTag: sc.tag, stage: S.stage, turn: S.turn + 1 });
 
-  // 裁判：一次调用出整份 JSON。答复先过原始协议校验（checkJudge：在宽松清洗与写缓存之前），不合格、坏 JSON、超时、无响应都由后台自动重试：
+  // 裁判：一次调用出整份 JSON。答复先逐条核附加项、校验主判定（在宽松清洗与写缓存之前），不合格、坏 JSON、超时、无响应都由后台自动重试：
   //   · 玩家原话、选定对象、局面快照都不变；每次重试在请求末尾附一条纠错说明（第几次、上次的故障类别、违反了协议的哪几项），所以与上一次请求不同；
   //   · 实际外发次数统一计入 tuning.json 的 judge.retryBudget（含云端自动降级到本机的那一次）；玩家选的云端同路重试仍不合格，换本机再试；本机失败也不提前退出；
   //   · 预算耗尽才报系统错误（不耗回合、不动骰、不跑执笔，原话由前端保留），绝不要求玩家改写，也不当成乱码。
-  //   · 唯一例外是裁判已自报 forced。保留分类最多纠错一次，仍失败就报系统错误，不结算。
+  //   · 效果有误先纠错，保留可执行的首份判定。自报 forced 后锁定分类，最多再纠错一次。
   // 缓存键＝账本版本＋输入摘要＋对象＋协议版本＋发布摘要：协议或发布一变，旧票不会被当成新票执行。故障与不确定的读法不进缓存（由调用方决定写不写）
   const judgeFails = new Map(); // 同一局面同一原话的连续失败次数（跨原样重提累计，成功后归零）：只进审计
   async function askJudge(S, sc, input, want, cx, target, side, build, revision) {
@@ -1930,35 +1982,48 @@ export function createDm(deps) {
     }
     const info = { actionId: randomUUID(), requested: want, used: null, model: null, degraded: null, attempts: [], promptChars: p.chars, promptTokensEst: estTokens(p.chars), promptTokens: null, outbound: 0, ms: 0, cached: false, raw: null, fault: null, failStreak: 0 };
     const key = `${stateKey(S)}|${S.ver}|${createHash("sha1").update(input).digest("hex")}|${target}|p${JUDGE_PROTO}|${RELEASE}`;
-    let locked = [];
+    let locked = revision?.locked || [], fallback = null, acts = [];
+    const correction = (n, fault) => retryNote(n, { ...fault, paths:fault.paths?.filter(x => x !== FORCED_RULE) }) +
+      effectHelp(S, sc, p.need, locked, acts);
     const vet = (obj) => {
-      const ids = forcedIds(unprefix(obj)?.acts);
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { bad:["答复不是一个 JSON 对象"] };
+      const prepared = splitEffects(obj, p.need);
+      acts = Array.isArray(prepared.o.acts) ? prepared.o.acts : [];
+      const ids = forcedIds(acts);
+      // 新出现的 forced 也约束此前保留的候选，不能通过重判改标或回退绕过。
+      if (ids.some(id => !locked.includes(id))) {
+        locked = [...new Set([...locked, ...ids])];
+        fallback = null;
+      }
       if (locked.some(id => !ids.includes(id))) return { bad: [FORCED_RULE] };
-      locked = ids;
-      const bad = checkJudge(obj, p.need, read);
+      const bad = checkMainJudge(prepared.o, p.need, read);
       if (bad.length) return { bad };
-      const J = normJudge(obj), all = build(J);
-      return all.fault ? { bad: [all.fault] } : { J, all };
+      const J = normalizePrepared(prepared), all = build(J);
+      if (all.fault) return { bad: [all.fault] };
+      const drops = all.list.flatMap(v => dropsOf(v.plan));
+      return { J, all, issues: [...new Set(drops.map(x => x.item + " " + x.reason))] };
     };
-    const hit = !revision && !deps.disableJudgeCache && S.judgeCache[key], kept = hit ? vet(hit.parsed) : null;
-    if (kept && !kept.bad && kept.J.understanding === "readable" && kept.all.list.length === 1 && !kept.all.list[0].plan.unstable) { info.cached = true; info.used = hit.used; info.raw = hit.raw; return { J: kept.J, all: kept.all, parsed: hit.parsed, info, cache: null }; }
+    const hit = !revision && !deps.disableJudgeCache && S.judgeCache[key];
+    // 缓存只保存原票。复用前重过同一套校验，分离出的坏效果不会随读档恢复。
+    const cached = hit && typeof hit.raw === "string" ? parseModelJson(hit.raw) : null;
+    const kept = cached ? vet(cached) : null;
+    if (kept && !kept.bad && JSON.stringify(cached) === JSON.stringify(hit.parsed) &&
+        kept.J.understanding === "readable" && kept.all.list.length === 1 && !kept.all.list[0].plan.unstable) {
+      info.cached = true; info.used = hit.used; info.raw = hit.raw;
+      return { J: kept.J, all: kept.all, parsed: cached, info, cache: null };
+    }
     const t0 = Date.now();
     let provider = want, parsed = null, got = null, same = 0;
-    let fault = locked.length ? { cls: "PROTOCOL", paths: kept.bad || [] } : null;
+    let fault = locked.length ? { cls: "PROTOCOL", paths: kept?.bad || kept?.issues || [] } : null;
     while (!parsed && info.attempts.length < TUNE.judge.retryBudget) {
       const n = info.attempts.length + 1;
-      if (locked.length) {
-        // 保留真实违规原因。retryNote 只显示前六项，给带行动编号的底线提醒留一项。
-        fault.paths = fault.paths.filter(path => path !== FORCED_RULE);
-        fault.paths.splice(5, 0, locked.join("、") + " 已标 forced。" + FORCED_RULE);
-      }
-      const messages = fault ? [...p.messages, { role: "user", content: retryNote(n, fault) }] : p.messages;
+      const messages = fault ? [...p.messages, { role: "user", content: correction(n, fault) }] : p.messages;
       let r;
       const correcting = locked.length > 0;
       const remaining = correcting ? 1 : TUNE.judge.retryBudget - info.attempts.length;
       const requestHash = createHash("sha256").update(JSON.stringify(messages)).digest("hex");
       try {
-        r = await callJudge({ provider, messages, schema: p.schema, numPredict: TUNE.judge.numPredict, remaining, actionId: info.actionId, retryNote: (i,f) => retryNote(n+i-1,f) });
+        r = await callJudge({ provider, messages, schema: p.schema, numPredict: TUNE.judge.numPredict, remaining, actionId: info.actionId, retryNote: (i,f) => correction(n+i-1,f) });
       } catch {
         r = { provider, attempts: [{ provider, errorClass: "NO_RESPONSE" }], outbound: 1 };
       }
@@ -1976,11 +2041,18 @@ export function createDm(deps) {
       if (!r.ok) fault = { cls: last.errorClass || "NO_RESPONSE", paths: [] };
       else {
         const obj = parseModelJson(r.content), v = obj && typeof obj === "object" ? vet(obj) : null;
-        if (v && !v.bad) { parsed = obj; got = v; break; }
-        fault = { cls: v ? "PROTOCOL" : "BAD_JSON", paths: v ? v.bad : [] }; last.errorClass = fault.cls; last.violations = fault.paths.length;
+        if (v && !v.bad) {
+          if (!v.issues.length) { parsed = obj; got = v; break; }
+          fallback ||= { parsed:obj, got:v, raw:info.raw, used:info.used, model:info.model, promptTokens:info.promptTokens };
+        }
+        fault = { cls: v ? "PROTOCOL" : "BAD_JSON", paths: v ? v.bad || v.issues : [] }; last.errorClass = fault.cls; last.violations = fault.paths.length;
       }
       if (correcting) break;
       if (provider === "minimax" && ++same >= TUNE.judge.sameRouteAttempts) { info.degraded = { from: "minimax", errorClass: fault.cls, httpStatus: 200 }; provider = "local"; } // 同路重试仍失败：换本机再试
+    }
+    if (!parsed && fallback) {
+      ({ parsed, got } = fallback);
+      info.raw = fallback.raw; info.used = fallback.used; info.model = fallback.model; info.promptTokens = fallback.promptTokens;
     }
     info.ms = Date.now() - t0;
     if (parsed) judgeFails.delete(S.id);
@@ -2095,7 +2167,9 @@ export function createDm(deps) {
     const result = commitAction(S, sc, plan, choice, tier);
 
     const pub = { kind: "result", receipts: result.receipts, actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, tips: result.tips, publicText: plan.hiddenIntent ? plan.publicText : "" };
-    S.actions[plan.actionId] = { status: "resolved", result: pub };
+    // 全量核账仅随服务端行动记录留存。确认后使用实际选定读法的核账，不沿用首张预览。
+    rec.reconcile = [...plan.rec];
+    S.actions[plan.actionId] = { status: "resolved", result: pub, ...privateDrops(plan) };
     S.pending = null; S.revises = 0;
     S.feed.push({ protocol:JUDGE_PROTO, t: "result", actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, ...(result.tips.length ? { tips: result.tips } : {}) });
     rec.choice = { choice: plan.route === "check" ? (plan.auto ? "auto-roll" : "roll") : "confirm", confirms: choice.confirms };
@@ -2114,7 +2188,14 @@ export function createDm(deps) {
   // 一手里几种读法各自的方案：确认时照存下的判词与眼下的账本重建一遍，用这把钥匙比对卡上预告过的东西有没有变
   // 快照只用于并发和过期卡保护，不根据站位推翻判词。
   const stateKey = S => createHash("sha256").update(JSON.stringify([S.world,S.cons,S.cstate,S.hero,S.facts,S.rel,S.stage,S.coop,S.triggers,S.commits,S.offers,S.beliefs,S.will,S.checks,S.props,S.tracks,S.passage,S.spell,S.deal,S.clock,S.stageTurns])).digest("hex");
-  const planKey = (S,sc,plan) => JSON.stringify({...cardFor(S,sc,plan),actionId:""});
+  const privateDrops = plan => {
+    const reconcile = dropsOf(plan);
+    return reconcile.length ? { reconcile } : {};
+  };
+  const planKey = (S,sc,plan) => JSON.stringify({
+    ...cardFor(S,sc,plan), actionId:"", forced:plan.forced,
+    effects:OUTCOMES.map(tier => effectsFor(plan, tier)), impact:plan.impact, tracks:plan.tracks, dropped:dropsOf(plan),
+  });
   const youLine = (plan) => (plan.side ? `对${plan.side.name}：${plan.input}` : plan.input);
 
   async function handleAct(b, S0, res, revision = null) {
@@ -2150,7 +2231,7 @@ export function createDm(deps) {
       if (all.fault) return failed("PROTOCOL");
       const plan = all.list[0].plan, multi = all.list.length > 1;
       for (const v of all.list) v.plan.actionId = info.actionId; // 同一手的几种读法共用一个行动标识：选哪种都只结一次
-      if (!revision && cache && !multi && !plan.unstable && J.understanding === "readable") S.judgeCache[cache.key] = cache.entry; // 只缓存协议合格、建案通过、读法稳定的判词
+      if (!revision && cache && !multi && !plan.unstable && J.understanding === "readable") S.judgeCache[cache.key] = cache.entry; // 只缓存主判定合格、建案通过、读法稳定的原票
       delete S.restore;
       rec.actionId = plan.actionId; rec.reconcile = plan.rec;
       // 出卡条件：读法要玩家选｜要掷骰（判定卡默认开）｜有必选或可选的确认项｜免骰但回合以外有确定代价。
@@ -2160,9 +2241,9 @@ export function createDm(deps) {
         // 掷骰前什么都不落：玩家原话等确认后才进记录
         rec.card = card; rec.timing.cardMs = Date.now() - tTurn;
         // 记下出卡时的发布版本（换了版本这张卡不能直接结算）、判词与建案选项（确认时照眼下的账本重建一遍，对不上就作废）
-        if (revision) S.actions[revision.id] = { status: "superseded", by: plan.actionId };
+        if (revision) Object.assign(S.actions[revision.id], { status: "superseded", by: plan.actionId });
         S.pending = { snapshot: stateKey(S), plan, ...(multi ? { variants: Object.fromEntries(all.list.map(v => [v.id, v.plan])) } : {}), card, rec, tTurn, judge: pubJudge(info), cx, release: RELEASE, J, opts: { withheld: opts.withheld, target: opts.target, alwaysCard: opts.alwaysCard, side: side ? side.id : null } };
-        S.actions[plan.actionId] = { status: "pending" };
+        S.actions[plan.actionId] = { status: "pending", ...privateDrops(plan) };
         if (!commit(S)) return saveFailed(res);
         return sendJson(res, 200, { ok: true, kind: "card", ...(revision ? { refreshed: true, message: "已按你的实际选择重新判定，请核对新卡。" } : {}), card, text: input, judge: pubJudge(info), view: viewFor(S, sc) });
       }
@@ -2216,7 +2297,7 @@ export function createDm(deps) {
       if (off.length) {
         const reading = P.card.readings?.find(x => x.id === rid)?.label;
         return handleAct({ text: old.input, target: base.target, alwaysCard: true, judge: rec.judge.requested },
-          S0, res, { id, withheld: [...held, ...off], reading });
+          S0, res, { id, withheld: [...held, ...off], reading, locked:forcedIds(P.J.acts) });
       }
       // 回执版本不符时不能确认。
       const shown = variants ? P.card.readings.find(x => x.id === b.reading).card : P.card;
