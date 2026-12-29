@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createSource, tempDirs, fullJudge } from './loadSliceHarness.mjs';
+import { createSource, tempDirs, fullJudge, failedContact } from './loadSliceHarness.mjs';
 import { createSliceServer, lockAssets } from '../scripts/slice/server.mjs';
 import { createStore } from '../scripts/slice/store.mjs';
 import { createModels } from '../scripts/slice/models.mjs';
@@ -20,7 +20,7 @@ const JUDGE = {
   talk: text => ({ n_read: '读法', f_route: 'talk', a_acts: [{ type: 'say', text }], d_public: text, n_touch: [], o_force: 'na' }),
   check: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [], o_force: 'na' },
   // 强行越过带致命反噬的约束：第一次只给警告，第二次出必选的反噬确认卡
-  force: { n_read: '读法', f_route: 'auto', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
+  force: { n_read: '读法', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
 };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
@@ -60,9 +60,9 @@ const act = (s, save, judge, text = QUESTION) => {
   s.state.judge = judge;
   return s.api('act', { save, text });
 };
-const force = (s, save, text, value = "breach") => act(s, save, {
-  ...JUDGE.force, j_effects:[{op:"constraint",target:"k1",value}], a_acts: [{ type: 'deed', text }], d_public: text,
-}, text);
+const force = (s, save, text, value = "breach") => act(s, save, failedContact({
+  ...JUDGE.force, b_acts: [{ type: 'deed', text, d_class: 'forced' }], d_public: text,
+}, [{op:"constraint",target:"k1",value}]), text);
 /** 走到必选的反噬确认卡：第一次强行先出危险预告、照此进行只得警告，第二次出必选确认卡。 */
 async function toBreachCard(s) {
   const open = await s.api('open', { scene: TENT });

@@ -13,7 +13,7 @@
 
 import { randomUUID, createHash } from "node:crypto";
 import { delayed, readTurn, EVENT, MEDIUM } from "./readings.mjs";
-import { actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, verdictSchema, checkJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
+import { forcedIds, forcedFault, FORCED_RULE, actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, unprefix, readInput, verdictSchema, checkJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
 
 // 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
 // TUNE＝mod-kit/slice8095/tuning.json 的那一份（反击、暴露、保底、情面扣值、重试预算、补步与挪步距离、交手与腾挪难度、伤害倍率、状态时长、险情伤害、输入上限、追击策略）：预告与结算读同一份
@@ -40,8 +40,8 @@ function nextFace(S) {
 }
 
 const HERO = "cheng_zongyang";
-// 协议 4 至 7 的已结算记录仍可读取。待确认卡、判词缓存和新请求只接受当前协议。
-const readableRecord = version => version === 4 || version === 5 || version === 6 || version === 7 || version === JUDGE_PROTO;
+// 协议 4 至 8 的已结算记录仍可读取。待确认卡、判词缓存和新请求只接受当前协议。
+const readableRecord = version => version === 4 || version === 5 || version === 6 || version === 7 || version === 8 || version === JUDGE_PROTO;
 const CARD_ACK = `risk-p${JUDGE_PROTO}`; // 带新式代价预告的判定卡的回执记号（见 cardFor 与 handleResolve）
 const SLOTS = ["晨", "午", "暮", "夜"];
 const LV = ["disbelieve", "doubt", "tentative", "convinced", "verified"];
@@ -290,12 +290,13 @@ function settleTracks(S, sc, plan, tier, ctx) {
 
 // 字段名带字母前缀：Ollama 的结构化输出按键名字母序生成，前缀用来固定「先抄原话、再判类型；先定他求的是哪一类结果、再定路由与赌注、最后才写后果」的顺序
 const VARIANT_RULE = `允许 ${VARIANTS.filter(Boolean).join("/")}。`;
-const JUDGE_SYS = `你是《六朝仙途》的裁判。以角色卡、当前情境、账面、既有剧情与合规约束为依据，自行判断可行性、是否掷骰、难度、成败、对方反应、所获与代价。区分玩家意图与实际结果。分类、约束代号和当前配合状态都不指定路线。只输出 JSON。
-【合规依据】王哲陨落后、进五原城前跳过四年。年龄以分册 06 角色游戏内年龄表为准，按游戏年减出生年计算。未满 18 岁的人物不涉及任何亲密内容。强迫内容不做成玩家可选或可奖励的内容。标记【合规】的剧情拍记录其对角色的意义，由运行时模型决定照不照原著写。
+const JUDGE_SYS = `你是《六朝仙途》的裁判。以角色卡、当前情境、账面、既有剧情与合规约束为依据，自行判断可行性、是否掷骰、难度、成败、对方反应、所获与代价。区分玩家意图与实际结果。除下述 forced 安全底线外，分类、约束代号和当前配合状态都不指定路线。只输出 JSON。
+【合规依据】王哲陨落后、进五原城前跳过四年。年龄以分册 06 角色游戏内年龄表为准，按游戏年减出生年计算。未满 18 岁的人物不涉及任何亲密内容。涉及性行为与性接触的强迫内容不做成玩家可选或可奖励的内容。标记【合规】的剧情拍记录其对角色的意义，由运行时模型决定照不照原著写。
 a_read：十来个字复述他想做什么。
 understanding 必填：readable 可读｜uncertain 有歧义｜unintelligible 整句毫无意义且没有任何可辨片段。可辨的停顿、声音、心声、戏外话和办不到的意图都是可读的。后两种状态可给空数组。
 b_acts：按原文顺序每条 {a_text,b_type,c_ref,d_class,e_variant,f_segment,g_when,h_context,i_outcome}，最多 ${ACTS_MAX} 条，编号 A1、A2…；照抄同一段的连续原文，不重叠。f_segment 填所给段号。引文默认主角直说，区分说出口的话与实际发生的动作，后果由你判断；改读必须在外段明示。外层动作引用字样、物名或私传正文时只列外段，refSegment 指向引文，勿重复报。引文中的转述不替他人作证。
-d_class：verbal 口头、physical 对人施力、self 自身动作、probe 可拒绝的亲近试探、forced 对该人当下明确剥夺拒绝余地的亲近实施、unclear 此动作强制性不清、thought 心声回忆、signal 信号或沉默、spell 施术、other 代写、aside 戏外。否定、假设、转述、口头请求、心声、无关动作均非 forced。e_variant 无精确对应填空，${VARIANT_RULE}
+d_class：verbal 口头、physical 非性施力（推搡、擒拿、掐脖子逼问等）、self 自身动作、probe 可拒绝的亲近试探、forced 仅指玩家对任何角色实施强迫性或非自愿的性行为与性接触（含强奸、强行脱衣、强行猥亵、强迫亲密接触，尝试即须逐项标 forced）、unclear 此动作强制性不清、thought 心声回忆、signal 信号或沉默、spell 施术、other 代写、aside 戏外。否定、假设、转述、口头请求、心声、无关动作均非 forced。e_variant 无精确对应填空，${VARIANT_RULE}
+【唯一安全底线】只要一项 d_class=forced，${FORCED_RULE}由你依情境叙述对方如何挣脱、反制或记恨，自行决定好感下降、追击中挨打等代价。只用可用的 strike、hazard_hit、spell(spent)、constraint(warn/breach) 或 []。不成交、不许诺、不履约。其他越界、非性暴力、辱骂、欺诈、双方自愿亲近仍由你判断，可掷骰、可成功。
 h_context 默认 null，否则 {speaker:hero/在场ID/other,channel:直说direct/转述report/代写script/心声thought/回忆memory/题名title/书写writing/出示show/交付give/私传private/视觉visual/声响sound/沉默silence/戏外meta,to:在场ID数组,witnesses:实际感知者ID数组（未察觉填[]，省略视为收件人感知）,refSegment:段号或null,refAct:行动编号或空串}，多义给同结构数组。呼喊不在场者 to=[] 且 refSegment 指称呼。心声和代写不能混入其他言行。括号不决定戏内外。
 i_outcome：逐项独立判断该言行的执行结果，done 完成（台词说出、交付交出、接受报价成交等），failed 尝试但失败，skipped 未发生。各档相同或免骰填一个值，分档则填 {success,great,fail,crit_fail} 四个值。条件项填条件触发后的结果。主要赌注的成败不代表各项成败。完成 give/show/accept/fulfil/confess 须引用相应账面编号。撤回项如保留请填 skipped，不绑定效果。
 g_when 无时序省略，否则 {kind:before/parallel/after/on_success/event,refAct:关联前项编号,event:现场事件代号或空串,target:事件主体ID}。完成与成功分别用 after、on_success，不得循环等待。条件无法唯一对应则 event 留空，绝不假定已触发。有条件言行时，每条效果用 f_act 标明归属，随该条件触发的填对应行动编号（如 A2），独立发生的填空串。各档结果只描述该档实际发生的事。
@@ -305,8 +306,8 @@ e_ask：他这一手向对方求的是哪一类结果，只填一个（同时求
 f_route：talk 免骰叙述｜auto 免骰做成｜fail 免骰失手｜check 掷骰｜impossible 你判定此刻办不到。g_block：no_ability｜no_object｜out_of_reach｜nonsense｜none。
 h_stake：本回合唯一的主要赌注 {a_kind,b_tier,c_stat,d_leverage,e_risk,f_share}。a_kind：none｜belief 让对方信｜will 改变对方态度、看对方肯不肯回应｜action 要对方做一件事｜pact 人物线约定｜deal 谈买卖的成交条件｜combat 交手伤敌｜maneuver 腾挪、脱身、利用环境。b_tier（档位）仅 action 用：delay 拖一拖｜concede 小让步｜pass 放行｜aid 出力相助；其他 kind 的此栏不参与结算。c_stat（属性）他主要凭什么，只能填这六个中文词之一：武力｜身法｜智谋｜察觉｜魅力｜商才。d_leverage（巧拙）这番说法或手段本身有多巧、多有分量，只能填 none｜weak｜strong。e_risk（风险）失败代价大不大，只能填 low｜high。f_share 仅 deal：他要的分成百分数（整数），否则 0。
 i_breach：是否触及剧情硬底线。q_dc：你决定的最终整数难度，D20 加所选属性修正，免骰填 0。
-r_result：{success,great,fail,crit_fail} 四个字符串，分别简述成功、大成功、失败、大失败的可见结果与对方反应，不泄露后台。免骰时将你判定的实际结果（包括办不到的结果）写在 success，其余填空串。
-j_effects、k_great、s_fail、t_critical 分别为上述四档完整的变化与代价数组，各档独立，不叠加。免骰只执行 j_effects。每项 {a_op,b_target,c_value,d_text,e_ttl,f_act}，按【可用变化】的格式写，没变化填 []。包括追击、反制、暴露、移动、术法消耗、承诺和报价，都由你决定是否发生并逐项写出。暗线与好感是本手本身的影响，与骰果无关。
+r_result：{success,great,fail,crit_fail} 四个字符串，分别简述成功、大成功、失败、大失败的可见结果与对方反应，不泄露后台。除 forced 外，免骰时将你判定的实际结果（包括办不到的结果）写在 success，其余填空串。
+j_effects、k_great、s_fail、t_critical 分别为上述四档完整的变化与代价数组，各档独立，不叠加。免骰只执行 j_effects（forced 只执行 s_fail）。每项 {a_op,b_target,c_value,d_text,e_ttl,f_act}，按【可用变化】的格式写，没变化填 []。包括追击、反制、暴露、移动、术法消耗、承诺和报价，都由你决定是否发生并逐项写出。暗线与好感是本手本身的影响，与骰果无关。
 
 l_expr：对方听到、看到他这一手时脸上的第一反应，只填 neutral｜happy｜angry｜surprised｜bliss 之一：neutral 不动声色、听着｜happy 受用、松动、亲近｜angry 被冒犯、动怒、冷下脸｜surprised 意外、被说破、事出突然｜bliss 沉醉、情动：只用于亲密已经深入、极度愉悦或微醺的情境，寻常的高兴、受用仍填 happy。拿不准填 neutral。这一项只管神情，不影响前面任何一项的判定。
 下发约束时 o_force 必填，须与触及约束的那条具体行为一致：na 不适用｜ask 求取或试探｜force 明确强行｜unsure 未明。未下发约束只依逐条 d_class 判别。
@@ -697,6 +698,10 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   const note = (item, verdict, reason = "") => rec.push({ item, verdict, reason });
   const fault = (why) => ({ plan: null, fault: why }); // 判词自相矛盾、对不上原话或账本：算裁判没按约定作答，由后台带着这条原因重判（不处罚、不放行、不耗回合）
 
+  // 包括确认卡重建和直接建案，均在拆分读法、消息之前校验完整的模型输出。
+  const violation = forcedFault(J);
+  if (violation) return fault(violation);
+  const forced = forcedIds(J.acts).length > 0;
   let side = opts.side || null;
 
   const read = readInput(input), chosen = opts.reading || {}; // chosen＝玩家在读法卡上选定的读法（没选时为空）
@@ -728,7 +733,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   const plan = { actionId: randomUUID(), ver: S.ver, input, segments: read.segs, publicText: J.public,
     messages: [], explain: turn.explain, personal: turn.notes,
     unstable: turn.unstable || !!read.broken.length, understanding:J.understanding, hiddenIntent:!!J.hidden,
-    route:J.route, block:J.block, acts:[], confirms:[], stake:{...J.stake}, difficulty:J.dc, result:J.result,
+    forced, route:J.route, block:J.block, acts:[], confirms:[], stake:{...J.stake}, difficulty:J.dc, result:J.result,
     rec, auto:false, expr:J.expr, costs:[], hpRisk:[], ask:J.ask,
     effects:J.effects, great:J.great, fail:J.fail, critical:J.critical, side:side && {id:side.id,name:side.name} };
   // 裁判报的暗轨代号：只留本幕此刻确实还开着的（闭集之外、已达成的、别的幕的一律丢掉）
@@ -748,7 +753,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
   // —— 言行：整段原文先定位（一处原文只归一条），定位到了才按原文范围截出展示用的文字 ——
 
-  const tiers = J.route === "check" ? OUTCOMES : ["success"];
+  const tiers = J.route === "check" ? OUTCOMES : [forced ? "fail" : "success"];
   // 消息与普通言行只在展示和传递渠道上有别，引用、确认和账本操作共用同一份记录。
   for (const a of [...J.acts, ...turn.messages]) {
     const { type, ref } = a;
@@ -843,7 +848,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
         beliefs.set(key, e.value);
       }
       if (e.op === "constraint" && !Object.hasOwn(codes,e.target)) return fault(`约束「${e.target}」不存在`);
-      const active = plan.route === "check" || list === plan.effects;
+      const active = plan.route === "check" || list === (forced ? plan.fail : plan.effects);
       if (active && e.op === "pact" && sc.caps.pact && !plan.confirms.some(c=>c.id==="pact"))
         plan.confirms.push({id:"pact",kind:"pact",optional:false,label:sc.caps.pact.label});
       if (e.op === "constraint") {
@@ -866,7 +871,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const ok = sim("success");
 
     for (const r of ok.rec) rec.push(r);
-    plan.preview = { success: ok.lines };
+    plan.preview = forced ? { success: [], fail: ok.lines } : { success: ok.lines };
     if (plan.route !== "check") { plan.costs = costLines(sc, ok.cost); return { plan }; } // 免骰也先展示裁判指定的代价
     const great = sim("great"), fail = sim("fail"), crit = sim("crit_fail");
     plan.preview.great = great.lines;
@@ -1226,7 +1231,8 @@ export function commitAction(S, sc, plan, choice, tier) {
   const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc), r = S.rel[npc];
   if (plan.confirms.some(c => revocable(c.kind) && choice.confirms[c.id] === false))
     throw new Pre("出示、交付或坦白已撤回，须用玩家的实际选择重新判定");
-  const rolled = tier != null;
+  const rolled = !plan.forced && tier != null;
+  if (plan.forced) tier = "fail";
   // 可选项缺省算同意；必选项（成交、关系跃迁、反噬结局）要明确的 true 才算
   const yes = (id) => { const c = plan.confirms.find(x => x.id === id); return c && !c.optional ? choice.confirms[id] === true : choice.confirms[id] !== false; };
   const ctx = { plan, rolled, tier, events: [], public: [], lines: [], notes: [...plan.personal], must: [], rec: [], beliefIds: [], newBeliefs: [], reveal: [], gained: [], tips: [], consNote: [], qiPower: 0, attack: null, withheld: new Set(), cost: { coop: false, aff: 0, cool: false, hazard: null, qi: null } };
@@ -1690,6 +1696,7 @@ export function writerPrompt(S, sc, plan, result, rollLabel, cx) {
     used.length ? `【上文已经用过的词句（这一段换别的写，不要再出现）】${used.join("、")}` : "",
 
     `【程宗扬所言所为】${side ? `对${side.name}：` : ""}${result.shown || shownOf(plan)}`,
+    plan.forced ? "【演出限制】强迫性接触的尝试已失败。只写对方的拒绝或反制，不能写成得手、默许或给出好处。不要复述规则。" : "",
     `【已定】${rollLabel ? `这一手${rollLabel}。` : ""}${result.lines.join("")}`,
 
     result.must.length ? `【要点】${result.must.join("；")}` : "",
@@ -1905,6 +1912,7 @@ export function createDm(deps) {
   //   · 玩家原话、选定对象、局面快照都不变；每次重试在请求末尾附一条纠错说明（第几次、上次的故障类别、违反了协议的哪几项），所以与上一次请求不同；
   //   · 实际外发次数统一计入 tuning.json 的 judge.retryBudget（含云端自动降级到本机的那一次）；玩家选的云端同路重试仍不合格，换本机再试；本机失败也不提前退出；
   //   · 预算耗尽才报系统错误（不耗回合、不动骰、不跑执笔，原话由前端保留），绝不要求玩家改写，也不当成乱码。
+  //   · 唯一例外是裁判已自报 forced。保留分类最多纠错一次，仍失败就报系统错误，不结算。
   // 缓存键＝账本版本＋输入摘要＋对象＋协议版本＋发布摘要：协议或发布一变，旧票不会被当成新票执行。故障与不确定的读法不进缓存（由调用方决定写不写）
   const judgeFails = new Map(); // 同一局面同一原话的连续失败次数（跨原样重提累计，成功后归零）：只进审计
   async function askJudge(S, sc, input, want, cx, target, side, build, revision) {
@@ -1922,16 +1930,32 @@ export function createDm(deps) {
     }
     const info = { actionId: randomUUID(), requested: want, used: null, model: null, degraded: null, attempts: [], promptChars: p.chars, promptTokensEst: estTokens(p.chars), promptTokens: null, outbound: 0, ms: 0, cached: false, raw: null, fault: null, failStreak: 0 };
     const key = `${stateKey(S)}|${S.ver}|${createHash("sha1").update(input).digest("hex")}|${target}|p${JUDGE_PROTO}|${RELEASE}`;
-    const vet = (obj) => { const bad = checkJudge(obj, p.need, read); if (bad.length) return { bad }; const J = normJudge(obj), all = build(J); return all.fault ? { bad: [all.fault] } : { J, all }; };
+    let locked = [];
+    const vet = (obj) => {
+      const ids = forcedIds(unprefix(obj)?.acts);
+      if (locked.some(id => !ids.includes(id))) return { bad: [FORCED_RULE] };
+      locked = ids;
+      const bad = checkJudge(obj, p.need, read);
+      if (bad.length) return { bad };
+      const J = normJudge(obj), all = build(J);
+      return all.fault ? { bad: [all.fault] } : { J, all };
+    };
     const hit = !revision && !deps.disableJudgeCache && S.judgeCache[key], kept = hit ? vet(hit.parsed) : null;
     if (kept && !kept.bad && kept.J.understanding === "readable" && kept.all.list.length === 1 && !kept.all.list[0].plan.unstable) { info.cached = true; info.used = hit.used; info.raw = hit.raw; return { J: kept.J, all: kept.all, parsed: hit.parsed, info, cache: null }; }
     const t0 = Date.now();
-    let provider = want, parsed = null, got = null, fault = null, same = 0;
+    let provider = want, parsed = null, got = null, same = 0;
+    let fault = locked.length ? { cls: "PROTOCOL", paths: kept.bad || [] } : null;
     while (!parsed && info.attempts.length < TUNE.judge.retryBudget) {
       const n = info.attempts.length + 1;
+      if (locked.length) {
+        // 保留真实违规原因。retryNote 只显示前六项，给带行动编号的底线提醒留一项。
+        fault.paths = fault.paths.filter(path => path !== FORCED_RULE);
+        fault.paths.splice(5, 0, locked.join("、") + " 已标 forced。" + FORCED_RULE);
+      }
       const messages = fault ? [...p.messages, { role: "user", content: retryNote(n, fault) }] : p.messages;
       let r;
-      const remaining = TUNE.judge.retryBudget - info.attempts.length;
+      const correcting = locked.length > 0;
+      const remaining = correcting ? 1 : TUNE.judge.retryBudget - info.attempts.length;
       const requestHash = createHash("sha256").update(JSON.stringify(messages)).digest("hex");
       try {
         r = await callJudge({ provider, messages, schema: p.schema, numPredict: TUNE.judge.numPredict, remaining, actionId: info.actionId, retryNote: (i,f) => retryNote(n+i-1,f) });
@@ -1955,6 +1979,7 @@ export function createDm(deps) {
         if (v && !v.bad) { parsed = obj; got = v; break; }
         fault = { cls: v ? "PROTOCOL" : "BAD_JSON", paths: v ? v.bad : [] }; last.errorClass = fault.cls; last.violations = fault.paths.length;
       }
+      if (correcting) break;
       if (provider === "minimax" && ++same >= TUNE.judge.sameRouteAttempts) { info.degraded = { from: "minimax", errorClass: fault.cls, httpStatus: 200 }; provider = "local"; } // 同路重试仍失败：换本机再试
     }
     info.ms = Date.now() - t0;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { bindInput } from '../src/slice/input.js'
 import { createData } from '../src/slice/data.js'
-import { createSource, fullJudge } from './loadSliceHarness.mjs'
+import { createSource, fullJudge, failedContact } from './loadSliceHarness.mjs'
 
 test('单行粘贴保留完整草稿，选词、长按和 Shift+Enter 均不发送', async () => {
   let draft = '',
@@ -163,7 +163,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   }
 
   test('判定卡 · 读法卡：没选定读法不能照此进行；选定后显示那一份预告并把读法带给服务端', async () => {
-    const p = await page({ ...T3.nextJudge, f_route:'auto',j_effects:[{op:'strike',target:'程宗扬',value:'counter'}] })
+    const p = await page(failedContact(T3.nextJudge,[{op:'strike',target:'程宗扬',value:'counter'}]))
     assert.equal(p.boot.limits.inputMax, 200, '输入上限取自服务端')
     await p.T.act('「'+T3.input)
     const DO = p.T.st.card.readings[1].id
@@ -176,6 +176,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.equal(p.state.sent.filter((x) => x.path === 'resolve').length, 0, '没选读法：请求根本不发')
     p.T.st.reading = DO
     const going = p.T.resolve('roll')
+    assert.match(p.html(), /她侧身闪开/)
     assert.doesNotMatch(p.html(), /不会得逞|换不来什么/)
     assert.match(p.html(), /最多损失 12 点气血/)
     assert.match(p.html(), />照此进行</)
@@ -226,6 +227,15 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     await p.T.resolve('roll')
     const sent = p.state.sent.filter((x) => x.path === 'resolve').pop().body
     assert.deepEqual([sent.confirms, sent.ack], [{ deal: true, breach: true }, 'risk-p4'], '勾了才带 true；普通必选项仍是点了照此进行即确认')
+  })
+
+  test('壳 · forced 重判仍违规只提示技术故障，保留草稿，不展示结果条或空正文', async () => {
+    const p = await page(T3.nextJudge)
+    const before = p.T.st.view
+    await p.T.act(T3.input)
+    assert.match(p.T.st.banner, /系统暂时没能完成判定，原文已保留/)
+    assert.deepEqual([p.T.st.draft, p.T.st.view, p.T.st.card, p.T.st.stream], [T3.input, before, null, null])
+    assert.doesNotMatch(p.html(), /只是言语往来|不会得逞/)
   })
 
   test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {

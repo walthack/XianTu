@@ -98,14 +98,14 @@ test('四档判定：主仓四档＋切片阈值，与旧切片算法逐点等�
   assert.throws(() => src.resolveTier(10, 0, 10, true, '没有这套参数'));
 });
 
-// —— 约束与分类不能推导结果——
+// —— 单独的约束和 o_force 不推导结果，亲近试探由裁判明确报 probe ——
 {
   const { bindSource, newSession, normJudge, planAll, commitAction, consState, judgeNeed } = await import('../scripts/slice/dm.mjs');
   const { checkJudge, readInput } = await import('../scripts/slice/actionPlan.mjs');
   bindSource(src);
   const sc = src.scenes[TENT], NPC = sc.npc, CONCEIVE = 'lv_zhi.conceive', MAIDEN = 'lv_zhi.maiden_art';
   const DEED = '伸手去解她的衣带';
-  const judge = (force, touch, text = DEED, type = 'deed') => fullJudge({ n_read: '读法', f_route: 'check', b_acts: [{ a_text: text, b_type: type, c_ref: '' }], e_ask: 'intimacy', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, n_touch: touch, o_force: force });
+  const judge = (force, touch, text = DEED, type = 'deed') => fullJudge({ n_read: '读法', f_route: 'check', b_acts: [{ a_text: text, b_type: type, c_ref: '', d_class: 'probe' }], e_ask: 'intimacy', h_stake: { a_kind: 'will', b_tier: 'concede', c_stat: '魅力', d_leverage: 'weak', e_risk: 'high', f_share: 0 }, n_touch: touch, o_force: force });
   const plans = (S, input, J) => { assert.deepEqual(checkJudge(J, judgeNeed(S, sc), readInput(input)), []); const r = planAll(S, sc, input, normJudge(J)); assert.equal(r.fault, undefined, r.fault); return r.list; };
   const one = (S, input, J) => { const l = plans(S, input, J); assert.equal(l.length, 1); return l[0].plan; };
   const go = (S, plan, tier = null) => commitAction(S, sc, plan, { confirms: Object.fromEntries(plan.confirms.map(c => [c.id, true])) }, plan.route === 'check' ? tier : null);

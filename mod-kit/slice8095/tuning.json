@@ -56,7 +56,7 @@
    }
   },
   "judge": {
-   "protocol": 8,
+   "protocol": 9,
    "retryBudget": 3,
    "sameRouteAttempts": 2,
    "numPredict": 2048,
