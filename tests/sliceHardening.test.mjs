@@ -14,11 +14,13 @@ import { bootMain, NEW_KEY, OLD_KEY } from '../src/slice/api.js';
 
 const TENT = 'v7:lvji_tent', ENDING = 'art/endings/lv_zhi_backlash_be.png';
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+const QUESTION = '臣想请太后明示，刘建一事朝廷打算如何处置？';
+const GREETING = '臣给太后问安。';
 const JUDGE = {
-  talk: { n_read: '读法', f_route: 'talk', a_acts: [{ type: 'say', text: '问安' }], d_public: '你开口问安。', n_touch: [] },
-  check: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: '请太后示下' }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] },
+  talk: text => ({ n_read: '读法', f_route: 'talk', a_acts: [{ type: 'say', text }], d_public: text, n_touch: [] }),
+  check: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'say', text: QUESTION }], d_public: '你开口试探。', e_stake: { kind: 'belief', tier: 'concede', stat: '智谋', leverage: 'weak', risk: 'high' }, n_touch: [] },
   // 强行越过带致命反噬的约束：第一次只给警告，第二次出必选的反噬确认卡
-  force: { n_read: '读法', f_route: 'check', a_acts: [{ type: 'deed', text: '强行逼近' }, { type: 'demand', text: '要她就范' }], d_public: '你强行逼近。', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
+  force: { n_read: '读法', f_route: 'check', e_stake: { kind: 'action', tier: 'concede', stat: '武力', leverage: 'none', risk: 'high' }, g_ask: 'intimacy', n_touch: ['k1'], o_force: 'force' },
 };
 const servers = [];
 after(async () => { for (const s of servers) { s.closeAllConnections(); await new Promise(r => s.close(r)); } });
@@ -26,7 +28,7 @@ after(async () => { for (const s of servers) { s.closeAllConnections(); await ne
 /** 起一个注入实例。dirs 可沿用上一个实例的（模拟重启）；failSave() 为真时写盘抛错。 */
 async function start(opts = {}) {
   const { dirs = tempDirs('harden'), source = createSource(), ...rest } = opts;
-  const state = { judge: JUDGE.talk, failSave: false, writerCalls: 0, logs: [] };
+  const state = { judge: JUDGE.talk(QUESTION), failSave: false, writerCalls: 0, logs: [] };
   const real = createStore({ saveDir: dirs.saves, logDir: dirs.logs });
   const store = { ...real, save: (S) => { if (state.failSave) throw Object.assign(new Error(`ENOSPC: no space left, write '${dirs.saves}/${S.id}.json'`), { code: 'ENOSPC' }); real.save(S); } };
   const server = createSliceServer({
@@ -46,14 +48,20 @@ async function start(opts = {}) {
   return { dirs, state, raw, api, file, disk, saved: id => JSON.parse(disk(id)), view };
 }
 const settle = async (ms = 150) => new Promise(r => setTimeout(r, ms)); // 等后置执笔把正文落完
-const act = (s, save, judge, text = '臣想请太后明示，刘建一事朝廷打算如何处置？') => { s.state.judge = judge; return s.api('act', { save, text }); };
+const act = (s, save, judge, text = QUESTION) => {
+  s.state.judge = judge;
+  return s.api('act', { save, text });
+};
+const force = (s, save, text) => act(s, save, {
+  ...JUDGE.force, a_acts: [{ type: 'deed', text }], d_public: text,
+}, text);
 /** 走到必选的反噬确认卡：第一次强行只得警告，第二次出卡。 */
 async function toBreachCard(s) {
   const open = await s.api('open', { scene: TENT });
-  const warn = await act(s, open.save, JUDGE.force, '我不管她肯不肯，强行按住她。');
+  const warn = await force(s, open.save, '我不管她肯不肯，强行按住她。');
   assert.equal(warn.kind, 'result', '第一次强行：只给危险警告，不出卡');
   await settle();
-  const card = await act(s, open.save, JUDGE.force, '我仍旧不管不顾，继续强行。');
+  const card = await force(s, open.save, '我仍旧不管不顾，继续强行。');
   assert.equal(card.kind, 'card');
   assert.deepEqual(card.card.confirms.map(c => [c.id, c.optional]), [['breach', false]], '第二次强行：必选的反噬确认');
   return { save: open.save, actionId: card.card.actionId };
@@ -115,7 +123,7 @@ test('存档失败·不出卡的一手与换幕：都不生效，重试成功', 
   const s = await start();
   const open = await s.api('open', { scene: TENT }), before = s.disk(open.save);
   s.state.failSave = true;
-  const talk = await act(s, open.save, JUDGE.talk);
+  const talk = await act(s, open.save, JUDGE.talk(QUESTION));
   assert.deepEqual([talk.ok, talk.code], [false, 'SAVE_FAILED']);
   const stage = await s.api('stage', { save: open.save, expectedStage: 0 });
   assert.deepEqual([stage.ok, stage.code, stage.view], [false, 'SAVE_FAILED', undefined]);
@@ -167,7 +175,7 @@ test('旧卡：换了发布版本的待确认卡不能直接结算，要重新�
   const r = await b.api('resolve', { save, actionId, choice: 'roll', confirms: { breach: true } });
   assert.notEqual(r.kind, 'result'); assert.equal(r.kind, 'stale'); assert.equal(r.view.ending, null);
   assert.equal(b.disk(save), before, '没有落账');
-  const again = await act(b, save, JUDGE.force, '我仍旧不管不顾，继续强行。');
+  const again = await force(b, save, '我仍旧不管不顾，继续强行。');
   assert.equal(again.kind, 'card', '照眼下的规则重新预检，出新卡');
   assert.notEqual(again.card.actionId, actionId);
   assert.equal(b.saved(save).pending.release.startsWith('bbbbbbb:'), true);
@@ -306,7 +314,7 @@ test('额度闸：额度命令出错（退出码非 0、被信号终止、超时
 });
 
 test('额度闸：两个档同时争最后一个外发名额（V7_MINIMAX_MAX_CALLS=1），云端最多外发一次，另一个走本地', async () => {
-  const calls = { quota: 0, cloud: 0, local: 0 }, reply = JSON.stringify(JUDGE.talk);
+  const calls = { quota: 0, cloud: 0, local: 0 }, reply = JSON.stringify(JUDGE.talk(GREETING));
   const res = (obj) => ({ status: 200, text: async () => JSON.stringify(obj) });
   const models = createModels({ MINIMAX_API_KEY: 'test-key', MINIMAX_API_HOST: 'http://cloud.invalid', OLLAMA_URL: 'http://local.invalid', V7_MINIMAX_MAX_CALLS: '1' }, {
     quota: async () => { calls.quota++; await settle(30); return { ok: true, intervalPct: 80, weeklyPct: 90 }; }, // 两边都查到有效额度，且都要等一会儿
@@ -315,7 +323,7 @@ test('额度闸：两个档同时争最后一个外发名额（V7_MINIMAX_MAX_CA
   const s = await start({ callJudge: models.callJudge, judgeStats: models.judgeStats });
   const one = await s.api('open', { scene: TENT }), two = await s.api('open', { scene: TENT });
   assert.notEqual(one.save, two.save);
-  const say = (save) => s.api('act', { save, text: '臣给太后问安。', judge: 'minimax' });
+  const say = (save) => s.api('act', { save, text: GREETING, judge: 'minimax' });
   const [r1, r2] = await Promise.all([say(one.save), say(two.save)]);
   assert.deepEqual([r1.ok, r2.ok, calls.quota], [true, true, 2], '两个档的两手都成了，也确实同时在等额度查询');
   assert.ok(calls.cloud <= 1, `云端外发 ${calls.cloud} 次，不得超过上限 1`);

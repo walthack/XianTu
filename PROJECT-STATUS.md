@@ -5,6 +5,10 @@
 `_newbot_tmp/PROJECT-TRACKER.md` **非权威**（草稿勾选；权威=本文件+总甘特）。历史全文见 [PROJECT-STATUS-ARCHIVE-2026-10-12.md](PROJECT-STATUS-ARCHIVE-2026-10-12.md)。  
 **完整功能清单**：[docs/FEATURE-LIST.md](docs/FEATURE-LIST.md)（总甘特的附属章节：功能分块、每块进行中／已完成／待办、各线程任务、全部已完成与全部待办汇总）。
 
+## 2026-12-29 8095 对话／动作第一批
+
+Codex 在 `feat/slice-speech-deed-b1` 已固定[旧四回合和构造对照](tests/sliceSpeechDeed.test.mjs)，修正测试判词。引号扫描器仅供独立测试。切片与自由行动测试 127 项、隔离冒烟 56 项通过，构建产物与改动前一致。未部署。
+
 ## 2026-12-28 PR-C 与人物包纠偏
 
 PR #295（`feat/rel-v2-prc-charfix`）已在本地合入主干 `a118ee15`（PR #296）。裁定 #264 取消九人旧好感硬上限，保留姿态防备和上限接口。已移除剑玉姬过时禁令，恢复苏妲己整条收编弧线禁令和义姁身份说明。#113（07-21）与 C06 仍待裁定。三处登场只核查，未迁移事件，未改国家线门槛。
