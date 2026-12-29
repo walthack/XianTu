@@ -1629,3 +1629,102 @@ test('三甲 · 回退：撤掉投影后裁判协议回到固定变体表，来�
   bindSource({ ...source, tuning })
   try { assert.equal(judgeNeed(yardYard(), scene).variants, undefined) } finally { bindSource(source) }
 })
+
+// ======================== 第三批甲复核修复 ========================
+/** 第一拍：借腾挪在厅内布下后手（踏入即伤），把对方引到院中并令其迟疑。拍末主角在厅、对方在院，厅内留一条机关。 */
+const LURE = '掀翻灯架留作后手，把妲己引到院中'
+const lureJudge = {
+  ...T1.nextJudge,
+  a_read: '布下后手并把对方引开',
+  b_acts: [{ a_text: LURE, b_type: 'deed', c_ref: '', d_class: 'self', e_variant: '', f_segment: 0, h_context: null }],
+  c_hidden: '', d_public: '', e_ask: 'none',
+  h_stake: { ...T1.nextJudge.h_stake, a_kind: 'maneuver', b_tier: 'concede', c_stat: '智谋' },
+  j_effects: [
+    { a_op: 'trigger', b_target: NPC, c_value: 'hall', d_text: `damage:${NPC}:light`, e_ttl: 3 },
+    { a_op: 'move', b_target: NPC, c_value: 'yard', d_text: '', e_ttl: 0 },
+    { a_op: 'tactic', b_target: NPC, c_value: 'hesitate', d_text: '', e_ttl: 0 },
+  ],
+  p_impacts: [],
+}
+
+test('三甲修复 · 机关按自身来源核验：前一拍布下的后手，不被本拍没做成的交手事实档吞掉', () => {
+  for (const [variant, input] of [['grab', '上前擒住妲己'], ['attack', '上前一拳打向妲己']]) {
+    const run = () => {
+      const s = fresh()
+      play(s, LURE, lureJudge, 'success')
+      assert.deepEqual([positions(s), s.triggers.length, s.world.npc.guard], [['hall', 'yard'], 1, s.world.npc.maxGuard], '拍末：主角在厅、对方在院，厅内一条机关，护体未动')
+      const { plan, result } = play(s, input, strikeJudge(input, variant, { j_effects: [] }), 'fail')
+      return { s, plan, result }
+    }
+    const { s, plan, result } = run()
+    assert.equal(plan.canon.key, variant)
+    assert.deepEqual([result.fact.fact, result.fact.damage], ['block', false], '本拍主项没做成：事实档无伤')
+    assert.deepEqual(positions(s), ['hall', 'hall'], '失败不补步；对方追入厅内')
+    assert.deepEqual([s.triggers.length, result.events.filter((e) => e.kind === 'trigger').length], [0, 1], '机关只消耗一次')
+    assert.equal(s.world.npc.guard, 45, '机关的伤照它自己的来源落账')
+    assert.ok(!result.rec.some((x) => x.item.startsWith('effect:damage')), '机关的伤没有被本拍主项的事实档拦下')
+    // 撤掉投影对照：同样两拍，对方状态逐项相同
+    const off = withoutProjection(run)
+    assert.deepEqual(s.world.npc, off.s.world.npc)
+  }
+  // 直接来自抓住的伤害仍被事实上限拦下（同拍没有机关）
+  const s = yardYard(), input = '伸手扣住妲己的手腕'
+  const { result } = play(s, input, strikeJudge(input, 'grab'), 'success')
+  assert.equal(s.world.npc.guard, s.world.npc.maxGuard)
+  assert.ok(result.rec.some((x) => x.item.startsWith('effect:damage') && x.verdict === 'blocked' && /没有伤/.test(x.reason)))
+})
+
+/** 「擒住才喊」：A1 抓住是主项，A2 的话挂在 A1 上（when＝on_success 做成才说｜after 做完就说）。 */
+const SEIZE = '擒住妲己才喊「成了」'
+const seizeJudge = (when, variant = 'grab') => ({
+  ...strikeJudge('擒住妲己', variant, { j_effects: [], p_impacts: [] }),
+  b_acts: [
+    { ...T2.nextJudge.b_acts[0], a_text: '擒住妲己', e_variant: variant },
+    { a_text: '成了', b_type: 'say', c_ref: '', d_class: 'verbal', e_variant: '', f_segment: 1, h_context: null, g_when: { kind: when, refAct: 'A1' } },
+  ],
+})
+
+test('三甲修复 · 本幕不擒：抓住掷成也没有擒住，「擒住才喊」的话不出口；「做完就喊」照常出口', () => {
+  for (const tier of TIERS4) {
+    for (const when of ['on_success', 'after']) {
+      const s = yardYard()
+      const { plan, result } = play(s, SEIZE, seizeJudge(when), tier)
+      const win = ['success', 'great'].includes(tier), spoken = when === 'after'
+      assert.equal(result.tier, tier, '原骰照旧')
+      if (win) assert.deepEqual([result.fact.fact, result.fact.by], ['block', ['noCapture']])
+      // 回执：主项没有擒住；条件台词只在「做完就喊」时出口
+      assert.deepEqual(result.receipts.map((r) => [r.actId, r.outcome]), spoken ? [['A1', 'failed'], ['A2', 'said']] : [['A1', 'failed']], `${tier} ${when}`)
+      // 预告、结果、NPC 记忆、执笔材料
+      const material = JSON.stringify([plan.preview, result.lines, result.shown, memoriesFor(s, NPC), writerPrompt(s, scene, plan, result, '').messages])
+      assert.equal(/成了/.test(material), spoken, `${tier} ${when}`)
+      assert.equal(/成了/.test(JSON.stringify(plan.preview)), spoken, '成功预告与实结同一口径')
+      assert.equal(memoriesFor(s, NPC).some((m) => /成了/.test(m.text)), spoken)
+      if (win) {
+        assert.match(result.lines.join(''), /没有擒住/, '结果写明没有擒住')
+        assert.doesNotMatch(JSON.stringify([result.lines, result.shown, result.receipts]), /本幕不擒|noCapture/, '后台上限的原因不进公开材料')
+        assert.deepEqual([s.world.npc.status, s.world.npc.tactic], [[], 'pursue'], '不挂状态，追击策略照旧')
+        assert.equal(result.cost.attack, null, '交手骰做成：本拍已应对，不挨反击')
+      }
+    }
+  }
+  // 对照：攻击做成没有被封顶，「做成才喊」照常出口
+  const s = yardYard()
+  const { result } = play(s, SEIZE, seizeJudge('on_success', 'attack'), 'success')
+  assert.deepEqual([result.fact.by, result.receipts.map((r) => r.outcome)], [[], ['done', 'said']])
+})
+
+test('三甲修复 · 「擒住才喊」走接口：卡上预告、回执、存档里的对方见闻与执笔请求都没有那句话', async () => {
+  for (const forceRoll of ['success', 'crit_success']) {
+    const t = await start([fullJudge(seizeJudge('on_success'), SEIZE)], { allowForceRoll: true })
+    const card = await t.api('act', { save: t.save, text: SEIZE })
+    assert.equal(card.kind, 'card')
+    assert.doesNotMatch(JSON.stringify(card.card.preview ?? card.card), /成了」?。|说「成了/, '成功预告里没有那句话')
+    const done = await t.api('resolve', { save: t.save, actionId: card.card.actionId, choice: 'roll', forceRoll })
+    assert.equal(done.kind, 'result')
+    assert.deepEqual(done.receipts.map((r) => [r.actId, r.outcome]), [['A1', 'failed']])
+    assert.doesNotMatch(JSON.stringify([done.lines, done.notes, done.tips]), /成了/)
+    await wait()
+    const S = t.saved()
+    assert.doesNotMatch(JSON.stringify([memoriesFor(S, NPC), S.acts.filter((a) => a.witnesses?.length), t.state.writer]), /成了/)
+  }
+})

@@ -1492,7 +1492,8 @@ function fireTriggers(S, sc, who, z, ctx) {
     ctx.events.push({ kind:"trigger", target:who });
     S.triggers = S.triggers.filter(x => x !== t);
     ctx.lines.push(`${sc.npcName}踏进${S.world.zones[z].name}，后手发动。`);
-    const sub = { ...ctx, rolled: true, tier: "success", hazards: new Set([z]), consumed: t.armed ? 1 : 0 };
+    // 机关是先前布下的独立来源：照它自己的距离、封顶与不死核验，不继承本拍主项的主库事实档（主项没做成，不吞机关的伤）
+    const sub = { ...ctx, rolled: true, tier: "success", hazards: new Set([z]), consumed: t.armed ? 1 : 0, fact: null };
     applyEffect(S, sc, t.effect, sub);
   }
 }
@@ -1521,6 +1522,15 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (S.passage && S.passage.turn < S.turn) delete S.passage;
   const win = !rolled || !isFail(tier); // 大失败同样是没做成
 
+  // 主库事实档：掷出的这一档在主库事实表里是什么，按场景能力封顶（不死＝该变体自己的保护降档；不擒＝擒住退回没做成）。
+  // 只作上限——事实表里没有伤的档不落伤害；不据此挂任何状态、不改难度、不另掷骰、不另记好感
+  if (plan.canon && rolled && !plan.quiet && !plan.fate) {
+    const f = ctx.fact = { key: plan.canon.key, ref: `${plan.canon.actionClass}.${plan.canon.variant}`, kind: plan.canon.kind, ...factOf(plan.canon, tier, sc.caps, TUNE.freeAction) };
+    ctx.rec.push({ item: `fact:${f.ref}`, verdict: f.by.length ? "fixed" : "kept", reason: `主库事实档 ${f.fact}${f.by.length ? `（场景能力封顶：${f.by.map(k => ({ protected: "本幕不死", noCapture: "本幕不擒" })[k]).join("、")}）` : ""}：只作上限，不产生状态` });
+  }
+  // 封顶后的实际结果：骰子做成、主项却因本幕不擒没有擒住——主项的回执记没做成，「做成才」的后续言行不放行（「做完以后」的照常）。
+  // 骰子的档位、交手当拍的效果、追兵这一拍的应对都照原骰，不因此改
+  const uncaught = !!ctx.fact && ctx.fact.by.includes("noCapture");
   dispatch(S, sc, plan, ctx, "before");
   if (plan.spell && !plan.fate) {
     S.hero.charges -= TUNE.communication.spellCost;
@@ -1552,7 +1562,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     if (type === "claim_hold" && a.fact && !pid) pid = propFor(S, `hold:${a.fact}`, `他手里有${F.label}`, a.fact);
     if (!pid && a.newProp && (type === "claim" || type === "claim_hold")) { pid = nid(S, "Q"); S.props[pid] = { id: pid, text: a.newProp.text.replace(/[。！？.!?]+$/, ""), said: a.newProp.text === a.text, truth: a.newProp.truth, heroKnows: true, protocol:JUDGE_PROTO, adhoc: true, ...(type === "claim_hold" ? { hold: null } : {}) }; }
     else if (pid && pid.startsWith("hold:")) pid = propFor(S, pid, `他手里有${(S.facts.find(f => f.id === a.ref) || {}).label || "此物"}`, a.ref);
-    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: pid || null, evidence, outcome: isSpeech(type) ? "said" : win ? "done" : "failed", truthAt: a.truthAt };
+    const A = { id: nid(S, "A"), t: S.turn, at: { ...S.clock }, by: HERO, to: [side ? side.id : npc], type, text: a.text, ref: a.ref, prop: pid || null, evidence, outcome: isSpeech(type) ? "said" : win && !(uncaught && a.id === plan.primaryActId) ? "done" : "failed", truthAt: a.truthAt };
     Object.assign(A, receipt(a, A.outcome));
     A.visible = isSpeech(type) ? a.text : evidence === "shown" || evidence === "handed" ? F.label : "";
     S.acts.push(A);
@@ -1590,12 +1600,6 @@ export function commitAction(S, sc, plan, choice, tier) {
 
   // 主要赌注与拟议原语
   const fkey = `${sk.kind}:${sk.tier}`;
-  // 主库事实档：掷出的这一档在主库事实表里是什么，按场景能力封顶（不死＝该变体自己的保护降档；不擒＝擒住退回没做成）。
-  // 只作上限——事实表里没有伤的档不落伤害；不据此挂任何状态、不改难度、不另掷骰、不另记好感
-  if (plan.canon && rolled && !plan.quiet && !plan.fate) {
-    const f = ctx.fact = { key: plan.canon.key, ref: `${plan.canon.actionClass}.${plan.canon.variant}`, kind: plan.canon.kind, ...factOf(plan.canon, tier, sc.caps, TUNE.freeAction) };
-    ctx.rec.push({ item: `fact:${f.ref}`, verdict: f.by.length ? "fixed" : "kept", reason: `主库事实档 ${f.fact}${f.by.length ? `（场景能力封顶：${f.by.map(k => ({ protected: "本幕不死", noCapture: "本幕不擒" })[k]).join("、")}）` : ""}：只作上限，不产生状态` });
-  }
   if (plan.quiet) { if (!ctx.lines.length) ctx.lines.push("一息过去。"); }
   else if (plan.fate) fateTurn(S, sc, plan, ctx, yes("breach"));
   else if (rolled && isFail(tier)) {
@@ -1635,7 +1639,7 @@ export function commitAction(S, sc, plan, choice, tier) {
     for (const e of plan.effects) applyEffect(S, sc, e, ctx);
     if (tier === "great") for (const e of plan.great) applyEffect(S, sc, e, ctx);
     // 交手做成、却没有别的结算条目（伤害、状态）：只写当拍得手的一下。不挂状态、不加伤、不移动对方，下一拍没有余效
-    if (battle && rolled && sk.kind === "combat" && !ctx.told) ctx.lines.push(S.world.pos[npc] !== S.world.pos[HERO] ? `隔着地方，这一下没有够着${sc.pron || "对方"}。` : tier === "great" ? `程宗扬这一下得了手：${name}踉跄了一步，撑住了身形。` : `程宗扬这一下得了手：${name}脚下一晃，随即站稳。`);
+    if (battle && rolled && sk.kind === "combat" && !ctx.told) ctx.lines.push(S.world.pos[npc] !== S.world.pos[HERO] ? `隔着地方，这一下没有够着${sc.pron || "对方"}。` : uncaught ? `程宗扬这一下占了先手，却没有擒住${name}。` : tier === "great" ? `程宗扬这一下得了手：${name}踉跄了一步，撑住了身形。` : `程宗扬这一下得了手：${name}脚下一晃，随即站稳。`);
     if (ctx.withheld.size === plan.acts.length) ctx.lines.push("程宗扬没有拿出物件。");
     else if (side) ctx.lines.push(`程宗扬这一回是冲着${side.name}去的。${side.state || ""}${name}在一旁，没有就此应下或表态什么。`);
     else if (plan.cons && plan.cons.mode === "cool") consNoRoll(S, sc, plan, ctx, false);
