@@ -1,6 +1,6 @@
 import {evalExpr} from './conditions';
 import {assistModifier} from './assist';
-import {GAME_NUMBERS} from './numbers';
+import {GAME_NUMBERS,turnMenuConfig} from './numbers';
 import {goalModifierRule,levelModifier} from './levels';
 // 玩家行动：识别层提议的校验（只许白名单），以及落地、定价、预览（只读，不改状态）。
 
@@ -8,7 +8,7 @@ import { isPresent, partyOf, playerParty, trackInfo, trackStep } from './queries
 import { isDowned, lockedBy, statusMode, statusRollModifier } from './statuses';
 import { oddsFor, resolveSettings, rollMode, type ResolvedSettings, type RollMode } from './tiers';
 import { MAGNITUDES } from './types';
-import type { ActionPlan, Contract, ElementDef, GoalDef, PlanLever, SceneContext, SceneState, TierId, VerbDef } from './types';
+import type { ActionPlan, CombatMove, Contract, ElementDef, GoalDef, MoveGoalType, PlanLever, SceneContext, SceneState, TierId, VerbDef } from './types';
 
 const BANNED_KEYS = /^(difficulty|dc|result|outcome|tier|roll|modifier|damage|success|total)$/i;
 
@@ -29,8 +29,11 @@ export function healGoal(): GoalDef | undefined {
 
 export function goalsOf(contract: Contract): GoalDef[] {
   const base = contract.goals?.length ? contract.goals : contract.meta.scene.kind === 'combat' ? DEFAULT_COMBAT_GOALS : [];
+  // 点招的通用防御复用内核的掩护效果，避免把任意剧情 support 当作防御。
+  const guard = DEFAULT_COMBAT_GOALS.find(goal => goal.id === 'guard');
+  const available = contract.meta.playMode === 'turn_menu' && guard && !base.some(g => g.id === guard.id) ? [...base, guard] : base;
   const heal = contract.meta.scene.kind === 'combat' ? healGoal() : undefined;
-  return heal && !base.some(g => g.id === heal.id) ? [...base, heal] : base;
+  return heal && !available.some(g => g.id === heal.id) ? [...available, heal] : available;
 }
 
 export const goalOf = (contract: Contract, id: string): GoalDef | undefined => goalsOf(contract).find(g => g.id === id);
@@ -133,10 +136,55 @@ export interface MoveSlip {
   itemId?: string;
   /** 只用来显示（战报、回看），不当玩家原话。 */
   label?: string;
+  /** 回合制点招：出的是四招里的哪一招（state.turn.moves 的 id）。写了它，目标要和那一招对得上，出几分力按那一招的档位。 */
+  move?: string;
 }
 /** 收场选项也走点选。 */
 export interface ChoiceSlip { formatVersion: 1; choiceId: string }
-export type MoveRejectCode = 'no_active_battle' | 'bad_format' | 'stale_beat' | 'unknown_goal' | 'goal_unavailable' | 'bad_target' | 'bad_lever' | 'bad_item' | 'bad_choice' | 'mode_mismatch';
+export type MoveRejectCode = 'no_active_battle' | 'bad_format' | 'stale_beat' | 'unknown_goal' | 'goal_unavailable' | 'bad_target' | 'bad_lever' | 'bad_item' | 'bad_choice' | 'mode_mismatch' | 'bad_move';
+
+// ---------- 回合制点招：一招的档位、次数、熟练修正（数值全在 combat.turnMenu） ----------
+
+export type MoveProfile = { magnitude: number; difficultyShift: number; qiCostRatio: number; usesPerBattle: number };
+
+/** 这一手出的是四招里的哪一招、用哪一档；不是回合制的场面、或这一手不是点招，都是 undefined。 */
+export function turnMoveOf(state: SceneState, id: string | undefined): { move: CombatMove; profile: MoveProfile } | undefined {
+  const move = id === undefined ? undefined : state.turn?.moves.find(row => row.id === id);
+  const profile = move && (turnMenuConfig().profiles as Record<string, MoveProfile | undefined>)[move.profile];
+  return move && profile ? { move, profile } : undefined;
+}
+
+/** 这一招本场已经出过几次。 */
+export const moveUseCount = (state: SceneState, id: string): number => (state.turn?.used || []).filter(used => used === id).length;
+
+/** 这一招本场的次数用完了没有（档位的 usesPerBattle 不设＝不限）。 */
+export function moveSpent(state: SceneState, id: string): boolean {
+  const limit = turnMoveOf(state, id)?.profile.usesPerBattle;
+  return !!limit && moveUseCount(state, id) >= limit;
+}
+
+/** 熟练修正：熟练度每满 step 加 perStep，至多 cap（combat.turnMenu.proficiency）。没有熟练度的招（补位招、场合招）不出这一项。 */
+export function proficiencyBonus(proficiency: number | undefined): number | undefined {
+  if (proficiency === undefined || !Number.isFinite(proficiency)) return undefined;
+  const { step, perStep, cap } = turnMenuConfig().proficiency;
+  return Math.min(cap, Math.floor(proficiency / step) * perStep);
+}
+
+export const goalTypeOf = (goal: GoalDef): MoveGoalType => goal.heal ? 'heal' : goal.type === 'support' ? 'support' : 'push';
+
+/** 列菜单和验单共用同一个可选对象集合。 */
+export function moveTargets(contract: Contract, state: SceneState, move: CombatMove, ctx?: Pick<SceneContext, 'catalog'>): string[] {
+  const goal = goalOf(contract, move.goal);
+  if (!goal || move.target === 'self' || goalTypeOf(goal) !== 'push') return [];
+  return contract.parties.filter(party => {
+    if (goal.targetIds ? !goal.targetIds.includes(party.id) : party.side !== 'opposed') return false;
+    if (party.side === 'player_side' || !isPresent(state, party.id) || isDowned(state, contract, ctx, party.id)) return false;
+    const [first] = party.tracks ?? [];
+    const track = goal.track ?? first?.track ?? first?.id;
+    const info = track && trackInfo(contract, party.id, track);
+    return info && trackStep(state, party.id, info.id) < info.limit;
+  }).map(party => party.id);
+}
 
 const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string');
 
@@ -154,12 +202,28 @@ export function validateMove(contract: Contract, state: SceneState, slip: MoveSl
     || (s.cash !== undefined && !isStringList(s.cash))
     || (s.levers !== undefined && !(Array.isArray(s.levers) && s.levers.every(l => l && typeof l.element === 'string' && typeof l.verb === 'string')))
     || (s.itemId !== undefined && typeof s.itemId !== 'string')
-    || (s.label !== undefined && typeof s.label !== 'string')) return { code: 'bad_format' };
+    || (s.label !== undefined && typeof s.label !== 'string')
+    || (s.move !== undefined && typeof s.move !== 'string')) return { code: 'bad_format' };
   if (s.beat !== state.beat) return { code: 'stale_beat' };
   const goal = goalOf(contract, s.goal);
   if (!goal) return { code: 'unknown_goal' };
   if ((goal.availability?.fromBeat || 1) > state.beat || (goal.availability?.untilBeat ?? Infinity) < state.beat || (goal.when && !evalExpr(goal.when, contract, state, ctx))) return { code: 'goal_unavailable' };
+  // 点招：那一招得在本场装好的四招里、目标对得上、出力档不许另写、每场次数没用完。
+  const turn = s.move === undefined ? undefined : turnMoveOf(state, s.move);
+  if (s.move !== undefined && (!turn || turn.move.goal !== goal.id || (s.magnitude !== undefined && s.magnitude !== turn.profile.magnitude) || moveSpent(state, s.move))) return { code: 'bad_move' };
+  if (state.turn && !turn) return { code: 'bad_move' };
   const targets = [...new Set(s.targets || [])];
+  if (turn) {
+    const pool = moveTargets(contract, state, turn.move, ctx);
+    const [first, ...more] = targets;
+    const group = turn.move.target === 'group';
+    if ((s.scope ?? 'single') !== (group ? 'group' : 'single')) return { code: 'bad_target' };
+    if (turn.move.target === 'self') {
+      if (targets.length) return { code: 'bad_target' };
+    } else if (!first || (!group && more.length) || targets.some(id => !pool.includes(id))) {
+      return { code: 'bad_target' };
+    }
+  }
   if (targets.some(id => !partyOf(contract, id) || !isPresent(state, id) || (goal.targetIds && !goal.targetIds.includes(id)))) return { code: 'bad_target' };
   if (goal.targetIds && (goal.type || 'push') === 'push' && !targets.length) return { code: 'bad_target' };
   const levers = s.levers || [], elementIds = levers.map(l => l.element), cash = s.cash || [];
@@ -170,7 +234,9 @@ export function validateMove(contract: Contract, state: SceneState, slip: MoveSl
     const element = contract.elements?.find(e => e.id === item.element), verb = element?.verbs?.find(v => v.id === item.verb);
     if (!element || !verb || whyNotLanded(contract, state, ctx, element, verb, goal, elementIds, cash, elementIds.slice(0, index))) return { code: 'bad_lever' };
   }
-  return { plan: { goal: goal.id, magnitude: s.magnitude ?? 1, scope: s.scope ?? 'single', targets, levers: levers.map(l => ({ element: l.element, verb: l.verb })), cash, text: '' } };
+  const [defaultMagnitude] = MAGNITUDES;
+  const magnitude = turn ? turn.profile.magnitude as ActionPlan['magnitude'] : s.magnitude ?? defaultMagnitude;
+  return { plan: { goal: goal.id, magnitude, scope: s.scope ?? 'single', targets, levers: levers.map(l => ({ element: l.element, verb: l.verb })), cash, text: '', ...(turn ? { move: turn.move.id } : {}) } };
 }
 
 // ---------- 原著锁 ----------
@@ -222,9 +288,11 @@ export interface PlanEvaluation {
   cash: Array<{ tag: string; ok: boolean; bonus: number; why?: string }>;
   primary: string | null;
   difficulty: number;
-  difficultyParts: { base: number; premium: number; pressure: number; resistance: number };
+  /** move＝点招那一档的难度增减（只有回合制点招的一手有）。 */
+  difficultyParts: { base: number; premium: number; pressure: number; resistance: number; move?: number };
   modifier: number;
-  modifierParts: { factors: number; levers: number; novelty: number; cash: number; status: number; assist: number };
+  /** proficiency＝点招那一招的熟练修正（只有带熟练度的招有）。 */
+  modifierParts: { factors: number; levers: number; novelty: number; cash: number; status: number; assist: number; proficiency?: number };
   mode: RollMode;
   grounded: boolean;
   odds: Record<TierId, number>;
@@ -337,28 +405,34 @@ export function evaluatePlan(contract: Contract, state: SceneState, planIn: Acti
   const primaryParty = primary ? partyOf(contract, primary) : undefined;
   const modifierRule=goalModifierRule(goal.modifierProfile);
   const pressure = contract.beats?.[state.beat - 1]?.pressure ?? 0;
-  const difficultyParts = {
+  // 回合制点招的一手：那一档的难度增减、那一招的熟练修正各算一项；说话交上来的一手没有这两项。
+  const turn = turnMoveOf(state, plan.move), proficiency = turn ? proficiencyBonus(turn.move.proficiency) : undefined;
+  const difficultyParts: PlanEvaluation['difficultyParts'] = {
     base: goal.baseDifficulty,
     // 一举到底的目标（completeOnSuccess：成功就把目标推到头，与主张幅度无关）按配置的固定幅度收价，不因玩家说了“制服 / 拿下”多收。
     premium: pushGoal ? settings.pricing.premium[String(premiumMagnitude(goal.completeOnSuccess ? Math.min(plan.magnitude, settings.pricing.completeOnSuccessMagnitude) : plan.magnitude, targets))] ?? 0 : 0,
     pressure,
     resistance: pushGoal ? primaryParty?.resistance ?? 0 : 0,
+    ...(turn ? { move: turn.profile.difficultyShift } : {}),
   };
-  const difficulty = difficultyParts.base + difficultyParts.premium + difficultyParts.pressure + difficultyParts.resistance;
+  const plainDifficulty = difficultyParts.base + difficultyParts.premium + difficultyParts.pressure + difficultyParts.resistance;
+  const difficulty = turn ? plainDifficulty + turn.profile.difficultyShift : plainDifficulty;
   const noveltyKey = grounded ? okLevers.map(l => `${l.element}:${l.verb}`).sort().join('+') : null;
   const leverSum = Math.min(settings.pricing.leverCap, okLevers.reduce((sum, l) => sum + l.power, 0));
   const levelOpponent = modifierRule.levelGap ? (pushGoal ? primary : contract.parties.find(p=>p.side==='opposed'&&isPresent(state,p.id)&&state.levels?.[p.id]!==undefined)?.id) : undefined;
   const profileFactors=modifierRule.factorProfile === 'scene' ? ctx.factors : ctx.factorProfiles?.[modifierRule.factorProfile];
   if (profileFactors === undefined || !Number.isFinite(profileFactors)) throw new Error(`缺少目标属性配置：${modifierRule.factorProfile}`);
-  const modifierParts = {
+  const modifierParts: PlanEvaluation['modifierParts'] = {
     factors: profileFactors + (state.levels && playerId && levelOpponent ? levelModifier(state.levels[playerId],state.levels[levelOpponent]) : 0),
     levers: leverSum,
     novelty: noveltyKey && !state.noveltySeen.includes(noveltyKey) ? settings.pricing.novelty : 0,
     cash: cash.reduce((sum, c) => sum + (c.ok ? c.bonus : 0), 0),
     status: playerId ? statusRollModifier(state, contract, ctx, playerId, 'action') : 0,
     assist: assistModifier(contract, state, ctx, 'action'),
+    ...(proficiency === undefined ? {} : { proficiency }),
   };
-  const modifier = modifierParts.factors + modifierParts.levers + modifierParts.novelty + modifierParts.cash + modifierParts.status + modifierParts.assist;
+  const plainModifier = modifierParts.factors + modifierParts.levers + modifierParts.novelty + modifierParts.cash + modifierParts.status + modifierParts.assist;
+  const modifier = proficiency === undefined ? plainModifier : plainModifier + proficiency;
 
   // ---- 优势 / 劣势 ----
   const own = playerId ? statusMode(state, contract, ctx, playerId, 'action') : { advantage: false, disadvantage: false };

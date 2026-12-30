@@ -61,7 +61,7 @@ const sum = (factors: Factor[]): number => factors.reduce((total, factor) => tot
 /** 玩家一方的判定加值（进攻 / 支援类行动）与防御加值（身法类）。 */
 /** 助战者好感：按角色库 id 从存档关系档读（affinityIdentity.affinityOf，查不到按 0）。 */
 export function assistAffinities(save: SaveData, contract: Contract): Record<string, number> {
-  return Object.fromEntries(contract.parties.filter(p => partyRole(p) === 'assist').map(p => [p.ref, affinityOf(save as any, p.ref)]));
+  return Object.fromEntries(contract.parties.filter(p => partyRole(p, contract.meta.playMode) === 'assist').map(p => [p.ref, affinityOf(save as any, p.ref)]));
 }
 
 export function sceneContext(save: SaveData, contract: Contract, actionText=''): { factors: number; factorProfiles: Record<string, number>; playerDefense: number; playerDefenseParts: DefensePart[]; assistAffinity: Record<string, number>; breakdown: { action: Factor[]; defense: Factor[] } } {
@@ -108,7 +108,7 @@ export function snapshotLevels(save:SaveData,c:Contract,state:import('../types')
   }
   let value=got.level;
   if(value===undefined&&got.source==='none')value=playerLevel; // 无数据：按同级
-  if(c.levelContext?.nonLevelPartyIds?.includes(p.id)||partyRole(p)==='assist')value=undefined; // 助战者不算级差
+  if(c.levelContext?.nonLevelPartyIds?.includes(p.id)||partyRole(p,state.playMode)==='assist')value=undefined; // 助战者不算级差
   if(value!==undefined)state.levels[p.id]=value;
   const fact=got.fact;
   if(fact)state.levelFacts[p.id]={entityId:fact.entityId,sourceRow:fact.sourceRow,level:fact.level,effectiveLevel:effectiveLevel(fact),confidence:fact.confidence,available:fact.available,source:got.source};
