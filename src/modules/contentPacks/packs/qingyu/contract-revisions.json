@@ -68,7 +68,8 @@
     "eventId": "lyl.event.han_palace_endgame_01_beat",
     "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
     "from": "4ecf863f",
-    "to": "913227c4"
+    "priorFrom": "913227c4",
+    "to": "f716e55f"
   },
   {
     "eventId": "lyl.event.han_palace_endgame_04_beat",

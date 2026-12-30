@@ -5739,7 +5739,7 @@
                 {
                   "path": "favor.liuchao.character.lv_zhi",
                   "operator": "gte",
-                  "value": 80
+                  "value": 20
                 },
                 {
                   "path": "pathReceipts.deploy_early",
@@ -5756,10 +5756,6 @@
                   "operator": "eq",
                   "value": false
                 }
-              ],
-              "requiresPreparation": [
-                "hook_private_talk",
-                "private_pact"
               ],
               "grantsPreparation": "deploy_early",
               "outcomeText": {
@@ -5806,7 +5802,7 @@
                 {
                   "path": "favor.liuchao.character.lv_zhi",
                   "operator": "gte",
-                  "value": 80
+                  "value": 20
                 },
                 {
                   "path": "pathReceipts.deploy_early",
@@ -5823,10 +5819,6 @@
                   "operator": "eq",
                   "value": false
                 }
-              ],
-              "requiresPreparation": [
-                "hook_private_talk",
-                "private_pact"
               ],
               "grantsPreparation": "palace_contact",
               "outcomeText": {
@@ -5873,7 +5865,7 @@
                 {
                   "path": "favor.liuchao.character.lv_zhi",
                   "operator": "gte",
-                  "value": 80
+                  "value": 20
                 },
                 {
                   "path": "pathReceipts.deploy_early",
@@ -5890,10 +5882,6 @@
                   "operator": "eq",
                   "value": false
                 }
-              ],
-              "requiresPreparation": [
-                "hook_private_talk",
-                "private_pact"
               ],
               "grantsPreparation": "hold_troops",
               "outcomeText": {

@@ -1508,7 +1508,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.sworn.0"
+            "value": "affinity.tiers.acquainted.0"
           },
           {
             "path": "pathReceipts.deploy_early",
@@ -1525,10 +1525,6 @@
             "operator": "eq",
             "value": false
           }
-        ],
-        "requiresPreparation": [
-          "hook_private_talk",
-          "private_pact"
         ],
         "grantsPreparation": "deploy_early",
         "outcomeText": {
@@ -1580,7 +1576,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.sworn.0"
+            "value": "affinity.tiers.acquainted.0"
           },
           {
             "path": "pathReceipts.deploy_early",
@@ -1597,10 +1593,6 @@
             "operator": "eq",
             "value": false
           }
-        ],
-        "requiresPreparation": [
-          "hook_private_talk",
-          "private_pact"
         ],
         "grantsPreparation": "palace_contact",
         "outcomeText": {
@@ -1652,7 +1644,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.sworn.0"
+            "value": "affinity.tiers.acquainted.0"
           },
           {
             "path": "pathReceipts.deploy_early",
@@ -1669,10 +1661,6 @@
             "operator": "eq",
             "value": false
           }
-        ],
-        "requiresPreparation": [
-          "hook_private_talk",
-          "private_pact"
         ],
         "grantsPreparation": "hold_troops",
         "outcomeText": {

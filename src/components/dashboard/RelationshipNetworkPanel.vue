@@ -143,8 +143,8 @@
                 </div>
                 <div class="detail-badges">
                   <span class="relationship-badge">{{ selectedPerson.与玩家关系 || '相识' }}</span>
-                  <span class="intimacy-badge" :class="getIntimacyClass(selectedPerson.好感度)" :title="getIntimacyTierDesc(selectedPerson.好感度)">
-                    {{ getIntimacyTierName(selectedPerson.好感度) }} {{ selectedPerson.好感度 || 0 }}
+                  <span class="intimacy-badge" :class="getIntimacyClass(selectedPerson.好感度)" :title="attitude ?? getIntimacyTierDesc(selectedPerson.好感度)">
+                    {{ attitude ?? getIntimacyTierName(selectedPerson.好感度) }} {{ selectedPerson.好感度 || 0 }}
                   </span>
                   <span class="race-badge">{{ selectedPerson.种族 || '人族' }}</span>
                   <span v-if="selectedPerson.势力归属" class="faction-badge">{{
@@ -985,7 +985,7 @@ import {
 } from 'lucide-vue-next';
 import { useUIStore } from '@/stores/uiStore';
 import { useCharacterStore } from '@/stores/characterStore';
-import { resolveCharacterPhases } from '@/modules/scenarioMods/characterPhases';
+import { attitudeLabelOf, resolveCharacterPhases } from '@/modules/scenarioMods/characterPhases';
 import { useGameStateStore } from '@/stores/gameStateStore';
 import { getMemoryTime, getMemoryEvent } from '@/utils/memoryUtils';
 import { isTavernEnv } from '@/utils/tavern';
@@ -1103,6 +1103,7 @@ const actionQueue = useActionQueueStore();
   const characterStore = useCharacterStore();
   const isLoading = ref(false);
   const selectedPerson = ref<NpcProfile | null>(null);
+  const attitude = computed(() => attitudeLabelOf(selectedPerson.value?.角色ID, selectedPerson.value?.好感度 || 0));
   const phaseDescriptions = computed(() => {
     const id = selectedPerson.value?.角色ID;
     return id ? resolveCharacterPhases(characterData.value, id).descriptions : [];

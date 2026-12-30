@@ -4,6 +4,8 @@
 
 Codex 在 `codex/pr-h-lvzhi-window` 已接入主库汉宫可选政治密约、跨拍兑现和旧档迁移，从 `3408754f` 起步并同步至 `7a439296`。不改定陶、汉线评分与 8095。验收见本批合同文档及 PR。
 
+**10:07 四档定案**　Codex 在 `fable/pr-h-four-tiers` 承接 [#325](https://github.com/walthack/XianTu/pull/325)（`10e8d8ff`），已接入实时态度、好感 20 起的长秋密约及汉线结算前 80 上限。探听、稳住仍为 40。见[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)和[汉线回放](tests/hanCoup.test.mjs)。未合并、未部署。
+
 ## 2026-12-30 唐线结局判定 PR 1
 
 Codex 在 `feat/tang-outcome-pr1-public-results`（基线 `3408754f`）已完成受限公开结果、回执、写保护及漏写恢复。[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)与[测试](tests/tangPublicResults.test.mjs)已补。正式包未登记事件，三拍与判档留待后续。

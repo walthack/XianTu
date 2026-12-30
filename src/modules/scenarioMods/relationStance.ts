@@ -17,6 +17,7 @@
  */
 
 import { stanceOf, tierOf, type AffinityStance } from './affinityLadder';
+import { attitudeLabelOf } from './characterPhases';
 import { formatStanceProfile } from './stanceProfiles';
 import { gateRelationClauses, weakestStanding, type RelationStanding } from './relationStanding';
 
@@ -68,12 +69,12 @@ export interface RelationStanceContext {
  */
 export function formatRelationStance(name: string, context: RelationStanceContext): string {
   const fav = Number(context.favorability) || 0;
-  const tier = tierOf(fav);
+  const attitude = attitudeLabelOf(context.gate?.characterId, fav) ?? tierOf(fav).name;
   const stance = context.stance ?? stanceOf(fav);
   const label = context.relationLabel ? `，关系标签「${context.relationLabel}」` : '';
   // 刻意不把 tier.gist（「已认定必须除掉你」这类）写进 LLM 合同：它不属于五个受限维度，
   // 措辞又比五条指引更强，实测会被当成第六条、更硬的指令使用。gist 只服务 UI 与文档。
-  const head = `【${name}·关系姿态·受限渲染合同】当前对玩家：${tier.name}（好感 ${fav}${label}）。只按以下五项调整表达：`;
+  const head = `【${name}·关系姿态·受限渲染合同】当前对玩家：${attitude}（好感 ${fav}${label}）。只按以下五项调整表达：`;
   // 角色专属形态（若有）：通用五维只说"哪些方面可以变"，专属条款说"这个人变成什么样"。
   // 没有它，高档会把所有角色拉向同一种温柔化——小紫会退化成恋爱脑，凝羽会开口示爱。
   const gate = context.gate;

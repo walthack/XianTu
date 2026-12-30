@@ -24455,7 +24455,31 @@
     },
     {
       "kind": "text",
+      "id": "phase.lv_zhi.cold",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "phase.lv_zhi.coup",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.friendly",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.private",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.wary",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

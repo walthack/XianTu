@@ -37,7 +37,7 @@ const STALE=['lcq.event.s02_04','lcq.event.ningyu_regicide_offer','lcq.event.sil
 
 test('正例：catalog.contractRevisions 与原表 12 条逐项、按顺序相同，note 已剥掉',()=>{
  assert.deepStrictEqual(P.CONTENT_PACKS.contractRevisions.slice(0, ORIGINAL.length),ORIGINAL);
- for(const r of P.CONTENT_PACKS.contractRevisions)assert.deepStrictEqual(Object.keys(r),['eventId','from','to',...(r.absenceMount?['absenceMount']:[])]);
+ for(const r of P.CONTENT_PACKS.contractRevisions)assert.deepStrictEqual(Object.keys(r),['eventId','from',...(r.priorFrom?['priorFrom']:[]),'to',...(r.absenceMount?['absenceMount']:[])]);
 });
 
 test('包文件：核心包 contract-revisions.json 与原表同序，两条已失效条目的 note 写明原样保留',async()=>{

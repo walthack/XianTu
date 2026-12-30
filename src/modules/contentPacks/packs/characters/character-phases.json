@@ -2,6 +2,26 @@
   "version": 1,
   "phases": [
     {
+      "id": "lv_zhi.attitude",
+      "actorId": "liuchao.character.lv_zhi",
+      "when": [],
+      "attitudeTiers": [
+        { "minTier": "nemesis", "textId": "phase.lv_zhi.wary" },
+        { "min": 0, "textId": "phase.lv_zhi.cold" },
+        { "minTier": "acquainted", "textId": "phase.lv_zhi.friendly" },
+        { "min": 50, "textId": "phase.lv_zhi.private" }
+      ]
+    },
+    {
+      "id": "lv_zhi.han_unsettled",
+      "actorId": "liuchao.character.lv_zhi",
+      "when": [
+        { "path": "line.han.outcome", "operator": "exists", "negate": true }
+      ],
+      "ceiling": 80,
+      "onAlreadyAbove": "keep"
+    },
+    {
       "id": "lv_zhi.coup",
       "actorId": "liuchao.character.lv_zhi",
       "stageId": "lyl.han_palace_endgame",

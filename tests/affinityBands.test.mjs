@@ -153,6 +153,8 @@ const WHO = 'liuchao.character.lv_zhi';
 
 test('触顶／触底通知：全局上下限截住时留一条，截成 0 也留；没截住不留；界面只取序号之后的', () => {
   const save = saveWith({ [WHO]: { 角色ID: WHO, 名字: '吕雉', 好感度: 98 } });
+  // 专测全局上限，先结束汉线的阶段上限。
+  save.世界.状态.剧本模组.flags = { 'line.han.outcome': 'resolved' };
   const { max, min } = N.affinity.range;
   assert.equal(P.affinityBoundSeq(save), 0);
   assert.deepEqual(P.settleAffinityDelta(save, WHO, 50, 5), { to: 55 }, '没截住：结果里没有 bound，也不留通知');

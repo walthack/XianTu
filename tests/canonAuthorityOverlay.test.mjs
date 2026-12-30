@@ -414,11 +414,11 @@ test('PR-H 无源树时以汉宫旧档回放本批 overlay，数字门槛与数�
   const conditions = copy.scenario.events.flatMap(e => e.playerCompletionContract?.actions || [])
     .flatMap(a => a.visibleWhen || []).filter(c => c.path === 'favor.liuchao.character.lv_zhi');
   assert.deepEqual(conditions.map(c => c.value), [
-    ...Array(2).fill('affinity.tiers.trusted.0'), ...Array(3).fill('affinity.tiers.sworn.0'),
+    ...Array(2).fill('affinity.tiers.trusted.0'), ...Array(3).fill('affinity.tiers.acquainted.0'),
   ]);
   resolveAffinityTierRefs(copy);
   assert.deepEqual(conditions.map(c => c.value), [
-    ...Array(2).fill(numbers.affinity.tiers.trusted[0]), ...Array(3).fill(numbers.affinity.tiers.sworn[0]),
+    ...Array(2).fill(numbers.affinity.tiers.trusted[0]), ...Array(3).fill(numbers.affinity.tiers.acquainted[0]),
   ]);
   assert.deepEqual(copy, builtin);
   for (const ref of ['affinity.tiers.sworn.2','affinity.tiers.unknown.0']) {
