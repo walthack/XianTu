@@ -7,7 +7,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
 test('all three player entry forms converge on the same preflight before AI generation', async () => {
   const source = await read('../src/components/dashboard/MainGamePanel.vue');
-  assert.match(source, /const judgementAction = composeJudgementAction\(inputText\.value, actionQueueText\)/);
+  assert.match(source, /const judgementAction = composeJudgementAction\(submittedText, actionQueueText\)/);
   assert.match(source, /buildLocalJudgementPreflight\(judgementAction, saveData, getNarrativeTurn\(saveData\)\)/);
   assert.match(source, /shouldSkipJudgementPreflight/);
   // 迁移第 3 步：意图模型返回结果（含空票）就跳过旧预检，修炼词不再是例外；识别失败才回落

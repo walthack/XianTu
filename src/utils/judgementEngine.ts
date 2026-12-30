@@ -57,13 +57,28 @@ export interface JudgementDifficultyPart {
   source: 'base' | 'dangerTier' | 'relation';
 }
 
+/** 主面板发卡时的行动快照。只用于续执行，不参与判定规则。 */
+export interface PanelActionContext {
+  text: string;
+  queueText: string;
+  queue: import('@/stores/actionQueueStore').GameAction[];
+  cultivation: import('@/modules/scenarioMods/actionTime').CultivationSelection | null;
+  selected: import('@/modules/scenarioMods/naturalIntentRouter').NaturalIntentSelection | null;
+  routed?: import('@/modules/scenarioMods/naturalIntentRouter').NaturalIntentSelection;
+  beatIntent?: { certainty: string; evidenceLength: number };
+  statusResolution?: import('@/modules/sceneModule/host/freeTextStatusSemantic').FreeTextStatusResolution;
+  refusals: string[];
+  others: number;
+}
+
 export interface JudgementProposal {
   id: string;
   status: 'pending';
   actionText: string;
   actionHash: string;
   /** 面板续执行数据。原话独立于判定用的模板，确认后锁骰，直到结算与消费一起发布。 */
-  panelInput?: string;
+  panelAction?: PanelActionContext;
+  panelInput?: string; // 旧卡仅供「换一种做法」取回草稿
   lockedRoll?: { roll: number; testOutcome?: JudgementOutcome };
   kind: JudgementKind;
   target?: string;
@@ -257,6 +272,7 @@ function normalizeProposal(raw: unknown): JudgementProposal | null {
     id: normalizeText(value.id),
     status: 'pending',
     actionText,
+    ...(value.panelAction ? { panelAction: clone(value.panelAction) } : {}),
     ...(typeof value.panelInput === 'string' ? { panelInput: value.panelInput } : {}),
     ...(value.lockedRoll && validRoll(value.lockedRoll.roll) ? { lockedRoll: {
         roll: value.lockedRoll.roll, ...(isOutcome(value.lockedRoll.testOutcome) ? { testOutcome: value.lockedRoll.testOutcome } : {}),
@@ -522,10 +538,10 @@ export function outcomeForTotal(total: number, difficulty: number): JudgementOut
   return 'critical_failure';
 }
 
-export function bindPanelInput(save: unknown, id: string, text: string) {
+export function bindPanelAction(save: unknown, id: string, action: PanelActionContext) {
   const state = getJudgementState(save);
   if (state.pending?.id !== id) throw new Error('判定卡已变化');
-  state.pending.panelInput = text;
+  state.pending.panelAction = clone(action);
   writeJudgementState(save, state);
 }
 

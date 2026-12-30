@@ -821,8 +821,9 @@ test('R2-1 界面接线：记行动排在「只提示点卡片」出口之后；
   const panel = await readFile(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
   const at = needle => { const i = panel.indexOf(needle); assert.ok(i >= 0, needle); return i; };
   assert.ok(at('intentHoldMessage.value = KEY_BEAT_CONFIRM_NOTICE') < at('noteJudgeBeat(saveData as any, routedAffinityJudge'));
-  assert.equal(panel.split('holdJudgeBeat(saveData as any)').length - 1, panel.split("toast.info('此行动存在风险，请先确认判定')").length - 1);
-  assert.equal(panel.split("toast.info('此行动存在风险，请先确认判定')").length - 1, 5);
+  assert.equal(panel.split('holdJudgeBeat(save as any)').length - 1, panel.split("toast.info('此行动存在风险，请先确认判定')").length - 1);
+  assert.equal(panel.split('await publishPanelCard(saveData, ').length - 1, 5);
+  assert.ok(at('bindPanelAction(save, id') < at('holdJudgeBeat(save as any)'));
   assert.ok(at('armJudgeBeat(armSave as any)') > panel.lastIndexOf("toast.info('此行动存在风险，请先确认判定')"), '生效排在最后一个等确认的出口之后');
   assert.ok(at('armJudgeBeat(armSave as any)') < at('const preTurnSave = '), '生效在发送之前');
   assert.equal(panel.split('releaseJudgeBeat(save as any, pendingJudgement.value.id)').length - 1, 2, '撤回、换做法');

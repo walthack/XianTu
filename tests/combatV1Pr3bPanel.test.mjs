@@ -400,7 +400,7 @@ test('候选接管时隐藏模式，初始化失败释放 busy，会话存储拒
 });
 
 // 执行实际面板的发送、出票、确认、续执行和 finally。模型、存储和与本例无关的展示模块离线替代。
-async function ordinaryPanel() {
+async function ordinaryPanel({ line = text, response = intent, cultivation, queue = [], queueText = '', reloadFirst = true } = {}) {
   const { readFileSync } = await import('node:fs');
   const ts = (await import('typescript')).default;
   const file = readFileSync(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
@@ -409,6 +409,11 @@ async function ordinaryPanel() {
   const compiled = ts.transpile(block, { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext });
   const h = panel(), cell = value => ({ value }), noop = () => {}, empty = () => [];
   h.live.busy = false;
+  if (cultivation) {
+    const save = h.read();
+    save.角色.属性.境界 = { 名称: mods.realm.levelName(1), 阶段: '中期', 当前进度: 30, 下一级所需: 100 };
+    h.game.loadFromSaveData(save);
+  }
   const messages = [], calls = [], saves = [], pendingJudgement = cell(null);
   const refreshPendingJudgement = () => { pendingJudgement.value = mods.judgement.getJudgementState(h.read()).pending; };
   const flags = {};
@@ -420,7 +425,8 @@ async function ordinaryPanel() {
     if (flags.failLock && pendingJudgement.value?.lockedRoll) throw Error('quota');
   };
   const context = {
-    ...mods.turn, ...mods.judgement, ...mods.router, ...mods.config,
+    ...mods.turn, ...mods.judgement, ...await load('../src/modules/scenarioMods/actionTime.ts'),
+    persistJudgementSave: next => h.ops.publish(next), notePlayerText: noop, ...mods.router, ...mods.config,
     ...await load('../src/modules/scenarioMods/affinityJudge.ts'),
     ...await load('../src/utils/judgementPreflight.ts'), ...await load('../src/utils/saveTurnRollback.ts'),
     ...await load('../src/utils/actionGate.ts'),
@@ -428,19 +434,22 @@ async function ordinaryPanel() {
     sceneModuleEnabled: () => true, sceneGenerationId: () => 'offline',
     transport: { runGameModelModule: async () => {
       calls.push('judge');
-      return { raw: JSON.stringify({ combat: { ...combat, escalate: false }, intent }) };
+      return { raw: JSON.stringify(cultivation ? response : { combat: { ...combat, evidence: line.trim(), escalate: false }, intent: response }) };
     } },
     hasActiveCharacter: cell(true), isAIProcessing: { get value() { return h.live.busy; } },
     uiStore: { get isAIProcessing() { return h.live.busy; }, setAIProcessing(value) { h.live.busy = value; },
       setStreamingContent: noop, setCurrentGenerationId: noop, resetStreamingState: noop },
     turnLedger: {}, beginTurn: noop, signalTurnComplete: noop, currentDiagnosticTurnId: noop,
     persistAIProcessingState: noop, sealDiagnosticTurn: noop, beginBeatStallProbe: noop, finishBeatStallProbe: noop,
-    aiResetToken: 0, inputText: cell(text), combatMode: cell('dialogue'), selectedScenarioEngineAction: cell(null),
+    aiResetToken: 0, inputText: cell(line), combatMode: cell('dialogue'), selectedScenarioEngineAction: cell(null),
     lastSelectedActionOption: cell(''), keyBeatConfirmedByCard: false, scenarioGameOver: cell(null),
     playtestFinished: cell(false), intentHoldMessage: cell(''), freeActionReceipts: cell([]),
-    branchDecision: cell(null), pendingJudgement, selectedCultivationTime: cell(null), refreshPendingJudgement,
+    branchDecision: cell(null), pendingJudgement, selectedCultivationTime: cell(cultivation ? { text: line, selection: cultivation } : null), refreshPendingJudgement,
     toast: Object.fromEntries(['info','success','warning','error'].map(k => [k, m => messages.push([k,m])])),
-    actionQueue: { getActionPrompt: () => '', pendingActions: [], clearActions: noop },
+    actionQueue: {
+      pendingActions: structuredClone(queue), getActionPrompt() { return this.pendingActions.length ? queueText : ''; },
+      removeAction(id) { this.pendingActions = this.pendingActions.filter(a => a.id !== id); },
+    },
     resolveBeatText: noop, stageDepartureOffer: cell(null), reconcileNaturalIntentMetadata: noop,
     BUILTIN_SCENARIO_MODS: [], applyBeatDeadlines: noop, calculateAgeFromBirthdate: () => 20,
     resolveStoryEventActionFromText: noop, resolveWuyuanOpenWorldSelectionFromText: noop,
@@ -470,6 +479,9 @@ async function ordinaryPanel() {
       } },
     bidirectionalSystem: { async processPlayerAction(message, _character, options) {
       calls.push(options.playerIntentText);
+      flags.message = message;
+      flags.selections = options.cultivationSelections;
+      flags.beat = runtimeOf(h.read()).affinityJudge?.beat;
       if (flags.background) {
         const newer = h.read();
         runtimeOf(newer).background = '新进度';
@@ -488,13 +500,15 @@ async function ordinaryPanel() {
   };
   const api = Function(...Object.keys(context), compiled + '\nreturn {sendMessage, executePendingJudgement};')(...Object.values(context));
   await api.sendMessage();
-  assert.equal(pendingJudgement.value?.panelInput, text, JSON.stringify(messages));
+  assert.equal(pendingJudgement.value?.panelAction?.text, line, JSON.stringify(messages));
   function reload() {
     h.game.loadFromSaveData(JSON.parse(JSON.stringify(h.read())));
     context.inputText.value = '';
+    context.actionQueue.pendingActions = [];
+    context.selectedCultivationTime.value = null;
     refreshPendingJudgement();
   }
-  reload();
+  if (reloadFirst) reload();
   return { ...h, ...api, reload, calls, messages, flags, saves, context, pendingJudgement };
 }
 
@@ -519,11 +533,18 @@ test('普通行动整链：读档空框确认，锁骰写盘失败后手动保�
 });
 
 test('普通行动整链：后台同槽写入后叙事失败不回滚，不声称成功', async () => {
-  const h = await ordinaryPanel();
+  const h = await ordinaryPanel({ reloadFirst: false });
   Object.assign(h.flags, { background: true, failStory: true });
   await h.executePendingJudgement('success');
   assert.equal(h.flags.aborted, true, JSON.stringify(h.messages));
   assert.equal(runtimeOf(h.read()).background, '新进度');
+  assert.equal(h.context.inputText.value, '');
+  assert.match(JSON.stringify(h.messages), /已结算.*叙事中断/);
+  await h.sendMessage();
+  await h.executePendingJudgement();
+  assert.deepEqual(h.calls, ['judge', text.trim()]);
+  assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 90);
+  assert.equal(mods.judgement.getJudgementState(h.read()).recent.length, 1);
   assert.deepEqual(h.saves, []);
   assert.doesNotMatch(JSON.stringify(h.messages), /已撤回|已保存/);
 });
@@ -544,5 +565,75 @@ test('普通行动整链：最终保存和撤回写盘失败均明确报错，�
       assert.equal(mods.judgement.getJudgementState(h.read()).recent.at(-1).roll, roll);
       assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 90);
     }
+  }
+});
+
+test('模型风险卡读档沿用原话和队列，失败锁骰恢复后不再问意图，原好感行动生效', async () => {
+  const line = '  我向王哲说明来意。 ';
+  const response = { ...intent, tickets: [], risk: 'social', riskEv: '说明来意' };
+  const queueText = '【操作】整理背包';
+  const h = await ordinaryPanel({ line, response, queueText, queue: [{ type: 'custom', id: 'old', timestamp: 8 }] });
+  assert.equal(h.pendingJudgement.value.kind, 'social');
+  assert.equal(h.pendingJudgement.value.authorityReceipt, undefined);
+  const id = h.pendingJudgement.value.id;
+  h.flags.failLock = true;
+  await h.executePendingJudgement('failure');
+  const locked = h.pendingJudgement.value.lockedRoll;
+  h.reload();
+  h.context.inputText.value = '下一句';
+  h.context.actionQueue.pendingActions.push({ id: 'new' });
+  h.flags.failLock = false;
+  await h.executePendingJudgement('success');
+  assert.deepEqual(h.calls, ['judge', line.trim()], JSON.stringify(h.messages));
+  assert.ok(h.flags.message.includes(queueText));
+  assert.equal(h.flags.beat.judgementId, id);
+  assert.ok(h.flags.beat.armed && h.flags.beat.failed);
+  assert.equal(mods.judgement.getJudgementState(h.read()).recent.at(-1).roll, locked.roll);
+  assert.equal(h.context.inputText.value, '下一句');
+  assert.deepEqual(h.context.actionQueue.pendingActions, [{ id: 'new' }]);
+});
+
+test('自修卡读档和撤回后保留 60 天与队列选择，计时使用原 actionId', async () => {
+  const line = '我闭关修炼';
+  const cultivation = { kind: 'cultivation', days: 60, actionId: 'chosen' };
+  const queued = { kind: 'cultivation', days: 7, actionId: 'queued' };
+  const response = { ...intent, tickets: [ticket('solo', 'train', null, { evidence: '修炼' })] };
+  const h = await ordinaryPanel({ line, cultivation, response, queueText: '【操作】行功',
+    queue: [{ id: 'q', timestamp: 6, type: 'cultivate', cultivation: queued }] });
+  assert.equal(h.pendingJudgement.value.authorityReceipt.variant, 'train');
+  h.flags.failStory = true;
+  await h.executePendingJudgement('success');
+  assert.deepEqual(h.flags.selections, [queued, cultivation]);
+  const roll = h.pendingJudgement.value.lockedRoll.roll;
+  h.reload();
+  h.flags.failStory = false;
+  await h.executePendingJudgement('failure');
+  assert.deepEqual(h.flags.selections, [queued, cultivation]);
+  const result = mods.judgement.getJudgementState(h.read()).recent.at(-1);
+  assert.equal(result.roll, roll);
+  assert.equal(result.outcome, 'success');
+  assert.deepEqual(h.calls, ['judge', line, line]);
+  const save = h.read();
+  h.context.settleActionTime(save, {}, { timeActionId: 'story', cultivationSelections: h.flags.selections }, {}, false, false);
+  const receipts = save.系统.扩展.actionTime.receipts;
+  assert.equal(receipts['cultivation:chosen'].minutes, 60 * 1440);
+  assert.equal(receipts['cultivation:queued'].minutes, 7 * 1440);
+});
+
+test('行动上下文缺失或不完整时保留判定和好感候选，不读输入框替代', async () => {
+  const h = await ordinaryPanel();
+  const card = h.pendingJudgement.value;
+  for (const patch of [{ text: '' }, { queue: null }, { cultivation: { kind: 'cultivation', days: 60 } }]) {
+    const save = h.read();
+    mods.judgement.bindPanelAction(save, card.id, { ...card.panelAction, ...patch });
+    h.game.loadFromSaveData(save);
+    h.context.inputText.value = '不应使用的草稿';
+    await h.executePendingJudgement('success');
+    const state = mods.judgement.getJudgementState(h.read());
+    assert.equal(state.pending.id, card.id);
+    assert.equal(state.pending.lockedRoll, undefined);
+    assert.equal(state.recent.length, 0);
+    assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 100);
+    assert.match(h.messages.at(-1)[1], /资料不完整/);
   }
 });

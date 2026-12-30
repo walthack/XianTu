@@ -46,8 +46,9 @@ test('s02_04 点心铺：有风险的手打原话出常规判定卡；叙事后�
 });
 
 test('MainGamePanel：拍子判定的开放世界应对不再走本地捷径', () => {
+  assert.match(panel, /let routedBeatIntent = resumed\?\.beatIntent/);
   assert.match(panel, /isBeatJudgedOpenWorldAction\(routedBeatIntent, routedIntentAction\)/);
-  assert.match(panel, /rememberBeatOpenWorldJudgement\(\{ judgementId: proposal\.id/);
+  assert.match(panel, /routed: routedIntentAction, beatIntent: routedBeatIntent/);
   assert.match(panel, /\|\| \(beatOpenWorldAction && !exactSelectedOpenWorldAction\)\n\s+\? undefined/, 'beat 判中的不进 resolvedOpenWorldAction（即不设 options.openWorldAction）');
   assert.match(panel, /settleBeatOpenWorldAfterNarrative\(settleSave as any, selection\)/);
   assert.match(panel, /await settleBeatOpenWorldTurn\(beatOpenWorldAction, persistBeforeNarrative\);\n\s+ordinarySession\?\.check\(\);\n\s+await tickEncounterAfterTurn\(aiResponse, persistBeforeNarrative\)/);
