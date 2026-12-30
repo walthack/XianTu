@@ -60,8 +60,8 @@ test('save-chain timestamps stamp both display fields', async () => {
 test('localOnly metadata writes never call remote save-storage', async () => {
   const source = await import('node:fs/promises').then(fs => fs.readFile(new URL('../src/utils/indexedDBManager.ts', import.meta.url), 'utf8'));
   assert.match(source, /if \(options\.localOnly\) \{/);
-  assert.match(source, /saveCharacters\(root\.角色列表, \{ localOnly: true(?:, waitForCommit)? \}\)/);
-  assert.match(source, /saveActiveSave\(root\.当前激活存档, \{ localOnly: true(?:, waitForCommit)? \}\)/);
+  assert.match(source, /saveCharacters\(root\.角色列表, \{ localOnly: true \}\)/);
+  assert.match(source, /saveActiveSave\(root\.当前激活存档, \{ localOnly: true \}\)/);
   assert.match(source, /const remoteSaved = options\.localOnly\s*\? false/);
 });
 

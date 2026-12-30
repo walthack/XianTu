@@ -1,11 +1,5 @@
 import { GAME_NUMBERS } from '../numbers';
 
-export class WorkingSlotError extends Error {
-  constructor(cause?: unknown) {
-    super('未能转入战斗工作槽，战前存档已保留', { cause });
-  }
-}
-
 /** 存档槽操作（由角色商店提供）；拆出来便于测试。 */
 export interface PreBattleSlotOps {
   activeSlot(): string | null | undefined;
@@ -23,14 +17,8 @@ export async function writePreBattleSave(ops: PreBattleSlotOps): Promise<{ slot:
   const working = String(cfg.workingSlotName);
   let movedTo: string | undefined;
   if (ops.activeSlot() === slot) {
-    try {
-      await ops.saveToSlot(working);
-      ops.setActiveSlot(working);
-    } catch (error) {
-      // lcq-allow: 强制迁移失败必须中止开战，不能按可选备份失败处理。
-      throw new WorkingSlotError(error);
-    }
-    if (ops.activeSlot() !== working) throw new WorkingSlotError();
+    await ops.saveToSlot(working);
+    ops.setActiveSlot(working);
     movedTo = working;
   }
   await ops.saveToSlot(slot);

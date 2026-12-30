@@ -38,8 +38,6 @@ export function nextOutOfSaveSalt(s: SaltStore | undefined = store()): number {
 export function reseedActiveSceneAfterLoad(save: any, s: SaltStore | undefined = store()): boolean {
   const ext = readExt(save);
   const st = ext.active?.state as any;
-  // 回合制续打沿用开战种子、游标和待确认单。旧场面仍沿用读档换种子的规则。
-  if (st?.playMode === 'turn_menu') return false;
   if (!st || typeof st.seed !== 'number') return false;
   st.seed = (mix32((st.seed >>> 0) ^ nextOutOfSaveSalt(s)) >>> 0);
   writeExt(save, ext);

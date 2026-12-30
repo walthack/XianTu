@@ -374,7 +374,6 @@ export const useCharacterStore = defineStore('characterV3', () => {
    * 确保任何修改后都能持久化
    */
   const commitMetadataToStorage = async (options?: {
-    waitForCommit?: boolean;
     localOnly?: boolean;
     mutatedProfileIds?: string[];
   }): Promise<void> => {
@@ -395,7 +394,6 @@ export const useCharacterStore = defineStore('characterV3', () => {
 
       // 隔离试玩只写本机；远端活动指针与正式角色元数据保持进入试玩前的样子。
       await storage.saveRootData(metadataRoot, {
-        waitForCommit: options?.waitForCommit,
         localOnly: shouldSkipRemoteRootPersist({
           root: metadataRoot,
           localOnly: options?.localOnly,
@@ -1474,20 +1472,16 @@ export const useCharacterStore = defineStore('characterV3', () => {
    * [核心改造] 保存当前游戏进度到激活的存档槽
    * 使用分片加载替代完整SaveData
    */
-  const saveCurrentGame = async (options?: { notifyIfNoActive?: boolean; throwOnFailure?: boolean }) => {
-    // 宿主须在同一同步段内锁定目标槽与数据，不能等初始化后再取另一个激活档。
-    if (options?.throwOnFailure && !initialized.value) throw new Error('存档尚未初始化');
+  const saveCurrentGame = async (options?: { notifyIfNoActive?: boolean }) => {
     if (!initialized.value) {
       await initializeStore();
     }
-    const pointer = rootState.value.当前激活存档;
-    const active = options?.throwOnFailure && pointer ? { ...pointer } : pointer;
+    const active = rootState.value.当前激活存档;
     const profile = activeCharacterProfile.value;
     const slot = activeSaveSlot.value;
     const gameStateStore = useGameStateStore();
 
     if (!active || !profile || !slot) {
-      if (options?.throwOnFailure) throw new Error('没有激活的存档');
       if (options?.notifyIfNoActive && gameStateStore.isGameLoaded) {
         toast.error('没有激活的存档，无法保存！', { id: 'save-no-active' });
       }
@@ -1552,7 +1546,6 @@ export const useCharacterStore = defineStore('characterV3', () => {
 
       // 3. 🔥 核心变更：将巨大的SaveData独立保存到IndexedDB
       await storage.saveSaveData(active.角色ID, active.存档槽位, currentSaveData, {
-        waitForCommit: options?.throwOnFailure,
         localOnly: profile.隔离试玩信息?.localOnly === true,
       });
       console.log('[13] IndexedDB保存完成')
@@ -1580,7 +1573,7 @@ export const useCharacterStore = defineStore('characterV3', () => {
         }
         profile.存档列表['云端修行'] = slot;
       }
-      await commitMetadataToStorage({ waitForCommit: options?.throwOnFailure });
+      await commitMetadataToStorage();
 
       // 6. 云端同步（联机模式）
       if (profile.模式 === '联机') {
@@ -1633,7 +1626,7 @@ export const useCharacterStore = defineStore('characterV3', () => {
             };
           }
 
-          await commitMetadataToStorage({ waitForCommit: options?.throwOnFailure });
+          await commitMetadataToStorage();
         } catch (error) {
           debug.warn('角色商店', '云端同步失败（联机模式）', error);
           const errorOnlineSlot = getOnlineSaveSlot(profile);
@@ -1643,7 +1636,7 @@ export const useCharacterStore = defineStore('characterV3', () => {
               版本: errorOnlineSlot.云端同步信息?.版本 || 1,
               需要同步: true,
             };
-            await commitMetadataToStorage({ waitForCommit: options?.throwOnFailure });
+            await commitMetadataToStorage();
           }
         }
       }
@@ -1651,9 +1644,7 @@ export const useCharacterStore = defineStore('characterV3', () => {
       debug.log('角色商店', `存档【${slot.存档名}】元数据已更新`);
 
     } catch (error) {
-      // lcq-allow: 严格写入交宿主报告内存断点，其他调用沿用保存失败提示。
       debug.error('角色商店', '存档保存过程出错', error);
-      if (options?.throwOnFailure) throw error;
       const errorMessage = error instanceof Error ? error.message : '未知错误';
       toast.error(`存档保存失败：${errorMessage}`, { id: saveId });
     }
@@ -1878,7 +1869,7 @@ export const useCharacterStore = defineStore('characterV3', () => {
    * 注意：
    * - "上次对话"是特殊存档，用于对话回滚
    */
-  const saveToSlot = async (slotName: string, options?: { waitForCommit?: boolean }): Promise<void> => {
+  const saveToSlot = async (slotName: string): Promise<void> => {
     const active = rootState.value.当前激活存档;
     const profile = activeCharacterProfile.value;
 
@@ -1966,16 +1957,15 @@ export const useCharacterStore = defineStore('characterV3', () => {
       }
 
       // 🔥 关键：保存到角色的存档列表中（不受当前激活存档影响）
-      // 战前备份和工作槽等事务提交再发布，普通存档沿用原顺序。
-      if (!options?.waitForCommit) targetSlotList[slotName] = newSlotData;
+      targetSlotList[slotName] = newSlotData;
+
+      // 🔥 新架构：将大的存档数据独立保存
       await storage.saveSaveData(active.角色ID, slotName, currentSaveData, {
-        waitForCommit: options?.waitForCommit,
         localOnly: profile.隔离试玩信息?.localOnly === true,
       });
 
-      if (options?.waitForCommit) targetSlotList[slotName] = newSlotData;
       // 5. 保存到本地存储
-      await commitMetadataToStorage(options);
+      await commitMetadataToStorage();
 
       debug.log('角色商店', `✅ 已保存到存档槽位: ${slotName}`);
     } catch (error) {
