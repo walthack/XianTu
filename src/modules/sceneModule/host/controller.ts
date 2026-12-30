@@ -45,9 +45,19 @@ import { applyWriteBack, syncSceneStatuses } from './writeback';
 import { combatLoseHeadline, combatResult, withCombatHeadline, writeCombatResult } from './combatWriteback';
 import { logEvent } from '@/modules/diagnostics/log';
 
+interface JudgeBinding {
+  judge: CombatJudge;
+  /**
+   * PR3b 必接。用宿主当前角色、槽位、重置令牌和存档版本核对 expected。
+   * 首次为入口 source，写入后为本请求发布的断点。切档、重载同内容或其他写入均须失效。
+   * toSaveData 每次返回副本时须沿用宿主单回合互斥，或用请求序号让旧请求失效。
+   * persist 必须在发布时同步验版并登记新版本，不能在 await 后认领当时的任意新档。
+   */
+  isCurrentSave: (expected: SaveData) => boolean;
+}
 export interface HostDeps {
   /** 旧布尔入口接收回合制原话时也必须明确指定模式和裁判。需要完整回执时直接调 submitJudgedTurn。 */
-  turnJudge?: { mode: CombatInput['mode']; judge: CombatJudge };
+  turnJudge?: JudgeBinding & { mode: CombatInput['mode'] };
   persist: (save: SaveData) => Promise<void>;
   askIntent?: (request: ModelRequest) => Promise<string>;
   /** signal：场面描写超出 combat.narrationBudget 时掐断请求。 */
@@ -96,30 +106,44 @@ function appendHistory(save: SaveData, text: string, playerText = '', image?: st
   acknowledgeStageEntryPresentation(save,runtimeOf(save)?.modId);
   const rows = history(save); rows.push({ type: 'gm', role: 'assistant', content: text, time: '', userIntent: playerText, actionOptions: [], ...(image ? { image } : {}) }); return rows.length - 1;
 }
-export type JudgeDeps = HostDeps & { judge: CombatJudge };
+export type JudgeDeps = HostDeps & JudgeBinding;
 export type OpenReceipt = JudgeFailure | { ok: true; opened: boolean; verdict: EscalationVerdict };
+
+// 沿用确认卡的对象身份防重放。同档不同原话不能共用裁决，后发请求使前一份失效。
+// 宿主可整档替换或返回副本，故还须独立核对当前存档版本。
+const latestJudges = new WeakMap<SaveData, symbol>();
+function beginJudge(source: SaveData, deps: JudgeDeps) {
+  if (!deps.isCurrentSave?.(source)) return;
+  const token = Symbol();
+  latestJudges.set(source, token);
+  return (expected = source) => latestJudges.get(source) === token && deps.isCurrentSave(expected);
+}
 
 /** 非战斗态独立入口。opened 为真时，调用方不再结算原自由行动票（主面板接线属 PR3b）。 */
 export async function openProvokedScene(source: SaveData, input: CombatInput, deps: JudgeDeps): Promise<OpenReceipt> {
   input = { ...input };
   const initial = cloneSave(source);
   if (activeScene(initial)) return { ok: false, code: 'scene_changed', input };
+  const current = beginJudge(source, deps);
+  if (!current) return { ok: false, code: 'scene_changed', input };
   const request = escalationRequest(initial, input);
-  const isCurrent = (save: SaveData) => !activeScene(save) && runtimeOf(save).worldTurn === runtimeOf(initial).worldTurn &&
+  const sameScene = (save: SaveData) => !activeScene(save) && runtimeOf(save).worldTurn === runtimeOf(initial).worldTurn &&
     JSON.stringify(escalationRequest(save, input)) === JSON.stringify(request);
   const answer = await askJudge(request, deps.judge, validateEscalation);
   checkAbort(deps);
+  if (!current()) return { ok: false, code: 'scene_changed', input };
   if (!answer.ok) return answer;
   let save = cloneSave(source);
-  if (!isCurrent(save)) return { ok: false, code: 'scene_changed', input };
+  if (!sameScene(save)) return { ok: false, code: 'scene_changed', input };
   const { verdict, contract: c } = answer.value;
   if (!c) return { ok: true, opened: false, verdict };
   if (deps.beforeCombat && GAME_NUMBERS.combat.preBattleSave.enabled) {
     try { await deps.beforeCombat(source); }
     catch (error) { logError('LCQ-SAV-021', error, { detail: { contractId: c.meta.id } }); }
     checkAbort(deps);
+    if (!current()) return { ok: false, code: 'scene_changed', input };
     save = cloneSave(source);
-    if (!isCurrent(save)) return { ok: false, code: 'scene_changed', input };
+    if (!sameScene(save)) return { ok: false, code: 'scene_changed', input };
   }
   const ext = readExt(save);
   const { state } = beginScene(c, { loadout: moveLoadoutOf(save) });
@@ -135,13 +159,13 @@ export async function openProvokedScene(source: SaveData, input: CombatInput, de
   return { ok: true, opened: true, verdict };
 }
 
-// 【已定案】代价由模型选。刷新同名状态沿用原账来源，稀有增益沿用对应的回合时钟。
-function bindCostSource(save: SaveData, c: Contract, prior: ActiveScene, current: ActiveScene, statusId?: string): void {
+// 【已定案】代价由模型选。刷新归属由 applyStatus 处理，宿主只绑定稀有增益的回合时钟。
+function bindCostSource(save: SaveData, c: Contract, current: ActiveScene, statusId?: string): void {
   if (!statusId) return;
   const pc = playerParty(c)!.id;
   const row = current.state.statuses[pc].find(item => item.id === statusId);
   if (!row) return;
-  const source = bindRareBuffSource(save, statusId) ?? prior.state.statuses[pc].find(item => item.id === statusId)?.originScene;
+  const source = bindRareBuffSource(save, statusId);
   if (source !== undefined) row.originScene = source;
 }
 
@@ -163,8 +187,11 @@ export async function submitJudgedTurn(source: SaveData, input: CombatInput, dep
   const c = prior && sceneContractById(prior.contractId);
   if (!prior || !c || prior.phase !== 'fighting' || prior.state.status !== 'engaged' || prior.state.playMode !== 'turn_menu' || prior.pending || prior.choice)
     return { ok: false, code: 'scene_changed', input };
+  const current = beginJudge(source, deps);
+  if (!current) return { ok: false, code: 'scene_changed', input };
   const answer = await askJudge(turnRequest(c, prior, input), deps.judge, validateTurn);
   checkAbort(deps);
+  if (!current()) return { ok: false, code: 'scene_changed', input };
   if (!answer.ok) return answer;
   const save = cloneSave(source);
   expireRareEncounters(save);
@@ -174,7 +201,7 @@ export async function submitJudgedTurn(source: SaveData, input: CombatInput, dep
   alignContract(save, a, c);
   // 因子只从存档与合同取，原话不传给旧识别、因子选取、固定回复或日志分类器。
   const receipt = settleFreeTurn(c, a.state, sceneContext(save, c), input, answer.value);
-  bindCostSource(save, c, prior, a, receipt.effect.cost.status);
+  bindCostSource(save, c, a, receipt.effect.cost.status);
   syncSceneStatuses(save, c, a.state);
   if (settleDownedAfterHostSync(c, a.state)) receipt.outcome = a.state.outcome;
   if (receipt.verdict.consumeBeat) checkBeatLimit(c, a.state);
@@ -186,6 +213,7 @@ export async function submitJudgedTurn(source: SaveData, input: CombatInput, dep
   checkpointTurn(save, ext, receipt.verdict.consumeBeat);
   await deps.persist(save);
   checkAbort(deps);
+  if (!current(save)) return { ok: false, code: 'scene_changed', input };
   if (a.state.outcome) await closeHost(save, ext, c, deps);
   return { ok: true, receipt };
 }
@@ -263,8 +291,8 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
   if (a?.state.playMode === 'turn_menu' && a.state.status === 'engaged') {
     // 不让缺失适配器或坏回包的原话掉回旧识别，也不返回 false 让外层拿同一句推进剧情。
     if (!deps.turnJudge) throw Object.assign(new Error('scene_judge_required'), { text });
-    const { mode, judge } = deps.turnJudge;
-    const result = await submitJudgedTurn(source, { mode, text }, { ...deps, judge });
+    const { mode, judge, isCurrentSave } = deps.turnJudge;
+    const result = await submitJudgedTurn(source, { mode, text }, { ...deps, judge, isCurrentSave });
     if (!result.ok) throw Object.assign(new Error(result.code), result);
     return true;
   }

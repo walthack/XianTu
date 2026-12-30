@@ -28,11 +28,17 @@ const rolled = {
 };
 function harness(save = makeSave({ present: [WANG_ZHE] })) {
   const writes = [];
+  const published = new WeakMap();
   return {
     get save() { return save; },
+    reload() { save = json(save); },
     get active() { return activeScene(save); },
     writes,
-    deps: judge => ({ judge, persist: async next => { save = json(next); writes.push(save); } }),
+    deps: judge => ({
+      judge,
+      isCurrentSave: expected => expected === save || published.get(expected) === save,
+      persist: async next => { save = json(next); published.set(next, save); writes.push(save); },
+    }),
   };
 }
 async function open(h, verdict = escalation) {
@@ -315,7 +321,7 @@ test('通用入口在回合制战中同样绕开旧识别，不允许缺失适�
   const legacy = async () => { oldCalls++; throw Error('unexpected'); };
   const deps = { ...h.deps(), askIntent: legacy, askNarrative: legacy };
   await assert.rejects(host.submitSceneInput(h.save, input.text, deps), { message:'scene_judge_required', text:input.text });
-  const submit = judge => host.submitSceneInput(h.save, input.text, { ...deps, turnJudge:{ mode: input.mode, judge } });
+  const submit = judge => host.submitSceneInput(h.save, input.text, { ...deps, turnJudge:{ mode: input.mode, judge, isCurrentSave: deps.isCurrentSave } });
   await assert.rejects(submit(async () => null), { code:'judge_failed', input });
   assert.equal(h.writes.length,1);
   assert.equal(await submit(async () => direct({ consumeBeat:false })),true);
@@ -376,6 +382,42 @@ test('战前带入的状态保留来源和期限，同名刷新不冒充本场�
     assert.equal(rows[0].sourceScene, record.sourceScene);
     assert.equal(rows[0].expiresAt, record.expiresAt);
   }
+});
+
+test('跨 ID 刷新以实际末级为准，断点及读档收束均保留战前来源和原期限', async () => {
+  for (const [prior, cost] of [['dying','poisoned'], ['unconscious','wound.soul'], ['unconscious','drunk']]) {
+    const h = harness();
+    const { record } = mods.actorStatus.applyActorStatus(h.save, playerId, prior, { sourceId: 'prior', minutes: 333 });
+    await open(h);
+    const { receipt } = await costTurn(h, cost);
+    assert.equal(receipt.outcome.kind, 'lose');
+    assert.ok(receipt.statusEvents.some(e => e.op === 'refresh' && e.status === prior));
+    const resumed = harness(json(h.writes.at(-2)));
+    assert.equal(resumed.active.state.status, 'decided');
+    assert.equal(resumed.active.state.statuses.pc.find(s => s.id === prior).originScene, record.sourceScene);
+    const check = save => {
+      const rows = playerRows(save).filter(r => r.statusId === prior);
+      assert.equal(rows.length, 1);
+      for (const key of ['sourceScene','appliedAt','expiresAt']) assert.equal(rows[0][key], record[key]);
+      assert.ok(save.角色.效果.some(e => e.来源 === record.sourceScene && e.状态名称 === record.label));
+    };
+    check(resumed.save);
+    await host.finishScene(resumed.save, resumed.deps());
+    check(resumed.save);
+    assert.deepEqual(resumed.save, h.save);
+  }
+});
+
+test('战前低阶状态真正升级倒地时不继承旧来源，重伤继续后无本场倒地残留', async () => {
+  const h = harness();
+  mods.actorStatus.applyActorStatus(h.save, playerId, 'poisoned', { sourceId: 'prior' });
+  await open(h);
+  const { receipt } = await costTurn(h, 'poisoned');
+  assert.ok(receipt.statusEvents.some(e => e.op === 'upgrade' && e.status === 'dying'));
+  assert.equal(activeScene(h.writes.at(-2)).state.statuses.pc.find(s => s.id === 'dying').originScene, undefined);
+  assert.equal(h.active, null);
+  assert.equal(playerRows(h.save).some(r => r.statusId === 'dying'), false);
+  assert.ok(playerRows(h.save).some(r => r.statusId === turnMenuConfig().dynamicBattle.recoveryStatus));
 });
 
 const leopard = await load('../src/modules/scenarioMods/whiteTailLeopard.ts');
@@ -461,4 +503,95 @@ test('战前存档回调等待期间场景变化，回调返回后不再开战�
   assert.equal(backups, 1);
   assert.deepEqual(result, { ok: false, code: 'scene_changed', input });
   assert.equal(h.writes.length, 0);
+});
+
+const changed = { ok: false, code: 'scene_changed', input };
+test('战中两份裁决乱序返回，先发请求不能覆盖后发请求已落档的拍数、骰位和伤势', async () => {
+  const h = harness();
+  await open(h);
+  let resolveOld;
+  const old = host.submitJudgedTurn(h.save, input, h.deps(() => new Promise(resolve => { resolveOld = resolve; })));
+  const cost = effect({ cost: { text: '受伤', status: 'wound.soul' } });
+  const fresh = await host.submitJudgedTurn(h.save, { ...input, text: '再试' },
+    h.deps(async () => ({ ...rolled, success: cost, failure: cost })));
+  assert.equal(fresh.ok, true);
+  const saved = h.save;
+  assert.equal(h.active.state.cursors.action, 1);
+  assert.equal(h.active.state.beat, 2);
+  assert.ok(playerRows(saved).some(r => r.statusId === 'wound.soul'));
+  resolveOld(direct());
+  assert.deepEqual(await old, changed);
+  assert.equal(h.save, saved);
+  assert.equal(h.writes.length, 2);
+});
+
+test('开战裁决乱序，后发不升级即使未写档也使前一份开战请求失效', async () => {
+  const h = harness();
+  let resolveOld, backups = 0;
+  const old = host.openProvokedScene(h.save, input, {
+    ...h.deps(() => new Promise(resolve => { resolveOld = resolve; })),
+    beforeCombat: async () => { backups++; },
+  });
+  const fresh = await host.openProvokedScene(h.save, input, h.deps(async () => ({ ...escalation, escalate: false })));
+  assert.equal(fresh.opened, false);
+  resolveOld(escalation);
+  assert.deepEqual(await old, changed);
+  assert.equal(backups, 0);
+  assert.equal(h.writes.length, 0);
+});
+
+test('等裁判时重载内容相同的存档，开战、不升级和战中输入全部失效', async () => {
+  for (const answer of [escalation, { ...escalation, escalate: false }, direct()]) {
+    const h = harness();
+    const fighting = !('escalate' in answer);
+    if (fighting) await open(h);
+    const submit = fighting ? host.submitJudgedTurn : host.openProvokedScene;
+    let backups = 0;
+    const result = await submit(h.save, input, {
+      ...h.deps(async () => { await Promise.resolve(); h.reload(); return answer; }),
+      beforeCombat: async () => { backups++; },
+    });
+    assert.deepEqual(result, changed);
+    assert.equal(backups, 0);
+    assert.equal(h.writes.length, fighting ? 1 : 0);
+  }
+});
+
+test('战前回调期间切档不再开战，判负断点发布后切档也不再收束写回', async () => {
+  const h = harness();
+  let backups = 0;
+  const result = await host.openProvokedScene(h.save, input, {
+    ...h.deps(async () => escalation),
+    beforeCombat: async () => { backups++; await Promise.resolve(); h.reload(); },
+  });
+  assert.deepEqual(result, changed);
+  assert.equal(backups, 1);
+  assert.equal(h.writes.length, 0);
+  await open(h);
+  const deps = h.deps(async () => direct({ resolution: effect({ cost: { status: 'dying', text: '倒地' } }) }));
+  const end = await host.submitJudgedTurn(h.save, input, {
+    ...deps, persist: async next => { await deps.persist(next); h.reload(); },
+  });
+  assert.deepEqual(end, changed);
+  assert.equal(h.writes.length, 2);
+  assert.equal(h.active.state.status, 'decided');
+});
+
+test('缺少宿主验版或传入旧对象，两个入口均在调用裁判前拒绝，通用入口也不能绕过', async () => {
+  const h = harness();
+  let calls = 0;
+  const judge = async () => { calls++; return escalation; };
+  const { persist } = h.deps();
+  for (const submit of [host.openProvokedScene, host.submitJudgedTurn]) {
+    const old = h.save;
+    h.reload();
+    assert.deepEqual(await submit(old, input, h.deps(judge)), changed);
+    assert.deepEqual(await submit(h.save, input, { judge, persist }), changed);
+    if (!h.active) await open(h);
+  }
+  await assert.rejects(host.submitSceneInput(h.save, input.text, {
+    persist, turnJudge: { mode: input.mode, judge },
+  }), { code: 'scene_changed', input });
+  assert.equal(calls, 0);
+  assert.equal(h.writes.length, 1);
 });

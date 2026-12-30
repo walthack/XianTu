@@ -120,6 +120,7 @@ export function applyStatus(
   let def = base;
   let op: StatusEvent['op'] = 'apply';
   let previousParams: StatusParams | undefined;
+  let refreshed: ActiveStatus | undefined;
   const present = forwardChain(contract, ctx, base.id).map(id => list.find(item => item.id === id)).filter((item): item is ActiveStatus => !!item);
   if (present.length) {
     const latest = present[present.length - 1];
@@ -132,6 +133,7 @@ export function applyStatus(
     remove(latest);
     def = elsewhere ? latestDef : next || latestDef;
     op = next && !elsewhere ? 'upgrade' : 'refresh';
+    if (op === 'refresh') refreshed = latest;
   } else {
     const earlier = list.find(item => forwardChain(contract, ctx, item.id).includes(base.id));
     if (earlier) {
@@ -155,6 +157,8 @@ export function applyStatus(
     sourceId: meta.sourceId,
   };
   if (active.severity === undefined) delete active.severity;
+  // 刷新沿用实际被替换行的账本键（来源、状态 ID），由原账保留期限。升级或护伤改档不继承。
+  if (refreshed?.id === active.id && refreshed.originScene !== undefined) active.originScene = refreshed.originScene;
   const params = mergeParams(previousParams, apply.params);
   if (params) active.params = params;
   list.push(active);
