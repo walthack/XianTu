@@ -1,3 +1,4 @@
+import { assertOrdinaryFlag } from '../../contentPacks/publicResults';
 import { combatResult, writeCombatResult, type CombatResult } from './combatWriteback';
 import { GAME_NUMBERS } from '../numbers';
 import {statusNamePattern} from '../statuses';
@@ -68,6 +69,10 @@ export function applySceneHpLoss(save: SaveData, contract: Contract, state: Scen
 export function applyWriteBack(save: SaveData, contract: Contract, state: SceneState, writeBack: WriteBack): { notes: string[]; injuries: CombatResult['injuries'] } {
   // 随机战（总策划定）：不写剧情状态——不进 worldFacts、不转奖励、不写 flags；气血、伤势、倒下恢复照常。
   const random = isRandomContract(contract);
+  if (!random) {
+    Object.keys(writeBack.flags).forEach(assertOrdinaryFlag);
+    if (contract.meta.hook.escapeFlag) assertOrdinaryFlag(contract.meta.hook.escapeFlag);
+  }
   if(contract.rewardPolicy && writeBack.rewards.some(reward=>typeof reward.itemId==='string' && !contract.rewardPolicy!.itemIds.includes(reward.itemId)))throw new Error('场面奖励未获合同授权，未写回');
   recoverDownedAfterScene(contract,state,writeBack);
   const cleared=clearLightWoundsAfterWin(contract,state,writeBack);

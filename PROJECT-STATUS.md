@@ -4,6 +4,12 @@
 
 Fable 在 `feat/combat-v1-pr1-kernel`（基于 `3408754f`）做 PR1，不改任何玩法表现。合同写 `playMode: 'turn_menu'` 过内容检查，现有 21 份合同未改。`mod-kit/numbers-combat.json` 新增 `combat.turnMenu` 配置底座（含四招战前锁定、敌方意图显示两个开关，数值为中性初值，暂无结算读取），经数值登记表校验。合同升兼容版本时保留玩家未确认的一手与收场选项，旧战中档缺打法标记时按 `dialogue_dice` 续打。仓库现有三份真机战中档（F03、F06 整档，F09 仅战斗状态）读档续打一手的回归见 `tests/combatV1Pr1Kernel.test.mjs`。门禁结果见 PR 说明。冻结三文件零差异，未合并、未部署，待 Codex 复核。
 
+## 2026-12-30 唐线结局判定 PR 1
+
+Codex 在 `feat/tang-outcome-pr1-public-results`（基线 `3408754f`）已完成受限公开结果、回执、写保护及漏写恢复。[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)与[测试](tests/tangPublicResults.test.mjs)已补。正式包未登记事件，三拍与判档留待后续。
+
+类型、Vue 类型、lint（0 错误）、内容包重建和校验、完整源树 canon:validate、IF 14 分支、37 个内置模组通过。全量 5,885 通过、0 失败、13 跳过、36 TODO。冻结三文件零差异。额外 canon:build 在完整源树副本上与原提交同报人名预算超额，未改预算。本次不涉及正典或核心提示词，未做真机测试，未推送。
+
 ## 2026-12-30 8095 自由行动裁判
 
 Codex 在 `fix/slice-judge-effect-tolerance`（基于 `5d70869c`）修复附加效果错误导致整手判定失败。纠错后优先采用完整合格判词，否则保留最早符合主判定与 forced 分类锁的判词。被丢弃项的路径、原值和原因随服务端行动记录保存，脱敏日志按行动编号和路径回查。隔离诊断 5 条原答回放通过，类型检查、切片 411 项、切片构建通过，冻结三文件零差异。未调在线模型，未部署，全量门禁由负责人另跑。

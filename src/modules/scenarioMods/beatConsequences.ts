@@ -7,8 +7,10 @@
  *   这只是机制：哪些拍、给谁、给哪一档由国家线关键大事清单定，清单用户还没定，内置关一条都没挂。
  * - 每条后果可带 when（现成的条件写法）、actionId、outcome 三种过滤；都不写就是「这一拍完成即生效」。
  * - 每条结算一次，回执记在 runtime.beatConsequenceReceipts（切关时带着走）。条件不成立也记回执：以后读档不回头补。
- * - 处理器出错只记日志，不挡这一拍完成。
+ * - 普通处理器出错只记日志。publicResult 单独核验真实结拍动作，失败抛出技术错误。
  */
+import { checkResultFields } from '../contentPacks/publicResults';
+import { settlePublicResult } from './publicResults';
 import type { SaveData } from '@/types/game';
 import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { RuntimeState } from './runtime';
@@ -143,6 +145,7 @@ export const BEAT_CONSEQUENCE_HANDLERS: Record<string, Handler> = {
 export function checkBeatConsequence(consequence: unknown, known: { characterIds: ReadonlySet<string> }): string | undefined {
   if (!consequence || typeof consequence !== 'object' || Array.isArray(consequence)) return 'consequence must be an object';
   const c = consequence as BeatConsequence;
+  if (c.kind === 'publicResult') return checkResultFields(c);
   const handler = typeof c.kind === 'string' ? BEAT_CONSEQUENCE_HANDLERS[c.kind] : undefined;
   if (!handler) return `consequence kind not implemented: ${String(c.kind)}`;
   if (c.bypassWindow !== undefined && (c.kind !== 'affinityGrant' || typeof c.bypassWindow !== 'boolean')) return 'bypassWindow must be boolean on affinityGrant only';
@@ -164,16 +167,18 @@ export function settleBeatConsequences(
 ): number {
   if (options.source !== 'load') applyPartyLeaveRecord(runtime, event);
   const list = (event as { consequences?: BeatConsequence[] }).consequences;
-  if (!Array.isArray(list) || !list.length) return 0;
   const source = options.source || 'action';
+  // 公开结果是后续判档依据，按业务键一次结算，不能由下方的通用 catch 吞掉错误。
+  let applied = source === 'action' ? settlePublicResult(runtime, event, actionId, outcome) : 0;
+  if (!Array.isArray(list) || !list.length) return applied;
   // 这一拍有自己的好感清单：登记成「共历好感已结算」，一刀切的共历加分（runtime 的 settleSharedExperienceAffinity）不再另发。
   // 与人物线拍同一做法（questLineEffects）。数组不存在＝旧档还没首次登记，留给那边按「只登记不补发」处理，不在这里建。
   if (source === 'action' && list.some(consequence => consequence?.kind === 'affinityGrant')) {
     const granted = (runtime as { affinityGrantedEventIds?: unknown }).affinityGrantedEventIds;
     if (Array.isArray(granted) && !granted.includes(event.id)) granted.push(event.id);
   }
-  let applied = 0;
   list.forEach((consequence, index) => {
+    if (consequence?.kind === 'publicResult') return;
     try {
       const receipts = receiptsOf(runtime), key = `${event.id}#${index}:${consequence.kind}`;
       if (receipts[key]) return;
