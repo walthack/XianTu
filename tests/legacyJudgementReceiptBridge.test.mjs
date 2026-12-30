@@ -319,7 +319,7 @@ test('processPlayerAction fails, cancels, and retries without resolving judgemen
   assert.ok(processFn.indexOf('if (generationFailed) return gmResponse') < processFn.indexOf('this.processGmResponse'));
   assert.match(processFn, /Abort detected, skip command execution/);
   assert.match(processFn, /judgementResolution: trustedJudgementResolution/);
-  assert.match(panel, /resolvePendingJudgement\(draft, card\.id/);
+  assert.match(panel, /resolvePendingJudgement\(save, pendingJudgement\.value\.id/);
   assert.match(panel, /skipPreflight: true, resolution/);
 });
 

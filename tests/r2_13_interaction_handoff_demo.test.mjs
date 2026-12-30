@@ -334,7 +334,6 @@ test('handoff keeps journal and next-beat buttons; successful sends clear the ed
     readFile(mainPanelUrl, 'utf8'),
     readFile(rightSidebarUrl, 'utf8'),
   ]);
-  assert.match(mainPanel, /if \(inputText\.value === action\.text\) \{\s+inputText\.value = '';[\s\S]{0,200}selectedScenarioEngineAction\.value = null;/);
   assert.match(mainPanel, /const eventActions = getCurrentStoryEventActions\(save\)/);
   assert.doesNotMatch(mainPanel, /hasPendingStoryBeatHandoff\(save\) \? \[\] : getCurrentStoryEventActions\(save\)/);
   assert.match(rightSidebar, /const activeEvents = anchor \? \[anchor\] : \[\];/);
@@ -343,6 +342,6 @@ test('handoff keeps journal and next-beat buttons; successful sends clear the ed
   assert.match(rightSidebar, /departure\?\.label && !events\.length\) events\.push\(departure\.label\)/);
   assert.match(
     mainPanel,
-    /if \(!hasError && aiResponse\) \{[\s\S]*?narrativeComplete = true;\s+consumeDraft\(action\);/,
+    /if \(!hasError && aiResponse\) \{[\s\S]{0,300}inputText\.value = '';[\s\S]{0,200}selectedScenarioEngineAction\.value = null;/,
   );
 });

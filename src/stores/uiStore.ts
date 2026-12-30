@@ -7,19 +7,6 @@ import { sanitizeAITextForDisplay, extractTextFromJsonResponse } from '@/utils/t
 import { stripSpeakerMarksForStreaming } from '@/utils/speakerMarks';
 import { isBackendConfigured, fetchBackendVersion } from '@/services/backendConfig';
 
-// 浏览器可能禁用会话存储。标记只用于刷新后的清理，不参与请求互斥。
-export function persistProcessingFlag(value: boolean) {
-  try {
-    if (value) {
-      sessionStorage.setItem('ai-processing-state', 'true');
-      sessionStorage.setItem('ai-processing-timestamp', Date.now().toString());
-    } else {
-      sessionStorage.removeItem('ai-processing-state');
-      sessionStorage.removeItem('ai-processing-timestamp');
-    }
-  } catch { /* lcq-allow: 会话存储不可用时仅保留内存状态。 */ }
-}
-
 interface RetryDialogConfig {
   title: string;
   message: string;
@@ -171,10 +158,18 @@ export const useUIStore = defineStore('ui', () => {
     loadingText.value = '';
   }
 
-  function setAIProcessing(value: boolean) {
+  function setAIProcessing(value: boolean, options?: { memoryOnly?: boolean }) {
     diagnosticBusyChanged(value, peekActiveQingyuTurnId());
     isAIProcessing.value = value;
-    persistProcessingFlag(value);
+    if (options?.memoryOnly) return;
+    // 同步持久化到sessionStorage
+    if (value) {
+      sessionStorage.setItem('ai-processing-state', 'true');
+      sessionStorage.setItem('ai-processing-timestamp', Date.now().toString());
+    } else {
+      sessionStorage.removeItem('ai-processing-state');
+      sessionStorage.removeItem('ai-processing-timestamp');
+    }
   }
 
   // 🔥 流式响应状态管理
@@ -228,7 +223,8 @@ export const useUIStore = defineStore('ui', () => {
     // 重置思维链状态
     thinkingContent.value = '';
     isThinkingPhase.value = false;
-    persistProcessingFlag(false);
+    sessionStorage.removeItem('ai-processing-state');
+    sessionStorage.removeItem('ai-processing-timestamp');
   }
 
   // 🔥 思维链状态管理

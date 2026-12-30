@@ -68,7 +68,7 @@
           </template>
           <div v-if="unDeckActive" class="un-deck" data-testid="ui-new-deck">
             <section v-if="pendingJudgement" class="judgement-preflight-card">
-              <div class="judgement-preflight-title">{{ pendingJudgement.lockedRoll ? `行动判定（骰点 ${pendingJudgement.lockedRoll.roll}）` : '行动判定（尚未掷骰）' }} · {{ judgementPromptLabels(pendingJudgement).kind }}</div>
+              <div class="judgement-preflight-title">行动判定（尚未掷骰） · {{ judgementPromptLabels(pendingJudgement).kind }}</div>
               <div class="judgement-preflight-action">{{ pendingJudgement.actionText }}</div>
               <p>{{ pendingJudgement.whyNow }}</p>
               <div class="judgement-preflight-factors">
@@ -83,10 +83,10 @@
                 <template v-if="pendingJudgement.stakes.criticalFailure">　大失败：{{ pendingJudgement.stakes.criticalFailure }}</template>
               </small>
               <div class="judgement-preflight-actions">
-                <button @click="executePendingJudgement" :disabled="isAIProcessing">{{ pendingJudgement.lockedRoll ? '继续结算' : '确认并掷骰' }}</button>
-                <button v-if="showJudgementTestControls && !pendingJudgement.lockedRoll" class="test-great-success-button" @click="executePendingJudgement('great_success')" :disabled="isAIProcessing">大成功（测试）</button>
-                <button v-if="!pendingJudgement.lockedRoll" @click="changePendingJudgement" :disabled="isAIProcessing">换一种做法</button>
-                <button v-if="!pendingJudgement.lockedRoll || !canResumePanelAction(pendingJudgement.panelAction)" @click="cancelPendingJudgement" :disabled="isAIProcessing">撤回</button>
+                <button @click="executePendingJudgement" :disabled="isAIProcessing">确认并掷骰</button>
+                <button v-if="showJudgementTestControls" class="test-great-success-button" @click="executePendingJudgement('great_success')" :disabled="isAIProcessing">大成功（测试）</button>
+                <button @click="changePendingJudgement" :disabled="isAIProcessing">换一种做法</button>
+                <button @click="cancelPendingJudgement" :disabled="isAIProcessing">撤回</button>
               </div>
             </section>
             <section v-else-if="latestJudgement?.status === 'resolved'" class="judgement-result-card">
@@ -292,13 +292,13 @@
           <div v-if="actionQueue.pendingActions.length > 0" class="action-queue-display">
             <div class="queue-header">
               <span class="queue-title">{{ t('最近操作') }}</span>
-              <button @click="clearActionQueue" class="clear-queue-btn" :disabled="hasQueuedUse" :title="hasQueuedUse ? t('请先结算或撤回用药') : t('清空记录')">×</button>
+              <button @click="clearActionQueue" class="clear-queue-btn" :title="t('清空记录')">×</button>
             </div>
             <div class="queue-actions">
               <div v-for="(action, index) in actionQueue.pendingActions" :key="action.id" class="queue-action-item">
                 <span class="action-text">{{ action.description }}</span>
                 <div class="action-controls">
-                  <button @click="removeActionFromQueue(index)" class="remove-action-btn" :disabled="isUseLocked(action)" :title="queueActionTitle(action)">×</button>
+                  <button @click="removeActionFromQueue(index)" class="remove-action-btn" :title="isUndoableAction(action) ? t('撤回并恢复') : t('删除此动作')">×</button>
                 </div>
               </div>
             </div>
@@ -696,7 +696,7 @@
     <!-- 输入区域 -->
     <div class="input-section" data-testid="turn-status" :data-turn-state="turnState" :data-turn-seq="turnCompleteSeq">
       <section v-if="pendingJudgement" class="judgement-preflight-card">
-        <div class="judgement-preflight-title">{{ pendingJudgement.lockedRoll ? `行动判定（骰点 ${pendingJudgement.lockedRoll.roll}）` : '行动判定（尚未掷骰）' }} · {{ judgementPromptLabels(pendingJudgement).kind }}</div>
+        <div class="judgement-preflight-title">行动判定（尚未掷骰） · {{ judgementPromptLabels(pendingJudgement).kind }}</div>
         <div class="judgement-preflight-action">{{ pendingJudgement.actionText }}</div>
         <p>{{ pendingJudgement.whyNow }}</p>
         <div class="judgement-preflight-factors">
@@ -711,10 +711,10 @@
           <template v-if="pendingJudgement.stakes.criticalFailure">　大失败：{{ pendingJudgement.stakes.criticalFailure }}</template>
         </small>
         <div class="judgement-preflight-actions">
-          <button @click="executePendingJudgement" :disabled="isAIProcessing">{{ pendingJudgement.lockedRoll ? '继续结算' : '确认并掷骰' }}</button>
-          <button v-if="showJudgementTestControls && !pendingJudgement.lockedRoll" class="test-great-success-button" @click="executePendingJudgement('great_success')" :disabled="isAIProcessing">大成功（测试）</button>
-          <button v-if="!pendingJudgement.lockedRoll" @click="changePendingJudgement" :disabled="isAIProcessing">换一种做法</button>
-          <button v-if="!pendingJudgement.lockedRoll || !canResumePanelAction(pendingJudgement.panelAction)" @click="cancelPendingJudgement" :disabled="isAIProcessing">撤回</button>
+          <button @click="executePendingJudgement" :disabled="isAIProcessing">确认并掷骰</button>
+          <button v-if="showJudgementTestControls" class="test-great-success-button" @click="executePendingJudgement('great_success')" :disabled="isAIProcessing">大成功（测试）</button>
+          <button @click="changePendingJudgement" :disabled="isAIProcessing">换一种做法</button>
+          <button @click="cancelPendingJudgement" :disabled="isAIProcessing">撤回</button>
         </div>
       </section>
       <section v-else-if="latestJudgement?.status === 'resolved'" class="judgement-result-card">
@@ -734,7 +734,7 @@
       <div v-if="actionQueue.pendingActions.length > 0" class="action-queue-display">
         <div class="queue-header">
           <span class="queue-title">{{ t('最近操作') }}</span>
-          <button @click="clearActionQueue" class="clear-queue-btn" :disabled="hasQueuedUse" :title="hasQueuedUse ? t('请先结算或撤回用药') : t('清空记录')">
+          <button @click="clearActionQueue" class="clear-queue-btn" :title="t('清空记录')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 6L6 18M6 6l12 12"/>
             </svg>
@@ -751,8 +751,7 @@
               <button
                 @click="removeActionFromQueue(index)"
                 class="remove-action-btn"
-                :disabled="isUseLocked(action)"
-                :title="queueActionTitle(action)"
+                :title="isUndoableAction(action) ? t('撤回并恢复') : t('删除此动作')"
               >
                 ×
               </button>
@@ -1029,7 +1028,7 @@ import { loadDetailsFor } from '@/services/narrativeDetailStore';
 import type { SaveData } from '@/types/game';
 import { randomUUID } from '@/utils/uuid';
 import { mapPreparation, mapPreparationToast, crossCountryStoryTravel, crossCountryStoryTravelPreparation, crossCountryStoryTravelToast } from '@/modules/scenarioMods/travel/mapTravel';
-import { actionTimeConfig, validCultivation } from '@/modules/scenarioMods/actionTime';
+import { actionTimeConfig } from '@/modules/scenarioMods/actionTime';
 import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
 import type { FreeTextStatusResolution } from '@/modules/sceneModule/host/freeTextStatusSemantic';
 import {canBreakthrough} from '@/modules/scenarioMods/levelProgression';
@@ -1039,7 +1038,7 @@ import CombatInputTools from './CombatInputTools.vue';
 import CombatTurnMenu from './CombatTurnMenu.vue';
 import { equipSelection, panelTurnMenu, type MoveSelection } from './panelCombatMoves';
 import type { MoveSlip } from '@/modules/sceneModule/plan';
-import { createPanelCombatHost, PanelCheckpointError, panelNarrativeStore } from './panelCombatHost';
+import { createPanelCombatHost, PanelCheckpointError } from './panelCombatHost';
 import type { CombatInput } from '@/modules/sceneModule/freeTurn';
 import { activeScene, sceneModuleEnabled } from '@/modules/sceneModule/host/ext';
 import { sceneGenerationId, type ModelRequest } from '@/modules/sceneModule/host/recognize';
@@ -1061,8 +1060,8 @@ import {
 import { useRouter } from 'vue-router';
 import { useI18n } from '@/i18n';
 import { useCharacterStore } from '@/stores/characterStore';
-import { useActionQueueStore, type GameAction } from '@/stores/actionQueueStore';
-import { useUIStore, persistProcessingFlag } from '@/stores/uiStore';
+import { useActionQueueStore } from '@/stores/actionQueueStore';
+import { useUIStore } from '@/stores/uiStore';
 import { panelBus } from '@/utils/panelBus';
 import { noteLinePrompts } from '@/modules/scenarioMods/linePrompts';
 import { chatBus, type ChatBusPayload } from '@/utils/chatBus';
@@ -1109,7 +1108,7 @@ import { getSnapshots } from '@/utils/snapshotManager';
 import { lastConversationMatchesActive } from '@/utils/lastConversationGuard';
 import {
   cancelPendingJudgement as cancelStoredJudgement,
-  getJudgementState, bindPanelAction, lockPanelRoll, type PanelActionContext,
+  getJudgementState,
   persistPendingJudgement,
   resolvePendingJudgement,
   describeJudgementEffect,
@@ -1168,6 +1167,8 @@ import {
 } from '@/modules/scenarioMods/wuyuanOpenWorldSlice';
 import {
   isBeatJudgedOpenWorldAction,
+  rememberBeatOpenWorldJudgement,
+  takeBeatOpenWorldJudgement,
   beatOpenWorldOutcomeSettles,
   settleBeatOpenWorldAfterNarrative,
 } from '@/modules/scenarioMods/beatOpenWorldJudgement';
@@ -1252,21 +1253,21 @@ const persistJudgementSave = async (save: any) => {
 // 作者跳年（时间线插入事件，如草原四年）的过渡叙述也在这里接进本回合正文（排在正文之前），只接一次；稀有遇见（白尾豹等）同样在这里结算。
 // 拍子判定判中的开放世界应对（REPORT-8091 P1-1）：主叙事成功后再结算（同事件动作在叙事处理里结算的次序），
 // 跳年过渡随后由 tickEncounterAfterTurn 接到本回合正文之后。
-const settleBeatOpenWorldTurn = async (selection: WuyuanOpenWorldSelection, persist = persistJudgementSave) => {
+const settleBeatOpenWorldTurn = async (selection: WuyuanOpenWorldSelection) => {
   const settleSave = gameStateStore.toSaveData();
   if (settleSave && settleBeatOpenWorldAfterNarrative(settleSave as any, selection)) {
-    await persist(advanceScenarioRuntime(settleSave as any).saveData);
+    await persistJudgementSave(advanceScenarioRuntime(settleSave as any).saveData);
   }
 };
-const tickEncounterAfterTurn = async (resp: any, persist = persistJudgementSave) => {
+const tickEncounterAfterTurn = async (resp: any) => {
   const s = gameStateStore.toSaveData(); if (!s) return;
   try {
     const interlude = flushTimeSkipInterlude(s);
     const r = tickEncounterAfterNarration(s, resp?.moduleReceipt?.path);
     // 稀有遇见（白尾豹等，配置 encounter.rareEncounters）：遇见描写接在本回合正文之后。
     const rare = tickRareEncounters(s);
-    if (r.changed || interlude || rare.changed) await persist(s);
-  } catch (e) { if (e instanceof PanelCheckpointError) throw e; logError('LCQ-SAV-032', e, { detail: { phase: 'tick' } }); }
+    if (r.changed || interlude || rare.changed) await persistJudgementSave(s);
+  } catch (e) { logError('LCQ-SAV-032', e, { detail: { phase: 'tick' } }); }
 };
 // 🔥 使用全局状态替代组件状态
 const isAIProcessing = computed(() => uiStore.isAIProcessing);
@@ -1427,13 +1428,26 @@ const toggleMemory = () => {
 
 // 恢复AI处理状态（从sessionStorage）
 const restoreAIProcessingState = () => {
-  let saved;
-  try { saved = sessionStorage.getItem('ai-processing-state'); }
-  catch { return; /* lcq-allow: 禁用会话存储时无临时标记可恢复。 */ }
-  if (saved === 'true') uiStore.resetStreamingState();
+  const saved = sessionStorage.getItem('ai-processing-state');
+  if (saved === 'true') {
+    // 请求无法跨页面重载继续；恢复为“生成中”只会留下一个无法解除的禁用输入框。
+    console.warn('[状态恢复] 清除页面重载遗留的AI处理状态');
+    uiStore.resetStreamingState();
+    sessionStorage.removeItem('ai-processing-state');
+    sessionStorage.removeItem('ai-processing-timestamp');
+  }
 };
 
-const persistAIProcessingState = () => persistProcessingFlag(uiStore.isAIProcessing);
+// 持久化AI处理状态到sessionStorage
+const persistAIProcessingState = () => {
+  if (uiStore.isAIProcessing) {
+    sessionStorage.setItem('ai-processing-state', 'true');
+    sessionStorage.setItem('ai-processing-timestamp', Date.now().toString());
+  } else {
+    sessionStorage.removeItem('ai-processing-state');
+    sessionStorage.removeItem('ai-processing-timestamp');
+  }
+};
 
 // 强制清除AI处理状态的方法
 const forceResetAIProcessingState = () => {
@@ -2018,7 +2032,6 @@ const rollbackToLastConversation = async () => {
     onConfirm: async () => {
       try {
         await characterStore.rollbackToLastConversation();
-        refreshPendingJudgement();
         toast.success('已回滚到上次对话前的状态');
       } catch (error) {
         console.error('回滚失败:', error);
@@ -2417,8 +2430,7 @@ const retryAIResponse = async (
         },
         playerIntentText: uiStore.lastSentUserIntentText,
         useStreaming: useStreaming.value, // 🔥 启用流式传输
-        shouldAbort: turnOptions?.shouldAbort ?? (() => !uiStore.isAIProcessing || aiResetToken !== resetSnapshot),
-        onStateChange: turnOptions?.onStateChange,
+        shouldAbort: () => !uiStore.isAIProcessing || aiResetToken !== resetSnapshot,
         generation_id: retryGenerationId  // 🔥 传递 generation_id
       };
 
@@ -2492,22 +2504,8 @@ const isUndoableAction = (action: { type?: string }): boolean => {
   return ['equip', 'unequip', 'use', 'cultivate'].includes(action.type);
 };
 
-// 使用时已扣份数。发卡到确认期间，快照内的用药只能随判定一起处理。
-function isUseLocked(action: GameAction) {
-  const queue = pendingJudgement.value?.panelAction?.queue;
-  return action.type === 'use' && (isAIProcessing.value ||
-    (Array.isArray(queue) && queue.some(item => item?.type === 'use' && item.id === action.id)));
-}
-
-function queueActionTitle(action: GameAction) {
-  if (isUseLocked(action)) return isAIProcessing.value ? t('行动处理中') : t('请先处理当前行动判定');
-  return isUndoableAction(action) ? t('撤回并恢复') : t('删除此动作');
-}
-
-// 清空只删记录，不退还物品，不能用它丢掉未结算的用药。
-const hasQueuedUse = computed(() => actionQueue.pendingActions.some(item => item.type === 'use'));
+// 动作队列管理方法
 const clearActionQueue = async () => {
-  if (hasQueuedUse.value) return;
   actionQueue.clearActions();
   toast.success('操作记录已清空');
 };
@@ -2515,7 +2513,6 @@ const clearActionQueue = async () => {
 const removeActionFromQueue = async (index: number) => {
   if (index >= 0 && index < actionQueue.pendingActions.length) {
     const action = actionQueue.pendingActions[index];
-    if (isUseLocked(action)) return;
 
     // NPC交互类操作不支持撤回，只能删除
     const npcInteractionTypes = ['npc_trade', 'npc_request', 'npc_steal'];
@@ -2534,8 +2531,7 @@ const removeActionFromQueue = async (index: number) => {
       }
     }
 
-    // 未能退药时仍须保留待结算记录。
-    if (action.type === 'use') return;
+    // 普通删除操作
     actionQueue.removeAction(action.id);
     toast.success('已移除动作');
   }
@@ -2603,13 +2599,12 @@ const beginPanelCombat = createPanelCombatHost({
   reset: () => aiResetToken,
   busy: () => uiStore.isAIProcessing,
   read: () => gameStateStore.toSaveData(),
-  ...panelNarrativeStore(gameStateStore),
   publish(next) {
     gameStateStore.loadFromSaveData(next);
     refreshPendingJudgement();
     return characterStore.saveCurrentGame({ throwOnFailure: true });
   },
-  backup: name => characterStore.saveToSlot(name),
+  backup: name => characterStore.saveToSlot(name, { waitForCommit: true }),
 });
 
 function saveCombatMoves(selected: MoveSelection) {
@@ -2627,27 +2622,15 @@ async function runSceneOperation(operation: (save: any, deps: HostDeps) => Promi
   beginTurn(turnLedger);
   try { await runSceneOperationInner(operation); } finally { signalTurnComplete(); }
 }
-async function backupPanelTurn() {
-  if (gameStateStore.conversationAutoSaveEnabled) {
-    try {
-      await characterStore.saveToSlot('上次对话');
-      console.log('[上次对话] 已在发送消息前备份当前状态');
-    } catch (backupError) {
-      console.warn('[上次对话] 备份失败（非致命）:', backupError);
-      logEvent({ code: 'LCQ-SAV-046', echo: false, detail: { slot: '上次对话', error: summarizeError(backupError) } });
-      // 备份失败不阻止发送消息
-    }
-  }
-}
 
 async function runSceneOperationInner<T>(operation: (save: SaveData, deps: HostDeps, session: ReturnType<typeof beginPanelCombat>) => Promise<T>) {
   if (isAIProcessing.value || !hasActiveCharacter.value) return;
   const reset = aiResetToken;
   let diagnosticTurnId: string | null = null;
   try {
-    uiStore.setAIProcessing(true);
+    // 战斗请求随面板结束，浏览器禁用会话存储时也要能配招、出招和释放忙碌状态。
+    uiStore.setAIProcessing(true, { memoryOnly: true });
     diagnosticTurnId = currentDiagnosticTurnId();
-    persistAIProcessingState();
     const ask = (moduleId: string) => async (request: ModelRequest, signal?: AbortSignal) => {
       const { runGameModelModule } = await import('@/services/gameModelModules');
       if (session.deps.aborted?.()) throw new Error('scene_host_aborted');
@@ -2662,7 +2645,7 @@ async function runSceneOperationInner<T>(operation: (save: SaveData, deps: HostD
     if (aiResetToken === reset && error instanceof PanelCheckpointError) toast.error(error.message);
     else if (aiResetToken === reset) toast.error(`场面处理未完成：${String((error as Error).message)}。已结算的骰点保留。`);
   } finally {
-    if (aiResetToken === reset) { uiStore.setAIProcessing(false); persistAIProcessingState(); }
+    if (aiResetToken === reset) uiStore.setAIProcessing(false, { memoryOnly: true });
     sealDiagnosticTurn(diagnosticTurnId);
   }
 }
@@ -2674,20 +2657,21 @@ async function judgePanelInput(text: string) {
     uiStore.lastSentUserIntentSource = 'manual';
     try {
       const result = await session.submit(text);
-      return { result, current: session.current, session };
+      return { result, current: session.current };
     } catch (error) {
       // lcq-allow: 只有已发布的战斗输入才从编辑框移除，错误交外层提示。
       if (error instanceof PanelCheckpointError && session.current() && inputText.value === text) inputText.value = '';
       throw error;
     }
   });
-  if (!decision?.current()) return;
+  if (!decision) return;
   const { result } = decision;
+  if (result.ok && result.route === 'ordinary') return { intent: result.intent, current: decision.current };
+  if (!decision.current()) return;
   if (!result.ok) {
     toast.warning(result.code === 'invalid_input' ? '请检查输入长度。' : '裁判未能完成本拍，请重试。');
     return;
   }
-  if (result.route === 'ordinary') return { intent: result.intent, current: decision.current, text, session: decision.session };
   if (inputText.value === text) inputText.value = '';
   selectedScenarioEngineAction.value = null;
   lastSelectedActionOption.value = '';
@@ -2695,61 +2679,7 @@ async function judgePanelInput(text: string) {
   freeActionReceipts.value = effect ? [effect.text, effect.cost.text].filter(Boolean) : [];
 }
 
-function panelCultivations(action: PanelActionContext) {
-  const selections = action.queue.flatMap(a => a.cultivation ? [{ ...a.cultivation }] : []);
-  if (action.cultivation) selections.push({ ...action.cultivation });
-  return selections;
-}
-
-function canResumePanelAction(action?: PanelActionContext): action is PanelActionContext {
-  if (!action || typeof action.text !== 'string' || typeof action.queueText !== 'string'
-    || !composeJudgementAction(action.text, action.queueText)
-    || !Array.isArray(action.queue) || !action.queue.every(a => typeof a?.id === 'string' && a.id
-      && (a.cultivation === undefined || validCultivation(a.cultivation))
-      && (a.type !== 'use' || (typeof a.itemId === 'string' && a.itemId)))
-    || (action.queueText && !action.queue.length) || !Array.isArray(action.refusals)
-    || !action.refusals.every(fact => typeof fact === 'string') || !Number.isSafeInteger(action.others)
-    || (action.selected !== null && typeof action.selected?.source !== 'string')
-    || (action.cultivation !== null && !validCultivation(action.cultivation))) return false;
-  const selections = panelCultivations(action);
-  return selections.every(validCultivation) && new Set(selections.map(a => a.actionId)).size === selections.length;
-}
-
-function panelButtonUses(action: PanelActionContext) {
-  return action.queue.flatMap(a => a.type === 'use' && typeof a.itemId === 'string'
-    ? [{ id: a.id, itemId: a.itemId, quantity: Number(a.quantity) || 1 }] : []);
-}
-
-// 只移除这一拍占用的草稿和队列项，保留读档后新填的内容。
-function consumePanelDraft(action: PanelActionContext) {
-  if (inputText.value === action.text) {
-    inputText.value = '';
-    lastSelectedActionOption.value = '';
-    selectedScenarioEngineAction.value = null;
-  }
-  if (action.cultivation && selectedCultivationTime.value?.selection.actionId === action.cultivation.actionId) selectedCultivationTime.value = null;
-  for (const item of action.queue) if (!item.identityPending) actionQueue.removeAction(item.id);
-}
-
-const sendMessage = async (execution?: {
-  skipPreflight?: boolean;
-  resolution?: JudgementResolution;
-  restoreOnFailure?: SaveData | null;
-  session?: ReturnType<typeof beginPanelCombat>;
-  settlement?: ReturnType<typeof settleFreeActionTurn>;
-  buttonUsed?: ReturnType<typeof settleButtonUses>;
-}) => {
-  const sendReset = aiResetToken;
-  let ordinarySession = execution?.session;
-  const resumed = execution?.resolution?.panelAction;
-  let settledAction = resumed;
-  let narrativeComplete = false;
-  // 续执行在判定发布时已移除草稿。此后不再碰玩家新写的同文输入。
-  let draftConsumed = Boolean(resumed);
-  const consumeDraft = (action: PanelActionContext) => {
-    if (!draftConsumed) consumePanelDraft(action);
-    draftConsumed = true;
-  };
+const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: JudgementResolution; restoreOnFailure?: SaveData | null }) => {
   let diagnosticTurnId: string | null = null; let beatStall: BeatStallProbe | undefined;
   beginTurn(turnLedger);
   try {
@@ -2758,7 +2688,7 @@ const sendMessage = async (execution?: {
   if (!isAIProcessing.value && !(execution && typeof execution === 'object' && ('resolution' in execution || 'skipPreflight' in execution))) beatStall = beginBeatStallProbe(gameStateStore.toSaveData(), inputText.value);
   if (isAIProcessing.value) return;
   const sceneSave = gameStateStore.toSaveData();
-  if (!resumed && sceneSave && hostNeeded(sceneSave, selectedScenarioEngineAction.value as any)) {
+  if (sceneSave && hostNeeded(sceneSave, selectedScenarioEngineAction.value as any)) {
     if (beatStall) beatStall.exit = 'scene';
     const active = activeScene(sceneSave);
     if (active?.state.playMode === 'turn_menu') {
@@ -2801,39 +2731,34 @@ const sendMessage = async (execution?: {
     toast.info(`${BRANCH_DECISION_TITLE}：${BRANCH_DECISION_BLOCKED_NOTICE}`);
     return;
   }
-  const submittedText = resumed?.text ?? inputText.value;
-  const selectedAction = resumed ? resumed.selected : selectedScenarioEngineAction.value;
   const buttonSelected = Boolean(
-    selectedAction
+    selectedScenarioEngineAction.value
     && (
-      ('playerLine' in selectedAction && selectedAction.playerLine === submittedText.trim())
-      || selectedAction.actionText === submittedText.trim()
+      ('playerLine' in selectedScenarioEngineAction.value && selectedScenarioEngineAction.value.playerLine === inputText.value.trim())
+      || selectedScenarioEngineAction.value.actionText === inputText.value.trim()
     ),
   );
   let ordinaryIntent: string | undefined;
   if (sceneSave && runtimeOf(sceneSave) && sceneModuleEnabled() && !isFollowUpExecution && !buttonSelected
     && !pendingJudgement.value && !selectedCultivationTime.value && inputText.value.trim()) {
-    const ordinary = await judgePanelInput(inputText.value);
-    if (!ordinary?.current() || ordinary.text !== inputText.value) return;
+    const text = inputText.value;
+    const ordinary = await judgePanelInput(text);
+    // 仅在交接时丢弃切档或已被替换的输入。此后沿用原发送流程。
+    if (!ordinary?.current() || inputText.value !== text) return;
     ordinaryIntent = ordinary.intent;
-    ordinarySession = ordinary.session;
   }
-  const action: PanelActionContext = resumed ?? {
-    text: submittedText, queueText: actionQueue.getActionPrompt(), queue: [...actionQueue.pendingActions],
-    cultivation: selectedCultivationTime.value?.text === submittedText ? selectedCultivationTime.value.selection : null,
-    selected: selectedAction, refusals: [], others: 0,
-  };
-  const cultivationSelections = panelCultivations(action);
+  const cultivationSelections = actionQueue.pendingActions.flatMap(a => a.cultivation ? [{ ...a.cultivation }] : []);
+  if (selectedCultivationTime.value?.text === inputText.value) cultivationSelections.push({ ...selectedCultivationTime.value.selection });
   // 输入就是本拍动作原文／任务日志目标（本地精确或短语命中，如「护送小紫到渭水水下闭关」）时是在走剧情，不当成自己修炼、不弹天数窗。
-  const typedBeat = resumed ? undefined : resolveBeatText(gameStateStore.toSaveData(), submittedText);
+  const typedBeat = resolveBeatText(gameStateStore.toSaveData(), inputText.value);
   const typedStoryBeat = Boolean(typedBeat && typedBeat.via !== 'arrive');
-  if (!resumed && !cultivationSelections.length && ((!typedStoryBeat && /(?:修炼|闭关|练功|打坐)/.test(inputText.value)) || actionQueue.pendingActions.some(a => a.type === 'cultivate' && !a.cultivation)) && !/(?:不|别|停止|取消)(?:修炼|闭关|练功|打坐)/.test(inputText.value)) {
+  if (!cultivationSelections.length && ((!typedStoryBeat && /(?:修炼|闭关|练功|打坐)/.test(inputText.value)) || actionQueue.pendingActions.some(a => a.type === 'cultivate' && !a.cultivation)) && !/(?:不|别|停止|取消)(?:修炼|闭关|练功|打坐)/.test(inputText.value)) {
     resumeAfterCultivationSelection = true;
     selectAction({ name: inputText.value, icon: '', type: 'cultivation', description: '请选择本次修炼天数', timeRequired: true });
     return;
   }
-  const actionQueueText = action.queueText;
-  const judgementAction = composeJudgementAction(submittedText, actionQueueText);
+  const actionQueueText = actionQueue.getActionPrompt();
+  const judgementAction = composeJudgementAction(inputText.value, actionQueueText);
   if (!judgementAction) return;
   if (isAIProcessing.value) {
     toast.warning('AI正在处理中，请稍等...');
@@ -2864,24 +2789,18 @@ const sendMessage = async (execution?: {
   }
 
   // 检查角色死亡状态
-  const migrateBeforeIntent = () => {
-    // Migrate only the V03 question-classifier metadata on the live runtime before
-    // taking a detached save snapshot; otherwise settlement still sees the old hash.
-    reconcileNaturalIntentMetadata({ 世界: { 状态: gameStateStore.worldState } } as any);
-    // 靠合同迁移表升级合同的旧档：按钮取自推进后的副本（合同已升级），live 还是旧合同，第一次点会被拒（stale_contract）——回合照常叙事却不落账。
-    // 发送前在 live 上补跑同一步迁移（与读档对账 reconcileSaveWithRegistry 同一函数、同一份内置关事件）。
-    {
-      const liveRuntime = (gameStateStore.worldState as any)?.剧本模组;
-      const canonicalEvents = BUILTIN_SCENARIO_MODS.find(mod => mod.manifest?.id === liveRuntime?.modId)?.scenario.events;
-      if (liveRuntime && canonicalEvents) migrateBatch6TextContracts(liveRuntime, canonicalEvents);
-    }
-    // 作者写明到点的拍：回合数以配置为准（story.beatProgress.deadlineTurns），旧档／库里的关卡快照每回合发送前对齐。
-    applyBeatDeadlines((gameStateStore.worldState as any)?.剧本模组?.events);
-  };
-  if (ordinarySession) ordinarySession.migrate(migrateBeforeIntent);
-  else migrateBeforeIntent();
-  const persistBeforeNarrative = (next: SaveData) => ordinarySession
-    ? ordinarySession.deps.persist(next) : persistJudgementSave(next);
+  // Migrate only the V03 question-classifier metadata on the live runtime before
+  // taking a detached save snapshot; otherwise settlement still sees the old hash.
+  reconcileNaturalIntentMetadata({ 世界: { 状态: gameStateStore.worldState } } as any);
+  // 靠合同迁移表升级合同的旧档：按钮取自推进后的副本（合同已升级），live 还是旧合同，第一次点会被拒（stale_contract）——回合照常叙事却不落账。
+  // 发送前在 live 上补跑同一步迁移（与读档对账 reconcileSaveWithRegistry 同一函数、同一份内置关事件）。
+  {
+    const liveRuntime = (gameStateStore.worldState as any)?.剧本模组;
+    const canonicalEvents = BUILTIN_SCENARIO_MODS.find(mod => mod.manifest?.id === liveRuntime?.modId)?.scenario.events;
+    if (liveRuntime && canonicalEvents) migrateBatch6TextContracts(liveRuntime, canonicalEvents);
+  }
+  // 作者写明到点的拍：回合数以配置为准（story.beatProgress.deadlineTurns），旧档／库里的关卡快照每回合发送前对齐。
+  applyBeatDeadlines((gameStateStore.worldState as any)?.剧本模组?.events);
   const saveData = gameStateStore.toSaveData();
   if (saveData) {
     // 检查气血
@@ -2915,49 +2834,46 @@ const sendMessage = async (execution?: {
       ? domesticTypedTravel(saveData, typed) : undefined;
     const moved = travel ? structuredClone(saveData) : null;
     if (travel && moved && settleDomesticTypedTravel(moved, travel, typed)) {
-      if (ordinarySession) {
-        settledAction = action;
-        await persistBeforeNarrative(moved);
-        ordinarySession.check();
-      } else {
-        gameStateStore.loadFromSaveData(moved);
-        await gameStateStore.saveGame();
-      }
+      gameStateStore.loadFromSaveData(moved);
+      await gameStateStore.saveGame();
       inputText.value = ''; lastSelectedActionOption.value = ''; selectedScenarioEngineAction.value = null;
       uiStore.setAIProcessing(false);
       persistAIProcessingState();
-      narrativeComplete = true;
       toast.info(mapTravelArrivalNotice(moved));
       await departOnQuestArrival(saveData, moved);
       return;
     }
   }
 
-  const preflightOpenWorldAction = selectedAction?.source === 'open_world_engine'
-    ? selectedAction
-    : (saveData ? resolveWuyuanOpenWorldSelectionFromText(saveData, submittedText.trim()) : undefined);
-  let routedIntentAction: ScenarioEngineActionSelection | undefined = resumed?.routed;
+  const preflightOpenWorldAction = selectedScenarioEngineAction.value?.source === 'open_world_engine'
+    ? selectedScenarioEngineAction.value
+    : (saveData ? resolveWuyuanOpenWorldSelectionFromText(saveData, inputText.value.trim()) : undefined);
+  let routedIntentAction: ScenarioEngineActionSelection | undefined;
   let routedFreeActionTickets: FreeActionTicket[] = [];
-  let routedFreeActionRefusals: string[] = action.refusals;
-  let routedFreeActionOthers = action.others;
+  let routedFreeActionRefusals: string[] = [];
+  let routedFreeActionOthers = 0;
   let routedFreeText = false;
   let intentUnsettled = false;
   let intentRoute: { kind: string; usedModel: boolean; skipKeywordPreflight: boolean; reason?: string } | undefined;
-  let routedBeatIntent = resumed?.beatIntent;
+  let routedBeatIntent: { certainty: string; evidenceLength: number } | undefined;
   // 掷骰来源第二档：没落到作者动作的自由句，模型报的动作风险（路由已复核类别与证据）。
   let routedModelRisk: { kind: string; source: string } | undefined;
   // 好感判定：这一趟发过行动识别请求才有（裁判路径）；没有＝旧通道。
   let routedAffinityJudge: JudgedImpacts | undefined;
   // 判定确认后的二次执行：票取自判定回执，不再重跑 intent。
   const followUpFreeAction = execution?.resolution?.authorityReceipt?.kind === 'free_action_judgement';
-  let freeTextStatusResolution: FreeTextStatusResolution | undefined = resumed?.statusResolution;
+  // 拍子判定判中开放世界问题行动、先出了判定卡：确认后的二次执行沿用当初判中的选择，不再重跑意图（REPORT-8091 P1-1）。
+  const beatOpenWorldFollowUp = isFollowUpExecution ? takeBeatOpenWorldJudgement(execution?.resolution?.id) : undefined;
+  if (beatOpenWorldFollowUp) {
+    routedIntentAction = beatOpenWorldFollowUp.selection as ScenarioEngineActionSelection;
+    routedBeatIntent = beatOpenWorldFollowUp.beatIntent;
+  }
+  let freeTextStatusResolution: FreeTextStatusResolution | undefined;
   let skipKeywordPreflightFromIntent = buttonSelected;
   let intentHeldProcessing = false;
-  if (saveData && !buttonSelected && !resumed) {
+  if (saveData && !buttonSelected && !followUpFreeAction && !beatOpenWorldFollowUp) {
     const intentReset = aiResetToken;
-    // 未升级后原路由仍可能等待关键拍小请求，同内容重载也要丢弃旧回包。
-    const intentRevision = combatSaveData.value;
-    const inputSnapshot = submittedText.trim();
+    const inputSnapshot = inputText.value.trim();
     const activeSnapshot = characterStore.rootState.当前激活存档
       ? { 角色ID: characterStore.rootState.当前激活存档.角色ID, 存档槽位: characterStore.rootState.当前激活存档.存档槽位 }
       : null;
@@ -2970,7 +2886,7 @@ const sendMessage = async (execution?: {
       const intent = await resolveNaturalIntent({
         saveData,
         playerText: inputSnapshot,
-        selected: selectedAction,
+        selected: selectedScenarioEngineAction.value,
         resolveFromText: resolveStoryEventActionFromText,
         signal: undefined,
         // 行动解释模块：预算/超时/推理档位由模块卡决定，模型按「回合模块模型」分配，未单独配置继承主流程。
@@ -2999,7 +2915,6 @@ const sendMessage = async (execution?: {
         },
       });
       if (!uiStore.isAIProcessing || aiResetToken !== intentReset) return;
-      ordinarySession?.check();
       routedBeatIntent = intent.beatIntent;
       if (inputText.value.trim() !== inputSnapshot) {
         noteTicketDiscard('intent', 'input_changed', (intent.selection && 'actionId' in intent.selection ? intent.selection.actionId : undefined));
@@ -3015,7 +2930,7 @@ const sendMessage = async (execution?: {
         return;
       }
       const latestSave = gameStateStore.toSaveData();
-      if (intentRevision !== combatSaveData.value || !latestSave || intentSaveFingerprint(latestSave) !== saveFingerprint) {
+      if (!latestSave || intentSaveFingerprint(latestSave) !== saveFingerprint) {
         noteTicketDiscard('intent', 'save_changed', (intent.selection && 'actionId' in intent.selection ? intent.selection.actionId : undefined));
         toast.info(naturalIntentClarify(saveData));
         return;
@@ -3083,51 +2998,36 @@ const sendMessage = async (execution?: {
   }
   // 重要桥段推进卡片：输入框里的话被识别为要推进卡片动作时，只高亮卡片提示确认，不推进。
   // 判定确认后的二次执行沿用当初点卡片的确认。
-  const keyBeatAttempt = [routedIntentAction, buttonSelected ? selectedAction : undefined]
+  const keyBeatAttempt = [routedIntentAction, buttonSelected ? selectedScenarioEngineAction.value : undefined]
     .find(action => isKeyBeatCardAction(action as { source?: string; eventId?: string; actionId?: string } | undefined));
-  if (!isFollowUpExecution && keyBeatAttempt && !(confirmedByCard && keyBeatAttempt === selectedAction)) {
+  if (!isFollowUpExecution && keyBeatAttempt && !(confirmedByCard && keyBeatAttempt === selectedScenarioEngineAction.value)) {
     keyBeatHighlight.value = true;
     intentHoldMessage.value = KEY_BEAT_CONFIRM_NOTICE;
     uiStore.setAIProcessing(false);
     persistAIProcessingState();
     return;
   }
-  ordinarySession?.check();
   // 好感判定（人物关系方案 PR-B）：记下这一次行动（发一个行动号）和它的裁判结果——只收集，结算在模型指令校验链里（作者事件之后、模型 add 之前）。
   // 排在「只提示点卡片」的出口之后：那种发送什么都没做，不留候选。没进裁判路径的发送记成旧通道行动；判定确认后的二次执行不重记，沿用签发那一回合的同一行动号。
-  if (saveData && !isFollowUpExecution && noteJudgeBeat(saveData as any, routedAffinityJudge, submittedText.trim())) await persistBeforeNarrative(saveData);
-  ordinarySession?.check();
-  const preflightGambleRefusalAction = selectedAction?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
-    ? selectedAction
+  if (saveData && !isFollowUpExecution && noteJudgeBeat(saveData as any, routedAffinityJudge, inputText.value.trim())) await persistJudgementSave(saveData);
+  const preflightGambleRefusalAction = selectedScenarioEngineAction.value?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
+    ? selectedScenarioEngineAction.value
     : routedIntentAction?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
       ? routedIntentAction
-    : (saveData ? resolveBaihuGambleRefusalFromText(saveData, submittedText.trim()) : undefined);
+    : (saveData ? resolveBaihuGambleRefusalFromText(saveData, inputText.value.trim()) : undefined);
   // 探索来源（可选拍）的选择不带 judgement：点按钮或手打认到该动作时，按 eventId／actionId 从存档合同取回，有就同样出判定卡。
-  const explorationSelection = selectedAction?.source === 'exploration_engine'
-    && selectedAction.playerLine === submittedText.trim()
-    ? selectedAction
+  const explorationSelection = selectedScenarioEngineAction.value?.source === 'exploration_engine'
+    && selectedScenarioEngineAction.value.playerLine === inputText.value.trim()
+    ? selectedScenarioEngineAction.value
     : routedIntentAction?.source === 'exploration_engine' ? routedIntentAction : undefined;
   const explorationJudgement = explorationContractJudgement(saveData, explorationSelection);
-  const selectedEventJudgementAction = selectedAction?.source === 'event_engine'
-    && 'judgement' in selectedAction
-    && selectedAction.judgement
-    && selectedAction.playerLine === submittedText.trim()
-    ? selectedAction
+  const selectedEventJudgementAction = selectedScenarioEngineAction.value?.source === 'event_engine'
+    && 'judgement' in selectedScenarioEngineAction.value
+    && selectedScenarioEngineAction.value.judgement
+    && selectedScenarioEngineAction.value.playerLine === inputText.value.trim()
+    ? selectedScenarioEngineAction.value
     : explorationSelection && explorationJudgement ? { ...explorationSelection, judgement: explorationJudgement } : undefined;
   let contractedJudgementResolution = execution?.resolution;
-  // 自由行动、事件、开放世界、模型风险和本地预检共用同一份待续快照。
-  async function publishPanelCard(save: SaveData, id: string) {
-    bindPanelAction(save, id, {
-      ...action, routed: routedIntentAction, beatIntent: routedBeatIntent, statusResolution: freeTextStatusResolution,
-      refusals: routedFreeActionRefusals, others: routedFreeActionOthers,
-    });
-    holdJudgeBeat(save as any);
-    await persistBeforeNarrative(save);
-    ordinarySession?.check();
-    uiStore.setAIProcessing(false);
-    persistAIProcessingState();
-    toast.info('此行动存在风险，请先确认判定');
-  }
   // 自由行动票：判定类先签发待确认判定（至多一张），闸门不过的“未发生”事实留到拼消息时发给叙事。
   // 票校验阶段就确定“没成事”的（目标/物品无效）也在这里并进拒绝块。
   let freeActionRefusalBlock = routedFreeActionRefusals.length ? renderRefusedBlock(routedFreeActionRefusals) : '';
@@ -3135,17 +3035,20 @@ const sendMessage = async (execution?: {
   if (saveData && routedFreeActionTickets.length) {
     const issue = issueFreeActionJudgement(saveData, routedFreeActionTickets);
     if (issue.issued) {
-      await publishPanelCard(saveData, issue.issued.id);
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
+      await persistJudgementSave(saveData);
+      uiStore.setAIProcessing(false);
+      persistAIProcessingState();
+      toast.info('此行动存在风险，请先确认判定');
       return;
     }
     freeActionRefusalBlock += issue.refusalBlock;
     freeActionRefusedFacts.push(...issue.refusedFacts);
     // 闸门不过的票：没成事的动作已记到这次行动上（好感判定按它对账），随存档落盘。
-    if (issue.refusedFacts.length) await persistBeforeNarrative(saveData);
-    ordinarySession?.check();
+    if (issue.refusedFacts.length) await persistJudgementSave(saveData);
   }
   // 识别降级、或原话归自由行动变体（如传功）却没出票：本地什么都没结算，必须告诉叙事“未发生”，否则会照样写成功。
-  const typedText = submittedText.trim();
+  const typedText = inputText.value.trim();
   const ownedByFreeAction = routedFreeText && freeActionOwnsText(saveData, typedText);
   // 识别失败（意图模型超时/坏 JSON）且原话不归任何自由行动变体：旧关键词预检仍有机会出判定卡；它不出卡时，下面这行“未发生”照旧发给叙事。
   let intentFailedOpen = false;
@@ -3170,7 +3073,11 @@ const sendMessage = async (execution?: {
       getNarrativeTurn(saveData),
     );
     if (prepared.kind === 'issued' || prepared.kind === 'pending') {
-      await publishPanelCard(saveData, prepared.proposal.id);
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
+      await persistJudgementSave(saveData);
+      uiStore.setAIProcessing(false);
+      persistAIProcessingState();
+      toast.info('此行动存在风险，请先确认判定');
       return;
     }
     if (prepared.kind === 'resolved') contractedJudgementResolution = prepared.resolution;
@@ -3185,45 +3092,57 @@ const sendMessage = async (execution?: {
       : buildLocalJudgementPreflight(judgementAction, saveData, getNarrativeTurn(saveData));
     if (proposal) {
       persistPendingJudgement(saveData, proposal);
-      await publishPanelCard(saveData, proposal.id);
+      rememberBeatOpenWorldJudgement({ judgementId: proposal.id, selection: beatOpenWorldAction, beatIntent: routedBeatIntent });
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
+      await persistJudgementSave(saveData);
+      uiStore.setAIProcessing(false);
+      persistAIProcessingState();
+      toast.info('此行动存在风险，请先确认判定');
       return;
     }
   }
   // 掷骰来源优先级（设计稿 2026-11-04「拍子判定按意思与风险」问二）：作者动作 judgement（上面合同判定）→ 模型报的动作风险 → 旧风险词表。
   // 意图路由的 skipKeywordPreflight 只跳过词表，不跳过模型风险；自由行动票已接管、已有判定结果、点选动作时不出。
-  if (saveData && routedFreeText && routedModelRisk && !routedIntentAction && !selectedAction
+  if (saveData && routedFreeText && routedModelRisk && !routedIntentAction && !selectedScenarioEngineAction.value
     && !contractedJudgementResolution && !freeActionHandled && !ownedByFreeAction && !execution?.skipPreflight) {
     const proposal = buildModelRiskJudgementPreflight(routedModelRisk.kind as JudgementKind, judgementAction, saveData, getNarrativeTurn(saveData));
     if (proposal) {
       persistPendingJudgement(saveData, proposal);
-      await publishPanelCard(saveData, proposal.id);
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
+      await persistJudgementSave(saveData);
+      uiStore.setAIProcessing(false);
+      persistAIProcessingState();
+      toast.info('此行动存在风险，请先确认判定');
       return;
     }
   }
   // 好感判定按实际结果结算：这一行动的掷骰结果已出（判定确认后的二次执行、合同判定当场出结果）就记在本拍的裁判记录上，没做成的正向档位不结。
-  if (saveData && contractedJudgementResolution && !resumed) {
+  if (saveData && contractedJudgementResolution) {
     const outcomeSave = gameStateStore.toSaveData();
-    if (outcomeSave && noteJudgeOutcome(outcomeSave as any, contractedJudgementResolution.outcome)) await persistBeforeNarrative(outcomeSave);
+    if (outcomeSave && noteJudgeOutcome(outcomeSave as any, contractedJudgementResolution.outcome)) await persistJudgementSave(outcomeSave);
   }
-  ordinarySession?.check();
   // 判定没过（或判了失败档）不结算；没出判定卡（原话不含风险）照常结算。结算在主叙事成功之后。
   const beatOpenWorldSettles = Boolean(beatOpenWorldAction)
     && beatOpenWorldOutcomeSettles(contractedJudgementResolution?.outcome, Boolean(contractedJudgementResolution));
   // 任务模式没有主线按钮：手打原文精确命中本拍动作＝点了它的按钮，同样不出关键词判定卡（按钮原句本来就不出，见 shouldSkipJudgementPreflight）。
-  const typedExactBeat = resolveBeatText(saveData, submittedText.trim());
+  const typedExactBeat = resolveBeatText(saveData, inputText.value.trim());
   const typedExactBeatEvent = typedExactBeat?.via === 'exact' && typedExactBeat.action.kind === 'event';
   if (!shouldSkipJudgementPreflight({
     skipPreflight: execution?.skipPreflight || Boolean(contractedJudgementResolution) || freeActionHandled || ownedByFreeAction || skipKeywordPreflightFromIntent,
-    selectedSource: selectedAction?.source || routedIntentAction?.source,
-    selectedPlayerLine: selectedAction && 'playerLine' in selectedAction
-      ? selectedAction.playerLine
+    selectedSource: selectedScenarioEngineAction.value?.source || routedIntentAction?.source,
+    selectedPlayerLine: selectedScenarioEngineAction.value && 'playerLine' in selectedScenarioEngineAction.value
+      ? selectedScenarioEngineAction.value.playerLine
       : undefined,
-    userMessage: submittedText.trim(),
-  }) && saveData && !preflightOpenWorldAction && !preflightGambleRefusalAction && !typedExactBeatEvent) {
+    userMessage: inputText.value.trim(),
+  }) && !preflightOpenWorldAction && !preflightGambleRefusalAction && !typedExactBeatEvent) {
     const proposal = buildLocalJudgementPreflight(judgementAction, saveData, getNarrativeTurn(saveData));
     if (proposal) {
       persistPendingJudgement(saveData, proposal);
-      await publishPanelCard(saveData, proposal.id);
+      holdJudgeBeat(saveData as any); // 好感判定：这次行动绑上判定卡，确认之前不生效
+      await persistJudgementSave(saveData);
+      uiStore.setAIProcessing(false);
+      persistAIProcessingState();
+      toast.info('此行动存在风险，请先确认判定');
       return;
     }
   }
@@ -3232,10 +3151,9 @@ const sendMessage = async (execution?: {
   // 绑着判定卡的行动要那张卡已确认才生效；撤回、换做法的记录已作废。
   if (saveData) {
     const armSave = gameStateStore.toSaveData();
-    if (armSave && armJudgeBeat(armSave as any)) await persistBeforeNarrative(armSave);
+    if (armSave && armJudgeBeat(armSave as any)) await persistJudgementSave(armSave);
   }
 
-  ordinarySession?.check();
   // 回合失败不得部分提交（真机 69ab 127 补测：闭关回合解析失败，判定已写的境界 +10% 却留下）：
   // 记下本回合任何本地预结算（判定、自由行动）之前的状态；回合既没成功也没有已提交的事务时整份恢复。
   // 判定在 executePendingJudgement 里先于本函数结算，由它把结算前的快照传进来。
@@ -3243,25 +3161,28 @@ const sendMessage = async (execution?: {
   let turnCommitted = false;
 
   // 🔥 在发送消息前备份到"上次对话"（用于回滚）
-  if (!resumed) await backupPanelTurn();
+  if (gameStateStore.conversationAutoSaveEnabled) {
+    try {
+      await characterStore.saveToSlot('上次对话');
+      console.log('[上次对话] 已在发送消息前备份当前状态');
+    } catch (backupError) {
+      console.warn('[上次对话] 备份失败（非致命）:', backupError);
+      logEvent({ code: 'LCQ-SAV-046', echo: false, detail: { slot: '上次对话', error: summarizeError(backupError) } });
+      // 备份失败不阻止发送消息
+    }
+  }
 
 	  // 自由行动结算放在“上次对话”备份之后：回滚到上次对话时，这次的好感/记忆/物品一并回滚。
-      ordinarySession?.check();
       const deadlineSave = gameStateStore.toSaveData();
-      if (deadlineSave && prepareBeatDeadlineTurn(deadlineSave)) await persistBeforeNarrative(deadlineSave);
-      ordinarySession?.check();
+      if (deadlineSave && prepareBeatDeadlineTurn(deadlineSave)) await persistJudgementSave(deadlineSave);
 	  let freeActionBlock = freeActionRefusalBlock;
 	  const freeActionSave = routedFreeActionTickets.length || followUpFreeAction ? gameStateStore.toSaveData() : null;
 	  const inventoryBefore = inventoryCounts(freeActionSave ?? gameStateStore.toSaveData());
 	  let givenFacts: string[] = [];
 	  let affinityNotes: string[] = [];
 	  if (freeActionSave) {
-	    const settlement = execution?.settlement ?? settleFreeActionTurn(freeActionSave, routedFreeActionTickets, execution?.resolution);
-	    if (!execution?.settlement && settlement.changed) {
-	      settledAction = action;
-	      await persistBeforeNarrative(freeActionSave);
-	      ordinarySession?.check();
-	    }
+	    const settlement = settleFreeActionTurn(freeActionSave, routedFreeActionTickets, execution?.resolution);
+	    if (settlement.changed) await persistJudgementSave(freeActionSave);
 	    freeActionBlock += settlement.block;
 	    freeActionRefusedFacts.push(...settlement.refusedFacts);
 	    givenFacts = settlement.givenFacts;
@@ -3272,21 +3193,15 @@ const sendMessage = async (execution?: {
 	  const selfUseSave = !buttonSelected && !routedIntentAction && typedText ? gameStateStore.toSaveData() : null;
 	  const selfUse = selfUseSave ? settleSelfConsumable(selfUseSave, typedText) : undefined;
 	  if (selfUse) {
-	    settledAction = action;
-	    await persistBeforeNarrative(selfUseSave!);
-	    ordinarySession?.check();
+	    await persistJudgementSave(selfUseSave);
 	    freeActionBlock += renderSelfConsumableBlock(selfUse);
 	  }
-	  // 确认判定时已发布药效，续执行只复用事实和回执。无判定时仍在这里结算。
-	  const buttonUses = execution?.buttonUsed ? [] : panelButtonUses(action);
+	  // 背包「使用」按钮：点下时只扣了份数，药效在这里按自服同一口径补结算（8092 90def980 真机 1A）。
+	  const buttonUses = actionQueue.pendingActions.flatMap(a => a.type === 'use' && typeof a.itemId === 'string' ? [{ id: a.id, itemId: a.itemId, quantity: Number(a.quantity) || 1 }] : []);
 	  const buttonUseSave = buttonUses.length ? gameStateStore.toSaveData() : null;
-	  const buttonUsed = execution?.buttonUsed ?? (buttonUseSave ? settleButtonUses(buttonUseSave, buttonUses) : []);
+	  const buttonUsed = buttonUseSave ? settleButtonUses(buttonUseSave, buttonUses) : [];
 	  if (buttonUsed.length) {
-	    if (buttonUseSave) {
-	      settledAction = action;
-	      await persistBeforeNarrative(buttonUseSave);
-	      ordinarySession?.check();
-	    }
+	    await persistJudgementSave(buttonUseSave);
 	    freeActionBlock += buttonUsed.map(renderSelfConsumableBlock).join('');
 	    restoreButtonUses(inventoryBefore, buttonUsed);
 	  }
@@ -3304,8 +3219,8 @@ const sendMessage = async (execution?: {
 	  // 自由行动票的触顶／触底已在上面的回执里；这之后（裁判档位、作者后果、模型指令）新出的，等回包处理完再补进回执。
 	  const affinityBoundSeqBefore = affinityBoundSeq(gameStateStore.toSaveData());
 
-	  const userMessage = submittedText.trim();
-	  console.log('[前端] 用户输入:', submittedText);
+	  const userMessage = inputText.value.trim();
+	  console.log('[前端] 用户输入 inputText.value:', inputText.value);
 	  console.log('[前端] 处理后 userMessage:', userMessage);
 
 	  // 🔍 仅用于UI展示：记录本回合“实际发送给AI”的用户输入（不写入存档/记忆）
@@ -3321,15 +3236,15 @@ const sendMessage = async (execution?: {
 	  }
 
   const scenarioSaveAtSend = gameStateStore.toSaveData();
-  const exactSelectedEventAction = selectedAction?.source !== 'opportunity_engine'
-    && selectedAction?.source !== 'open_world_engine'
-    && selectedAction?.source !== BAIHU_GAMBLE_REFUSAL_SOURCE
-    && selectedAction?.playerLine === userMessage
-    ? selectedAction
+  const exactSelectedEventAction = selectedScenarioEngineAction.value?.source !== 'opportunity_engine'
+    && selectedScenarioEngineAction.value?.source !== 'open_world_engine'
+    && selectedScenarioEngineAction.value?.source !== BAIHU_GAMBLE_REFUSAL_SOURCE
+    && selectedScenarioEngineAction.value?.playerLine === userMessage
+    ? selectedScenarioEngineAction.value
     : undefined;
-  const exactSelectedGambleRefusalAction = selectedAction?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
-    && selectedAction.actionText === userMessage
-    ? selectedAction
+  const exactSelectedGambleRefusalAction = selectedScenarioEngineAction.value?.source === BAIHU_GAMBLE_REFUSAL_SOURCE
+    && selectedScenarioEngineAction.value.actionText === userMessage
+    ? selectedScenarioEngineAction.value
     : undefined;
   const resolvedGambleRefusalAction = exactSelectedEventAction
     ? undefined
@@ -3346,17 +3261,17 @@ const sendMessage = async (execution?: {
   // 跨国须在地图上点选目的地：跨国剧情罗盘（建议或手打）本轮不交事件引擎换国，只写准备并引导地图（REPORT-8091-75eaaee0 P2-2）。
   const crossCountryTravel = matchedEventAction && scenarioSaveAtSend ? crossCountryStoryTravel(scenarioSaveAtSend, matchedEventAction) : undefined;
   const resolvedEventAction = crossCountryTravel ? undefined : matchedEventAction;
-  const exactSelectedOpportunityAction = selectedAction?.source === 'opportunity_engine'
-    && selectedAction.actionText === userMessage
-    ? selectedAction
+  const exactSelectedOpportunityAction = selectedScenarioEngineAction.value?.source === 'opportunity_engine'
+    && selectedScenarioEngineAction.value.actionText === userMessage
+    ? selectedScenarioEngineAction.value
     : undefined;
   const resolvedOpportunityAction = exactSelectedEventAction || resolvedGambleRefusalAction
     ? undefined
     : exactSelectedOpportunityAction
       || (routedIntentAction?.source === 'opportunity_engine' ? routedIntentAction : undefined);
-  const exactSelectedOpenWorldAction = selectedAction?.source === 'open_world_engine'
-    && selectedAction.actionText === userMessage
-    ? selectedAction
+  const exactSelectedOpenWorldAction = selectedScenarioEngineAction.value?.source === 'open_world_engine'
+    && selectedScenarioEngineAction.value.actionText === userMessage
+    ? selectedScenarioEngineAction.value
     : undefined;
   const resolvedOpenWorldAction = exactSelectedEventAction || resolvedGambleRefusalAction || resolvedOpportunityAction
     || (beatOpenWorldAction && !exactSelectedOpenWorldAction)
@@ -3407,9 +3322,7 @@ const sendMessage = async (execution?: {
     const liveSave = gameStateStore.toSaveData();
     const approachLead = liveSave ? takeQuestApproachLead(liveSave) : undefined;
     if (approachLead && liveSave) {
-      const consumeLead = () => { gameStateStore.systemExtensions = (liveSave as any).系统.扩展; };
-      if (ordinarySession) ordinarySession.migrate(consumeLead);
-      else consumeLead();
+      gameStateStore.systemExtensions = (liveSave as any).系统.扩展;
       finalUserMessage += `\n【场景引子（作者写定，本回合照此开场；不得替玩家完成本拍）】${approachLead}\n`;
     }
   }
@@ -3476,8 +3389,6 @@ const sendMessage = async (execution?: {
   let hasError = false;
   // 普通叙事总耗时上限（story.narrativeTurnBudget）：到点掐断本回合请求，按生成失败兜底（撤回预结算、保留输入）。
   let narrativeBudgetExpired = false;
-  let narrative: ReturnType<NonNullable<typeof ordinarySession>['narrative']> | undefined;
-  const stillCurrent = () => aiResetToken === resetSnapshot && (!ordinarySession || ordinarySession.current());
   // 本回合失败的原因提示：先记下，收尾时与「已撤回本回合的判定与结算」合成一条弹出（REPORT-8091-98199e80 F2b：同一回合两条提示）。
   let turnFailureNotice: { level: 'warning' | 'error'; text: string } | null = null;
   const noteTurnFailure = (text: string, level: 'warning' | 'error' = 'warning') => { turnFailureNotice = { level, text }; };
@@ -3499,8 +3410,7 @@ const sendMessage = async (execution?: {
         cultivationSelections,
         freeTextStatusResolution,
         useStreaming: useStreaming.value,
-        shouldAbort: () => narrativeBudgetExpired || !uiStore.isAIProcessing || aiResetToken !== resetSnapshot || narrative?.shouldAbort(),
-        onStateChange: (next: SaveData) => narrative?.onStateChange(next),
+        shouldAbort: () => narrativeBudgetExpired || !uiStore.isAIProcessing || aiResetToken !== resetSnapshot,
       };
       if (resolvedOpportunityAction) options.opportunityAction = { ...resolvedOpportunityAction };
       else if (resolvedEventAction) {
@@ -3530,7 +3440,6 @@ const sendMessage = async (execution?: {
       const generationId = `gen_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       uiStore.setCurrentGenerationId(generationId);
       options.generation_id = generationId;
-      narrative = ordinarySession?.narrative(generationId, userMessage);
 
       // 添加图片上传支持
       if (selectedImages.value.length > 0) {
@@ -3558,13 +3467,13 @@ const sendMessage = async (execution?: {
       }
       aiResponse = captured.response.value;
 
-      if (!uiStore.isAIProcessing || !stillCurrent()) {
+      if (!uiStore.isAIProcessing || aiResetToken !== resetSnapshot) {
         console.log('[AI响应处理] 已重置，忽略本次响应');
         aiResponse = null;
         return;
       }
 
-      if (aiResponse?.transactionCommitted) { turnCommitted = true; settledAction = action; consumeDraft(action); }
+      if (aiResponse?.transactionCommitted) { turnCommitted = true; actionQueue.clearActions(); selectedCultivationTime.value = null; }
       if (aiResponse?.transactionCommitted && aiResponse.narrativeNotice) toast.warning(aiResponse.narrativeNotice);
 
       // 验证AI响应结构
@@ -3602,14 +3511,14 @@ const sendMessage = async (execution?: {
             options
           );
 
-          if (!uiStore.isAIProcessing || !stillCurrent()) {
+          if (!uiStore.isAIProcessing || aiResetToken !== resetSnapshot) {
             console.log('[AI响应处理] 已重置，停止重试结果处理');
             aiResponse = null;
             return;
           }
 
           if (retryResponse) {
-            if (retryResponse.transactionCommitted) { turnCommitted = true; settledAction = action; consumeDraft(action); }
+            if (retryResponse.transactionCommitted) turnCommitted = true;
             if (retryResponse.outputTruncated) {
               noteTurnFailure('回应被截断，已保留你的输入，可手动重试。');
               aiResponse = null;
@@ -3634,6 +3543,9 @@ const sendMessage = async (execution?: {
       // --- 核心逻辑：整合最终文本并更新状态 ---
       let finalText = '';
       const gmResp = aiResponse; // aiResponse 本身就是 GM_Response
+      if (gmResp?.transactionCommitted) {
+        inputText.value = ''; lastSelectedActionOption.value = ''; selectedScenarioEngineAction.value = null;
+      }
 
       console.log('[AI响应处理] 开始处理AI响应文本');
       console.log('[AI响应处理] aiResponse:', aiResponse);
@@ -3657,7 +3569,7 @@ const sendMessage = async (execution?: {
         const body = combatSave ? finishCombatNarrative(combatSave, finalText) : finalText;
         if (body !== finalText || (gameStateStore.toSaveData() as any)?.系统?.扩展?.combatHeadline) {
           finalText = body; gmResp.text = body;
-          await persistBeforeNarrative(combatSave!);
+          await persistJudgementSave(combatSave);
         }
       }
 
@@ -3784,15 +3696,14 @@ const sendMessage = async (execution?: {
     // 🔥 [关键修复] 无论成功失败，都在这里清除AI处理状态
     // 成功的提示
     if (!hasError && aiResponse) {
-      if (beatOpenWorldSettles && beatOpenWorldAction) await settleBeatOpenWorldTurn(beatOpenWorldAction, persistBeforeNarrative);
-      ordinarySession?.check();
-      await tickEncounterAfterTurn(aiResponse, persistBeforeNarrative);
-      ordinarySession?.check();
-      if (!ordinarySession) toast.success('天机重现');
+      if (beatOpenWorldSettles && beatOpenWorldAction) await settleBeatOpenWorldTurn(beatOpenWorldAction);
+      await tickEncounterAfterTurn(aiResponse);
+      toast.success('天机重现');
       // 清空已发送的图片
       clearImages();
-      narrativeComplete = true;
-      consumeDraft(action);
+      inputText.value = '';
+      lastSelectedActionOption.value = '';
+      selectedScenarioEngineAction.value = null;
       nextTick(() => {
         adjustTextareaHeight();
       });
@@ -3831,7 +3742,6 @@ const sendMessage = async (execution?: {
     uiStore.setCurrentGenerationId(null);
     persistAIProcessingState();
   } finally {
-    narrative?.stop?.();
     if (aiResetToken === resetSnapshot) {
       releaseQingyuTurnLongRequests(qingyuTurnId);
       if (ownedQingyuTurnId === qingyuTurnId) ownedQingyuTurnId = null;
@@ -3851,42 +3761,29 @@ const sendMessage = async (execution?: {
 
     // 回合失败：撤回本回合的本地预结算（判定写入、自由行动结算），判定卡回到待确认，可原样重发。
     let failureNotice = turnFailureNotice as { level: 'warning' | 'error'; text: string } | null;
-    if (!stillCurrent()) {
-      failureNotice = null;
-      if (!settledAction && aiResetToken === resetSnapshot) toast.warning('存档已更新，本回合停止，未覆盖新进度。');
-    }
-    if (stillCurrent() && !aiResponse && !turnCommitted && preTurnSave) {
+    if (aiResetToken === resetSnapshot && !aiResponse && !turnCommitted && preTurnSave) {
       try {
         if (shouldRestorePreTurnSave(preTurnSave, gameStateStore.toSaveData())) {
-          const restore = () => {
-            gameStateStore.loadFromSaveData(preTurnSave);
-            settledAction = undefined;
-            refreshPendingJudgement();
-            return characterStore.saveCurrentGame({ throwOnFailure: true });
-          };
-          if (ordinarySession) await ordinarySession.finish(restore);
-          else await restore();
-          if (!stillCurrent()) return;
+          gameStateStore.loadFromSaveData(preTurnSave);
+          await characterStore.saveCurrentGame();
+          refreshPendingJudgement();
           // 失败原因与撤回合成一条（原先「AI响应格式不正确…」与「本回合未完成，已撤回…」各弹一条）。
-          if (resumed) toast.info('本回合未完成，已撤回结算。请用原骰点继续结算。');
-          else if (failureNotice) toast[failureNotice.level](`${failureNotice.text.replace(/[。.]$/u, '')}；本回合的判定与结算已撤回，可重新发送。`);
+          if (failureNotice) toast[failureNotice.level](`${failureNotice.text.replace(/[。.]$/u, '')}；本回合的判定与结算已撤回，可重新发送。`);
           else toast.info('本回合未完成，已撤回本回合的判定与结算，可重新发送。');
           failureNotice = null;
         }
       } catch (restoreError) { // lcq-allow: 撤回失败直接告诉玩家改用「上次对话」回滚（发送前已备份），不再另记码
-        failureNotice = null;
-        if (stillCurrent()) toast.error(`本回合未完成，撤回本回合结算失败：${restoreError instanceof Error ? restoreError.message : String(restoreError)}；可在存档面板用「上次对话」回滚。`);
+        toast.error(`本回合未完成，撤回本回合结算失败：${restoreError instanceof Error ? restoreError.message : String(restoreError)}；可在存档面板用「上次对话」回滚。`);
       }
     }
     // 没撤回（无可撤的预结算或撤回失败）：失败原因单独弹。
-    if (failureNotice && !settledAction) toast[failureNotice.level](failureNotice.text);
+    if (failureNotice) toast[failureNotice.level](failureNotice.text);
 
     // 回合收尾：作者写明的到点本回合收束了哪拍（beat.resolve deadline）；启程按钮空转满 story.beatProgress.departureIdleTurns 回合、本拍主线按钮空转满 actionIdleTurns 回合都只提示，不自动出发、不代结算（用户 2026-11-02 拍板③④）。
-    let updateIdle: (() => void) | undefined;
     let idleDepartureNotice: string | undefined;
     let questArrivalStageId: string | undefined;
     let linePromptNotices: string[] = [];
-    if (stillCurrent() && aiResponse) {
+    if (aiResetToken === resetSnapshot && aiResponse) {
       if (beatStall) beatStall.committed = Boolean(aiResponse.transactionCommitted);
       const idleSave = gameStateStore.toSaveData();
       // 同场人物等回应：只在本回合正文已提交后提示，每拍一次（记进 系统.扩展，随下面的统一存档落盘）。
@@ -3902,19 +3799,13 @@ const sendMessage = async (execution?: {
         idleDepartureNotice ||= noteQuestIdleTurn(idleSave).notice;
         questArrivalStageId = questArrivedDeparture(scenarioSaveAtSend, idleSave, BUILTIN_SCENARIO_MODS);
       }
-      if (idleSave) updateIdle = () => { gameStateStore.systemExtensions = (idleSave as any).系统.扩展; };
+      if (idleSave) gameStateStore.systemExtensions = (idleSave as any).系统.扩展;
     }
     // 最终统一存档（仅成功时）
-    if (stillCurrent() && aiResponse) {
+    if (aiResetToken === resetSnapshot && aiResponse) {
       try {
         console.log('[AI响应处理] 最终统一存档...');
-        const save = () => {
-          updateIdle?.();
-          return characterStore.saveCurrentGame({ throwOnFailure: true });
-        };
-        if (ordinarySession) await ordinarySession.finish(save);
-        else await save();
-        if (!stillCurrent()) return;
+        await characterStore.saveCurrentGame();
         const slot = characterStore.activeSaveSlot;
         if (slot) {
           toast.success(`存档【${slot.存档名}】已保存`);
@@ -3929,9 +3820,9 @@ const sendMessage = async (execution?: {
           // 双模型后端：只接主叙事路径，内部先判开关（关＝作废并清旧提示）。
           startConsistencyAfterCommit(consistencyHostFrom(characterStore), aiResponse, diagnosticTurnId);
         }
-      } catch (storageError) { // lcq-allow: 当前档写盘失败直接提示手动保存，过期回包不提示
+      } catch (storageError) {
         console.error('[AI响应处理] 最终统一存档失败:', storageError);
-        if (stillCurrent()) toast.error('游戏存档失败，请尝试手动保存');
+        toast.error('游戏存档失败，请尝试手动保存');
       }
     }
     if (aiResetToken === resetSnapshot) {
@@ -3943,79 +3834,32 @@ const sendMessage = async (execution?: {
     finishBeatStallProbe(beatStall, gameStateStore.toSaveData(), { pendingJudgement: Boolean(pendingJudgement.value), intentHold: Boolean(intentHoldMessage.value) });
   }
   } catch (error) { // lcq-allow: 内层 try 之外抛出的异常（本地预结算失败等）照旧上抛，由全局兜底记码；这里只解开「AI 处理中」，否则输入框锁到刷新为止
-    if (sendReset !== aiResetToken) return;
     uiStore.setAIProcessing(false);
     persistAIProcessingState();
-    if (ordinarySession && !ordinarySession.current()) return;
-    if (error instanceof PanelCheckpointError) {
-      toast.error(error.message);
-      return;
-    }
     toast.error(`本回合未能发送：${error instanceof Error ? error.message : String(error)}`);
     throw error;
-  } finally {
-    if (settledAction && !narrativeComplete && sendReset === aiResetToken) {
-      consumeDraft(settledAction);
-      toast.warning('该行动已结算，叙事中断，请勿重复发送。');
-    }
-    sealDiagnosticTurn(diagnosticTurnId);
-    signalTurnComplete();
-  }
+  } finally { sealDiagnosticTurn(diagnosticTurnId); signalTurnComplete(); }
 };
 
 const executePendingJudgement = async (testOutcome?: JudgementOutcome) => {
   if (!pendingJudgement.value || isAIProcessing.value) return;
   const save = gameStateStore.toSaveData();
   if (!save) return;
-  const card = getJudgementState(save).pending;
-  if (!card || card.id !== pendingJudgement.value.id) return;
-  const action = card.panelAction;
-  if (!canResumePanelAction(action)) {
-    toast.warning('行动资料不完整，判定尚未消费。请撤回后重新选择行动。');
-    return;
-  }
-  if (scenarioGameOver.value || playtestFinished.value || hostNeeded(save, action.selected as any)) {
-    toast.warning('当前无法继续此行动，判定尚未消费。');
-    return;
-  }
-  let published = false;
-  const reset = aiResetToken;
-  const confirmed = await runSceneOperationInner(async (_source, deps, session) => {
-    // 锁骰写盘失败仍属未结算，空框可显示原话，续执行始终用卡中快照。
-    if (!inputText.value) inputText.value = action.text;
-    lockPanelRoll(save, card.id, testOutcome);
-    await deps.persist(save);
-    session.check();
-    await backupPanelTurn();
-    session.check();
-    // 锁骰卡是回滚点，消费、好感和行动效果在同一副本发布。
-    const draft = gameStateStore.toSaveData()!;
-    const resolution = resolvePendingJudgement(draft, card.id, { currentTurn: getNarrativeTurn(draft) });
-    noteJudgeOutcome(draft, resolution.outcome);
-    armJudgeBeat(draft);
-    const settlement = resolution.authorityReceipt?.kind === 'free_action_judgement'
-      ? settleFreeActionTurn(draft, [], resolution) : undefined;
-    // 在清理队列之前，药效和按队列 ID 防重的回执随判定一起发布。
-    const buttonUses = panelButtonUses(action);
-    const buttonUsed = buttonUses.length ? settleButtonUses(draft, buttonUses) : [];
-    const writing = deps.persist(draft);
-    published = true;
-    consumePanelDraft(action);
-    await writing;
-    return { session, resolution, settlement, buttonUsed };
+  // 结算前快照：判定结果（如修炼进度）先于叙事回合写入，回合失败时由 sendMessage 用它整份撤回。
+  const beforeResolution = gameStateStore.toSaveData();
+  const resolution = resolvePendingJudgement(save, pendingJudgement.value.id, {
+    currentTurn: getNarrativeTurn(save),
+    ...(testOutcome ? { testOutcome } : {}),
   });
-  if (confirmed?.session.current()) {
-    await sendMessage({ skipPreflight: true, restoreOnFailure: save, ...confirmed });
-  } else if (published && aiResetToken === reset) {
-    toast.warning('该行动已结算，叙事未开始，请勿重复发送。');
-  }
+  await persistJudgementSave(save);
+  await sendMessage({ skipPreflight: true, resolution, restoreOnFailure: beforeResolution });
 };
 
 const changePendingJudgement = async () => {
   if (!pendingJudgement.value) return;
   const save = gameStateStore.toSaveData();
   if (!save) return;
-  const actionText = pendingJudgement.value.panelAction?.text ?? pendingJudgement.value.panelInput ?? pendingJudgement.value.actionText;
+  const actionText = pendingJudgement.value.actionText;
   cancelStoredJudgement(save, pendingJudgement.value.id, getNarrativeTurn(save));
   releaseJudgeBeat(save as any, pendingJudgement.value.id); // 好感判定：这次行动没有发生，候选作废
   await persistJudgementSave(save);
@@ -6122,12 +5966,7 @@ watch(unLogOpen, async open => {
   transition: all 0.2s ease;
 }
 
-.clear-queue-btn:disabled, .remove-action-btn:disabled {
-  cursor: not-allowed;
-  color: GrayText;
-}
-
-.clear-queue-btn:hover:enabled {
+.clear-queue-btn:hover {
   background: rgba(195, 75, 60, 0.1);
   color: #c34b3c;
 }
@@ -6189,7 +6028,7 @@ watch(unLogOpen, async open => {
   flex-shrink: 0;
 }
 
-.remove-action-btn:hover:enabled {
+.remove-action-btn:hover {
   background: rgba(195, 75, 60, 0.1);
   color: #c34b3c;
 }
@@ -6966,7 +6805,7 @@ watch(unLogOpen, async open => {
   color: #a29c90;
 }
 
-[data-theme="dark"] .clear-queue-btn:hover:enabled {
+[data-theme="dark"] .clear-queue-btn:hover {
   background: rgba(195, 75, 60, 0.2);
   color: #cd6f5f;
 }
@@ -6984,7 +6823,7 @@ watch(unLogOpen, async open => {
   color: #a29c90;
 }
 
-[data-theme="dark"] .remove-action-btn:hover:enabled {
+[data-theme="dark"] .remove-action-btn:hover {
   background: rgba(195, 75, 60, 0.2);
   color: #cd6f5f;
 }

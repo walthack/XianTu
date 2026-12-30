@@ -165,9 +165,8 @@ test('P2 嵌套（sendMessage 内走场面 runSceneOperation）只在外层发�
 
 test('P2 界面接线：sendMessage 与 runSceneOperation 都进门记账、收尾结账；turnState 计入未结清回合；强制重置清账', () => {
   const ui = read('src/components/dashboard/MainGamePanel.vue');
-  const send = ui.slice(ui.indexOf('const sendMessage = async'), ui.indexOf('const executePendingJudgement')).trim();
-  assert.match(send, /^const sendMessage = async[\s\S]*?let diagnosticTurnId[^\n]*\n\s*beginTurn\(turnLedger\);\n\s*try \{/);
-  assert.match(send, /\} finally \{\s*if \(settledAction && !narrativeComplete && sendReset === aiResetToken\) \{[^}]*\}\s*sealDiagnosticTurn\(diagnosticTurnId\);\s*signalTurnComplete\(\);\s*\}\s*\};$/);
+  assert.match(ui, /const sendMessage = async[^\n]*\n\s*let diagnosticTurnId[^\n]*\n\s*beginTurn\(turnLedger\);\n\s*try \{/);
+  assert.match(ui, /\} finally \{ sealDiagnosticTurn\(diagnosticTurnId\); signalTurnComplete\(\); \}\n\};/);
   assert.match(ui, /async function runSceneOperation\([^\n]*\{\n(?:\s*\/\/[^\n]*\n)?\s*beginTurn\(turnLedger\);\n\s*try \{ await runSceneOperationInner\(operation\); \} finally \{ signalTurnComplete\(\); \}/);
   assert.match(ui, /const turnState = computed\(\(\) => turnStateOf\(turnFlagsOf\(turnLedger\.inFlight > 0\)\)\);/);
   assert.match(ui, /processing: isAIProcessing\.value \|\| inFlight,/);
