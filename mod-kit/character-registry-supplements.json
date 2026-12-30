@@ -181,6 +181,64 @@
         "note": "F02 对手性别改为女（用户 2026-10-20 00:46 定）；外貌「淡淡的蛇尾、身材修长姣好、胸部丰满」为用户 01:02 定；名字是游戏原创（原著蛇彝人无名；按彝族女名「本名＋莫（女性缀词）」取名，影射彝族属推断）。简介只写首见可知的事实，不剧透。"
       },
       "embedText": "诗薇莫 ｜ 黑石滩蛇彝村寨的女子，在屋檐上伏击商队；银鳞银饰，身后一条淡淡的蛇尾 ｜ 【南荒人物】 ｜ 蛇彝(村寨女子) ｜ 登场约第37章"
+    },
+    {
+      "id": "lyg.character.tan_changyuan",
+      "canonicalName": "谭长元",
+      "aliases": [],
+      "gender": "男",
+      "books": [
+        "yange"
+      ],
+      "tier": "次要",
+      "stagePresence": true,
+      "staticProfile": {
+        "identitySummary": "太乙真宗林之澜教御门下，留守长安上清观的太乙真宗代表",
+        "personality": [
+          "守礼",
+          "行事谨慎"
+        ],
+        "appearance": "长须",
+        "speechStyle": "自称「贫道」。贾文和劝道门入宫时，他先说「我等尚未奉诏」，又问「可有公主口谕？」",
+        "principles": [],
+        "goals": [],
+        "weaknesses": [],
+        "signatureAbilities": [],
+        "relationToProtagonist": [
+          "程宗扬来上清观探望赵归真时，谭长元迎他入观。"
+        ],
+        "formsOfAddress": [
+          "称程宗扬为「程侯」，称赵归真为「归真师兄」。"
+        ],
+        "joining": [],
+        "keyEvents": [
+          "与赵归真一同降阶迎接贾文和。"
+        ],
+        "ending": [],
+        "affiliations": [
+          {
+            "faction": "太乙真宗",
+            "role": "林之澜教御门下"
+          }
+        ],
+        "debutLocation": {
+          "location": "长安上清观",
+          "locator": "六朝燕歌行·lyg.txt:33498–33508",
+          "scene": "程宗扬探望赵归真，长须道人稽首相迎，自报姓名与师承。"
+        },
+        "birthYear": 202
+      },
+      "birthYearBasis": "用户定",
+      "region": "唐国",
+      "phaseIdentities": [],
+      "review": {
+        "approved": false,
+        "reviewed": false,
+        "flags": [],
+        "conflicts": [],
+        "note": "用户于 2026-12-30 15:04 SGT 指定出生年 202 并同意建卡。师承、外貌与言行见《六朝燕歌行》lyg.txt:33498–33512、40442–40459。留守代表见唐线上清观定议。次要分级暂拟。"
+      },
+      "embedText": "谭长元 ｜ 太乙真宗林之澜教御门下 ｜ 太乙真宗长安留守代表 ｜ 长安上清观 ｜ 长须 ｜ 守礼、行事谨慎"
     }
   ],
   "overrides": [

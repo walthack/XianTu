@@ -876,11 +876,11 @@ test('全员陌生人态：38 关每个人物过人物卡、旧提示词、普�
     }
   }
   assert.deepEqual([...found].sort(), [], `未确认名分时泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
-  assert.equal(cards, 1367, '38 关人物卡（不含主角）'); // 2026-12-30 唐线终关补赵归真、李炎、信永、释特昧普 +4
-  assert.equal(ids.size, 240, '不同人物 id');
+  assert.equal(cards, 1368, '38 关人物卡（不含主角）'); // 2026-12-30 唐线终关补赵归真、李炎、信永、释特昧普 +4，谭长元 +1
+  assert.equal(ids.size, 241, '不同人物 id');
   assert.deepEqual(offStage.sort(), [...NEVER_ON_STAGE].sort(), '进不了模块演出在场名单的人物');
-  assert.equal(staged, 1349, '进了模块演出在场名单、三个入口实际查到本人的');
-  assert.equal(carded, 1327, '其中人物卡进了提示词的（其余 22 张是南荒几关里卡本身没有可发内容的人物，名字和称谓照样在提示词里）');
+  assert.equal(staged, 1350, '进了模块演出在场名单、三个入口实际查到本人的');
+  assert.equal(carded, 1328, '其中人物卡进了提示词的（其余 22 张是南荒几关里卡本身没有可发内容的人物，名字和称谓照样在提示词里）');
 });
 
 test('全员预填态：38 关按预填关系开档，各入口零亲密名分；归属称呼只出现在预填关系已归入的人身上', async () => {
@@ -912,7 +912,7 @@ test('全员预填态：38 关按预填关系开档，各入口零亲密名分�
   }
   assert.deepEqual([...found].sort(), [], `预填态泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
   assert.equal(counts.bonded, 0, '预填关系不写名分（R-087）');
-  assert.deepEqual(counts, { unattached: 1285, joined: 82, bonded: 0 }, '38 关预填关系的状态分布');
+  assert.deepEqual(counts, { unattached: 1286, joined: 82, bonded: 0 }, '38 关预填关系的状态分布');
   assert.ok(blocks >= 1300, `旧提示词里取到本人那一段的：${blocks}`);
 });
 
@@ -980,9 +980,10 @@ test('全员、全别名：总表每个人物的本名和别名，加姿态／�
     }
   }
   assert.deepEqual([...found].sort(), [], `未确认名分时泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
-  assert.equal(REGISTRY.length, 336, '总表人物数');
+  assert.equal(REGISTRY.length, 337, '总表人物数');
   // #288 清掉 6 个错挂别名，总表、姿态和亲密档案合并去重后从 467 名减至 461 名。
-  assert.equal(names.size, 461, '本名＋别名＋档案名');
+  // 唐线补谭长元本名，无新增别名。
+  assert.equal(names.size, 462, '本名＋别名＋档案名');
   for (const alias of ['山长', '兰姑', '贱婢', '秦某', '贾某', '洒家']) {
     assert.ok(!names.has(alias), `错挂别名不应回到名单：${alias}`);
   }

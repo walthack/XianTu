@@ -1,5 +1,5 @@
 {
-  "version": "e2cc6b4398cbd80c",
+  "version": "c02cfd1af1d57eb9",
   "contracts": [
     {
       "meta": {
@@ -25769,6 +25769,7 @@
           "relatedCharacterIds": [
             "liuchao.character.cheng_zongyang",
             "liuchao.character.zhao_gui_zhen",
+            "lyg.character.tan_changyuan",
             "liuchao.character.jia_wenhe"
           ],
           "relatedFactionIds": [
@@ -26042,7 +26043,8 @@
             "liuchao.character.cheng_zongyang",
             "lyg.character.shi_temeipu",
             "liuchao.character.xin_yong",
-            "liuchao.character.zhao_gui_zhen"
+            "liuchao.character.zhao_gui_zhen",
+            "lyg.character.tan_changyuan"
           ],
           "relatedFactionIds": [
             "lyg.faction.daciensi",
@@ -26232,7 +26234,8 @@
             "liuchao.character.li_yan",
             "liuchao.character.yang_yuhuan",
             "liuchao.character.jia_wenhe",
-            "liuchao.character.zhao_gui_zhen"
+            "liuchao.character.zhao_gui_zhen",
+            "lyg.character.tan_changyuan"
           ],
           "relatedFactionIds": [
             "liuchao.faction.tang_guo_chao_ting",
@@ -36249,6 +36252,7 @@
       "lyg.character.she_fu_ren": 1061,
       "lyg.character.shi_chao": 1061,
       "lyg.character.shi_temeipu": 1096,
+      "lyg.character.tan_changyuan": 1398,
       "lyg.character.tie_zhongbao": 1013,
       "lyg.character.wang_zhongsi": 1013,
       "lyg.character.yu_chaoen": 1013,

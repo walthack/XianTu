@@ -611,6 +611,25 @@ function repairTangOutcome(current: TangSaveRuntime, ext?: TangSaveExtensions): 
   return ended;
 }
 
+// 旧档已有三拍时只补本次新登记的人物。其他人物可能已随本局进度变化，不重建整份名单。
+function backfillTanChangyuan(saved: ScenarioModEvent, source: ScenarioModEvent, characters?: { id: string }[]) {
+  const id = 'lyg.character.tan_changyuan';
+  const order = source.relatedCharacterIds ?? [];
+  const at = order.indexOf(id);
+  if (at < 0 || !Array.isArray(characters)) return;
+  if (!characters.some(item => item?.id === id)) {
+    const card = shituolinEndgame.canon.characters.find(item => item.id === id);
+    if (!card) return;
+    characters.push(structuredClone(card));
+  }
+  if (!Array.isArray(saved.relatedCharacterIds)) saved.relatedCharacterIds = [];
+  const ids = saved.relatedCharacterIds;
+  if (ids.includes(id)) return;
+  // 罗盘只取前两人。插到来源中排在他之后的首个现存引用前，不移动旧档其他引用。
+  const next = ids.findIndex(other => order.indexOf(other) > at);
+  ids.splice(next < 0 ? ids.length : next, 0, id);
+}
+
 /**
  * 内容包后来挂进内置关主轨的拍（现在只有唐线终关 _15 之前的三拍：上清观定议、宣平坊阻僧、大明宫廷议呈请，唐线结局判定 PR 2）。
  * 旧档把终关事件表烘焙进了存档，主轨只认存档里有的拍（canonRail.ts getCanonRailProfile），不补就看不到新拍。读档时对还在这一关的档：
@@ -635,7 +654,10 @@ export function syncPackRailBeats(save: any): number {
         if (at < 0) continue;
         const saved = rt.events.find((event: any) => event?.id === source.id);
         if (saved) {
-          if (settled(source.id) || ['playerCompletionContract', 'consequences'].every(key => JSON.stringify(saved[key]) === JSON.stringify(source[key]))) continue;
+          // 已结算事件的引用会同步到相识账本，不能追补；待入账的也沿用提交时的事件。
+          if (settled(source.id)) continue;
+          backfillTanChangyuan(saved, source, rt.canon?.characters);
+          if (['playerCompletionContract', 'consequences'].every(key => JSON.stringify(saved[key]) === JSON.stringify(source[key]))) continue;
           saved.playerCompletionContract = structuredClone(source.playerCompletionContract);
           saved.consequences = structuredClone(source.consequences);
           changed++;
