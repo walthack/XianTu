@@ -24,7 +24,8 @@ export const affinityBandLabel = (band: AffinityBandId): string => packText(`aff
 /** 角色专属态度只按即时好感查下限，不读取筹码、准备、名分或滞回状态。 */
 export function attitudeLabelOf(actorId: string | undefined, favor: number): string | undefined {
   const tiers = CONTENT_PACKS.characterPhases?.phases.find(p => p.actorId === actorId && p.attitudeTiers)?.attitudeTiers;
-  const tier = tiers?.findLast(row => favor >= row.min);
+  const value = clampAffinity(favor);
+  const tier = tiers?.findLast(row => value >= row.min);
   return tier && packText(tier.textId);
 }
 

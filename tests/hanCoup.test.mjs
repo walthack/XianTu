@@ -357,6 +357,15 @@ test('生产窗口关停时撤下领取与兑现动作，不因跳过消费而�
       assert.equal(R.recordStoryEventStructuredAction(s, offer).attempted, false)
     }
   }))
+test('专属态度按全局好感范围钳制、取整，未配置的角色仍由界面回退', () => {
+  for (const [value, label] of [
+    [-101, '提防'], [NaN, '初识（冷淡）'], [Infinity, '初识（冷淡）'],
+    [-0.4, '初识（冷淡）'], [19.5, '友善'], [49.5, '私谊'], [101, '私谊'],
+  ]) {
+    assert.equal(P.attitudeLabelOf(id, value), label, String(value))
+  }
+  assert.equal(P.attitudeLabelOf('npc.local.other', 50), undefined)
+})
 test('真主轨四档实时升降，19/20 无准备开关密约，探听与稳住仍为 40', () =>
   withFixedHost(() => {
     let s = enter()
