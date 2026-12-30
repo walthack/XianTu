@@ -203,9 +203,10 @@ export function validateScope(mods: readonly ScenarioMod[], scenes = SCENES): st
       const tracks = (data.tracks as { list: { key: string; requires?: string[]; stages?: number[] }[] })?.list || [];
       const next = (data.tracks as { next?: Record<string, { line?: string; dm?: string; night?: string }> })?.next || {};
       const tierKeys = (TUNING.default.attitude?.[data.npc as string]?.tiers || []).map(t => t.key);
-      const stages = data.stages as { arrival?: { benefitTier?: string }; attitudes?: Json; attitudeByTier?: Record<string, string> }[];
+      const stages = data.stages as { arrival?: { benefitTier?: string }; windowClose?: Json; attitudes?: Json; attitudeByTier?: Record<string, string> }[];
       if (!tierKeys.length || !tierKeys.includes(choice.minTier) || !tierKeys.every(k => next[k]?.line && next[k]?.dm && next[k]?.night) ||
           stages.some(st => (st.arrival?.benefitTier && !tierKeys.includes(st.arrival.benefitTier)) ||
+            (st.windowClose && (!st.attitudes || !st.attitudeByTier)) ||
             (st.attitudes && !tierKeys.every(k => Object.hasOwn(st.attitudes as object, st.attitudeByTier?.[k] ?? '')))))
         bad.push(`${sc.id}：态度档配置错误`);
       const hasTrack = (key: string) => tracks.some(t => t.key === key);

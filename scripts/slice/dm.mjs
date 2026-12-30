@@ -1534,8 +1534,8 @@ export function chooseAid(S, sc, actionId, pick) {
 }
 
 function attitude(S, sc) {
-  if (S.aid) return S.aid.used ? "deep_used" : "deep_expired";
-  return sc.stages.find(st => st.attitudeByTier).attitudeByTier[attitudeTier(S, sc).key];
+  const st = sc.stages[S.stage];
+  return st.attitudes[st.attitudeByTier[attitudeTier(S, sc).key]];
 }
 
 function windowView(S, sc) {
@@ -1554,9 +1554,10 @@ function windowView(S, sc) {
 function windowContext(S, sc) {
   if (!sc.aidChoice) return "";
   const st = sc.stages[S.stage], v = windowView(S, sc);
-  const lines = [v.situation, v.status, v.aid, ...(st.stance || []),
+  const aidLines = v.closed ? [] : [v.status, v.aid];
+  const lines = [v.situation, ...aidLines, ...(st.stance || []),
     ...Object.values(S.window?.arrivals || {}).flatMap(r => [...r.facts, ...r.results])];
-  if (v.closed) lines.push(st.windowClose.closedReplyGuide, st.attitudes[attitude(S, sc)].dm);
+  if (v.closed) lines.push(st.windowClose.closedReplyGuide, `【宫变旧事】${v.status}。【当前态度】${attitude(S, sc).dm}`);
   else lines.push("暗助只认已选记录，私下约定不等于已经选定或兑现暗助，更不等于宫变已完成。", sc.tracks.next[attitudeTier(S, sc).key].night);
   return "【宫变事实与吕雉立场（每回合有效，不提前演出后事）】" + lines.join("；");
 }
@@ -1626,7 +1627,7 @@ function settleArrival(S, sc, st, departureAid) {
   w.arrivals[S.stage] = r;
   if (st.windowClose) {
     w.closed = { by: st.windowClose.by, turn: S.turn };
-    r.story.push(st.windowClose.closedLine, st.attitudes[attitude(S, sc)].openingEcho);
+    r.story.push(st.windowClose.closedLine, attitude(S, sc).openingEcho);
   }
   return [...r.results, ...r.details];
 }
