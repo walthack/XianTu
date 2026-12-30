@@ -13,7 +13,7 @@
 
 import { randomUUID, createHash } from "node:crypto";
 import { delayed, readTurn, EVENT, MEDIUM } from "./readings.mjs";
-import { DELAYED, FORCED_COSTS, splitEffects, droppedEffect, effectFields, forcedIds, forcedFault, FORCED_RULE, actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, readInput, verdictSchema, checkMainJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
+import { DELAYED, FORCED_COSTS, splitEffects, droppedEffect, effectFields, blockedSuccess, forcedIds, forcedFault, FORCED_RULE, actFault, outcomeAt, OUTCOMES, locate, itemSchema, UNDERSTANDING, JUDGE_PROTO, FORCE, ACT_TYPES, ROUTES, ASKS, STAKE_KINDS, STAKE_TIERS, STATS, LEVERAGES, RISKS, BLOCKS, ACTS_MAX, EFFECTS_MAX, isSpeech, readInput, verdictSchema, checkMainJudge, retryNote, strikeOf, VARIANTS } from "./actionPlan.mjs";
 
 // 数据源绑定：createDm 时注入；纯函数经由这几个模块级引用读它。同一进程只服务一份数据源。
 // TUNE＝mod-kit/slice8095/tuning.json 的那一份（反击、暴露、保底、情面扣值、重试预算、补步与挪步距离、交手与腾挪难度、伤害倍率、状态时长、险情伤害、输入上限、追击策略）：预告与结算读同一份
@@ -290,6 +290,8 @@ function settleTracks(S, sc, plan, tier, ctx) {
 
 // 字段名带字母前缀：Ollama 的结构化输出按键名字母序生成，前缀用来固定「先抄原话、再判类型；先定他求的是哪一类结果、再定路由与赌注、最后才写后果」的顺序
 const VARIANT_RULE = `允许 ${VARIANTS.filter(Boolean).join("/")}。`;
+// 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
+// 下文中开头的合规依据、d_class 与【唯一安全底线】、r_result 和效果分档的 forced 例外均属此处。
 const JUDGE_SYS = `你是《六朝仙途》的裁判。以角色卡、当前情境、账面、既有剧情与合规约束为依据，自行判断可行性、是否掷骰、难度、成败、对方反应、所获与代价。区分玩家意图与实际结果。除下述 forced 安全底线外，分类、约束代号和当前配合状态都不指定路线。只输出 JSON。
 【合规依据】王哲陨落后、进五原城前跳过四年。年龄以分册 06 角色游戏内年龄表为准，按游戏年减出生年计算。未满 18 岁的人物不涉及任何亲密内容。涉及性行为与性接触的强迫内容不做成玩家可选或可奖励的内容。标记【合规】的剧情拍记录其对角色的意义，由运行时模型决定照不照原著写。
 a_read：十来个字复述他想做什么。
@@ -638,6 +640,7 @@ const opponentOps = ["commit","will","counter","intercept","beat","damage","stat
 
 // 独立附在纠错末尾，不占 retryNote 的错误条数。代号和可选值与本幕校验共用。
 function effectHelp(S, sc, need, locked, acts) {
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   const forced = locked.length > 0;
   const codes = consCodes(S, sc).codes;
   const constraints = consNow(S, sc);
@@ -714,6 +717,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   const note = (item, verdict, reason = "") => rec.push({ item, verdict, reason });
   const fault = (why) => ({ plan: null, fault: why }); // 判词自相矛盾、对不上原话或账本：算裁判没按约定作答，由后台带着这条原因重判（不处罚、不放行、不耗回合）
 
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   // 包括确认卡重建和直接建案，均在拆分读法、消息之前校验完整的模型输出。
   const violation = forcedFault(J);
   if (violation) return fault(violation);
@@ -749,6 +753,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
   const plan = { actionId: randomUUID(), ver: S.ver, input, segments: read.segs, publicText: J.public,
     messages: [], explain: turn.explain, personal: turn.notes,
     unstable: turn.unstable || !!read.broken.length, understanding:J.understanding, hiddenIntent:!!J.hidden,
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
     forced, route:J.route, block:J.block, acts:[], confirms:[], stake:{...J.stake}, difficulty:J.dc, result:J.result,
     rec, auto:false, expr:J.expr, costs:[], hpRisk:[], ask:J.ask,
     effects:J.effects, great:J.great, fail:J.fail, critical:J.critical, side:side && {id:side.id,name:side.name} };
@@ -769,6 +774,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
 
   // —— 言行：整段原文先定位（一处原文只归一条），定位到了才按原文范围截出展示用的文字 ——
 
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   const tiers = J.route === "check" ? OUTCOMES : [forced ? "fail" : "success"];
   // 消息与普通言行只在展示和传递渠道上有别，引用、确认和账本操作共用同一份记录。
   for (const a of [...J.acts, ...turn.messages]) {
@@ -906,6 +912,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
           if (!(err instanceof Pre) || !sources.has(err.effect)) throw err;
           discard(err.effect, err.message, "preview");
           sources.delete(err.effect);
+          // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
           const list = effectsFor(plan, forced ? "fail" : tier);
           list.splice(list.indexOf(err.effect), 1);
         }
@@ -914,6 +921,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     const ok = sim("success");
 
     for (const r of ok.rec) rec.push(r);
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
     plan.preview = forced ? { success: [], fail: ok.lines } : { success: ok.lines };
     if (plan.route !== "check") { plan.costs = costLines(sc, ok.cost); return { plan }; } // 免骰也先展示裁判指定的代价
     const great = sim("great"), fail = sim("fail"), crit = sim("crit_fail");
@@ -1278,6 +1286,7 @@ export function commitAction(S, sc, plan, choice, tier) {
   const npc = sc.npc, name = sc.npcName, st = stageOf(S, sc), r = S.rel[npc];
   if (plan.confirms.some(c => revocable(c.kind) && choice.confirms[c.id] === false))
     throw new Pre("出示、交付或坦白已撤回，须用玩家的实际选择重新判定");
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   const rolled = !plan.forced && tier != null;
   if (plan.forced) tier = "fail";
   // 可选项缺省算同意；必选项（成交、关系跃迁、反噬结局）要明确的 true 才算
@@ -1748,6 +1757,7 @@ export function writerPrompt(S, sc, plan, result, rollLabel, cx) {
     used.length ? `【上文已经用过的词句（这一段换别的写，不要再出现）】${used.join("、")}` : "",
 
     `【程宗扬所言所为】${side ? `对${side.name}：` : ""}${result.shown || shownOf(plan)}`,
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
     plan.forced ? "【演出限制】强迫性接触的尝试已失败。只写对方的拒绝或反制，不能写成得手、默许或给出好处。不要复述规则。" : "",
     `【已定】${rollLabel ? `这一手${rollLabel}。` : ""}${result.lines.join("")}`,
 
@@ -1964,7 +1974,9 @@ export function createDm(deps) {
   //   · 玩家原话、选定对象、局面快照都不变；每次重试在请求末尾附一条纠错说明（第几次、上次的故障类别、违反了协议的哪几项），所以与上一次请求不同；
   //   · 实际外发次数统一计入 tuning.json 的 judge.retryBudget（含云端自动降级到本机的那一次）；玩家选的云端同路重试仍不合格，换本机再试；本机失败也不提前退出；
   //   · 预算耗尽才报系统错误（不耗回合、不动骰、不跑执笔，原话由前端保留），绝不要求玩家改写，也不当成乱码。
-  //   · 效果有误先纠错，保留可执行的首份判定。自报 forced 后锁定分类，最多再纠错一次。
+  //   · 效果有误先纠错，保留可执行的首份判定。
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
+  // 裁判自报 forced 后锁定分类，最多再纠错一次。
   // 缓存键＝账本版本＋输入摘要＋对象＋协议版本＋发布摘要：协议或发布一变，旧票不会被当成新票执行。故障与不确定的读法不进缓存（由调用方决定写不写）
   const judgeFails = new Map(); // 同一局面同一原话的连续失败次数（跨原样重提累计，成功后归零）：只进审计
   async function askJudge(S, sc, input, want, cx, target, side, build, revision) {
@@ -1982,10 +1994,11 @@ export function createDm(deps) {
     }
     const info = { actionId: randomUUID(), requested: want, used: null, model: null, degraded: null, attempts: [], promptChars: p.chars, promptTokensEst: estTokens(p.chars), promptTokens: null, outbound: 0, ms: 0, cached: false, raw: null, fault: null, failStreak: 0 };
     const key = `${stateKey(S)}|${S.ver}|${createHash("sha1").update(input).digest("hex")}|${target}|p${JUDGE_PROTO}|${RELEASE}`;
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
     let locked = revision?.locked || [], fallback = null, acts = [];
     const correction = (n, fault) => retryNote(n, { ...fault, paths:fault.paths?.filter(x => x !== FORCED_RULE) }) +
       effectHelp(S, sc, p.need, locked, acts);
-    const vet = (obj) => {
+    const vet = (obj, live = false) => {
       if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { bad:["答复不是一个 JSON 对象"] };
       const prepared = splitEffects(obj, p.need);
       acts = Array.isArray(prepared.o.acts) ? prepared.o.acts : [];
@@ -1995,21 +2008,26 @@ export function createDm(deps) {
         locked = [...new Set([...locked, ...ids])];
         fallback = null;
       }
-      if (locked.some(id => !ids.includes(id))) return { bad: [FORCED_RULE] };
-      const bad = checkMainJudge(prepared.o, p.need, read);
-      if (bad.length) return { bad };
+      const bad = locked.some(id => !ids.includes(id)) ? [FORCED_RULE] : checkMainJudge(prepared.o, p.need, read);
+      if (bad.length) {
+        // 只从实际被底线拒绝的模型答复取证。保留首次被拦下的成功档，合规重判不会抹掉它。
+        if (live && bad.includes(FORCED_RULE)) info.blockedTier ||= blockedSuccess(prepared.o, locked);
+        return { bad };
+      }
       const J = normalizePrepared(prepared), all = build(J);
       if (all.fault) return { bad: [all.fault] };
       const drops = all.list.flatMap(v => dropsOf(v.plan));
       return { J, all, issues: [...new Set(drops.map(x => x.item + " " + x.reason))] };
     };
     const hit = !revision && !deps.disableJudgeCache && S.judgeCache[key];
-    // 缓存只保存原票。复用前重过同一套校验，分离出的坏效果不会随读档恢复。
+    // 复用原票前重过同一套校验，分离出的坏效果不会随读档恢复。
     const cached = hit && typeof hit.raw === "string" ? parseModelJson(hit.raw) : null;
     const kept = cached ? vet(cached) : null;
     if (kept && !kept.bad && JSON.stringify(cached) === JSON.stringify(hit.parsed) &&
         kept.J.understanding === "readable" && kept.all.list.length === 1 && !kept.all.list[0].plan.unstable) {
       info.cached = true; info.used = hit.used; info.raw = hit.raw;
+      // 只恢复服务端另存的介入档位，不采信模型原票中的同名字段。旧缓存缺此字段时不补标。
+      if (hit.blockedTier === "success" || hit.blockedTier === "great") info.blockedTier = hit.blockedTier;
       return { J: kept.J, all: kept.all, parsed: cached, info, cache: null };
     }
     const t0 = Date.now();
@@ -2019,6 +2037,7 @@ export function createDm(deps) {
       const n = info.attempts.length + 1;
       const messages = fault ? [...p.messages, { role: "user", content: correction(n, fault) }] : p.messages;
       let r;
+      // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
       const correcting = locked.length > 0;
       const remaining = correcting ? 1 : TUNE.judge.retryBudget - info.attempts.length;
       const requestHash = createHash("sha256").update(JSON.stringify(messages)).digest("hex");
@@ -2040,24 +2059,30 @@ export function createDm(deps) {
       const last = info.attempts[info.attempts.length - 1];
       if (!r.ok) fault = { cls: last.errorClass || "NO_RESPONSE", paths: [] };
       else {
-        const obj = parseModelJson(r.content), v = obj && typeof obj === "object" ? vet(obj) : null;
+        const obj = parseModelJson(r.content), v = obj && typeof obj === "object" ? vet(obj, true) : null;
         if (v && !v.bad) {
           if (!v.issues.length) { parsed = obj; got = v; break; }
-          fallback ||= { parsed:obj, got:v, raw:info.raw, used:info.used, model:info.model, promptTokens:info.promptTokens };
+          fallback ||= { parsed:obj, got:v, blockedTier:info.blockedTier, raw:info.raw, used:info.used, model:info.model, promptTokens:info.promptTokens };
         }
         fault = { cls: v ? "PROTOCOL" : "BAD_JSON", paths: v ? v.bad || v.issues : [] }; last.errorClass = fault.cls; last.violations = fault.paths.length;
       }
+      // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
       if (correcting) break;
       if (provider === "minimax" && ++same >= TUNE.judge.sameRouteAttempts) { info.degraded = { from: "minimax", errorClass: fault.cls, httpStatus: 200 }; provider = "local"; } // 同路重试仍失败：换本机再试
     }
     if (!parsed && fallback) {
+      // 若原本已判失败，只因附加效果重试，回退采用原答时不把后续废票算作对原答的改判。
       ({ parsed, got } = fallback);
+      info.blockedTier = fallback.blockedTier;
       info.raw = fallback.raw; info.used = fallback.used; info.model = fallback.model; info.promptTokens = fallback.promptTokens;
     }
     info.ms = Date.now() - t0;
     if (parsed) judgeFails.delete(S.id);
     else { const f = judgeFails.get(S.id); info.failStreak = f && f.key === key ? f.n + 1 : 1; judgeFails.set(S.id, { key, n: info.failStreak }); info.fault = fault; }
-    return { J: got ? got.J : null, all: got ? got.all : null, parsed, info, cache: parsed && !deps.disableJudgeCache ? { key, entry: { parsed, raw: info.raw, used: info.used } } : null }; // 缓存条目交给调用方写进副本，随这一步一起落盘
+    // 缓存条目交给调用方写进副本，随这一步一起落盘。
+    const cache = parsed && !deps.disableJudgeCache ? { key, entry: { parsed, raw: info.raw, used: info.used } } : null;
+    if (cache && info.blockedTier) cache.entry.blockedTier = info.blockedTier;
+    return { J: got ? got.J : null, all: got ? got.all : null, parsed, info, cache };
   }
 
   // 作家：只收演出单。流式；失败退回结算条目直出。作家正文不进账本，只留一小段给下回合解指代。
@@ -2166,12 +2191,14 @@ export function createDm(deps) {
     }
     const result = commitAction(S, sc, plan, choice, tier);
 
-    const pub = { kind: "result", receipts: result.receipts, actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, tips: result.tips, publicText: plan.hiddenIntent ? plan.publicText : "" };
+    // 读法重建会替换 plan.rec，整手的介入记录独立保留一次。
+    const floor = floorRow(rec);
+    const pub = { kind: "result", ...floorFlag(floor), receipts: result.receipts, actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, tips: result.tips, publicText: plan.hiddenIntent ? plan.publicText : "" };
     // 全量核账仅随服务端行动记录留存。确认后使用实际选定读法的核账，不沿用首张预览。
-    rec.reconcile = [...plan.rec];
-    S.actions[plan.actionId] = { status: "resolved", result: pub, ...privateDrops(plan) };
+    rec.reconcile = floor ? [...plan.rec, floor] : [...plan.rec];
+    S.actions[plan.actionId] = { status: "resolved", result: pub, ...privateReconcile(rec) };
     S.pending = null; S.revises = 0;
-    S.feed.push({ protocol:JUDGE_PROTO, t: "result", actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, ...(result.tips.length ? { tips: result.tips } : {}) });
+    S.feed.push({ protocol:JUDGE_PROTO, t: "result", ...floorFlag(floor), actionId: plan.actionId, roll, lines: result.lines, notes: result.notes, ...(result.tips.length ? { tips: result.tips } : {}) });
     rec.choice = { choice: plan.route === "check" ? (plan.auto ? "auto-roll" : "roll") : "confirm", confirms: choice.confirms };
     rec.diff = ledgerDiff(before, core(S)); rec.ledgerVerAfter = S.ver;
     for (const r of result.rec) if (!rec.reconcile.some(x => x.item === r.item && x.reason === r.reason)) rec.reconcile.push(r);
@@ -2188,12 +2215,17 @@ export function createDm(deps) {
   // 一手里几种读法各自的方案：确认时照存下的判词与眼下的账本重建一遍，用这把钥匙比对卡上预告过的东西有没有变
   // 快照只用于并发和过期卡保护，不根据站位推翻判词。
   const stateKey = S => createHash("sha256").update(JSON.stringify([S.world,S.cons,S.cstate,S.hero,S.facts,S.rel,S.stage,S.coop,S.triggers,S.commits,S.offers,S.beliefs,S.will,S.checks,S.props,S.tracks,S.passage,S.spell,S.deal,S.clock,S.stageTurns])).digest("hex");
-  const privateDrops = plan => {
-    const reconcile = dropsOf(plan);
+  const isFloorRow = row => row.item === "safetyFloor" && row.verdict === "blocked";
+  const floorRow = rec => rec.reconcile?.find(isFloorRow);
+  const floorFlag = row => row ? { safetyFloorIntervened: true } : {};
+  const privateReconcile = rec => {
+    const reconcile = rec.reconcile.filter(row => row.verdict === "dropped" || isFloorRow(row));
     return reconcile.length ? { reconcile } : {};
   };
   const planKey = (S,sc,plan) => JSON.stringify({
-    ...cardFor(S,sc,plan), actionId:"", forced:plan.forced,
+    ...cardFor(S,sc,plan), actionId:"",
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
+    forced:plan.forced, // 重建判定卡时一并核对分类，防止沿用分类已变的旧卡。
     effects:OUTCOMES.map(tier => effectsFor(plan, tier)), impact:plan.impact, tracks:plan.tracks, dropped:dropsOf(plan),
   });
   const youLine = (plan) => (plan.side ? `对${plan.side.name}：${plan.input}` : plan.input);
@@ -2222,9 +2254,10 @@ export function createDm(deps) {
       begin();
       if (S.ver !== ver0 || S.stage !== stage0) return sendJson(res, 200, { ok: false, code: "STALE", message: "局面已经变了，请照眼下的场面重新行动。", view: viewFor(S, sc) });
       const rec = { ...baseRec(S, sc), actionId: info.actionId, ledgerVer: S.ver, judge: { inputHash: createHash("sha256").update(input).digest("hex"), requested: info.requested, used: info.used, model: info.model, degraded: info.degraded, cached: info.cached, attempts: info.attempts, outbound: info.outbound, promptChars: info.promptChars, promptTokensEst: info.promptTokensEst, promptTokens: info.promptTokens, ms: info.ms, failStreak: info.failStreak }, input, ...(side ? { target: side.id } : {}), judgeRaw: info.raw, judgeParsed: parsed, reconcile: [], card: null, choice: null, roll: null, diff: [], writer: null, timing: { judgeMs: info.ms }, errors: waited ? [] : ["prev-story:WAIT_TIMEOUT"] };
+      if (info.blockedTier) rec.reconcile.push({ item:"safetyFloor", verdict:"blocked", stage:"judge", original:info.blockedTier, reason:"安全底线介入" });
       if (info.degraded) rec.errors.push(`judge-degraded:${info.degraded.errorClass}`);
       // 裁判故障：后台重试已经用尽。报系统错误——不耗回合、不动骰、不跑对方的行动与执笔，原话由前端保留；不让玩家改写，也不说成读不懂
-      const failed = (why) => { rec.errors.push(`judge:${why}`); rec.choice = { choice: "none" }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); return sendJson(res, 200, { ok: false, code: "JUDGE_FAILED", message: "系统暂时没能完成判定，原文已保留，本次未耗回合。可以原样再发一次。", text: input, judge: pubJudge(info) }); };
+      const failed = (why) => { rec.errors.push(`judge:${why}`); rec.choice = { choice: "none" }; rec.timing.wallMs = Date.now() - tTurn; audit(rec); return sendJson(res, 200, { ok: false, code: "JUDGE_FAILED", ...floorFlag(floorRow(rec)), message: "系统暂时没能完成判定，原文已保留，本次未耗回合。可以原样再发一次。", text: input, judge: pubJudge(info) }); };
       if (!J) return failed(info.fault ? info.fault.cls : "DOWN");
 
       const all = planAll(S, sc, input, J, opts); // 在眼下这份副本上建案（与裁判阶段核过的是同一份账本版本）
@@ -2233,17 +2266,26 @@ export function createDm(deps) {
       for (const v of all.list) v.plan.actionId = info.actionId; // 同一手的几种读法共用一个行动标识：选哪种都只结一次
       if (!revision && cache && !multi && !plan.unstable && J.understanding === "readable") S.judgeCache[cache.key] = cache.entry; // 只缓存主判定合格、建案通过、读法稳定的原票
       delete S.restore;
-      rec.actionId = plan.actionId; rec.reconcile = plan.rec;
+      // 撤回后换卡仍属同一手。仅在新卡取代旧卡时继承，重判报错不重复登记旧介入。
+      const floor = floorRow(rec) || revision?.floor;
+      rec.actionId = plan.actionId;
+      rec.reconcile = floor ? [...plan.rec, floor] : plan.rec;
       // 出卡条件：读法要玩家选｜要掷骰（判定卡默认开）｜有必选或可选的确认项｜免骰但回合以外有确定代价。
       const needCard = revision || multi || plan.explain.length > 0 || plan.confirms.length > 0 || (plan.route === "check" && !plan.auto) || plan.costs.length > 0;
       if (needCard) {
         const card = multi ? { ...cardFor(S, sc, plan), readings: all.list.map(v => ({ id: v.id, label: v.label, card: cardFor(S, sc, v.plan) })) } : cardFor(S, sc, plan);
         // 掷骰前什么都不落：玩家原话等确认后才进记录
+        Object.assign(card, floorFlag(floor));
         rec.card = card; rec.timing.cardMs = Date.now() - tTurn;
         // 记下出卡时的发布版本（换了版本这张卡不能直接结算）、判词与建案选项（确认时照眼下的账本重建一遍，对不上就作废）
-        if (revision) Object.assign(S.actions[revision.id], { status: "superseded", by: plan.actionId });
+        if (revision) {
+          const previous = S.actions[revision.id];
+          Object.assign(previous, { status: "superseded", by: plan.actionId });
+          // 同一手换卡，介入核账随新行动编号走，旧卡只保留各自的附加项记录。
+          if (revision.floor && previous.reconcile) previous.reconcile = previous.reconcile.filter(row => !isFloorRow(row));
+        }
         S.pending = { snapshot: stateKey(S), plan, ...(multi ? { variants: Object.fromEntries(all.list.map(v => [v.id, v.plan])) } : {}), card, rec, tTurn, judge: pubJudge(info), cx, release: RELEASE, J, opts: { withheld: opts.withheld, target: opts.target, alwaysCard: opts.alwaysCard, side: side ? side.id : null } };
-        S.actions[plan.actionId] = { status: "pending", ...privateDrops(plan) };
+        S.actions[plan.actionId] = { status: "pending", ...privateReconcile(rec) };
         if (!commit(S)) return saveFailed(res);
         return sendJson(res, 200, { ok: true, kind: "card", ...(revision ? { refreshed: true, message: "已按你的实际选择重新判定，请核对新卡。" } : {}), card, text: input, judge: pubJudge(info), view: viewFor(S, sc) });
       }
@@ -2296,8 +2338,9 @@ export function createDm(deps) {
       const off = plan.confirms.filter(c => revocable(c.kind) && given[c.id] === false).map(c => c.id);
       if (off.length) {
         const reading = P.card.readings?.find(x => x.id === rid)?.label;
+        // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
         return handleAct({ text: old.input, target: base.target, alwaysCard: true, judge: rec.judge.requested },
-          S0, res, { id, withheld: [...held, ...off], reading, locked:forcedIds(P.J.acts) });
+          S0, res, { id, withheld: [...held, ...off], reading, locked:forcedIds(P.J.acts), floor:floorRow(rec) });
       }
       // 回执版本不符时不能确认。
       const shown = variants ? P.card.readings.find(x => x.id === b.reading).card : P.card;

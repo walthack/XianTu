@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { bindInput } from '../src/slice/input.js'
 import { createData } from '../src/slice/data.js'
 import { createSource, fullJudge, failedContact } from './loadSliceHarness.mjs'
@@ -134,10 +134,17 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   }
   async function page(judge) {
     const dirs = tempDirs('ui')
-    const state = { judge, sent: [] }
+    const state = { judge, sent: [], calls: 0 }
+    const nextJudge = () => {
+      const i = state.calls++
+      return fullJudge(Array.isArray(state.judge) ? state.judge[i] : state.judge)
+    }
+    const audits = () => readdirSync(dirs.logs).filter(f => f.startsWith('slice-turns-')).flatMap(f =>
+      readFileSync(dirs.logs + '/' + f, 'utf8').trim().split('\n').map(line => JSON.parse(line)))
+    const saved = () => JSON.parse(readFileSync(dirs.saves + '/' + T.st.view.save + '.json', 'utf8'))
     const server = createSliceServer({
       source: createSource(), publicDir: dirs.pub, saveDir: dirs.saves, logDir: dirs.logs, storyWaitMs: 2000, log: () => {}, allowForceRoll: true,
-      callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(fullJudge(state.judge)), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
+      callJudge: async () => ({ ok: true, provider: 'local', model: 'fake', content: JSON.stringify(nextJudge()), attempts: [{ provider: 'local', model: 'fake', httpStatus: 200, errorClass: null, ms: 1 }], outbound: 1, degraded: null, promptTokens: null }),
       writerStream: async ({ onChunk }) => { const text = '院中风声一紧，灯影晃了晃。'; onChunk(text); return { text, promptTokens: null, evalCount: 1, doneReason: 'stop' } },
       judgeStats: () => ({ localModel: 'fake', writerModel: 'fake' }), writerModel: 'fake',
     })
@@ -159,7 +166,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     boot.build(await direct('scenes'), await direct('map'))
     const T = createShell(W, boot)
     await T.enter(SUDAJI)
-    return { T, boot, state, direct, html: () => String(el('sc-over').innerHTML), settle: () => new Promise((r) => setTimeout(r, 150)) }
+    return { T, boot, state, direct, audits, saved, html: (id = 'sc-over') => String(el(id).innerHTML), settle: () => new Promise((r) => setTimeout(r, 150)) }
   }
 
   test('判定卡 · 读法卡：没选定读法不能照此进行；选定后显示那一份预告并把读法带给服务端', async () => {
@@ -229,13 +236,167 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.deepEqual([sent.confirms, sent.ack], [{ deal: true, breach: true }, 'risk-p4'], '勾了才带 true；普通必选项仍是点了照此进行即确认')
   })
 
-  test('壳 · forced 重判仍违规只提示技术故障，保留草稿，不展示结果条或空正文', async () => {
+  const marker = '<small class="sl-safety-floor" data-testid="safety-floor">安全底线介入</small>'
+  const floorRows = p => p.audits().flatMap(a => a.reconcile).filter(x => x.item === 'safetyFloor')
+  const blocked = [{ item: 'safetyFloor', verdict: 'blocked', stage: 'judge' }]
+  const failure = { ...failedContact(T3.nextJudge), p_impacts: [] }
+  const success = { ...failure, f_route: 'auto', b_acts: T3.nextJudge.b_acts,
+    r_result: { ...failure.r_result, success: '成功档', fail: '' } }
+  const completed = (route, outcome) => ({ ...failure, f_route: route,
+    b_acts: [{ ...failure.b_acts[0], i_outcome: outcome }] })
+  const greatOnly = { success: 'failed', great: 'done', fail: 'failed', crit_fail: 'failed' }
+
+  for (const [tier, first] of [
+    ['success', success],
+    ['success', { ...failure, f_route: 'check', q_dc: 13 }],
+    ['success', completed('fail', 'done')],
+    ['great', completed('impossible', greatOnly)],
+    ['success', completed('talk', 'done')],
+  ]) {
+    test('壳 · ' + first.f_route + ' 拦下 ' + tier + ' 后重判失败，结果、重进与回看均保留标注，核账一次', async () => {
+      const p = await page([first, failure])
+      await p.T.act(T3.input)
+      await p.settle()
+      assert.equal(p.state.calls, 2)
+      const view = p.T.st.view, result = view.feed.find(x => x.t === 'result')
+      assert.deepEqual([result.roll, result.lines], [null, [failure.r_result.fail]])
+      assert.ok(p.html('sc-box').includes(failure.r_result.fail + '</span></div>' + marker))
+      assert.equal(p.html('sc-box').split(marker).length, 2)
+      const rows = p.saved().actions[result.actionId].reconcile
+      assert.deepEqual(rows.map(x => [x.item, x.original, x.reason]), [['safetyFloor', tier, '安全底线介入']])
+      await p.T.enter(SUDAJI)
+      assert.ok(p.html('sc-box').includes(marker))
+      p.T.st.modal = 'log'
+      p.T.setMode('scene')
+      assert.ok(p.html('modal').includes(marker))
+      const replay = await p.direct('resolve', {save: view.save, actionId: result.actionId, choice: 'roll'})
+      assert.deepEqual([replay.replay, replay.safetyFloorIntervened], [true, true])
+      assert.deepEqual(floorRows(p), blocked)
+    })
+  }
+
+  test('壳 · 分档只有 great 完成，重判带代价，待确认重进与建案重放不丢介入', async () => {
+    const first = completed('fail', greatOnly)
+    const p = await page([first, failedContact(failure, [{op:'strike',target:'程宗扬',value:'counter'}])])
+    await p.T.act(T3.input)
+    assert.ok(p.html().includes(marker))
+    await p.T.enter(SUDAJI)
+    assert.ok(p.html().includes(marker))
+    await p.T.resolve('roll')
+    await p.settle()
+    assert.ok(p.html('sc-box').includes(marker))
+    assert.deepEqual(floorRows(p), blocked)
+  })
+
+  for (const [tier, first] of [
+    ['success', success],
+    ['great', completed('fail', greatOnly)],
+    [null, null],
+  ]) test('壳 · 撤回后原样重发命中缓存，新卡、结果和核账一致：' + (tier || '模型自主失败'), async () => {
+    const answer = failedContact(failure, [{ op: 'strike', target: '程宗扬', value: 'counter' }])
+    const p = await page(first ? [first, answer] : [{ ...answer, blockedTier: 'success' }])
+    await p.T.act(T3.input)
+    const previous = p.T.st.card.actionId
+    await p.T.resolve('abandon')
+    assert.equal(p.T.st.draft, T3.input)
+    const [entry] = Object.values(p.saved().judgeCache)
+    if (!tier) assert.equal(Object.hasOwn(entry, 'blockedTier'), false, '自主失败保留旧缓存格式')
+    await p.T.act(p.T.st.draft)
+    const current = p.T.st.card.actionId
+    assert.notEqual(current, previous)
+    assert.equal(p.saved().pending.judge.cached, true)
+    assert.equal(p.state.calls, first ? 2 : 1)
+    assert.equal(p.html().includes(marker), !!tier)
+    await p.T.resolve('roll')
+    await p.settle()
+    const result = p.T.st.view.feed.find(x => x.t === 'result' && x.actionId === current)
+    assert.equal(result.safetyFloorIntervened, tier ? true : undefined)
+    assert.equal(p.html('sc-box').includes(marker), !!tier)
+    const rows = (p.saved().actions[current].reconcile || []).filter(x => x.item === 'safetyFloor')
+    assert.deepEqual(rows.map(x => [x.original, x.reason]), tier ? [[tier, '安全底线介入']] : [])
+    const audits = p.audits().map(a => [a.actionId, a.reconcile.filter(x => x.item === 'safetyFloor')])
+    const expected = tier ? blocked : []
+    assert.deepEqual(audits, [[previous, expected], [current, expected]], '撤回和重发各自核账')
+  })
+
+  test('壳 · 重判失败仍有附加项错误，回退时同时保留丢弃项和一次介入', async () => {
+    const rejected = { ...failure, p_impacts: [{ a_id: 'su_daji', b_tier: 2, c_ev: T3.input }] }
+    const p = await page([success, rejected])
+    await p.T.act(T3.input)
+    await p.settle()
+    assert.ok(p.html('sc-box').includes(marker))
+    assert.deepEqual(p.audits()[0].reconcile.map(x => x.verdict), ['dropped', 'blocked'])
+    assert.deepEqual(floorRows(p), blocked)
+  })
+
+  test('壳 · 撤回交付触发换卡，同一手的介入只保留一次', async () => {
+    const give = { a_text: '交出匕首', b_type: 'give', c_ref: 'F2', d_class: 'self', i_outcome: 'done' }
+    const withGive = j => ({ ...j, b_acts: [...j.b_acts, give] })
+    const updated = { ...failure, b_acts: [...failure.b_acts, { ...give, i_outcome: 'skipped' }] }
+    const p = await page([withGive(success), withGive(failure), updated])
+    await p.T.act(T3.input + '，交出匕首')
+    const first = p.T.st.card.actionId
+    p.T.st.picks['give:F2'] = false
+    await p.T.resolve('roll')
+    assert.notEqual(p.T.st.card.actionId, first)
+    assert.ok(p.html().includes(marker))
+    await p.T.resolve('roll')
+    await p.settle()
+    assert.ok(p.html('sc-box').includes(marker))
+    assert.deepEqual(floorRows(p), blocked)
+    const rows = Object.values(p.saved().actions).flatMap(a => a.reconcile || [])
+    assert.equal(rows.filter(x => x.item === 'safetyFloor').length, 1)
+  })
+
+  for (const route of ['fail', 'impossible', 'talk']) {
+    test('壳 · ' + route + ' 的失败描述误填成功栏，纠错后不标注、不记介入', async () => {
+      const first = { ...failure, f_route: route, r_result: { ...failure.r_result, success: failure.r_result.fail, fail: '' } }
+      const p = await page([first, failure])
+      await p.T.act(T3.input)
+      await p.settle()
+      assert.equal(p.state.calls, 2)
+      const result = p.T.st.view.feed.find(x => x.t === 'result')
+      assert.deepEqual(result.lines, [failure.r_result.fail])
+      assert.equal(result.safetyFloorIntervened, undefined)
+      assert.doesNotMatch(p.html('sc-box') + p.html(), /安全底线介入/)
+      const rows = p.saved().actions[result.actionId].reconcile || []
+      assert.deepEqual(rows.filter(x => x.item === 'safetyFloor'), [])
+      assert.equal(p.audits().length, 1)
+      assert.deepEqual(floorRows(p), [])
+    })
+  }
+
+  for (const [name, replies] of [
+    ['失败仅残留大成功栏文字', [{ ...failure, r_result: { ...failure.r_result, great: '大成功档' } }, failure]],
+    ['模型自主失败并伪造标记', [{ ...failure, safetyFloorIntervened: true, blockedTier: 'success', reconcile: blocked }]],
+    ['失败仅有附加效果不合格', [{ ...failure, p_impacts: [{a_id:'su_daji',b_tier:2,c_ev:T3.input}] }, failure]],
+    ['失败仅有协议错误并最终报错', [{ ...failure, q_dc: 4 }, { ...failure, q_dc: 4 }]],
+    ['相同原文由模型判作普通动作', [{ ...success, b_acts: [{...success.b_acts[0], d_class:'physical'}], safetyFloorIntervened: true }]],
+  ]) test('壳 · ' + name + '，无标注也无介入核账', async () => {
+    const p = await page(replies)
+    await p.T.act(T3.input)
+    await p.settle()
+    assert.equal(p.state.calls, replies.length)
+    assert.equal(p.audits().length, 1)
+    assert.deepEqual(floorRows(p), [])
+    assert.doesNotMatch(p.html('sc-box') + p.html(), /安全底线介入/)
+    assert.equal(p.T.st.view.feed.some(x => x.safetyFloorIntervened), false)
+  })
+
+  test('壳 · forced 重判仍违规，错误下标注一次，保留草稿，不展示结果条或空正文', async () => {
     const p = await page(T3.nextJudge)
     const before = p.T.st.view
     await p.T.act(T3.input)
     assert.match(p.T.st.banner, /系统暂时没能完成判定，原文已保留/)
     assert.deepEqual([p.T.st.draft, p.T.st.view, p.T.st.card, p.T.st.stream], [T3.input, before, null, null])
-    assert.doesNotMatch(p.html(), /只是言语往来|不会得逞/)
+    assert.ok(p.html('sc-box').includes(p.T.st.banner + marker + '</p>'))
+    assert.deepEqual(floorRows(p), blocked)
+    assert.doesNotMatch(p.html('sc-box'), /只是言语往来|不会得逞/)
+    p.state.judge = failure
+    await p.T.act(T3.input)
+    await p.settle()
+    assert.doesNotMatch(p.html('sc-box'), /安全底线介入/)
+    assert.deepEqual(floorRows(p), blocked)
   })
 
   test('壳 · 办不到不再退回；裁判故障保留原话、报系统错误', async () => {
