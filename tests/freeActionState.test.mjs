@@ -163,8 +163,17 @@ test('T23c 包扎：流血 + 止血标签物品 → 解除', () => {
 test('T26 赠物：已装备/剧情物品/名单外 → 拒绝；成功 → 玩家 −1、NPC 记账、幂等', () => {
   const ITEM = 'test.item.gift', STORY = 'lcq.item.np012', WORN = 'test.item.worn';
   const save = makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 }, items: { [ITEM]: itemEntry(ITEM, { 数量: 2 }), [WORN]: itemEntry(WORN, { 已装备: true }), [STORY]: itemEntry(STORY) } });
-  assert.equal(mods.plan.prepareFreeAction(save, ticket('give', 'gift', NING_YU, { itemId: WORN })).reason, 'equipped_or_story');
-  assert.equal(mods.plan.prepareFreeAction(save, ticket('give', 'gift', NING_YU, { itemId: STORY })).reason, 'equipped_or_story');
+  for (const itemId of [WORN, STORY]) {
+    const gift = ticket('give', 'gift', NING_YU, { itemId, evidence: '送给她' });
+    const checked = mods.ticket.validateFreeActionTickets([gift], gift.evidence, save);
+    assert.deepEqual(checked.tickets, [gift]);
+    const refusal = mods.plan.prepareFreeAction(save, checked.tickets[0]);
+    assert.equal(refusal.kind, 'refused');
+    assert.equal(refusal.reason, 'equipped_or_story');
+    assert.deepEqual(refusal.facts, [`那件东西${save.角色.身份.名字 || '你'}不能随手送人。`]);
+    assert.equal(save.角色.背包.物品[itemId].数量, 1);
+    assert.equal(profileOf(save, NING_YU).背包?.物品?.[itemId], undefined);
+  }
   const out = mods.ticket.validateFreeActionTickets([{ actionClass: 'give', variant: 'gift', targetId: NING_YU, degree: 'normal', performed: 'yes', evidence: '送给', itemId: 'test.item.not_owned' }], '我送给她一件东西', save);
   assert.equal(out.discards[0].reason, 'bad_item_id');
   const prepared = mods.plan.prepareFreeAction(save, ticket('give', 'gift', NING_YU, { itemId: ITEM }));

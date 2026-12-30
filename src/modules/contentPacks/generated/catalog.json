@@ -1,5 +1,5 @@
 {
-  "version": "cddaee9024bbb533",
+  "version": "23b30e0b9cf9013a",
   "contracts": [
     {
       "meta": {
@@ -32165,6 +32165,7 @@
     "free.fact.gate.no_item": "{player}手边没有合用的东西。",
     "free.fact.gate.item_mismatch": "{player}手里的东西对不上这件事。",
     "free.fact.gate.equipped_or_story": "那件东西{player}不能随手送人。",
+    "free.fact.gate.key_item": "这件东西不能给出去",
     "free.fact.gate.nothing_to_treat": "{target}身上并没有这种能治的伤。",
     "free.fact.gate.level_too_low": "{target}的功力比{player}高出一截，{player}自觉这口真气递过去不合适，便含笑婉言谢绝了，改日再说。",
     "free.fact.gate.level_unknown": "{target}的底子{player}摸不清，不敢贸然传功。",

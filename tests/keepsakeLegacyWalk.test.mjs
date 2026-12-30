@@ -64,3 +64,30 @@ test('推进到宋线嫁祸拍：选中②原著版', () => {
   assert.doesNotMatch(text, /账目/);
   assert.equal(W.atFrame.角色.背包.物品[KEY]?.数量, 1);
 });
+
+test('寒夜私定实得的云纹素帕：四种用物行动在票校验、准备和结算都拒绝交出，使用专用台词', async () => {
+  const { freeActionRosterOf, validateFreeActionTickets } = await loadTs('../src/modules/scenarioMods/freeAction/ticket.ts');
+  const { prepareFreeAction } = await loadTs('../src/modules/scenarioMods/freeAction/plan.ts');
+  const { settleFreeAction } = await loadTs('../src/modules/scenarioMods/freeAction/settle.ts');
+  const { renderReceipts } = await loadTs('../src/modules/scenarioMods/freeAction/facts.ts');
+  const save = structuredClone(W.afterVow);
+  const [target] = freeActionRosterOf(save);
+  assert.ok(target, '私定后有在场人物');
+  const facts = ['这件东西不能给出去'];
+  for (const [actionClass, variant] of [['give', 'gift'], ['give', 'feed_pill'], ['cast', 'heal'], ['cast', 'bandage']]) {
+    const ticket = { actionClass, variant, targetId: target.id, itemId: KEY, degree: 'normal', performed: 'yes', evidence: '用云纹素帕' };
+    const checked = validateFreeActionTickets([ticket], ticket.evidence, save);
+    assert.deepEqual(checked.tickets, []);
+    assert.deepEqual(checked.refusals, facts, variant);
+    assert.deepEqual(renderReceipts({ refused: checked.refusals, given: [], others: 0 }), ['没成事：这件东西不能给出去']);
+    assert.equal(checked.unexecuted[0].itemId, KEY);
+    assert.deepEqual(prepareFreeAction(save, ticket), { kind: 'refused', reason: 'key_item', facts });
+    // 绕过准备，模拟旧票直接进入结算复查。
+    const resolution = actionClass === 'cast' ? { id: variant, status: 'resolved', outcome: 'success' } : undefined;
+    const result = settleFreeAction(save, ticket, resolution);
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'key_item');
+    assert.deepEqual(result.facts, facts);
+    assert.equal(save.角色.背包.物品[KEY].数量, 1);
+  }
+});

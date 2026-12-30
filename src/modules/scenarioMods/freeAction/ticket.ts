@@ -92,9 +92,8 @@ function backpackEntries(save: SaveData): Array<{ id: string; name: string; equi
   });
 }
 
-/** 校验用的完整名单：背包里的所有物品。 */
+/** 校验用的完整名单：重要道具（R-091）不进可用物品清单。 */
 export function freeActionItemIds(save: SaveData): Set<string> {
-  // 重要道具（R-091）不进可用物品清单：报了它的票按 item_unavailable 退回
   return new Set(backpackEntries(save).map(entry => entry.id).filter(id => !isKeyItem(id)));
 }
 
@@ -199,7 +198,7 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
   const slots = { player: String((save as any)?.角色?.身份?.名字 || '你'), target: '' };
   const idOrNull = (value: unknown): string | null => typeof value === 'string' && value !== '' && value !== 'null' ? value : null;
   const clipped = (evidence: string): string => [...evidence].slice(0, cfg.ticket.evidenceChars).join('');
-  const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'dropped', discard: string, key: string | undefined, fact: TicketFact) => {
+  const refuse = (reason: 'target_unavailable' | 'item_unavailable' | 'key_item' | 'dropped', discard: string, key: string | undefined, fact: TicketFact) => {
     drop(discard, key);
     (reason === 'dropped' ? crowded : result.unexecuted).push(fact);
     logGateRefusal(reason, 'ticket', undefined, { discard, ...(key ? { ticketKey: key } : {}) });
@@ -248,7 +247,12 @@ export function validateFreeActionTickets(raw: unknown, playerText: string, save
     // 不需要物品的变体：模型顺手带的 itemId 直接置空，不让整张票作废。
     let itemId = t.itemId === 'null' || t.itemId === '' ? null : t.itemId ?? null;
     if (!spec.needsItem) itemId = null;
-    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) { refuse('item_unavailable', 'bad_item_id', label, factOf(targetId, idOrNull(itemId))); continue; }
+    else if (itemId !== null && (typeof itemId !== 'string' || !itemIds.has(itemId))) {
+      // 只给确实持有的重要道具换台词，误报未持有的物品仍按缺物退回。
+      const heldKeyItem = isKeyItem(itemId) && backpackEntries(save).some(entry => entry.id === itemId);
+      refuse(heldKeyItem ? 'key_item' : 'item_unavailable', 'bad_item_id', label, factOf(targetId, idOrNull(itemId)));
+      continue;
+    }
     // 每个目标最多一张：同一人被报了几张，留分量最重的（变体行的好感基础点绝对值最大者；并列取先报的），其余丢弃。无对象的票按类去重。
     const pickKey = targetId ?? `class:${spec.actionClass}`, weight = Math.abs(spec.base ?? 0), prior = picked.get(pickKey);
     // 被挤掉的那张证据已核对、确是玩家做的事：不结算，但要留一行“未发生”，否则叙事会把它写成已成。
