@@ -57,7 +57,7 @@
                 <div class="person-info">
                   <div class="person-name">{{ person.名字 }}</div>
                   <div class="person-meta">
-                    <span class="relationship-type">{{ person.与玩家关系 || '相识' }}</span>
+                    <span class="relationship-type">{{ relationshipLabel(person) }}</span>
                     <div class="card-actions" @click.stop>
                       <button
                         class="attention-toggle"
@@ -142,7 +142,7 @@
                   </div>
                 </div>
                 <div class="detail-badges">
-                  <span class="relationship-badge">{{ selectedPerson.与玩家关系 || '相识' }}</span>
+                  <span v-if="!attitude" class="relationship-badge">{{ selectedPerson.与玩家关系 || '相识' }}</span>
                   <span class="intimacy-badge" :class="getIntimacyClass(selectedPerson.好感度)" :title="attitude ?? getIntimacyTierDesc(selectedPerson.好感度)">
                     {{ attitude ?? getIntimacyTierName(selectedPerson.好感度) }} {{ selectedPerson.好感度 || 0 }}
                   </span>
@@ -1112,6 +1112,8 @@ const actionQueue = useActionQueueStore();
   const characterStore = useCharacterStore();
   const isLoading = ref(false);
   const selectedPerson = ref<NpcProfile | null>(null);
+  const relationshipLabel = (npc: NpcProfile) =>
+    attitudeLabelOf(npc.角色ID, npc.好感度 || 0) || npc.与玩家关系 || '相识';
   const attitude = computed(() => attitudeLabelOf(selectedPerson.value?.角色ID, selectedPerson.value?.好感度 || 0));
   const phaseDescriptions = computed(() => {
     const id = selectedPerson.value?.角色ID;
@@ -1273,7 +1275,7 @@ const actionQueue = useActionQueueStore();
     const base = relationships.value.map((npc) => ({
       from: playerNodeId.value,
       to: npc.角色ID || '',
-      relation: npc.与玩家关系 || '相识',
+      relation: relationshipLabel(npc),
       score: typeof npc.好感度 === 'number' ? npc.好感度 : 0,
     }));
 

@@ -350,8 +350,10 @@ function repairPalaceContracts(rt: any) {
       // 正式内置关另有一份已挂缺席动作的合同。未挂载和已挂载的进度不能混用。
       const revision = CONTENT_PACKS.contractRevisions?.find(r => r.eventId === event.id);
       const savedHash = contractHash(event.playerCompletionContract);
-      const prior = revision?.priorFrom === savedHash;
-      const pair = prior ? { from: savedHash, to: revision.to } : revision?.absenceMount;
+      const prior = Array.isArray(revision?.priorFrom)
+        ? revision.priorFrom.includes(savedHash)
+        : revision?.priorFrom === savedHash;
+      const pair = prior && revision ? { from: savedHash, to: revision.to } : revision?.absenceMount;
       if (!pair || ![pair.from, pair.to].includes(savedHash)) continue;
       const latest = structuredClone(source.playerCompletionContract);
       if (!prior) mountAbsenceActionsOnMod({ scenario: { events: [{ id: source.id, playerCompletionContract: latest }] } });

@@ -7,6 +7,7 @@
 // Usage: node scripts/sync-builtin-mods.mjs
 
 import { writeContentPacks, checkContentPacks } from './content-packs.mjs';
+import { attitudeMinimum } from './content-pack-core-formats.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile, rm, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -28,13 +29,24 @@ const SOURCE_STAGE_DIRS = ['qingyu', 'yunlong', 'yange'].map(b => join(gen, b, '
 
 const { affinity } = JSON.parse(await readFile(join(root, 'mod-kit/numbers-progress.json'), 'utf8'));
 
+const { phases } = JSON.parse(await readFile(join(root, 'src/modules/contentPacks/packs/characters/character-phases.json'), 'utf8'));
+
 // 只解析作者合同里的数字条件。非法档名、越界下标在写任何关卡之前报错。
-export function resolveAffinityTierRefs(mod) {
+export function resolveAffinityTierRefs(mod, characterPhases = phases) {
   for (const event of mod.scenario?.events ?? []) {
     for (const action of event.playerCompletionContract?.actions ?? []) {
       for (const condition of action.visibleWhen ?? []) {
         const ref = condition.value;
-        if (typeof ref !== 'string' || !ref.startsWith('affinity.tiers.')) continue;
+        if (typeof ref !== 'string') continue;
+        if (ref.startsWith('phase.')) {
+          const row = characterPhases.find(p => p.attitudeTiers && condition.path === 'favor.' + p.actorId)
+            ?.attitudeTiers.find(t => t.textId === ref);
+          const min = row && attitudeMinimum(row, affinity);
+          if (!Number.isInteger(min)) throw new Error(event.id + ' invalid attitude reference ' + ref);
+          condition.value = min;
+          continue;
+        }
+        if (!ref.startsWith('affinity.tiers.')) continue;
         const match = /^affinity\.tiers\.([a-zA-Z0-9_]+)\.([01])$/.exec(ref);
         const value = match && Object.hasOwn(affinity.tiers, match[1]) && affinity.tiers[match[1]][match[2]];
         if (!Number.isFinite(value)) throw new Error(event.id + ' invalid affinity tier reference ' + ref);
