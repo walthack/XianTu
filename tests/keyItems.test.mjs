@@ -296,3 +296,18 @@ test('Codex 二轮：数组背包不许模型改 length 截掉重要道具（没
   assert.match(K.keyItemCommandViolation(bag, { action: 'set', key: `角色.背包.物品["${oddKey}"].物品ID`, value: KEY }) || '', /重要道具/, '往普通条目里写信物 id 仍拒');
   assert.match(K.keyItemCommandViolation(bag, { action: 'set', key: `角色.背包.物品["${KEY}"].数量`, value: 1 }) || '', /重要道具/, '真正的信物键仍拒');
 });
+
+test('Codex 三轮：规范键上即使是别的物品（数量 0 的占位）也不许模型写；AI 修档链（按 . 切）不放行加引号的独立点号键', async () => {
+  const squat = { 角色: { 背包: { 物品: { [KEY]: { 物品ID: 'lcq.item.np006', 数量: 0 } } } } };
+  for (const cmd of [{ action: 'set', key: `${QUOTED}.数量`, value: 1 }, { action: 'add', key: `${QUOTED}.数量`, value: 1 }, { action: 'delete', key: QUOTED }])
+    assert.match(K.keyItemCommandViolation(squat, cmd) || '', /重要道具/, JSON.stringify(cmd));
+  const save = makeSave({ items: { [KEY]: { 物品ID: 'lcq.item.np006', 名称: '别的东西', 类型: '其他', 数量: 0, 描述: '' } } });
+  runtimeOf(save).modId = 'lyl.xiaoyingzhou_blacksea_trap';
+  const r = await pipeline.validateModelCommandPipeline([{ action: 'set', key: `${QUOTED}.数量`, value: 1 }], save);
+  assert.equal(r.validCommands.length, 0);
+  const oddKey = `${KEY}.x`;
+  const bag = { 角色: { 背包: { 物品: { [oddKey]: { 物品ID: 'lcq.item.np006', 数量: 3 } } } } };
+  const cmd = { action: 'set', key: `角色.背包.物品["${oddKey}"].数量`, value: 0 };
+  assert.equal(K.keyItemCommandViolation(bag, cmd), null, '模型执行器认得这个键');
+  assert.match(K.keyItemCommandViolation(bag, cmd, { dotSplitExecutor: true }) || '', /重要道具/, '修档执行器按 . 切，认不出，按前缀拒');
+});

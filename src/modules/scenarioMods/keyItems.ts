@@ -68,7 +68,7 @@ function dottedPaths(key: string): string[] {
  *   不论现在背包里有没有（既防拿走，也防凭空造出持有条件）；
  * - 祖先容器（角色、角色.背包、角色.背包.物品）被 set：覆盖后每件重要道具的数量必须与现在完全相同；持有重要道具时 delete/pull 祖先容器拒。
  */
-export function keyItemCommandViolation(save: unknown, command: unknown): string | null {
+export function keyItemCommandViolation(save: unknown, command: unknown, options: { dotSplitExecutor?: boolean } = {}): string | null {
   if (!command || typeof command !== 'object' || Array.isArray(command)) return null;
   const { action, key, value } = command as { action?: unknown; key?: unknown; value?: unknown };
   if (typeof key !== 'string' || !key) return null;
@@ -102,11 +102,13 @@ export function keyItemCommandViolation(save: unknown, command: unknown): string
       continue;
     }
     // 执行器分词后的第一段就是背包里现成的键（含自带点号、加引号写的键）：目标就是这一条，不再按前缀猜
-    const entryKey = path === key ? undefined : toPath(key)[INVENTORY_ROOT.length];
+    // （AI 修档链的执行器按 . 切，认不出加引号的键，不走这条捷径）
+    const entryKey = path === key || options.dotSplitExecutor ? undefined : toPath(key)[INVENTORY_ROOT.length];
     if (entryKey !== undefined && inventory && typeof inventory === 'object' && Object.hasOwn(inventory, entryKey)) {
       const entry = (inventory as Record<string, { 物品ID?: unknown } | undefined>)[entryKey];
       const itemId = (entry && typeof entry === 'object' && entry.物品ID) || entryKey;
       if (isKeyItem(itemId)) return reason(String(itemId));
+      if (isKeyItem(entryKey)) return reason(entryKey);
       const carriedHere = carriedKeyItem(value);
       if (carriedHere) return reason(carriedHere);
       if (parts.at(-1) === '物品ID' && isKeyItem(value)) return reason(String(value));
@@ -135,18 +137,26 @@ export function keyItemCommandViolation(save: unknown, command: unknown): string
  */
 export function canonicalizeKeyItemEntries(save: unknown, toObject: (save: SaveData) => Record<string, Record<string, unknown>>): number {
   const items = (save as { 角色?: { 背包?: { 物品?: unknown } } } | null | undefined)?.角色?.背包?.物品;
-  const strays = inventoryItemEntries(items).filter(([key, item]) => (isKeyItem(item.物品ID) && key !== item.物品ID) || (isKeyItem(key) && !!item.物品ID && item.物品ID !== key));
+  const strays = inventoryItemEntries(items).filter(([key, item]) => (isKeyItem(item.物品ID) && key !== item.物品ID) || (isKeyItem(key) && item.物品ID !== undefined && item.物品ID !== key));
   if (!strays.length) return 0;
   const inventory = toObject(save as SaveData);
   let moved = 0;
-  // 规范键被别的物品占着（实例 物品ID 不是这个重要道具）：先把它无损挪回自己的键，撞键就用备用键
+  // 装备槽存的是背包键：条目换键时跟着改
+  const slots = (save as { 角色?: { 装备?: Record<string, unknown> } }).角色?.装备;
+  const repoint = (from: string, to: string) => {
+    if (!slots || typeof slots !== 'object') return;
+    for (const [slot, ref] of Object.entries(slots)) if (ref === from) slots[slot] = to;
+  };
+  // 规范键被别的物品占着（实例 物品ID 不是这个重要道具，含不是字符串的 id）：先把它无损挪回自己的键，没有可用的键或撞键就用备用键
   for (const [key, item] of Object.entries(inventory)) {
     const itemId = item?.物品ID;
-    if (!isKeyItem(key) || typeof itemId !== 'string' || !itemId || itemId === key) continue;
-    let spare = Object.hasOwn(inventory, itemId) ? `legacy_${itemId}` : itemId;
-    for (let n = 1; Object.hasOwn(inventory, spare); n++) spare = `legacy_${itemId}_${n}`;
+    if (!isKeyItem(key) || itemId === undefined || itemId === key) continue;
+    const own = typeof itemId === 'string' && itemId ? itemId : key;
+    let spare = own === key || Object.hasOwn(inventory, own) ? `legacy_${own}` : own;
+    for (let n = 1; Object.hasOwn(inventory, spare); n++) spare = `legacy_${own}_${n}`;
     inventory[spare] = item;
     delete inventory[key];
+    repoint(key, spare);
     moved++;
   }
   for (const [key, item] of Object.entries(inventory)) {
@@ -156,6 +166,7 @@ export function canonicalizeKeyItemEntries(save: unknown, toObject: (save: SaveD
     const quantity = Math.max(Number(existing?.数量) || 0, Number(item.数量) || 0);
     inventory[itemId] = { ...(existing || item), 数量: quantity };
     delete inventory[key];
+    repoint(key, itemId);
     moved++;
   }
   return moved;
