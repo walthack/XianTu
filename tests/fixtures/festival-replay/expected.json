@@ -606,13 +606,6 @@
        "unresolved"
       ],
       [
-       "世界.状态.剧本模组.flags.line.tang.outcome",
-       {
-        "$missing": true
-       },
-       "unresolved"
-      ],
-      [
        "系统.扩展.festivalStarted",
        {
         "$missing": true
@@ -910,13 +903,6 @@
       ],
       [
        "世界.状态.剧本模组.flags.line.qin.outcome",
-       {
-        "$missing": true
-       },
-       "unresolved"
-      ],
-      [
-       "世界.状态.剧本模组.flags.line.tang.outcome",
        {
         "$missing": true
        },

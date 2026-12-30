@@ -6,6 +6,7 @@
 // 已开祭的档 JSON 往返再读回，view 不变（同 tests/mainlineWalkToEnding.test.mjs 的 d 段）。
 // 2026-12-29 行为改动（R-019）：开祭当下把没收束的判档线写成失败档，期望重出过一次——四种开祭成功的情形各多三条存档 diff
 // （flags.line.han／tang／qin.outcome 由缺失变 unresolved），其余逐字未变。
+// 2026-12-30 唐线 PR 3：两份先推进再开祭的旧终关已在推进时写失败，点击时各少一笔唐档差量。
 // 期望文件只在重构前的旧代码上生成：FESTIVAL_REPLAY_WRITE=1 node --test tests/festivalReplay.test.mjs。以后改期望等于改行为，须另行说明。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,6 +96,7 @@ async function attempt(save) {
   for (const choice of [{ source: 'tick', actionId: F.FESTIVAL.actionId }, { source: 'player', actionId: 'not_the_festival' }, { source: 'player', actionId: F.FESTIVAL.actionId }]) {
     const prev = plain(save);
     const result = F.startHeimohaiFestival(save, choice);
+    if (result.ok) assert.equal(rt(save).flags['line.tang.outcome'], 'unresolved');
     out.tries.push({ choice, result: plain(result), diff: diff(prev, plain(save)) });
   }
   // 重复点击幂等

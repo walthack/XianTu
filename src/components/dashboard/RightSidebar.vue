@@ -9,6 +9,9 @@
     </div>
 
     <div v-if="isDataLoaded && characterInfo" class="sidebar-content">
+      <div v-if="epilogues.length" class="quest-section" role="status">
+        <p v-for="text in epilogues" :key="text">{{ text }}</p>
+      </div>
       <template v-for="card in worldEventCards" :key="card.id">
         <div v-if="card.view.warning || card.view.available || card.view.transition" class="quest-section">
           <p v-if="card.view.warning">{{ card.view.warning }}</p>
@@ -477,6 +480,7 @@ import {
 } from '@/modules/scenarioMods/runtime';
 import { getStageDepartureOffer } from '@/modules/scenarioMods/stageDeparture';
 import { showSecondaryLines, sidebarAvailableLines } from '@/modules/scenarioMods/sidebarLineEntries';
+import { lineOutcomeEpilogues } from '@/modules/scenarioMods/lineOutcomes';
 import { worldEventViews, startWorldEvent } from '@/modules/scenarioMods/worldEvents';
 import { BUILTIN_SCENARIO_MODS } from '@/modules/scenarioMods/builtins';
 import { stageDepartureMapTarget } from '@/modules/scenarioMods/beatProgress';
@@ -569,6 +573,7 @@ const availableLines = computed(() => {
 // 不带冒号后的固定目标（用户 2026-10-27 定）。
 // 显示层去掉【扩写】类占位标记（文字保留，配置原文不动），见 narrativeMetaWords.ts。
 // 世界事件卡片（worldEvents.ts，阶段 2b；现在只有大祭）：每个包声明的世界事件一张，saving／error 按卡片 id 分开记。
+const epilogues = computed(() => lineOutcomeEpilogues(epistemicRuntime.value));
 const worldEventCards = computed(() => worldEventViews(gameStateStore.toSaveData()).map(card => {
   const view = card.view;
   return { ...card, view: { ...view, warning: playerFacingText(view.warning), blocked: playerFacingText(view.blocked), transition: playerFacingText(view.transition) } };
