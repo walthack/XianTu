@@ -28,5 +28,7 @@
   "tang.public.petition.failed_pledge_only": "城外蕃密造势未歇，当殿力陈未能说动新君，复崇呈请被暂行压下。",
   "tang.public.petition.failed_rebuff_only": "上清观此前未能立约，谭长元不敢当殿擅领担保，复崇呈请未能成行。",
   "tang.public.petition.no_footing": "既无太乙符契，又未压住城外蕃密之势，口头进言未能打动新君。",
-  "tang.public.petition.declined": "你在大明宫廷议上主动辞让，未就唐国国教归属正式呈请。"
+  "tang.public.petition.declined": "你在大明宫廷议上主动辞让，未就唐国国教归属正式呈请。",
+  "tang.outcome.resolved": "庵堂审问刚落，贾文和便送来了邸报。李炎明诏复崇太乙真宗，推为长安道门之首。谭长元也捧着龙池回符登门，向你郑重一揖。你争取到了太乙真宗。",
+  "tang.outcome.unresolved": "庵堂审问刚落，贾文和把邸报搁在案头。李炎已下敕谕，命释特昧普统领长安十方丛林。蕃密上台，成为唐国国教。上清观送来辞简，长安的旧怨仍待你追查。"
 }

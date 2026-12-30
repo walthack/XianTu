@@ -190,6 +190,48 @@ export function settleOpenLines(runtime: unknown, tier: string, eventId?: string
   return changed;
 }
 
+/** 末拍完成后在本关宣示。只读已落账档位，廷议和预览不另算胜负。 */
+export function lineOutcomeEpilogues(rt?: { completedEventIds?: string[]; flags?: Record<string, unknown> }): string[] {
+  return Object.entries(LINE_OUTCOME_JUDGEMENTS).flatMap(([lineId, judgement]) => {
+    if (!rt?.completedEventIds?.includes(judgement.eventId)) return [];
+    const tier = readLineOutcome(rt.flags, lineId);
+    const text = tier && CONTENT_PACKS.texts[`${lineId}.outcome.${tier}`];
+    return text ? [text] : [];
+  });
+}
+
+interface JudgementRuntime {
+  flags?: Record<string, unknown>;
+  events?: Array<{ id: string }>;
+}
+
+function commitJudgement(rt: JudgementRuntime, lineId: string, judgement: LineOutcomeJudgement, save?: unknown): boolean {
+  if (readLineOutcome(rt.flags, lineId) !== undefined) return false;
+  const { eventId } = judgement;
+  // 旧终关的 _15 动作可能已提交、读档后才入账。仅旧事件表整段没有三拍时按旧档处理。
+  // 新版有三拍但缺结果仍交公开结果机制报错，不能把漏账算作辞让。
+  const events = rt.events;
+  if (lineId === 'tang' && events?.some(e => e.id === eventId)
+    && !CONTENT_PACKS.publicResults?.some(d => d.lineId === lineId && events.some(e => e.id === d.eventId))) {
+    return writeLineOutcome(rt.flags ||= {}, lineId, 'unresolved', eventId);
+  }
+  const judged = judgeLineOutcome(judgement, rt, save);
+  const written = writeLineOutcome(rt.flags ||= {}, lineId, judged.outcome, eventId);
+  if (written && debugEnabled('identity')) debugLog('identity', `[收束] ${lineId} 综合判定 → ${judged.outcome}`, () => ({ lineId, eventId, groups: judged.groups }));
+  return written;
+}
+
+/** 点开祭时先核公开结果，只补当前关已经完成的判定拍，不重放其他关的判档和收束规则。 */
+export function syncStageJudgements(rt: JudgementRuntime): void {
+  syncPublicResults(rt);
+  const done = orderedDoneEventIds(rt);
+  for (const [lineId, judgement] of Object.entries(LINE_OUTCOME_JUDGEMENTS)) {
+    if (rt.events?.some(e => e.id === judgement.eventId) && done.includes(judgement.eventId)) {
+      commitJudgement(rt, lineId, judgement);
+    }
+  }
+}
+
 /** 按完成顺序扫规则表写 runtime.flags['line.<lineId>.outcome']；返回改动条数。 */
 export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions = {}): number {
   syncPublicResults(runtime);
@@ -204,7 +246,7 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
     judgementsByEvent.set(judgement.eventId, [...(judgementsByEvent.get(judgement.eventId) || []), [lineId, judgement]]);
   }
   if (!rules.lineOutcomes.length && !settles.size && !judgementsByEvent.size) return 0;
-  const rt = runtime as { flags?: Record<string, unknown> };
+  const rt = runtime as JudgementRuntime;
   const byEvent = new Map<string, PlayerLedgerRules['lineOutcomes']>();
   for (const rule of rules.lineOutcomes) byEvent.set(rule.eventId, [...(byEvent.get(rule.eventId) || []), rule]);
   let changed = 0;
@@ -217,13 +259,7 @@ export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions
     }
     // 综合判定（nation-lines.json outcomeJudgement）：判定拍完成时算分写档；writeOnce 下已写过的不再动。
     for (const [lineId, judgement] of judgementsByEvent.get(eventId) || []) {
-      if (readLineOutcome(rt.flags, lineId) !== undefined) continue;
-      const judged = judgeLineOutcome(judgement, runtime, opts.save);
-      rt.flags ||= {};
-      if (writeLineOutcome(rt.flags, lineId, judged.outcome, eventId)) {
-        changed += 1;
-        if (debugEnabled('identity')) debugLog('identity', `[收束] ${lineId} 综合判定 → ${judged.outcome}`, () => ({ lineId, eventId, groups: judged.groups }));
-      }
+      if (commitJudgement(rt, lineId, judgement, opts.save)) changed += 1;
     }
     // 旧档补写：开祭当下已由 startWorldEvent 结算过的档，这里各线都已收束，不再改。
     // 按完成顺序走到开祭这一条时，排在它后面的判定拍还没轮到，带综合判定的线此刻没有档位 → 记成 tier；之后轮到判定拍时已有档位，不再改（开祭在先的旧档不会被补成 resolved）。

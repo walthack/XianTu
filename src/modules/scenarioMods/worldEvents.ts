@@ -3,12 +3,11 @@
  * 现在只有大祭一条（packs/festival），逻辑是原 heimohaiFestival.ts 去掉具体线后的通用版，语义逐行保留；heimohaiFestival.ts 留作兼容薄壳。
  * 通用模块（lineCompass、mapEntries、ledgerConditions、右栏）只依赖本模块，不 import 具体线。
  */
-import { syncPublicResults } from './publicResults';
 import type { SaveData } from '@/types/game';
 import { CONTENT_PACKS, packText } from '../contentPacks';
 import { getCanonRailProfile } from './canonRail';
 import { activeScene } from '../sceneModule/host/ext';
-import { settleOpenLines } from './lineOutcomes';
+import { settleOpenLines, syncStageJudgements } from './lineOutcomes';
 
 export interface WorldEventClose { lineId: string; stageId: string; messageEventId: string }
 export interface WorldEvent {
@@ -90,7 +89,8 @@ export function startWorldEvent(save: SaveData, id: string, choice: { source: st
   if (choice?.source !== 'player' || choice.actionId !== def.actionId || !view.available) return { ok: false, note: '' };
   const s = save as any, rt = runtime(save);
   // 必须在写开始标记和编年史之前核账，出错时保留可重试的开祭入口。
-  if (def.settlesOpenLinesAs) syncPublicResults(rt);
+  // 先结算已完成的判定拍，不能让 R-019 抢先把末拍成功写成失败。
+  if (def.settlesOpenLinesAs) syncStageJudgements(rt);
   ((s.系统 ||= {}).扩展 ||= {})[def.startedExtensionKey] = true;
   if (!rt.completedEventIds.includes(def.eventId)) rt.completedEventIds.push(def.eventId);
   const chronicle = rt.chronicle ||= [];
