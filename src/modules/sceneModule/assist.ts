@@ -37,12 +37,14 @@ export interface AssistEvent {
 export const assistConfig = (): AssistConfig => (GAME_NUMBERS as unknown as { assist: AssistConfig }).assist;
 
 /** 参与方的形态：玩家本人与非 player_side 一律 combatant；player_side 同伴缺省取配置的 defaultRole。 */
-export function partyRole(party: PartyDef | undefined): 'combatant' | 'assist' {
+export function partyRole(party: PartyDef | undefined, mode?: SceneState['playMode']): 'combatant' | 'assist' {
   if (!party || party.player || party.side !== 'player_side') return 'combatant';
+  // 回合制只保留助战，即使沿用的合同原先给同伴标了 combatant。
+  if (mode === 'turn_menu') return 'assist';
   return party.role ?? assistConfig().defaultRole;
 }
 
-export const isAssistParty = (contract: Contract, id: string): boolean => partyRole(partyOf(contract, id)) === 'assist';
+export const isAssistParty = (contract: Contract, id: string): boolean => partyRole(partyOf(contract, id), contract.meta.playMode) === 'assist';
 
 /** 好感值 → 好感档 id（numbers-progress affinity.tiers）→ 助战档（assist.affinityLevels；-1＝不助战）。 */
 export function assistLevelOf(affinity: number): { tier: string; level: number } {
@@ -63,7 +65,7 @@ export function activeAssists(contract: Contract, state: SceneState, ctx?: Pick<
   const disabled = new Set(contract.assist?.disabled || []);
   const out: ActiveAssist[] = [];
   contract.parties.forEach(party => {
-    if (partyRole(party) !== 'assist' || party.protected || disabled.has(party.id)) return;
+    if (partyRole(party, state.playMode) !== 'assist' || party.protected || disabled.has(party.id)) return;
     if (!isPresent(state, party.id) || isDowned(state, contract, ctx, party.id)) return;
     const def = cfg.byActor[party.ref];
     if (!def) return;
@@ -93,6 +95,8 @@ export function resolveAssistSkills(contract: Contract, state: SceneState, ctx?:
   const finishers = new Set(contract.assist?.finishers || []);
   for (const a of activeAssists(contract, state, ctx)) {
     for (const skill of a.def.skills) {
+      // 点招时只有合同点名的剧情终结技能可以出手，其余效果只算 passive。
+      if (state.playMode === 'turn_menu' && !(skill.effect === 'trackShift' && finishers.has(skill.id))) continue;
       if (!skillDue(skill, state.beat)) continue;
       const value = skill.values[a.level] ?? 0;
       const base = { party: a.party, ref: a.ref, skill: skill.id, label: skill.label, level: a.level, effect: skill.effect, value, text: skill.text };

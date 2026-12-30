@@ -17087,6 +17087,14 @@
     },
     {
       "kind": "item",
+      "id": "lcq.item.yunwen_handkerchief",
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "aliases": [
+        "云纹素帕"
+      ]
+    },
+    {
+      "kind": "item",
       "id": "lcq.item.zipper",
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "aliases": []
@@ -22254,6 +22262,12 @@
     {
       "kind": "text",
       "id": "free.fact.gate.item_unavailable",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.fact.gate.key_item",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

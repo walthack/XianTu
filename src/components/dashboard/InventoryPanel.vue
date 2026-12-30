@@ -156,7 +156,7 @@
               </template>
               <!-- 其他物品：使用和丢弃 -->
               <template v-else-if="selectedItem">
-                <p v-if="isStoryItem(selectedItem)" class="story-item-note">{{ t(STORY_ITEM_NOTE) }}</p>
+                <p v-if="isStoryItem(selectedItem)" class="story-item-note">{{ t(isKeyItem(selectedItem?.物品ID) ? KEY_ITEM_NOTE : STORY_ITEM_NOTE) }}</p>
                 <button v-else class="action-btn use-btn" @click="useItem(selectedItem)">{{ t('使用') }}</button>
                 <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem)">
                   {{ t('丢弃') }}
@@ -328,7 +328,7 @@
               </template>
               <!-- 其他物品：使用和丢弃 -->
               <template v-else>
-                <p v-if="isStoryItem(selectedItem)" class="story-item-note">{{ t(STORY_ITEM_NOTE) }}</p>
+                <p v-if="isStoryItem(selectedItem)" class="story-item-note">{{ t(isKeyItem(selectedItem?.物品ID) ? KEY_ITEM_NOTE : STORY_ITEM_NOTE) }}</p>
                 <button v-else class="action-btn use-btn" @click="useItem(selectedItem!)">{{ t('使用') }}</button>
                 <button v-if="!isStoryItem(selectedItem)" class="action-btn discard-btn" @click="discardItem(selectedItem!)">
                   {{ t('丢弃') }}
@@ -548,6 +548,7 @@ import { EnhancedActionQueueManager } from '@/utils/enhancedActionQueue'
 import { isTavernEnv } from '@/utils/tavern'
 import type { Item, ConsumableItem } from '@/types/game'
 import { inventoryItemEntries, isStoryItem, resolveItemPresentation, STORY_ITEM_NOTE } from '@/modules/scenarioMods/itemPresentation'
+import { isKeyItem, KEY_ITEM_NOTE } from '@/modules/scenarioMods/keyItems'
 import { itemTierOf } from '@/data/itemQuality'
 import { formatTechniqueEffects } from '@/utils/cultivationSpeedCalculator'
 import { toast } from '@/utils/toast'
@@ -960,6 +961,7 @@ const getItemGradeClass = (item?: Item | null): string => {
 
 // 从背包中移除物品的辅助函数
 const removeItemFromInventory = async (item: Item) => {
+  if (isKeyItem(item.物品ID)) throw new Error(t(KEY_ITEM_NOTE))
   const items = gameStateStore.inventory?.物品
   if (!items || typeof items !== 'object') {
     throw new Error(t('背包数据不存在或格式不正确'))
@@ -1140,6 +1142,10 @@ const discardItem = async (item: Item) => {
 }
 
 const discardItemWithQuantity = async (item: Item, quantity: number) => {
+  if (isKeyItem(item.物品ID)) {
+    toast.info(t(KEY_ITEM_NOTE))
+    return
+  }
   debug.log(t('背包面板'), t('丢弃物品'), { 物品名称: item.名称, 数量: quantity })
   try {
     if (quantity >= item.数量) {

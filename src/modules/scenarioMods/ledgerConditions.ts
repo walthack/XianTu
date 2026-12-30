@@ -12,6 +12,7 @@ import { lineClosedByWorldEvent } from './worldEvents';
  */
 import type { ScenarioCondition, ScenarioConditionOperator } from './schema';
 import { absenceEntryIds, absenceVariantActive } from './absenceVariants';
+import { cardStateHolds, characterCardStateRules } from './characterCardStates';
 import { orderedDoneEventIds } from './playerLedgerRules';
 import type { PlayerIdentityLedger } from './identityLedger';
 import { lineClosed, nationClosedLineCount, readLineOutcome } from './lineOutcomes';
@@ -33,7 +34,7 @@ import type { SaveData } from '@/types/game';
 import { actorStatusRecords } from './actorStatusRead';
 import { scenarioPlayerId } from './playerIdentity';
 
-export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'status';
+export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'cardState' | 'status';
 
 /**
  * attr.<key> 只许这五项（用户 2026-11-28 只批了这几项；灵性、气运等不开）：四项六司读 角色.身份.先天六司 + 角色.身份.后天六司 的同名项之和
@@ -85,6 +86,8 @@ export const LEDGER_OPERATORS: Record<LedgerPathKind, readonly ScenarioCondition
   attr: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'],
   favor: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'],
   absence: ['eq', 'neq'],
+  // 人物卡可见状态（R-091）：恒为 boolean
+  cardState: ['eq', 'neq'],
   // status.<statusId>＝主角身上现在挂着这个状态（状态栏看得到）；读存档，没传存档读不到。只收 eq：runtime.ts 那条路读不到时 neq 会成立。
   status: ['eq'],
 };
@@ -155,6 +158,11 @@ export function parseLedgerPath(path: string): ParsedLedgerPath | undefined {
   if (path.startsWith('absence.')) {
     const id = rest('absence.');
     return absenceEntryIds().includes(id) ? { kind: 'absence', id } : { kind: 'absence', id: '', invalid: true };
+  }
+  // cardState.<id>＝人物卡可见状态是否已成立（player-ledger-rules characterCardStates，R-091）
+  if (path.startsWith('cardState.')) {
+    const id = rest('cardState.');
+    return characterCardStateRules().some(state => state.id === id) ? { kind: 'cardState', id } : { kind: 'cardState', id: '', invalid: true };
   }
   if (path.startsWith('status.')) return { kind: 'status', id: rest('status.') };
   if (path.startsWith('compass.')) {
@@ -255,6 +263,9 @@ function readPath(parsed: ParsedLedgerPath, runtime: unknown, save?: unknown): u
     }
     case 'absence':
       return absenceVariantActive(parsed.id, runtime, save);
+    case 'cardState':
+      // 由编年史现算（口径同 done.*），不读存档字段
+      return cardStateHolds(parsed.id, runtime);
     case 'party':
       // 显式在队账（开局名单 → 编年史顺序入/离队 → 去掉场景账里记为死亡的人）；不在队为 false
       return isInParty(runtime, parsed.id);

@@ -356,6 +356,7 @@ import { generateWithRawPrompt } from '@/utils/tavernCore';
 import { computeCrafting, type FireLevel, type Formation } from '@/utils/craftingSystem';
 import { buildCraftingNarrativePrompts, buildCraftingSimulationPrompts } from '@/utils/prompts/tasks/craftingPrompts';
 import { extractFirstJsonSnippet } from '@/utils/jsonExtract';
+import { isKeyItem } from '@/modules/scenarioMods/keyItems';
 
 type Slot = { slotId: number; itemId: string | null };
 
@@ -487,6 +488,7 @@ const selectedMaterials = computed<Item[]>(() => {
 
 const isItemSuitable = (item: Item) => {
   if ((item as any).已装备) return false;
+  if (isKeyItem(item.物品ID)) return false;
   return item.类型 === '材料';
 };
 
@@ -649,6 +651,7 @@ const startCrafting = async () => {
       if (!inv) throw new Error(`背包中不存在物品: ${itemId}`);
       if ((inv as any).已装备) throw new Error(`物品已装备，无法作为材料: ${inv.名称}`);
       if (inv.类型 !== '材料') throw new Error(`不是材料，无法用于炼制：${inv.名称}`);
+      if (isKeyItem(inv.物品ID || itemId)) throw new Error(`重要道具不能用于炼制：${inv.名称}`);
       if ((inv.数量 ?? 0) < need) throw new Error(`物品数量不足: ${inv.名称}`);
     }
 
@@ -821,6 +824,7 @@ const finalizeCrafting = async (needById?: Map<string, number>, materialSnapshot
     const inv = invItems[itemId];
     if (!inv) throw new Error(`背包中不存在物品: ${itemId}`);
     if (inv.类型 !== '材料') throw new Error(`不是材料，无法用于炼制：${inv.名称}`);
+    if (isKeyItem(inv.物品ID || itemId)) throw new Error(`重要道具不能用于炼制：${inv.名称}`);
     if ((inv.数量 ?? 0) < cnt) throw new Error(`材料数量不足：${inv.名称}`);
   }
 

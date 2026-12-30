@@ -99,7 +99,11 @@ export interface PlayerLedgerRules {
   partyOpenings?: PartyOpening[];
   progressTicks?: ProgressTick[];
   progressDeadlines?: ProgressDeadlineDef[];
+  /** 人物卡可见状态（用户 2026-12-29 定，R-091）：该事件完成后这个人物的人物卡上显示这条状态；账本条件 cardState.<id> 读它（characterCardStates.ts）。 */
+  characterCardStates?: CharacterCardStateRule[];
 }
+
+export interface CharacterCardStateRule { id: string; characterId: string; label: string; eventId: string }
 
 export interface PlayerIdentityDef {
   /** liuchao.identity.<域>.<名> */
@@ -154,7 +158,7 @@ export const ITEM_WHEN_HELD: readonly string[] = ['skip', 'redirect'];
 /** 主角人物 id（同 travelLedger / AIBS 的 isProtagonist 兜底口径）；在队账不收主角。 */
 export const PROTAGONIST_CHARACTER_IDS: readonly string[] = ['liuchao.character.cheng_zongyang'];
 /** 规则表里的可选数组键，缺键按 [] 处理。 */
-const OPTIONAL_RULE_ARRAYS = ['itemGroups', 'partyJoins', 'partyLeaves', 'partyOpenings', 'progressTicks', 'progressDeadlines'] as const;
+const OPTIONAL_RULE_ARRAYS = ['itemGroups', 'partyJoins', 'partyLeaves', 'partyOpenings', 'progressTicks', 'progressDeadlines', 'characterCardStates'] as const;
 /** 进度期限 id 前缀与保留末段（flags 锁存键 deadline.<id>.state）。 */
 export const DEADLINE_ID_PREFIX = 'liuchao.deadline.';
 const RESERVED_DEADLINE_TAILS = ['state'];
@@ -255,6 +259,7 @@ export function validatePlayerLedgerRules(rules: PlayerLedgerRules, refs: Player
     if (!tiers.includes(rule.outcome)) errors.push(`${where}outcome 不在 story.lineOutcome.tiers：${String(rule.outcome)}`);
   }
   validateItemGroups(rules.itemGroups ?? [], refs, errors);
+  validateCharacterCardStates(rules.characterCardStates ?? [], refs, eventIds, errors);
   validateParty(rules, refs, eventIds, errors);
   validateProgressDeadlines(rules, refs, eventIds, errors);
   return errors;
@@ -363,6 +368,21 @@ function validateParty(rules: PlayerLedgerRules, refs: PlayerLedgerRefs, eventId
     if (!Array.isArray(opening?.characterIds)) { errors.push(`${where}characterIds 须为数组`); continue; }
     if (opening.characterIds.length > GAME_NUMBERS.story.party.maxSize) errors.push(`${where}人数超过队伍上限 story.party.maxSize（${GAME_NUMBERS.story.party.maxSize}）`);
     for (const characterId of opening.characterIds) checkCharacter(where, characterId);
+  }
+}
+
+function validateCharacterCardStates(states: CharacterCardStateRule[], refs: PlayerLedgerRefs, eventIds: Set<string>, errors: string[]): void {
+  if (!states.length) return;
+  const characterIds = new Set(refs.characterIds ?? indexIds('character'));
+  const seen = new Set<string>();
+  for (const state of states) {
+    const where = `人物卡状态 ${String(state?.id)}：`;
+    if (!state?.id || typeof state.id !== 'string') errors.push(`${where}缺 id`);
+    else if (seen.has(state.id)) errors.push(`人物卡状态 id 重复：${state.id}`);
+    seen.add(state?.id);
+    if (!characterIds.has(state?.characterId)) errors.push(`${where}characterId 未知（实体索引 kind=character）：${String(state?.characterId)}`);
+    if (!eventIds.has(state?.eventId)) errors.push(`${where}eventId 未知：${String(state?.eventId)}`);
+    if (!state?.label || typeof state.label !== 'string') errors.push(`${where}缺 label`);
   }
 }
 

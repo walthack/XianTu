@@ -53,7 +53,7 @@ function scheduled(action: EnemyActionDef, beat: number): boolean {
 }
 
 /** 一个参与方的任一轨道已被推到头，就不再出手。 */
-function defeatedParty(contract: Contract, state: SceneState, party: string): boolean {
+export function defeatedParty(contract: Contract, state: SceneState, party: string): boolean {
   const def = partyOf(contract, party);
   return !!def?.tracks?.some(entry => {
     const info = trackInfo(contract, party, String(entry.track ?? entry.id ?? ''));
@@ -77,7 +77,7 @@ function targetsOf(contract: Contract, state: SceneState, ctx: Pick<SceneContext
     if (!party || !isPresent(state, id) || isDowned(state, contract, ctx, id)) return false;
     // 受保护 / 不参战的同行者、助战者（role assist，同伴缺省）一律不被点名、不出防御行（规则对所有合同一致）。
     // 敌人的火力因此全部压在主角身上；同伴的安危改由合同的威胁轨与剧情脚本表达。
-    return !party.protected && partyRole(party) !== 'assist';
+    return !party.protected && partyRole(party, state.playMode) !== 'assist';
   };
   const t = action.target;
   if (t === 'player') return player && eligible(player) ? [player] : [];

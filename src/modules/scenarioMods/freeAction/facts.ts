@@ -49,7 +49,7 @@ export function effectResultKeys(spec: VariantSpec): string[] {
   }
 }
 export const GATE_REASONS = [
-  'not_present', 'scene_active', 'low_goodwill', 'goodwill_below_min', 'no_item', 'item_mismatch', 'equipped_or_story', 'nothing_to_treat',
+  'not_present', 'scene_active', 'low_goodwill', 'goodwill_below_min', 'no_item', 'item_mismatch', 'equipped_or_story', 'key_item', 'nothing_to_treat',
   'level_too_low', 'level_unknown', 'no_resource', 'cooldown', 'budget_full', 'protected', 'guard_up', 'drain_empty', 'drain_resisted', 'hp_too_low',
   // 夺元吸到对方倒下：必须活着的角色直接拒绝。
   'drain_survivor',

@@ -15,7 +15,7 @@ const at = (dir: string, ...names: string[]): string[] => names.map(name => dir 
 export const DEBUG_CATEGORIES = [
   {
     id: 'identity', label: '身份账与玩家账本',
-    paths: [...sm('identityLedger.ts', 'ledgerConditions.ts', 'lineOutcomes.ts', 'publicResults.ts', 'playerIdentity.ts', 'playerLedgerRules.ts', 'acquaintanceLedger.ts', 'lineRelationLabels.ts', 'reputationLedger.ts', 'itemProvenance.ts', 'partyLedger.ts', 'partyAbsenceRules.ts', 'partySwapRules.ts', 'partySwapView.ts', 'partyRejoinActions.ts', 'partyRejoinId.ts', 'partyRefusal.ts', 'absenceVariants.ts', 'progressDeadlines.ts', 'ledgerPrompt.ts', 'ledger/')],
+    paths: [...sm('identityLedger.ts', 'ledgerConditions.ts', 'lineOutcomes.ts', 'publicResults.ts', 'playerIdentity.ts', 'playerLedgerRules.ts', 'characterCardStates.ts', 'acquaintanceLedger.ts', 'lineRelationLabels.ts', 'reputationLedger.ts', 'itemProvenance.ts', 'partyLedger.ts', 'partyAbsenceRules.ts', 'partySwapRules.ts', 'partySwapView.ts', 'partyRejoinActions.ts', 'partyRejoinId.ts', 'partyRefusal.ts', 'absenceVariants.ts', 'progressDeadlines.ts', 'ledgerPrompt.ts', 'ledger/')],
   },
   {
     id: 'story', label: '剧情推进',
@@ -52,7 +52,7 @@ export const DEBUG_CATEGORIES = [
   {
     id: 'growth', label: '养成与物品',
     paths: [
-      ...sm('levelProgression.ts', 'inventoryTransactions.ts', 'fixedInventoryContracts.ts', 'itemGrades.ts', 'shopStock.ts', 'locationLoot.ts', 'selfConsumableIntent.ts', 'seededRng.ts'),
+      ...sm('levelProgression.ts', 'inventoryTransactions.ts', 'fixedInventoryContracts.ts', 'keyItems.ts', 'itemGrades.ts', 'shopStock.ts', 'locationLoot.ts', 'selfConsumableIntent.ts', 'seededRng.ts'),
       ...at('utils/', 'attributeCalculation.ts', 'cultivationSpeedCalculator.ts', 'realmUtils.ts', 'lifespanCalculator.ts', 'statusEffectManager.ts', 'masteredSkillsCalculator.ts',
         'equipmentBonusApplier.ts', 'craftingSystem.ts', 'currencySystem.ts', 'narratedInventory.ts', 'sixSiManager.ts'),
       'data/',

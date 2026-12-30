@@ -2040,7 +2040,7 @@ export function createShell(window, boot) {
         rows.push(kv('当前处境', w.situation), kv('已得承诺', w.promises.join('、') || '暂无'),
           kv('暗助状态', w.aid), kv('窗口状态', w.status))
       }
-      if (mv.npc.bond) rows.push(kv('私谊', mv.npc.bond))
+      if (mv.npc.bond) rows.push(kv('当前态度', mv.npc.bond))
       for (const h of mv.npc.hints || [])
         rows.push(`<div class="sl-hintline" data-testid="person-hint">${esc(h)}</div>`) // 试探出隐情之后才有的一句旁白式短句（后端按约束给，旧存档没有这一项）
       if (mv.field) rows.push(kv('战况', `${mv.field.foe.guard}，${mv.field.foe.wound}，${mv.field.foe.tactic}`))

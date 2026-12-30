@@ -314,6 +314,8 @@ export interface EnemyActionDef {
   woundRule?: WoundRuleRef;
   /** 通用挂伤挂上状态时带入的参数（如外伤部位 bodyPart）。 */
   woundParams?: StatusParams;
+  /** 回合制「敌方下回合意图倾向」里这个动作算哪一种（combat.turnMenu.enemyIntent.tendencies 的键）；不写按配置的缺省倾向。只用于显示，不改结算。 */
+  intent?: string;
   /** 只推威胁轨（如绕向后方的同伴）：主角做拦截判定，没拦住只推 onHit.trackShifts，不算打在主角身上、不挂伤、不扣气血，结果行不写「→主角」。 */
   threatOnly?: boolean;
 }
@@ -425,6 +427,40 @@ export const DEFAULT_PLAY_MODE: PlayMode = 'dialogue_dice';
 /** 出力档的权威取值：点选单子（validateMove）和数值表体检（numbersRegistry）都认这一份。 */
 export const MAGNITUDES = [1, 2, 3] as const;
 
+// ---------- 回合制点招（playMode = turn_menu）的招式 ----------
+
+/** 招式打谁：single 一个对手、group 在场的一组对手、self 不指对手。结构枚举，数值表体检认同一份。 */
+export const MOVE_TARGETS = ['single', 'group', 'self'] as const;
+export type MoveTarget = typeof MOVE_TARGETS[number];
+/** 招式落到合同哪一类目标：push 推敌方轨道、support 铺垫／防守、heal 战中疗伤。结构枚举。 */
+export const MOVE_GOAL_TYPES = ['push', 'support', 'heal'] as const;
+export type MoveGoalType = typeof MOVE_GOAL_TYPES[number];
+
+/** 四格里的一招。档位、数值都不在这里：profile 是 combat.turnMenu.profiles 的档位名，goal 是本场合同的目标 id。 */
+export interface CombatMove {
+  id: string;
+  /** 显示名（技能名、功法名、补位招或场合招的名字）。 */
+  label: string;
+  /** 来自主角的哪个技能（存档 角色.技能.掌握技能 的技能名称）。 */
+  skillRef?: string;
+  /** 来自哪部功法（存档 角色.功法.当前功法ID）。 */
+  techniqueRef?: string;
+  goal: string;
+  profile: string;
+  target: MoveTarget;
+  /** 合同声明的特殊剧情目标占用的场合招。 */
+  isSceneSpecial?: boolean;
+  /** 装配时记下的熟练度（技能或功法的），熟练修正按它算；补位招、场合招没有。 */
+  proficiency?: number;
+}
+
+/** 一场回合制战斗里的四招：开战时装好；used 按出手先后记用过的招式 id（每场可用次数按它数），qiDue 是还没写回存档的真气消耗（按真气上限的比例，宿主写回后清空）。 */
+export interface TurnMenuState {
+  moves: CombatMove[];
+  used: string[];
+  qiDue: number[];
+}
+
 export interface Contract {
   levelContext?: { chapter:number; variants?:Record<string,string>; nonLevelPartyIds?:string[]; variantWhen?:Array<{entityId:string;variant:string;when:Cond|Expr}>; chaptersByBeat?:Array<{fromBeat:number;chapter:number}> };
   meta: {
@@ -458,6 +494,11 @@ export interface Contract {
   redLines?: RedLine[];
   narration?: { outputChecks?: Array<{ afterScene?: boolean; when: Cond | Expr; pattern: string; message: string }>; fixedTexts?: Record<string, string> | string[]; requiredFacts?: string[]; forbidden?: string[] };
   settings?: SceneSettings;
+  /**
+   * 回合制点招的本场声明。goals＝各类招式落到本场哪个目标（不写按本场目标的先后取同类的第一个）；
+   * sceneSpecial＝本场有特殊剧情目标（护人、夺物、脱身之类）：第四格换成场合招，goal 是那个目标的 id，label 是按钮上的名字（不写用目标自己的名字）。
+   */
+  turnMenu?: { goals?: Partial<Record<MoveGoalType, string>>; sceneSpecial?: { goal: string; label?: string } };
   /** 本场的助战覆盖：disabled＝这些参与方本场不出助战效果；finishers＝本场剧情允许直接推进敌方轨道（可终结战斗）的自动技能 id。 */
   assist?: { disabled?: string[]; finishers?: string[] };
 }
@@ -545,6 +586,8 @@ export interface SceneState {
   hpGain?: Record<string, number>;
   /** 战斗伤害把气血打到 combat.woundRules.hp.combatDownedAt 的一方（倒下）。 */
   hpDowned?: Record<string, boolean>;
+  /** 回合制点招（playMode = turn_menu）的四招与用量；dialogue_dice 的场面没有这一项。 */
+  turn?: TurnMenuState;
   outcome?: SceneOutcome;
   closed?: boolean;
 }
@@ -566,6 +609,8 @@ export interface ActionPlan {
   /** 要兑现的已铺好的态势（标签 id）。 */
   cash?: string[];
   text?: string;
+  /** 这一手出的是四招里的哪一招（state.turn.moves 的 id）；说话交上来的一手没有。 */
+  move?: string;
 }
 
 /** 防御加值的一项来源：key 是通用来源（回执文案在内容包 texts 的 scene.defense.part.<key>），label 是数据里的名字（状态、态势、判定因子）。 */

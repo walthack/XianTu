@@ -200,6 +200,14 @@
                         <span class="info-label">出生</span
                         ><span class="info-value">{{ getNpcOrigin(selectedPerson.出生) }}</span>
                       </div>
+                      <div class="info-item-row" v-if="selectedCardExtras.states.length">
+                        <span class="info-label">状态</span
+                        ><span class="info-value">{{ selectedCardExtras.states.join('、') }}</span>
+                      </div>
+                      <div class="info-item-row" v-if="selectedCardExtras.keepsakes.length">
+                        <span class="info-label">所持信物</span
+                        ><span class="info-value">{{ selectedCardExtras.keepsakes.join('、') }}</span>
+                      </div>
                     </div>
                   </div>
 
@@ -988,6 +996,7 @@ import { useGameStateStore } from '@/stores/gameStateStore';
 import { getMemoryTime, getMemoryEvent } from '@/utils/memoryUtils';
 import { isTavernEnv } from '@/utils/tavern';
 import { tierOf, type AffinityTierId } from '@/modules/scenarioMods/affinityLadder';
+import { characterCardExtras } from '@/modules/scenarioMods/characterCardStates';
 import { cloneDeep } from 'lodash';
 
 /**
@@ -1101,6 +1110,8 @@ const actionQueue = useActionQueueStore();
   const characterStore = useCharacterStore();
   const isLoading = ref(false);
   const selectedPerson = ref<NpcProfile | null>(null);
+  // 人物卡可见状态与所持信物（R-091）：取数在 characterCardStates.ts，这里只渲染
+  const selectedCardExtras = computed(() => characterCardExtras(characterData.value, selectedPerson.value?.角色ID));
   const searchQuery = ref('');
   const isDetailViewActive = ref(false); // 用于移动端视图切换
   const viewMode = ref<'list' | 'graph'>('list');

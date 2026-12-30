@@ -1,5 +1,6 @@
 import {currentLocation} from '@/modules/scenarioMods/travel/travelLedger';
 import {catalogItem,contentName,resolveContentId} from '@/modules/scenarioMods/entityCatalog';
+import {isKeyItem} from '@/modules/scenarioMods/keyItems';
 // Author-approved encounter loot effects. Dice and inventory transfers stay code-owned.
 import type { SaveData } from '@/types/game';
 import { locationWithin } from '@/modules/scenarioMods/travel/locationIds';
@@ -25,6 +26,8 @@ export function canUseNicheCrystal(save: SaveData | null): boolean {
 }
 export async function useNicheCrystal(source:SaveData, mode:'wound'|'defense', deps:HostDeps):Promise<void>{
   if(!canUseNicheCrystal(source))throw new Error(`${contentName('item',NICHE_CRYSTAL)}只能在宫内交锋中选择一次护膜用途`);
+  // 重要道具（R-091）不被消耗：现在扣的是写死的碎水晶，通用规则不留口子
+  if(isKeyItem(NICHE_CRYSTAL))throw new Error(`${contentName('item',NICHE_CRYSTAL)}是重要道具，不能耗去`);
   const save=cloneSave(source),ext=cloneSave(readExt(save)),a=ext.active!;
   const items=(save as any).角色.背包.物品,item=items[NICHE_CRYSTAL];item.数量--;if(item.数量===0)delete items[NICHE_CRYSTAL];
   a.state.itemEffects=mode==='wound'?{woundGuard:true}:{defenseBonus:2};

@@ -70,6 +70,10 @@ export interface ScenarioModItem {
   activation?: ScenarioModActivation;
   /** 剧情道具仅由剧情结算定向发放，不进入随机拾取/掉落。 */
   storyItem?: boolean;
+  /** 重要道具（规则库 R-091，用户 2026-12-29 定）：不能交易、出售、赠送、丢弃，剧情里的搜身/抢夺/没收也拿不走；必须同时 storyItem: true。拦截统一走 keyItems.ts 的 isKeyItem。 */
+  keyItem?: boolean;
+  /** 这是谁给的信物（人物 id）；人物卡据此显示「所持信物」。 */
+  keepsakeOf?: string;
   /** 效果标签，词表见 mod-kit/entity-catalog/effect-tags.json（解除类对应状态目录 remove 规则里的 item 标签，毒性/药性见 game-numbers.status.itemTags）。只给毒/药相关物品标，其余留空。 */
   effectTags?: string[];
   /** 使用时挂状态。毒性物品必须有。 */

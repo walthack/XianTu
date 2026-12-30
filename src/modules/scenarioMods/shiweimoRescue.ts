@@ -5,6 +5,7 @@
  * 只做判定；接到自由行动/剧情事件由宿主负责（未接线，见 PROJECT-STATUS）。
  */
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { isKeyItem } from './keyItems';
 import { contentDefinition } from './entityCatalog';
 import { itemTierOf, ITEM_TIERS } from './itemGrades';
 import { entityName } from './namedEntities';
@@ -80,6 +81,8 @@ export interface ShiweimoSettle { handled: boolean; facts: string[] }
 export function settleShiweimoAction(save: SaveData, t: { targetId: string | null; itemId: string | null }, skill?: { skillLevel: number; roll: number }, leaveRoll = 1): ShiweimoSettle {
   const rec = shiweimoRecord(save);
   if (t.targetId !== SHIWEIMO_ID || !rec || rec.status !== 'pending' || (!t.itemId && !skill)) return { handled: false, facts: [] };
+  // 重要道具（R-091）不拿去施救：不动施救记录，交回普通结算（那边的闸门同样拒绝）
+  if (t.itemId && isKeyItem(t.itemId)) return { handled: false, facts: [] };
   const hours = (sceneTime(save) - rec.endedAt) / 60;
   if (!rescueWindowOpen(rec.ending, hours)) { rec.status = 'dead'; return { handled: true, facts: [`天已亮，${shiweimoName()}体内的咒毒发作，没能撑过去。`] }; }
   const v = judgeRescue(rec.ending, hours, t.itemId ? { kind: 'item', itemId: t.itemId } : { kind: 'skill', ...skill! }, rec.skillTries);

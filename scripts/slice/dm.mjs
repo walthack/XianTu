@@ -216,20 +216,24 @@ function addFact(S, kind, text, knownBy, src, extra = {}) {
 
 // ======================== 后台暗轨、盟友状态与好感（2026-12-25） ========================
 // 暗轨＝场景数据里的隐藏里程碑（场面数据的 tracks）。玩家视图里没有清单；达成后只以「已得情报／筹码」（主角持有的事实）出现。
-// 存档字段 S.tracks = { got: { key: { turn, stage, via } }, ally: null | { turn, stage }, sour: n }；旧存档没有这个字段，一律按未达成读，不报错。
+// 存档字段 S.tracks = { got: { key: { turn, stage, via } } }；旧存档没有这个字段，一律按未达成读，不报错。旧存档里的 tracks.ally／tracks.sour 不再读，也不决定档位。
+// 暗轨只是套到的情报和剧情事实。态度档位只按当前好感值判（调参表 attitude.<人物>.tiers 的下限，取「≥ 下限」），实时升降。
 // 好感是独立的轴，中间不设任何名分前的假上限。落账的限幅与主库同一个方向性函数（数据源的 bounds.apply；切片首版没有人物阶段，只有全局范围）：
 // 把 from 之后攒下的变化按区间落定，返回这一下是被上限（ceiling）还是下限（floor）截住，没截住返回 null。
-const settleAff = (r, from) => { const b = SRC.bounds.apply(from, r.affinity - from); r.affinity = b.to; return b.bound || null; };
+const attitudeCfg = (sc) => TUNE.attitude?.[sc.npc];
+const settleAff = (r, from, sc) => { const b = SRC.bounds.apply(from, r.affinity - from, attitudeCfg(sc)?.cap); r.affinity = b.to; return b.bound || null; };
+// 当前态度档：下限不高于当前好感的最高一档；首档没有下限，兜住其余。没有配置的人物返回 null。
+export const attitudeTier = (S, sc) => { const c = attitudeCfg(sc), a = S.rel[sc.npc].affinity; return c ? c.tiers.findLast((t, i) => !i || a >= t.min) : null; };
+const tierAtLeast = (S, sc, key) => { const ts = attitudeCfg(sc).tiers; return ts.indexOf(attitudeTier(S, sc)) >= ts.findIndex(t => t.key === key); };
 const affBoundTip = (name, bound, delta) =>
   `${name}好感${bound === "ceiling" ? "已到上限" : "已到下限"}，实得 ${delta > 0 || (delta === 0 && bound === "ceiling") ? "+" : ""}${delta}`;
-export const tracksOf = (S) => { const t = (S && S.tracks) || {}; return { got: t.got || {}, ally: t.ally || null, sour: t.sour || 0 }; };
-const tracksRW = (S) => { const t = (S.tracks = S.tracks || {}); t.got = t.got || {}; t.ally = t.ally || null; t.sour = t.sour || 0; return t; };
+export const tracksOf = (S) => { const t = (S && S.tracks) || {}; return { got: t.got || {} }; };
+const tracksRW = (S) => { const t = (S.tracks = S.tracks || {}); t.got = t.got || {}; return t; };
 // 本幕此刻还能达成的暗轨（只在场景指定的幕里判；已达成的不再列）
 const openTracks = (S, sc) => {
   const cfg = sc.tracks, got = tracksOf(S).got;
   return cfg ? cfg.list.filter(t => (t.stages || cfg.stages).includes(S.stage) && !got[t.key] && (t.requires || []).every(k => got[k])) : [];
 };
-const allyOpen = (S, sc) => !!(sc.tracks && sc.tracks.ally && !tracksOf(S).ally);
 // 落一条暗轨：记进存档，并把「已获得的真实结果」写成主角持有的一件事（进任务面板「实情与情报」与互动里的「可提及」）。已达成的不重复、不回退
 function gainTrack(S, sc, key, via, lines) {
   const t = sc.tracks && sc.tracks.list.find(x => x.key === key), T = tracksRW(S);
@@ -240,18 +244,14 @@ function gainTrack(S, sc, key, via, lines) {
   if (lines) lines.push(v.line || t.line);
   return true;
 }
-// 给 DM（裁判与执笔）的后台分寸：本幕里已达成的默契、后续幕按白天拿到的筹码定的态度、盟友状态。玩家看不到这一栏
+// 给 DM（裁判与执笔）的后台分寸：已套到的情报与默契（暗轨），加上按当前好感档取的态度。玩家看不到这一栏
 export function trackLine(S, sc) {
   const cfg = sc.tracks; if (!cfg || sc.stages[S.stage].arrival) return "";
   const T = tracksOf(S), later = !cfg.stages.includes(S.stage), L = [];
-  for (const t of cfg.list) if (T.got[t.key] && !(T.ally && cfg.ally.lights.includes(t.key))) { const v = (T.got[t.key].via === "look" && t.look) || t; L.push(later && T.got[t.key].stage !== S.stage ? v.after : v.now); }
-  if (T.ally) L.push(cfg.ally.dm);
-  else if (later) { if (!cfg.ally.lights.some(k => T.got[k])) L.push(cfg.next[T.sour ? "sour" : "cold"].dm); }
-  else if (T.sour && !T.got.stance_neutral) L.push(cfg.sourNow);
+  for (const t of cfg.list) if (T.got[t.key]) { const v = (T.got[t.key].via === "look" && t.look) || t; L.push(later && T.got[t.key].stage !== S.stage ? v.after : v.now); }
+  L.push(cfg.next[attitudeTier(S, sc).key].dm);
   return L.length ? `【后台局势（玩家看不到这一栏；只用来把握${sc.npcName}的态度与分寸，不要复述，也不要替她说破程宗扬还没探得的事）】${L.join("")}` : "";
 }
-// 换到后续幕时的开场回音（玩家可见、不剧透）：按上一幕实际拿到的筹码分四种
-const trackTier = (S, sc) => { const T = tracksOf(S); return T.ally ? "ally" : sc.tracks.ally.lights.some(k => T.got[k]) ? "warm" : T.sour ? "sour" : "cold"; };
 // 好感按模型票据与数值表结算。
 // 重复递减按本幕内主对象已得的正向次数算（r.judge），换幕清零。同一 actionId 重复提交只回放（见 createDm），不会重结。
 function settleImpact(S, sc, plan) {
@@ -265,10 +265,9 @@ function settleImpact(S, sc, plan) {
   r.affinity += delta;
 }
 // 暗线由模型点名，结算只做去重与配置换算。
-function settleTracks(S, sc, plan, tier, ctx) {
-  const cfg = sc.tracks, npc = sc.npc, r = S.rel[npc];
+function settleTracks(S, sc, plan, ctx) {
+  const cfg = sc.tracks;
   if (!cfg) return;
-  const T = tracksRW(S);
   const open = openTracks(S, sc).map(t => t.key);
   for (const k of plan.tracks.filter(k => open.includes(k))) {
     if (gainTrack(S, sc, k, "talk", ctx.lines)) {
@@ -276,13 +275,6 @@ function settleTracks(S, sc, plan, tier, ctx) {
       if (t.reveal) ctx.reveal.push(t.reveal);
       ctx.gained.push(k);
     }
-  }
-  const al = cfg.ally;
-  if (al && !T.ally && plan.tracks.includes(al.key)) {
-    T.ally = { turn: S.turn, stage: S.stage };
-    for (const k of al.lights) if (gainTrack(S, sc, k, "ally", null)) ctx.gained.push(k);
-    addFact(S, "event", al.text, [HERO], `track:${al.key}`, { label: al.label, holder: HERO, track: al.key, inspect: "none", shownTo: [npc] });
-    r.affinity += al.affinity; ctx.tips.push(`新得盟友筹码：${al.label}`); ctx.gained.push(al.key); // 只进结果条的提示；执笔从下一栏【后台局势】得知，不必照着一句话去演
   }
 }
 
@@ -380,7 +372,7 @@ export const publicBrief = (sc) => String(sc.npcBrief || "");
 
 // 这一回合的判词必须带哪些栏、n_touch 可填哪些代号：裁判提示词的 schema 与原始协议校验（actionPlan.checkJudge）读的是同一份
 export function judgeNeed(S, sc) {
-  const kc = consCodes(S, sc), tk = [...openTracks(S, sc), ...(allyOpen(S, sc) ? [sc.tracks.ally] : [])];
+  const kc = consCodes(S, sc), tk = openTracks(S, sc);
   const st = stageOf(S, sc);
   const people = [sc.npc, ...(sc.others || []).filter(x => sideOf(S,sc,x.id)).map(x => x.id)];
   const events = S.world && !st.social ? ["attack","enter","trigger", ...(st.allies && !S.alliesCame ? ["allies"] : [])] : [];
@@ -405,7 +397,7 @@ export function judgePrompt(S, sc, input, cx, side = null) {
     if (st.bg) L.push(`【前情】${st.bg}`);
   }
   L.push(`【硬底线】${hardLine(S, sc)}`);
-  L.push("【当前情境】" + JSON.stringify({属性修正:HERO_MODS, 关系:S.rel[npc], 情分档位:SRC.affinityBands.label(SRC.affinityBands.bandOf(S.rel[npc].affinity)), 资粮:S.hero.charges, 阻隔:st.barrier,
+  L.push("【当前情境】" + JSON.stringify({属性修正:HERO_MODS, 关系:S.rel[npc], 情分档位:attitudeTier(S, sc)?.label || SRC.affinityBands.label(SRC.affinityBands.bandOf(S.rel[npc].affinity)), 资粮:S.hero.charges, 阻隔:st.barrier,
     在场状态:sc.others?.filter(o => need.people.includes(o.id)), 通讯:sc.caps.communication, 关系前置:sc.caps.pact, 买卖:sc.deal, 现有成交:S.deal, 通行:S.passage, 术法:S.spell,
     待查事项:S.checks.filter(k=>k.state==="pending").map(k=>k.prop), 不死:sc.caps.noDeath, 不擒:sc.caps.noCapture, 查证:sc.traits.verify, 认知:npcView(S,sc)}));
   if (relationLine(S, sc)) L.push(relationLine(S, sc));
@@ -438,7 +430,7 @@ export function judgePrompt(S, sc, input, cx, side = null) {
   }
   if (cx.stories.length) L.push(`【上一段正文，仅供解指代，不是事实】…${cx.stories[cx.stories.length - 1].slice(-160)}`);
   else if (cx.adv && cx.lastLines.length) L.push(`【上一回合的结算，仅供承接】${cx.lastLines.join("")}`);
-  const tk = [...openTracks(S, sc), ...(allyOpen(S, sc) ? [sc.tracks.ally] : [])];
+  const tk = openTracks(S, sc);
   if (sc.aidChoice) L.push(windowContext(S, sc));
   if (trackLine(S, sc)) L.push(trackLine(S, sc));
   const kc = consCodes(S, sc);
@@ -758,7 +750,7 @@ export function buildPlan(S, sc, input, J, opts = {}) {
     rec, auto:false, expr:J.expr, costs:[], hpRisk:[], ask:J.ask,
     effects:J.effects, great:J.great, fail:J.fail, critical:J.critical, side:side && {id:side.id,name:side.name} };
   // 裁判报的暗轨代号：只留本幕此刻确实还开着的（闭集之外、已达成的、别的幕的一律丢掉）
-  { const okKeys = [...openTracks(S, sc).map(t => t.key), ...(allyOpen(S, sc) ? [sc.tracks.ally.key] : [])]; plan.tracks = [...new Set((J.tracks || []).filter(k => okKeys.includes(k)))]; for (const k of (J.tracks || [])) if (!okKeys.includes(k)) note(`track:${k}`, "blocked", "不是本幕此刻还开着的暗线"); }
+  { const okKeys = openTracks(S, sc).map(t => t.key); plan.tracks = [...new Set((J.tracks || []).filter(k => okKeys.includes(k)))]; for (const k of (J.tracks || [])) if (!okKeys.includes(k)) note(`track:${k}`, "blocked", "不是本幕此刻还开着的暗线"); }
 
   // 裁判报的好感影响：只留对主对象、档位在闭集内、依据确是原话连续片段的一条；其余归零并记进核账对照
   plan.impact = null;
@@ -1407,11 +1399,11 @@ export function commitAction(S, sc, plan, choice, tier) {
   if (S.world && !st.social && !S.ended) npcStep(S, sc, plan, ctx);
   if (!S.ended) drain(); // 援军等幕内事件
   if (!choice.preview) {
-    settleTracks(S,sc,plan,tier,ctx);
+    settleTracks(S,sc,plan,ctx);
     settleImpact(S,sc,plan);
   }
 
-  const affBound = settleAff(r, pre.affinity);
+  const affBound = settleAff(r, pre.affinity, sc);
   const dAff = r.affinity - pre.affinity;
 
   // 裁判选择查证，时限取场景配置。
@@ -1510,19 +1502,18 @@ export function advanceTo(S, sc, clock) {
     if (c.by === npc) { c.state = "fulfilled"; if (c.kind !== "deal") { addFact(S, "event", `${name}依约：${c.text}`, ["all"], `commit:${c.id}`); lines.push(`${name}依约行事：${c.text.replace(/[。.]+$/, "")}。`); } }
     else { c.state = "due"; if (publicPromise(c, npc)) lines.push(`${name}问起程宗扬许下的「${c.text}」办得如何了。`); } // 到期未践不直接判违约：挂着，交给后续裁判
   }
-  const bound = settleAff(r, affBefore);
+  const bound = settleAff(r, affBefore, sc);
   if (bound) lines.push(affBoundTip(name, bound, r.affinity - affBefore));
   S.ver += 1;
   return { lines, priv };
 }
 
 // 宫变窗口只消费存档、场面配置与按钮。场面立场不进 stageRules，不参与自由输入的路由。
-const affinityBand = (S, sc) => SRC.affinityBands.bandOf(S.rel[sc.npc].affinity);
 const aidOption = (S, sc) => sc.aidChoice?.options.find(o => o.id === S.aid?.pick);
 function aidCard(S, sc) {
   const c = sc.aidChoice;
   if (!c || S.pending || S.ended || S.aid || S.window?.closed || S.stage !== c.stage ||
-      affinityBand(S, sc) !== c.minBand || !c.requiresTracks.every(k => tracksOf(S).got[k])) return null;
+      !tierAtLeast(S, sc, c.minTier)) return null;
   return { actionId: `aid-${S.ver}`, title: c.title, lead: c.lead, lockNote: c.lockNote,
     options: c.options.map(({ id, label, tag, desc }) => ({ id, label, tag, desc })) };
 }
@@ -1543,8 +1534,8 @@ export function chooseAid(S, sc, actionId, pick) {
 }
 
 function attitude(S, sc) {
-  if (S.aid) return S.aid.used ? "deep_used" : "deep_expired";
-  return ["low", "veryLow"].includes(affinityBand(S, sc)) ? "cold" : "warm";
+  const st = sc.stages[S.stage];
+  return st.attitudes[st.attitudeByTier[attitudeTier(S, sc).key]];
 }
 
 function windowView(S, sc) {
@@ -1563,15 +1554,16 @@ function windowView(S, sc) {
 function windowContext(S, sc) {
   if (!sc.aidChoice) return "";
   const st = sc.stages[S.stage], v = windowView(S, sc);
-  const lines = [v.situation, v.status, v.aid, ...(st.stance || []),
+  const aidLines = v.closed ? [] : [v.status, v.aid];
+  const lines = [v.situation, ...aidLines, ...(st.stance || []),
     ...Object.values(S.window?.arrivals || {}).flatMap(r => [...r.facts, ...r.results])];
-  if (v.closed) lines.push(st.windowClose.closedReplyGuide, st.attitudes[attitude(S, sc)].dm);
-  else lines.push("暗助只认已选记录，私下约定不等于已经选定或兑现暗助，更不等于宫变已完成。");
+  if (v.closed) lines.push(st.windowClose.closedReplyGuide, `【宫变旧事】${v.status}。【当前态度】${attitude(S, sc).dm}`);
+  else lines.push("暗助只认已选记录，私下约定不等于已经选定或兑现暗助，更不等于宫变已完成。", sc.tracks.next[attitudeTier(S, sc).key].night);
   return "【宫变事实与吕雉立场（每回合有效，不提前演出后事）】" + lines.join("；");
 }
 
 // 每幕只结一次。04 冻结离开夜谈时的两项资格；09 只读这份记录，不重看后来的好感。
-function settleArrival(S, sc, st, departureBand) {
+function settleArrival(S, sc, st, departureAid) {
   const a = st.arrival, w = S.window ||= { closed: null };
   w.arrivals ||= {};
   if (w.arrivals[S.stage] || w.closed) return [];
@@ -1592,8 +1584,7 @@ function settleArrival(S, sc, st, departureBand) {
     loss = next;
   };
   if (a.kind === "ambush") {
-    const high = ["high", "veryHigh"].includes(departureBand);
-    w.benefits = Object.fromEntries(Object.entries(a.benefits).map(([k, track]) => [k, high && !!tracksOf(S).got[track]]));
+    w.benefits = Object.fromEntries(Object.entries(a.benefits).map(([k, track]) => [k, departureAid && !!tracksOf(S).got[track]]));
     if (w.benefits.warn) reduce("预警", cfg.hpLoss.warn);
     if (pick === "pre_fortify") {
       reduce(aidOption(S, sc).label, cfg.hpLoss.pre_fortify);
@@ -1636,7 +1627,7 @@ function settleArrival(S, sc, st, departureBand) {
   w.arrivals[S.stage] = r;
   if (st.windowClose) {
     w.closed = { by: st.windowClose.by, turn: S.turn };
-    r.story.push(st.windowClose.closedLine, st.attitudes[attitude(S, sc)].openingEcho);
+    r.story.push(st.windowClose.closedLine, attitude(S, sc).openingEcho);
   }
   return [...r.results, ...r.details];
 }
@@ -1651,9 +1642,9 @@ export function nextStage(S, sc) {
   S.stage += 1; S.stageTurns = 0; S.stageDone = false; S.pending = null; S.beats = []; S.coop = null; S.expr = "neutral"; // 情景记事、配合状态与对方神情是本幕之内的短期状态
   const st = sc.stages[S.stage];
   if (st.world) { const keep = S.world; S.world = { ...clone(st.world), qi: keep.qi, npc: { ...keep.npc, tactic: "pursue" }, past: [...(keep.past || []), ...Object.values(keep.objects).filter(o => o.state !== "intact").map(o => o.name)] }; S.triggers = []; }
-  const departureBand = st.arrival && affinityBand(S, sc);
+  const departureAid = !!st.arrival?.benefitTier && tierAtLeast(S, sc, st.arrival.benefitTier);
   const adv = advanceTo(S, sc, st.clock);
-  if (st.arrival) lines.push(...settleArrival(S, sc, st, departureBand));
+  if (st.arrival) lines.push(...settleArrival(S, sc, st, departureAid));
   for (const t of st.script || []) { addFact(S, "event", t, ["all"], "script"); }
   if (st.settleTrade) {
     if (S.deal) {
@@ -1662,7 +1653,7 @@ export function nextStage(S, sc) {
       adv.lines.push(`货到江州，按${cheng(S.deal.share)}结银：程宗扬分得 ${silver} 银铢〔实验数据，非真实行市〕。`);
     } else adv.lines.push("这一趟没有谈成买卖，江州的行市与程宗扬无涉。");
   }
-  if (!st.arrival && sc.tracks && sc.tracks.next && !sc.tracks.stages.includes(S.stage)) adv.lines.push(sc.tracks.next[trackTier(S, sc)].line); // 按上一幕实际拿到的筹码差异化的开场回音
+  if (!st.arrival && sc.tracks && sc.tracks.next && !sc.tracks.stages.includes(S.stage)) adv.lines.push(sc.tracks.next[attitudeTier(S, sc).key].line); // 按当前态度档取的开场回音
   S.lastStory = "";
   S.feed.push({ t: "stage", title: `${sc.title} · ${st.title}`, text: `${st.place || sc.place}。${st.setup || ""}`, lines: [...lines, ...(st.script || []), ...adv.lines] });
   return { lines: [...lines, ...adv.lines], priv: adv.priv };
@@ -1778,7 +1769,7 @@ export function viewFor(S, sc) {
   const v = {
     save: S.id, scene: sc.id, tag: sc.tag, title: sc.title, source: sc.source, note: "", ver: S.ver, turn: S.turn,
     stage: { index: S.stage, count: sc.stages.length, title: st.title, place: st.place, done: S.stageDone, next: sc.stages[S.stage + 1] ? "下一幕" : "" }, // 只说还有没有下一幕：不拿后幕标题补空
-    clock: clockLabel(S.clock), npc: { id: npc, name: sc.npcName, brief: publicBrief(sc), relation: S.rel[npc].pact || S.rel[npc].stage, bond: sc.tracks && tracksOf(S).ally ? sc.tracks.ally.label : "",
+    clock: clockLabel(S.clock), npc: { id: npc, name: sc.npcName, brief: publicBrief(sc), relation: S.rel[npc].pact || S.rel[npc].stage, bond: attitudeTier(S, sc)?.label || "",
       hints: [...new Set(consNow(S, sc).filter(x => x.boundary !== "allowed" && x.st.hook >= 1 && x.p.cardHint).map(x => x.p.cardHint))] }, // 人物表上的隐情短句：某条约束的隐情首次透出之后才有；只是约束自带的 cardHint，不含原因与解除条件
     ending: S.ended ? { title: S.ended.title, text: S.ended.text, ...(S.ended.image ? { image: `${S.ended.image}?save=${S.id}` } : {}) } : null, // image 可选：结局图的站内相对路径（带档号，静态服务只对已到这个结局的档放行），没有就不带这个字段
     hero: { hp: S.hero.hp, maxHp: S.hero.maxHp, silver: S.hero.silver, mods: HERO_MODS },
