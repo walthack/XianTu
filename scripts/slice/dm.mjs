@@ -1560,9 +1560,13 @@ function windowContext(S, sc) {
   if (v.closed) lines.push(st.windowClose.closedReplyGuide, `【宫变旧事】${v.status}。【当前态度】${attitude(S, sc).dm}`);
   else {
     lines.push("长秋密约只认已选记录，另算复道预警与永安宫外围放行。探听所得只决定程宗扬知情多少。");
+    const current = sc.tracks.next[attitudeTier(S, sc).key];
     const locked = S.window?.benefits;
-    if (locked) lines.push(`离开夜谈时已经定下：复道预警${locked.warn ? "有" : "无"}，永安宫外围放行${locked.pass_neutral ? "有" : "无"}，不随后来的态度变化。`);
-    else lines.push(sc.tracks.next[attitudeTier(S, sc).key].night);
+    if (locked) {
+      lines.push(`离开夜谈时已经定下：复道预警${locked.warn ? "有" : "无"}，永安宫外围放行${locked.pass_neutral ? "有" : "无"}，不随后来的态度变化。`);
+      lines.push(`【当前态度】${current.dm}`);
+    } else lines.push(current.night);
+    if (current.nightTone) lines.push(current.nightTone);
   }
   return "【宫变事实与吕雉立场（每回合有效，不提前演出后事）】" + lines.join("；");
 }

@@ -1112,8 +1112,8 @@ const actionQueue = useActionQueueStore();
   const characterStore = useCharacterStore();
   const isLoading = ref(false);
   const selectedPerson = ref<NpcProfile | null>(null);
-  const relationshipLabel = (npc: NpcProfile) =>
-    attitudeLabelOf(npc.角色ID, npc.好感度 || 0) || npc.与玩家关系 || '相识';
+  const relationshipLabel = (npc: NpcProfile, fallback = '相识') =>
+    attitudeLabelOf(npc.角色ID, npc.好感度 || 0) || npc.与玩家关系 || fallback;
   const attitude = computed(() => attitudeLabelOf(selectedPerson.value?.角色ID, selectedPerson.value?.好感度 || 0));
   const phaseDescriptions = computed(() => {
     const id = selectedPerson.value?.角色ID;
@@ -1854,7 +1854,7 @@ const filteredRelationships = computed<NpcProfile[]>(() => {
     const query = searchQuery.value.toLowerCase();
     filtered = filtered.filter(person =>
       person.名字.toLowerCase().includes(query) ||
-      (person.与玩家关系 || '').toLowerCase().includes(query)
+      relationshipLabel(person, '').toLowerCase().includes(query)
     );
   }
 
