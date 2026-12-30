@@ -1,3 +1,4 @@
+import { resolveAffinityTierRefs } from '../scripts/sync-builtin-mods.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -317,9 +318,10 @@ test('generated plus tracked overlay reconstructs the Git-tracked builtins', { s
     const result = await applyTrackedCanonAuthorityOverlay(generated, catalog);
     assert.equal(result.matched, true, stage.stageId);
     assert.equal(result.applied > 0, true, stage.stageId);
-    assert.equal(deepEqual(generated, builtin), true, `${stage.stageId} overlay did not reconstruct builtin`);
+    const projected = resolveAffinityTierRefs(structuredClone(generated));
+    assert.equal(deepEqual(projected, builtin), true, `${stage.stageId} overlay did not reconstruct builtin`);
     assert.equal(
-      `${JSON.stringify(generated, null, 2)}\n`,
+      `${JSON.stringify(projected, null, 2)}\n`,
       `${JSON.stringify(builtin, null, 2)}\n`,
       `${stage.stageId} stringify drifted`,
     );
@@ -393,4 +395,34 @@ test('generated stage tree stays gitignored; overlay is the tracked authority de
   assert.match(gitignore, /^mod-kit\/generated\/deepseek-v4-flash\/\*$/m);
   assert.equal(gitignore.includes('!mod-kit/generated/deepseek-v4-flash/qingyu/'), false);
   assert.equal(gitignore.includes('!mod-kit/generated/deepseek-v4-flash/yunlong/'), false);
+});
+
+test('PR-H 无源树时以汉宫旧档回放本批 overlay，数字门槛与数值表一致', async () => {
+  const stageId = 'lyl.han_palace_endgame';
+  const builtin = await loadBuiltin(stageId);
+  const overlay = (await loadTrackedCanonAuthorityOverlays()).byStageId.get(stageId);
+  const old = JSON.parse(await readFile(new URL('./fixtures/lines-replay/han-mid.json', import.meta.url))).saves[0].存档数据.世界.状态.剧本模组;
+  const numbers = JSON.parse(await readFile(new URL('../mod-kit/numbers-progress.json', import.meta.url)));
+  const copy = structuredClone(builtin);
+  const ops = overlay.ops.filter(op => /^scenario\.events\[id=lyl\.event\.han_palace_endgame_\d+_beat\]\./.test(op.path)
+    && /\.(playerCompletionContract|relatedCharacterIds|objective)\b/.test(op.path));
+  for (const event of copy.scenario.events.filter(e => ops.some(op => op.path.includes('[id=' + e.id + ']')))) {
+    const legacy = old.events.find(e => e.id === event.id);
+    for (const key of ['playerCompletionContract','objective','relatedCharacterIds']) event[key] = structuredClone(legacy[key]);
+  }
+  assert.ok(applyCanonAuthorityOverlay(copy, { ...overlay, ops }) > 0);
+  const conditions = copy.scenario.events.flatMap(e => e.playerCompletionContract?.actions || [])
+    .flatMap(a => a.visibleWhen || []).filter(c => c.path === 'favor.liuchao.character.lv_zhi');
+  assert.deepEqual(conditions.map(c => c.value), [
+    ...Array(2).fill('affinity.tiers.trusted.0'), ...Array(3).fill('affinity.tiers.sworn.0'),
+  ]);
+  resolveAffinityTierRefs(copy);
+  assert.deepEqual(conditions.map(c => c.value), [
+    ...Array(2).fill(numbers.affinity.tiers.trusted[0]), ...Array(3).fill(numbers.affinity.tiers.sworn[0]),
+  ]);
+  assert.deepEqual(copy, builtin);
+  for (const ref of ['affinity.tiers.sworn.2','affinity.tiers.unknown.0']) {
+    conditions[0].value = ref;
+    assert.throws(() => resolveAffinityTierRefs(copy), /invalid affinity tier/);
+  }
 });

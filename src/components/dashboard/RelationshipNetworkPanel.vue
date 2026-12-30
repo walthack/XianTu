@@ -151,6 +151,7 @@
                     entityName('faction',selectedPerson.势力归属)
                   }}</span>
                 </div>
+                <p v-for="line in phaseDescriptions" :key="line" class="phase-description">{{ line }}</p>
               </div>
             </div>
 
@@ -984,6 +985,7 @@ import {
 } from 'lucide-vue-next';
 import { useUIStore } from '@/stores/uiStore';
 import { useCharacterStore } from '@/stores/characterStore';
+import { resolveCharacterPhases } from '@/modules/scenarioMods/characterPhases';
 import { useGameStateStore } from '@/stores/gameStateStore';
 import { getMemoryTime, getMemoryEvent } from '@/utils/memoryUtils';
 import { isTavernEnv } from '@/utils/tavern';
@@ -1101,6 +1103,10 @@ const actionQueue = useActionQueueStore();
   const characterStore = useCharacterStore();
   const isLoading = ref(false);
   const selectedPerson = ref<NpcProfile | null>(null);
+  const phaseDescriptions = computed(() => {
+    const id = selectedPerson.value?.角色ID;
+    return id ? resolveCharacterPhases(characterData.value, id).descriptions : [];
+  });
   const searchQuery = ref('');
   const isDetailViewActive = ref(false); // 用于移动端视图切换
   const viewMode = ref<'list' | 'graph'>('list');
@@ -3505,6 +3511,12 @@ const confirmDeleteNpc = (person: NpcProfile) => {
   font-weight: 700;
   color: var(--color-text);
   word-break: break-all; /* 强制长名称换行 */
+}
+
+.phase-description {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 
 .detail-badges {

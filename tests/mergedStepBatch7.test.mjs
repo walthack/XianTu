@@ -4,6 +4,7 @@
 // 三关是隔离关（stage-meta defaultLineQuarantined），默认路线走不到：从这一关自己开档，逐拍走到出关。
 // 前两关是 lin_an_bridge／xiaoyingzhou_blacksea_trap 的旧版孪生关，只改本批三关；现行版一个字不动。旧档读档换新合同，已点过第一步的直接算过。
 import test from 'node:test';
+import { beforeCoupWindow } from './hanCoupSnapshot.mjs';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -145,6 +146,10 @@ test('第七批保留的拍（该留①、合规项）与三关其余部分：�
     // 2026-12-17 南荒必须走完：孪生临安关撤掉「未识谢艺」分版，只剩长养那一版。
     const fengbo = doc.scenario.events.find(e => e.id === 'lyl.event.linan_arrive_fengbo');
     if (fengbo) fengbo.narrativeVariants = fengbo.narrativeVariants.slice(0, 1);
+    if (doc.manifest.id === 'lyl.han_palace_endgame') {
+      doc.scenario.events = doc.scenario.events.map(beforeCoupWindow);
+      doc.content.items = doc.content.items.filter(item => item.id !== 'lyl.item.changqiu_pass');
+    }
     return doc; };
   for (const f of twins) assert.deepEqual(sansOpeningLocation(await readFile(new URL(`../${f}`, import.meta.url), 'utf8')), sansOpeningLocation(RENAMED(execSync(`git show ${BASE}:${f}`, { maxBuffer: 1e8 }).toString())), `${f} 除开场地点外一个字不动`);
   // 2026-12-24 静态人物卡名分清理：补丁表里多了那一批清理的 op（nationDecoupleExempt.mjs 的 sansStaticCardOps），摘掉后逐字比

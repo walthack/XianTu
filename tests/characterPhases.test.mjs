@@ -32,11 +32,14 @@ const saveAt = (state) => ({ 世界: { 状态: { 剧本模组: state } } });
 test.beforeEach(() => {
   CONTENT_PACKS.characterPhases = structuredClone(phases);
 });
-test('生产表空，夹具的 done 条件编译为真实关 id', () => {
-  const empty = { version: 1, phases: [], windows: [] };
+test('生产表只开放宫变窗口，不复制夹具上下限；done 条件编译为真实关 id', () => {
   for (const file of ['packs/characters/character-phases.json', 'generated/catalog.json']) {
     const data = JSON.parse(readFileSync(new URL('../src/modules/contentPacks/' + file, import.meta.url)));
-    assert.deepEqual(data.characterPhases ?? data, empty);
+    const production = data.characterPhases ?? data;
+    assert.deepEqual(production.phases.filter(p => p.actorId === id).map(p => p.id), ['lv_zhi.coup', 'lv_zhi.after_coup']);
+    assert.ok(production.phases.filter(p => p.actorId === id).every(p => !p.ceilingTier && !p.floorTier));
+    assert.deepEqual(production.windows.find(w => w.id === 'han_coup'),
+      (data.characterPhases ? phases : raw).windows[0]);
   }
   assert.equal(phases.phases[0].when[0].stageId, han);
   assert.equal(phases.windows[0].closedWhen[1].stageId, ding);

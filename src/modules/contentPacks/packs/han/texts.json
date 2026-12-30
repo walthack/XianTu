@@ -14,5 +14,14 @@
   "questBoard.stageTitle.lyl.han_palace_endgame": "汉宫终局",
   "questBoard.stageTitle.lyg.dingtao_beijing": "定陶王被劫之后",
   "questBoard.stageTitle.lyg.han_succession": "汉嗣更替与通幽突破",
-  "questBoard.stageTitle.lyg.mijing_rumen": "秘境开启前夕"
+  "questBoard.stageTitle.lyg.mijing_rumen": "秘境开启前夕",
+  "phase.leverage.court_intel": "宫中异动与内廷接应",
+  "phase.leverage.north_palace_standdown": "北宫守军的动向",
+  "phase.han_coup.closed": "宫变已经过去，当夜的约定已失效。",
+  "phase.lv_zhi.coup": "吕雉掌着北宫。私下可以谈利害，她不会因情分或私约退位、交出兵权或公开结盟。",
+  "phase.lv_zhi.after_coup": "宫变已了，当夜的旧约已失效。太后吕雉仍掌实权，是程宗扬的政治对手。是否结盟取决于朝局和两人的私谊。",
+  "scopedPlayerLine.lyl.event.han_palace_endgame_01_beat::advance_declared_objective": "我前往吕冀营帐查探情况",
+  "scopedPlayerLine.lyl.event.han_palace_endgame_04_beat::advance_declared_objective": "我通过复道撤离皇宫",
+  "scopedPlayerLine.lyl.event.han_palace_endgame_07_beat::advance_declared_objective": "我前往秘境入口处",
+  "scopedPlayerLine.lyl.event.han_palace_endgame_09_beat::advance_declared_objective": "我带兵攻入永安宫"
 }

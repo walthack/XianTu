@@ -1,1 +1,72 @@
-{ "version": 1, "phases": [], "windows": [] }
+{
+  "version": 1,
+  "phases": [
+    {
+      "id": "lv_zhi.coup",
+      "actorId": "liuchao.character.lv_zhi",
+      "stageId": "lyl.han_palace_endgame",
+      "when": [
+        {
+          "path": "windowOpen.han_coup",
+          "operator": "eq",
+          "value": true
+        }
+      ],
+      "leverage": [
+        "court_intel",
+        "north_palace_standdown"
+      ],
+      "descriptionTextId": "phase.lv_zhi.coup"
+    },
+    {
+      "id": "lv_zhi.after_coup",
+      "actorId": "liuchao.character.lv_zhi",
+      "when": [
+        {
+          "path": "windowOpen.han_coup",
+          "operator": "eq",
+          "value": false
+        }
+      ],
+      "descriptionTextId": "phase.lv_zhi.after_coup"
+    }
+  ],
+  "windows": [
+    {
+      "id": "han_coup",
+      "actorId": "liuchao.character.lv_zhi",
+      "closedTextId": "phase.han_coup.closed",
+      "closedWhen": [
+        {
+          "path": "done.lyl.event.han_palace_endgame_10_beat",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "done.lyg.event.s01_01",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "dead.lyl.character.liu_jian",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "line.han.outcome",
+          "operator": "exists"
+        },
+        {
+          "path": "dead.liuchao.character.lv_zhi",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "absent.liuchao.character.lv_zhi",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    }
+  ]
+}

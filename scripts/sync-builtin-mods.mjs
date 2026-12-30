@@ -26,6 +26,25 @@ const books = ['qingyu', 'yunlong', 'yange'];
 const WORLD_MAP_ASSET = join(root, 'src', 'assets', 'world-map', 'liuchao-world-map.jpg');
 const SOURCE_STAGE_DIRS = ['qingyu', 'yunlong', 'yange'].map(b => join(gen, b, 'stages'));
 
+const { affinity } = JSON.parse(await readFile(join(root, 'mod-kit/numbers-progress.json'), 'utf8'));
+
+// 只解析作者合同里的数字条件。非法档名、越界下标在写任何关卡之前报错。
+export function resolveAffinityTierRefs(mod) {
+  for (const event of mod.scenario?.events ?? []) {
+    for (const action of event.playerCompletionContract?.actions ?? []) {
+      for (const condition of action.visibleWhen ?? []) {
+        const ref = condition.value;
+        if (typeof ref !== 'string' || !ref.startsWith('affinity.tiers.')) continue;
+        const match = /^affinity\.tiers\.([a-zA-Z0-9_]+)\.([01])$/.exec(ref);
+        const value = match && Object.hasOwn(affinity.tiers, match[1]) && affinity.tiers[match[1]][match[2]];
+        if (!Number.isFinite(value)) throw new Error(event.id + ' invalid affinity tier reference ' + ref);
+        condition.value = value;
+      }
+    }
+  }
+  return mod;
+}
+
 export async function syncBuiltinModData({ generatedRoot = gen, outputDir = outDir, selectedBooks = books, authorityCatalog } = {}) {
   authorityCatalog ||= await loadTrackedCanonAuthorityOverlays();
   const prepared = [];
@@ -41,6 +60,7 @@ export async function syncBuiltinModData({ generatedRoot = gen, outputDir = outD
       if (!id) throw new Error(`${book}/${f} 缺 manifest.id`);
       // generated remains the source; tracked overlays close I1-I4 builtins without unignoring generated.
       const authority = await applyTrackedCanonAuthorityOverlay(mod, authorityCatalog);
+      resolveAffinityTierRefs(mod);
       if (authority.matched) appliedAuthority.add(id);
       const pretty = `${JSON.stringify(mod, null, 2)}\n`;
       if (ids.includes(id) || !/^[a-z0-9._-]+$/i.test(id)) throw new Error(`重复或非法 manifest.id: ${id}`);

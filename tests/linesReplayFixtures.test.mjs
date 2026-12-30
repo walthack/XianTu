@@ -185,6 +185,8 @@ for (const [key, meta] of Object.entries(FIXTURES)) {
   test(`${key}：按烘焙对象算的章名/配乐/目标同 trace，删掉烘焙事件与章的 presentation 后不变；线卡视图同 trace`, async () => {
     const save = await loadFixture(key);
     const s = rt(save), expect = checkpoint(key).expect;
+    // PR-H 读档迁移 06 的目标。10 原已有独立的显示覆盖，不变。
+    if (key === 'han-mid') expect.presentation.objectives['lyl.event.han_palace_endgame_06_beat'] = '赶到定陶王府，接应救下定陶王的云丹琉';
     assert.deepEqual(bakedPresentation(s), expect.bakedPresentation);
     assert.deepEqual(presentationOf(s), expect.presentation);
     const stripped = structuredClone(s);

@@ -1,5 +1,9 @@
 # 六朝仙途 · 当前项目状态
 
+## 2026-12-30 PR-H 汉宫窗口
+
+Codex 在 `codex/pr-h-lvzhi-window` 已接入主库汉宫可选政治密约、跨拍兑现和旧档迁移，从 `3408754f` 起步并同步至 `7a439296`。不改定陶、汉线评分与 8095。验收见本批合同文档及 PR。
+
 ## 2026-12-30 唐线结局判定 PR 1
 
 Codex 在 `feat/tang-outcome-pr1-public-results`（基线 `3408754f`）已完成受限公开结果、回执、写保护及漏写恢复。[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)与[测试](tests/tangPublicResults.test.mjs)已补。正式包未登记事件，三拍与判档留待后续。

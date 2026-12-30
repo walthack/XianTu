@@ -5286,6 +5286,9 @@
       },
       {
         "id": "lyl.item.np103"
+      },
+      {
+        "id": "lyl.item.changqiu_pass"
       }
     ],
     "skills": [
@@ -5538,7 +5541,8 @@
           }
         ],
         "relatedCharacterIds": [
-          "liuchao.character.cheng_zongyang"
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.lv_zhi"
         ],
         "objective": "前往吕冀营帐查探情况",
         "playerCompletionContract": {
@@ -5556,6 +5560,365 @@
                 "success": "你已亲自执行“前往吕冀营帐查探情况”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+              }
+            },
+            {
+              "id": "intel_movement",
+              "kind": "prepare",
+              "label": "探听宫中异动，约定预警",
+              "actionText": "我请太后核对商会运钱的时辰和宫门换防的时辰。",
+              "timeCost": 1,
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "favor.liuchao.character.lv_zhi",
+                  "operator": "gte",
+                  "value": 40
+                }
+              ],
+              "grantsPreparation": "intel_movement",
+              "outcomeText": {
+                "success": "两张时辰单并在一处，才看出复道的巡哨提前换了班。",
+                "partial": "两张时辰单并在一处，才看出复道的巡哨提前换了班。",
+                "failure": "两张时辰单并在一处，才看出复道的巡哨提前换了班。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "early_warning",
+                      "sourceEventId": "lyl.event.han_palace_endgame_01_beat",
+                      "choiceId": "intel_movement",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_01_beat.mutex.early_warning",
+                      "dimension": "method",
+                      "label": "复道预警",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_04_beat"
+                      ],
+                      "redeemedFactId": "han_coup.check_ambush"
+                    }
+                  ],
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.intel_movement",
+                      "subjectId": "lyl.event.han_palace_endgame_01_beat",
+                      "predicate": "intel_movement",
+                      "claim": "宫变当夜，复道巡哨提前换班。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "吕冀重伤"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "stance_neutral",
+              "kind": "prepare",
+              "label": "稳住北宫立场",
+              "actionText": "我向太后交代来意，约明各自约束部属，免得两军误伤。",
+              "timeCost": 1,
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "favor.liuchao.character.lv_zhi",
+                  "operator": "gte",
+                  "value": 40
+                }
+              ],
+              "grantsPreparation": "stance_neutral",
+              "outcomeText": {
+                "success": "吕雉收起调兵的符节，示意你把两边的防区划清。",
+                "partial": "吕雉收起调兵的符节，示意你把两边的防区划清。",
+                "failure": "吕雉收起调兵的符节，示意你把两边的防区划清。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "north_neutral",
+                      "sourceEventId": "lyl.event.han_palace_endgame_01_beat",
+                      "choiceId": "stance_neutral",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_01_beat.mutex.north_neutral",
+                      "dimension": "method",
+                      "label": "北宫暂不为敌",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_09_beat"
+                      ],
+                      "redeemedFactId": "han_coup.show_signal"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "hook_private_talk",
+              "kind": "prepare",
+              "label": "请太后屏退左右再谈",
+              "actionText": "我把商会的账目折起，只露出末尾的押记，请太后入夜再看。",
+              "timeCost": 1,
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "hook_private_talk",
+              "outcomeText": {
+                "success": "吕雉扫了一眼押记，吩咐入夜后由长秋宫递话。",
+                "partial": "吕雉扫了一眼押记，吩咐入夜后由长秋宫递话。",
+                "failure": "吕雉扫了一眼押记，吩咐入夜后由长秋宫递话。"
+              }
+            },
+            {
+              "id": "private_pact",
+              "kind": "prepare",
+              "label": "夜谈 · 以账目换内廷消息",
+              "actionText": "入夜，我把账目交给吕雉，约定彼此互通军情，各保一方。",
+              "timeCost": 1,
+              "dayPart": "夜",
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "requiresPreparation": [
+                "hook_private_talk"
+              ],
+              "grantsPreparation": "private_pact",
+              "outcomeText": {
+                "success": "她在灯下看完账目，点头应下这桩交易。两边各管自己的人。",
+                "partial": "她在灯下看完账目，点头应下这桩交易。两边各管自己的人。",
+                "failure": "她在灯下看完账目，点头应下这桩交易。两边各管自己的人。"
+              }
+            },
+            {
+              "id": "deploy_early",
+              "kind": "prepare",
+              "label": "长秋密约 · 提前布防（三选一）",
+              "actionText": "我对吕雉说：“请把换防的空隙留给我的护卫。”",
+              "timeCost": 1,
+              "dayPart": "夜",
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "favor.liuchao.character.lv_zhi",
+                  "operator": "gte",
+                  "value": 80
+                },
+                {
+                  "path": "pathReceipts.deploy_early",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "pathReceipts.palace_contact",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "pathReceipts.hold_troops",
+                  "operator": "eq",
+                  "value": false
+                }
+              ],
+              "requiresPreparation": [
+                "hook_private_talk",
+                "private_pact"
+              ],
+              "grantsPreparation": "deploy_early",
+              "outcomeText": {
+                "success": "吕雉把复道的布防图推过案来，给护卫圈了个藏身处。",
+                "partial": "吕雉把复道的布防图推过案来，给护卫圈了个藏身处。",
+                "failure": "吕雉把复道的布防图推过案来，给护卫圈了个藏身处。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "deploy_early",
+                      "sourceEventId": "lyl.event.han_palace_endgame_01_beat",
+                      "choiceId": "deploy_early",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_01_beat.mutex.changqiu",
+                      "dimension": "method",
+                      "label": "提前布防",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_04_beat"
+                      ],
+                      "redeemedFactId": "han_coup.save_guard"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "palace_contact",
+              "kind": "prepare",
+              "label": "长秋密约 · 内廷接应（三选一）",
+              "actionText": "我对吕雉说：“请留一名认得我的内侍在宫里接应。”",
+              "timeCost": 1,
+              "dayPart": "夜",
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "favor.liuchao.character.lv_zhi",
+                  "operator": "gte",
+                  "value": 80
+                },
+                {
+                  "path": "pathReceipts.deploy_early",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "pathReceipts.palace_contact",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "pathReceipts.hold_troops",
+                  "operator": "eq",
+                  "value": false
+                }
+              ],
+              "requiresPreparation": [
+                "hook_private_talk",
+                "private_pact"
+              ],
+              "grantsPreparation": "palace_contact",
+              "outcomeText": {
+                "success": "她折下灯花，低声交代内侍备好一面腰牌。",
+                "partial": "她折下灯花，低声交代内侍备好一面腰牌。",
+                "failure": "她折下灯花，低声交代内侍备好一面腰牌。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "palace_contact",
+                      "sourceEventId": "lyl.event.han_palace_endgame_01_beat",
+                      "choiceId": "palace_contact",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_01_beat.mutex.changqiu",
+                      "dimension": "method",
+                      "label": "内廷接应",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_07_beat"
+                      ],
+                      "redeemedFactId": "han_coup.receive_pass"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "hold_troops",
+              "kind": "prepare",
+              "label": "长秋密约 · 暗中按兵（三选一）",
+              "actionText": "我对吕雉说：“请让北宫外哨留在营中，给我留条路。”",
+              "timeCost": 1,
+              "dayPart": "夜",
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "favor.liuchao.character.lv_zhi",
+                  "operator": "gte",
+                  "value": 80
+                },
+                {
+                  "path": "pathReceipts.deploy_early",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "pathReceipts.palace_contact",
+                  "operator": "eq",
+                  "value": false
+                },
+                {
+                  "path": "pathReceipts.hold_troops",
+                  "operator": "eq",
+                  "value": false
+                }
+              ],
+              "requiresPreparation": [
+                "hook_private_talk",
+                "private_pact"
+              ],
+              "grantsPreparation": "hold_troops",
+              "outcomeText": {
+                "success": "吕雉在调令上添了一笔，外哨原地候命。",
+                "partial": "吕雉在调令上添了一笔，外哨原地候命。",
+                "failure": "吕雉在调令上添了一笔，外哨原地候命。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "hold_troops",
+                      "sourceEventId": "lyl.event.han_palace_endgame_01_beat",
+                      "choiceId": "hold_troops",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_01_beat.mutex.changqiu",
+                      "dimension": "method",
+                      "label": "暗中按兵",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_09_beat"
+                      ],
+                      "redeemedFactId": "han_coup.use_standdown"
+                    }
+                  ]
+                }
               }
             }
           ]
@@ -5680,6 +6043,107 @@
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }
+            },
+            {
+              "id": "check_ambush",
+              "kind": "prepare",
+              "label": "核对预警，探明伏兵方位",
+              "actionText": "我按内侍的预警贴着廊柱查看。",
+              "timeCost": 1,
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.early_warning",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "check_ambush",
+              "outcomeText": {
+                "success": "复道上层藏有弓手，廊柱背后有一段射不到的死角。",
+                "partial": "复道上层藏有弓手，廊柱背后有一段射不到的死角。",
+                "failure": "复道上层藏有弓手，廊柱背后有一段射不到的死角。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.check_ambush",
+                      "subjectId": "lyl.event.han_palace_endgame_04_beat",
+                      "predicate": "check_ambush",
+                      "claim": "复道上层藏有弓手，廊柱背后有一段射不到的死角。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "复道遇伏"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "save_guard",
+              "kind": "prepare",
+              "label": "照图布防，留下接应护卫",
+              "actionText": "我让护卫依图分散，在复道外留下一队接应。",
+              "timeCost": 1,
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.deploy_early",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "save_guard",
+              "outcomeText": {
+                "success": "接应的护卫避开了复道伏兵，仍在外廊等候。",
+                "partial": "接应的护卫避开了复道伏兵，仍在外廊等候。",
+                "failure": "接应的护卫避开了复道伏兵，仍在外廊等候。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "guard_ready",
+                      "sourceEventId": "lyl.event.han_palace_endgame_04_beat",
+                      "choiceId": "save_guard",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_04_beat.mutex.guard_ready",
+                      "dimension": "method",
+                      "label": "外廊护卫仍在",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_09_beat"
+                      ],
+                      "redeemedFactId": "han_coup.call_guard"
+                    }
+                  ],
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.save_guard",
+                      "subjectId": "lyl.event.han_palace_endgame_04_beat",
+                      "predicate": "save_guard",
+                      "claim": "接应的护卫避开了复道伏兵，仍在外廊等候。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "复道遇伏"
+                      }
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
@@ -5745,7 +6209,7 @@
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang"
         ],
-        "objective": "到定陶王府救出刘建",
+        "objective": "赶到定陶王府，接应救下定陶王的云丹琉",
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -5754,11 +6218,11 @@
           "actions": [
             {
               "id": "advance_declared_objective",
-              "label": "到定陶王府救出刘建",
-              "actionText": "我按当前主线目标行动：到定陶王府救出刘建",
+              "label": "赶到定陶王府，接应救下定陶王的云丹琉",
+              "actionText": "我赶到定陶王府，接应救下定陶王的云丹琉",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲自执行“到定陶王府救出刘建”；事件完成真值将由本地引擎落账。",
+                "success": "你赶到王府，云丹琉已救下定陶王。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }
@@ -5784,7 +6248,8 @@
           }
         ],
         "relatedCharacterIds": [
-          "liuchao.character.cheng_zongyang"
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.lv_zhi"
         ],
         "objective": "前往秘境入口处",
         "playerCompletionContract": {
@@ -5802,6 +6267,74 @@
                 "success": "你已亲自执行“前往秘境入口处”；事件完成真值将由本地引擎落账。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
+              }
+            },
+            {
+              "id": "receive_pass",
+              "kind": "prepare",
+              "label": "向内侍领取内廷腰牌",
+              "actionText": "我向吕雉身旁的内侍报上约定，接过腰牌。",
+              "timeCost": 1,
+              "requiresPresentCharacterIds": [
+                "liuchao.character.lv_zhi"
+              ],
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.palace_contact",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "receive_pass",
+              "outcomeText": {
+                "success": "内侍交付了内廷腰牌，斜痕朝外是验牌的记号。",
+                "partial": "内侍交付了内廷腰牌，斜痕朝外是验牌的记号。",
+                "failure": "内侍交付了内廷腰牌，斜痕朝外是验牌的记号。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "pass_issued",
+                      "sourceEventId": "lyl.event.han_palace_endgame_07_beat",
+                      "choiceId": "receive_pass",
+                      "mutexGroupId": "lyl.event.han_palace_endgame_07_beat.mutex.pass_issued",
+                      "dimension": "method",
+                      "label": "内廷腰牌已交付",
+                      "windowId": "han_coup",
+                      "consumeAtEventIds": [
+                        "lyl.event.han_palace_endgame_09_beat"
+                      ],
+                      "redeemedFactId": "han_coup.show_pass"
+                    }
+                  ],
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.receive_pass",
+                      "subjectId": "lyl.event.han_palace_endgame_07_beat",
+                      "predicate": "receive_pass",
+                      "claim": "内侍交付了内廷腰牌，斜痕朝外是验牌的记号。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "秘境入口"
+                      }
+                    }
+                  ],
+                  "inventoryTransfers": [
+                    {
+                      "transferId": "lyl.event.han_palace_endgame_07_beat.inventory.changqiu_pass",
+                      "itemId": "lyl.item.changqiu_pass",
+                      "quantity": 1
+                    }
+                  ]
+                }
               }
             }
           ]
@@ -6233,6 +6766,183 @@
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }
+            },
+            {
+              "id": "show_signal",
+              "kind": "prepare",
+              "label": "横戈示意，请北宫放行",
+              "actionText": "我命前队横戈，向北宫守军亮明来路。",
+              "timeCost": 1,
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.north_neutral",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "show_signal",
+              "outcomeText": {
+                "success": "北宫守军认出暗号，让开了外廊。",
+                "partial": "北宫守军认出暗号，让开了外廊。",
+                "failure": "北宫守军认出暗号，让开了外廊。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.show_signal",
+                      "subjectId": "lyl.event.han_palace_endgame_09_beat",
+                      "predicate": "show_signal",
+                      "claim": "北宫守军认出暗号，让开了外廊。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "永安宫攻入"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "use_standdown",
+              "kind": "prepare",
+              "label": "趁外哨按兵，探清侧门",
+              "actionText": "我沿空出的哨道摸到侧门。",
+              "timeCost": 1,
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.hold_troops",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "use_standdown",
+              "outcomeText": {
+                "success": "北宫外哨奉命未动，侧门至宫墙下的哨道畅通。",
+                "partial": "北宫外哨奉命未动，侧门至宫墙下的哨道畅通。",
+                "failure": "北宫外哨奉命未动，侧门至宫墙下的哨道畅通。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.use_standdown",
+                      "subjectId": "lyl.event.han_palace_endgame_09_beat",
+                      "predicate": "use_standdown",
+                      "claim": "北宫外哨奉命未动，侧门至宫墙下的哨道畅通。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "永安宫攻入"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "show_pass",
+              "kind": "prepare",
+              "label": "出示内廷腰牌过门",
+              "actionText": "我把腰牌斜痕朝外，递到门吏眼前。",
+              "timeCost": 1,
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.pass_issued",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "item.lyl.item.changqiu_pass.held",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "show_pass",
+              "outcomeText": {
+                "success": "门吏验过腰牌，放你从内廷夹道通过。",
+                "partial": "门吏验过腰牌，放你从内廷夹道通过。",
+                "failure": "门吏验过腰牌，放你从内廷夹道通过。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.show_pass",
+                      "subjectId": "lyl.event.han_palace_endgame_09_beat",
+                      "predicate": "show_pass",
+                      "claim": "门吏验过腰牌，放你从内廷夹道通过。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "永安宫攻入"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "call_guard",
+              "kind": "prepare",
+              "label": "召回护卫，接应后队",
+              "actionText": "我发出信号，让外廊护卫绕到后队。",
+              "timeCost": 1,
+              "visibleWhen": [
+                {
+                  "path": "windowOpen.han_coup",
+                  "operator": "eq",
+                  "value": true
+                },
+                {
+                  "path": "pathReceipts.guard_ready",
+                  "operator": "eq",
+                  "value": true
+                }
+              ],
+              "grantsPreparation": "call_guard",
+              "outcomeText": {
+                "success": "复道留下的护卫已经归队，接住了落在后面的随从。",
+                "partial": "复道留下的护卫已经归队，接住了落在后面的随从。",
+                "failure": "复道留下的护卫已经归队，接住了落在后面的随从。"
+              },
+              "outcomeEffects": {
+                "success": {
+                  "playerKnowledge": [
+                    {
+                      "factId": "han_coup.call_guard",
+                      "subjectId": "lyl.event.han_palace_endgame_09_beat",
+                      "predicate": "call_guard",
+                      "claim": "复道留下的护卫已经归队，接住了落在后面的随从。",
+                      "status": "confirmed",
+                      "disclosureScope": "player",
+                      "source": {
+                        "kind": "observed",
+                        "label": "永安宫攻入"
+                      }
+                    }
+                  ]
+                }
+              }
             }
           ]
         },
@@ -6257,7 +6967,7 @@
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang"
         ],
-        "objective": "到阙楼斩杀刘建",
+        "objective": "赶到阙楼，见证秦桧斩杀刘建",
         "playerCompletionContract": {
           "kind": "objective_action",
           "settleOn": [
@@ -6266,11 +6976,11 @@
           "actions": [
             {
               "id": "advance_declared_objective",
-              "label": "到阙楼斩杀刘建",
-              "actionText": "我按当前主线目标行动：到阙楼斩杀刘建",
+              "label": "赶到阙楼，见证秦桧斩杀刘建",
+              "actionText": "我赶到阙楼，见证秦桧斩杀刘建",
               "timeCost": 1,
               "outcomeText": {
-                "success": "你已亲自执行“到阙楼斩杀刘建”；事件完成真值将由本地引擎落账。",
+                "success": "你赶到阙楼，亲眼看见秦桧斩杀刘建。",
                 "partial": "该动作类型不产生 partial；若需要部分成功，必须改用专门的本地判定合同。",
                 "failure": "该动作类型不产生 failure；若需要失败与重试，必须改用专门的本地判定合同。"
               }

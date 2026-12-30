@@ -82,6 +82,15 @@ test('重新运行生成器：首见年另验，完整存档及 trace 与仓库�
             }
           }
         }
+        // PR-H 只提前吕雉的首次相遇，并更正 06、10 两条纪事。保留旧档原件。
+        if (name === 'current-tang-entry.json') {
+          const rt = expected.saves[0].存档数据.世界.状态.剧本模组;
+          Object.assign(rt.acquaintances['liuchao.character.lv_zhi'], {
+            atEventId: 'lyl.event.han_palace_endgame_01_beat', atStageId: 'lyl.han_palace_endgame', atWorldTurn: 14,
+          });
+          rt.chronicle.find(e => e.detail === '到定陶王府救出刘建').detail = '赶到定陶王府，接应救下定陶王的云丹琉';
+          rt.chronicle.find(e => e.detail === '到阙楼斩杀刘建').detail = '赶到阙楼，见证秦桧斩杀刘建';
+        }
         assert.deepEqual(actual, expected, name);
       }
     }

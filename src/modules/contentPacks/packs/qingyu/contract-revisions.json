@@ -63,5 +63,45 @@
     "eventId": "lcq.event.guiwangdong_coop_pact_ins_ningyu_enter",
     "from": "aff4748f",
     "to": "569a4d8b"
+  },
+  {
+    "eventId": "lyl.event.han_palace_endgame_01_beat",
+    "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
+    "from": "4ecf863f",
+    "to": "913227c4"
+  },
+  {
+    "eventId": "lyl.event.han_palace_endgame_04_beat",
+    "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
+    "from": "131714c7",
+    "to": "1d540880"
+  },
+  {
+    "eventId": "lyl.event.han_palace_endgame_06_beat",
+    "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
+    "from": "f81dc445",
+    "to": "e24ee47c"
+  },
+  {
+    "eventId": "lyl.event.han_palace_endgame_07_beat",
+    "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
+    "from": "a290dfbf",
+    "to": "6ef351bd",
+    "absenceMount": {
+      "from": "02362033",
+      "to": "23f31ed9"
+    }
+  },
+  {
+    "eventId": "lyl.event.han_palace_endgame_09_beat",
+    "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
+    "from": "26f86ff8",
+    "to": "3b209ed6"
+  },
+  {
+    "eventId": "lyl.event.han_palace_endgame_10_beat",
+    "note": "PR-H 汉宫可选密约与主线文案，保留旧档进度。",
+    "from": "8a8c9781",
+    "to": "24d5f7d2"
   }
 ]
