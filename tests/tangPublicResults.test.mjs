@@ -36,6 +36,9 @@ async function compile(edit, validateContracts = false) {
     manifest.overlays = ['test-overlay.json'];
     manifest.texts.push('test-texts.json');
     // 测试副本只留这一条测试登记：正式包 PR 2 的三拍（及其主轨插入块）从副本里拿掉。
+    const lines = await read(path('nation-lines'));
+    delete lines.find(line => line.lineId === 'tang').outcomeJudgement;
+    await writeFile(path('nation-lines'), JSON.stringify(lines));
     const formal = new Set((await read(path('outcome-beats'))).flatMap(o => o.events.map(e => e.id)));
     await writeFile(path('rail-extra-beats'), JSON.stringify((await read(path('rail-extra-beats'))).filter(b => !b.eventIds.some(id => formal.has(id)))));
     const event = structuredClone(beat(stage.scenario));
@@ -48,13 +51,15 @@ async function compile(edit, validateContracts = false) {
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
-test('注册表由本轮内容包编译，正式唐线只登记 PR 2 三拍的公开结果、未启用判档', async () => {
+test('注册表由本轮内容包编译，正式唐线只登记 PR 2 三拍的公开结果，判档仅使用这三项', async () => {
   assert.deepEqual((CONTENT_PACKS.publicResults ?? []).map(x => [x.eventId, x.flag]), [
     ['lyg.event.tang_taiyi_shangqing_visit', 'branch.tangPublic.pledge'],
     ['lyg.event.tang_fanmi_daciensi_confront', 'branch.tangPublic.rebuff'],
     ['lyg.event.tang_daming_state_religion', 'branch.tangPublic.petition'],
   ]);
-  assert.equal(CONTENT_PACKS.nationLines.find(x => x.lineId === 'tang').outcomeJudgement, undefined);
+  const judgement = CONTENT_PACKS.nationLines.find(x => x.lineId === 'tang').outcomeJudgement;
+  assert.deepEqual(judgement.groups.flatMap(g => g.items.flatMap(i => i.when.map(c => c.path))).sort(),
+    CONTENT_PACKS.publicResults.map(d => 'flags.' + d.flag).sort());
   assert.deepEqual((await compile(undefined, true)).publicResults, [definition]);
   const copy = structuredClone(stage);
   beat(copy.scenario).consequences = [row];

@@ -1,15 +1,18 @@
-// 唐线结局判定 PR 2：终关 _14 与 _15 之间的三拍（上清观定议、宣平坊阻僧、大明宫廷议呈请）与进行中旧档兼容。
-// 全部走正式接口：从真实样本 lines-replay/tang-mid 沿主轨推进进终关，逐拍点合同动作；不手填公开结果旗标、不改完成列表。
+// 唐线结局判定 PR 2、3：终关 _14 与 _15 之间的三拍（上清观定议、宣平坊阻僧、大明宫廷议呈请）与进行中旧档兼容。
+// 全部走正式接口：从正式创角或真实样本 lines-replay/tang-mid 沿主轨推进进终关，逐拍点合同动作；不手填公开结果旗标、不改完成列表。
 // 旧档夹具 fixtures/tang-outcome/old-endgame-*.json 由基线（无三拍）代码从同一样本推进得到，见各文件 generatedBy。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadTs } from './loadTs.mjs';
-import { rt, step, loadMainlineMods, withFixedHost } from './mainlineWalker.mjs';
+import { formalNewSave, rt, step, loadMainlineMods, withFixedHost } from './mainlineWalker.mjs';
 
 const mod = name => loadTs(`../src/modules/scenarioMods/${name}.ts`);
 const R = await mod('runtime'), I = await mod('strictInitializer'), T = await mod('actionTime');
 const CR = await mod('canonRail'), ME = await mod('mapEntries'), MR = await mod('mapEntryReturn');
+const { lineClosed, lineOutcomeEpilogues, syncLineOutcomes, readLineOutcome } = await mod('lineOutcomes');
+const { worldEventViews, startWorldEvent } = await mod('worldEvents');
+const { isInParty } = await mod('partyLedger');
 const { storyActionPresentation } = await mod('eventNarrativeView');
 const { publicResultViews } = await mod('publicResults');
 const { applyLoadRepairs, syncPackRailBeats } = await mod('loadRepairs');
@@ -61,6 +64,21 @@ function reload(save) {
   applyLoadRepairs(loaded);
   return loaded;
 }
+const tier = save => readLineOutcome(rt(save).flags, 'tang');
+const festivalCard = save => worldEventViews(save).find(card => card.id === 'heimohaiFestival');
+function checkFestival(save, expected) {
+  const card = festivalCard(save);
+  assert.equal(card.view.available, true);
+  assert.equal(card.view.blocked, '');
+  const choice = { source: 'player', actionId: card.actionId };
+  assert.equal(startWorldEvent(save, card.id, choice).ok, true);
+  assert.equal(save.系统.扩展.festivalStarted, true);
+  assert.equal(tier(save), expected);
+  assert.equal(startWorldEvent(save, card.id, choice).ok, false);
+  const first = reload(save);
+  assert.equal(tier(first), expected);
+  assert.deepEqual(rt(reload(first)).flags, rt(first).flags);
+}
 const finish15 = save => walkUntil(save, s => rt(s).completedEventIds.includes(E15), 12);
 
 // 真实样本推进一次，各用例从同一个「_14 已过、拍 1 刚轮到」的检查点克隆。
@@ -75,7 +93,7 @@ const walked = await withFixedHost(async () => {
 });
 const atBeat1 = () => structuredClone(walked.save);
 
-test('三拍经唐包挂进终关主轨：原 16 拍顺序不变，三拍在 _14 与 _15 之间；登记三项公开结果，不接判档、不动计数点', () => {
+test('三拍经唐包挂进终关主轨：原 16 拍顺序不变，三拍在 _14 与 _15 之间；登记三项公开结果，末拍判档、不动计数点', () => {
   const rail = CONTENT_PACKS.rails.find(r => r.modId === STAGE);
   const old = builtin.scenario.events.map(e => e.id);
   assert.equal(rail.orderedEventIds.length, 19);
@@ -89,7 +107,13 @@ test('三拍经唐包挂进终关主轨：原 16 拍顺序不变，三拍在 _14
   assert.deepEqual(CONTENT_PACKS.publicResults.map(d => [d.eventId, d.flag, d.stageId, d.lineId]),
     BEATS.map((id, i) => [id, Object.values(FLAG)[i], STAGE, 'tang']));
   const tang = CONTENT_PACKS.nationLines.find(x => x.lineId === 'tang');
-  assert.equal(tang.outcomeJudgement, undefined, '末拍判档留给 PR 3');
+  const { eventId, groups } = tang.outcomeJudgement;
+  assert.equal(eventId, E15);
+  assert.deepEqual(groups.map(g => [g.id, g.passScore, g.items.map(i => [i.id, i.weight])]),
+    [['petition', 1, [['petition', 1]]], ['footing', 1, [['pledge', 1], ['rebuff', 1]]]]);
+  for (const item of groups.flatMap(g => g.items)) {
+    assert.deepEqual(item.when, [{ path: 'flags.' + FLAG[item.id], operator: 'eq', value: true }]);
+  }
   const compass = CONTENT_PACKS.lineCompass.lines.find(l => l.lineId === 'tang');
   assert.deepEqual(compass.closedWhen, [{ path: 'done.lyg.event.buddhist_conspiracy_11_beat', operator: 'eq', value: true }], '收束计数点仍是甘露 11');
   // _15 原审讯合同零改动：加载后的事件与内置关原件一字不差。
@@ -145,7 +169,7 @@ test('终关补了长安上清观（与汉线北邙山上清观是两处）、�
   assert.deepEqual(beatsOf().map(e => e.locationId), ['lyg.location.shangshenguan', 'liuchao.location.changan', 'lyg.location.daming_palace']);
 });
 
-test('真实主轨：受封、_14 之后依次是三拍再到 _15；全走准备慢路三项都办成，不写唐线档', () => withFixedHost(async () => {
+test('真实主轨：受封、_14 之后依次是三拍再到 _15；全走准备慢路三项都办成，末拍判解决', () => withFixedHost(async () => {
   assert.deepEqual(walked.stages.at(-1), STAGE);
   assert.deepEqual(rt(walked.save).completedEventIds.slice(-2), [E('shituolin_endgame_title_daduhu'), E14]);
   let save = arrive(atBeat1(), B1);
@@ -174,7 +198,7 @@ test('真实主轨：受封、_14 之后依次是三拍再到 _15；全走准备
   save = finish15(save);
   assert.deepEqual(rt(save).completedEventIds.slice(-5), [E14, ...BEATS, E15]);
   assert.deepEqual(results(save), { pledge: true, rebuff: true, petition: true });
-  assert.equal(rt(save).flags['line.tang.outcome'], undefined);
+  assert.equal(tier(save), 'resolved');
   assert.deepEqual(publicResultViews(rt(save), 'tang').map(v => [v.actionId, v.status]),
     [['seal_taiyi_pledge_by_signatures', '已办'], ['expose_fanmi_with_evidence', '已办'], ['petition_with_both', '已办']]);
   const again = reload(save);
@@ -215,7 +239,8 @@ for (const route of ROUTES) {
     assert.deepEqual(results(save), route.want);
     assert.deepEqual(publicResultViews(rt(save), 'tang').map(v => [v.status, v.reason]),
       route.texts.map((key, i) => [Object.values(route.want)[i] ? '已办' : '未办', CONTENT_PACKS.texts[`tang.public.${key}`]]));
-    assert.equal(rt(save).flags['line.tang.outcome'], undefined);
+    const { pledge, rebuff, petition } = route.want;
+    assert.equal(tier(save), petition && (pledge || rebuff) ? 'resolved' : 'unresolved');
   }));
 }
 
@@ -240,6 +265,8 @@ test('拍 3 各路径只出现对应入口；属性达到高门槛时快路可�
     const r = act(save, actionId);
     assert.deepEqual([r.settlement.completed, r.settlement.outcome], [true, 'success']);
     assert.equal(rt(r.save).flags[FLAG.petition], true);
+    assert.equal(tier(r.save), undefined);
+    assert.equal(tier(finish15(reload(r.save))), 'resolved');
     assert.equal(publicResultViews(rt(r.save), 'tang').at(-1).reason, CONTENT_PACKS.texts[`tang.public.petition.${text}`]);
   }
 }));
@@ -266,7 +293,7 @@ test('旧档：已在终关、_14 已过、_15 未做——读档补入三拍并
   save = finish15(save);
   assert.deepEqual(rt(save).completedEventIds.slice(-5), [E14, ...BEATS, E15]);
   assert.deepEqual(results(save), { pledge: false, rebuff: true, petition: true });
-  assert.equal(rt(save).flags['line.tang.outcome'], undefined);
+  assert.equal(tier(save), 'resolved');
 }));
 
 test('旧档：刚进终关——读档补入三拍，当前拍不变，沿主轨走到 _14 后接三拍', () => withFixedHost(async () => {
@@ -309,7 +336,7 @@ test('旧档：从终关走地图入秦时存下的出发关快照同样补入�
   assert.deepEqual(results(save), { pledge: true, rebuff: true, petition: true });
 }));
 
-test('旧档：_15 已完成的（tang-end）不补拍、不写结果、读档不报错；不在终关的（tang-mid）不动', async () => {
+test('旧档：_15 已完成的（tang-end）直接记失败，不补拍、不补公开结果；不在终关的（tang-mid）不动', async () => {
   for (const key of ['tang-end', 'tang-mid']) {
     const old = await fixture(`lines-replay/${key}`);
     const count = rt(old).events.length;
@@ -318,7 +345,9 @@ test('旧档：_15 已完成的（tang-end）不补拍、不写结果、读档�
     assert.equal(rt(save).events.length, count);
     assert.ok(BEATS.every(id => !rt(save).events.some(e => e.id === id)));
     assert.deepEqual(results(save), { pledge: undefined, rebuff: undefined, petition: undefined });
-    assert.equal(rt(save).flags['line.tang.outcome'], undefined);
+    assert.equal(tier(save), key === 'tang-end' ? 'unresolved' : undefined);
+    assert.deepEqual(rt(reload(save)).flags, rt(save).flags);
+    if (key === 'tang-end') checkFestival(save, 'unresolved');
   }
 });
 
@@ -361,7 +390,7 @@ test('真实主轨：拍 1 心性未达，拍 2 两条快路分别达标，按�
     save = arrive(reload(act(save, id).save), B3);
     save = finish15(act(save, 'decline_state_religion_petition').save);
     assert.deepEqual(results(save), { pledge: false, rebuff: true, petition: false });
-    assert.equal(rt(save).flags['line.tang.outcome'], undefined);
+    assert.equal(tier(save), 'unresolved');
   }
 }));
 
@@ -375,7 +404,8 @@ test('旧档：_15 动作已提交、尚待推进入账时不倒退补拍', () =
   assert.ok(!rt(loaded).events.some(e => BEATS.includes(e.id)));
   const finished = finish15(loaded);
   assert.equal(rt(finished).completedEventIds.filter(id => id === E15).length, 1);
-  assert.equal(rt(finished).flags['line.tang.outcome'], undefined);
+  assert.equal(tier(loaded), undefined);
+  assert.equal(tier(finished), 'unresolved');
 }));
 
 test('只有已登记的公开结果合同允许第九个动作，超出上限仍报错', async () => {
@@ -389,3 +419,56 @@ test('只有已登记的公开结果合同允许第九个动作，超出上限�
   actions.push({ ...actions.at(-1), id: 'extra_action' });
   assert.equal(rangeError(), true);
 });
+
+test('正式创角至唐末拍：甘露计数，余波末、_14、廷议都不判；末拍敕谕与开祭结果一致', () => withFixedHost(async () => {
+  let save = formalNewSave(mods.find(m => m.manifest.id === 'lcq.stage_01'));
+  const checkOpen = s => {
+    assert.equal(lineClosed('tang', rt(s)), true, '甘露已计数');
+    assert.equal(tier(s), undefined);
+    assert.deepEqual(lineOutcomeEpilogues(rt(s)), []);
+    const card = festivalCard(s);
+    assert.equal(card.view.available, false);
+    assert.equal(startWorldEvent(s, card.id, { source: 'player', actionId: card.actionId }).ok, false);
+    const first = reload(s);
+    assert.equal(tier(first), undefined);
+    assert.deepEqual(rt(reload(first)).flags, rt(first).flags);
+  };
+  for (const id of [E('buddhist_conspiracy_11_beat'), E('ganlu_aftershock_09_beat'), E14]) {
+    save = walkUntil(save, s => rt(s).completedEventIds.includes(id), 6000);
+    checkOpen(save);
+  }
+  assert.equal(focusId(save), B1);
+  assert.equal(isInParty(rt(save), 'liuchao.character.zhuo_yunjun'), false);
+  const pledge = ['collect_daoist_signatures', 'seal_taiyi_pledge_by_signatures'];
+  const rebuff = ['verify_palace_altar_and_xinyong', 'expose_fanmi_with_evidence'];
+  const routes = [
+    ['低属性慢路', [...pledge, ...rebuff, 'petition_with_both'], [true, true, true], 'resolved'],
+    ['奉契力陈', [...pledge, 'persuade_xinyong_publicly', 'petition_with_pledge_only_fast'], [true, false, true], 'resolved'],
+    ['借背书', ['decline_taiyi_pledge', ...rebuff, 'prepare_guarantor_endorsement', 'petition_with_rebuff_only_prepared'], [false, true, true], 'resolved'],
+    ['辞让', [...pledge, ...rebuff, 'decline_state_religion_petition'], [true, true, false], 'unresolved'],
+  ];
+  for (const [name, actions, abc, expected] of routes) {
+    let branch = structuredClone(save);
+    const identity = branch.角色.身份;
+    if (name === '低属性慢路') {
+      identity.先天六司.心性 = identity.先天六司.魅力 = 1;
+      identity.后天六司.心性 = identity.后天六司.魅力 = 0;
+    }
+    if (name === '奉契力陈') identity.后天六司.心性 = numbers.petitionPledgeOnlyTemperament - identity.先天六司.心性;
+    for (const action of actions) branch = act(branch, action).save;
+    assert.deepEqual(Object.values(results(branch)), abc, name);
+    assert.equal(focusId(branch), E15);
+    checkOpen(branch);
+    const end = finish15(reload(branch));
+    assert.equal(isInParty(rt(end), 'liuchao.character.zhuo_yunjun'), false);
+    assert.equal(tier(end), expected, name);
+    assert.equal(!!rt(end).gameOver, false);
+    assert.deepEqual(lineOutcomeEpilogues(rt(end)), [CONTENT_PACKS.texts['tang.outcome.' + expected]]);
+    assert.match(lineOutcomeEpilogues(rt(end))[0], expected === 'resolved' ? /争取到了太乙真宗/ : /蕃密上台，成为唐国国教/);
+    assert.equal(syncLineOutcomes(rt(end)), 0);
+    const again = reload(end);
+    assert.equal(tier(again), expected);
+    assert.deepEqual(rt(reload(again)).flags, rt(again).flags);
+    checkFestival(end, expected);
+  }
+}));

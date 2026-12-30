@@ -32,7 +32,8 @@ import { projectLegacyStaticRelations } from './legacyRelationText';
 import { stampCharacterPhases } from './characterPhases';
 import { backfillSharedExperienceSuppress } from './sharedExperienceBackfill';
 import stage01 from './builtins/data/lcq.stage_01.json';
-import { CONTENT_PACKS } from '../contentPacks';
+import { CONTENT_PACKS, LINE_OUTCOME_JUDGEMENTS } from '../contentPacks';
+import { lineOutcomeKey, lineOutcomeTiers, readLineOutcome, writeLineOutcome } from './lineOutcomes';
 import type { ScenarioModEvent } from './schema';
 import { migrateBatch6TextContracts, advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
 import stage03 from './builtins/data/lcq.stage_03.json';
@@ -416,7 +417,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   if (suppressed) debugLog('save', `读档补「共历加分已停发」标记：${suppressed} 拍`, { modId: rt.modId, fixed: suppressed });
   backfillBeatConsequences(save);
   // 唐线终关三拍：要在下面的账本同步（syncPlayerLedgers）之前补进旧档的事件表。
-  syncPackRailBeats(save);
+  const tangEnded = repairTangOutcome(rt, save.系统?.扩展);
+  if (!tangEnded) syncPackRailBeats(save);
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
   backfillStage07EventLocation(rt);
@@ -571,11 +573,44 @@ export function backfillBeatConsequences(save: any): number {
   return applied;
 }
 
+type TangSaveRuntime = { flags?: Record<string, unknown> };
+type TangSaveExtensions = Record<string, unknown> & { mapEntryResume?: { runtime?: TangSaveRuntime } };
+
+/** 2026-12-30 用户定案：旧档已过末拍或已开祭，无唐档直接记失败。返回是否已经收尾、不得补拍。 */
+function repairTangOutcome(current: TangSaveRuntime, ext?: TangSaveExtensions): boolean {
+  const final = LINE_OUTCOME_JUDGEMENTS.tang.eventId;
+  const festival = CONTENT_PACKS.worldEvents?.find(event => event.id === 'heimohaiFestival');
+  const resume = ext?.mapEntryResume?.runtime;
+  const runtimes = resume ? [current, resume] : [current];
+  const known = new Set(festival ? [final, festival.eventId] : [final]);
+  const done = new Set(runtimes.flatMap(rt => orderedDoneEventIds(rt, known)));
+  const started = !!festival && (ext?.[festival.startedExtensionKey] === true || done.has(festival.eventId));
+  const ended = started || done.has(final);
+  const valid = (value: unknown) => typeof value === 'string' && lineOutcomeTiers().includes(value);
+  // 无效旧值不能占用 writeOnce，也不能遮住合法的嵌套旧档。
+  for (const { flags } of runtimes) {
+    if (!flags) continue;
+    const key = lineOutcomeKey('tang');
+    if (Object.hasOwn(flags, key) && !valid(flags[key])) delete flags[key];
+    const nested = (flags.line as { tang?: { outcome?: unknown } } | undefined)?.tang;
+    if (nested && Object.hasOwn(nested, 'outcome') && !valid(nested.outcome)) delete nested.outcome;
+  }
+  const prior = runtimes.map(rt => readLineOutcome(rt.flags, 'tang')).find(value => value !== undefined);
+  if (prior || ended) {
+    for (const rt of runtimes) {
+      if (readLineOutcome(rt.flags, 'tang') === undefined) {
+        writeLineOutcome(rt.flags ||= {}, 'tang', prior ?? 'unresolved', started ? festival.eventId : final);
+      }
+    }
+  }
+  return ended;
+}
+
 /**
  * 内容包后来挂进内置关主轨的拍（现在只有唐线终关 _15 之前的三拍：上清观定议、宣平坊阻僧、大明宫廷议呈请，唐线结局判定 PR 2）。
  * 旧档把终关事件表烘焙进了存档，主轨只认存档里有的拍（canonRail.ts getCanonRailProfile），不补就看不到新拍。读档时对还在这一关的档：
  * 1. 新拍排在某个未结算的主轨拍之前、存档里没有的：补事件、挂章、补它引用的关内地点与人物；后面那一拍已激活的先撤下，换成最靠前的新拍。
- *    后面的主轨拍都已结算（或已点下、等入账）的不补——那一段旧版没有这三拍，怎么处理归判档迁移（PR 3）。
+ *    后面的主轨拍都已结算（或已点下、等入账）的不补——已过末拍由 repairTangOutcome 迁移，待入账的等末拍完成再判。
  * 2. 存档里已有、还没结算的：合同或拍后果和内容包现值不同就换成现值（准备进度由引擎按合同变更重置），免得改过公开结果绑定后旧档这一拍一直报「与注册表不符」。
  * 从本关进了地图支线的档，出发关整份暂存在 系统.扩展.mapEntryResume.runtime，一并处理。不补记完成，不写公开结果。返回补入与换新的拍数。
  */

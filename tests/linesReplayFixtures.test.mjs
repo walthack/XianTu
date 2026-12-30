@@ -76,7 +76,8 @@ const summary = save => {
     nextStageId: s.nextStageId ?? null, nextStageReadyId: s.nextStageReadyId ?? null, stallTurns: s.stallTurns ?? 0, location: save.角色.位置?.locationId ?? null };
 };
 // 汉线综合判定（2026-12-29）：判定拍 han_succession_10_beat 已完成而没有档位的旧档，读档后首次同步补写 line.han.outcome（这三份分项全亲历 → resolved）。夹具不改，期望在这里补。
-const JUDGED_ON_LOAD = { 'han-end': { 'line.han.outcome': 'resolved' }, 'tang-mid': { 'line.han.outcome': 'resolved' }, 'tang-end': { 'line.han.outcome': 'resolved' } };
+// 唐线 PR 3：旧终关已过末拍直接记失败，不补办三拍。
+const JUDGED_ON_LOAD = { 'han-end': { 'line.han.outcome': 'resolved' }, 'tang-mid': { 'line.han.outcome': 'resolved' }, 'tang-end': { 'line.han.outcome': 'resolved', 'line.tang.outcome': 'unresolved' } };
 const checkpointSummary = key => { const { kind, fixture, expect, ...rest } = checkpoint(key); return rest; };
 
 /** 导入链：unwrapDadBundle →（非 V3 才）migrateSaveDataToLatest → validateSaveDataV3 → assertEntitySaveFormat。 */

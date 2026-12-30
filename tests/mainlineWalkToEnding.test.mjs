@@ -84,7 +84,7 @@ test('正式新档沿默认主链用结构化动作推进到终关 rail 走完�
     // R-019：开祭当下结算——默认主线上南荒、晋、宋、汉、唐已收束不动，没去过的秦写成失败档，直接落在原档上。
     assert.deepEqual(closedBefore, ['nanhuang', 'jin', 'song', 'han', 'tang']);
     // 汉线：走到最后一拍（审问汪臻）时已按综合判定写档；默认主线各分项都是亲历，判成 resolved（判定拍可达的实走证据）。
-    assert.deepEqual(Object.fromEntries(Object.entries(rt(save).flags).filter(([k]) => k.startsWith('line.'))), { 'line.han.outcome': 'resolved', 'line.qin.outcome': 'unresolved' });
+    assert.deepEqual(Object.fromEntries(Object.entries(rt(save).flags).filter(([k]) => k.startsWith('line.'))), { 'line.han.outcome': 'resolved', 'line.tang.outcome': 'resolved', 'line.qin.outcome': 'unresolved' });
     assert.deepEqual(O.judgedLineIds().filter(id => O.lineClosed(id, rt(save))), [...closedBefore, 'qin']);
     assert.equal(O.syncLineOutcomes(structuredClone(rt(save))), 0, '结算过的档再同步不改');
 
