@@ -6,5 +6,23 @@
       "to": { "path": "status.poison.ice_gu", "operator": "eq", "value": false },
       "note": "总策划 2026-12-29 代定 V5：秦桧两拍改读主角状态栏里冰蛊已解"
     }
+  ],
+  "variantNote": "内置关事件 narrativeVariants[].when 的旧→新对照：已在关里的旧档读档时只把逐字等于 from、且内置关现值同位置逐字等于 to 的那一条换掉（loadRepairs.ts 的 repairLegacyVariantConditions）。别的写法一律不动。",
+  "variantReplaced": [
+    {
+      "from": { "path": "done.lcq.event.yun_ruyao_private_vow", "operator": "eq", "value": true },
+      "to": { "path": "item.lcq.item.yunwen_handkerchief.held", "operator": "eq", "value": true },
+      "note": "V4（用户 2026-12-29 定案）：宋线嫁祸两拍改读背包里持有云纹素帕"
+    },
+    {
+      "from": { "path": "done.lyl.event.han_wudu_bingsi", "operator": "eq", "value": true },
+      "to": { "path": "cardState.liuchao.cardstate.yun_ru_yao_wudu_reunion", "operator": "eq", "value": true },
+      "note": "V4（用户 2026-12-29 定案）：宋线嫁祸两拍改读云如瑶人物卡状态「舞都重逢」"
+    },
+    {
+      "from": { "path": "done.lyl.event.han_wudu_bingsi", "operator": "eq", "value": false },
+      "to": { "path": "cardState.liuchao.cardstate.yun_ru_yao_wudu_reunion", "operator": "eq", "value": false },
+      "note": "V4（用户 2026-12-29 定案）：宋线嫁祸两拍改读云如瑶人物卡状态「舞都重逢」"
+    }
   ]
 }

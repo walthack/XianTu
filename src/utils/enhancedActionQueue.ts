@@ -9,6 +9,7 @@ import { useGameStateStore } from '@/stores/gameStateStore';
 import { useActionQueueStore } from '@/stores/actionQueueStore';
 import type { Item, SaveData, CultivationTechniqueReference } from '@/types/game';
 import { toast } from './toast';
+import { isKeyItem, KEY_ITEM_NOTE } from '@/modules/scenarioMods/keyItems';
 // import { getTavernHelper } from '@/utils/tavern'; // 已废弃：新架构中不再使用
 
 export interface UndoAction {
@@ -369,6 +370,7 @@ export class EnhancedActionQueueManager {
         return false;
       }
 
+      if (isKeyItem(item.物品ID)) { toast.info(KEY_ITEM_NOTE); return false; }
       if(item.物品ID===NICHE_CRYSTAL){toast.info('碎水晶在鬼王宫内的交锋卡选择护膜用途；出宫后只作稀罕物。');return false;}
       const originalQuantity = inventoryItem.数量;
       const itemToStore = JSON.parse(JSON.stringify(inventoryItem)); // Deep copy before modification

@@ -2,6 +2,7 @@ import { cleanCommand, normalizeCommandPaths, validateRepairCommand } from '@/ut
 import { validateAndRepairCommandValue } from '@/utils/commandValueValidator';
 import { debug } from '@/utils/debug';
 import { guardScenarioModCommands } from '@/modules/scenarioMods/canonGuard';
+import { keyItemCommandViolation } from '@/modules/scenarioMods/keyItems';
 import type { TavernCommand as ValidatedTavernCommand } from '@/types/AIGameMaster';
 import type { CharacterProfile, SaveData } from '@/types/game';
 
@@ -30,6 +31,12 @@ export async function executeValidatedRepairCommands(
   for (const rawCommand of scenarioResult.accepted) {
     const command = rawCommand as RepairCommand;
     const key = typeof command?.key === 'string' ? command.key.trim() : '';
+    // 重要道具（R-091）：与模型指令同一判定；本链按 . 切路径，判定函数两种切法都认。
+    const keyItemViolation = keyItemCommandViolation(saveData, command, { dotSplitExecutor: true });
+    if (keyItemViolation) {
+      errors.push(`修复指令已拒绝: ${keyItemViolation}`);
+      continue;
+    }
     const format = validateRepairCommand(command, safeCommands.length);
     const value = validateAndRepairCommandValue(command as ValidatedTavernCommand);
     if (!format.valid || !value.valid) {

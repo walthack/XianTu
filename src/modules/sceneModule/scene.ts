@@ -190,10 +190,16 @@ export function isWon(contract: Contract, state: SceneState, ctx?: Pick<SceneCon
   return !isLost(contract, state, ctx) && evalExpr(contract.objective.win, contract, state, ctx);
 }
 
+/** 输了去哪个结局：合同写了统一战败结局（defeat.outcome.type = ending）就去那个，否则照原来的。收束和收场选项确认卡都用这一个。 */
+export function loseEndingId<T extends string | undefined>(contract: Contract, endingId: T): string | T {
+  return contract.defeat?.outcome?.type === 'ending' ? contract.defeat.outcome.endingId : endingId;
+}
+
 function decide(contract: Contract, state: SceneState, kind: SceneOutcome['kind'], reason: string): void {
   state.status = 'decided';
   const outcome: SceneOutcome = { kind, reason };
-  if (kind === 'lose' && contract.defeat?.outcome?.type === 'ending') outcome.endingId = contract.defeat.outcome.endingId;
+  const endingId = kind === 'lose' ? loseEndingId(contract, undefined) : undefined;
+  if (endingId) outcome.endingId = endingId;
   state.outcome = outcome;
 }
 
@@ -624,7 +630,8 @@ export function closeScene(contract: Contract, stateIn: SceneState, ctx: SceneCo
   const state = structuredClone(stateIn);
   const outcome = state.outcome!;
   // Also normalize a saved, already-decided loss against the current contract.
-  if (outcome.kind === 'lose' && contract.defeat?.outcome?.type === 'ending') outcome.endingId = contract.defeat.outcome.endingId;
+  const endingId = outcome.kind === 'lose' ? loseEndingId(contract, outcome.endingId) : undefined;
+  if (endingId) outcome.endingId = endingId;
   const branch: ClosingBranch = (outcome.choiceId ? contract.closing?.playerChoices?.[outcome.choiceId] : contract.closing?.[outcome.kind]) || {};
   const statusEvents: StatusEvent[] = [];
   const events: Array<{ id: string; text?: string }> = [];

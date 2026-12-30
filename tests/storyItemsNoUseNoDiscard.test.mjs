@@ -30,7 +30,7 @@ test('老背包面板：使用、丢弃两个函数开头就拦剧情物品；�
 test('新背包页：按钮清单带上是否剧情物品，说明里多一行提示', () => {
   const ui = read('src/components/uiNew/UiNewInventory.vue');
   assert.match(ui, /storyItem: panel\.isStoryItem\(item\),/);
-  assert.match(ui, /if \(panel\.isStoryItem\(item\)\) lines\.push\(t\(STORY_ITEM_NOTE\)\);/);
+  assert.match(ui, /if \(panel\.isStoryItem\(item\)\) lines\.push\(t\(isKeyItem\(item\.物品ID\) \? KEY_ITEM_NOTE : STORY_ITEM_NOTE\)\);/);
 });
 
 test('剧情物品名单（总策划 2026-11-30 21:15、21:40 代定）：名单里的都标上；武器类电击棒和点名不标的不标', () => {

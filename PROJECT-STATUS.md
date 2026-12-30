@@ -6,6 +6,12 @@ Codex 在 `codex/pr-h-lvzhi-window` 已接入主库汉宫可选政治密约、�
 
 **10:07 四档定案**　Codex 在 `fable/pr-h-four-tiers` 承接 [#325](https://github.com/walthack/XianTu/pull/325)（`10e8d8ff`），已接入实时态度、好感 20 起的长秋密约及汉线结算前 80 上限。探听、稳住仍为 40。见[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)和[汉线回放](tests/hanCoup.test.mjs)。未合并、未部署。
 
+**同步基线**　[#328](https://github.com/walthack/XianTu/pull/328) 已合入 #325 分支（`dca3173f`），现同步至 `16eedc4e`，保留 #319 重要道具、信物与人物卡状态。#325 未合并，未部署。
+
+## 2026-12-30 回合制战斗 V1 · PR1 内核放开与旧档兼容
+
+Fable 在 `feat/combat-v1-pr1-kernel`（基于 `3408754f`）做 PR1，不改任何玩法表现。合同写 `playMode: 'turn_menu'` 过内容检查，现有 21 份合同未改。`mod-kit/numbers-combat.json` 新增 `combat.turnMenu` 配置底座（含四招战前锁定、敌方意图显示两个开关，数值为中性初值，暂无结算读取），经数值登记表校验。合同升兼容版本时保留玩家未确认的一手与收场选项，旧战中档缺打法标记时按 `dialogue_dice` 续打。仓库现有三份真机战中档（F03、F06 整档，F09 仅战斗状态）读档续打一手的回归见 `tests/combatV1Pr1Kernel.test.mjs`。门禁结果见 PR 说明。冻结三文件零差异，未合并、未部署，待 Codex 复核。
+
 ## 2026-12-30 唐线结局判定 PR 1
 
 Codex 在 `feat/tang-outcome-pr1-public-results`（基线 `3408754f`）已完成受限公开结果、回执、写保护及漏写恢复。[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)与[测试](tests/tangPublicResults.test.mjs)已补。正式包未登记事件，三拍与判档留待后续。

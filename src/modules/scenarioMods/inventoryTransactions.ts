@@ -68,14 +68,38 @@ function canonicalInventoryItem(item: ScenarioModItem, quantity: number, existin
   };
 }
 
-function ensureInventory(saveData: SaveData): Record<string, Record<string, unknown>> {
+/**
+ * 背包物品容器取对象形。旧档里数组形的背包（P0-1，Codex 复核 2026-12-30）无损转换：每个对象条目按 物品ID 搬进对象
+ * （没有 物品ID 或键已被占用的用 legacy_<下标>，再撞就加后缀），数量等字段原样保留；非对象元素丢弃。
+ * 别的非对象形状（null、字符串等）维持原行为换成 {}。
+ */
+export function ensureInventory(saveData: SaveData): Record<string, Record<string, unknown>> {
   const root = saveData as unknown as {
     角色?: { 背包?: { 物品?: unknown } };
   };
   const role = (root.角色 ??= {});
   const backpack = (role.背包 ??= {});
-  if (!backpack.物品 || typeof backpack.物品 !== 'object' || Array.isArray(backpack.物品)) backpack.物品 = {};
+  if (Array.isArray(backpack.物品)) {
+    const converted: Record<string, Record<string, unknown>> = {};
+    backpack.物品.forEach((entry: unknown, index: number) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+      const id = (entry as { 物品ID?: unknown }).物品ID;
+      let key = typeof id === 'string' && id && !(id in converted) ? id : `legacy_${index}`;
+      for (let n = 1; key in converted; n++) key = `legacy_${index}_${n}`;
+      converted[key] = entry as Record<string, unknown>;
+    });
+    backpack.物品 = converted;
+  } else if (!backpack.物品 || typeof backpack.物品 !== 'object') backpack.物品 = {};
   return backpack.物品 as Record<string, Record<string, unknown>>;
+}
+
+/** 已有回执、背包里却没有的重要道具：只把实例放回规范键（不写回执、不叠加）。返回是否放回。 */
+export function restoreInventoryItem(saveData: SaveData, item: ScenarioModItem, quantity: number): boolean {
+  if (!Number.isInteger(quantity) || quantity < 1) return false;
+  const inventory = ensureInventory(saveData);
+  if (Number(inventory[item.id]?.数量) > 0) return false;
+  inventory[item.id] = canonicalInventoryItem(item, quantity, inventory[item.id]);
+  return true;
 }
 
 /**

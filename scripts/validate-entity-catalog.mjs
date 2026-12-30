@@ -52,6 +52,10 @@ export function variantIdentityErrors(entry,stageId,variant,identity){
  const changed=identity.forbid.filter(k=>variant[k]!==entry.definition[k]);
  return changed.length?[`variant identity ${entry.id}@${stageId}: 变体不得改 ${changed.join('/')}（${changed.map(k=>`${String(entry.definition[k])}→${String(variant[k])}`).join('，')}）；应改用独立 id`]:[];
 }
+// 剧情固定交易不得移除重要道具（R-091）：trades＝numbers-progress story.trades，items＝id→物品表条目
+export function keyItemTradeErrors(trades,items){
+ return trades.filter(t=>t?.removeItemId&&items.get(t.removeItemId)?.definition?.keyItem===true).map(t=>`story.trades ${t.eventId}/${t.actionId}: removeItemId 指向重要道具 ${t.removeItemId}`);
+}
 export function auditEntityCatalog(){
  const errors=[],byKind={};
  const identity=read('mod-kit/entity-catalog/validation.config.json').variantIdentity;
@@ -73,6 +77,14 @@ export function auditEntityCatalog(){
   }
  }
  for(const p of identity.pendingRename){const v=byKind.item.get(p.id)?.stageVariants[p.stageId];if(!v||identity.forbid.every(k=>v[k]===byKind.item.get(p.id).definition[k]))errors.push(`stale pendingRename ${p.id}@${p.stageId}: 已不存在改名/改类型的变体，请从 validation.config.json 移除`);}
+ // 重要道具（R-091）：keyItem 必须同时 storyItem；keepsakeOf 须是实体索引里的人物；剧情固定交易 removeItemId 不得指向 keyItem
+ const characterIds=new Set(read('mod-kit/entity-catalog/index.json').entries.filter(e=>e.kind==='character').map(e=>e.id));
+ for(const entry of byKind.item.values())for(const def of [entry.definition,...Object.values(entry.stageVariants)]){
+  if(def.keyItem!==undefined&&typeof def.keyItem!=='boolean')errors.push(`keyItem 须为布尔 ${entry.id}`);
+  if(def.keyItem===true&&def.storyItem!==true)errors.push(`keyItem 物品须同时 storyItem: true ${entry.id}`);
+  if(def.keepsakeOf!==undefined&&!characterIds.has(def.keepsakeOf))errors.push(`keepsakeOf 人物未知 ${entry.id}: ${String(def.keepsakeOf)}`);
+ }
+ errors.push(...keyItemTradeErrors(read('mod-kit/numbers-progress.json').story?.trades||[],byKind.item));
  auditEffectVocabulary(errors);
  auditItemEffects(errors,read('mod-kit/entity-catalog/items.json'));
  auditItemEffects(errors,read('mod-kit/entity-catalog/techniques.json'),'technique');

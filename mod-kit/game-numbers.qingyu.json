@@ -114,6 +114,91 @@
       "durationBeats": 1,
       "defenseBonus": 3
     },
+    "turnMenu": {
+      "note": "回合制点招（合同 meta.playMode=turn_menu）的配置底座（战斗 V1 PR1，2026-12-30）。本段现在只登记结构：没有任何结算读这里，现有 21 份合同也都没切 turn_menu。数值全部是不改变现行结算的中性初值，正式数值待用户拍板后只改这里。lockMovesInCombat＝四招战前配好、开战后锁定（用户 2026-12-30 09:20 SGT 定，默认 true）；showEnemyIntent＝在敌方血条旁显示下回合意图倾向（同日定，默认 true）。slots＝每回合可选的招式格数；equipSlots＝其中取自主角装备栏的格数，不足时按 fallbackMoves 的顺序补位。profiles＝招式档位：magnitude 是这一手出几分力（1–3，同现行一手的 magnitude），difficultyShift 加在目标难度上，qiCostRatio 按真气上限的比例扣，usesPerBattle 每场可用次数（0＝不限）。proficiency＝熟练修正：熟练度每满 step 加 perStep，至多 cap。fallbackMoves[].profile、sceneSpecial.profile 须是 profiles 里的档位名；target 只能是 single / group / self。sceneSpecial＝合同声明了特殊剧情目标时占用的场合招：slot 是第几格（从 1 数）。randomEncounter.playMode＝随机遇敌开打用的打法；randomEncounter.difficulty＝随机遇敌三档难度倍率，键须与 difficulty.presets 一致（chanceMul 遇敌几率倍率、levelShift 敌人级数偏移）。现行随机遇敌仍只读 encounter.difficulty，二期接入时须定唯一来源，不得两处各读各的。",
+      "slots": 4,
+      "equipSlots": 3,
+      "lockMovesInCombat": true,
+      "showEnemyIntent": true,
+      "profiles": {
+        "basic": {
+          "magnitude": 1,
+          "difficultyShift": 0,
+          "qiCostRatio": 0,
+          "usesPerBattle": 0
+        },
+        "heavy": {
+          "magnitude": 2,
+          "difficultyShift": 0,
+          "qiCostRatio": 0,
+          "usesPerBattle": 0
+        },
+        "guard": {
+          "magnitude": 1,
+          "difficultyShift": 0,
+          "qiCostRatio": 0,
+          "usesPerBattle": 0
+        },
+        "technique": {
+          "magnitude": 2,
+          "difficultyShift": 0,
+          "qiCostRatio": 0,
+          "usesPerBattle": 0
+        },
+        "special": {
+          "magnitude": 1,
+          "difficultyShift": 0,
+          "qiCostRatio": 0,
+          "usesPerBattle": 0
+        }
+      },
+      "proficiency": {
+        "step": 100,
+        "perStep": 0,
+        "cap": 0
+      },
+      "fallbackMoves": [
+        {
+          "id": "basic_attack",
+          "label": "普攻",
+          "profile": "basic",
+          "target": "single"
+        },
+        {
+          "id": "heavy_attack",
+          "label": "重击",
+          "profile": "heavy",
+          "target": "single"
+        },
+        {
+          "id": "guard",
+          "label": "防御",
+          "profile": "guard",
+          "target": "self"
+        }
+      ],
+      "sceneSpecial": {
+        "slot": 4,
+        "profile": "special"
+      },
+      "randomEncounter": {
+        "playMode": "dialogue_dice",
+        "difficulty": {
+          "宽松": {
+            "chanceMul": 1,
+            "levelShift": 0
+          },
+          "标准": {
+            "chanceMul": 1,
+            "levelShift": 0
+          },
+          "严苛": {
+            "chanceMul": 1,
+            "levelShift": 0
+          }
+        }
+      }
+    },
     "woundRules": {
       "note": "敌方出手的通用挂伤结算（sceneModule/woundRules.ts）。tiers 的键按敌方这一下的结果分档：great_success=重击、success=打中、failure=被挡住、critical_failure=被大挡。tierFrom=defenseCheck：把防御当成一次普通四档检定定档（与玩家行动同一套：sceneDefaults.tiers 的 critFailMargin/critSuccessMargin、自然 1 降档、自然 20），防御大失败＝敌方重击。chance=挂伤几率（0–1），status=挂的伤（空串=不挂），hpLossRatio=按气血上限扣的比例。streak：连续 count 次重击挂 status；perBeat=true 时一拍里同一人至多算一次重击（不会一拍连挂两级），相邻两拍都被重击才算连续。labels=回执里给这一档加的字样。合同在 enemyActions[].woundRule 里写配置项名，或写 {profile, 覆盖字段}。",
       "profiles": {

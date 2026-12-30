@@ -17069,6 +17069,14 @@
     },
     {
       "kind": "item",
+      "id": "lcq.item.yunwen_handkerchief",
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "aliases": [
+        "云纹素帕"
+      ]
+    },
+    {
+      "kind": "item",
       "id": "lcq.item.zipper",
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "aliases": []

@@ -231,10 +231,10 @@ function scanStage({ manifest, world, scenario, canon, content }, emit, notes, s
 
 function scanCatalog(emit) {
   const skip =
-    'id name type grade continentId coordinates country storyItem level bonus skillIds activation factionId unnamed kind lineId title levelSource instances territory headquartersLocationId'.split(
+    'id name type grade continentId coordinates country storyItem keyItem keepsakeOf level bonus skillIds activation factionId unnamed kind lineId title levelSource instances territory headquartersLocationId'.split(
       ' ',
     );
-  const variantSkip = 'id type grade continentId coordinates country level storyItem'.split(' ');
+  const variantSkip = 'id type grade continentId coordinates country level storyItem keyItem keepsakeOf'.split(' ');
   for (const group of [
     'items',
     'locations',

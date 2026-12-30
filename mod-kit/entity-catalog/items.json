@@ -6387,6 +6387,25 @@
       "migratedFrom": []
     },
     {
+      "id": "lcq.item.yunwen_handkerchief",
+      "aliases": [
+        "云纹素帕"
+      ],
+      "definition": {
+        "id": "lcq.item.yunwen_handkerchief",
+        "name": "云纹素帕",
+        "description": "一方素绢帕子，绣着淡淡的云纹，隐隐带着药草香。寒夜私定那晚，云如瑶交到你手里的信物。",
+        "type": "other",
+        "grade": "凡品",
+        "storyItem": true,
+        "keyItem": true,
+        "keepsakeOf": "liuchao.character.yun_ru_yao"
+      },
+      "stageVariants": {},
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "migratedFrom": []
+    },
+    {
       "id": "lyl.item.changqiu_pass",
       "aliases": [],
       "definition": {

@@ -7,6 +7,8 @@ import { DEFAULT_CURRENCIES } from '../../utils/currencySystem';
 import { catalogItem } from './entityCatalog';
 import { itemTierOf } from './itemGrades';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
+import { isKeyItem } from './keyItems';
+import { debugLog } from '../diagnostics/debugLog';
 
 export interface StoryTrade { eventId: string; actionId: string; goldDelta?: number; grantItemId?: string; removeItemId?: string }
 
@@ -29,6 +31,8 @@ export function settleStoryTrade(saveData: SaveData, runtime: { flags: Record<st
     const item = catalogItem(trade.grantItemId, runtime.modId)!;
     inventory.物品[trade.grantItemId] = { 物品ID: item.id, 名称: item.name, 类型: '其他', 品质: { ...(itemTierOf((item as { grade?: string }).grade) ?? itemTierOf(undefined)!).save }, 数量: 1, 描述: item.description, 已装备: false };
   }
-  if (trade.removeItemId) delete inventory.物品[trade.removeItemId];
+  // 重要道具（R-091）不被剧情交易拿走；配置层另由 validate-entity-catalog 拦（removeItemId 不得指向 keyItem）
+  if (trade.removeItemId && isKeyItem(trade.removeItemId)) debugLog('story', `剧情交易跳过移除重要道具：${trade.removeItemId}`, { eventId, actionId });
+  else if (trade.removeItemId) delete inventory.物品[trade.removeItemId];
   runtime.flags[key] = true;
 }
