@@ -246,7 +246,7 @@ export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceS
   const reject=(code:MoveRejectCode):MoveReceipt=>{logEvent({code:'LCQ-SAV-066',echo:false,detail:{reason:code,contractId:a?.contractId??null,beat:a?.state.beat??null,goal:(slip as MoveSlip)?.goal??null,choiceId:(slip as ChoiceSlip)?.choiceId??null}});return {ok:false,code,message:receiptText(`scene.move.reject.${code}`)};};
   if(!a||a.phase!=='fighting'||a.state.status!=='engaged')return reject('no_active_battle');
   const c=sceneContractById(a.contractId);if(!c)throw new Error('场面合同缺失，未回退旧路径');
-  alignContract(save,a,c);
+  const aligned = alignContract(save,a,c);
   if(c.levelContext)snapshotLevels(save,c,a.state);
   if(!slip||typeof slip!=='object'||slip.formatVersion!==1)return reject('bad_format');
   // 四招默认开战后锁定；开关关掉时才按存档现在的装备栏重装（换了招，留着的旧预览作废）。
@@ -263,11 +263,16 @@ export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceS
   if('code' in checked)return reject(checked.code);
   if(slip.itemId!==undefined&&(checked.plan.goal!==(GAME_NUMBERS.combat as any).heal?.goalId||!healItemById(save,slip.itemId)))return reject('bad_item');
   const selected = a.state.turn?.moves.find(move => move.id === slip.move);
-  if (selected && a.pending?.plan.move === selected.id && a.pending.cursor === a.state.cursors.action
-    && a.pending.itemId === slip.itemId && JSON.stringify(a.pending.plan) === JSON.stringify(checked.plan)) return {ok:true};
-  const label=selected?.label||slip.label||[goalOf(c,checked.plan.goal)!.label,checked.plan.targets.map(id=>partyName(c,runtimeOf(save),id)).join('、')].filter(Boolean).join(' → ');
-  stagePending(a,c,context,{plan:checked.plan,text:'',by:'menu',label,itemId:slip.itemId,dropped:[]});
-  logInput(a,c,saidOf(a.pending!),{used:false},'redirectAction');
+  const samePending = selected && a.pending?.plan.move === selected.id && a.pending.cursor === a.state.cursors.action
+    && a.pending.itemId === slip.itemId && JSON.stringify(a.pending.plan) === JSON.stringify(checked.plan);
+  if (samePending) {
+    // 升版时仍需写回重算的预览和确认提示，不重复记入操作日志。
+    if (!aligned) return {ok:true};
+  } else {
+    const label=selected?.label||slip.label||[goalOf(c,checked.plan.goal)!.label,checked.plan.targets.map(id=>partyName(c,runtimeOf(save),id)).join('、')].filter(Boolean).join(' → ');
+    stagePending(a,c,context,{plan:checked.plan,text:'',by:'menu',label,itemId:slip.itemId,dropped:[]});
+    logInput(a,c,saidOf(a.pending!),{used:false},'redirectAction');
+  }
   writeExt(save,ext);await deps.persist(save);return {ok:true};
 }
 export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promise<void> {

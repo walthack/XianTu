@@ -95,6 +95,21 @@ test('V3 装备栏与当前功法按进度读取，战前装配、锁定、读�
   assert.equal(mod.assembleMoves(c)[3].goal,'rescue');
 });
 
+test('装备技能与第四格功法招重复时原位补齐四招，场合招占位时保留装备技能',()=>{
+  const 角色 = actor(), c = duel();
+  角色.技能.装备栏 = ['乙','末式','甲'];
+  角色.技能.掌握技能.push({技能名称:'末式',熟练度:50});
+  const loadout = moveLoadoutOf({角色});
+  const moves = mod.assembleMoves(c,loadout);
+  assert.deepEqual(moves.map(m=>m.label),['乙','普攻','甲','末式']);
+  assert.equal(moves[3].id,'technique:book');
+  assert.equal(moves[3].proficiency,180);
+
+  c.goals = [...mod.DEFAULT_COMBAT_GOALS,{id:'rescue',type:'support',baseDifficulty:9,label:'护人'}];
+  c.turnMenu = {sceneSpecial:{goal:'rescue'}};
+  assert.deepEqual(mod.assembleMoves(c,loadout).map(m=>m.id),['skill:乙','skill:末式','skill:甲','special:rescue']);
+});
+
 test('菜单与验单共用目标和档位，不能绕过四格、改出力、改群攻或点名同伴',()=>{
   const c = duel(), {state} = mod.beginScene(c);
   const slip = mod.moveSlip(c,state,'basic_attack');
@@ -221,6 +236,26 @@ test('宿主实走提交与确认，热改档位、熟练与真气只算一次�
     return {state:a.state,result:a.last.result};
   };
   assert.deepEqual(await run(),await run());
+});
+
+test('合同兼容升版后重交同一张 MoveSlip 只写回一次对齐结果，不重复记招或结算',async t=>{
+  const {save,c} = await battle(t), h = harness(save);
+  const slip = mod.moveSlip(c,activeScene(h.save).state,'skill:乙');
+  assert.ok((await submitSceneMove(h.save,slip,h.deps)).ok);
+  const old = activeScene(h.save), pending = structuredClone(old.pending);
+  old.pending.preview = {stale:true};
+  c.meta = {...c.meta,version:c.meta.version+1,compatibleStateVersions:[c.meta.version]};
+
+  assert.ok((await submitSceneMove(h.save,slip,h.deps)).ok);
+  assert.equal(h.writes,2);
+  const aligned = activeScene(h.save);
+  assert.deepEqual(aligned.state,{...old.state,contractVersion:c.meta.version});
+  assert.deepEqual(aligned.pending,pending);
+  assert.match(aligned.notice,/再确认一次/);
+  assert.deepEqual(aligned.inputLog,old.inputLog);
+  assert.equal(h.narrations,0);
+  assert.ok((await submitSceneMove(h.save,slip,h.deps)).ok);
+  assert.equal(h.writes,2,'同版本重复提交仍不写档');
 });
 
 test('解除锁定后，预览到确认之间换装会撤销旧预览，不吞拍、不扣真气',async t=>{

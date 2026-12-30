@@ -63,7 +63,7 @@ export function assembleMoves(contract: Contract, loadout: MoveLoadout = EMPTY_L
       moves.push(fixed);
       continue;
     }
-    const selected = skill && !moves.some(m => m.skillRef === skill.skillRef)
+    const selected = skill && skill.skillRef !== fixed?.skillRef && !moves.some(m => m.skillRef === skill.skillRef)
       ? typed(cfg.equipMove, { id: `skill:${skill.skillRef}`, ...skill }) : undefined;
     const move = selected ?? fallback.shift();
     if (!move) break;
