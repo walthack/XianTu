@@ -19250,7 +19250,7 @@
     "src/modules/contentPacks/packs/qin/stage-qin-xianyang.json":[
       ["stage","lyg.qin_xianyang","manifest.name",["lyg.qin_xianyang"],"六朝·咸阳（秦国线）"],
       ["stage","lyg.qin_xianyang","manifest.author",["lyg.qin_xianyang"],"XianTu 剧情策划（五线补全·秦 2026-10-28）"],
-      ["stage","lyg.qin_xianyang","manifest.description",["lyg.qin_xianyang"],"秦国线（全部为扩写，有意偏离原著 lyg 13680「唯一没打过交道的就是秦国」）：南荒、晋、宋、汉、唐中三条线收束后，程宗扬听说咸阳有方士冒用他的名头，入咸阳，旁观举鼎、封宫、争位与清洗，在清洗中被追捕，拉拢盟友；第三幕「谁来掌秦」本版只有默认收束（芈氏掌秦），推翻结局待定（Q2）。"],
+      ["stage","lyg.qin_xianyang","manifest.description",["lyg.qin_xianyang"],"秦国线（全部为扩写，有意偏离原著 lyg 13680「唯一没打过交道的就是秦国」）：南荒、晋、宋、汉、唐中三条线收束后，程宗扬听说咸阳有方士冒用他的名头，入咸阳，旁观举鼎、封宫、争位与清洗，在清洗中被追捕，拉拢盟友；第三幕「掌秦」按扶不扶公子稷分两支收束：扶则公子稷亲政，不扶则芈氏掌秦。"],
       ["stage","lyg.qin_xianyang","world.name",["lyg.qin_xianyang"],"六朝"],
       ["stage","lyg.qin_xianyang","world.background",["lyg.qin_xianyang"],"秦国以法家立国、以军功赐爵，商人进不了朝堂。秦王嬴荡二十来岁，修为极高，没有子嗣；宫中有太后，也有先王宠妃芈夫人一系，庶出的公子们手里有兵。咸阳宫里近来出了个排场不小的方士，逢人便说自己是「程少主」请来的。"],
       ["stage","lyg.qin_xianyang","world.era",["lyg.qin_xianyang"],"秦国·嬴荡在位末年"],
@@ -20689,7 +20689,11 @@
       ["item","lcq.item.nh_venom_bat_wing","definition.description",[],"无毛毒蝙蝠身上割下的一片翼膜，薄而韧，带着腥气。"],
       ["item","lcq.item.yunwen_handkerchief","aliases",[],"云纹素帕"],
       ["item","lcq.item.yunwen_handkerchief","definition.name",[],"云纹素帕"],
-      ["item","lcq.item.yunwen_handkerchief","definition.description",[],"一方素绢帕子，绣着淡淡的云纹，隐隐带着药草香。寒夜私定那晚，云如瑶交到你手里的信物。"]
+      ["item","lcq.item.yunwen_handkerchief","definition.description",[],"一方素绢帕子，绣着淡淡的云纹，隐隐带着药草香。寒夜私定那晚，云如瑶交到你手里的信物。"],
+      ["item","liuchao.item.xuanshui_jade","definition.name",[],"玄水玉"],
+      ["item","liuchao.item.xuanshui_jade","definition.description",[],"小紫五灵石之一。广源行咸阳分号的账上记作「水玉一，抵慈音」，查封分号时到手。"],
+      ["item","liuchao.item.guangyuan_secret_ledger","definition.name",[],"广源行密档"],
+      ["item","liuchao.item.guangyuan_secret_ledger","definition.description",[],"查封广源行咸阳分号时拿到的密档，记着交接记录与帛家账目。"]
     ],
     "mod-kit/entity-catalog/locations.json":[
       ["location","lyl.location.qilifang","aliases",[],"liuchao.location.qilifang"],
@@ -22962,7 +22966,9 @@
       ["enemie","lcq.enemy.nh_venom_snake","aliases",[],"毒蛇"],
       ["enemie","lcq.enemy.nh_venom_snake","aliases",[],"怪蛇"],
       ["enemie","lcq.enemy.nh_venom_snake","definition.name",[],"南荒毒蛇"],
-      ["enemy","lcq.enemy.nh_venom_snake","definition.description",[],"南荒林地里的毒蛇（lcq:4629、5269、6117 提及；交战为扩写）。"]
+      ["enemy","lcq.enemy.nh_venom_snake","definition.description",[],"南荒林地里的毒蛇（lcq:4629、5269、6117 提及；交战为扩写）。"],
+      ["enemie","liuchao.enemy.qin_mi_retainer","definition.name",[],"死士"],
+      ["enemie","liuchao.enemy.qin_longchen_killer","definition.name",[],"龙宸杀手"]
     ],
     "mod-kit/entity-catalog/index.json":[
       ["address","lcq.character.nanhuang_baiyi_envoy","aliases",[],"鬼王峒使者"],

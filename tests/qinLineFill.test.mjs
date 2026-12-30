@@ -11,6 +11,9 @@ const { CONTENT_PACKS } = await loadTs('../src/modules/contentPacks/index.ts');
 const mod = CONTENT_PACKS.stages.find(s => s.manifest.id === 'lyg.qin_xianyang');
 const rail = CANON_RAIL_PROFILES.find(p => p.modId === mod.manifest.id);
 const id = name => `liuchao.event.qin_${name}`;
+// 第三幕扶支四拍（Q-19～Q-22）只在 Q-18 写了 back_ji 回执时出现；这里只按旗标完成 Q-18（不落回执），走的是不扶支：Q-18→Q-23。
+const BACK_BRANCH = ['act3_trade_route', 'act3_baiqi', 'raid_branch', 'close_overthrow'].map(id);
+const DEFAULT_PATH = rail.orderedEventIds.filter(e => !BACK_BRANCH.includes(e));
 function start(extra = {}) {
   const progress = rtm.createScenarioProgress(mod);
   Object.assign(progress, { flags: { ...mod.scenario.initialFlags, 'line.nanhuang.outcome': 'resolved' }, worldTurn: 0, modId: mod.manifest.id,
@@ -28,7 +31,7 @@ function complete(save, eventId) {
 test('秦：直接开局逐拍推进默认 rail，线卡提示向前，最终写 unresolved 且可收束', () => {
   let save = start();
   const hints = [];
-  for (const eventId of rail.orderedEventIds) {
+  for (const eventId of DEFAULT_PATH) {
     const view = compass.lineCompassView(save, { focusEventId: eventId, compassPointer: () => '' });
     if (view.current?.step) hints.push(view.current.step);
     save = complete(save, eventId);
@@ -46,7 +49,7 @@ test('秦：Q8/Q13 只在救过虞氏姐妹后出现，前章完成前不抢跑'
   const rescue = 'lyl.event.rescue_yu_sisters';
   for (const rescued of [false, true]) {
     let save = start({ chronicle: rescued ? [{ id: `chronicle.lyl.lin_an_palace.${rescue}`, type: 'event', stageId: 'lyl.lin_an_palace', sequence: 1 }] : [] });
-    for (const eventId of rail.orderedEventIds) {
+    for (const eventId of DEFAULT_PATH) {
       const rt = save.世界.状态.剧本模组;
       if (eventId === id('new_year_banquet')) {
         assert.equal(rt.activeEventIds.includes(id('yu_sisters_refuge')), rescued);
@@ -67,7 +70,7 @@ test('秦：Q15 使用真实 party 读取；有入队规则时出现、离队后
     ledger.setPlayerLedgerRulesForTest({ ...rules, partyOpenings: present ? [{ stageId: mod.manifest.id, characterIds: ['liuchao.character.ning_yu'] }] : [] });
     try {
       let save = start();
-      for (const eventId of rail.orderedEventIds) {
+      for (const eventId of DEFAULT_PATH) {
         if (eventId === id('xiaoling_villa')) {
           const rt = save.世界.状态.剧本模组;
           assert.equal(rt.activeEventIds.includes(id('ningyu_coldtrace')), present);
@@ -79,17 +82,19 @@ test('秦：Q15 使用真实 party 读取；有入队规则时出现、离队后
     } finally { ledger.setPlayerLedgerRulesForTest(undefined); }
   }
 });
-test('秦：18 个事件独立轴段，critical 全上 rail，Q2 五拍未实现、两步保留 pending', () => {
-  assert.equal(mod.scenario.events.length, 18);
-  assert.deepEqual(mod.scenario.events.map(e => e.axisSeq), [...Array.from({ length: 17 }, (_, i) => 2001 + i), 2022]);
+test('秦：23 个事件独立轴段，critical 全上 rail；第三幕 Q-18～Q-22 已建，线卡无 pending 步', () => {
+  assert.equal(mod.scenario.events.length, 23);
+  // Q-22 与 Q-23 是互斥的两支收束，同用 2022
+  assert.deepEqual(mod.scenario.events.map(e => e.axisSeq), [...Array.from({ length: 22 }, (_, i) => 2001 + i), 2022]);
   for (const e of mod.scenario.events) {
     assert.equal(e.axisId, null);
     if (e.critical) assert.ok(rail.orderedEventIds.includes(e.id), e.id);
     assert.ok(mod.scenario.chapters.some(c => c.eventIds.includes(e.id)), e.id);
   }
   const line = CONTENT_PACKS.lineCompass.lines.find(l => l.lineId === 'qin');
-  assert.deepEqual(line.steps.filter(s => s.pending).map(s => s.id), ['qin_baiqi', 'qin_branch_raid']);
-  for (const suffix of ['act3_choose','act3_trade_route','act3_baiqi','raid_branch','close_overthrow']) assert.ok(!mod.scenario.events.some(e => e.id === id(suffix)));
+  assert.deepEqual(line.steps.filter(s => s.pending).map(s => s.id), []);
+  for (const suffix of ['act3_choose','act3_trade_route','act3_baiqi','raid_branch','close_overthrow']) assert.ok(mod.scenario.events.some(e => e.id === id(suffix)));
+  assert.ok(!mod.scenario.events.some(e => e.id === id('xiaoling_escape')), 'Q-21b 不建');
 });
 
 test('秦：汉使入口只读身份账——受封那一拍写入舞阳侯后才出，只完成武帝秘境不算；知情拍统一口信、不从晋身份推断商号', async () => {

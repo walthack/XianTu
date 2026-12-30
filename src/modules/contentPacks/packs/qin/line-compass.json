@@ -17,9 +17,18 @@
       ],
       "closedWhen": [
         {
-          "path": "done.liuchao.event.qin_close_default",
-          "operator": "eq",
-          "value": true
+          "anyOf": [
+            {
+              "path": "done.liuchao.event.qin_close_overthrow",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "done.liuchao.event.qin_close_default",
+              "operator": "eq",
+              "value": true
+            }
+          ]
         }
       ],
       "steps": [
@@ -124,31 +133,29 @@
           "eventId": "liuchao.event.qin_act3_baiqi",
           "when": [
             {
-              "path": "done.liuchao.event.qin_act3_choose",
+              "path": "done.liuchao.event.qin_act3_trade_route",
               "operator": "eq",
               "value": true
             }
           ],
           "hintKey": "lineCompass.qin.step.qin_baiqi",
-          "pending": true,
-          "note": "pending：第三幕推翻结局（Q-18–Q-22）待用户拍板 Q2（扶持谁掌秦），本次不建；lyg:16975"
+          "note": "第三幕扶支（2026-12-30）：Q-20 营外截粮（2020，rail，战斗）。when 读 Q-19 done：选不扶时 Q-19 被 skipWhen 作废、不记 done，本步不点亮（附录 B #2）；lyg:16975"
         },
         {
           "id": "qin_branch_raid",
           "eventId": "liuchao.event.qin_raid_branch",
           "when": [
             {
-              "path": "done.liuchao.event.qin_act3_trade_route",
+              "path": "done.liuchao.event.qin_act3_baiqi",
               "operator": "eq",
               "value": true
             }
           ],
           "hintKey": "lineCompass.qin.step.qin_branch_raid",
-          "pending": true,
-          "note": "pending：第三幕推翻结局（Q-18–Q-22）待用户拍板 Q2（扶持谁掌秦），本次不建；推翻结局那一路"
+          "note": "第三幕扶支（2026-12-30）：Q-21 查封分号（2021，rail，战斗）。when 读 Q-20 done：选不扶时不点亮"
         }
       ],
-      "note": "秦关内容包：Q-1–Q-17、Q-23；Q2 五拍未实现。knownWhen 读知情拍，默认收束写 line.qin.outcome=unresolved。并行入点、身份互斥 rail、2–3年日历推进待程序；详见 docs/handoffs/2026-10-28/QIN-FILL.md。"
+      "note": "秦关内容包：Q-1–Q-23（Q-21b 未建）。knownWhen 读知情拍；第三幕按 Q-18 回执分支：扶支收束 Q-22 写 line.qin.outcome=resolved，不扶支收束 Q-23 写 unresolved；closedWhen 取两者任一。身份互斥 rail、2–3年日历推进待程序；详见 docs/handoffs/2026-10-28/QIN-FILL.md。"
     }
   ]
 }

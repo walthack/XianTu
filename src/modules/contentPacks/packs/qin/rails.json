@@ -1,6 +1,6 @@
 [
   {
-    "note": "秦线（五线补全·秦 Q-1–Q-17、Q-23，2026-10-28）：全部为扩写，不挂原著轴。第三幕 Q-18–Q-22（推翻结局）待用户拍板 Q2，拍板后插在 qin_close_default 之前，收束改为二选一。",
+    "note": "秦线（五线补全·秦 Q-1–Q-17、Q-23，2026-10-28；第三幕 Q-18–Q-22，2026-12-30）：全部为扩写，不挂原著轴。Q-18 两个动作各写一条路径回执；扶支 Q-19–Q-22 与不扶支 Q-23 用 skipWhen 读 back_ji 回执互斥。",
     "id": "qin.xianyang",
     "modId": "lyg.qin_xianyang",
     "chapterId": "lyg.chapter.qin_xianyang_prologue",
@@ -18,6 +18,11 @@
       "liuchao.event.qin_heimohai_message",
       "liuchao.event.qin_xiaoling_villa",
       "liuchao.event.qin_bo_family",
+      "liuchao.event.qin_act3_choose",
+      "liuchao.event.qin_act3_trade_route",
+      "liuchao.event.qin_act3_baiqi",
+      "liuchao.event.qin_raid_branch",
+      "liuchao.event.qin_close_overthrow",
       "liuchao.event.qin_close_default"
     ],
     "contracts": [
@@ -283,6 +288,99 @@
         ],
         "allowedElaboration": {
           "$text": "qin.rail.text.62"
+        }
+      },
+      {
+        "eventId": "liuchao.event.qin_act3_choose",
+        "mustReach": {
+          "$text": "qin.rail.text.68"
+        },
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          {
+            "$text": "qin.rail.text.69"
+          },
+          {
+            "$text": "qin.rail.text.70"
+          }
+        ],
+        "allowedElaboration": {
+          "$text": "qin.rail.text.71"
+        }
+      },
+      {
+        "eventId": "liuchao.event.qin_act3_trade_route",
+        "mustReach": {
+          "$text": "qin.rail.text.72"
+        },
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          {
+            "$text": "qin.rail.text.73"
+          },
+          {
+            "$text": "qin.rail.text.74"
+          }
+        ],
+        "allowedElaboration": {
+          "$text": "qin.rail.text.75"
+        }
+      },
+      {
+        "eventId": "liuchao.event.qin_act3_baiqi",
+        "mustReach": {
+          "$text": "qin.rail.text.76"
+        },
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          {
+            "$text": "qin.rail.text.77"
+          },
+          {
+            "$text": "qin.rail.text.78"
+          }
+        ],
+        "allowedElaboration": {
+          "$text": "qin.rail.text.79"
+        }
+      },
+      {
+        "eventId": "liuchao.event.qin_raid_branch",
+        "mustReach": {
+          "$text": "qin.rail.text.80"
+        },
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          {
+            "$text": "qin.rail.text.81"
+          },
+          {
+            "$text": "qin.rail.text.82"
+          }
+        ],
+        "allowedElaboration": {
+          "$text": "qin.rail.text.83"
+        }
+      },
+      {
+        "eventId": "liuchao.event.qin_close_overthrow",
+        "mustReach": {
+          "$text": "qin.rail.text.84"
+        },
+        "completionEvidence": [],
+        "forbiddenInCanon": [
+          {
+            "$text": "qin.rail.text.85"
+          },
+          {
+            "$text": "qin.rail.text.86"
+          },
+          {
+            "$text": "qin.rail.text.87"
+          }
+        ],
+        "allowedElaboration": {
+          "$text": "qin.rail.text.88"
         }
       },
       {

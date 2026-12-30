@@ -34,6 +34,11 @@
       "when": [{ "path": "flags.scene.song_s12_10.result", "operator": "eq", "value": "lose" }]
     },
     {
+      "eventId": "liuchao.event.qin_close_overthrow",
+      "lineId": "qin",
+      "outcome": "resolved"
+    },
+    {
       "eventId": "liuchao.event.qin_close_default",
       "lineId": "qin",
       "outcome": "unresolved"

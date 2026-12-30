@@ -1,5 +1,5 @@
 {
-  "version": "cddaee9024bbb533",
+  "version": "98181ff71f4b1534",
   "contracts": [
     {
       "meta": {
@@ -7138,6 +7138,296 @@
     },
     {
       "meta": {
+        "id": "combat.qin.baiqi_camp",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "liuchao.event.qin_act3_baiqi",
+          "actionId": "escort_supplies_to_camp",
+          "required": true,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "截粮的死士被打退；白起收下粮饷，随公子稷站到程宗扬这边。"
+              ],
+              "fallbackText": "截粮的死士被打退；白起收下粮饷，随公子稷站到程宗扬这边。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "07-秦.md §2-4、§0 #9（用户 10-28 20:39：Q-20／Q-21 输＝游戏结束）；数值为宋线战例的通用默认值（baseDifficulty 11/12、enemy dc 11），待定",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "打退截粮的死士",
+        "win": {
+          "party": "retainer",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "retainer",
+          "side": "opposed",
+          "ref": "liuchao.enemy.qin_mi_retainer",
+          "aliases": [
+            "死士",
+            "截粮的死士"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "拦路截粮",
+                "攻势受挫",
+                "被打退"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "被打退",
+                "ceiling": 2
+              }
+            }
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "id": "attack",
+          "label": "打退死士",
+          "aliases": [
+            "攻击死士",
+            "打退死士",
+            "击退死士",
+            "杀开一条路"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 11,
+          "targetIds": [
+            "retainer"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "防守撑住",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "strike",
+          "party": "retainer",
+          "label": "死士截杀",
+          "target": "player",
+          "attack": {
+            "dc": 11
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "ending",
+          "endingId": "lcq.ending.fail.combat"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.qin_baiqi_camp.result": "win"
+          },
+          "rewards": [],
+          "text": "截粮的死士被打退；白起收下粮饷，随公子稷站到程宗扬这边。"
+        },
+        "lose": {
+          "text": "程宗扬倒在咸阳城外；白起没等到粮饷；公子稷没能亲政，芈氏照旧掌权。",
+          "rewards": []
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "一对一交手：我方只有程宗扬一人，对面只有一人。"
+        ]
+      },
+      "rewardPolicy": {
+        "itemIds": []
+      }
+    },
+    {
+      "meta": {
+        "id": "combat.qin.branch_raid",
+        "version": 1,
+        "scene": {
+          "kind": "combat"
+        },
+        "hook": {
+          "eventId": "liuchao.event.qin_raid_branch",
+          "actionId": "raid_guangyuan_branch",
+          "required": true,
+          "ambushAfterStall": 3,
+          "completionSceneByOutcome": {
+            "win": {
+              "fixedFacts": [
+                "龙宸杀手被打退，广源行咸阳分号查封；密档（交接记录）到手，执事被俘；账上记着「水玉一，抵慈音」，玄水玉到手；帛十六逃回晴州。"
+              ],
+              "fallbackText": "龙宸杀手被打退，广源行咸阳分号查封；密档（交接记录）到手，执事被俘；账上记着「水玉一，抵慈音」，玄水玉到手；帛十六逃回晴州。",
+              "factChecks": []
+            }
+          }
+        },
+        "source": "07-秦.md §2-4、§0 #9（用户 10-28 20:39：Q-20／Q-21 输＝游戏结束）；数值为宋线战例的通用默认值（baseDifficulty 11/12、enemy dc 11），待定",
+        "readiness": "ready"
+      },
+      "objective": {
+        "text": "打退龙宸杀手，查封分号",
+        "win": {
+          "party": "killer",
+          "track": "vit",
+          "reach": "final"
+        }
+      },
+      "parties": [
+        {
+          "id": "pc",
+          "side": "player_side",
+          "ref": "liuchao.character.cheng_zongyang",
+          "player": true
+        },
+        {
+          "id": "killer",
+          "side": "opposed",
+          "ref": "liuchao.enemy.qin_longchen_killer",
+          "aliases": [
+            "龙宸杀手",
+            "杀手"
+          ],
+          "tracks": [
+            {
+              "id": "vit",
+              "kind": "harm",
+              "scale": [
+                "挡在分号",
+                "攻势受挫",
+                "被打退"
+              ],
+              "initial": 0,
+              "ending": {
+                "finalState": "被打退",
+                "ceiling": 2
+              }
+            }
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "id": "attack",
+          "label": "打退龙宸杀手",
+          "aliases": [
+            "攻击杀手",
+            "攻击龙宸杀手",
+            "打退杀手",
+            "击退杀手"
+          ],
+          "type": "push",
+          "track": "vit",
+          "baseDifficulty": 11,
+          "targetIds": [
+            "killer"
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "防守撑住",
+          "type": "support",
+          "baseDifficulty": 12
+        }
+      ],
+      "enemyActions": [
+        {
+          "id": "strike",
+          "party": "killer",
+          "label": "龙宸杀手袭杀",
+          "target": "player",
+          "attack": {
+            "dc": 11
+          },
+          "onHit": {
+            "statuses": []
+          },
+          "woundRule": "default"
+        }
+      ],
+      "defeat": {
+        "conditions": [
+          {
+            "kind": "partyDowned",
+            "party": "pc"
+          }
+        ],
+        "outcome": {
+          "type": "ending",
+          "endingId": "lcq.ending.fail.combat"
+        }
+      },
+      "closing": {
+        "win": {
+          "flags": {
+            "scene.qin_branch_raid.result": "win"
+          },
+          "rewards": [
+            {
+              "itemId": "liuchao.item.xuanshui_jade",
+              "quantity": 1
+            },
+            {
+              "itemId": "liuchao.item.guangyuan_secret_ledger",
+              "quantity": 1
+            }
+          ],
+          "text": "龙宸杀手被打退，广源行咸阳分号查封；密档（交接记录）到手，执事被俘；账上记着「水玉一，抵慈音」，玄水玉到手；帛十六逃回晴州。"
+        },
+        "lose": {
+          "text": "程宗扬倒在分号里；密档没拿到，别院里的那名女子被转走；帛十六照旧握着秦国盘子，玄水玉运往晴州。",
+          "rewards": []
+        }
+      },
+      "narration": {
+        "requiredFacts": [
+          "一对一交手：我方只有程宗扬一人，对面只有一人。"
+        ]
+      },
+      "rewardPolicy": {
+        "itemIds": [
+          "liuchao.item.xuanshui_jade",
+          "liuchao.item.guangyuan_secret_ledger"
+        ]
+      }
+    },
+    {
+      "meta": {
         "id": "combat.song.s10_06.yu_baiying",
         "version": 1,
         "scene": {
@@ -8391,7 +8681,7 @@
         "name": "六朝·咸阳（秦国线）",
         "version": "1.0.0",
         "author": "XianTu 剧情策划（五线补全·秦 2026-10-28）",
-        "description": "秦国线（全部为扩写，有意偏离原著 lyg 13680「唯一没打过交道的就是秦国」）：南荒、晋、宋、汉、唐中三条线收束后，程宗扬听说咸阳有方士冒用他的名头，入咸阳，旁观举鼎、封宫、争位与清洗，在清洗中被追捕，拉拢盟友；第三幕「谁来掌秦」本版只有默认收束（芈氏掌秦），推翻结局待定（Q2）。",
+        "description": "秦国线（全部为扩写，有意偏离原著 lyg 13680「唯一没打过交道的就是秦国」）：南荒、晋、宋、汉、唐中三条线收束后，程宗扬听说咸阳有方士冒用他的名头，入咸阳，旁观举鼎、封宫、争位与清洗，在清洗中被追捕，拉拢盟友；第三幕「掌秦」按扶不扶公子稷分两支收束：扶则公子稷亲政，不扶则芈氏掌秦。",
         "axisSeqLo": null,
         "axisSeqHi": null,
         "eventIdContract": "append-only-frozen",
@@ -10208,6 +10498,12 @@
           },
           {
             "id": "lyg.item.np127"
+          },
+          {
+            "id": "liuchao.item.xuanshui_jade"
+          },
+          {
+            "id": "liuchao.item.guangyuan_secret_ledger"
           }
         ],
         "skills": [
@@ -11752,6 +12048,390 @@
             "sharedExperience": "suppress"
           },
           {
+            "id": "liuchao.event.qin_act3_choose",
+            "name": "扶不扶公子稷",
+            "description": "清洗过后，徐君房安排程宗扬私下见了公子稷。魏冉、芈戎在朝中颇有权势，公子稷想要亲政，当面请程宗扬相助。扶不扶他，由程宗扬自己拿主意。",
+            "axisId": null,
+            "axisMethod": "qin-line-expansion-no-axis",
+            "axisAnchor": "扩写·依据 ygx 16985、17087（魏冉、芈戎颇有权势）、16966、16970",
+            "axisSeq": 2018,
+            "axisBeat": "徐君房安排程宗扬私下见公子稷；公子稷想亲政、请程宗扬相助，程宗扬决定扶他还是不插手秦廷。",
+            "critical": true,
+            "conditions": [
+              {
+                "path": "flags.event.qin_bo_family.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "completion": [
+              {
+                "path": "flags.event.qin_act3_choose.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "relatedCharacterIds": [
+              "liuchao.character.cheng_zongyang",
+              "liuchao.character.xu_junfang"
+            ],
+            "locationId": "liuchao.location.xianyang",
+            "objective": "私下见一见公子稷，决定扶不扶他",
+            "playerCompletionContract": {
+              "kind": "objective_action",
+              "settleOn": [
+                "success"
+              ],
+              "actions": [
+                {
+                  "id": "back_gongzi_ji",
+                  "label": "答应相助，扶公子稷亲政",
+                  "actionText": "我答应公子稷，帮他亲政。",
+                  "timeCost": 1,
+                  "outcomeText": {
+                    "success": "你已答应扶公子稷亲政；事件完成真值由本地引擎落账。",
+                    "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                    "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                  },
+                  "intentMatch": {
+                    "matchAny": [
+                      "答应相助，扶公子稷亲政",
+                      "我答应公子稷，帮他亲政。"
+                    ]
+                  },
+                  "outcomeEffects": {
+                    "success": {
+                      "pathReceipts": [
+                        {
+                          "receiptId": "liuchao.event.qin_act3_choose.path.back_ji",
+                          "sourceEventId": "liuchao.event.qin_act3_choose",
+                          "choiceId": "back_gongzi_ji",
+                          "mutexGroupId": "liuchao.event.qin_act3_choose.mutex.court",
+                          "dimension": "allegiance",
+                          "label": "扶公子稷亲政",
+                          "consumeAtEventIds": [
+                            "liuchao.event.qin_act3_trade_route",
+                            "liuchao.event.qin_act3_baiqi",
+                            "liuchao.event.qin_raid_branch",
+                            "liuchao.event.qin_close_overthrow"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "stay_out_of_court",
+                  "label": "婉拒，不插手秦廷",
+                  "actionText": "我婉拒了公子稷，不插手秦廷的事。",
+                  "timeCost": 1,
+                  "outcomeText": {
+                    "success": "你已婉拒公子稷，不插手秦廷；事件完成真值由本地引擎落账。",
+                    "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                    "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                  },
+                  "intentMatch": {
+                    "matchAny": [
+                      "婉拒，不插手秦廷",
+                      "我婉拒了公子稷，不插手秦廷的事。"
+                    ]
+                  },
+                  "outcomeEffects": {
+                    "success": {
+                      "pathReceipts": [
+                        {
+                          "receiptId": "liuchao.event.qin_act3_choose.path.stay_out",
+                          "sourceEventId": "liuchao.event.qin_act3_choose",
+                          "choiceId": "stay_out_of_court",
+                          "mutexGroupId": "liuchao.event.qin_act3_choose.mutex.court",
+                          "dimension": "allegiance",
+                          "label": "不插手秦廷",
+                          "consumeAtEventIds": [
+                            "liuchao.event.qin_close_default"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "presentation": {
+              "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+            },
+            "sharedExperience": "suppress"
+          },
+          {
+            "id": "liuchao.event.qin_act3_trade_route",
+            "name": "边军转运",
+            "description": "扶公子稷，先从边军的粮草下手。程宗扬接下秦国边军的粮秣、马匹、军械转运，又说动公子稷在军功之外另开一条门路：替边军输送粮秣、转运军需的人，也能记功。",
+            "axisId": null,
+            "axisMethod": "qin-line-expansion-no-axis",
+            "axisAnchor": "扩写·依据 yly 37227、37023（程氏是秦国人，北地牧马）、37041；ygx 16985、2836、8404、6959（舞阳侯国坊市、免税、纸钞）",
+            "axisSeq": 2019,
+            "axisBeat": "程宗扬接下秦国边军粮秣、马匹、军械的转运，说动公子稷在军功之外给输送转运的人开记功的门路。",
+            "critical": true,
+            "conditions": [
+              {
+                "path": "flags.event.qin_act3_choose.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "skipWhen": [
+              {
+                "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "completion": [
+              {
+                "path": "flags.event.qin_act3_trade_route.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "relatedCharacterIds": [
+              "liuchao.character.cheng_zongyang"
+            ],
+            "locationId": "liuchao.location.xianyang",
+            "objective": "接下边军的转运，说动公子稷开记功的门路",
+            "playerCompletionContract": {
+              "kind": "objective_action",
+              "settleOn": [
+                "success"
+              ],
+              "actions": [
+                {
+                  "id": "take_frontier_supply",
+                  "label": "接下边军转运，向公子稷进言",
+                  "actionText": "我接下秦国边军粮秣、马匹、军械的转运，再去说动公子稷，让输送粮秣、转运军需的人也能记功。",
+                  "timeCost": 1,
+                  "outcomeText": {
+                    "success": "你已接下边军转运，公子稷答应给转运的人开记功的门路；事件完成真值由本地引擎落账。",
+                    "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                    "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                  },
+                  "intentMatch": {
+                    "matchAny": [
+                      "接下边军转运，向公子稷进言",
+                      "我接下秦国边军粮秣、马匹、军械的转运，再去说动公子稷，让输送粮秣、转运军需的人也能记功。"
+                    ]
+                  }
+                }
+              ]
+            },
+            "presentation": {
+              "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+            },
+            "sharedExperience": "suppress"
+          },
+          {
+            "id": "liuchao.event.qin_act3_baiqi",
+            "name": "营外截粮",
+            "description": "程宗扬押着粮秣军械出城，往城外军营去。营外有死士截住去路，只能一对一打出一条路，把粮饷送进营里。",
+            "axisId": null,
+            "axisMethod": "qin-line-expansion-no-axis",
+            "axisAnchor": "扩写·依据 ygx 16966、16970、16975、17093–17094",
+            "axisSeq": 2020,
+            "axisBeat": "程宗扬押粮秣军械去城外军营，营外遭死士截住、一对一交手；打赢后白起收下粮饷，随公子稷站到程宗扬这边。",
+            "critical": true,
+            "conditions": [
+              {
+                "path": "flags.event.qin_act3_trade_route.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "skipWhen": [
+              {
+                "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "completion": [
+              {
+                "path": "flags.event.qin_act3_baiqi.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "relatedCharacterIds": [
+              "liuchao.character.cheng_zongyang"
+            ],
+            "locationId": "liuchao.location.xianyang",
+            "objective": "押粮秣军械去城外军营，打退截路的死士",
+            "playerCompletionContract": {
+              "kind": "objective_action",
+              "settleOn": [
+                "success"
+              ],
+              "actions": [
+                {
+                  "id": "escort_supplies_to_camp",
+                  "label": "押粮出城，打退截路的死士",
+                  "actionText": "我押着粮秣军械出城去军营，营外有人截路，就和他一对一打过去。",
+                  "timeCost": 1,
+                  "outcomeText": {
+                    "success": "你已打退截路的死士，把粮饷送进军营；事件完成真值由本地引擎落账。",
+                    "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                    "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                  },
+                  "intentMatch": {
+                    "matchAny": [
+                      "押粮出城，打退截路的死士",
+                      "我押着粮秣军械出城去军营，营外有人截路，就和他一对一打过去。"
+                    ]
+                  }
+                }
+              ]
+            },
+            "presentation": {
+              "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+            },
+            "sharedExperience": "suppress"
+          },
+          {
+            "id": "liuchao.event.qin_raid_branch",
+            "name": "查封分号",
+            "description": "程宗扬去查封广源行在咸阳的分号。龙宸拿钱办事，派来的杀手挡在分号里，只能一对一打过去。",
+            "axisId": null,
+            "axisMethod": "qin-line-expansion-no-axis",
+            "axisAnchor": "扩写·依据 ygx 39134、28929（帛十六仍在幕后）、28142–28148、13908（龙宸拿钱办事）、26561；yly 10503、10507（玄水玉）、36126（慈音同行）",
+            "axisSeq": 2021,
+            "axisBeat": "程宗扬查封广源行咸阳分号，与龙宸杀手一对一交手；打赢后拿到密档与玄水玉，执事被俘，帛十六逃回晴州。",
+            "critical": true,
+            "conditions": [
+              {
+                "path": "flags.event.qin_act3_trade_route.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "skipWhen": [
+              {
+                "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "completion": [
+              {
+                "path": "flags.event.qin_raid_branch.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "relatedCharacterIds": [
+              "liuchao.character.cheng_zongyang"
+            ],
+            "locationId": "liuchao.location.xianyang",
+            "objective": "查封广源行在咸阳的分号",
+            "playerCompletionContract": {
+              "kind": "objective_action",
+              "settleOn": [
+                "success"
+              ],
+              "actions": [
+                {
+                  "id": "raid_guangyuan_branch",
+                  "label": "带人查封广源行分号",
+                  "actionText": "我带人去查封广源行在咸阳的分号，挡路的杀手由我对付。",
+                  "timeCost": 1,
+                  "outcomeText": {
+                    "success": "你已查封广源行分号，拿到密档和玄水玉；事件完成真值由本地引擎落账。",
+                    "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                    "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                  },
+                  "intentMatch": {
+                    "matchAny": [
+                      "带人查封广源行分号",
+                      "我带人去查封广源行在咸阳的分号，挡路的杀手由我对付。"
+                    ]
+                  }
+                }
+              ]
+            },
+            "presentation": {
+              "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+            },
+            "sharedExperience": "suppress"
+          },
+          {
+            "id": "liuchao.event.qin_close_overthrow",
+            "name": "公子稷亲政",
+            "description": "公子稷亲政。芈太后被软禁，魏冉罢官，芈戎外放；广源行在秦国的盘子被拆，帛十六逃回晴州；白起归附公子稷。徐君房仍任秦国正使。程宗扬没有去坐那张王座——「难不成还要当皇帝？」他自嘲了一句。",
+            "axisId": null,
+            "axisMethod": "qin-line-expansion-no-axis",
+            "axisAnchor": "扩写·依据 ygx 16985、17030（徐君房不敢回秦）、17087、17094–17096、13679（秦国正使）、39134；43191（「难不成还要当皇帝？」）",
+            "axisSeq": 2022,
+            "axisBeat": "公子稷亲政，芈太后软禁、魏冉罢官、芈戎外放；广源行秦国盘子被拆，帛十六逃回晴州；白起归附公子稷；程宗扬不坐王位（秦线解决收束）。",
+            "critical": true,
+            "conditions": [
+              {
+                "path": "flags.event.qin_act3_baiqi.done",
+                "operator": "eq",
+                "value": true
+              },
+              {
+                "path": "flags.event.qin_raid_branch.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "skipWhen": [
+              {
+                "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+                "operator": "neq",
+                "value": true
+              }
+            ],
+            "completion": [
+              {
+                "path": "flags.event.qin_close_overthrow.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "relatedCharacterIds": [
+              "liuchao.character.cheng_zongyang",
+              "liuchao.character.xu_junfang"
+            ],
+            "locationId": "liuchao.location.xianyang",
+            "objective": "看公子稷亲政，了结咸阳之事",
+            "playerCompletionContract": {
+              "kind": "objective_action",
+              "settleOn": [
+                "success"
+              ],
+              "actions": [
+                {
+                  "id": "see_gongzi_ji_rule",
+                  "label": "看公子稷亲政，不碰王位",
+                  "actionText": "我看着公子稷亲政、收拾朝局，自己不去碰那张王座。",
+                  "timeCost": 1,
+                  "outcomeText": {
+                    "success": "你已扶公子稷亲政；秦国由公子稷执掌；事件完成真值由本地引擎落账。",
+                    "partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+                    "failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。"
+                  },
+                  "intentMatch": {
+                    "matchAny": [
+                      "看公子稷亲政，不碰王位",
+                      "我看着公子稷亲政、收拾朝局，自己不去碰那张王座。"
+                    ]
+                  }
+                }
+              ]
+            },
+            "presentation": {
+              "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+            },
+            "sharedExperience": "suppress"
+          },
+          {
             "id": "liuchao.event.qin_close_default",
             "name": "芈氏掌秦",
             "description": "程宗扬在咸阳没能扳倒新太后一系，也没能拆掉广源行在秦国的盘子。新君在位，朝政握在芈太后与她昭南一系的手里，广源行坐收秦国的财计。徐君房靠黑龙祥瑞保住了性命，被派作秦国正使出使各国。程宗扬带着手下离开了咸阳。",
@@ -11763,7 +12443,14 @@
             "critical": true,
             "conditions": [
               {
-                "path": "flags.event.qin_bo_family.done",
+                "path": "flags.event.qin_act3_choose.done",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "skipWhen": [
+              {
+                "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
                 "operator": "eq",
                 "value": true
               }
@@ -11908,6 +12595,11 @@
               }
             ],
             "eventIds": [
+              "liuchao.event.qin_act3_choose",
+              "liuchao.event.qin_act3_trade_route",
+              "liuchao.event.qin_act3_baiqi",
+              "liuchao.event.qin_raid_branch",
+              "liuchao.event.qin_close_overthrow",
               "liuchao.event.qin_close_default"
             ]
           }
@@ -12001,6 +12693,11 @@
         "liuchao.event.qin_heimohai_message",
         "liuchao.event.qin_xiaoling_villa",
         "liuchao.event.qin_bo_family",
+        "liuchao.event.qin_act3_choose",
+        "liuchao.event.qin_act3_trade_route",
+        "liuchao.event.qin_act3_baiqi",
+        "liuchao.event.qin_raid_branch",
+        "liuchao.event.qin_close_overthrow",
         "liuchao.event.qin_close_default"
       ],
       "contracts": [
@@ -12143,6 +12840,57 @@
             "本拍拆掉广源行在秦国的盘子"
           ],
           "allowedElaboration": "可补足旧部开价与程宗扬盘算的场面；帛十三、帛十六本人不出场。"
+        },
+        {
+          "eventId": "liuchao.event.qin_act3_choose",
+          "mustReach": "徐君房安排程宗扬私下见公子稷；公子稷想亲政，请程宗扬相助；扶还是不插手秦廷，由玩家选定。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "替玩家选定扶或不扶",
+            "提前演出公子稷亲政"
+          ],
+          "allowedElaboration": "可补足私下会面的场面与公子稷的请托；只写到程宗扬表态为止。"
+        },
+        {
+          "eventId": "liuchao.event.qin_act3_trade_route",
+          "mustReach": "程宗扬接下秦国边军粮秣、马匹、军械的转运，说动公子稷在军功之外给输送转运的人开记功的门路。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "写出新门路的具体名目",
+            "程宗扬受封官爵"
+          ],
+          "allowedElaboration": "可补足调度粮秣马匹与向公子稷进言的场面；新门路只说能记功，不写具体名目。"
+        },
+        {
+          "eventId": "liuchao.event.qin_act3_baiqi",
+          "mustReach": "程宗扬押粮秣军械去城外军营，营外遭死士截住、一对一交手；打赢后白起收下粮饷，随公子稷站到程宗扬这边。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "点明死士由谁派来",
+            "提前演出公子稷亲政"
+          ],
+          "allowedElaboration": "可补足押运途中与营外交手的场面。"
+        },
+        {
+          "eventId": "liuchao.event.qin_raid_branch",
+          "mustReach": "程宗扬查封广源行咸阳分号，与龙宸杀手一对一交手；打赢后拿到密档（交接记录）与玄水玉（账记「水玉一，抵慈音」），执事被俘，帛十六逃回晴州。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "交代别院女囚的去留",
+            "帛十六被擒或死在秦国"
+          ],
+          "allowedElaboration": "可补足查封与交手的场面；密档只写交接记录与帛家账目，不展开记录内容。"
+        },
+        {
+          "eventId": "liuchao.event.qin_close_overthrow",
+          "mustReach": "公子稷亲政；芈太后软禁，魏冉罢官，芈戎外放；广源行秦国盘子被拆，帛十六逃回晴州；白起归附公子稷；徐君房仍任秦国正使；程宗扬不坐王位。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "程宗扬坐上王位",
+            "芈太后、魏冉或芈戎被杀",
+            "徐君房去唐国"
+          ],
+          "allowedElaboration": "可补足亲政前后的朝局与程宗扬的自嘲；国家层面的结果按本拍写定的走，不扩写决战结算。"
         },
         {
           "eventId": "liuchao.event.qin_close_default",
@@ -32845,6 +33593,72 @@
     "qin.liuchao.event.qin_hook_fangshi_rumor.playerCompletionContract.actions.1.label": "先记下，手头的事办完再说",
     "qin.liuchao.event.qin_hook_fangshi_rumor.playerCompletionContract.actions.1.actionText": "先记下，手头的事办完再说",
     "qin.liuchao.event.qin_hook_fangshi_rumor.playerCompletionContract.actions.1.outcomeText.success": "你记下了口信，继续处理手头的事。伙计应声退下，不再提起此事。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.label": "答应相助，扶公子稷亲政",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.actionText": "我答应公子稷，帮他亲政。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.success": "你已答应扶公子稷亲政；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.label": "婉拒，不插手秦廷",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.actionText": "我婉拒了公子稷，不插手秦廷的事。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.success": "你已婉拒公子稷，不插手秦廷；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_choose.description": "清洗过后，徐君房安排程宗扬私下见了公子稷。魏冉、芈戎在朝中颇有权势，公子稷想要亲政，当面请程宗扬相助。扶不扶他，由程宗扬自己拿主意。",
+    "qin.liuchao.event.qin_act3_choose.axisBeat": "徐君房安排程宗扬私下见公子稷；公子稷想亲政、请程宗扬相助，程宗扬决定扶他还是不插手秦廷。",
+    "qin.liuchao.event.qin_act3_choose.objective": "私下见一见公子稷，决定扶不扶他",
+    "qin.rail.text.68": "徐君房安排程宗扬私下见公子稷；公子稷想亲政，请程宗扬相助；扶还是不插手秦廷，由玩家选定。",
+    "qin.rail.text.69": "替玩家选定扶或不扶",
+    "qin.rail.text.70": "提前演出公子稷亲政",
+    "qin.rail.text.71": "可补足私下会面的场面与公子稷的请托；只写到程宗扬表态为止。",
+    "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.label": "接下边军转运，向公子稷进言",
+    "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.actionText": "我接下秦国边军粮秣、马匹、军械的转运，再去说动公子稷，让输送粮秣、转运军需的人也能记功。",
+    "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.success": "你已接下边军转运，公子稷答应给转运的人开记功的门路；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_trade_route.description": "扶公子稷，先从边军的粮草下手。程宗扬接下秦国边军的粮秣、马匹、军械转运，又说动公子稷在军功之外另开一条门路：替边军输送粮秣、转运军需的人，也能记功。",
+    "qin.liuchao.event.qin_act3_trade_route.axisBeat": "程宗扬接下秦国边军粮秣、马匹、军械的转运，说动公子稷在军功之外给输送转运的人开记功的门路。",
+    "qin.liuchao.event.qin_act3_trade_route.objective": "接下边军的转运，说动公子稷开记功的门路",
+    "qin.rail.text.72": "程宗扬接下秦国边军粮秣、马匹、军械的转运，说动公子稷在军功之外给输送转运的人开记功的门路。",
+    "qin.rail.text.73": "写出新门路的具体名目",
+    "qin.rail.text.74": "程宗扬受封官爵",
+    "qin.rail.text.75": "可补足调度粮秣马匹与向公子稷进言的场面；新门路只说能记功，不写具体名目。",
+    "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.label": "押粮出城，打退截路的死士",
+    "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.actionText": "我押着粮秣军械出城去军营，营外有人截路，就和他一对一打过去。",
+    "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.success": "你已打退截路的死士，把粮饷送进军营；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_act3_baiqi.description": "程宗扬押着粮秣军械出城，往城外军营去。营外有死士截住去路，只能一对一打出一条路，把粮饷送进营里。",
+    "qin.liuchao.event.qin_act3_baiqi.axisBeat": "程宗扬押粮秣军械去城外军营，营外遭死士截住、一对一交手；打赢后白起收下粮饷，随公子稷站到程宗扬这边。",
+    "qin.liuchao.event.qin_act3_baiqi.objective": "押粮秣军械去城外军营，打退截路的死士",
+    "qin.rail.text.76": "程宗扬押粮秣军械去城外军营，营外遭死士截住、一对一交手；打赢后白起收下粮饷，随公子稷站到程宗扬这边。",
+    "qin.rail.text.77": "点明死士由谁派来",
+    "qin.rail.text.78": "提前演出公子稷亲政",
+    "qin.rail.text.79": "可补足押运途中与营外交手的场面。",
+    "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.label": "带人查封广源行分号",
+    "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.actionText": "我带人去查封广源行在咸阳的分号，挡路的杀手由我对付。",
+    "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.success": "你已查封广源行分号，拿到密档和玄水玉；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_raid_branch.description": "程宗扬去查封广源行在咸阳的分号。龙宸拿钱办事，派来的杀手挡在分号里，只能一对一打过去。",
+    "qin.liuchao.event.qin_raid_branch.axisBeat": "程宗扬查封广源行咸阳分号，与龙宸杀手一对一交手；打赢后拿到密档与玄水玉，执事被俘，帛十六逃回晴州。",
+    "qin.liuchao.event.qin_raid_branch.objective": "查封广源行在咸阳的分号",
+    "qin.rail.text.80": "程宗扬查封广源行咸阳分号，与龙宸杀手一对一交手；打赢后拿到密档（交接记录）与玄水玉（账记「水玉一，抵慈音」），执事被俘，帛十六逃回晴州。",
+    "qin.rail.text.81": "交代别院女囚的去留",
+    "qin.rail.text.82": "帛十六被擒或死在秦国",
+    "qin.rail.text.83": "可补足查封与交手的场面；密档只写交接记录与帛家账目，不展开记录内容。",
+    "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.label": "看公子稷亲政，不碰王位",
+    "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.actionText": "我看着公子稷亲政、收拾朝局，自己不去碰那张王座。",
+    "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.success": "你已扶公子稷亲政；秦国由公子稷执掌；事件完成真值由本地引擎落账。",
+    "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.partial": "该动作不产生 partial；需要分歧时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.failure": "该动作不产生 failure；需要失败与重试时必须另建本地判定合同。",
+    "qin.liuchao.event.qin_close_overthrow.description": "公子稷亲政。芈太后被软禁，魏冉罢官，芈戎外放；广源行在秦国的盘子被拆，帛十六逃回晴州；白起归附公子稷。徐君房仍任秦国正使。程宗扬没有去坐那张王座——「难不成还要当皇帝？」他自嘲了一句。",
+    "qin.liuchao.event.qin_close_overthrow.axisBeat": "公子稷亲政，芈太后软禁、魏冉罢官、芈戎外放；广源行秦国盘子被拆，帛十六逃回晴州；白起归附公子稷；程宗扬不坐王位（秦线解决收束）。",
+    "qin.liuchao.event.qin_close_overthrow.objective": "看公子稷亲政，了结咸阳之事",
+    "qin.rail.text.84": "公子稷亲政；芈太后软禁，魏冉罢官，芈戎外放；广源行秦国盘子被拆，帛十六逃回晴州；白起归附公子稷；徐君房仍任秦国正使；程宗扬不坐王位。",
+    "qin.rail.text.85": "程宗扬坐上王位",
+    "qin.rail.text.86": "芈太后、魏冉或芈戎被杀",
+    "qin.rail.text.87": "徐君房去唐国",
+    "qin.rail.text.88": "可补足亲政前后的朝局与程宗扬的自嘲；国家层面的结果按本拍写定的走，不扩写决战结算。",
     "lineCompass.qin.entry": "去咸阳，找那个方士问问",
     "lineCompass.qin.name": "秦国",
     "lineCompass.qin.step.qin_entry_envoy": "去咸阳，向秦廷递国书",
@@ -34454,9 +35268,18 @@
         ],
         "closedWhen": [
           {
-            "path": "done.liuchao.event.qin_close_default",
-            "operator": "eq",
-            "value": true
+            "anyOf": [
+              {
+                "path": "done.liuchao.event.qin_close_overthrow",
+                "operator": "eq",
+                "value": true
+              },
+              {
+                "path": "done.liuchao.event.qin_close_default",
+                "operator": "eq",
+                "value": true
+              }
+            ]
           }
         ],
         "steps": [
@@ -34561,31 +35384,29 @@
             "eventId": "liuchao.event.qin_act3_baiqi",
             "when": [
               {
-                "path": "done.liuchao.event.qin_act3_choose",
+                "path": "done.liuchao.event.qin_act3_trade_route",
                 "operator": "eq",
                 "value": true
               }
             ],
             "hintKey": "lineCompass.qin.step.qin_baiqi",
-            "pending": true,
-            "note": "pending：第三幕推翻结局（Q-18–Q-22）待用户拍板 Q2（扶持谁掌秦），本次不建；lyg:16975"
+            "note": "第三幕扶支（2026-12-30）：Q-20 营外截粮（2020，rail，战斗）。when 读 Q-19 done：选不扶时 Q-19 被 skipWhen 作废、不记 done，本步不点亮（附录 B #2）；lyg:16975"
           },
           {
             "id": "qin_branch_raid",
             "eventId": "liuchao.event.qin_raid_branch",
             "when": [
               {
-                "path": "done.liuchao.event.qin_act3_trade_route",
+                "path": "done.liuchao.event.qin_act3_baiqi",
                 "operator": "eq",
                 "value": true
               }
             ],
             "hintKey": "lineCompass.qin.step.qin_branch_raid",
-            "pending": true,
-            "note": "pending：第三幕推翻结局（Q-18–Q-22）待用户拍板 Q2（扶持谁掌秦），本次不建；推翻结局那一路"
+            "note": "第三幕扶支（2026-12-30）：Q-21 查封分号（2021，rail，战斗）。when 读 Q-20 done：选不扶时不点亮"
           }
         ],
-        "note": "秦关内容包：Q-1–Q-17、Q-23；Q2 五拍未实现。knownWhen 读知情拍，默认收束写 line.qin.outcome=unresolved。并行入点、身份互斥 rail、2–3年日历推进待程序；详见 docs/handoffs/2026-10-28/QIN-FILL.md。"
+        "note": "秦关内容包：Q-1–Q-23（Q-21b 未建）。knownWhen 读知情拍；第三幕按 Q-18 回执分支：扶支收束 Q-22 写 line.qin.outcome=resolved，不扶支收束 Q-23 写 unresolved；closedWhen 取两者任一。身份互斥 rail、2–3年日历推进待程序；详见 docs/handoffs/2026-10-28/QIN-FILL.md。"
       },
       {
         "lineId": "taiquan",
@@ -34893,6 +35714,8 @@
     "liuchao.event.qin_purge_hunted": "咸阳",
     "liuchao.event.qin_heimohai_message": "咸阳",
     "liuchao.event.qin_xiaoling_villa": "咸阳",
+    "liuchao.event.qin_act3_baiqi": "咸阳",
+    "liuchao.event.qin_raid_branch": "咸阳",
     "lyl.event.taiquan_sacred_fruit_07": "",
     "lyl.event.taiquan_sacred_fruit_08": "",
     "lyl.event.taiquan_sacred_fruit_10": "火山口",
@@ -34991,6 +35814,8 @@
     "liuchao.event.qin_purge_hunted": "liuchao.location.xianyang",
     "liuchao.event.qin_heimohai_message": "liuchao.location.xianyang",
     "liuchao.event.qin_xiaoling_villa": "liuchao.location.xianyang",
+    "liuchao.event.qin_act3_baiqi": "liuchao.location.xianyang",
+    "liuchao.event.qin_raid_branch": "liuchao.location.xianyang",
     "lyl.event.taiquan_sacred_fruit_07": "",
     "lyl.event.taiquan_sacred_fruit_08": "",
     "lyl.event.taiquan_sacred_fruit_10": "lyl.location.taiquan_crater",

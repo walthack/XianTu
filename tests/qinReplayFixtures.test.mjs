@@ -47,6 +47,8 @@ const QIN_EVENT_IDS = ['hook_fangshi_rumor', 'enter_xianyang', 'entry_envoy', 'f
 const QIN_CHAPTER_IDS = ['prologue', 'act1', 'act2', 'act3'].map(c => `lyg.chapter.qin_xianyang_${c}`);
 const QIN_RAIL = ['hook_fangshi_rumor', 'enter_xianyang', 'find_xu', 'entry_camp', 'king_refuses', 'xu_auspice', 'new_year_banquet',
   'palace_sealed', 'succession_fight', 'purge_hunted', 'heimohai_message', 'xiaoling_villa', 'bo_family', 'close_default'].map(q);
+// 新开秦关（实时内容包）的默认路：Q-18 选不扶，接 Q-23；旧档（qin-rail-mid／end）烘焙的仍是 QIN_RAIL。
+const QIN_DEFAULT_PATH = [...QIN_RAIL.slice(0, -1), q('act3_choose'), q('close_default')];
 // 搬迁前界面章名快照（storyChapterTitle，fallback 取烘焙章对象里该事件所属章的 title）。
 const PROLOGUE = '咸阳传闻', ACT1 = '年节封宫', ACT2 = '清洗', ACT3 = '掌秦';
 const QIN_CHAPTER_TITLES = {
@@ -102,7 +104,9 @@ function advanceOneBeat(save, tag) {
   let s = R.advanceScenarioRuntime(save).saveData;
   const focus = R.getScenarioFocusEvent(rt(s));
   const actions = R.getCurrentStoryEventActions(s);
-  const action = actions.find(a => focus?.playerCompletionContract?.actions.some(c => c.id === a.actionId)) || actions[0];
+  // Q-18 扶不扶公子稷：默认路选不插手秦廷（扶支含两场战斗，另见 tests/qinAct3.test.mjs）
+  const action = actions.find(a => a.actionId === 'stay_out_of_court')
+    || actions.find(a => focus?.playerCompletionContract?.actions.some(c => c.id === a.actionId)) || actions[0];
   let receipt = null;
   if (action) {
     receipt = R.recordStoryEventStructuredAction(s, action);
@@ -247,7 +251,7 @@ test('qin-entry-ready：换人总开关打开，入秦后沿默认 rail 走完�
   assert.equal(await quiet(async () => M.settleMapTravel(save, M.selectMapTravel(save, XIANYANG))), true);
   const locks = [], blocked = new Set();
   let current;
-  for (let n = 0; n < 60 && rt(save).completedEventIds.length < QIN_RAIL.length; n++) {
+  for (let n = 0; n < 60 && rt(save).completedEventIds.length < QIN_DEFAULT_PATH.length; n++) {
     const lock = S.storyLockOf(rt(save));
     if (lock?.id !== current) { if (lock) locks.push(lock.id); current = lock?.id; }
     // 锁着时地图回不了待命地点（建康），出锁后不拦。
@@ -256,7 +260,7 @@ test('qin-entry-ready：换人总开关打开，入秦后沿默认 rail 走完�
     else assert.notEqual(note, S.partySwapRules().texts.lockedNote);
     save = (await quiet(async () => advanceOneBeat(save, 'lock-' + n))).save;
   }
-  assert.deepEqual(rt(save).completedEventIds, QIN_RAIL);
+  assert.deepEqual(rt(save).completedEventIds, QIN_DEFAULT_PATH);
   assert.deepEqual(locks, ['qin_new_year_sealed_palace', 'qin_purge_hunted', 'qin_xiaoling_villa']);
   assert.deepEqual([...blocked], locks);
   assert.equal(S.storyLockOf(rt(save)), undefined);

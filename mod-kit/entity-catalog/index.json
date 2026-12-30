@@ -2115,6 +2115,30 @@
     },
     {
       "kind": "action",
+      "id": "liuchao.event.qin_act3_baiqi:escort_supplies_to_camp",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "liuchao.event.qin_act3_choose:back_gongzi_ji",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "liuchao.event.qin_act3_choose:stay_out_of_court",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "liuchao.event.qin_act3_trade_route:take_frontier_supply",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "liuchao.event.qin_bo_family:meet_bo_shisan_remnants",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -2122,6 +2146,12 @@
     {
       "kind": "action",
       "id": "liuchao.event.qin_close_default:leave_xianyang_default",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "liuchao.event.qin_close_overthrow:see_gongzi_ji_rule",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -2194,6 +2224,12 @@
     {
       "kind": "action",
       "id": "liuchao.event.qin_purge_hunted:evade_purge_xianyang",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "liuchao.event.qin_raid_branch:raid_guangyuan_branch",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -8148,6 +8184,18 @@
       ]
     },
     {
+      "kind": "enemy",
+      "id": "liuchao.enemy.qin_longchen_killer",
+      "authoritySource": "mod-kit/entity-catalog/enemies.json",
+      "aliases": []
+    },
+    {
+      "kind": "enemy",
+      "id": "liuchao.enemy.qin_mi_retainer",
+      "authoritySource": "mod-kit/entity-catalog/enemies.json",
+      "aliases": []
+    },
+    {
       "kind": "event",
       "id": "lcq.event.baihu_shangguan_escape",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lcq.stage_02.json",
@@ -9745,6 +9793,24 @@
     },
     {
       "kind": "event",
+      "id": "liuchao.event.qin_act3_baiqi",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "liuchao.event.qin_act3_choose",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "liuchao.event.qin_act3_trade_route",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
       "id": "liuchao.event.qin_bo_family",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -9752,6 +9818,12 @@
     {
       "kind": "event",
       "id": "liuchao.event.qin_close_default",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "liuchao.event.qin_close_overthrow",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -9818,6 +9890,12 @@
     {
       "kind": "event",
       "id": "liuchao.event.qin_purge_hunted",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "event",
+      "id": "liuchao.event.qin_raid_branch",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -16975,6 +17053,12 @@
     },
     {
       "kind": "item",
+      "id": "liuchao.item.guangyuan_secret_ledger",
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "aliases": []
+    },
+    {
+      "kind": "item",
       "id": "liuchao.item.gui_yu_sword",
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "aliases": []
@@ -17066,6 +17150,12 @@
     {
       "kind": "item",
       "id": "liuchao.item.tie_tai_diao_gong",
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "aliases": []
+    },
+    {
+      "kind": "item",
+      "id": "liuchao.item.xuanshui_jade",
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "aliases": []
     },
@@ -19753,6 +19843,18 @@
     },
     {
       "kind": "scene",
+      "id": "combat.qin.baiqi_camp",
+      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
+      "aliases": []
+    },
+    {
+      "kind": "scene",
+      "id": "combat.qin.branch_raid",
+      "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
+      "aliases": []
+    },
+    {
+      "kind": "scene",
       "id": "combat.song.s10_06.yu_baiying",
       "authoritySource": "src/modules/sceneModule/contracts/registry.ts",
       "aliases": []
@@ -21439,6 +21541,48 @@
     },
     {
       "kind": "text",
+      "id": "affinity.band.high",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.low",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.neutral",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.veryHigh",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.veryLow",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.bound.ceiling",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.bound.floor",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "brief.baihu.o1_price",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -22484,6 +22628,24 @@
     {
       "kind": "text",
       "id": "free.fact.transfer_qi.no_gain",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.judgement.difficulty.base",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.judgement.difficulty.dangerTier",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.judgement.difficulty.relation",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -23929,6 +24091,18 @@
     },
     {
       "kind": "text",
+      "id": "mapEntry.song_skip_jin.return.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "mapEntry.taiquan_skip_song.return.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "nanhuang.leopard.encounter",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24229,6 +24403,180 @@
     },
     {
       "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.axisBeat",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.description",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.actionText",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.failure",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.partial",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.success",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.axisBeat",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.description",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.actionText",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.failure",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.partial",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.success",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.actionText",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.failure",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.partial",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.success",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.axisBeat",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.description",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.actionText",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.failure",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.partial",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.success",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "qin.liuchao.event.qin_bo_family.axisBeat",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24320,6 +24668,54 @@
     {
       "kind": "text",
       "id": "qin.liuchao.event.qin_close_default.playerCompletionContract.actions.0.outcomeText.success",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.axisBeat",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.description",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.actionText",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.failure",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.partial",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.success",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -24908,6 +25304,54 @@
     {
       "kind": "text",
       "id": "qin.liuchao.event.qin_purge_hunted.playerCompletionContract.actions.0.outcomeText.success",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.axisBeat",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.description",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.actionText",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.failure",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.partial",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.success",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -25579,13 +26023,139 @@
     },
     {
       "kind": "text",
+      "id": "qin.rail.text.68",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.69",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "qin.rail.text.7",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
     {
       "kind": "text",
+      "id": "qin.rail.text.70",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.71",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.72",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.73",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.74",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.75",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.76",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.77",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.78",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.79",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "qin.rail.text.8",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.80",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.81",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.82",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.83",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.84",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.85",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.86",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.87",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "qin.rail.text.88",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

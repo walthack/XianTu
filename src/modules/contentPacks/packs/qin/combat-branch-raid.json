@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "id": "combat.qin.branch_raid",
+    "version": 1,
+    "scene": {
+      "kind": "combat"
+    },
+    "hook": {
+      "eventId": "liuchao.event.qin_raid_branch",
+      "actionId": "raid_guangyuan_branch",
+      "required": true,
+      "ambushAfterStall": 3,
+      "completionSceneByOutcome": {
+        "win": {
+          "fixedFacts": [
+            "龙宸杀手被打退，广源行咸阳分号查封；密档（交接记录）到手，执事被俘；账上记着「水玉一，抵慈音」，玄水玉到手；帛十六逃回晴州。"
+          ],
+          "fallbackText": "龙宸杀手被打退，广源行咸阳分号查封；密档（交接记录）到手，执事被俘；账上记着「水玉一，抵慈音」，玄水玉到手；帛十六逃回晴州。",
+          "factChecks": []
+        }
+      }
+    },
+    "source": "07-秦.md §2-4、§0 #9（用户 10-28 20:39：Q-20／Q-21 输＝游戏结束）；数值为宋线战例的通用默认值（baseDifficulty 11/12、enemy dc 11），待定",
+    "readiness": "ready"
+  },
+  "objective": {
+    "text": "打退龙宸杀手，查封分号",
+    "win": {
+      "party": "killer",
+      "track": "vit",
+      "reach": "final"
+    }
+  },
+  "parties": [
+    {
+      "id": "pc",
+      "side": "player_side",
+      "ref": "liuchao.character.cheng_zongyang",
+      "player": true
+    },
+    {
+      "id": "killer",
+      "side": "opposed",
+      "ref": "liuchao.enemy.qin_longchen_killer",
+      "aliases": [
+        "龙宸杀手",
+        "杀手"
+      ],
+      "tracks": [
+        {
+          "id": "vit",
+          "kind": "harm",
+          "scale": [
+            "挡在分号",
+            "攻势受挫",
+            "被打退"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "被打退",
+            "ceiling": 2
+          }
+        }
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "attack",
+      "label": "打退龙宸杀手",
+      "aliases": [
+        "攻击杀手",
+        "攻击龙宸杀手",
+        "打退杀手",
+        "击退杀手"
+      ],
+      "type": "push",
+      "track": "vit",
+      "baseDifficulty": 11,
+      "targetIds": [
+        "killer"
+      ]
+    },
+    {
+      "id": "defend",
+      "label": "防守撑住",
+      "type": "support",
+      "baseDifficulty": 12
+    }
+  ],
+  "enemyActions": [
+    {
+      "id": "strike",
+      "party": "killer",
+      "label": "龙宸杀手袭杀",
+      "target": "player",
+      "attack": {
+        "dc": 11
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    }
+  ],
+  "defeat": {
+    "conditions": [
+      {
+        "kind": "partyDowned",
+        "party": "pc"
+      }
+    ],
+    "outcome": {
+      "type": "ending",
+      "endingId": "lcq.ending.fail.combat"
+    }
+  },
+  "closing": {
+    "win": {
+      "flags": {
+        "scene.qin_branch_raid.result": "win"
+      },
+      "rewards": [
+        {
+          "itemId": "liuchao.item.xuanshui_jade",
+          "quantity": 1
+        },
+        {
+          "itemId": "liuchao.item.guangyuan_secret_ledger",
+          "quantity": 1
+        }
+      ],
+      "text": "龙宸杀手被打退，广源行咸阳分号查封；密档（交接记录）到手，执事被俘；账上记着「水玉一，抵慈音」，玄水玉到手；帛十六逃回晴州。"
+    },
+    "lose": {
+      "text": "程宗扬倒在分号里；密档没拿到，别院里的那名女子被转走；帛十六照旧握着秦国盘子，玄水玉运往晴州。",
+      "rewards": []
+    }
+  },
+  "narration": {
+    "requiredFacts": [
+      "一对一交手：我方只有程宗扬一人，对面只有一人。"
+    ]
+  },
+  "rewardPolicy": {
+    "itemIds": [
+      "liuchao.item.xuanshui_jade",
+      "liuchao.item.guangyuan_secret_ledger"
+    ]
+  }
+}

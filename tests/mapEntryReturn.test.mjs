@@ -37,6 +37,8 @@ const DEP_FOCUS = 'lyl.event.taiquan_sacred_fruit_07';
 const q = name => `liuchao.event.qin_${name}`;
 const QIN_RAIL = ['hook_fangshi_rumor', 'enter_xianyang', 'find_xu', 'entry_camp', 'king_refuses', 'xu_auspice', 'new_year_banquet',
   'palace_sealed', 'succession_fight', 'purge_hunted', 'heimohai_message', 'xiaoling_villa', 'bo_family', 'close_default'].map(q);
+// 新开秦关（实时内容包）的默认路：Q-18 选不插手秦廷，接 Q-23（扶支见 tests/qinAct3.test.mjs）。
+const QIN_DEFAULT_PATH = [...QIN_RAIL.slice(0, -1), q('act3_choose'), q('close_default')];
 const NAMES = {
   'qin-before-entry': '秦线旧档-入秦前-未达阈值',
   'qin-entry-ready': '秦线旧档-入秦阈值已达-口信已记下',
@@ -82,7 +84,8 @@ function advanceOneBeat(save, tag) {
   let s = R.advanceScenarioRuntime(save).saveData;
   const focus = R.getScenarioFocusEvent(rt(s));
   const actions = R.getCurrentStoryEventActions(s);
-  const action = actions.find(a => focus?.playerCompletionContract?.actions.some(c => c.id === a.actionId)) || actions[0];
+  const action = actions.find(a => a.actionId === 'stay_out_of_court')
+    || actions.find(a => focus?.playerCompletionContract?.actions.some(c => c.id === a.actionId)) || actions[0];
   if (action) assert.equal(R.recordStoryEventStructuredAction(s, action).attempted, true);
   T.settleActionTime(s, { action_time: { tier: '片刻' } }, { timeActionId: `map-entry-return-test:${tag}` }, null, false, false);
   s = R.advanceScenarioRuntime(s).saveData;
@@ -224,7 +227,7 @@ test('B 整链：qin-entry-ready → 地图入秦 → 推进到返回报价出�
   let s = save;
   for (let i = 0; i < 40 && !RET.getMapEntryReturnOffer(s); i++) s = (await quiet(async () => advanceOneBeat(s, `chain-${i}`))).save;
   assert.ok(RET.getMapEntryReturnOffer(s), '40 拍内应出现返回报价');
-  assert.deepEqual(rt(s).completedEventIds, QIN_RAIL);
+  assert.deepEqual(rt(s).completedEventIds, QIN_DEFAULT_PATH);
   const before = structuredClone(s);
   const result = await quiet(async () => S.transitionFromMapEntryStage(s, MODS));
   assert.equal(result.ok, true, result.reason);

@@ -6404,6 +6404,36 @@
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "migratedFrom": []
+    },
+    {
+      "id": "liuchao.item.xuanshui_jade",
+      "aliases": [],
+      "definition": {
+        "id": "liuchao.item.xuanshui_jade",
+        "name": "玄水玉",
+        "description": "小紫五灵石之一。广源行咸阳分号的账上记作「水玉一，抵慈音」，查封分号时到手。",
+        "type": "other",
+        "grade": "凡品",
+        "storyItem": true
+      },
+      "stageVariants": {},
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "migratedFrom": []
+    },
+    {
+      "id": "liuchao.item.guangyuan_secret_ledger",
+      "aliases": [],
+      "definition": {
+        "id": "liuchao.item.guangyuan_secret_ledger",
+        "name": "广源行密档",
+        "description": "查封广源行咸阳分号时拿到的密档，记着交接记录与帛家账目。",
+        "type": "other",
+        "grade": "凡品",
+        "storyItem": true
+      },
+      "stageVariants": {},
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "migratedFrom": []
     }
   ]
 }

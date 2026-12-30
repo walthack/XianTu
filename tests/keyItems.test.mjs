@@ -41,7 +41,8 @@ test('物品表：云纹素帕是重要道具（storyItem + keyItem + keepsakeOf
   for (const id of ['lcq.item.ajiman_bond', 'lcq.item.jin_nang', 'lyl.item.np025', 'lcq.item.np006', 'no.such.item', undefined, '']) assert.equal(K.isKeyItem(id), false, String(id));
   const keyed = cat.contentEntries('item').filter(e => e.definition.keyItem === true).map(e => e.id);
   assert.deepEqual(keyed, [KEY]);
-  assert.equal(cat.contentEntries('item').filter(e => e.definition.storyItem === true).length, 38);
+  // 2026-12-30 秦第三幕玄水玉、广源行密档（storyItem，不标 keyItem）+2
+  assert.equal(cat.contentEntries('item').filter(e => e.definition.storyItem === true).length, 40);
 });
 
 test('配置校验：keyItem 须同时 storyItem；keepsakeOf 须是已知人物；story.trades 的 removeItemId 不得指向重要道具', () => {

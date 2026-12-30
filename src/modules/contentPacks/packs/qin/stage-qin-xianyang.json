@@ -6,7 +6,7 @@
     "name": "六朝·咸阳（秦国线）",
     "version": "1.0.0",
     "author": "XianTu 剧情策划（五线补全·秦 2026-10-28）",
-    "description": "秦国线（全部为扩写，有意偏离原著 lyg 13680「唯一没打过交道的就是秦国」）：南荒、晋、宋、汉、唐中三条线收束后，程宗扬听说咸阳有方士冒用他的名头，入咸阳，旁观举鼎、封宫、争位与清洗，在清洗中被追捕，拉拢盟友；第三幕「谁来掌秦」本版只有默认收束（芈氏掌秦），推翻结局待定（Q2）。",
+    "description": "秦国线（全部为扩写，有意偏离原著 lyg 13680「唯一没打过交道的就是秦国」）：南荒、晋、宋、汉、唐中三条线收束后，程宗扬听说咸阳有方士冒用他的名头，入咸阳，旁观举鼎、封宫、争位与清洗，在清洗中被追捕，拉拢盟友；第三幕「掌秦」按扶不扶公子稷分两支收束：扶则公子稷亲政，不扶则芈氏掌秦。",
     "axisSeqLo": null,
     "axisSeqHi": null,
     "eventIdContract": "append-only-frozen",
@@ -1823,6 +1823,12 @@
       },
       {
         "id": "lyg.item.np127"
+      },
+      {
+        "id": "liuchao.item.xuanshui_jade"
+      },
+      {
+        "id": "liuchao.item.guangyuan_secret_ledger"
       }
     ],
     "skills": [
@@ -3771,6 +3777,516 @@
         "sharedExperience": "suppress"
       },
       {
+        "id": "liuchao.event.qin_act3_choose",
+        "name": "扶不扶公子稷",
+        "description": {
+          "$text": "qin.liuchao.event.qin_act3_choose.description"
+        },
+        "axisId": null,
+        "axisMethod": "qin-line-expansion-no-axis",
+        "axisAnchor": "扩写·依据 ygx 16985、17087（魏冉、芈戎颇有权势）、16966、16970",
+        "axisSeq": 2018,
+        "axisBeat": {
+          "$text": "qin.liuchao.event.qin_act3_choose.axisBeat"
+        },
+        "critical": true,
+        "conditions": [
+          {
+            "path": "flags.event.qin_bo_family.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.qin_act3_choose.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.xu_junfang"
+        ],
+        "locationId": "liuchao.location.xianyang",
+        "objective": {
+          "$text": "qin.liuchao.event.qin_act3_choose.objective"
+        },
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "back_gongzi_ji",
+              "label": {
+                "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.label"
+              },
+              "actionText": {
+                "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.actionText"
+              },
+              "timeCost": {
+                "$num": "story.qin.actionTimeCost"
+              },
+              "outcomeText": {
+                "success": {
+                  "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.success"
+                },
+                "partial": {
+                  "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.partial"
+                },
+                "failure": {
+                  "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.outcomeText.failure"
+                }
+              },
+              "intentMatch": {
+                "matchAny": [
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.label"
+                  },
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.0.actionText"
+                  }
+                ]
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "liuchao.event.qin_act3_choose.path.back_ji",
+                      "sourceEventId": "liuchao.event.qin_act3_choose",
+                      "choiceId": "back_gongzi_ji",
+                      "mutexGroupId": "liuchao.event.qin_act3_choose.mutex.court",
+                      "dimension": "allegiance",
+                      "label": "扶公子稷亲政",
+                      "consumeAtEventIds": [
+                        "liuchao.event.qin_act3_trade_route",
+                        "liuchao.event.qin_act3_baiqi",
+                        "liuchao.event.qin_raid_branch",
+                        "liuchao.event.qin_close_overthrow"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "stay_out_of_court",
+              "label": {
+                "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.label"
+              },
+              "actionText": {
+                "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.actionText"
+              },
+              "timeCost": {
+                "$num": "story.qin.actionTimeCost"
+              },
+              "outcomeText": {
+                "success": {
+                  "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.success"
+                },
+                "partial": {
+                  "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.partial"
+                },
+                "failure": {
+                  "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.outcomeText.failure"
+                }
+              },
+              "intentMatch": {
+                "matchAny": [
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.label"
+                  },
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_choose.playerCompletionContract.actions.1.actionText"
+                  }
+                ]
+              },
+              "outcomeEffects": {
+                "success": {
+                  "pathReceipts": [
+                    {
+                      "receiptId": "liuchao.event.qin_act3_choose.path.stay_out",
+                      "sourceEventId": "liuchao.event.qin_act3_choose",
+                      "choiceId": "stay_out_of_court",
+                      "mutexGroupId": "liuchao.event.qin_act3_choose.mutex.court",
+                      "dimension": "allegiance",
+                      "label": "不插手秦廷",
+                      "consumeAtEventIds": [
+                        "liuchao.event.qin_close_default"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "presentation": {
+          "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+        },
+        "sharedExperience": "suppress"
+      },
+      {
+        "id": "liuchao.event.qin_act3_trade_route",
+        "name": "边军转运",
+        "description": {
+          "$text": "qin.liuchao.event.qin_act3_trade_route.description"
+        },
+        "axisId": null,
+        "axisMethod": "qin-line-expansion-no-axis",
+        "axisAnchor": "扩写·依据 yly 37227、37023（程氏是秦国人，北地牧马）、37041；ygx 16985、2836、8404、6959（舞阳侯国坊市、免税、纸钞）",
+        "axisSeq": 2019,
+        "axisBeat": {
+          "$text": "qin.liuchao.event.qin_act3_trade_route.axisBeat"
+        },
+        "critical": true,
+        "conditions": [
+          {
+            "path": "flags.event.qin_act3_choose.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "skipWhen": [
+          {
+            "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+            "operator": "neq",
+            "value": true
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.qin_act3_trade_route.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang"
+        ],
+        "locationId": "liuchao.location.xianyang",
+        "objective": {
+          "$text": "qin.liuchao.event.qin_act3_trade_route.objective"
+        },
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "take_frontier_supply",
+              "label": {
+                "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.label"
+              },
+              "actionText": {
+                "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.actionText"
+              },
+              "timeCost": {
+                "$num": "story.qin.actionTimeCost"
+              },
+              "outcomeText": {
+                "success": {
+                  "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.success"
+                },
+                "partial": {
+                  "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.partial"
+                },
+                "failure": {
+                  "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.outcomeText.failure"
+                }
+              },
+              "intentMatch": {
+                "matchAny": [
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.label"
+                  },
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_trade_route.playerCompletionContract.actions.0.actionText"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "presentation": {
+          "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+        },
+        "sharedExperience": "suppress"
+      },
+      {
+        "id": "liuchao.event.qin_act3_baiqi",
+        "name": "营外截粮",
+        "description": {
+          "$text": "qin.liuchao.event.qin_act3_baiqi.description"
+        },
+        "axisId": null,
+        "axisMethod": "qin-line-expansion-no-axis",
+        "axisAnchor": "扩写·依据 ygx 16966、16970、16975、17093–17094",
+        "axisSeq": 2020,
+        "axisBeat": {
+          "$text": "qin.liuchao.event.qin_act3_baiqi.axisBeat"
+        },
+        "critical": true,
+        "conditions": [
+          {
+            "path": "flags.event.qin_act3_trade_route.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "skipWhen": [
+          {
+            "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+            "operator": "neq",
+            "value": true
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.qin_act3_baiqi.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang"
+        ],
+        "locationId": "liuchao.location.xianyang",
+        "objective": {
+          "$text": "qin.liuchao.event.qin_act3_baiqi.objective"
+        },
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "escort_supplies_to_camp",
+              "label": {
+                "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.label"
+              },
+              "actionText": {
+                "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.actionText"
+              },
+              "timeCost": {
+                "$num": "story.qin.actionTimeCost"
+              },
+              "outcomeText": {
+                "success": {
+                  "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.success"
+                },
+                "partial": {
+                  "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.partial"
+                },
+                "failure": {
+                  "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.outcomeText.failure"
+                }
+              },
+              "intentMatch": {
+                "matchAny": [
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.label"
+                  },
+                  {
+                    "$text": "qin.liuchao.event.qin_act3_baiqi.playerCompletionContract.actions.0.actionText"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "presentation": {
+          "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+        },
+        "sharedExperience": "suppress"
+      },
+      {
+        "id": "liuchao.event.qin_raid_branch",
+        "name": "查封分号",
+        "description": {
+          "$text": "qin.liuchao.event.qin_raid_branch.description"
+        },
+        "axisId": null,
+        "axisMethod": "qin-line-expansion-no-axis",
+        "axisAnchor": "扩写·依据 ygx 39134、28929（帛十六仍在幕后）、28142–28148、13908（龙宸拿钱办事）、26561；yly 10503、10507（玄水玉）、36126（慈音同行）",
+        "axisSeq": 2021,
+        "axisBeat": {
+          "$text": "qin.liuchao.event.qin_raid_branch.axisBeat"
+        },
+        "critical": true,
+        "conditions": [
+          {
+            "path": "flags.event.qin_act3_trade_route.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "skipWhen": [
+          {
+            "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+            "operator": "neq",
+            "value": true
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.qin_raid_branch.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang"
+        ],
+        "locationId": "liuchao.location.xianyang",
+        "objective": {
+          "$text": "qin.liuchao.event.qin_raid_branch.objective"
+        },
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "raid_guangyuan_branch",
+              "label": {
+                "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.label"
+              },
+              "actionText": {
+                "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.actionText"
+              },
+              "timeCost": {
+                "$num": "story.qin.actionTimeCost"
+              },
+              "outcomeText": {
+                "success": {
+                  "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.success"
+                },
+                "partial": {
+                  "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.partial"
+                },
+                "failure": {
+                  "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.outcomeText.failure"
+                }
+              },
+              "intentMatch": {
+                "matchAny": [
+                  {
+                    "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.label"
+                  },
+                  {
+                    "$text": "qin.liuchao.event.qin_raid_branch.playerCompletionContract.actions.0.actionText"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "presentation": {
+          "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+        },
+        "sharedExperience": "suppress"
+      },
+      {
+        "id": "liuchao.event.qin_close_overthrow",
+        "name": "公子稷亲政",
+        "description": {
+          "$text": "qin.liuchao.event.qin_close_overthrow.description"
+        },
+        "axisId": null,
+        "axisMethod": "qin-line-expansion-no-axis",
+        "axisAnchor": "扩写·依据 ygx 16985、17030（徐君房不敢回秦）、17087、17094–17096、13679（秦国正使）、39134；43191（「难不成还要当皇帝？」）",
+        "axisSeq": 2022,
+        "axisBeat": {
+          "$text": "qin.liuchao.event.qin_close_overthrow.axisBeat"
+        },
+        "critical": true,
+        "conditions": [
+          {
+            "path": "flags.event.qin_act3_baiqi.done",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "flags.event.qin_raid_branch.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "skipWhen": [
+          {
+            "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
+            "operator": "neq",
+            "value": true
+          }
+        ],
+        "completion": [
+          {
+            "path": "flags.event.qin_close_overthrow.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "relatedCharacterIds": [
+          "liuchao.character.cheng_zongyang",
+          "liuchao.character.xu_junfang"
+        ],
+        "locationId": "liuchao.location.xianyang",
+        "objective": {
+          "$text": "qin.liuchao.event.qin_close_overthrow.objective"
+        },
+        "playerCompletionContract": {
+          "kind": "objective_action",
+          "settleOn": [
+            "success"
+          ],
+          "actions": [
+            {
+              "id": "see_gongzi_ji_rule",
+              "label": {
+                "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.label"
+              },
+              "actionText": {
+                "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.actionText"
+              },
+              "timeCost": {
+                "$num": "story.qin.actionTimeCost"
+              },
+              "outcomeText": {
+                "success": {
+                  "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.success"
+                },
+                "partial": {
+                  "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.partial"
+                },
+                "failure": {
+                  "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.outcomeText.failure"
+                }
+              },
+              "intentMatch": {
+                "matchAny": [
+                  {
+                    "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.label"
+                  },
+                  {
+                    "$text": "qin.liuchao.event.qin_close_overthrow.playerCompletionContract.actions.0.actionText"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "presentation": {
+          "uiChapterId": "lyg.chapter.qin_xianyang_act3"
+        },
+        "sharedExperience": "suppress"
+      },
+      {
         "id": "liuchao.event.qin_close_default",
         "name": "芈氏掌秦",
         "description": {
@@ -3786,7 +4302,14 @@
         "critical": true,
         "conditions": [
           {
-            "path": "flags.event.qin_bo_family.done",
+            "path": "flags.event.qin_act3_choose.done",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "skipWhen": [
+          {
+            "path": "pathReceipts.liuchao.event.qin_act3_choose.path.back_ji",
             "operator": "eq",
             "value": true
           }
@@ -3949,6 +4472,11 @@
           }
         ],
         "eventIds": [
+          "liuchao.event.qin_act3_choose",
+          "liuchao.event.qin_act3_trade_route",
+          "liuchao.event.qin_act3_baiqi",
+          "liuchao.event.qin_raid_branch",
+          "liuchao.event.qin_close_overthrow",
           "liuchao.event.qin_close_default"
         ]
       }

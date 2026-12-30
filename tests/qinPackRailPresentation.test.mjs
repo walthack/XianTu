@@ -39,6 +39,12 @@ const EXPECTED_TITLES = {
   'liuchao.event.qin_ningyu_coldtrace': '清洗',
   'liuchao.event.qin_xiaoling_villa': '清洗',
   'liuchao.event.qin_bo_family': '清洗',
+  // 第三幕 Q-18～Q-22（2026-12-30 新增）
+  'liuchao.event.qin_act3_choose': '掌秦',
+  'liuchao.event.qin_act3_trade_route': '掌秦',
+  'liuchao.event.qin_act3_baiqi': '掌秦',
+  'liuchao.event.qin_raid_branch': '掌秦',
+  'liuchao.event.qin_close_overthrow': '掌秦',
   'liuchao.event.qin_close_default': '掌秦',
 };
 
@@ -83,7 +89,7 @@ test('秦：序幕章配乐解析为 court', async () => {
 test('秦：rail 档与搬迁前快照深相等（文案为解析后的字符串）', () => {
   const profile = getCanonRailProfile({ modId: QIN });
   assert.deepEqual(JSON.parse(JSON.stringify(profile)), snapshot);
-  assert.equal(snapshot.orderedEventIds.length, 14);
+  assert.equal(snapshot.orderedEventIds.length, 19);
   assert.deepEqual(JSON.parse(JSON.stringify(CANON_RAIL_PROFILES.find(p => p.modId === QIN))), snapshot);
 });
 

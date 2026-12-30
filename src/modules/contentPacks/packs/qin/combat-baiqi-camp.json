@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "id": "combat.qin.baiqi_camp",
+    "version": 1,
+    "scene": {
+      "kind": "combat"
+    },
+    "hook": {
+      "eventId": "liuchao.event.qin_act3_baiqi",
+      "actionId": "escort_supplies_to_camp",
+      "required": true,
+      "ambushAfterStall": 3,
+      "completionSceneByOutcome": {
+        "win": {
+          "fixedFacts": [
+            "截粮的死士被打退；白起收下粮饷，随公子稷站到程宗扬这边。"
+          ],
+          "fallbackText": "截粮的死士被打退；白起收下粮饷，随公子稷站到程宗扬这边。",
+          "factChecks": []
+        }
+      }
+    },
+    "source": "07-秦.md §2-4、§0 #9（用户 10-28 20:39：Q-20／Q-21 输＝游戏结束）；数值为宋线战例的通用默认值（baseDifficulty 11/12、enemy dc 11），待定",
+    "readiness": "ready"
+  },
+  "objective": {
+    "text": "打退截粮的死士",
+    "win": {
+      "party": "retainer",
+      "track": "vit",
+      "reach": "final"
+    }
+  },
+  "parties": [
+    {
+      "id": "pc",
+      "side": "player_side",
+      "ref": "liuchao.character.cheng_zongyang",
+      "player": true
+    },
+    {
+      "id": "retainer",
+      "side": "opposed",
+      "ref": "liuchao.enemy.qin_mi_retainer",
+      "aliases": [
+        "死士",
+        "截粮的死士"
+      ],
+      "tracks": [
+        {
+          "id": "vit",
+          "kind": "harm",
+          "scale": [
+            "拦路截粮",
+            "攻势受挫",
+            "被打退"
+          ],
+          "initial": 0,
+          "ending": {
+            "finalState": "被打退",
+            "ceiling": 2
+          }
+        }
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "attack",
+      "label": "打退死士",
+      "aliases": [
+        "攻击死士",
+        "打退死士",
+        "击退死士",
+        "杀开一条路"
+      ],
+      "type": "push",
+      "track": "vit",
+      "baseDifficulty": 11,
+      "targetIds": [
+        "retainer"
+      ]
+    },
+    {
+      "id": "defend",
+      "label": "防守撑住",
+      "type": "support",
+      "baseDifficulty": 12
+    }
+  ],
+  "enemyActions": [
+    {
+      "id": "strike",
+      "party": "retainer",
+      "label": "死士截杀",
+      "target": "player",
+      "attack": {
+        "dc": 11
+      },
+      "onHit": {
+        "statuses": []
+      },
+      "woundRule": "default"
+    }
+  ],
+  "defeat": {
+    "conditions": [
+      {
+        "kind": "partyDowned",
+        "party": "pc"
+      }
+    ],
+    "outcome": {
+      "type": "ending",
+      "endingId": "lcq.ending.fail.combat"
+    }
+  },
+  "closing": {
+    "win": {
+      "flags": {
+        "scene.qin_baiqi_camp.result": "win"
+      },
+      "rewards": [],
+      "text": "截粮的死士被打退；白起收下粮饷，随公子稷站到程宗扬这边。"
+    },
+    "lose": {
+      "text": "程宗扬倒在咸阳城外；白起没等到粮饷；公子稷没能亲政，芈氏照旧掌权。",
+      "rewards": []
+    }
+  },
+  "narration": {
+    "requiredFacts": [
+      "一对一交手：我方只有程宗扬一人，对面只有一人。"
+    ]
+  },
+  "rewardPolicy": {
+    "itemIds": []
+  }
+}

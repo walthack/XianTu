@@ -1641,6 +1641,38 @@
       "authoritySource": "mod-kit/entity-catalog/enemies.json",
       "migratedFrom": [],
       "stageVariants": {}
+    },
+    {
+      "id": "liuchao.enemy.qin_mi_retainer",
+      "aliases": [],
+      "definition": {
+        "id": "liuchao.enemy.qin_mi_retainer",
+        "name": "死士",
+        "type": "humanoid",
+        "unnamed": true,
+        "level": null,
+        "levelSource": "见人物时点级数表；不以全书终点等级替代"
+      },
+      "authoritySource": "mod-kit/entity-catalog/enemies.json",
+      "stageVariants": {},
+      "encounters": [],
+      "migratedFrom": []
+    },
+    {
+      "id": "liuchao.enemy.qin_longchen_killer",
+      "aliases": [],
+      "definition": {
+        "id": "liuchao.enemy.qin_longchen_killer",
+        "name": "龙宸杀手",
+        "type": "humanoid",
+        "unnamed": true,
+        "level": null,
+        "levelSource": "见人物时点级数表；不以全书终点等级替代"
+      },
+      "authoritySource": "mod-kit/entity-catalog/enemies.json",
+      "stageVariants": {},
+      "encounters": [],
+      "migratedFrom": []
     }
   ]
 }

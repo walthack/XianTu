@@ -83,8 +83,8 @@ test('下一步表：7 条国家线、写入剧情策划定稿 63 条（R-8 合�
   // 汉 6 步（四个入口、云如瑶卖饼、霍府别院）已于 2026-10-28 改挂新建事件、去 pending（五线补全·汉 H1／H2／H6）
   // 唐 6 步（两个入口、遇廖周袁、D7 委任／密约／公布）已于 2026-10-28 改挂事件、去 pending（五线补全·唐 T1／T2／T18／T19／T20）
   const pending = steps.filter(step => step.pending).map(step => `${step.lineId}.${step.id}`);
+  // 秦 2 步（Q-20 营外截粮、Q-21 查封分号）已于 2026-12-30 改挂第三幕新建事件、去 pending
   assert.deepEqual(pending, [
-    'qin.qin_baiqi', 'qin.qin_branch_raid',
     'taiquan.tq_enter_array', 'taiquan.tq_xionggu_key', 'taiquan.tq_xuanyuan_mijing',
   ]);
   for (const step of steps.filter(step => step.pending)) assert.ok(step.note?.includes('pending：'), `${step.lineId}.${step.id}`);
@@ -258,7 +258,7 @@ test('validator：compass.* 不得进 closedWhen；pending 步允许仓库没有
   assert.ok(codes(closed).includes('compass_in_closed_when'));
   const badId = base(); badId.lines[0].knownWhen = [{ path: 'compass.whatever', operator: 'eq', value: true }];
   assert.ok(codes(badId).includes('invalid_path'));
-  const pending = base(); Object.assign(pending.lines[0].steps[0], { pending: true, eventId: 'liuchao.event.qin_act3_choose', when: [{ path: 'done.liuchao.event.qin_hook_fangshi_rumor', operator: 'eq', value: true }], note: 'pending：仓库无秦线事件' });
+  const pending = base(); Object.assign(pending.lines[0].steps[0], { pending: true, eventId: 'liuchao.event.qin_xiaoling_escape', when: [{ path: 'done.liuchao.event.qin_hook_fangshi_rumor', operator: 'eq', value: true }], note: 'pending：仓库无秦线事件' });
   assert.deepEqual(codes(pending), []);
   assert.ok(codes({ ...pending, lines: [{ ...pending.lines[0], steps: [{ ...pending.lines[0].steps[0], note: undefined }] }] }).includes('pending_note_required'));
   assert.ok(codes({ ...pending, lines: [{ ...pending.lines[0], steps: [{ ...pending.lines[0].steps[0], draft: true }] }] }).includes('invalid_value'));

@@ -7,6 +7,10 @@
   "stages": [
     "stage-qin-xianyang.json"
   ],
+  "contracts": [
+    "combat-baiqi-camp.json",
+    "combat-branch-raid.json"
+  ],
   "texts": [
     "qin-texts.json",
     "texts.json"

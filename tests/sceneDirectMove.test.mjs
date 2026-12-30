@@ -34,8 +34,8 @@ test('打法标记：不写就是 dialogue_dice，开打时记进战斗状态；
  assert.throws(()=>begin(makeContract({meta:{...c.meta,playMode:'turn_menu'}})));
 });
 
-test('打法标记：21 份战斗文件一个字没加，随机遇敌没有文件，取出来都是 dialogue_dice', ()=>{
- assert.equal(CONTENT_PACKS.contracts.length,21);
+test('打法标记：23 份战斗文件一个字没加，随机遇敌没有文件，取出来都是 dialogue_dice', ()=>{
+ assert.equal(CONTENT_PACKS.contracts.length,23); // 2026-12-30 秦第三幕两场战斗 +2
  for(const c of CONTENT_PACKS.contracts){assert.equal(c.meta.playMode,undefined,c.meta.id);assert.equal(mod.playModeOf(c),'dialogue_dice');}
 });
 

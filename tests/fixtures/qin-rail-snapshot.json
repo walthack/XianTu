@@ -16,6 +16,11 @@
     "liuchao.event.qin_heimohai_message",
     "liuchao.event.qin_xiaoling_villa",
     "liuchao.event.qin_bo_family",
+    "liuchao.event.qin_act3_choose",
+    "liuchao.event.qin_act3_trade_route",
+    "liuchao.event.qin_act3_baiqi",
+    "liuchao.event.qin_raid_branch",
+    "liuchao.event.qin_close_overthrow",
     "liuchao.event.qin_close_default"
   ],
   "contracts": [
@@ -158,6 +163,57 @@
         "本拍拆掉广源行在秦国的盘子"
       ],
       "allowedElaboration": "可补足旧部开价与程宗扬盘算的场面；帛十三、帛十六本人不出场。"
+    },
+    {
+      "eventId": "liuchao.event.qin_act3_choose",
+      "mustReach": "徐君房安排程宗扬私下见公子稷；公子稷想亲政，请程宗扬相助；扶还是不插手秦廷，由玩家选定。",
+      "completionEvidence": [],
+      "forbiddenInCanon": [
+        "替玩家选定扶或不扶",
+        "提前演出公子稷亲政"
+      ],
+      "allowedElaboration": "可补足私下会面的场面与公子稷的请托；只写到程宗扬表态为止。"
+    },
+    {
+      "eventId": "liuchao.event.qin_act3_trade_route",
+      "mustReach": "程宗扬接下秦国边军粮秣、马匹、军械的转运，说动公子稷在军功之外给输送转运的人开记功的门路。",
+      "completionEvidence": [],
+      "forbiddenInCanon": [
+        "写出新门路的具体名目",
+        "程宗扬受封官爵"
+      ],
+      "allowedElaboration": "可补足调度粮秣马匹与向公子稷进言的场面；新门路只说能记功，不写具体名目。"
+    },
+    {
+      "eventId": "liuchao.event.qin_act3_baiqi",
+      "mustReach": "程宗扬押粮秣军械去城外军营，营外遭死士截住、一对一交手；打赢后白起收下粮饷，随公子稷站到程宗扬这边。",
+      "completionEvidence": [],
+      "forbiddenInCanon": [
+        "点明死士由谁派来",
+        "提前演出公子稷亲政"
+      ],
+      "allowedElaboration": "可补足押运途中与营外交手的场面。"
+    },
+    {
+      "eventId": "liuchao.event.qin_raid_branch",
+      "mustReach": "程宗扬查封广源行咸阳分号，与龙宸杀手一对一交手；打赢后拿到密档（交接记录）与玄水玉（账记「水玉一，抵慈音」），执事被俘，帛十六逃回晴州。",
+      "completionEvidence": [],
+      "forbiddenInCanon": [
+        "交代别院女囚的去留",
+        "帛十六被擒或死在秦国"
+      ],
+      "allowedElaboration": "可补足查封与交手的场面；密档只写交接记录与帛家账目，不展开记录内容。"
+    },
+    {
+      "eventId": "liuchao.event.qin_close_overthrow",
+      "mustReach": "公子稷亲政；芈太后软禁，魏冉罢官，芈戎外放；广源行秦国盘子被拆，帛十六逃回晴州；白起归附公子稷；徐君房仍任秦国正使；程宗扬不坐王位。",
+      "completionEvidence": [],
+      "forbiddenInCanon": [
+        "程宗扬坐上王位",
+        "芈太后、魏冉或芈戎被杀",
+        "徐君房去唐国"
+      ],
+      "allowedElaboration": "可补足亲政前后的朝局与程宗扬的自嘲；国家层面的结果按本拍写定的走，不扩写决战结算。"
     },
     {
       "eventId": "liuchao.event.qin_close_default",
