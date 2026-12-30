@@ -589,7 +589,7 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 人物包的 `characterPhases` 指向 `character-phases.json`。首版只发布 `{"version":1,"phases":[],"windows":[]}`。测试用的[汉宫配置](../../../tests/fixtures/character-phases.han.json)不代表人物定案。
 
 - `phases[]` 以 `id` 标识阶段，`actorId` 引用人物总表。所有 `when` 都成立才命中。可读 `done.*`、`line.*.outcome`、`identity.*`、`item.*`、`party.*`，禁止读好感。编译器给完成条件补所属关。旧档在登记前已离开的关、当前关烘焙缺拍，缺少完成证据时不给限制或筹码。
-- `floorTier` 取档位下界，`ceilingTier` 取档位上界。多条取交集，只限制后续增减。上限必须写 `onAlreadyAbove`，选 `keep` 保留原值，选 `paired_consequence` 还要给出含同一人物负向好感后果的 `consequenceEventId`。内置事件涉及设上限的人物时须停发共历或显式声明好感清单。只有拍后果和人物线的作者好感奖励可加 `bypassWindow: true`，主持临时增量仍受限制。
+- `floorTier` 取档位下界，`ceilingTier` 取档位上界。精确上限用全局范围内的整数 `ceiling`，与 `ceilingTier` 互斥。多条取交集，只限制后续增减。上限必须写 `onAlreadyAbove`，选 `keep` 保留原值，选 `paired_consequence` 还要给出含同一人物负向好感后果的 `consequenceEventId`。内置事件涉及设上限的人物时须停发共历或显式声明好感清单。只有拍后果和人物线的作者好感奖励可加 `bypassWindow: true`，主持临时增量仍受限制。
 - `leverage` 是标签列表，`hintTextId` 指向包内正文。窗口 `windows[]` 含 `id`、`actorId`、`closedTextId` 和 `closedWhen`。任一完成事实、线收束、死亡或权威缺席即可关闭，文案只说明事情已过去。路径回执或人物线 `setReceipt` 可用 `windowId` 关联。已完成消费事件的算已兑现，其他回执在关窗后过期，原始记录留存。
 - 关系筹码动作的 `visibleWhen` 只读数字 `favor.<id>`、身份、持有物、在队和路径回执。内置源数据门槛写数值引用，如 `"value": "affinity.tiers.trusted.0"`。PR-H 首次加入真实门槛时须同步扩展 `sync-builtin-mods.mjs`，生成数字并测试与配置一致。当前动作校验只接受解析后的数值，不能用档名做大小比较。
 - 关系筹码只能提供准备、路径回执、记忆、玩家情报或物品转移。必经拍去掉这些动作和依赖它们的准备后，必须还能从空准备走到完成。跨拍承诺用回执，同组互斥选项放在同一事件。
@@ -611,13 +611,18 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 
 ## 2026-12-30 PR-H · 吕雉与汉宫宫变窗口
 
-本节更新 PR-E 的空表约定。01、04、07、09 从单动作变为多动作，使用包内 `scopedPlayerLine` 明示原推进句，窗口动作不拓展试玩范围。生产表在 `packs/characters/character-phases.json`，说明正文在 `packs/han/texts.json`。阶段可用 `stageId` 限定关卡，用 `descriptionTextId` 引用人物说明。两段都不设好感上下限，不加阻力，不写名分。只有读取 `done.*` 的阶段需要在存档登记首次位置。
+本节更新 PR-E 的空表约定。01、04、07、09 从单动作变为多动作，使用包内 `scopedPlayerLine` 明示原推进句，窗口动作不拓展试玩范围。生产表在 `packs/characters/character-phases.json`，说明正文在 `packs/han/texts.json`。阶段可用 `stageId` 限定关卡，用 `descriptionTextId` 引用人物说明。两段只描述宫变局势，不加阻力，不写名分。只有读取 `done.*` 的阶段需要在存档登记首次位置。
+
+按 2026-12-30 10:07 定案，另有两条独立配置。
+
+- `lv_zhi.attitude` 的 `attitudeTiers` 每人只配一表，`when` 为空且不限关。第一项从全局下界起，逐项按整数 `min` 或 `minTier` 所指档位下界递增。裁判、叙事姿态标题与关系详情按当前好感实时取已达的最高档。负值为提防，0 起初识（冷淡），20 起友善，50 起私谊。检定修正仍用全局五档。裁判给出增减档，主库按原配置换算、递减，再按 `affinity.limits.perTurn` 限至单次 ±15。
+- `lv_zhi.han_unsettled` 用 `line.han.outcome` 的 `exists` 配 `negate: true` 表示尚未结算（只允许人物阶段对国家线结果存在性取反）。上限为 80，超额作废，关窗不解限。结果一旦写入，成功、失败均恢复通常上限。沿用 `keep`，旧档已有超额不倒扣，不允许继续增加。
 
 `windowOpen.han_coup` 供阶段与动作读取，同一窗口也供路径回执、裁判筹码和叙事读取。汉宫 10 完成、定陶 s01_01 完成、刘建死亡、汉线已有结局、吕雉死亡或权威缺席，任一成立就关闭。完成含场外结算。关窗后不再领用，过期回执保留原件，已兑现的情报、物品和好感保留。关闭提示只说往事。吕雉死亡或缺席时不据此宣称她仍在掌权。
 
 | 拍 | 可选接触与兑现 |
 | --- | --- |
-| 01 吕雉在场 | 探听异动与稳住北宫在 trusted 档各给预警与放行回执。先撬动再谈，再选夜谈交易 `private_pact`。两项准备齐全且达 sworn 档才显示长秋密约。三项同拍、同一互斥组，选定后不能改选。夜谈用现有场面字段 `dayPart` 表达，不增时钟门槛。 |
+| 01 吕雉在场 | 探听异动与稳住北宫仍各需好感 ≥40。撬动再谈和夜谈交易只留情报与剧情事实。长秋密约只需好感 ≥20，不要求这两项准备。三项同拍、同一互斥组，选定后不能改选。夜谈用现有场面字段 `dayPart` 表达，不增时钟门槛。 |
 | 04 | 核对预警可取得伏兵情报。选择提前布防后在此留下护卫，产生独立回执 `guard_ready`。 |
 | 07 吕雉在场 | 选择内廷接应后在此领取内廷腰牌和 `pass_issued`。 |
 | 09 | 可凭北宫信号放行、趁按兵探侧门、持牌验牌或召回护卫。验牌需要有效回执和实物。护卫只认 04 的兑现结果。各路分别写入玩家情报。 |
@@ -627,10 +632,10 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 - A　不因好感或私约退位、交兵权、公开结盟只说明窗口内的索取边界。定陶 s01_04 退位结果和裁定簿不变。
 - B　宫变后以阶段说明投影政治对手，展示在裁判、叙事及关系详情。是否结盟另看后续事件与私谊。保留既有关系、预填、隔离关和 `needsGoodwill`，不引入起始情分预设。
 - C　04、09 普通路径不加伤害、检定或代价，不引入免骰、自动成功或保底。是否加代价待用户决定。
-- D　只接政治交易。高好感不证明私谊或亲密。`bond_private`、自动暗盟和奖励待用户同意，低好感赠物疗伤维持原状。
+- D　只接政治交易。私谊只表示态度，不确立名分。不接入 `bond_private`、自动暗盟或额外好感，低好感赠物疗伤维持原状。
 - E　人物线前两段缺稿延期。国家线独立走完，按 #310 在继统末拍综合判定。
-- F　06 接应云丹琉、10 见证秦桧斩杀刘建只校正显示。01、04、06、07、09、10 在青玉包 `contract-revisions.json` 登记原合同和目标哈希，07 另以 `absenceMount` 登记挂载缺席动作后的哈希对。读档和地图返回快照命中才补在场与物品定义，保留进度，不追发。
+- F　06 接应云丹琉、10 见证秦桧斩杀刘建只校正显示。01、04、06、07、09、10 在青玉包 `contract-revisions.json` 登记原合同和目标哈希，01 的 `priorFrom` 另兼容 #325 的旧门槛合同，07 另以 `absenceMount` 登记挂载缺席动作后的哈希对。读档和地图返回快照命中才补在场与物品定义，保留进度，不追发。
 
-汉宫补丁表写 `affinity.tiers.trusted.0` 和 `affinity.tiers.sworn.0`，同步脚本按 `mod-kit/numbers-progress.json` 解析后生成数字。腰牌由实体总表和关卡访问表投影。有源树时在独立检出运行 `node scripts/sync-builtin-mods.mjs`，逐字比对汉宫内置关并执行 `node --test tests/canonAuthorityOverlay.test.mjs`。无源树时用同一测试从汉宫旧档还原六拍再套补丁，另对基线内置关执行 `applyTrackedCanonAuthorityOverlay` 和 `resolveAffinityTierRefs` 后逐字比对。此验证不覆盖原始源树重建。
+汉宫补丁表写 `affinity.tiers.trusted.0` 和 `affinity.tiers.acquainted.0`（与友善下限共源），同步脚本按 `mod-kit/numbers-progress.json` 解析后生成数字。腰牌由实体总表和关卡访问表投影。有源树时在独立检出运行 `node scripts/sync-builtin-mods.mjs`，逐字比对汉宫内置关并执行 `node --test tests/canonAuthorityOverlay.test.mjs`。无源树时用同一测试从汉宫旧档还原六拍再套补丁，另对基线内置关执行 `applyTrackedCanonAuthorityOverlay` 和 `resolveAffinityTierRefs` 后逐字比对。此验证不覆盖原始源树重建。
 
-`tests/hanCoup.test.mjs` 从正式汉线检查点离线走主轨，另读汉宫中途与汉线末档。单夜短行动对照只得 18，跨日最高正档模拟在第 17 次达到 82，不能据此断言一夜内正常游玩可达极高档。
+`tests/hanCoup.test.mjs` 从正式汉线检查点离线走主轨，另读汉宫中途与汉线末档。单夜短行动对照只得 18，跨日最高正档模拟第 5 次达 28，第 17 次由 72 到 80。此对照未验证真人单夜能否达到 20。

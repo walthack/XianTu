@@ -16,7 +16,7 @@ import { scenarioPlayerId } from '../playerIdentity';
 import { selfConsumableTarget } from '../selfConsumableIntent';
 import { getRegistryCanonicalId, isRegistryPerson } from '../characterResolver';
 import { tierOf } from '../affinityLadder';
-import { affinityBandLabel, affinityBandOf, resolveCharacterPhases } from '../characterPhases';
+import { attitudeLabelOf, affinityBandLabel, affinityBandOf, resolveCharacterPhases } from '../characterPhases';
 import { packText } from '@/modules/contentPacks';
 import { GAME_NUMBERS } from '../../sceneModule/numbers';
 
@@ -376,7 +376,7 @@ export function affinityPeopleOf(save: SaveData): AffinityPerson[] {
     const memories = (Array.isArray(profile?.记忆) ? profile.记忆 : []).filter((item): item is string => typeof item === 'string' && item.trim() !== '')
       .map(item => clip(item, cfg.memoryChars)).filter(item => !keyMemories.includes(item)).slice(-cfg.memories);
     return {
-      id: entry.id, name: entry.name, stance: `${tier.name}：${tier.gist}`, band: affinityBandLabel(affinityBandOf(favor)),
+      id: entry.id, name: entry.name, stance: attitudeLabelOf(entry.id, favor) ?? `${tier.name}：${tier.gist}`, band: affinityBandLabel(affinityBandOf(favor)),
       ...(phase.descriptions.length ? { phase: phase.descriptions.join('') } : {}),
       ...(leverage.length ? { leverage } : {}),
       ...(typeof profile?.与玩家关系 === 'string' && profile.与玩家关系 ? { relation: profile.与玩家关系 } : {}),

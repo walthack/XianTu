@@ -345,10 +345,13 @@ function repairPalaceContracts(rt: any) {
     if (!source?.playerCompletionContract || !event.playerCompletionContract) continue;
     if (!migrateBatch6TextContracts({ events: [event], eventActionStates: rt.eventActionStates }, [source])) {
       // 正式内置关另有一份已挂缺席动作的合同。未挂载和已挂载的进度不能混用。
-      const pair = CONTENT_PACKS.contractRevisions?.find(r => r.eventId === event.id)?.absenceMount;
-      if (!pair || ![pair.from, pair.to].includes(contractHash(event.playerCompletionContract))) continue;
+      const revision = CONTENT_PACKS.contractRevisions?.find(r => r.eventId === event.id);
+      const savedHash = contractHash(event.playerCompletionContract);
+      const prior = revision?.priorFrom === savedHash;
+      const pair = prior ? { from: savedHash, to: revision.to } : revision?.absenceMount;
+      if (!pair || ![pair.from, pair.to].includes(savedHash)) continue;
       const latest = structuredClone(source.playerCompletionContract);
-      mountAbsenceActionsOnMod({ scenario: { events: [{ id: source.id, playerCompletionContract: latest }] } });
+      if (!prior) mountAbsenceActionsOnMod({ scenario: { events: [{ id: source.id, playerCompletionContract: latest }] } });
       if (contractHash(latest) !== pair.to) continue;
       event.playerCompletionContract = latest;
       const state = rt.eventActionStates?.[event.id];

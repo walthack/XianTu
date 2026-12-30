@@ -1,5 +1,5 @@
 {
-  "version": "1c832178b65e9e42",
+  "version": "a13be61ec2475d48",
   "contracts": [
     {
       "meta": {
@@ -22117,6 +22117,42 @@
     "version": 1,
     "phases": [
       {
+        "id": "lv_zhi.attitude",
+        "actorId": "liuchao.character.lv_zhi",
+        "when": [],
+        "attitudeTiers": [
+          {
+            "min": -100,
+            "textId": "phase.lv_zhi.wary"
+          },
+          {
+            "min": 0,
+            "textId": "phase.lv_zhi.cold"
+          },
+          {
+            "min": 20,
+            "textId": "phase.lv_zhi.friendly"
+          },
+          {
+            "min": 50,
+            "textId": "phase.lv_zhi.private"
+          }
+        ]
+      },
+      {
+        "id": "lv_zhi.han_unsettled",
+        "actorId": "liuchao.character.lv_zhi",
+        "when": [
+          {
+            "path": "line.han.outcome",
+            "operator": "exists",
+            "negate": true
+          }
+        ],
+        "ceiling": 80,
+        "onAlreadyAbove": "keep"
+      },
+      {
         "id": "lv_zhi.coup",
         "actorId": "liuchao.character.lv_zhi",
         "stageId": "lyl.han_palace_endgame",
@@ -33039,6 +33075,10 @@
     "phase.leverage.court_intel": "宫中异动与内廷接应",
     "phase.leverage.north_palace_standdown": "北宫守军的动向",
     "phase.han_coup.closed": "宫变已经过去，当夜的约定已失效。",
+    "phase.lv_zhi.wary": "提防",
+    "phase.lv_zhi.cold": "初识（冷淡）",
+    "phase.lv_zhi.friendly": "友善",
+    "phase.lv_zhi.private": "私谊",
     "phase.lv_zhi.coup": "吕雉掌着北宫。私下可以谈利害，她不会因情分或私约退位、交出兵权或公开结盟。",
     "phase.lv_zhi.after_coup": "宫变已了，当夜的旧约已失效。太后吕雉仍掌实权，是程宗扬的政治对手。是否结盟取决于朝局和两人的私谊。",
     "scopedPlayerLine.lyl.event.han_palace_endgame_01_beat::advance_declared_objective": "我前往吕冀营帐查探情况",
@@ -35526,7 +35566,8 @@
     {
       "eventId": "lyl.event.han_palace_endgame_01_beat",
       "from": "4ecf863f",
-      "to": "913227c4"
+      "priorFrom": "913227c4",
+      "to": "f716e55f"
     },
     {
       "eventId": "lyl.event.han_palace_endgame_04_beat",

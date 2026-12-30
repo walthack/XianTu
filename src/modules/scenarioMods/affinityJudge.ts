@@ -412,7 +412,10 @@ function settleOne(save: SaveData, beat: JudgeBeatRecord, impact: AffinityImpact
   if (shaped.worn) return skip(impact, 'worn');
   const name = runtimeEntityName(runtime, id);
   const cap = affinityCapFor(id, typeof profile.与玩家关系 === 'string' ? profile.与玩家关系 : undefined, name, runtime)?.cap;
-  const { to, bound } = settleAffinityDelta(save, id, from, shaped.delta, { staticCap: cap });
+  // 裁判直接落账，不经过模型 add 的单次限幅。先按配置递减，再守同一上限。
+  const limit = GAME_NUMBERS.affinity.limits.perTurn;
+  const delta = Math.max(-limit, Math.min(limit, shaped.delta));
+  const { to, bound } = settleAffinityDelta(save, id, from, delta, { staticCap: cap });
   if (to === from) return skip(impact, bound === 'floor' ? 'floored' : 'capped');
 
   const turn = getNarrativeTurn(save);

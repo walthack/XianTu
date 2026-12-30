@@ -13,6 +13,8 @@ const R = await scenario('runtime'),
   Q = await scenario('questLog'),
   S = await scenario('storyContext'),
   { applyLoadRepairs } = await scenario('loadRepairs')
+const { applyGameNumbers, GAME_NUMBERS } = await loadTs('../src/modules/sceneModule/numbers.ts')
+const { formatRelationStance } = await scenario('relationStance')
 const { mountAbsenceActionsOnMod } = await scenario('absenceVariants')
 const mods = (await loadMainlineMods()).map((m) => mountAbsenceActionsOnMod(m))
 const id = 'liuchao.character.lv_zhi',
@@ -124,6 +126,7 @@ function finish(s) {
     if (rt(s).modId !== palace) {
       assert.equal(P.windowClosed(s, 'han_coup').closed, true)
       const phase = P.resolveCharacterPhases(s, id)
+      assert.equal(phase.ceiling, rt(s).flags['line.han.outcome'] === undefined ? 80 : 100)
       assert.match(phase.descriptions.join(''), /政治对手/)
       assert.deepEqual(phase.leverage, [])
       if (person(s)) {
@@ -140,6 +143,12 @@ function finish(s) {
   assert.ok(rt(end).completedEventIds.includes('lyg.event.han_succession_10_beat'))
   assert.equal(rt(end).flags['line.han.outcome'], 'resolved')
   assert.equal(npc(end).与玩家关系, '陌生人')
+  assert.equal(P.resolveCharacterPhases(end, id).ceiling, 100)
+  if (npc(end).好感度 === 80) {
+    const loaded = reload(end)
+    assert.equal(npc(loaded).好感度, 80)
+    assert.deepEqual(P.settleAffinityDelta(loaded, id, npc(loaded).好感度, 1), { to: 81 })
+  }
   return judgeLineOutcome(LINE_OUTCOME_JUDGEMENTS.han, rt(end), end)
 }
 test('汉宫真主轨：从零起步，普通路线、高档、长秋三选一、宫变后及相同评分事实', () =>
@@ -171,19 +180,17 @@ test('汉宫真主轨：从零起步，普通路线、高档、长秋三选一�
       if (k === 8) {
         assert.equal(npc(high).好感度, 46)
         let mid = take(take(structuredClone(high), 'hook_private_talk'), 'private_pact')
-        assert.ok(choices.every((c) => !options(mid).includes(c)))
+        assert.ok(choices.every((c) => options(mid).includes(c)))
         mid = take(take(mid, 'intel_movement'), 'stance_neutral')
         mid = take(to(mid, 4), 'check_ambush')
         mid = take(to(mid, 9), 'show_signal')
         assert.ok(knowledge(mid, 'check_ambush') && knowledge(mid, 'show_signal'))
       }
     }
-    assert.deepEqual(gains, [10, 5, 3, 0, 10, 5, 3, 0, 10, 5, 3, 0, 10, 5, 3, 0, 10])
-    assert.equal(npc(high).好感度, 82)
-    assert.ok(choices.every((c) => !options(high).includes(c)))
-    high = take(high, 'hook_private_talk')
-    assert.ok(choices.every((c) => !options(high).includes(c)))
-    high = take(high, 'private_pact')
+    assert.deepEqual(gains, [10, 5, 3, 0, 10, 5, 3, 0, 10, 5, 3, 0, 10, 5, 3, 0, 8])
+    assert.equal(npc(high).好感度, 80)
+    assert.equal(rt(high).affinityJudge.bounds.by[id].bound, 'ceiling')
+    assert.equal(npc(judge(structuredClone(high), 3)).好感度, 80)
     high = take(take(high, 'intel_movement'), 'stance_neutral')
     assert.deepEqual(
       options(high).filter((c) => choices.includes(c)),
@@ -247,7 +254,7 @@ test('汉宫真主轨：从零起步，普通路线、高档、长秋三选一�
       s = reload(step(s, mods, 140).save)
       assert.equal(P.windowClosed(s, 'han_coup').closed, true)
       assert.equal(status(s, 'north_neutral'), 'expired')
-      assert.equal(npc(s).好感度, 82)
+      assert.equal(npc(s).好感度, 80)
       assert.ok(knowledge(s, uses[i]))
       if (i === 1) assert.equal(s.角色.背包.物品[pass].数量, 1)
       assert.deepEqual(finish(structuredClone(s)), ordinary)
@@ -258,12 +265,12 @@ test('汉宫真主轨：从零起步，普通路线、高档、长秋三选一�
         s = until(s, (t) => !!person(t))
         assert.equal(status(s, 'north_neutral'), 'expired')
         for (const [tier, expected] of [
-          [-2, 77],
-          [1, 78],
-          [1, 79],
-          [3, 89],
+          [-2, 75],
+          [1, 76],
+          [1, 77],
+          [3, 80],
         ]) {
-          s = judge(s, tier, expected === 79 ? '一日' : '片刻')
+          s = judge(s, tier, expected === 77 ? '一日' : '片刻')
           assert.equal(npc(s).好感度, expected)
         }
         assert.equal(npc(s).与玩家关系, '陌生人')
@@ -350,21 +357,40 @@ test('生产窗口关停时撤下领取与兑现动作，不因跳过消费而�
       assert.equal(R.recordStoryEventStructuredAction(s, offer).attempted, false)
     }
   }))
-test('边界探针只测按钮条件，另由真主轨验证零起步。好感下降不撤回已选密约', () =>
+test('真主轨四档实时升降，19/20 无准备开关密约，探听与稳住仍为 40', () =>
   withFixedHost(() => {
     let s = enter()
-    const tier = read('../mod-kit/numbers-progress.json').affinity.tiers
-    npc(s).好感度 = tier.trusted[0] - 1
-    assert.ok(!options(s).includes('intel_movement'))
-    npc(s).好感度++
-    assert.ok(options(s).includes('intel_movement'))
-    s = take(take(s, 'hook_private_talk'), 'private_pact')
-    npc(s).好感度 = tier.sworn[0] - 1
-    assert.ok(!options(s).includes(choices[0]))
-    npc(s).好感度++
+    for (const [value, label] of [
+      [-1, '提防'], [0, '初识（冷淡）'], [19, '初识（冷淡）'], [20, '友善'],
+      [39, '友善'], [40, '友善'], [49, '友善'], [50, '私谊'], [80, '私谊'],
+      [49, '友善'], [19, '初识（冷淡）'], [-1, '提防'],
+    ]) {
+      npc(s).好感度 = value
+      assert.equal(person(s).stance, label)
+      const context = { favorability: value, gate: { characterId: id, standingOf: () => 'unknown' } }
+      assert.ok(formatRelationStance('吕雉', context).includes('当前对玩家：' + label + '（好感'))
+      assert.equal(npc(s).与玩家关系, '陌生人')
+      assert.deepEqual(options(s).filter(k => choices.includes(k)), value >= 20 ? choices : [])
+      for (const k of ['intel_movement', 'stance_neutral']) assert.equal(options(s).includes(k), value >= 40)
+    }
+    // 从零走正式裁判结算到 19，再以递减后的 +1 恰好跨入友善。
+    s = enter()
+    for (const tier of [3, 3, 2, 3, 2, -1]) s = judge(s, tier, '半日')
+    assert.equal(npc(s).好感度, 19)
+    assert.ok(choices.every(k => !options(s).includes(k)))
+    const prepared = take(take(structuredClone(s), 'hook_private_talk'), 'private_pact')
+    assert.equal(person(prepared).stance, '初识（冷淡）')
+    assert.ok(choices.every(k => !options(prepared).includes(k)))
+    s = judge(s, 1)
+    assert.equal(npc(s).好感度, 20)
+    const stale = actions(s).find(a => a.actionId === choices[0])
+    const dropped = judge(structuredClone(s), -1)
+    assert.equal(R.recordStoryEventStructuredAction(dropped, stale).attempted, false)
+    for (const choice of choices) assert.equal(status(take(structuredClone(s), choice), choice), 'available')
     s = take(s, choices[0])
     s = judge(s, -1)
-    assert.equal(npc(s).好感度, tier.sworn[0] - 2)
+    assert.equal(npc(s).好感度, 18)
+    assert.equal(person(s).stance, '初识（冷淡）')
     s = to(s, 4)
     assert.ok(options(s).includes('save_guard'))
     s = to(s, 9)
@@ -372,6 +398,60 @@ test('边界探针只测按钮条件，另由真主轨验证零起步。好感�
     assert.equal(status(s, 'guard_ready'), undefined)
     assert.ok(!options(s).includes('call_guard'))
   }))
+test('汉宫裁判调高基础分后仍守单次正负 15，重复收益按配置递减', () =>
+  withFixedHost(() => {
+    const start = enter()
+    const original = GAME_NUMBERS.affinity.judge.tierBase[3]
+    applyGameNumbers({ affinity: { judge: { tierBase: { 3: 24 } } } })
+    try {
+      const positive = judge(structuredClone(start), 3)
+      assert.equal(npc(positive).好感度, 15)
+      assert.equal(npc(judge(positive, 3)).好感度, 27)
+      assert.equal(npc(judge(start, -3)).好感度, -15)
+    } finally {
+      applyGameNumbers({ affinity: { judge: { tierBase: { 3: original } } } })
+    }
+  }))
+
+test('关窗不解除上限，汉线成败均解限，超出不积存', () =>
+  withFixedHost(() => {
+    let s = enter()
+    npc(s).好感度 = 79
+    s = judge(s, 3, '一日')
+    assert.equal(npc(s).好感度, 80)
+    assert.equal(npc(judge(structuredClone(s), -1)).好感度, 78)
+    for (const outcome of ['resolved', 'unresolved']) {
+      const copy = structuredClone(s)
+      rt(copy).flags['line.han.outcome'] = outcome
+      assert.equal(npc(copy).好感度, 80)
+      const after = judge(copy, 1)
+      assert.equal(npc(after).好感度, 82)
+      assert.equal(person(after).stance, '私谊')
+      assert.equal(npc(after).与玩家关系, '陌生人')
+    }
+  }))
+
+test('#325 的 01 旧合同和地图返回档迁移到纯好感门槛，保留准备记录', () =>
+  withFixedHost(() => {
+    const s = take(enter(), 'hook_private_talk')
+    npc(s).好感度 = 20
+    const contract = eventOf(s, 1).playerCompletionContract
+    for (const a of contract.actions.filter(a => choices.includes(a.id))) {
+      a.visibleWhen.find(c => c.path === 'favor.' + id).value = 80
+      a.requiresPreparation = ['hook_private_talk', 'private_pact']
+    }
+    const before = rt(s).eventActionStates[beat(1)]
+    before.contractHash = contractHash(contract)
+    assert.equal(before.contractHash, '913227c4')
+    s.系统.扩展.mapEntryResume = { entryId: 'old', runtime: structuredClone(rt(s)) }
+    const loaded = reload(reload(s))
+    for (const state of [rt(loaded), loaded.系统.扩展.mapEntryResume.runtime]) {
+      assert.deepEqual(state.eventActionStates[beat(1)], { ...before, contractHash: 'f716e55f' })
+      assert.equal(contractHash(state.events.find(e => e.id === beat(1)).playerCompletionContract), 'f716e55f')
+    }
+    assert.ok(choices.every(k => options(loaded).includes(k)))
+  }))
+
 test('校验拒绝缺失的兑现事实与未知窗口', async () => {
   const { validateScenarioMod } = await scenario('validator')
   const mod = structuredClone(mods.find((m) => m.manifest.id === palace))
