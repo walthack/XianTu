@@ -94,7 +94,7 @@ function backpackEntries(save: SaveData): Array<{ id: string; name: string; equi
 
 /** 校验用的完整名单：背包里的所有物品。 */
 export function freeActionItemIds(save: SaveData): Set<string> {
-  // 重要道具（R-009）不进可用物品清单：报了它的票按 item_unavailable 退回
+  // 重要道具（R-091）不进可用物品清单：报了它的票按 item_unavailable 退回
   return new Set(backpackEntries(save).map(entry => entry.id).filter(id => !isKeyItem(id)));
 }
 

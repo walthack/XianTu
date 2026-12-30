@@ -13,6 +13,8 @@ const ledger = await loadTs('../src/modules/scenarioMods/ledgerConditions.ts');
 const cards = await loadTs('../src/modules/scenarioMods/characterCardStates.ts');
 const rules = await loadTs('../src/modules/scenarioMods/playerLedgerRules.ts');
 const npcCard = await loadTs('../src/modules/scenarioMods/npcCardLayer.ts');
+const keyItems = await loadTs('../src/modules/scenarioMods/keyItems.ts');
+const itemProvenance = await loadTs('../src/modules/scenarioMods/itemProvenance.ts');
 const json = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 
 const KEY = 'lcq.item.yunwen_handkerchief';
@@ -88,19 +90,20 @@ test('三种档新旧条件对照：(1) 私定、未到舞都（读档补发之�
   }
 });
 
-test('读档补发：已私定旧档补发一件并写回执；没私定不发；已有的不重发；有回执但已不在背包也不重发；再读一次不变', () => {
+const R0 = { granted: 0, restored: 0, contracts: 0, definitions: 0, moved: 0 };
+test('读档补发：已私定旧档补发一件并写回执；没私定不发；已有的不重发；有回执但已不在背包 → 只放回实例、不新写回执；再读一次不变', () => {
   const save = trapSave({ vow: true, wudu: false });
-  assert.deepEqual(repairs.repairKeyItemGrants(save), { granted: 1, contracts: 0 });
+  assert.deepEqual(repairs.repairKeyItemGrants(save), { ...R0, granted: 1 });
   const rt = runtimeOf(save);
   assert.equal(save.角色.背包.物品[KEY].数量, 1);
   assert.equal(save.角色.背包.物品[KEY].名称, '云纹素帕');
   assert.deepEqual(rt.inventoryTransferReceipts.map(r => [r.transferId, r.itemId, r.sourceEventId, r.actionId]), [[`${VOW}.inventory.yunwen_handkerchief`, KEY, VOW, 'visit_yun_ruyao_before_jiangzhou']]);
   const snapshot = structuredClone(save);
-  assert.deepEqual(repairs.repairKeyItemGrants(save), { granted: 0, contracts: 0 });
+  assert.deepEqual(repairs.repairKeyItemGrants(save), R0);
   assert.deepEqual(save, snapshot, '再读一次不变');
 
   const none = trapSave({ vow: false, wudu: false });
-  assert.deepEqual(repairs.repairKeyItemGrants(none), { granted: 0, contracts: 0 });
+  assert.deepEqual(repairs.repairKeyItemGrants(none), R0);
   assert.deepEqual(none.角色.背包.物品, {});
 
   const held = trapSave({ vow: true, wudu: false });
@@ -109,19 +112,130 @@ test('读档补发：已私定旧档补发一件并写回执；没私定不发�
   assert.equal(held.角色.背包.物品[KEY].数量, 1);
 
   const receipted = trapSave({ vow: true, wudu: false });
-  runtimeOf(receipted).inventoryTransferReceipts = [{ transferId: 'x', itemId: KEY, itemName: '云纹素帕', quantity: 1, sourceEventId: VOW, actionId: 'a', outcome: 'success', settledAtTurn: 1 }];
-  assert.equal(repairs.repairKeyItemGrants(receipted).granted, 0);
-  assert.equal(receipted.角色.背包.物品[KEY], undefined);
+  const receipt = { transferId: 'x', itemId: KEY, itemName: '云纹素帕', quantity: 1, sourceEventId: VOW, actionId: 'a', outcome: 'success', settledAtTurn: 1 };
+  runtimeOf(receipted).inventoryTransferReceipts = [structuredClone(receipt)];
+  assert.deepEqual(repairs.repairKeyItemGrants(receipted), { ...R0, restored: 1 });
+  assert.equal(receipted.角色.背包.物品[KEY].数量, 1);
+  assert.equal(receipted.角色.背包.物品[KEY].物品ID, KEY);
+  assert.deepEqual(runtimeOf(receipted).inventoryTransferReceipts, [receipt], '回执原样，不新写');
+  const again = structuredClone(receipted);
+  assert.deepEqual(repairs.repairKeyItemGrants(receipted), R0);
+  assert.deepEqual(receipted, again, '再读一次不变');
+
+  // 场外结算／missed 的拍不算完成（口径同旧 done.*）：不补也不放回
+  for (const mark of [{ offscreenResolvedEventIds: [VOW] }, { missedEventIds: [VOW] }]) {
+    const off = trapSave({ vow: false, wudu: false });
+    Object.assign(runtimeOf(off), mark, { inventoryTransferReceipts: [structuredClone(receipt)] });
+    assert.deepEqual(repairs.repairKeyItemGrants(off), R0, JSON.stringify(mark));
+    assert.deepEqual(off.角色.背包.物品, {});
+  }
+});
+
+test('P0-1 数组形背包：六件物品的数组背包读档补发后七件都在，数量等字段原样；非对象元素丢弃', () => {
+  const save = trapSave({ vow: true, wudu: false });
+  const six = [1, 2, 3, 4, 5].map(i => ({ 物品ID: `test.item.${i}`, 名称: `物${i}`, 数量: i + 1, 描述: `d${i}` }));
+  six.push({ 名称: '无 id 旧物', 数量: 7 });
+  save.角色.背包.物品 = [...six, null, 'junk'];
+  assert.equal(repairs.repairKeyItemGrants(save).granted, 1);
+  const bag = save.角色.背包.物品;
+  assert.equal(Array.isArray(bag), false);
+  assert.equal(Object.keys(bag).length, 7);
+  for (const item of six) assert.deepEqual(Object.values(bag).find(row => row.名称 === item.名称), item);
+  assert.deepEqual(bag.legacy_5, six[5], '没有 物品ID 的用 legacy_<下标>');
+  assert.equal(bag[KEY].数量, 1);
+});
+
+test('P1-4 持有判据一致：{[id]:item}、[item]、{alias:item} 三种形状读档后人物卡、heldKeyItems、item.*.held 三处一致；别名与规范键并存数量取较大、不相加', () => {
+  const shapes = {
+    '{[id]:item}': () => ({ [KEY]: { 物品ID: KEY, 名称: '云纹素帕', 数量: 1 }, other: { 物品ID: 'other', 数量: 2 } }),
+    '[item]': () => [{ 物品ID: 'other', 数量: 2 }, { 物品ID: KEY, 名称: '云纹素帕', 数量: 1 }],
+    '{alias:item}': () => ({ 素帕: { 物品ID: KEY, 名称: '云纹素帕', 数量: 1 }, other: { 物品ID: 'other', 数量: 2 } }),
+  };
+  for (const [shape, items] of Object.entries(shapes)) {
+    const save = trapSave({ vow: true, wudu: false });
+    save.角色.背包.物品 = items();
+    repairs.repairKeyItemGrants(save);
+    const bag = save.角色.背包.物品;
+    assert.deepEqual(Object.keys(bag).sort(), [KEY, 'other'].sort(), shape);
+    assert.equal(bag.other.数量, 2, `${shape} 别的条目不动`);
+    assert.deepEqual(cards.characterCardExtras(save, YUN).keepsakes, ['云纹素帕'], `${shape} 人物卡`);
+    assert.deepEqual(keyItems.heldKeyItems(save).map(row => [row.key, row.itemId, row.quantity]), [[KEY, KEY, 1]], `${shape} heldKeyItems`);
+    assert.equal(itemProvenance.itemHeldNow(save, KEY), true, `${shape} item.*.held`);
+    assert.equal(runtimeOf(save).inventoryTransferReceipts?.length || 0, 0, `${shape} 已持有不补发`);
+  }
+  const both = trapSave({ vow: true, wudu: false });
+  both.角色.背包.物品 = { [KEY]: { 物品ID: KEY, 名称: '云纹素帕', 数量: 1 }, 素帕: { 物品ID: KEY, 名称: '云纹素帕', 数量: 2 } };
+  assert.equal(repairs.repairKeyItemGrants(both).moved, 1);
+  assert.deepEqual(both.角色.背包.物品, { [KEY]: { 物品ID: KEY, 名称: '云纹素帕', 数量: 2 } });
+  assert.equal(repairs.repairKeyItemGrants(both).moved, 0, '幂等');
+});
+
+test('P2-3 发放拍识别：带 skipWhen、带场外结算的拍不当来源；补合同只追加缺的那条转移，旧动作别的 outcomeEffects 保留', () => {
+  const base = structuredClone(stage09);
+  const sources = stages => keyItems.keyItemGrantSources(stages).map(row => row.eventId);
+  assert.deepEqual(sources([base]), [VOW]);
+  const skip = structuredClone(base); skip.scenario.events.find(e => e.id === VOW).skipWhen = [{ path: 'flags.x', operator: 'eq', value: true }];
+  assert.deepEqual(sources([skip]), []);
+  const off = structuredClone(base); off.scenario.events.find(e => e.id === VOW).offscreenResolution = { outcome: 'success', summary: 'x' };
+  assert.deepEqual(sources([off]), []);
+
+  const baked = structuredClone(stage09.scenario.events);
+  const other = { transferId: 'other.transfer', itemId: 'lcq.item.np006', quantity: 1 };
+  baked.find(e => e.id === VOW).playerCompletionContract.actions[0].outcomeEffects = { success: { inventoryTransfers: [other], note: 'keep' }, failure: { foo: 1 } };
+  const save = { 角色: { 背包: { 物品: {} } }, 世界: { 状态: { 剧本模组: { modId: VOW_STAGE, events: baked, chronicle: [], completedEventIds: [], flags: {}, canon: { items: [] } } } } };
+  assert.deepEqual(repairs.repairKeyItemGrants(save), { ...R0, contracts: 1, definitions: 1 });
+  const effects = runtimeOf(save).events.find(e => e.id === VOW).playerCompletionContract.actions[0].outcomeEffects;
+  assert.deepEqual(effects, { success: { inventoryTransfers: [other, { transferId: `${VOW}.inventory.yunwen_handkerchief`, itemId: KEY, quantity: 1 }], note: 'keep' }, failure: { foo: 1 } });
+});
+
+test('P2-1 已停在宋线小瀛洲关的旧档：嫁祸、放生池两拍烘焙的旧 done.* 条件按对照表精确换成新载体，补 playerVisibleHint；文字不动；地图暂存运行时同样处理；幂等', () => {
+  const OLD = { [`item.${KEY}.held`]: `done.${VOW}`, [`cardState.${STATE}`]: `done.${WUDU}` };
+  const legacyEvents = () => structuredClone(trap.scenario.events).map(event => FRAME_EVENTS.includes(event.id)
+    ? { ...event, narrativeVariants: event.narrativeVariants.map(({ playerVisibleHint, ...v }) => ({ ...v, when: v.when.map(c => ({ ...c, path: OLD[c.path] || c.path })) })) }
+    : event);
+  const save = trapSave({ vow: true, wudu: false });
+  runtimeOf(save).events = legacyEvents();
+  save.系统 = { 扩展: { mapEntryResume: { runtime: { modId: TRAP_STAGE, events: legacyEvents() } } } };
+  // 作者改过的写法（不在对照表）不动
+  const tampered = runtimeOf(save).events.find(e => e.id === 'lyl.event.song_ruyao_frame');
+  tampered.narrativeVariants[0].when[0].value = 'odd';
+  assert.equal(repairs.repairLegacyVariantConditions(save), 2 + 3, "本档 3 个带条件的变体去掉改过的 1 个，暂存 3 个");
+  for (const rt of [runtimeOf(save), save.系统.扩展.mapEntryResume.runtime]) {
+    for (const id of FRAME_EVENTS) {
+      const now = trap.scenario.events.find(e => e.id === id);
+      const saved = rt.events.find(e => e.id === id);
+      saved.narrativeVariants.forEach((v, i) => {
+        if (rt === runtimeOf(save) && v === tampered.narrativeVariants[0]) {
+          assert.deepEqual(v.when, [{ path: `done.${WUDU}`, operator: 'eq', value: 'odd' }], '对不上的不动');
+          return;
+        }
+        assert.deepEqual(v, now.narrativeVariants[i], `${id}#${i}`);
+      });
+    }
+  }
+  const snapshot = structuredClone(save);
+  assert.equal(repairs.repairLegacyVariantConditions(save), 0);
+  assert.deepEqual(save, snapshot, '幂等');
+  assert.match(readFileSync(new URL('../src/modules/scenarioMods/loadRepairs.ts', import.meta.url), 'utf8'), /\n  repairLegacyVariantConditions\(save\);\n/, 'applyLoadRepairs 接上了');
 });
 
 test('烘焙旧合同：停在 09 关、私定还没做、存档动作缺发放 → 读档补上内置关的 outcomeEffects；已有尝试的不动；幂等', () => {
   const baked = structuredClone(stage09.scenario.events);
   delete baked.find(e => e.id === VOW).playerCompletionContract.actions[0].outcomeEffects;
   const save = { 角色: { 背包: { 物品: {} } }, 世界: { 状态: { 剧本模组: { modId: VOW_STAGE, events: baked, chronicle: [], completedEventIds: [], flags: {} } } } };
-  assert.deepEqual(repairs.repairKeyItemGrants(save), { granted: 0, contracts: 1 });
+  assert.deepEqual(repairs.repairKeyItemGrants(save), { ...R0, contracts: 1, definitions: 1 });
+  assert.equal(runtimeOf(save).canon.items.filter(item => item.id === KEY).length, 1, '物品定义补进 canon.items');
   const action = runtimeOf(save).events.find(e => e.id === VOW).playerCompletionContract.actions[0];
   assert.equal(action.outcomeEffects.success.inventoryTransfers[0].itemId, KEY);
-  assert.deepEqual(repairs.repairKeyItemGrants(save), { granted: 0, contracts: 0 });
+  assert.deepEqual(repairs.repairKeyItemGrants(save), R0);
+
+  // 地图支线暂存的出发关：同样补合同与物品定义，不在那里补实例
+  const paused = { 角色: { 背包: { 物品: {} } }, 世界: { 状态: { 剧本模组: { modId: 'some.other.stage', events: [], chronicle: [], completedEventIds: [], flags: {} } } },
+    系统: { 扩展: { mapEntryResume: { runtime: { modId: VOW_STAGE, events: structuredClone(baked), chronicle: [], completedEventIds: [], flags: {}, canon: { items: [] } } } } } };
+  delete paused.系统.扩展.mapEntryResume.runtime.events.find(e => e.id === VOW).playerCompletionContract.actions[0].outcomeEffects;
+  assert.deepEqual(repairs.repairKeyItemGrants(paused), { ...R0, contracts: 1, definitions: 1 });
+  assert.equal(paused.系统.扩展.mapEntryResume.runtime.canon.items[0].id, KEY);
+  assert.deepEqual(paused.角色.背包.物品, {});
 
   const tried = structuredClone(save);
   delete runtimeOf(tried).events.find(e => e.id === VOW).playerCompletionContract.actions[0].outcomeEffects;

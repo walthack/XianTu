@@ -1,9 +1,11 @@
 /**
- * 重要道具（规则库 R-009，用户 2026-12-29 定）：物品表 keyItem: true 的物品不能交易、出售、赠送、丢弃，
+ * 重要道具（规则库 R-091 重要道具通用规则，用户 2026-12-29 定）：物品表 keyItem: true 的物品不能交易、出售、赠送、丢弃，
  * 剧情里的搜身／抢夺／没收也拿不走。所有会让背包里物品减少的结算处都调 isKeyItem，不各自读定义。
  * 变量调试面板（GameVariableSaveDataSection）是调试工具，不拦。
  */
 import { catalogItem } from './entityCatalog';
+import { toPath } from 'lodash';
+import type { SaveData } from '@/types/game';
 import { inventoryItemEntries } from './itemPresentation';
 
 /** 背包里重要道具的说明（与 STORY_ITEM_NOTE 并列）。 */
@@ -33,49 +35,103 @@ function inventoryInPayload(value: unknown, rest: string[]): unknown {
   return node;
 }
 
+/** 容器里重要道具各自的总数（键为 物品ID，没有就用键；只计数量 > 0）。 */
+function keyItemTotals(items: unknown): Map<string, number> {
+  const totals = new Map<string, number>();
+  for (const [key, item] of inventoryItemEntries(items)) {
+    const itemId = item.物品ID || key, quantity = Number(item.数量) || 0;
+    if (quantity > 0 && isKeyItem(itemId)) totals.set(itemId, (totals.get(itemId) || 0) + quantity);
+  }
+  return totals;
+}
+
+/** 值（或值里任一层对象）带着的重要道具 物品ID；没有返回 undefined。 */
+function carriedKeyItem(value: unknown, depth = 0): string | undefined {
+  if (!value || typeof value !== 'object' || depth > 4) return undefined;
+  const itemId = (value as { 物品ID?: unknown }).物品ID;
+  if (isKeyItem(itemId)) return itemId as string;
+  for (const child of Object.values(value as Record<string, unknown>)) {
+    const found = carriedKeyItem(child, depth + 1);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** 路径各段：执行器（lodash set/unset）用 _.toPath；AI 修档链按 . 切。两种切法连成点串后都要认。 */
+function dottedPaths(key: string): string[] {
+  return [...new Set([toPath(key).join('.'), key])];
+}
+
 /**
- * 模型指令会让背包里的重要道具消失或减少时返回拒绝原因，否则 null。不分剧本前缀。
- * 只看已在背包里的重要道具：delete 该条目（含子路径）、数量 set/add 成更小、物品ID 改掉、整条或祖先容器 set 覆盖后缺了它或数量变小。
+ * 模型指令（及 AI 修档指令）碰重要道具时返回拒绝原因，否则 null。不分剧本前缀（规则库 R-091；发放只走本地合同）：
+ * - 目标条目的键是重要道具 id、该条目现有实例的 物品ID 是重要道具、或写入的值带重要道具 物品ID → set/add/delete/pull/push 一律拒，
+ *   不论现在背包里有没有（既防拿走，也防凭空造出持有条件）；
+ * - 祖先容器（角色、角色.背包、角色.背包.物品）被 set：覆盖后每件重要道具的数量必须与现在完全相同；持有重要道具时 delete/pull 祖先容器拒。
  */
 export function keyItemCommandViolation(save: unknown, command: unknown): string | null {
   if (!command || typeof command !== 'object' || Array.isArray(command)) return null;
   const { action, key, value } = command as { action?: unknown; key?: unknown; value?: unknown };
   if (typeof key !== 'string' || !key) return null;
-  const held = heldKeyItems(save);
-  if (!held.length) return null;
-  const parts = key.split('.');
-  const reason = (name: string) => `重要道具「${name}」不能被拿走或减少（${KEY_ITEM_NOTE}）`;
-  const nameOf = (itemId: string) => catalogItem(itemId)?.name || itemId;
-  // 祖先容器：角色 / 角色.背包 / 角色.背包.物品
-  if (parts.length <= INVENTORY_ROOT.length && parts.every((token, i) => INVENTORY_ROOT[i] === token)) {
-    if (action === 'delete' || action === 'pull') return reason(nameOf(held[0].itemId));
-    if (action !== 'set') return null;
-    const payload = inventoryInPayload(value, INVENTORY_ROOT.slice(parts.length));
-    const next = new Map(inventoryItemEntries(payload).map(([k, item]) => [item.物品ID || k, Number(item.数量) || 0]));
-    const lost = held.find(row => (next.get(row.itemId) ?? 0) < row.quantity);
-    return lost ? reason(nameOf(lost.itemId)) : null;
+  const inventory = (save as { 角色?: { 背包?: { 物品?: unknown } } } | null | undefined)?.角色?.背包?.物品;
+  const reason = (itemId: string) => `重要道具「${catalogItem(itemId)?.name || itemId}」只由本地合同发放，不能被拿走、减少、改写或凭空写入（${KEY_ITEM_NOTE}）`;
+  const root = INVENTORY_ROOT.join('.');
+  for (const path of dottedPaths(key)) {
+    if (root === path || root.startsWith(`${path}.`)) {
+      const held = keyItemTotals(inventory);
+      if (action === 'delete' || action === 'pull') {
+        if (held.size) return reason([...held.keys()][0]);
+        continue;
+      }
+      if (action === 'set') {
+        const next = keyItemTotals(inventoryInPayload(value, INVENTORY_ROOT.slice(path.split('.').length)));
+        const changed = [...new Set([...held.keys(), ...next.keys()])].find(itemId => held.get(itemId) !== next.get(itemId));
+        if (changed) return reason(changed);
+        continue;
+      }
+      const carried = carriedKeyItem(value);
+      if (carried) return reason(carried);
+      continue;
+    }
+    if (!path.startsWith(`${root}.`)) continue;
+    const rest = path.slice(root.length + 1);
+    const parts = rest.split('.');
+    // 键本身是重要道具 id（物品 id 自带点号，逐个前缀试）
+    for (let i = 1; i <= parts.length; i++) {
+      const candidate = parts.slice(0, i).join('.');
+      if (isKeyItem(candidate)) return reason(candidate);
+    }
+    // 现有条目（别名键、数组下标）的实例是重要道具
+    for (const [entryKey, item] of inventoryItemEntries(inventory)) {
+      if ((rest === entryKey || rest.startsWith(`${entryKey}.`)) && isKeyItem(item.物品ID)) return reason(String(item.物品ID));
+    }
+    // 写入的值带重要道具 物品ID（整条写入，或单写 物品ID 字段）
+    const carried = carriedKeyItem(value);
+    if (carried) return reason(carried);
+    if (parts.at(-1) === '物品ID' && isKeyItem(value)) return reason(String(value));
   }
-  // 物品 id 自身带点号：按字符串前缀认条目
-  const prefix = `${INVENTORY_ROOT.join('.')}.`;
-  if (!key.startsWith(prefix)) return null;
-  const rest = key.slice(prefix.length);
-  const row = held.find(item => rest === item.key || rest.startsWith(`${item.key}.`));
-  if (!row) return null;
-  const field = rest === row.key ? [] : rest.slice(row.key.length + 1).split('.');
-  if (action === 'delete' || action === 'pull') return reason(nameOf(row.itemId));
-  if (!field.length) {
-    if (action !== 'set') return null;
-    const next = value as { 物品ID?: unknown; 数量?: unknown } | null;
-    const ok = !!next && typeof next === 'object' && (next.物品ID === undefined || next.物品ID === row.itemId) && (Number(next.数量) || 0) >= row.quantity;
-    return ok ? null : reason(nameOf(row.itemId));
-  }
-  if (field.length === 1 && field[0] === '数量') {
-    if (action === 'set' && !((Number(value) || 0) >= row.quantity)) return reason(nameOf(row.itemId));
-    if (action === 'add' && Number(value) < 0) return reason(nameOf(row.itemId));
-    return null;
-  }
-  if (field.length === 1 && field[0] === '物品ID' && action === 'set' && value !== row.itemId) return reason(nameOf(row.itemId));
   return null;
+}
+
+/**
+ * 读档规整（P1-4，幂等）：背包里实例 物品ID 是重要道具、键却不是这个 id 的条目（别名键、数组转换后的键）挪到规范键 角色.背包.物品[<id>]；
+ * 规范键上已有同一物品时数量取较大值、不相加。只动重要道具，别的条目不动。数组形背包里有重要道具时先无损转成对象。返回挪了几条。
+ */
+export function canonicalizeKeyItemEntries(save: unknown, toObject: (save: SaveData) => Record<string, Record<string, unknown>>): number {
+  const items = (save as { 角色?: { 背包?: { 物品?: unknown } } } | null | undefined)?.角色?.背包?.物品;
+  const strays = inventoryItemEntries(items).filter(([key, item]) => isKeyItem(item.物品ID) && key !== item.物品ID);
+  if (!strays.length) return 0;
+  const inventory = toObject(save as SaveData);
+  let moved = 0;
+  for (const [key, item] of Object.entries(inventory)) {
+    const itemId = item?.物品ID;
+    if (typeof itemId !== 'string' || key === itemId || !isKeyItem(itemId)) continue;
+    const existing = inventory[itemId];
+    const quantity = Math.max(Number(existing?.数量) || 0, Number(item.数量) || 0);
+    inventory[itemId] = { ...(existing || item), 数量: quantity };
+    delete inventory[key];
+    moved++;
+  }
+  return moved;
 }
 
 type StageLike = { manifest?: { id?: string }; scenario?: { events?: Array<Record<string, any>> } };
@@ -91,6 +147,8 @@ export function keyItemGrantSources(stages: readonly StageLike[]): KeyItemGrantS
     for (const event of stage?.scenario?.events || []) {
       const contract = event?.playerCompletionContract;
       if (contract?.kind !== 'objective_action' || contract.actions?.length !== 1) continue;
+      // 带 skipWhen（可能被跳过）或场外结算（到点按场外口吻落定、不经动作）的拍，「已完成」不等于「发放已发生」，不当来源
+      if (event.skipWhen?.length || event.offscreenResolution) continue;
       if (JSON.stringify(contract.settleOn || ['success']) !== JSON.stringify(['success'])) continue;
       const action = contract.actions[0];
       for (const transfer of action?.outcomeEffects?.success?.inventoryTransfers || []) {

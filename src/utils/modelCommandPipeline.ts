@@ -64,7 +64,7 @@ export async function validateModelCommandPipeline(commands: unknown[], saveData
   const { validateAndRepairCommandValue } = await import('./commandValueValidator');
 
   scenarioGuardResult.accepted.forEach((cmd, index) => {
-    // 重要道具（R-009）：不分剧本前缀，会让背包里的重要道具消失或减少的指令一律拒绝。放在剧本护栏之后，lcq.* 的整体拒绝原因不变。
+    // 重要道具（R-091）：不分剧本前缀，写重要道具条目（拿走、减少、改写、凭空写入）或覆盖祖先容器改变其数量的指令一律拒绝。放在剧本护栏之后，lcq.* 的整体拒绝原因不变。
     const keyItemViolation = keyItemCommandViolation(saveData, cmd);
     if (keyItemViolation) {
       rejectedCommands.push({ command: cmd, errors: [keyItemViolation] });

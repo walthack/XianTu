@@ -46,7 +46,7 @@ export function settleSelfConsumable(save: SaveData, input: string): SelfConsuma
   const runtime = (save as any)?.世界?.状态?.剧本模组;
   const target = runtime ? selfConsumableTarget(save, input) : undefined;
   const actor = target ? scenarioPlayerId(save) : undefined;
-  // 重要道具（R-009）不服下：按「没有对应物品」交回
+  // 重要道具（R-091）不服下：按「没有对应物品」交回
   if (!target || !actor || isKeyItem(target.itemId)) return undefined;
   const key = `${Number(runtime.worldTurn) || 0}:${String(input).trim()}`;
   if (runtime.selfConsumableReceipt?.key === key) return runtime.selfConsumableReceipt.result;

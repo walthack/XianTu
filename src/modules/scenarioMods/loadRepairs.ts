@@ -59,8 +59,8 @@ import shixiangAmbush from './builtins/data/lyg.shixiang_ambush.json';
 import ganluBian from './builtins/data/lyg.ganlu_bian.json';
 import { refreshAlgaeContract, syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
-import { heldKeyItems, keyItemGrantSources } from './keyItems';
-import { settleScenarioInventoryTransfers } from './inventoryTransactions';
+import { canonicalizeKeyItemEntries, keyItemGrantSources } from './keyItems';
+import { ensureInventory, restoreInventoryItem, settleScenarioInventoryTransfers } from './inventoryTransactions';
 import { orderedDoneEventIds } from './playerLedgerRules';
 import { catalogItem } from './entityCatalog';
 import { countryOf } from './travel/mapTravel';
@@ -392,8 +392,10 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   refreshAlgaeContract(save);
   // 跨关常驻的可选拍入口（藻丝取物、05b 驿馆会合）：旧档事件表缺的补上，已取过的按回执不补。
   syncPersistentLineEntries(save);
-  // 重要道具（R-009）：已做过发放拍却没拿到的旧档补发；存档里烘焙的旧合同缺发放的补上（见 repairKeyItemGrants）。
+  // 重要道具（R-091）：规范键规整、已做过发放拍却没拿到的旧档补发或放回；存档里烘焙的旧合同缺发放的补上（见 repairKeyItemGrants）。
   repairKeyItemGrants(save);
+  // 剧情变体换了读取载体的旧档（R-009 跨国硬因果须对玩家可见）：按对照表精确迁移条件（见 repairLegacyVariantConditions）。
+  repairLegacyVariantConditions(save);
   if (rt.sceneLedger) injuryStore(save);
   // 冰蛊等剧情来源状态：旧档停在 05/05b 时读档补挂（幂等）。
   const storyStatuses = syncStoryStatuses(save);
@@ -730,42 +732,105 @@ export function backfillSongDefeatVariants(rt: any): number {
 const KEY_ITEM_GRANT_STAGES: any[] = [sacredFruit, retreat, blackSea, afterfall, taiquanCore, changganInterlude, jiangzhouCounterwar, stage01, stage03, stage04b, stage05b, stage02, stage03b, stage04, stage07, stage08, stage09, stage10, stage11, linAnBridge, xiaoyingzhouTrap, luoyangCloudSecret, hanPalaceEndgame, changganBegins, stage05, stage06, taiquanExpedition, luoyangCoup, shixiangAmbush, ganluBian, ...(CONTENT_PACKS.stages || [])];
 
 /**
- * 读档修补（幂等）：
- * 1. 已完成发放拍（口径同 done.*：orderedDoneEventIds）、却既没有该物品回执也不在背包里的旧档 → 按内置关现值补发并写回执；
- * 2. 存档里烘焙的这一拍还没做、合同动作缺这条发放（旧事件定义）且还没有任何尝试 → 把内置关的 outcomeEffects 补进存档动作，做完当场就发。
- * 返回补发件数与补合同动作数。
+ * 读档修补（幂等；R-091 重要道具通用规则，R-009 跨国硬因果须对玩家可见）：
+ * 0. 背包里实例是重要道具、键不是规范 id 的条目挪到规范键（数组背包先无损转对象），见 canonicalizeKeyItemEntries；
+ * 1. 已完成发放拍（口径同 done.*：orderedDoneEventIds）而背包里没有：没有回执 → 按内置关现值补发并写回执；有回执 → 只把实例放回背包，不新写回执；
+ * 2. 存档里烘焙的这一拍还没做：合同动作缺这条发放且还没有任何尝试 → 只追加缺的那条 inventoryTransfers（其他 outcomeEffects 保留）；
+ *    并把物品定义补进 rt.canon.items（没有才加，取物品表现值），否则做完时结算查不到定义会静默跳过。
+ *    地图支线暂存的出发关（系统.扩展.mapEntryResume.runtime）同样补合同与物品定义，不在那里补实例。
+ * 返回补发件数、放回件数、补合同动作数、补物品定义数、挪到规范键条数。
  */
-export function repairKeyItemGrants(save: any, stages: readonly any[] = KEY_ITEM_GRANT_STAGES): { granted: number; contracts: number } {
+export function repairKeyItemGrants(save: any, stages: readonly any[] = KEY_ITEM_GRANT_STAGES): { granted: number; restored: number; contracts: number; definitions: number; moved: number } {
+  const result = { granted: 0, restored: 0, contracts: 0, definitions: 0, moved: 0 };
   const rt = (save as any)?.世界?.状态?.剧本模组;
-  if (!rt || typeof rt !== 'object') return { granted: 0, contracts: 0 };
+  if (!rt || typeof rt !== 'object') return result;
+  result.moved = canonicalizeKeyItemEntries(save, ensureInventory);
   const sources = keyItemGrantSources(stages);
-  if (!sources.length) return { granted: 0, contracts: 0 };
   const done = new Set(orderedDoneEventIds(rt));
-  let granted = 0, contracts = 0;
+  const patchContract = (runtime: any) => {
+    if (!runtime || typeof runtime !== 'object' || !Array.isArray(runtime.events)) return;
+    const finished = new Set(orderedDoneEventIds(runtime));
+    for (const source of sources) {
+      if (finished.has(source.eventId)) continue;
+      const saved = runtime.events.find((event: any) => event?.id === source.eventId);
+      const action = saved?.playerCompletionContract?.actions?.find((item: any) => item?.id === source.actionId);
+      if (!action) continue;
+      const transfers = action.outcomeEffects?.success?.inventoryTransfers;
+      if (!transfers?.some((t: any) => t?.itemId === source.itemId)) {
+        const state = runtime.eventActionStates?.[source.eventId];
+        if (state && ((state.attemptCount || 0) > 0 || state.preparations?.length || state.attempts?.length)) continue;
+        if (transfers !== undefined && !Array.isArray(transfers)) continue;
+        action.outcomeEffects ||= {};
+        action.outcomeEffects.success ||= {};
+        (action.outcomeEffects.success.inventoryTransfers ||= []).push({ transferId: source.transferId, itemId: source.itemId, quantity: source.quantity });
+        result.contracts++;
+      }
+      const item = catalogItem(source.itemId, source.stageId);
+      runtime.canon ||= {};
+      const items = (runtime.canon.items ||= []);
+      if (item && Array.isArray(items) && !items.some((entry: any) => entry?.id === source.itemId)) {
+        items.push(item);
+        result.definitions++;
+      }
+    }
+  };
   for (const source of sources) {
-    if (done.has(source.eventId)) {
-      const receipts = (rt.inventoryTransferReceipts ||= []) as Array<{ itemId?: string }>;
-      if (receipts.some(receipt => receipt?.itemId === source.itemId)) continue;
-      if (heldKeyItems(save).some(row => row.itemId === source.itemId)) continue;
-      const item = catalogItem(source.itemId);
-      if (!item) continue;
-      const settled = settleScenarioInventoryTransfers(save, { worldTurn: rt.worldTurn, inventoryTransferReceipts: receipts as any, canon: { items: [item] } },
-        { inventoryTransfers: [{ transferId: source.transferId, itemId: source.itemId, quantity: source.quantity }] },
-        { eventId: source.eventId, actionId: source.actionId, outcome: 'success' });
-      granted += settled.length;
+    if (!done.has(source.eventId)) continue;
+    const inventory = save?.角色?.背包?.物品;
+    if (Number(inventory && !Array.isArray(inventory) ? inventory[source.itemId]?.数量 : 0) > 0) continue;
+    const item = catalogItem(source.itemId);
+    if (!item) continue;
+    const receipts = (rt.inventoryTransferReceipts ||= []) as Array<{ itemId?: string }>;
+    if (receipts.some(receipt => receipt?.itemId === source.itemId)) {
+      if (restoreInventoryItem(save, item, source.quantity)) result.restored++;
       continue;
     }
-    const saved = Array.isArray(rt.events) ? rt.events.find((event: any) => event?.id === source.eventId) : undefined;
-    const action = saved?.playerCompletionContract?.actions?.find((item: any) => item?.id === source.actionId);
-    if (!action || action.outcomeEffects?.success?.inventoryTransfers?.some((t: any) => t?.itemId === source.itemId)) continue;
-    const state = rt.eventActionStates?.[source.eventId];
-    if (state && ((state.attemptCount || 0) > 0 || state.preparations?.length || state.attempts?.length)) continue;
-    const builtin = stages.find(stage => stage?.manifest?.id === source.stageId)?.scenario?.events?.find((event: any) => event?.id === source.eventId);
-    const effects = builtin?.playerCompletionContract?.actions?.[0]?.outcomeEffects;
-    if (!effects) continue;
-    action.outcomeEffects = structuredClone(effects);
-    contracts++;
+    const settled = settleScenarioInventoryTransfers(save, { worldTurn: rt.worldTurn, inventoryTransferReceipts: receipts as any, canon: { items: [item] } },
+      { inventoryTransfers: [{ transferId: source.transferId, itemId: source.itemId, quantity: source.quantity }] },
+      { eventId: source.eventId, actionId: source.actionId, outcome: 'success' });
+    result.granted += settled.length;
   }
-  if (granted || contracts) debugLog('save', `读档修补重要道具发放：补发 ${granted} 件，补合同 ${contracts} 处`, { modId: rt.modId, granted, contracts });
-  return { granted, contracts };
+  patchContract(rt);
+  patchContract(save?.系统?.扩展?.mapEntryResume?.runtime);
+  if (Object.values(result).some(Boolean)) debugLog('save', `读档修补重要道具：补发 ${result.granted} 件，放回 ${result.restored} 件，补合同 ${result.contracts} 处，补定义 ${result.definitions} 条，挪规范键 ${result.moved} 条`, { modId: rt.modId, ...result });
+  return result;
+}
+
+/**
+ * 内置关拍的 narrativeVariants 条件换了读取载体（V4：宋线嫁祸两拍从隐藏完成记录改读持有信物、人物卡状态），已在关里的旧档还烘焙着旧条件。
+ * 读档时按内置关现值逐个变体对：条件条数相同，不同的那几条都是对照表 legacyEventConditions.json 的 variantReplaced 里登记的「旧 → 新」（逐字段相等），
+ * 才把这几条换成新条件，并补上内置关现值的 playerVisibleHint（存档里没有时）；其余变体、文字、进度不动。对不上的不动。
+ * 地图支线暂存的出发关（系统.扩展.mapEntryResume.runtime）一并处理。返回换了几个变体。
+ */
+export function repairLegacyVariantConditions(save: any, stages: readonly any[] = KEY_ITEM_GRANT_STAGES): number {
+  const same = (a: any, b: any) => !!a && !!b && a.path === b.path && a.operator === b.operator && JSON.stringify(a.value) === JSON.stringify(b.value)
+    && Object.keys(a).length === Object.keys(b).length;
+  const pairs = ((legacyEventConditions as any).variantReplaced || []) as any[];
+  const legacy = (old: any, now: any) => pairs.some(pair => same(pair.from, old) && same(pair.to, now));
+  const align = (runtime: any): string[] => {
+    const stage = stages.find(item => item?.manifest?.id === runtime?.modId);
+    if (!stage || !Array.isArray(runtime.events)) return [];
+    const changed: string[] = [];
+    for (const source of stage.scenario.events as any[]) {
+      const saved = runtime.events.find((event: any) => event?.id === source.id);
+      const nowVariants: any[] = source.narrativeVariants || [];
+      const oldVariants: any[] | undefined = saved?.narrativeVariants;
+      if (!nowVariants.length || !Array.isArray(oldVariants) || oldVariants.length !== nowVariants.length) continue;
+      nowVariants.forEach((variant, index) => {
+        const old = oldVariants[index];
+        const now: any[] = variant.when || [];
+        if (!Array.isArray(old?.when) || old.when.length !== now.length) return;
+        if (now.every((condition, i) => same(condition, old.when[i])) || !now.every((condition, i) => same(condition, old.when[i]) || legacy(old.when[i], condition))) return;
+        old.when = old.when.map((condition: any, i: number) => legacy(condition, now[i]) ? structuredClone(now[i]) : condition);
+        if (variant.playerVisibleHint !== undefined && old.playerVisibleHint === undefined) old.playerVisibleHint = variant.playerVisibleHint;
+        changed.push(`${source.id}#${index}`);
+      });
+    }
+    return changed;
+  };
+  const here = align(save?.世界?.状态?.剧本模组);
+  const paused = align(save?.系统?.扩展?.mapEntryResume?.runtime);
+  const fixed = here.length + paused.length;
+  if (fixed) debugLog('save', `读档把剧情变体条件对齐到现行读取载体：${fixed} 个变体`, { here, paused });
+  return fixed;
 }
