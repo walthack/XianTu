@@ -121,10 +121,10 @@ test('分项状态确实表达了气血之外的效果：神志不清、五感�
   assert.deepEqual(Object.keys(impaired(['sight', 'hearing']).senses).sort(), ['hearing', 'sight'], '参数指明哪几识，只压这几识');
   assert.deepEqual(impaired(undefined).senses, {}, '没给参数时不凭空压任何一识');
   assert.ok(of('poisoned').appearance.includes('面色青灰') && of('poisoned').psyche < 0, '中毒带精神和外貌');
-  assert.equal(of('unconscious').consciousness, 'unconscious', '昏迷（未改动）按 downed 归最重档');
+  assert.equal(of('unconscious').consciousness, 'unconscious', '昏迷按 downed 归最重档');
 });
 
-test('既有状态只追加新维度：去掉新维度后与提交里的版本逐字相同（原有数值、note、来源文字含合规标记都没动）', () => {
+test('既有状态去掉新维度后与当前提交的目录一致', () => {
   const NEW_KINDS = ['psyche', 'sense', 'consciousness', 'restrict', 'appearance'];
   // 2026-10-19 整改按用户方案重写的条目（合并、补实效、去 provisional）与迁移表里删掉 / 并走的旧 id 不比。
   const REWORKED = new Set(['wound.external', 'wound.burn', 'wound.soul_aftershock', 'wound.soul', ...Object.keys(injuries.STATUS_MIGRATIONS)]);
@@ -135,14 +135,27 @@ test('既有状态只追加新维度：去掉新维度后与提交里的版本�
   const now = new Map(readJson('src/modules/sceneModule/contracts/statuses.json').map(d => [d.id, d]));
   for (const old of committed) if (!REWORKED.has(old.id)) assert.deepEqual(strip(now.get(old.id)), strip(old), old.id);
   for (const id of ['unconscious', 'paralyzed', 'acupoint.sealed', 'dying', 'drunk']) {
-    // 2026-10-19 用户指示（药品分级 B2）：heal 不再解濒死——dying 只改 remove（stabilize 降级 / revive 解除），其余字段（含合规标记）整条没动。
+    // 2026-10-19 用户指示（药品分级 B2）：heal 不再解濒死——dying 只改 remove（stabilize 降级 / revive 解除），其余字段照常比对。
     const omitRemove = d => id === 'dying' ? { ...d, remove: undefined } : d;
-    assert.deepEqual(omitRemove(now.get(id)), omitRemove(committed.find(d => d.id === id)), `${id}（含合规标记）整条没动`);
+    assert.deepEqual(omitRemove(now.get(id)), omitRemove(committed.find(d => d.id === id)), `${id} 与当前提交一致`);
   }
   assert.deepEqual(now.get('dying').remove.map(r => r.ref), ['stabilize', 'revive']);
 });
 
 // ───────── 角色身上按 id 写状态 ─────────
+test('结构化自由行动可为 NPC 挂载昏迷、被点穴和麻痹并按目录时间解除', () => {
+  for (const id of ['unconscious', 'acupoint.sealed', 'paralyzed']) {
+    const s = save([person(DUAN_QIANG, '段强')]);
+    assert.ok(apply.applyActorStatus(s, DUAN_QIANG, id).ok, id);
+    const [row] = rows(s, DUAN_QIANG);
+    assert.equal(row.statusId, id);
+    assert.equal(row.expiresAt - row.appliedAt, catalog(id).afterScene.minutes);
+    assert.deepEqual(s.角色.效果, []);
+    s.元数据.时间.日 += 1;
+    assert.deepEqual(injuries.pruneSceneInjuries(s).actors[DUAN_QIANG], []);
+  }
+});
+
 test('按角色 id 写状态：记录带效果快照、来源、有限时长，同一状态再写是刷新不是叠加，视图文字同步', () => {
   const s = save([person(DUAN_QIANG, '段强')]);
   const r = apply.applyActorStatus(s, DUAN_QIANG, 'mind.confused', { sourceId: 't1' });

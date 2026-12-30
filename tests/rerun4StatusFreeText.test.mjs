@@ -47,9 +47,47 @@ test('narrative-only statuses mount from the story text, not from the player cla
  assert.deepEqual(judge('你左臂骨裂，伤口血流不止。').sort(),['bleeding','fracture']);
 });
 
-test('compliance marks: 被点穴 / 麻痹 / 昏迷 are never mountable from free text (mark only, no new mechanism)',()=>{
- for(const id of ['acupoint.sealed','paralyzed','unconscious']){assert.equal(def(id).freeText,undefined,id);assert.match(def(id).source,/不得用于把强迫情节做成可玩内容/);}
- assert.deepEqual(judge('你被点了穴道，浑身发麻，随即昏迷不醒。','我被点了穴道'),[]);
+for(const [id,text,minutes,item] of [
+ ['unconscious','你昏迷不醒。',720,'antidote'],
+ ['acupoint.sealed','你被点了穴道。',120,'unseal'],
+ ['paralyzed','你浑身发麻。',720,'antidote'],
+]){
+ test(`${id}：自由输入正文挂载，到期或按道具标签解除后清除效果和账本`,()=>{
+  const s=save(),d=def(id);
+  assert.equal(d.freeText,'narrative');
+  assert.deepEqual(judge(text.replace('你','他')),[]);
+  mount(s,text);
+  assert.deepEqual(s.角色.效果.map(e=>[e.状态名称,e.持续时间分钟]),[[d.label,minutes]]);
+  const [row]=rt(s).sceneLedger.statusRecords.actors[HERO];
+  assert.equal(row.statusId,id);
+  assert.equal(row.expiresAt-row.appliedAt,minutes);
+
+  const treated=structuredClone(s);
+  assert.equal(injuries.removeSceneInjury(treated,{actorId:HERO},id,'item',item),true);
+  assert.deepEqual(treated.角色.效果,[]);
+  assert.deepEqual(rt(treated).sceneLedger.statusRecords.actors[HERO],[]);
+
+  minutesLater(s,minutes-1);updateStatusEffects(s);
+  assert.deepEqual(s.角色.效果.map(e=>e.状态名称),[d.label]);
+  assert.equal(injuries.pruneSceneInjuries(s).actors[HERO].length,1);
+  minutesLater(s,1);
+  assert.deepEqual(updateStatusEffects(s).removedEffects,[d.label]);
+  assert.deepEqual(injuries.pruneSceneInjuries(s).actors[HERO],[]);
+ });
+}
+
+test('输入阶段没有状态提案时仍按正文挂载，带入场内的被点穴两拍后解除',()=>{
+ const s=save(),c=makeContract();
+ const text='你被点了穴道，浑身发麻，随即昏迷不醒。';
+ free.mountFreeTextStatuses(s,structuredClone(s),text,'',{state:'resolved',evidenceScope:'input',statusIds:[]});
+ const state=mod.beginScene(c).state;
+ injuries.restoreSceneInjuries(s,c,state);
+ assert.deepEqual(state.statuses.pc.map(x=>x.id).sort(),['acupoint.sealed','paralyzed','unconscious']);
+ state.beat+=1;assert.deepEqual(mod.expireStatuses(state,c,undefined),[]);
+ state.beat+=1;assert.deepEqual(mod.expireStatuses(state,c,undefined).map(e=>e.status),['acupoint.sealed']);
+});
+
+test('自由文本挂载的状态均为通用档',()=>{
  for(const d of mod.STATUS_CATALOG.filter(d=>d.freeText))assert.equal(d.tier,'general',d.id);
 });
 

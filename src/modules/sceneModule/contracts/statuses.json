@@ -387,7 +387,7 @@
     "tier": "general",
     "cause": "combat",
     "kind": "debuff",
-    "source": "重伤、中毒、头部受击、药物（迷药昏倒并入此条）或神魂受创加重。合规标记：不得用于把强迫情节做成可玩内容。",
+    "source": "重伤、中毒、头部受击、药物（迷药昏倒并入此条）或神魂受创加重。",
     "effects": [
       {
         "kind": "downed"
@@ -410,7 +410,8 @@
     ],
     "afterScene": {
       "minutes": 720
-    }
+    },
+    "freeText": "narrative"
   },
   {
     "id": "poisoned",
@@ -903,7 +904,7 @@
     "tier": "general",
     "cause": "combat",
     "kind": "debuff",
-    "source": "被人以指力或重手封住穴道，身体或功力受制。合规标记：不得用于把强迫情节做成可玩内容。",
+    "source": "被人以指力或重手封住穴道，身体或功力受制。",
     "effects": [
       {
         "kind": "disadvantage",
@@ -937,7 +938,8 @@
     ],
     "afterScene": {
       "minutes": 120
-    }
+    },
+    "freeText": "narrative"
   },
   {
     "id": "paralyzed",
@@ -951,7 +953,7 @@
     "tier": "general",
     "cause": "item",
     "kind": "debuff",
-    "source": "麻药、带麻性的毒（蛇毒、毒虫）或击中麻筋，肢体失去知觉。合规标记：不得用于把强迫情节做成可玩内容。",
+    "source": "麻药、带麻性的毒（蛇毒、毒虫）或击中麻筋，肢体失去知觉。",
     "effects": [
       {
         "kind": "rollModifier",
@@ -976,7 +978,8 @@
     ],
     "afterScene": {
       "minutes": 720
-    }
+    },
+    "freeText": "narrative"
   },
   {
     "id": "qi.disordered",
