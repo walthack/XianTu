@@ -1,3 +1,7 @@
+import { PROVOKED_PREFIX } from '../contracts/provokedContract';
+import { settleFreeTurn, type CombatInput, type TurnReceipt } from '../freeTurn';
+import { askJudge, escalationRequest, turnRequest, validateEscalation, validateTurn, type CombatJudge, type EscalationVerdict, type JudgeFailure } from './combatJudge';
+import { closeProvoked } from './provokedClose';
 import { expireRareEncounters } from '@/modules/scenarioMods/rareEncounters';
 import { recordShiweimoEnding, F02_CONTRACT_ID } from '@/modules/scenarioMods/shiweimoRescue';
 import { GAME_NUMBERS } from '../numbers';
@@ -41,6 +45,8 @@ import { combatLoseHeadline, combatResult, withCombatHeadline, writeCombatResult
 import { logEvent } from '@/modules/diagnostics/log';
 
 export interface HostDeps {
+  /** 旧布尔入口接收回合制原话时也必须明确指定模式和裁判。需要完整回执时直接调 submitJudgedTurn。 */
+  turnJudge?: { mode: CombatInput['mode']; judge: CombatJudge };
   persist: (save: SaveData) => Promise<void>;
   askIntent?: (request: ModelRequest) => Promise<string>;
   /** signal：场面描写超出 combat.narrationBudget 时掐断请求。 */
@@ -89,6 +95,77 @@ function appendHistory(save: SaveData, text: string, playerText = '', image?: st
   acknowledgeStageEntryPresentation(save,runtimeOf(save)?.modId);
   const rows = history(save); rows.push({ type: 'gm', role: 'assistant', content: text, time: '', userIntent: playerText, actionOptions: [], ...(image ? { image } : {}) }); return rows.length - 1;
 }
+export type JudgeDeps = HostDeps & { judge: CombatJudge };
+export type OpenReceipt = JudgeFailure | { ok: true; opened: boolean; verdict: EscalationVerdict };
+
+/** 非战斗态独立入口。opened 为真时，调用方不再结算原自由行动票（主面板接线属 PR3b）。 */
+export async function openProvokedScene(source: SaveData, input: CombatInput, deps: JudgeDeps): Promise<OpenReceipt> {
+  input = { ...input };
+  const initial = cloneSave(source);
+  if (activeScene(initial)) return { ok: false, code: 'scene_changed', input };
+  const request = escalationRequest(initial, input);
+  const answer = await askJudge(request, deps.judge, validateEscalation);
+  checkAbort(deps);
+  if (!answer.ok) return answer;
+  const { verdict, contract: c } = answer.value;
+  if (!c) return { ok: true, opened: false, verdict };
+  if (deps.beforeCombat && GAME_NUMBERS.combat.preBattleSave.enabled) {
+    try { await deps.beforeCombat(source); }
+    catch (error) { logError('LCQ-SAV-021', error, { detail: { contractId: c.meta.id } }); }
+  }
+  checkAbort(deps);
+  const save = cloneSave(source), ext = readExt(save);
+  if (ext.active || runtimeOf(save).worldTurn !== runtimeOf(initial).worldTurn ||
+      JSON.stringify(escalationRequest(save, input)) !== JSON.stringify(request))
+    return { ok: false, code: 'scene_changed', input };
+  const { state } = beginScene(c, { loadout: moveLoadoutOf(save) });
+  snapshotLevels(save, c, state, { preservePresence: true });
+  restoreSceneInjuries(save, c, state);
+  ext.active = newActive({
+    contractId: c.meta.id, eventId: '', actionId: c.meta.hook.actionId!, origin: 'player_initiated',
+    playerLine: input.text, provoked: { ...verdict, input }, state,
+    narrativeIndex: appendHistory(save, [verdict.context, verdict.winCondition].filter(Boolean).join('\n'), input.text),
+  });
+  writeExt(save, ext);
+  await deps.persist(save);
+  return { ok: true, opened: true, verdict };
+}
+
+/** 回合制自由输入直接交裁判。当前已有待确认单时由调用方先确认或撤回，避免覆盖读档续打的单子。 */
+export async function submitJudgedTurn(source: SaveData, input: CombatInput, deps: JudgeDeps):
+  Promise<JudgeFailure | { ok: true; receipt: TurnReceipt }> {
+  input = { ...input };
+  const initial = cloneSave(source), prior = activeScene(initial);
+  const c = prior && sceneContractById(prior.contractId);
+  if (!prior || !c || prior.phase !== 'fighting' || prior.state.status !== 'engaged' || prior.state.playMode !== 'turn_menu' || prior.pending || prior.choice)
+    return { ok: false, code: 'scene_changed', input };
+  const answer = await askJudge(turnRequest(c, prior, input), deps.judge, validateTurn);
+  checkAbort(deps);
+  if (!answer.ok) return answer;
+  const save = cloneSave(source), ext = readExt(save), a = ext.active;
+  if (!a || runtimeOf(save).worldTurn !== runtimeOf(initial).worldTurn || JSON.stringify(a) !== JSON.stringify(prior))
+    return { ok: false, code: 'scene_changed', input };
+  alignContract(save, a, c);
+  // 因子只从存档与合同取，原话不传给旧识别、因子选取、固定回复或日志分类器。
+  const receipt = settleFreeTurn(c, a.state, sceneContext(save, c), input, answer.value);
+  syncSceneStatuses(save, c, a.state);
+  if (settleDownedAfterHostSync(c, a.state)) receipt.outcome = a.state.outcome;
+  if (receipt.verdict.consumeBeat) {
+    runtimeOf(save).worldTurn++;
+    checkBeatLimit(c, a.state);
+  }
+  a.last = null;
+  a.notice = '';
+  const text = [receipt.effect.text, receipt.effect.cost.text].filter(Boolean).join('\n');
+  // actionGate 也以叙事条数计回合。免拍回应保存在 freeTurns，直接由回执展示。
+  if (receipt.verdict.consumeBeat) a.narrativeIndex = appendHistory(save, text, input.text);
+  writeExt(save, ext);
+  await deps.persist(save);
+  checkAbort(deps);
+  if (a.state.outcome) await closeHost(save, ext, c, deps);
+  return { ok: true, receipt };
+}
+
 export function sceneCandidate(save: SaveData, selected?: { eventId?: string; actionId?: string }): { contract: Contract; selection: ScenarioEventActionSelection } | undefined {
   if (!sceneModuleEnabled()) return undefined;
   const actions = getCurrentStoryEventActions(save);
@@ -120,7 +197,7 @@ export function hostNeeded(save: SaveData, selected?: { eventId?: string; action
 export function sceneBrief(save: SaveData): string {
   const a=activeScene(save), c=a && sceneContractById(a.contractId);
   if(!a || !c)return '';
-  const lines=[c.objective.phases?.find(phase => evalExpr(phase.when,c,a.state))?.text || c.objective.text];
+  const lines=[a.provoked?.winCondition || c.objective.phases?.find(phase => evalExpr(phase.when,c,a.state))?.text || c.objective.text];
   for(const party of c.parties.filter(p=>a.state.present[p.id]!==false && !p.absent || a.state.present[p.id]===true)) {
     if(a.state.departed.includes(party.id))continue;
     const tracks=(party.tracks||[]).map(track=>{
@@ -158,7 +235,16 @@ function stagePending(a: ActiveScene, c: Contract, context: ReturnType<typeof sc
 }
 /** Single input gate. It returns true even for clarification; never leaks an unresolved scene to the story engine. */
 export async function submitSceneInput(source: SaveData, text: string, deps: HostDeps, selected?: {eventId?:string;actionId?:string}): Promise<boolean> {
-  const save=cloneSave(source); expireRareEncounters(save); const ext=cloneSave(readExt(save)); let a=ext.active;
+  const save=cloneSave(source), ext=cloneSave(readExt(save)); let a=ext.active;
+  if (a?.state.playMode === 'turn_menu' && a.state.status === 'engaged') {
+    // 不让缺失适配器或坏回包的原话掉回旧识别，也不返回 false 让外层拿同一句推进剧情。
+    if (!deps.turnJudge) throw Object.assign(new Error('scene_judge_required'), { text });
+    const { mode, judge } = deps.turnJudge;
+    const result = await submitJudgedTurn(source, { mode, text }, { ...deps, judge });
+    if (!result.ok) throw Object.assign(new Error(result.code), result);
+    return true;
+  }
+  expireRareEncounters(save);
   if (!a) {
     const candidate=sceneCandidate(save,selected); if(!candidate)return false;
     const {contract:c,selection}=candidate;
@@ -350,6 +436,11 @@ function terminalLines(save:SaveData,c:Contract,writeBack:ReturnType<typeof clos
 async function closeHost(save:SaveData,ext:ReturnType<typeof readExt>,c:Contract,deps:HostDeps):Promise<void> {
   const a=ext.active!;const closed=closeScene(c,a.state,sceneContext(save,c));
   if(closed.writeBack.violations.redLines.length || closed.writeBack.violations.afterState.length)throw new Error('场面红线校验未过，未推进剧情');
+  if (c.meta.id.startsWith(PROVOKED_PREFIX)) {
+    closeProvoked(save, ext, c, closed, terminalLines(save, c, closed.writeBack), text => appendHistory(save, text));
+    await deps.persist(save);
+    return;
+  }
   // 作者没写败局分支的战斗拍打输＝游戏结束，日志标明这一拍缺败局分支（用户 2026-11-02 拍板⑤）。
   applyCombatDefeatPolicy(c,closed.writeBack.outcome,a.eventId,a.actionId);
   a.state=closed.state;a.phase='closing';a.closing={text:renderRefs(closed.writeBack.closingText||closed.writeBack.memoryNote,runtimeOf(save)),outcome:closed.writeBack.outcome.kind,reason:closed.writeBack.outcome.reason};

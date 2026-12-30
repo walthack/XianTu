@@ -455,20 +455,45 @@ export function confirmAction(contract: Contract, stateIn: SceneState, planIn: A
   const auditKeep = GAME_NUMBERS.sceneDefaults.auditKeep;
   if (state.audit.length > auditKeep) state.audit.splice(0, state.audit.length - auditKeep);
 
+  finishActionPhase(contract, state, ctx, result, { defensePenalty: ev.goal.defensePenalty });
+  result.warn = state.status === 'engaged' ? assessDanger(contract, state, ctx) : 'none';
+
+  const parts = [
+    `${ev.goal.label || ev.goal.text || ev.goal.id}→${TIER_LABELS[tier]}`,
+    ...result.claims.filter(c => c.realized).map(c => `${partyDisplay(contract, c.party)}${c.label}`),
+    ...result.enemy.map(r => `${r.label}${r.outcome === 'hit' ? '命中' : '被挡'}${partyDisplay(contract, r.target)}`),
+    ...result.assist.filter(a => a.applied).map(a => `${partyDisplay(contract, a.party)}助战:${a.label}`),
+    ...(result.fumble ? [`后果:${result.fumble.text || result.fumble.entry}`] : []),
+  ];
+  pushDigest(state, settings, `第${result.beat}拍 ${parts.join('；')}`);
+  return { state, result };
+}
+
+// 点招与裁判输入共用胜负检查、敌方出手和回合时钟。免骰不必伪造 BeatResult。
+export type ActionPhase = Pick<BeatResult, 'events' | 'statusEvents' | 'assist' | 'enemy' | 'enemyTruncated' | 'timeout' | 'outcome'>;
+
+export function finishActionPhase(contract: Contract, state: SceneState, ctx: SceneContext, result: ActionPhase,
+  { defensePenalty, consumeBeat = true, reactions }: { defensePenalty?: number; consumeBeat?: boolean; reactions?: string[] }): void {
+  const statusEvents = result.statusEvents;
   // 8) 玩家这一动作之后：先看败，再看胜
   const ended = (): boolean => {
     if (isLost(contract, state, ctx)) { decide(contract, state, 'lose', '败局条件成立'); return true; }
     if (isWon(contract, state, ctx)) { decide(contract, state, 'win', '胜利条件成立'); return true; }
     return false;
   };
-  result.events.push(...fireConditionalEvents(contract,state,ctx,'afterAction'));
-  if (!ended()) {
+  if (consumeBeat) result.events.push(...fireConditionalEvents(contract,state,ctx,'afterAction'));
+  if (!ended() && consumeBeat) {
     // 8.5) 助战者的每拍自动技能（敌方出手之前结算，态势本拍即生效）
     result.assist = resolveAssistSkills(contract, state, ctx);
   }
   if (state.status === 'engaged' && !ended()) {
     // 9) 敌方出手
-    const phase = resolveEnemyPhase(contract, state, { ...ctx, playerDefense: (ctx.playerDefense || 0) + (ev.goal.defensePenalty || 0), ...(ctx.playerDefenseParts ? { playerDefenseParts: [...ctx.playerDefenseParts, { key: 'goal', value: ev.goal.defensePenalty || 0 }] } : {}) }, (phase,actionId) => {
+    const defense = defensePenalty === undefined ? ctx : {
+      ...ctx, playerDefense: ctx.playerDefense === undefined ? defensePenalty : ctx.playerDefense + defensePenalty,
+      playerDefenseParts: ctx.playerDefenseParts?.concat({ key: 'goal', value: defensePenalty }),
+    };
+    const enemyContract = reactions ? { ...contract, enemyActions: contract.enemyActions?.filter(row => reactions.includes(row.id)) } : contract;
+    const phase = resolveEnemyPhase(enemyContract, state, defense, (phase,actionId) => {
       const fired=fireConditionalEvents(contract,state,ctx,phase,actionId);
       result.events.push(...fired);
       return fired.length>0 && ended();
@@ -476,7 +501,7 @@ export function confirmAction(contract: Contract, stateIn: SceneState, planIn: A
     result.enemy = phase.rolls;
     result.enemyTruncated = phase.truncated;
     statusEvents.push(...phase.statusEvents);
-    if (!ended()) {
+    if (!ended() && consumeBeat) {
       // 10) 一拍结束：到期移除；检查拍数；进入下一拍
       statusEvents.push(...expireStatuses(state, contract, ctx));
       state.tags = state.tags.filter(tag => tag.expiresBeat === null || tag.expiresBeat > state.beat);
@@ -499,17 +524,6 @@ export function confirmAction(contract: Contract, stateIn: SceneState, planIn: A
   }
   if (state.status !== 'engaged') state.tags = state.tags.filter(tag => tag.id !== 'edge');
   result.outcome = state.outcome;
-  result.warn = state.status === 'engaged' ? assessDanger(contract, state, ctx) : 'none';
-
-  const parts = [
-    `${ev.goal.label || ev.goal.text || ev.goal.id}→${TIER_LABELS[tier]}`,
-    ...result.claims.filter(c => c.realized > 0).map(c => `${partyDisplay(contract, c.party)}${c.label}`),
-    ...result.enemy.map(r => `${r.label}${r.outcome === 'hit' ? '命中' : '被挡'}${partyDisplay(contract, r.target)}`),
-    ...result.assist.filter(a => a.applied).map(a => `${partyDisplay(contract, a.party)}助战:${a.label}`),
-    ...(result.fumble ? [`后果:${result.fumble.text || result.fumble.entry}`] : []),
-  ];
-  pushDigest(state, settings, `第${result.beat}拍 ${parts.join('；')}`);
-  return { state, result };
 }
 
 function clockTimeout(contract: Contract, state: SceneState): ({ type: 'close'; as: SceneOutcome['kind'] } | { type: 'continue'; events?: FixedEventEffect[]; text?: string }) | null {
@@ -720,8 +734,9 @@ export function closeScene(contract: Contract, stateIn: SceneState, ctx: SceneCo
   const label = outcome.kind === 'win' ? '胜' : outcome.kind === 'lose' ? '败' : '超时收束';
   // 赢了之后战后休整会清掉的轻伤（numbers combat.woundRules.afterWin，宿主写回时清）不算“留下的状态”。
   const lasting = outcome.kind === 'win' ? persistent.filter(p => !afterWinClears(contract, p.party, p.status)) : persistent;
+  const beats = state.freeTurns ? state.counters.actions : state.audit.length;
   const memoryNote = [
-    `${contract.objective.text}：${label}（共 ${state.audit.length} 拍行动）。`,
+    `${contract.objective.text}：${label}（共 ${beats} 拍行动）。`,
     lasting.length ? `留下的状态：${lasting.map(p => `${partyDisplay(contract, p.party)}${p.label}`).join('、')}。` : '',
     state.credits.length ? `玩家有 ${state.credits.length} 次大成功的功劳。` : '',
   ].filter(Boolean).join('');
@@ -733,7 +748,7 @@ export function closeScene(contract: Contract, stateIn: SceneState, ctx: SceneCo
   return {
     state,
     writeBack: {
-      outcome, beats: state.audit.length, finalStates, statusEvents, persistent, costs, rewards: branch.rewards || [], flags: { ...(branch.flags || {}) },
+      outcome, beats, finalStates, statusEvents, persistent, costs, rewards: branch.rewards || [], flags: { ...(branch.flags || {}) },
       next: branch.next ?? null, credits: state.credits, closingText: branch.text, events, violations, memoryNote,
     },
   };

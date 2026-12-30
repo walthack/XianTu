@@ -8,6 +8,7 @@ import { BUILTIN_STATUSES, STATUS_CATALOG } from '../statuses';
 import { GAME_NUMBERS, applyGameNumbers } from '../numbers';
 import { lintContract } from '../lint';
 import type { Contract, StatusDef } from '../types';
+import { PROVOKED_PREFIX, instantiateProvokedContract } from './provokedContract';
 import { RANDOM_CONTRACT_PREFIX, instantiateRandomContract } from './randomContract';
 
 function withSharedStatuses(raw: unknown): Contract {
@@ -38,6 +39,7 @@ export function sceneContractForEvent(eventId: string | undefined, flags: Record
 
 export function sceneContractById(id: string | undefined): Contract | undefined {
   if (!id) return undefined;
+  if (id.startsWith(PROVOKED_PREFIX)) return instantiateProvokedContract(id);
   // 随机遇敌合同不在注册表里，按 id 实例化（randomContract.ts）。
   return SCENE_CONTRACTS.find(contract => contract.meta.id === id) || (id.startsWith(RANDOM_CONTRACT_PREFIX) ? instantiateRandomContract(id) : undefined);
 }
