@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPinia, setActivePinia } from 'pinia';
 import { computed, reactive } from 'vue';
-import { load, makeSave, mods, runtimeOf, ticket, WANG_ZHE, profileOf } from './freeActionFixture.mjs';
+import { load, makeSave, mods, runtimeOf, ticket, WANG_ZHE, NING_YU, itemEntry, profileOf } from './freeActionFixture.mjs';
 
 const { useGameStateStore } = await load('../src/stores/gameStateStore.ts');
 const { createPanelCombatHost, PanelCheckpointError } = await load('../src/components/dashboard/panelCombatHost.ts');
@@ -376,7 +376,7 @@ test('候选接管时隐藏模式，初始化失败释放 busy，会话存储拒
 });
 
 // 执行实际面板的发送、出票、确认、续执行和 finally。模型、存储和与本例无关的展示模块离线替代。
-async function ordinaryPanel({ switchSlot = false } = {}) {
+async function ordinaryPanel({ line = text, response = intent } = {}) {
   const { readFileSync } = await import('node:fs');
   const ts = (await import('typescript')).default;
   const file = readFileSync(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
@@ -399,20 +399,23 @@ async function ordinaryPanel({ switchSlot = false } = {}) {
     sceneModuleEnabled: () => true, sceneGenerationId: () => 'offline',
     transport: { runGameModelModule: async () => {
       calls.push('judge');
-      if (switchSlot) h.live.存档槽位 = '二';
-      return { raw: JSON.stringify({ combat: { ...combat, escalate: false }, intent }) };
+      return { raw: JSON.stringify({ combat: { ...combat, opponents: [], evidence: line.trim(), escalate: false }, intent: response }) };
     } },
     hasActiveCharacter: cell(true), isAIProcessing: { get value() { return h.live.busy; } },
     uiStore: { get isAIProcessing() { return h.live.busy; }, setAIProcessing(value) { h.live.busy = value; },
       setStreamingContent: noop, setCurrentGenerationId: noop, resetStreamingState: noop },
     turnLedger: {}, beginTurn: noop, signalTurnComplete: noop, currentDiagnosticTurnId: noop,
     persistAIProcessingState: noop, sealDiagnosticTurn: noop, beginBeatStallProbe: noop, finishBeatStallProbe: noop,
-    aiResetToken: 0, inputText: cell(text), combatMode: cell('dialogue'), selectedScenarioEngineAction: cell(null),
+    aiResetToken: 0, inputText: cell(line), combatMode: cell('dialogue'), selectedScenarioEngineAction: cell(null),
     lastSelectedActionOption: cell(''), keyBeatConfirmedByCard: false, scenarioGameOver: cell(null),
     playtestFinished: cell(false), intentHoldMessage: cell(''), freeActionReceipts: cell([]),
     branchDecision: cell(null), pendingJudgement, selectedCultivationTime: cell(null), refreshPendingJudgement,
     toast: Object.fromEntries(['info','success','warning','error'].map(k => [k, m => messages.push([k,m])])),
-    actionQueue: { pendingActions: [], getActionPrompt: () => '', clearActions: () => calls.push('clear') },
+    actionQueue: {
+      pendingActions: [], getActionPrompt: () => '',
+      clearActions() { calls.push('clear'); this.pendingActions = []; },
+      removeAction(id) { this.pendingActions = this.pendingActions.filter(row => row.id !== id); },
+    },
     resolveBeatText: noop, stageDepartureOffer: cell(null), reconcileNaturalIntentMetadata: noop,
     BUILTIN_SCENARIO_MODS: [], applyBeatDeadlines: noop, calculateAgeFromBirthdate: () => 20,
     resolveStoryEventActionFromText: noop, resolveWuyuanOpenWorldSelectionFromText: noop,
@@ -420,7 +423,7 @@ async function ordinaryPanel({ switchSlot = false } = {}) {
     isKeyBeatCardAction: noop, BAIHU_GAMBLE_REFUSAL_SOURCE: 'gamble', resolveBaihuGambleRefusalFromText: noop,
     explorationContractJudgement: noop, takeBeatOpenWorldJudgement: noop, isBeatJudgedOpenWorldAction: noop,
     beatOpenWorldOutcomeSettles: noop, freeActionOwnsText: noop, prepareBeatDeadlineTurn: noop,
-    renderSelfConsumableReceipt: noop, inventoryCounts: noop, settleSelfConsumable: noop, renderInventoryBlock: () => '', renderReceipts: empty,
+    ...mods.facts, ...await load('../src/modules/scenarioMods/freeAction/selfConsumable.ts'),
     affinityBoundSeq: noop, questGuideOn: cell(false), judgementPromptLabels: () => ({}),
     cultivationProgressNote: noop, JUDGEMENT_RECEIPT_NO_COPY: '', mapPreparation: noop,
     nextTick: async fn => fn?.(), adjustTextareaHeight: noop, inputRef: cell(null), yieldBackgroundAudit: noop,
@@ -444,12 +447,12 @@ async function ordinaryPanel({ switchSlot = false } = {}) {
     } },
   };
   const api = Function(...Object.keys(context), compiled + '\nreturn {sendMessage, executePendingJudgement};')(...Object.values(context));
-  await api.sendMessage();
   return { ...h, ...api, calls, messages, saves, context, pendingJudgement };
 }
 
 test('未升级交回主干发卡与确认，复用同一意图，备份、结算、叙事和清队列各一次', async () => {
   const h = await ordinaryPanel();
+  await h.sendMessage();
   const card = h.pendingJudgement.value;
   assert.ok(card, JSON.stringify(h.messages));
   assert.equal(card.authorityReceipt.kind, 'free_action_judgement');
@@ -469,11 +472,66 @@ test('未升级交回主干发卡与确认，复用同一意图，备份、结�
   assert.deepEqual(h.backups, []);
 });
 
-test('等待未升级裁决时切档，旧输入不进入新档普通流程', async () => {
-  const h = await ordinaryPanel({ switchSlot: true });
+test('裁判已返回未升级，交回普通流程前切档，旧输入不进入新档', async () => {
+  const h = await ordinaryPanel();
+  // 在战斗宿主结束、sendMessage 尚未恢复执行的交界处切档。
+  h.context.uiStore.setAIProcessing = value => {
+    h.live.busy = value;
+    if (!value) h.live.存档槽位 = '二';
+  };
+  await h.sendMessage();
+  assert.equal(h.live.存档槽位, '二');
   assert.deepEqual(h.calls, ['judge']);
   assert.equal(h.pendingJudgement.value, null);
   assert.deepEqual(h.saves, []);
   assert.deepEqual(h.writes, []);
   assert.deepEqual(h.backups, []);
+});
+
+test('免骰赠礼写入中断，主干发送流程不会提前移除尚未结算的用药', async () => {
+  const line = '我把金钗送给凝羽', itemId = 'test.item.gift';
+  const gift = ticket('give', 'gift', NING_YU, { itemId, evidence: '金钗送给凝羽' });
+  const h = await ordinaryPanel({ line, response: { ...intent, tickets: [gift] } });
+  h.game.loadFromSaveData(makeSave({ present: [NING_YU], favor: { [NING_YU]: 30 }, items: { [itemId]: itemEntry(itemId) } }));
+  const use = { id: 'dose', type: 'use', itemId: 'lcq.item.np013', quantity: 1 };
+  h.context.actionQueue.pendingActions.push(use);
+  h.context.actionQueue.getActionPrompt = () => '使用朱箓蛇丹';
+  h.context.characterStore.saveCurrentGame = async options => {
+    assert.equal(options, undefined);
+    if (!h.read().角色.背包.物品[itemId]) throw Error('赠礼写入中断');
+  };
+  await assert.rejects(h.sendMessage(), /赠礼写入中断/);
+  assert.deepEqual(h.calls, ['judge', '上次对话']);
+  assert.deepEqual(h.context.actionQueue.pendingActions, [use]);
+  assert.equal(runtimeOf(h.read()).buttonUseReceipt, undefined);
+  assert.deepEqual(h.writes, []);
+});
+
+test('IndexedDB 默认在 put 成功时返回，战斗断点等提交并报告 put 后的事务中止', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ts = (await import('typescript')).default;
+  const file = readFileSync(new URL('../src/utils/indexedDBManager.ts', import.meta.url), 'utf8');
+  const block = file.slice(file.indexOf('export async function saveData('), file.indexOf('export async function saveCharacters('));
+  const compiled = ts.transpile(block.replace('export ', ''), { target: ts.ScriptTarget.ESNext });
+  for (const result of ['default', 'commit', 'abort']) {
+    const request = {};
+    const transaction = { objectStore: () => ({ put: () => request }) };
+    const open = async () => ({ transaction: () => transaction });
+    const write = Function('openDatabase', 'STORE_NAME', compiled + '\nreturn saveData;')(open, 'test');
+    let finished = false;
+    const pending = write('slot', {}, { localOnly: true, ...(result === 'default' ? {} : { waitForCommit: true }) })
+      .then(() => { finished = true; });
+    await new Promise(resolve => setImmediate(resolve));
+    request.onsuccess?.();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(finished, result === 'default');
+    if (result === 'abort') {
+      transaction.onabort();
+      await assert.rejects(pending, /事务中止/);
+    } else {
+      if (result === 'commit') transaction.oncomplete();
+      await pending;
+      assert.ok(finished);
+    }
+  }
 });
