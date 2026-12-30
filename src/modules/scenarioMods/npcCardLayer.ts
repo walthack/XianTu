@@ -23,6 +23,7 @@ import { GATE_NOTE_TAGS, applyRelationGate, gateRelationClauses, relationStandin
 import { formatAffinityCap } from './affinityCaps';
 import { getRegistryBorrowedOwnerId, getRegistrySpeechStyleById } from './characterResolver';
 import { appearanceTagsOf } from './actorStatusRead';
+import { characterCardExtras } from './characterCardStates';
 import {
   BOTTOMLINE_HIDDEN_NOTE,
   formatLoadBearingProtection,
@@ -111,6 +112,10 @@ export function readNpcCard(saveData: SaveData, characterId: string): NpcCard | 
   const bottom = notes.find(note => note.startsWith('【底线】'));
   if (bottom) lines.push(shouldRevealBottomLine(fav, label) ? clip(bottom, cfg.noteChars) : BOTTOMLINE_HIDDEN_NOTE);
   if (loadBearingCharacterIds(runtime).has(characterId)) lines.push(formatLoadBearingProtection([character.name]));
+  // 人物卡可见状态与主角身上此人给的信物（R-091），有才加；取数与玩家人物卡同一函数
+  const extras = characterCardExtras(saveData, characterId);
+  const extraParts = [extras.states.length ? `状态：${extras.states.join('、')}` : '', extras.keepsakes.length ? `所持信物（在主角身上）：${extras.keepsakes.join('、')}` : ''].filter(Boolean);
+  if (extraParts.length) lines.push(clip(extraParts.join('；'), cfg.noteChars));
   const memories = (Array.isArray(record?.记忆) ? record.记忆 : []).slice(-cfg.maxMemories)
     .map((memory: unknown) => clip(memory, cfg.memoryChars)).filter(Boolean);
   if (memories.length) lines.push(`最近记忆：${memories.join('；')}`);

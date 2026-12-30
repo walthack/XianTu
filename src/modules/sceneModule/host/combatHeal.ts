@@ -8,6 +8,7 @@ import type { SceneState } from '../types';
 import { GAME_NUMBERS } from '../numbers';
 import { contentDefinition } from '@/modules/scenarioMods/entityCatalog';
 import { itemTierOf } from '@/modules/scenarioMods/itemGrades';
+import { isKeyItem } from '@/modules/scenarioMods/keyItems';
 
 const cfg = () => (GAME_NUMBERS.combat as any).heal;
 
@@ -17,6 +18,8 @@ export function healItemById(save: SaveData, id: string): HealItem | undefined {
   const row = (save as any)?.角色?.背包?.物品?.[id];
   const name = String(row?.名称 || (contentDefinition('item', id) as any)?.name || '');
   if (!name || !(Number(row?.数量) > 0)) return undefined;
+  // 重要道具（R-091）不当药用掉
+  if (isKeyItem(row?.物品ID || id)) return undefined;
   if (!((contentDefinition('item', id) as any)?.effectTags as string[] || []).some(t => (cfg().itemTags as string[]).includes(t))) return undefined;
   return { itemId: id, name, tier: itemTierOf((contentDefinition('item', id) as any)?.grade)?.name || '凡品' };
 }

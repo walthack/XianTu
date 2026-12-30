@@ -20686,7 +20686,10 @@
       ["item","lcq.item.nh_coral_iron_ore","definition.description",[],"被珊瑚覆盖的海底寒铁，质地锋锐，要锻造后才能用。"],
       ["item","lcq.item.nh_venom_bat_wing","aliases",[],"毒蝠翼膜"],
       ["item","lcq.item.nh_venom_bat_wing","definition.name",[],"毒蝠翼膜"],
-      ["item","lcq.item.nh_venom_bat_wing","definition.description",[],"无毛毒蝙蝠身上割下的一片翼膜，薄而韧，带着腥气。"]
+      ["item","lcq.item.nh_venom_bat_wing","definition.description",[],"无毛毒蝙蝠身上割下的一片翼膜，薄而韧，带着腥气。"],
+      ["item","lcq.item.yunwen_handkerchief","aliases",[],"云纹素帕"],
+      ["item","lcq.item.yunwen_handkerchief","definition.name",[],"云纹素帕"],
+      ["item","lcq.item.yunwen_handkerchief","definition.description",[],"一方素绢帕子，绣着淡淡的云纹，隐隐带着药草香。寒夜私定那晚，云如瑶交到你手里的信物。"]
     ],
     "mod-kit/entity-catalog/locations.json":[
       ["location","lyl.location.qilifang","aliases",[],"liuchao.location.qilifang"],
@@ -23512,7 +23515,8 @@
       ["location","lyl.location.luoyang","aliases",[],"liuchao.location.luoyang"],
       ["location","lyl.location.nangong","aliases",[],"liuchao.location.nangong"],
       ["location","lyl.location.qilifang","aliases",[],"liuchao.location.qilifang"],
-      ["location","lyl.location.zhaoyang_palace","aliases",[],"liuchao.location.zhaoyang_hall"]
+      ["location","lyl.location.zhaoyang_palace","aliases",[],"liuchao.location.zhaoyang_hall"],
+      ["item","lcq.item.yunwen_handkerchief","aliases",[],"云纹素帕"]
     ],
     "src/modules/contentPacks/packs/characters/profiles.json":[
       ["stance","liuchao.character.xiao_zi","stance.constant",[],"智商与信息始终压制主角：她永远先看穿一步，且乐于让他误以为是自己想到的。"],

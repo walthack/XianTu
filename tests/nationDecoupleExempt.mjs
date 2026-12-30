@@ -9,8 +9,19 @@ export const DECOUPLED_EVENT_IDS = new Set([
 ]);
 const DROPPED_PREFILL = { 'liuchao.character.yun_ru_yao': null, 'liuchao.character.bai_nichang': null, 'liuchao.character.yang_yuhuan': '暧昧接触', 'liuchao.character.yin_fulan': '被控制' };
 
+// 2026-12-30 V4 定情信物（规则库 R-009、R-091，用户 2026-12-29 定）：宋线嫁祸两拍的说法条件只换读取载体（隐藏完成记录 → 背包信物、人物卡状态），
+// 并按 variantGateRatchet 给读信物的说法补了检查用的 playerVisibleHint。新旧两边都把条件换回旧路径、摘掉 playerVisibleHint 再比；别的字段照旧逐字比。
+// 现在的条件与三种档的新旧对照由 tests/keepsakeFrame.test.mjs 钉。
+const V4_READ_CARRIER = { 'item.lcq.item.yunwen_handkerchief.held': 'done.lcq.event.yun_ruyao_private_vow', 'cardState.liuchao.cardstate.yun_ru_yao_wudu_reunion': 'done.lyl.event.han_wudu_bingsi' };
+const V4_EVENT_IDS = new Set(['lyl.event.xiaoyingzhou_blacksea_trap_09_beat', 'lyl.event.song_ruyao_frame']);
+function sansV4ReadCarrier(event) {
+  if (!event || !V4_EVENT_IDS.has(event.id) || !Array.isArray(event.narrativeVariants)) return event;
+  return { ...event, narrativeVariants: event.narrativeVariants.map(({ playerVisibleHint: _h, ...variant }) => ({ ...variant, when: (variant.when || []).map(c => ({ ...c, path: V4_READ_CARRIER[c.path] || c.path })) })) };
+}
+
 /** 解耦过的拍去掉文字字段再比；别的拍原样返回。 */
 export function sansDecoupledText(event) {
+  event = sansV4ReadCarrier(event);
   if (!event || !DECOUPLED_EVENT_IDS.has(event.id)) return event;
   const { name: _n, description: _d, axisBeat: _b, objective: _o, ...rest } = event;
   const contract = rest.playerCompletionContract;

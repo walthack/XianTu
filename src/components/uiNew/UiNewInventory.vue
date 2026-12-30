@@ -102,6 +102,7 @@ import type { Item } from '@/types/game';
 import { uiNewPhone } from '@/composables/uiNew';
 import { itemGlyph, itemActions, categoryTabs, emptyInventoryText, type InventoryActionKey } from './inventoryView';
 import { STORY_ITEM_NOTE } from '@/modules/scenarioMods/itemPresentation';
+import { isKeyItem, KEY_ITEM_NOTE } from '@/modules/scenarioMods/keyItems';
 
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
@@ -160,7 +161,7 @@ const extraLines = computed(() => {
   const panel = p.value;
   if (!item || !panel) return [] as string[];
   const lines: string[] = [];
-  if (panel.isStoryItem(item)) lines.push(t(STORY_ITEM_NOTE));
+  if (panel.isStoryItem(item)) lines.push(t(isKeyItem(item.物品ID) ? KEY_ITEM_NOTE : STORY_ITEM_NOTE));
   const fmt = (v: unknown) => (typeof v === 'string' ? v : panel.formatItemAttributes(v as Record<string, unknown>));
   if (item.类型 === '功法') {
     if (item.功法效果) lines.push(`${t('功法效果:')} ${formatTechniqueEffects(item.功法效果)}`);
