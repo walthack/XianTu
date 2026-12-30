@@ -291,7 +291,11 @@ export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promis
   });
   confirmations.set(pending, task);
   try { await task; }
-  catch (error) { if (!persisted) confirmations.delete(pending); throw error; }
+  catch (error) {
+    // lcq-allow: 这里只在首次持久化前失败时解除防重放限制，错误原样抛给调用方。
+    if (!persisted) confirmations.delete(pending);
+    throw error;
+  }
 }
 const confirmations = new WeakMap<PendingAction, Promise<void>>();
 
