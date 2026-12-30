@@ -75,6 +75,8 @@ export interface SliceTuning {
     assault: { hpLoss: { none: number; pass_neutral: number; guards_intact: number }; dc: number; standdownDc: number; failHalf: number };
   };
   social: { verifyDelaySlots: number; critFailAffinity: number; exposedLieAffinity: number };
+  /** 按人物的态度档：只看当前好感值。tiers 由低到高，首档没有下限，其余取「≥ min」；cap＝这一窗口内的好感上限（超出作废）。 */
+  attitude?: Record<string, { cap: number; tiers: { key: string; label: string; min?: number }[] }>;
   /** 主库自由行动的只读投影（第三批甲）：variants＝切片的 e_variant → 主库「类.变体」；damageFacts＝许伤害落账的事实档；captureFacts＝算「擒住」的事实档。整段撤掉＝不用投影。 */
   freeAction?: { variants: Record<string, string>; damageFacts: string[]; captureFacts: string[] };
 }
@@ -97,6 +99,9 @@ export function validateTuning(t: SliceTuning | undefined, ref = 'default'): str
   const mul = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 1;
   need(mul(t.battle?.damageUp?.offBalance) && mul(t.battle?.damageUp?.great), 'battle.damageUp 的 offBalance、great 须是不小于 1 的数');
   need(int(t.social?.verifyDelaySlots, 1), 'social.verifyDelaySlots 须是正整数');
+  for (const [who, a] of Object.entries(t.attitude || {}))
+    need(Number.isInteger(a.cap) && a.tiers?.length > 0 && a.tiers.every((x, i) => x.key && x.label && (i ? Number.isInteger(x.min) && (i < 2 || x.min! > a.tiers[i - 1].min!) : x.min === undefined)) && a.cap >= a.tiers.at(-1)!.min!,
+      `attitude.${who} 的档位下限须由低到高、首档不设下限，上限不低于最高档下限`);
   need(Number.isFinite(t.battle?.alliesHpRatio) && t.battle.alliesHpRatio > 0 && t.battle.alliesHpRatio <= 1, 'battle.alliesHpRatio 须在 (0, 1] 内');
   need(int(t.battle?.ttlMax, 1), 'battle.ttlMax 须是正整数');
   need(int(t.battle?.statusTtlMax, 1), 'battle.statusTtlMax 须是正整数');
@@ -193,14 +198,20 @@ export function validateScope(mods: readonly ScenarioMod[], scenes = SCENES): st
     const data = scenes[sc.id];
     if (!data) { bad.push(`${sc.id}：缺场面数据`); continue; }
     if (data.aidChoice) {
-      const choice = data.aidChoice as { stage: number; minBand: string; requiresTracks: string[]; options: { id: string }[] };
+      const choice = data.aidChoice as { stage: number; minTier: string; options: { id: string }[] };
       const presets = data.presets as { band: string }[];
       const tracks = (data.tracks as { list: { key: string; requires?: string[]; stages?: number[] }[] })?.list || [];
+      const next = (data.tracks as { next?: Record<string, { line?: string; dm?: string; night?: string }> })?.next || {};
+      const tierKeys = (TUNING.default.attitude?.[data.npc as string]?.tiers || []).map(t => t.key);
+      const stages = data.stages as { arrival?: { benefitTier?: string }; attitudes?: Json; attitudeByTier?: Record<string, string> }[];
+      if (!tierKeys.length || !tierKeys.includes(choice.minTier) || !tierKeys.every(k => next[k]?.line && next[k]?.dm && next[k]?.night) ||
+          stages.some(st => (st.arrival?.benefitTier && !tierKeys.includes(st.arrival.benefitTier)) ||
+            (st.attitudes && !tierKeys.every(k => Object.hasOwn(st.attitudes as object, st.attitudeByTier?.[k] ?? '')))))
+        bad.push(`${sc.id}：态度档配置错误`);
       const hasTrack = (key: string) => tracks.some(t => t.key === key);
       const picks = new Set(choice.options?.map(o => o.id));
-      if (!sc.acts[choice.stage]?.private || choice.minBand !== 'veryHigh' || choice.options?.length !== 3 ||
+      if (!sc.acts[choice.stage]?.private || choice.options?.length !== 3 ||
           !['pre_fortify', 'palace_pass', 'north_standdown'].every(k => picks.has(k)) ||
-          !choice.requiresTracks?.length || !choice.requiresTracks.every(hasTrack) ||
           tracks.some(t => t.requires?.some(k => !hasTrack(k)) || t.stages?.some(i => !data.stages[i])))
         bad.push(`${sc.id}：暗助选择或暗轨前置配置错误`);
       if (presets?.map(p => p.band).join(',') !== 'low,neutral,high,veryHigh') bad.push(`${sc.id}：起始情分预设错误`);
@@ -357,9 +368,9 @@ export function createSliceSource(options: SliceSourceOptions = {}) {
       checkModifier: (value: number): number => bandCheckModifier(value),
       label: (band: AffinityBandId): string => affinityBandLabel(band),
     },
-    /** 好感落账的方向性区间：切片首版没有人物阶段，只有全局范围；返回的 bound 标明这一下被上限还是下限截住。 */
+    /** 好感落账的方向性区间：切片首版没有人物阶段，只有全局范围与调参表里按人物的窗口上限（cap）；返回的 bound 标明这一下被上限还是下限截住。 */
     bounds: {
-      apply: (from: number, delta: number) => applyDirectionalBounds(from, delta, { floor: AFFINITY_MIN, ceiling: AFFINITY_MAX }),
+      apply: (from: number, delta: number, cap = AFFINITY_MAX) => applyDirectionalBounds(from, delta, { floor: AFFINITY_MIN, ceiling: Math.min(cap, AFFINITY_MAX) }),
     },
 
     /** 四档判定：切片阈值覆盖主仓默认，再交主仓的 resolveCheck。grounded 只影响自然 20 的开关。 */

@@ -120,6 +120,17 @@
    "critFailAffinity": 2,
    "exposedLieAffinity": 10
   },
+  "attitude": {
+   "lv_zhi": {
+    "cap": 80,
+    "tiers": [
+     { "key": "sour", "label": "提防" },
+     { "key": "cold", "label": "初识（冷淡）", "min": 0 },
+     { "key": "warm", "label": "友善", "min": 20 },
+     { "key": "ally", "label": "私谊", "min": 50 }
+    ]
+   }
+  },
   "freeAction": {
    "variants": {
     "attack": "physical.attack",
