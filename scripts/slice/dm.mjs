@@ -1974,7 +1974,9 @@ export function createDm(deps) {
   //   · 玩家原话、选定对象、局面快照都不变；每次重试在请求末尾附一条纠错说明（第几次、上次的故障类别、违反了协议的哪几项），所以与上一次请求不同；
   //   · 实际外发次数统一计入 tuning.json 的 judge.retryBudget（含云端自动降级到本机的那一次）；玩家选的云端同路重试仍不合格，换本机再试；本机失败也不提前退出；
   //   · 预算耗尽才报系统错误（不耗回合、不动骰、不跑执笔，原话由前端保留），绝不要求玩家改写，也不当成乱码。
-  //   · 效果有误先纠错，保留可执行的首份判定。自报 forced 后锁定分类，最多再纠错一次。
+  //   · 效果有误先纠错，保留可执行的首份判定。
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
+  // 裁判自报 forced 后锁定分类，最多再纠错一次。
   // 缓存键＝账本版本＋输入摘要＋对象＋协议版本＋发布摘要：协议或发布一变，旧票不会被当成新票执行。故障与不确定的读法不进缓存（由调用方决定写不写）
   const judgeFails = new Map(); // 同一局面同一原话的连续失败次数（跨原样重提累计，成功后归零）：只进审计
   async function askJudge(S, sc, input, want, cx, target, side, build, revision) {
@@ -2216,7 +2218,9 @@ export function createDm(deps) {
     return reconcile.length ? { reconcile } : {};
   };
   const planKey = (S,sc,plan) => JSON.stringify({
-    ...cardFor(S,sc,plan), actionId:"", forced:plan.forced,
+    ...cardFor(S,sc,plan), actionId:"",
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
+    forced:plan.forced, // 重建判定卡时一并核对分类，防止沿用分类已变的旧卡。
     effects:OUTCOMES.map(tier => effectsFor(plan, tier)), impact:plan.impact, tracks:plan.tracks, dropped:dropsOf(plan),
   });
   const youLine = (plan) => (plan.side ? `对${plan.side.name}：${plan.input}` : plan.input);

@@ -242,10 +242,18 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   const failure = { ...failedContact(T3.nextJudge), p_impacts: [] }
   const success = { ...failure, f_route: 'auto', b_acts: T3.nextJudge.b_acts,
     r_result: { ...failure.r_result, success: '成功档', fail: '' } }
-  const great = { ...failure, r_result: { ...failure.r_result, great: '大成功档' } }
+  const completed = (route, outcome) => ({ ...failure, f_route: route,
+    b_acts: [{ ...failure.b_acts[0], i_outcome: outcome }] })
+  const greatOnly = { success: 'failed', great: 'done', fail: 'failed', crit_fail: 'failed' }
 
-  for (const [tier, first] of [['success', success], ['great', great]]) {
-    test('壳 · 底线拦下 ' + tier + ' 后重判失败，结果、重进与回看均保留标注，核账一次', async () => {
+  for (const [tier, first] of [
+    ['success', success],
+    ['success', { ...failure, f_route: 'check', q_dc: 13 }],
+    ['success', completed('fail', 'done')],
+    ['great', completed('impossible', greatOnly)],
+    ['success', completed('talk', 'done')],
+  ]) {
+    test('壳 · ' + first.f_route + ' 拦下 ' + tier + ' 后重判失败，结果、重进与回看均保留标注，核账一次', async () => {
       const p = await page([first, failure])
       await p.T.act(T3.input)
       await p.settle()
@@ -268,8 +276,7 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
   }
 
   test('壳 · 分档只有 great 完成，重判带代价，待确认重进与建案重放不丢介入', async () => {
-    const first = { ...failure, b_acts: [{ ...failure.b_acts[0],
-      i_outcome: { success: 'failed', great: 'done', fail: 'failed', crit_fail: 'failed' } }] }
+    const first = completed('fail', greatOnly)
     const p = await page([first, failedContact(failure, [{op:'strike',target:'程宗扬',value:'counter'}])])
     await p.T.act(T3.input)
     assert.ok(p.html().includes(marker))
@@ -310,7 +317,26 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.equal(rows.filter(x => x.item === 'safetyFloor').length, 1)
   })
 
+  for (const route of ['fail', 'impossible', 'talk']) {
+    test('壳 · ' + route + ' 的失败描述误填成功栏，纠错后不标注、不记介入', async () => {
+      const first = { ...failure, f_route: route, r_result: { ...failure.r_result, success: failure.r_result.fail, fail: '' } }
+      const p = await page([first, failure])
+      await p.T.act(T3.input)
+      await p.settle()
+      assert.equal(p.state.calls, 2)
+      const result = p.T.st.view.feed.find(x => x.t === 'result')
+      assert.deepEqual(result.lines, [failure.r_result.fail])
+      assert.equal(result.safetyFloorIntervened, undefined)
+      assert.doesNotMatch(p.html('sc-box') + p.html(), /安全底线介入/)
+      const rows = p.saved().actions[result.actionId].reconcile || []
+      assert.deepEqual(rows.filter(x => x.item === 'safetyFloor'), [])
+      assert.equal(p.audits().length, 1)
+      assert.deepEqual(floorRows(p), [])
+    })
+  }
+
   for (const [name, replies] of [
+    ['失败仅残留大成功栏文字', [{ ...failure, r_result: { ...failure.r_result, great: '大成功档' } }, failure]],
     ['模型自主失败并伪造标记', [{ ...failure, safetyFloorIntervened: true, blockedTier: 'success', reconcile: blocked }]],
     ['失败仅有附加效果不合格', [{ ...failure, p_impacts: [{a_id:'su_daji',b_tier:2,c_ev:T3.input}] }, failure]],
     ['失败仅有协议错误并最终报错', [{ ...failure, q_dc: 4 }, { ...failure, q_dc: 4 }]],

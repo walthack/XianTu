@@ -107,18 +107,16 @@ export function forcedFault(o) {
       (Array.isArray(o.impacts) && o.impacts.some(x => x?.tier > 0))) return FORCED_RULE;
   return "";
 }
-// 仅供服务端在底线已拒绝判词后核账，不参加校验。只看成功档和锁定项，
-// 不把其他行动的完成、空档位、代价错误或单纯重试算作改判。
+// 仅供服务端在底线已拒绝判词后核账，不参加校验。免骰失败也可能写在 r_result.success，
+// 因此只认锁定项的完成结果，或 auto 的直接成功、check 的掷骰机会。
 export function blockedSuccess(o, locked) {
-  const tiers = ["success", "great"];
-  for (const tier of tiers) {
+  for (const tier of ["success", "great"]) {
     if (locked.some(id => {
       const act = o.acts?.[Number(id.slice(1)) - 1];
       return act && outcomeAt(act, tier) === "done";
     })) return tier;
   }
-  if (o.route === "auto") return "success";
-  return tiers.find(tier => str(o.result?.[tier]) && !isBlank(o.result[tier])) || null;
+  return o.route === "auto" || o.route === "check" ? "success" : null;
 }
 export function actFault(acts, route) {
   const waits = new Map();
