@@ -22,8 +22,10 @@ import { sceneContractById, sceneContractForEvent, sceneContractSupportsAction }
 import { instantiateRandomContract, isRandomContract, randomContractId } from '../contracts/randomContract';
 import { pendingRandomBattle, settleRandomEncounterClose } from '@/modules/scenarioMods/randomEncounter';
 import { grantLootSpoils } from '@/modules/scenarioMods/locationLoot';
-import { activeScene, cloneSave, newActive, readExt, sceneModuleEnabled, writeExt, type ActiveScene, type PendingAction, type PendingChoice } from './ext';
+import { SCENE_HOST_KEY, activeScene, cloneSave, newActive, readExt, sceneModuleEnabled, writeExt, type ActiveScene, type PendingAction, type PendingChoice } from './ext';
 import { sceneContext, snapshotLevels } from './factors';
+import { turnMenuView, type TurnMenuView } from '../turnMenu';
+import { applyQiCost, moveLoadoutOf, openSceneMoves, syncSceneMoves } from './moveLoadout';
 import { partyName, renderRefs, runtimeOf } from './refs';
 import { checkBeatLimit } from '../beatLimit';
 import { negotiationConfig, negotiationUnsupported, parseRecognition, recognizeAction, type ModelRequest } from './recognize';
@@ -170,11 +172,13 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
       writeExt(save,ext);appendHistory(save,'眼前的交锋尚未解决，请说出你准备采取的行动。',text);await deps.persist(save);return true;
     }
     if(deps.beforeCombat&&(GAME_NUMBERS.combat as any).preBattleSave?.enabled){try{await deps.beforeCombat(source);}catch(e){/* 战前存档失败不挡开战；带码写持久日志 */logError('LCQ-SAV-021',e,{detail:{contractId:c.meta.id}});}}
-    const opened=beginScene(c);
+    const opened=beginScene(c, c.meta.playMode === 'turn_menu' ? { loadout: moveLoadoutOf(save) } : {});
     snapshotLevels(save,c,opened.state);
     restoreSceneInjuries(save,c,opened.state);
     a=newActive({contractId:c.meta.id,eventId:selection.eventId,actionId:selection.actionId,playerLine:selection.playerLine||selection.actionText,state:opened.state,narrativeIndex:appendHistory(save,renderRefs((!Array.isArray(c.narration?.fixedTexts) ? c.narration?.fixedTexts?.engage : undefined) || c.objective.text,runtimeOf(save))),});
     ext.active=a;writeExt(save,ext);await deps.persist(save);checkAbort(deps);
+    // 点招场面进场后等待玩家选招，开战动作不再当作首拍指令。
+    if (a.state.turn) return true;
   }
   const c=sceneContractById(a.contractId);if(!c)throw new Error('场面合同缺失，未回退旧路径');
   alignContract(save,a,c);
@@ -219,6 +223,17 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
   else {stagePending(a,c,actionContext(save,c,text,recognized.plan.goal),{plan:recognized.plan,text,by:recognized.by,dropped:recognized.dropped});logInput(a,c,text,{used:!!modelClass,class:modelClass},'redirectAction');}
   writeExt(save,ext);await deps.persist(save);return true;
 }
+/** 读档后或战中换装后取菜单。预览和提交按同一个锁定开关取招，不写档。 */
+export function sceneTurnMenu(source: SaveData): TurnMenuView | undefined {
+  const save = cloneSave(source), a = activeScene(save);
+  if (a?.phase !== 'fighting' || a.state.playMode !== 'turn_menu') return undefined;
+  const c = sceneContractById(a.contractId);
+  if (!c) return undefined;
+  openSceneMoves(save,c,a.state);
+  syncSceneMoves(save,c,a.state);
+  return turnMenuView(c,a.state,sceneContext(save,c));
+}
+
 export type MoveReceipt = { ok: true } | { ok: false; code: MoveRejectCode; message: string };
 /**
  * 「直接交一手」：收一张填好的单子（出手，或收场选项），不经识别层。只在已经开打的场面里收。
@@ -234,6 +249,9 @@ export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceS
   alignContract(save,a,c);
   if(c.levelContext)snapshotLevels(save,c,a.state);
   if(!slip||typeof slip!=='object'||slip.formatVersion!==1)return reject('bad_format');
+  // 四招默认开战后锁定；开关关掉时才按存档现在的装备栏重装（换了招，留着的旧预览作废）。
+  openSceneMoves(save,c,a.state); // 技术兜底：回合制的场面状态里还没有四招（开战时没装上）就在这里补装，已装过的不动
+  if(syncSceneMoves(save,c,a.state))a.pending=null;
   if('choiceId' in slip) {
     const choice=playerChoicesOf(c).find(row=>row.id===slip.choiceId);
     if(!choice)return reject('bad_choice');
@@ -244,21 +262,52 @@ export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceS
   const checked=validateMove(c,a.state,slip,context);
   if('code' in checked)return reject(checked.code);
   if(slip.itemId!==undefined&&(checked.plan.goal!==(GAME_NUMBERS.combat as any).heal?.goalId||!healItemById(save,slip.itemId)))return reject('bad_item');
-  const label=slip.label||[goalOf(c,checked.plan.goal)!.label,checked.plan.targets.map(id=>partyName(c,runtimeOf(save),id)).join('、')].filter(Boolean).join(' → ');
+  const selected = a.state.turn?.moves.find(move => move.id === slip.move);
+  if (selected && a.pending?.plan.move === selected.id && a.pending.cursor === a.state.cursors.action
+    && a.pending.itemId === slip.itemId && JSON.stringify(a.pending.plan) === JSON.stringify(checked.plan)) return {ok:true};
+  const label=selected?.label||slip.label||[goalOf(c,checked.plan.goal)!.label,checked.plan.targets.map(id=>partyName(c,runtimeOf(save),id)).join('、')].filter(Boolean).join(' → ');
   stagePending(a,c,context,{plan:checked.plan,text:'',by:'menu',label,itemId:slip.itemId,dropped:[]});
   logInput(a,c,saidOf(a.pending!),{used:false},'redirectAction');
   writeExt(save,ext);await deps.persist(save);return {ok:true};
 }
 export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promise<void> {
+  // 同一个确认卡对象被连点时共用一次结算。读档得到独立对象，仍可按原种子复现。
+  const pending: PendingAction | undefined = source.系统?.扩展?.[SCENE_HOST_KEY]?.active?.pending;
+  if (!pending?.plan.move) return settleSceneAction(source, deps);
+  const existing = confirmations.get(pending);
+  if (existing) return existing;
+  // 首次持久化前失败可重试。骰位已经写入后，即使后续叙事中断也不能再用旧卡结算。
+  let persisted = false;
+  const task = Promise.resolve().then(() => {
+    if (source.系统?.扩展?.[SCENE_HOST_KEY]?.active?.pending !== pending) throw new Error('stale_scene_preview');
+    return settleSceneAction(source, {
+      ...deps, persist: async save => { await deps.persist(save); persisted = true; },
+    });
+  });
+  confirmations.set(pending, task);
+  try { await task; }
+  catch (error) { if (!persisted) confirmations.delete(pending); throw error; }
+}
+const confirmations = new WeakMap<PendingAction, Promise<void>>();
+
+async function settleSceneAction(source: SaveData, deps: HostDeps): Promise<void> {
   const save=cloneSave(source); expireRareEncounters(save);
   const ext=cloneSave(readExt(save)),a=ext.active; if(!a||!a.pending||a.phase!=='fighting')throw new Error('没有待确认的场面行动');
   const c=sceneContractById(a.contractId)!;
   if(alignContract(save,a,c)){writeExt(save,ext);await deps.persist(save);return;}
   const p=a.pending!;if(p.cursor!==a.state.cursors.action)throw new Error('stale_scene_preview');
+  if (p.plan.move && syncSceneMoves(save,c,a.state)) {
+    a.pending=null;
+    writeExt(save,ext);
+    await deps.persist(save);
+    return;
+  }
   const context=actionContext(save,c,p.text,p.plan.goal),said=saidOf(p);
   const confirmed=confirmAction(c,a.state,p.plan,context);a.state=confirmed.state;a.pending=null;
   // 战中疗伤：用掉这一拍（敌方照常出手），回血与药品消耗由 host 落账。
   if(confirmed.result.goal===(GAME_NUMBERS.combat as any).heal?.goalId){const pc=c.parties.find(x=>x.player)?.id;if(pc)(confirmed.result as any).healReceipt=applyCombatHeal(save,a.state,pc,p.text,p.itemId);}
+  // 回合制点招：这一招按档位要扣的真气落账。
+  applyQiCost(save,a.state);
   // 拍数门禁：combat.beatLimit.max 默认 0＝不限；设了正整数时超过仍未分胜负就记 LCQ-SAV-020（只记录，不改判）。
   checkBeatLimit(c,a.state);
   if(c.levelContext)snapshotLevels(save,c,a.state);

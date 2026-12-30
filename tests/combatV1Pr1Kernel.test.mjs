@@ -59,7 +59,7 @@ test('配置底座：registry 挡住缺字段、类型错、引用对不上的 t
  assert.match(errs(t=>{delete t.showEnemyIntent;}),/缺字段：combat\.turnMenu\.showEnemyIntent/);
  assert.match(errs(t=>{t.lockMovesInCombat='yes';}),/combat\.turnMenu\.lockMovesInCombat 须为 bool/);
  assert.match(errs(t=>{t.equipSlots=t.slots+1;}),/equipSlots 不得超过 slots/);
- assert.match(errs(t=>{t.fallbackMoves.pop();}),/fallbackMoves 至少要有 equipSlots/);
+ assert.match(errs(t=>{t.fallbackMoves.pop();}),/fallbackMoves 至少要有 slots/);
  assert.match(errs(t=>{t.fallbackMoves[0].profile='nope';}),/fallbackMoves\[0\]\.profile=nope 不在 combat\.turnMenu\.profiles/);
  assert.match(errs(t=>{t.fallbackMoves[1].id=t.fallbackMoves[0].id;}),/补位招重复/);
  assert.match(errs(t=>{t.fallbackMoves[0].target='everyone';}),/fallbackMoves\[0\]\.target 须为/);
