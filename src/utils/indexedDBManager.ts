@@ -26,6 +26,7 @@ const SAVEDATA_KEY_PREFIX = 'savedata_'; // savedata_{characterId}_{slotId}
 const REMOTE_STORE_PREFIX = '/api/v1/save-storage';
 
 interface StorageWriteOptions {
+  waitForCommit?: boolean;
   localOnly?: boolean;
   remoteValue?: unknown;
 }
@@ -311,7 +312,13 @@ export async function saveData(key: string, data: any, options: StorageWriteOpti
       data: JSON.parse(JSON.stringify(data)), // 清理数据
       timestamp: new Date().toISOString(),
     });
-    request.onsuccess = () => resolve(remoteSaved);
+    if (options.waitForCommit) {
+      // 战斗断点必须等事务提交，put 成功后仍可能中止。
+      transaction.oncomplete = () => resolve(remoteSaved);
+      transaction.onabort = () => reject(transaction.error ?? new Error('存档事务中止'));
+    } else {
+      request.onsuccess = () => resolve(remoteSaved);
+    }
     request.onerror = () => reject(request.error);
   });
 }
@@ -343,16 +350,17 @@ export async function saveActiveSave(
   }
 }
 
-export async function saveRootData(root: LocalStorageRoot, options: { remoteRoot?: LocalStorageRoot; localOnly?: boolean } = {}): Promise<void> {
+export async function saveRootData(root: LocalStorageRoot, options: { remoteRoot?: LocalStorageRoot; localOnly?: boolean; waitForCommit?: boolean } = {}): Promise<void> {
   try {
     console.log('[IndexedDB-保存] 开始保存根数据');
     console.log('[IndexedDB-保存] 角色列表键名:', Object.keys(root.角色列表));
     console.log('[IndexedDB-保存] 当前激活存档:', root.当前激活存档);
 
+    const { waitForCommit } = options;
     if (options.localOnly) {
       await Promise.all([
-        saveCharacters(root.角色列表, { localOnly: true }),
-        saveActiveSave(root.当前激活存档, { localOnly: true }),
+        saveCharacters(root.角色列表, { localOnly: true, waitForCommit }),
+        saveActiveSave(root.当前激活存档, { localOnly: true, waitForCommit }),
       ]);
       console.log('[IndexedDB-保存] ✅ 根数据（分片）已只写本机，未改远端');
       return;
@@ -371,8 +379,8 @@ export async function saveRootData(root: LocalStorageRoot, options: { remoteRoot
     })();
 
     await Promise.all([
-      saveCharacters(root.角色列表, { remoteValue: remoteRoot.角色列表 }),
-      saveActiveSave(root.当前激活存档, { remoteValue: remoteRoot.当前激活存档 }),
+      saveCharacters(root.角色列表, { waitForCommit, remoteValue: remoteRoot.角色列表 }),
+      saveActiveSave(root.当前激活存档, { waitForCommit, remoteValue: remoteRoot.当前激活存档 }),
     ]);
     lastRemoteRoot = JSON.parse(JSON.stringify(remoteRoot));
 
@@ -595,7 +603,7 @@ export async function saveSaveData(
   characterId: string,
   slotId: string,
   saveDataContent: SaveData,
-  options: { localOnly?: boolean } = {},
+  options: { localOnly?: boolean; waitForCommit?: boolean } = {},
 ): Promise<void> {
   try {
     const key = `${SAVEDATA_KEY_PREFIX}${characterId}_${slotId}`;
@@ -604,7 +612,7 @@ export async function saveSaveData(
     } catch (rotateError) {
       logError('LCQ-SAV-011', rotateError, { detail: { op: 'rotateSaveBackups', characterId, slotId } });
     }
-    const remoteSaved = await saveData(key, saveDataContent, { localOnly: options.localOnly });
+    const remoteSaved = await saveData(key, saveDataContent, { localOnly: options.localOnly, waitForCommit: options.waitForCommit });
     if (remoteSaved && slotId !== '上次对话') {
       toast.success(`存档【${slotId}】已保存到远程仙途服务器`, {
         id: `remote-save-${characterId}-${slotId}`,

@@ -451,6 +451,20 @@ export function verifyModelRisk(playerText: string, kind: unknown, evidence: unk
   return kind;
 }
 
+/** 主面板合并请求复用原意图协议；未升级时仍由原路由复核候选、证据及票。 */
+export function panelIntentPrompt(save: SaveData, text: string) {
+  if (!isScopedNaturalIntentSave(save)) return;
+  const candidates = listNaturalIntentCandidates(save);
+  const plan = beatKeyTurn(save, text.trim());
+  return buildIntentPrompt(text.trim(), withoutFocusBeat(candidates, plan), save);
+}
+
+function withoutFocusBeat(allCandidates: NaturalIntentCandidate[], beatPlan?: BeatKeyPlan) {
+  return beatPlan
+    ? allCandidates.filter(item => item.held || !(item.source === 'event_engine' && item.eventId === beatPlan.beatId))
+    : allCandidates;
+}
+
 function buildIntentPrompt(playerText: string, candidates: NaturalIntentCandidate[], saveData?: SaveData): {
   systemPrompt: string;
   userPrompt: string;
@@ -629,9 +643,7 @@ async function resolveNaturalIntentByModel(input: NaturalIntentInput): Promise<N
   const allCandidates = listNaturalIntentCandidates(input.saveData, input.mods);
   // 任务模式关键拍（beatKeyTurn，本地判定）：另发拍子判定小请求，与原 intent 请求并行；焦点拍的主线动作只交小请求判，不进大请求候选。
   const beatPlan = input.generateBeat ? beatKeyTurn(input.saveData, input.playerText) : undefined;
-  const candidates = beatPlan
-    ? allCandidates.filter(item => item.held || !(item.source === 'event_engine' && item.eventId === beatPlan.beatId))
-    : allCandidates;
+  const candidates = withoutFocusBeat(allCandidates, beatPlan);
   // An empty action catalog still permits independent catalog-constrained state recognition.
   if (!beatPlan) return classifyByIntentModel(input, candidates, fingerprint, classifierFailure);
   const beat = resolveBeatJudge(input, beatPlan, fingerprint);

@@ -1,6 +1,7 @@
 // 回合制点招：从存档（V3）读主角带进战斗的招式来源，交给内核装四招（sceneModule/turnMenu.ts）。
 // 只读这几处，读不到就当没有（内核会用补位招补齐）：
 //   角色.技能.装备栏      —— 战前配好的技能，按栏位先后；每一项是 角色.技能.掌握技能 里的技能名称（也认技能目录 id）。
+//   角色.技能.功法招      —— 从当前功法已解锁技能中选取，缺省用末式。
 //   角色.技能.掌握技能    —— 技能名称、熟练度。装备栏里写了、掌握技能里没有的，不算。
 //   角色.功法.当前功法ID  —— 当前功法（背包物品 id／功法目录 id）。
 //   角色.功法.功法进度[当前功法ID] —— 熟练度、已解锁技能（权威）；背包功法物品上的同名字段是镜像，进度表里没有才看它。
@@ -14,6 +15,20 @@ import type { Contract, SceneState } from '../types';
 
 const text = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined);
 const amount = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
+
+function techniqueOf(role: Partial<SaveDataV3['角色']>) {
+  const techniqueRef = text(role.功法?.当前功法ID);
+  if (!techniqueRef) return;
+  const progress = role.功法?.功法进度?.[techniqueRef];
+  const items = role.背包?.物品 ?? {};
+  const item = (items[techniqueRef] ?? Object.values(items).find(row => row?.物品ID === techniqueRef)) as TechniqueItem | undefined;
+  const unlocked: unknown[] = Array.isArray(progress?.已解锁技能) ? progress.已解锁技能 : Array.isArray(item?.已解锁技能) ? item.已解锁技能 : [];
+  return { techniqueRef, progress, item, choices: unlocked.filter((name): name is string => !!text(name)) };
+}
+
+export function techniqueChoices(save: SaveData): string[] {
+  return techniqueOf(save.角色 ?? {})?.choices ?? [];
+}
 
 export function moveLoadoutOf(save: SaveData): MoveLoadout {
   const role: Partial<SaveDataV3['角色']> = save?.角色 ?? {};
@@ -32,14 +47,12 @@ export function moveLoadoutOf(save: SaveData): MoveLoadout {
     const proficiency = amount(skill?.熟练度);
     return { skillRef, label: skillRef, ...(proficiency === undefined ? {} : { proficiency }) };
   });
-  const techniqueRef = text(role.功法?.当前功法ID);
-  if (techniqueRef === undefined) return { equipped };
-  const progress = role.功法?.功法进度?.[techniqueRef];
-  const items = role.背包?.物品 ?? {};
-  const item = (items[techniqueRef] ?? Object.values(items).find(row => row?.物品ID === techniqueRef)) as TechniqueItem | undefined;
-  const unlocked: unknown[] = Array.isArray(progress?.已解锁技能) ? progress.已解锁技能 : Array.isArray(item?.已解锁技能) ? item.已解锁技能 : [];
-  // 已解锁的招式里取最后解锁的那个当功法招的名字；一个都没解锁就用功法自己的名字。
-  const skillRef = text(unlocked.filter(name => text(name) !== undefined).pop());
+  const technique = techniqueOf(role);
+  if (!technique) return { equipped };
+  const { techniqueRef, progress, item, choices } = technique;
+  // 战前可指定当前功法已解锁的一招；未指定或当前功法未解锁该招时保留默认末式。
+  const picked = role.技能?.功法招;
+  const skillRef = choices.find(name => name === picked) ?? choices.pop();
   const proficiency = amount(progress?.熟练度) ?? amount(item?.修炼进度);
   return {
     equipped,

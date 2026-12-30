@@ -1,3 +1,4 @@
+import { WorkingSlotError } from './preBattleSlot';
 import { PROVOKED_PREFIX } from '../contracts/provokedContract';
 import { settleFreeTurn, type CombatInput, type TurnReceipt } from '../freeTurn';
 import { askJudge, escalationRequest, turnRequest, validateEscalation, validateTurn, type CombatJudge, type EscalationVerdict, type JudgeFailure } from './combatJudge';
@@ -63,9 +64,18 @@ export interface HostDeps {
   /** signal：场面描写超出 combat.narrationBudget 时掐断请求。 */
   askNarrative?: (request: ModelRequest, signal?: AbortSignal) => Promise<string>;
   aborted?: () => boolean;
-  /** 开战前存一份战外档（combat.preBattleSave）；失败只记日志，不挡开战。 */
+  /** 开战前存一份战外档（combat.preBattleSave）；普通备份失败只记日志，工作槽迁移失败中止开战。 */
   beforeCombat?: (save: SaveData) => Promise<void>;
 }
+
+async function prepareBattleSlot(save: SaveData, beforeCombat: NonNullable<HostDeps['beforeCombat']>, contractId: string) {
+  try { await beforeCombat(save); }
+  catch (error) {
+    if (error instanceof WorkingSlotError) throw error;
+    logError('LCQ-SAV-021', error, { detail: { contractId } });
+  }
+}
+
 /**
  * 合同升了兼容版本（旧档读进来接着打）：战斗状态原样留着——拍数、骰位、轨道、状态、开打时记下的打法 playMode 都不动；
  * 玩家还没确认的一手（pending）和收场选项（choice）也留着，只把这一手的预览按新合同重出、把收场选项确认卡上的字样和去向按新合同同一个选项重填。
@@ -138,8 +148,7 @@ export async function openProvokedScene(source: SaveData, input: CombatInput, de
   const { verdict, contract: c } = answer.value;
   if (!c) return { ok: true, opened: false, verdict };
   if (deps.beforeCombat && GAME_NUMBERS.combat.preBattleSave.enabled) {
-    try { await deps.beforeCombat(source); }
-    catch (error) { logError('LCQ-SAV-021', error, { detail: { contractId: c.meta.id } }); }
+    await prepareBattleSlot(source, deps.beforeCombat, c.meta.id);
     checkAbort(deps);
     if (!current()) return { ok: false, code: 'scene_changed', input };
     save = cloneSave(source);
@@ -152,7 +161,7 @@ export async function openProvokedScene(source: SaveData, input: CombatInput, de
   ext.active = newActive({
     contractId: c.meta.id, eventId: '', actionId: c.meta.hook.actionId!, origin: 'player_initiated',
     playerLine: input.text, provoked: { ...verdict, input }, state,
-    narrativeIndex: appendHistory(save, [verdict.context, verdict.winCondition].filter(Boolean).join('\n'), input.text),
+    narrativeIndex: appendHistory(save, [verdict.context, `战斗情境：${verdict.winCondition}`, c.objective.text].filter(Boolean).join('\n'), input.text),
   });
   writeExt(save, ext);
   await deps.persist(save);
@@ -249,7 +258,7 @@ export function hostNeeded(save: SaveData, selected?: { eventId?: string; action
 export function sceneBrief(save: SaveData): string {
   const a=activeScene(save), c=a && sceneContractById(a.contractId);
   if(!a || !c)return '';
-  const lines=[a.provoked?.winCondition || c.objective.phases?.find(phase => evalExpr(phase.when,c,a.state))?.text || c.objective.text];
+  const lines=[c.objective.phases?.find(phase => evalExpr(phase.when,c,a.state))?.text || c.objective.text];
   for(const party of c.parties.filter(p=>a.state.present[p.id]!==false && !p.absent || a.state.present[p.id]===true)) {
     if(a.state.departed.includes(party.id))continue;
     const tracks=(party.tracks||[]).map(track=>{
@@ -309,7 +318,10 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
     if(rule.class==='chat' && !wantsInterrogation(c,text) && ext.stall[c.meta.id] < (c.meta.hook.ambushAfterStall||Infinity)) {
       writeExt(save,ext);appendHistory(save,'眼前的交锋尚未解决，请说出你准备采取的行动。',text);await deps.persist(save);return true;
     }
-    if(deps.beforeCombat&&(GAME_NUMBERS.combat as any).preBattleSave?.enabled){try{await deps.beforeCombat(source);}catch(e){/* 战前存档失败不挡开战；带码写持久日志 */logError('LCQ-SAV-021',e,{detail:{contractId:c.meta.id}});}}
+    if (deps.beforeCombat && GAME_NUMBERS.combat.preBattleSave.enabled) {
+      await prepareBattleSlot(source, deps.beforeCombat, c.meta.id);
+      checkAbort(deps);
+    }
     const opened=beginScene(c, c.meta.playMode === 'turn_menu' ? { loadout: moveLoadoutOf(save) } : {});
     snapshotLevels(save,c,opened.state);
     restoreSceneInjuries(save,c,opened.state);
