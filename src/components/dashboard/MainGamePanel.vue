@@ -1028,7 +1028,9 @@ import type { FreeTextStatusResolution } from '@/modules/sceneModule/host/freeTe
 import {canBreakthrough} from '@/modules/scenarioMods/levelProgression';
 import { canUseNicheCrystal, useNicheCrystal } from '@/modules/sceneModule/host/loot';
 import SceneEncounterCard from './SceneEncounterCard.vue';
-import { activeScene } from '@/modules/sceneModule/host/ext';
+import { createPanelCombatHost } from './panelCombatHost';
+import type { CombatInput } from '@/modules/sceneModule/freeTurn';
+import { activeScene, sceneModuleEnabled } from '@/modules/sceneModule/host/ext';
 import { writePreBattleSave } from '@/modules/sceneModule/host/preBattleSlot';
 import { sceneGenerationId, type ModelRequest } from '@/modules/sceneModule/host/recognize';
 import { phaseContinueBlocked } from '@/modules/scenarioMods/phaseContinue';
@@ -2575,45 +2577,65 @@ const selectScenarioEngineAction = (option: ScenarioEngineActionSelection) => {
   });
 };
 
+const combatMode = ref<CombatInput['mode']>('action');
+const beginPanelCombat = createPanelCombatHost({
+  active: () => characterStore.rootState.当前激活存档,
+  reset: () => aiResetToken,
+  busy: () => uiStore.isAIProcessing,
+  read: () => gameStateStore.toSaveData(),
+  publish: persistJudgementSave,
+  backup: name => characterStore.saveToSlot(name),
+});
+
 async function runSceneOperation(operation: (save: any, deps: HostDeps) => Promise<unknown>) {
   // 场面卡按钮（确认/选项/结束等）直接进这里，也是一拍，同样记账发完成信号；经 sendMessage 进来时只由外层发一次。
   beginTurn(turnLedger);
   try { await runSceneOperationInner(operation); } finally { signalTurnComplete(); }
 }
-async function runSceneOperationInner(operation: (save: any, deps: HostDeps) => Promise<unknown>) {
+async function runSceneOperationInner<T>(operation: (save: SaveData, deps: HostDeps, session: ReturnType<typeof beginPanelCombat>) => Promise<T>) {
   if (isAIProcessing.value || !hasActiveCharacter.value) return;
-  const save = gameStateStore.toSaveData();
-  if (!save) return;
   const reset = aiResetToken;
-  const character = characterStore.rootState.当前激活存档?.角色ID;
   uiStore.setAIProcessing(true);
   const diagnosticTurnId = currentDiagnosticTurnId();
   persistAIProcessingState();
-  const aborted = () => aiResetToken !== reset || !uiStore.isAIProcessing || characterStore.rootState.当前激活存档?.角色ID !== character;
   try {
-    const { runGameModelModule } = await import('@/services/gameModelModules');
     const ask = (moduleId: string) => async (request: ModelRequest, signal?: AbortSignal) => {
-      if (aborted()) throw new Error('scene_host_aborted');
+      const { runGameModelModule } = await import('@/services/gameModelModules');
+      if (session.deps.aborted?.()) throw new Error('scene_host_aborted');
       const result = await runGameModelModule(moduleId, { system: request.system, input: request.user, generationId: sceneGenerationId(moduleId, request), signal });
-      if (aborted()) throw new Error('scene_host_aborted');
+      if (session.deps.aborted?.()) throw new Error('scene_host_aborted');
       return result.raw;
     };
-    await operation(save, {
-      persist: async next => { if (aborted()) throw new Error('scene_host_aborted'); await persistJudgementSave(next); },
-      askIntent: ask('intent'), askNarrative: ask('narrative'), aborted,
-      beforeCombat: async () => { await writePreBattleSave({
-        activeSlot: () => characterStore.rootState.当前激活存档?.存档槽位,
-        saveToSlot: name => characterStore.saveToSlot(name),
-        setActiveSlot: name => { const cur = characterStore.rootState.当前激活存档; if (cur) characterStore.rootState.当前激活存档 = { ...cur, 存档槽位: name }; },
-      }); },
-    });
+    const session = beginPanelCombat(combatMode.value, ask('intent'), ask('narrative'));
+    return await operation(session.source, session.deps, session);
   } catch (error) {
-    if (!aborted()) toast.error(`场面处理未完成：${String((error as Error).message)}。已结算的骰点保留。`);
+    if (aiResetToken === reset) toast.error(`场面处理未完成：${String((error as Error).message)}。已结算的骰点保留。`);
   } finally {
     if (aiResetToken === reset) { uiStore.setAIProcessing(false); persistAIProcessingState(); }
     sealDiagnosticTurn(diagnosticTurnId);
   }
 }
+
+// 接收整句。只有明确未升级才交还原路由，出票、扣费和判定确认都留给那里。
+async function judgePanelInput(text: string) {
+  const decision = await runSceneOperationInner(async (_save, _deps, session) => {
+    const result = await session.submit(text);
+    return { result, current: session.current };
+  });
+  if (!decision?.current()) return;
+  const { result } = decision;
+  if (!result.ok) {
+    toast.warning(result.code === 'invalid_input' ? '请检查输入长度。' : '裁判未能完成本拍，请重试。');
+    return;
+  }
+  if (result.route === 'ordinary') return inputText.value === text ? result : undefined;
+  if (inputText.value === text) inputText.value = '';
+  selectedScenarioEngineAction.value = null;
+  lastSelectedActionOption.value = '';
+  const effect = result.receipt && !result.receipt.verdict.consumeBeat && result.receipt.effect;
+  freeActionReceipts.value = effect ? [effect.text, effect.cost.text].filter(Boolean) : [];
+}
+
 const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: JudgementResolution; restoreOnFailure?: SaveData | null }) => {
   let diagnosticTurnId: string | null = null; let beatStall: BeatStallProbe | undefined;
   beginTurn(turnLedger);
@@ -2621,14 +2643,27 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   // 主线拍没推进日志（LCQ-SAV-065，只观察）：判定确认后的二次执行、AI 处理中的重复发送不记；内层 try 只为在各条返回路径上收尾记一条。
   try {
   if (!isAIProcessing.value && !(execution && typeof execution === 'object' && ('resolution' in execution || 'skipPreflight' in execution))) beatStall = beginBeatStallProbe(gameStateStore.toSaveData(), inputText.value);
+  if (isAIProcessing.value) return;
   const sceneSave = gameStateStore.toSaveData();
   if (sceneSave && hostNeeded(sceneSave, selectedScenarioEngineAction.value as any)) {
     if (beatStall) beatStall.exit = 'scene';
+    const active = activeScene(sceneSave);
+    if (active?.state.playMode === 'turn_menu') {
+      if (active.pending || active.choice || active.state.status !== 'engaged') {
+        toast.info('请先处理当前确认或收束。');
+        return;
+      }
+      await judgePanelInput(inputText.value);
+      return;
+    }
     const text = composeJudgementAction(inputText.value, actionQueue.getActionPrompt());
     if (!text) return;
     const selected = selectedScenarioEngineAction.value as any;
-    await runSceneOperation((save, deps) => submitSceneInput(save, text, deps, selected));
-    inputText.value = ''; selectedScenarioEngineAction.value = null;
+    await runSceneOperation(async (save, deps) => {
+      if (await submitSceneInput(save, text, deps, selected) && !deps.aborted?.()) {
+        inputText.value = ''; selectedScenarioEngineAction.value = null;
+      }
+    });
     return;
   }
 
@@ -2652,6 +2687,20 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   if (!isFollowUpExecution && branchDecision.value && !branchDecisionReady.value) {
     toast.info(`${BRANCH_DECISION_TITLE}：${BRANCH_DECISION_BLOCKED_NOTICE}`);
     return;
+  }
+  const buttonSelected = Boolean(
+    selectedScenarioEngineAction.value
+    && (
+      ('playerLine' in selectedScenarioEngineAction.value && selectedScenarioEngineAction.value.playerLine === inputText.value.trim())
+      || selectedScenarioEngineAction.value.actionText === inputText.value.trim()
+    ),
+  );
+  let ordinaryIntent: string | undefined;
+  if (sceneSave && runtimeOf(sceneSave) && sceneModuleEnabled() && !isFollowUpExecution && !buttonSelected
+    && !pendingJudgement.value && !selectedCultivationTime.value && inputText.value.trim()) {
+    const ordinary = await judgePanelInput(inputText.value);
+    if (!ordinary) return;
+    ordinaryIntent = ordinary.intent;
   }
   const cultivationSelections = actionQueue.pendingActions.flatMap(a => a.cultivation ? [{ ...a.cultivation }] : []);
   if (selectedCultivationTime.value?.text === inputText.value) cultivationSelections.push({ ...selectedCultivationTime.value.selection });
@@ -2754,13 +2803,6 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   const preflightOpenWorldAction = selectedScenarioEngineAction.value?.source === 'open_world_engine'
     ? selectedScenarioEngineAction.value
     : (saveData ? resolveWuyuanOpenWorldSelectionFromText(saveData, inputText.value.trim()) : undefined);
-  const buttonSelected = Boolean(
-    selectedScenarioEngineAction.value
-    && (
-      ('playerLine' in selectedScenarioEngineAction.value && selectedScenarioEngineAction.value.playerLine === inputText.value.trim())
-      || selectedScenarioEngineAction.value.actionText === inputText.value.trim()
-    ),
-  );
   let routedIntentAction: ScenarioEngineActionSelection | undefined;
   let routedFreeActionTickets: FreeActionTicket[] = [];
   let routedFreeActionRefusals: string[] = [];
@@ -2804,6 +2846,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
         signal: undefined,
         // 行动解释模块：预算/超时/推理档位由模块卡决定，模型按「回合模块模型」分配，未单独配置继承主流程。
         generate: async ({ systemPrompt, userPrompt, signal, requestId }) => {
+          if (ordinaryIntent !== undefined) return ordinaryIntent;
           const { runGameModelModule } = await import('@/services/gameModelModules');
           const { raw } = await runGameModelModule('intent', {
             system: systemPrompt, input: userPrompt, generationId: requestId, signal,

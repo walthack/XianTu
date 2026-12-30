@@ -1,0 +1,118 @@
+import { computed } from 'vue';
+import type { SaveData } from '@/types/game';
+import type { CombatInput } from '@/modules/sceneModule/freeTurn';
+import { activeScene, cloneSave } from '@/modules/sceneModule/host/ext';
+import { openProvokedScene, submitJudgedTurn, type HostDeps, type JudgeDeps } from '@/modules/sceneModule/host/controller';
+import { writePreBattleSave } from '@/modules/sceneModule/host/preBattleSlot';
+import { panelIntentPrompt } from '@/modules/scenarioMods/naturalIntentRouter';
+import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
+
+interface PanelStore {
+  active(): { 角色ID: string; 存档槽位: string } | null | undefined;
+  read(): SaveData | null;
+  reset(): number;
+  busy(): boolean;
+  publish(next: SaveData): Promise<void>;
+  backup(slot: string): Promise<void>;
+}
+
+type Ask = NonNullable<HostDeps['askIntent']>;
+
+const escalationFormat = [
+  '判断 input 中的原话是否使当前情境升级为战斗。action 是动作，dialogue 是对话。由你决定双方、胜负条件、逃跑权限和后果。',
+  '只输出 JSON。战斗裁决字段为 escalate 布尔、opponents 数组、allies 数组、winCondition 字符串、loseOutcome 原样照填、allowEscape 布尔、stakes 字符串、evidence 非空连续原话。可选 context 和 lossText 为非空字符串。',
+  '开战须有对手和胜利条件。双方用 roster 的 id，不重复。临场无名对手用 {"id":"unnamed 目录中的值","unnamed":true}。未升级时双方可为空数组。',
+].join('');
+
+const turnFormat = [
+  '按战况裁决 input 原话。action 是动作，dialogue 是对话。由你决定可行性、耗拍、掷骰、目标、难度、反应和代价。只输出 JSON。',
+  '必填 feasible、consumeBeat、roll 均为布尔，target 为非 assist 的 parties.id 或 null。',
+  '掷骰时另填 difficulty 整数、grounded 布尔、success 和 failure 两个效果，由引擎掷骰选择。免骰时另填 difficulty 为 null 和 resolution 单个效果。不要混用分支。',
+  '每个效果必填 text 非空叙述、enemyReaction 为 reactions.id 数组（可空且不重复）、cost 为含 text 字符串的对象，可带 status（statusIds 中任一值，施加于主角）。',
+  '效果可带 progress 对象，track 为目标对应的 scales.id，step 为轨道 scale 的绝对整数下标且不超过 limit。不要输出其他字段。',
+].join('');
+
+/** 每面板一个宿主。以 Vue 对读档字段的依赖失效作为版本，避免用每次取档都会变的更新时间。 */
+export function createPanelCombatHost(store: PanelStore) {
+  const version = computed(() => {
+    const active = store.active();
+    return { character: active?.角色ID, slot: active?.存档槽位, save: store.read() };
+  });
+  let latest: symbol;
+  return function begin(mode: CombatInput['mode'], ask: Ask, narrative?: HostDeps['askNarrative']) {
+    let revision = version.value;
+    if (!revision.character || !revision.slot || !revision.save) throw new Error('没有激活的存档');
+    const source = cloneSave(revision.save);
+    let expected = source;
+    const reset = store.reset(), token = latest = Symbol();
+    const current = () => token === latest && store.reset() === reset && revision === version.value
+      && store.active()?.角色ID === revision.character && store.active()?.存档槽位 === revision.slot;
+    const aborted = () => !store.busy() || !current();
+    const isCurrentSave = (save: SaveData) => save === expected && !aborted();
+    function check() {
+      if (aborted()) throw new Error('scene_host_aborted');
+    }
+
+    let intent: string | undefined;
+    const judge: JudgeDeps['judge'] = async request => {
+      check();
+      const context = { location: source.角色?.位置?.描述, narrative: source.系统?.历史?.叙事?.findLast?.((row: {content?: string}) => row.content)?.content };
+      const original = request.kind === 'escalation' ? panelIntentPrompt(source, request.input.text) : undefined;
+      const system = request.kind === 'turn' ? turnFormat : !original ? escalationFormat : [
+        '以下规则只适用于未开战时的 intent 子对象。', original.systemPrompt,
+        '以下规则用于 combat 子对象。', escalationFormat,
+        '最终只返回一个 JSON 对象，含 combat。仅 combat.escalate 为 false 时还必须包含上述完整 intent 对象。',
+      ].join('\n');
+      const raw = await ask({ system, user: JSON.stringify({ ...request, contextFacts: context,
+        intentData: original && JSON.parse(original.userPrompt), baselineDc: GAME_NUMBERS.combat.baselineDc }) });
+      check();
+      if (!original) return raw;
+      const { combat, intent: action } = JSON.parse(raw);
+      if (combat?.escalate === false && (!action || typeof action.actionId !== 'string')) throw new Error('intent_format');
+      intent = combat?.escalate === false ? JSON.stringify(action) : undefined;
+      return combat;
+    };
+    const deps: JudgeDeps = {
+      judge, isCurrentSave, turnJudge: { mode, judge, isCurrentSave }, aborted,
+      askIntent: ask, askNarrative: narrative,
+      async persist(next) {
+        check();
+        // publish 同步替换内存态并启动写盘，先登记本次断点，绝不在 await 后领走别人的版本。
+        const writing = store.publish(next);
+        expected = next;
+        revision = version.value;
+        await writing;
+        check();
+      },
+      async beforeCombat() {
+        check();
+        await writePreBattleSave({
+          activeSlot: () => revision.slot,
+          saveToSlot: async name => { check(); await store.backup(name); check(); },
+          setActiveSlot: name => {
+            check();
+            // 从战前档开打时，仅把后续写回改到工作槽，没有加载新档。
+            store.active()!.存档槽位 = name;
+            revision = version.value;
+          },
+        });
+      },
+    };
+    async function submit(text: string) {
+      const input = { mode, text };
+      const response = activeScene(source)
+        ? submitJudgedTurn(source, input, deps)
+        : openProvokedScene(source, input, deps);
+      const result = await response.catch(error => {
+        // lcq-allow: 过期请求统一归还原话，其余错误由面板提示。
+        if (aborted()) return { ok: false, code: 'scene_changed', input } as const;
+        throw error;
+      });
+      if (!result.ok) return result;
+      check();
+      if ('opened' in result && !result.opened) return { ok: true, route: 'ordinary', intent } as const;
+      return { ok: true, route: 'combat', receipt: 'receipt' in result ? result.receipt : undefined } as const;
+    }
+    return { source, deps, submit, current };
+  };
+}
