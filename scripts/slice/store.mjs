@@ -34,7 +34,8 @@ export function scrubAudit(rec) {
     timing: pickNums(r.timing),
     // 通过 actionId 与字段路径回查私有行动记录。外部日志不复制原值或可能含原文的原因。
     reconcile: (Array.isArray(r.reconcile) ? r.reconcile : [])
-      .filter(x => x?.verdict === "dropped" && /^(?:j_effects|k_great|s_fail|t_critical|m_tracks|p_impacts)(?:\[\d+\])?$/.test(x.item))
+      .filter(x => (x?.item === "safetyFloor" && x.verdict === "blocked" && x.stage === "judge") ||
+        x?.verdict === "dropped" && /^(?:j_effects|k_great|s_fail|t_critical|m_tracks|p_impacts)(?:\[\d+\])?$/.test(x.item))
       .map(x => ({ item:x.item, verdict:x.verdict, stage:code(x.stage) })),
     diffCount: Array.isArray(r.diff) ? r.diff.length : null,
     errors: (Array.isArray(r.errors) ? r.errors : []).map(e => code(String(e).split(":")[0])).filter(Boolean),

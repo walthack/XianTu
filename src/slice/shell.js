@@ -64,6 +64,7 @@ export function createShell(window, boot) {
     draft: '',
     selection: null,
     banner: '',
+    bannerFloor: false,
     stream: null,
     es: null,
     picks: {},
@@ -743,6 +744,7 @@ export function createShell(window, boot) {
       reading: '',
       busy: '',
       banner: '',
+      bannerFloor: false,
       stream: null,
       syncing: false,
       draft,
@@ -851,6 +853,10 @@ export function createShell(window, boot) {
   }
   const tipHtml = (l) =>
     `<span class="sl-tip${/好感 -|^危险|已到下限/.test(l) ? ' down' : ''}${/好感已到(上|下)限/.test(l) ? ' bound' : ''}" data-testid="flow-tip">${esc(l)}</span>`
+  // 只认服务端随对应结果或错误送来的标记，不能从失败档或模型文案推断。
+  const floorNote = (active) => active === true
+    ? '<small class="sl-safety-floor" data-testid="safety-floor">安全底线介入</small>'
+    : ''
   function flowHtml(v) {
     const all = rounds(v),
       rs = all.slice(-FLOW_MAX),
@@ -868,7 +874,7 @@ export function createShell(window, boot) {
         : roll || lines.length || notes.length || tips.length
           ? `<div class="sl-rd-st" data-testid="flow-state">${roll ? `<b class="tier-${esc(roll.tier)}">${esc(TIER[roll.tier] || roll.label)}</b><span class="sl-rd-dice" data-testid="flow-dice">${esc(D.rollDetail(roll))}</span>` : ''}${tips.map(tipHtml).join('')}${lines.map((l) => `<span>◆ ${esc(l)}</span>`).join('')}${notes.map((l) => `<span class="nt">（只有你知道）${esc(l)}</span>`).join('')}</div>`
           : `<div class="sl-rd-st none" data-testid="flow-state"><span>只是言语往来，局面未变。</span></div>`
-      return `<div class="sl-rd${now ? ' now' : ''}" data-testid="flow-round">${r.you ? `<div class="sl-rd-you"><i>你</i><span>${esc(r.you)}</span></div>` : ''}<div class="sl-rd-tx"${live ? ` id="v7-live"` : ''}>${esc(text)}${live && !st.stream.done ? `<span class="sl-caret"></span>` : ''}</div>${state}</div>`
+      return `<div class="sl-rd${now ? ' now' : ''}" data-testid="flow-round">${r.you ? `<div class="sl-rd-you"><i>你</i><span>${esc(r.you)}</span></div>` : ''}<div class="sl-rd-tx"${live ? ` id="v7-live"` : ''}>${esc(text)}${live && !st.stream.done ? `<span class="sl-caret"></span>` : ''}</div>${state}${floorNote(r.res?.safetyFloorIntervened)}</div>`
     }
     const pend = wait
       ? `<div class="sl-rd now wait" data-testid="ui-new-waiting">${st.lastInput ? `<div class="sl-rd-you"><i>你</i><span>${esc(st.lastInput)}</span></div>` : ''}<div class="sl-rd-wait"><span class="un-dot-pulse"></span><span>${esc(st.busy || '等你在判定卡上定夺…')}</span></div></div>`
@@ -927,6 +933,7 @@ export function createShell(window, boot) {
           `</div>`,
       )
       .join('')
+    // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
     const stakes = c.check
       ? `<small><b>成功</b>${c.success.map(esc).join('')}</small>${c.great.length ? `<small><b>大成功</b>${c.great.map(esc).join('')}</small>` : ''}<small class="bad"><b>失败</b>${c.fail.map(esc).join('')}</small>${(c.critFail || []).length ? `<small class="bad crit"><b>大失败</b>${c.critFail.map(esc).join('')}</small>` : ''}`
       : unread
@@ -949,7 +956,7 @@ export function createShell(window, boot) {
       ${c.check ? `<div class="judgement-preflight-factors"><span>${esc(c.stat)} +${c.mod}</span><span>${esc(c.base)}</span>${c.parts.map((p) => `<span${p.kind === 'relation' ? ' class="rel" data-testid="card-relation"' : ''}>${esc(p.label)} ${p.v > 0 ? '+' : ''}${p.v}</span>`).join('')}<span class="dc">难度 ${c.dc}</span></div>` : ''}
       ${c.mentions.length ? `<small>你提到：${c.mentions.map((m) => `〔${esc(m.label)}〕${esc(m.tag)}`).join('　')}</small>` : ''}
       ${c.gate ? `<small class="bad" data-testid="card-gate">${esc(c.gate)}</small>` : ''}
-      ${repair}${reads}${details}${conf}${stakes}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
+      ${repair}${reads}${details}${conf}${stakes}${floorNote(!unread && top.safetyFloorIntervened)}${costs}${c.risk ? `<small class="bad"><b>穿帮</b>${esc(c.risk)}</small>` : ''}
       <div class="judgement-preflight-actions"><button type="button" id="v7-roll" data-testid="judgement-roll" ${st.busy || unread || unsure ? 'disabled' : ''}>${go}</button>${c.check && boot.allowForceRoll === true ? `<button type="button" class="sl-force-roll" id="v7-force-great" data-testid="judgement-force-great" title="测试用：这一掷必出大成功" ${st.busy ? 'disabled' : ''}>必大成功</button><button type="button" class="sl-force-roll" id="v7-force-fail" data-testid="judgement-force-fail" title="测试用：这一掷必出大失败" ${st.busy ? 'disabled' : ''}>必大失败</button>` : ''}<button type="button" id="v7-revise" ${st.busy ? 'disabled' : ''}>换一种做法</button><button type="button" id="v7-abandon" ${st.busy ? 'disabled' : ''}>撤回</button></div>
     </section></div>`
   }
@@ -1458,7 +1465,7 @@ export function createShell(window, boot) {
     if (needsSync(r)) return reconcile()
     st.busy = ''
     if (r.view) st.view = r.view
-    if (!r.ok) st.banner = r.message
+    if (!r.ok) setBanner(r.message)
     else st.verb = null
     render()
   }
@@ -1660,7 +1667,7 @@ export function createShell(window, boot) {
       ${cur.who && !flow ? `<div class="un-who" data-testid="ui-new-speaker">${esc(cur.who)}</div>` : ''}
       <div class="un-plan split solo" data-testid="ui-new-plan">
         <div class="un-plan-a${flow ? ' flow' : ''}">
-          ${st.banner ? `<p class="un-hint warn" role="status" data-testid="v7-banner">${esc(st.banner)}</p>` : ''}
+          ${st.banner ? `<p class="un-hint warn" role="status" data-testid="v7-banner">${esc(st.banner)}${floorNote(st.bannerFloor)}</p>` : ''}
           ${
             flow
               ? `<div class="un-end-say sl-flow" id="v7-say" data-testid="ui-new-end-text" tabindex="0" aria-label="本幕最近几轮">${flow}</div>`
@@ -2265,7 +2272,7 @@ export function createShell(window, boot) {
         }
         if (it.t === 'you') return `<div class="un-log-entry you">你：${esc(it.text)}</div>`
         if (it.t === 'result')
-          return `<div class="un-log-entry">${it.roll ? `<div class="roll">骰点 ${it.roll.face}　${esc(it.roll.stat)} +${it.roll.mod} ＝ ${it.roll.total}　对 难度 ${it.roll.dc}　${esc(it.roll.label)}</div>` : ''}${(it.lines || []).map((l) => `<div>◆ ${esc(clean(l))}</div>`).join('')}${(it.notes || []).map((l) => `<div class="roll">（只有你知道）${esc(clean(l))}</div>`).join('')}${(it.tips || []).map((l) => `<div class="roll">${esc(clean(l))}</div>`).join('')}</div>`
+          return `<div class="un-log-entry">${it.roll ? `<div class="roll">骰点 ${it.roll.face}　${esc(it.roll.stat)} +${it.roll.mod} ＝ ${it.roll.total}　对 难度 ${it.roll.dc}　${esc(it.roll.label)}</div>` : ''}${(it.lines || []).map((l) => `<div>◆ ${esc(clean(l))}</div>`).join('')}${(it.notes || []).map((l) => `<div class="roll">（只有你知道）${esc(clean(l))}</div>`).join('')}${(it.tips || []).map((l) => `<div class="roll">${esc(clean(l))}</div>`).join('')}${floorNote(it.safetyFloorIntervened)}</div>`
         if (it.t === 'story')
           return `<div class="un-log-entry" style="white-space:pre-wrap">${esc(st.stream && st.stream.actionId === it.actionId ? st.stream.text : it.text)}</div>`
         return ''
@@ -2388,11 +2395,15 @@ export function createShell(window, boot) {
     renderModal()
   }
 
+  function setBanner(text, response) {
+    st.banner = text
+    st.bannerFloor = response?.safetyFloorIntervened === true
+  }
   function judgeBanner(j) {
     if (!j) return
-    st.banner = j.degraded
+    setBanner(j.degraded
       ? `本回合裁判已从 MiniMax 降级到本地 35B（原因：${j.degraded.reason}${j.degraded.httpStatus ? `，HTTP ${j.degraded.httpStatus}` : ''}）。`
-      : ''
+      : '')
   }
   async function act(raw, shown, target) {
     const text = String(raw || ''),
@@ -2401,7 +2412,7 @@ export function createShell(window, boot) {
     if (st.selection?.text !== draft)
       st.selection = { text: draft, start: draft.length, end: draft.length, direction: 'none' }
     st.draft = ''
-    st.banner = ''
+    setBanner('')
     st.look = null
     st.advArm = false
     st.showTopics = false
@@ -2424,7 +2435,7 @@ export function createShell(window, boot) {
     if (r.view) st.view = r.view
     judgeBanner(r.judge)
     if (!r.ok) {
-      st.banner = r.message || '这一步没有成功，请再试。'
+      setBanner(r.message || '这一步没有成功，请再试。', r)
       st.draft = draft
       if (r.code === 'UNINTELLIGIBLE') st.retry = draft
       render()
@@ -2475,7 +2486,7 @@ export function createShell(window, boot) {
     st.card = r.view ? r.view.pending || null : top
     if (r.view) st.view = r.view
     if (!r.ok) {
-      st.banner = r.message || '这张卡已失效。'
+      setBanner(r.message || '这张卡已失效。', r)
       if (!st.card && r.view && r.view.restore) {
         st.draft = r.view.restore // 卡作废：原话放回输入框，由玩家照眼下的局面重提
         st.verb = 'act'
@@ -2484,6 +2495,7 @@ export function createShell(window, boot) {
       if (!st.card && st.draft) refocus()
       return
     }
+    if (st.bannerFloor) setBanner('')
     if (r.kind === 'abandoned' && r.text && !r.replay) {
       st.draft = r.text // 撤回：原话放回输入框
       st.verb = 'act'
@@ -2500,7 +2512,7 @@ export function createShell(window, boot) {
       // 收回了要出示／交付的东西，判定或代价随之变了：服务端换了一张新的预告，照新卡再确认
       st.picks = {}
       st.reading = ''
-      st.banner = r.message || ''
+      setBanner(r.message || '')
       render()
       return
     }
@@ -2574,6 +2586,7 @@ export function createShell(window, boot) {
     st.selection = null
     st.draft = ''
     st.showTopics = false
+    if (st.bannerFloor) setBanner('')
     st.busy = '时辰推移…'
     render()
     const at = boot.at()
@@ -2582,7 +2595,7 @@ export function createShell(window, boot) {
     if (needsSync(r)) return reconcile()
     st.busy = ''
     if (r.view) st.view = r.view
-    if (!r.ok) st.banner = r.message || '眼下还不能往后走'
+    if (!r.ok) setBanner(r.message || '眼下还不能往后走')
     else {
       beginIntro(st.view)
       st.talkTo = null
