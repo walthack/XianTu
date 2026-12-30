@@ -20717,7 +20717,9 @@
       ["item","lcq.item.nh_venom_bat_wing","definition.description",[],"无毛毒蝙蝠身上割下的一片翼膜，薄而韧，带着腥气。"],
       ["item","lcq.item.yunwen_handkerchief","aliases",[],"云纹素帕"],
       ["item","lcq.item.yunwen_handkerchief","definition.name",[],"云纹素帕"],
-      ["item","lcq.item.yunwen_handkerchief","definition.description",[],"一方素绢帕子，绣着淡淡的云纹，隐隐带着药草香。寒夜私定那晚，云如瑶交到你手里的信物。"]
+      ["item","lcq.item.yunwen_handkerchief","definition.description",[],"一方素绢帕子，绣着淡淡的云纹，隐隐带着药草香。寒夜私定那晚，云如瑶交到你手里的信物。"],
+      ["item","lyl.item.changqiu_pass","definition.name",[],"内廷腰牌"],
+      ["item","lyl.item.changqiu_pass","definition.description",[],"长秋宫内侍交来的铜牌，背面刻着一道斜痕。当夜验牌通行的凭证。"]
     ],
     "mod-kit/entity-catalog/locations.json":[
       ["location","lyl.location.qilifang","aliases",[],"liuchao.location.qilifang"],

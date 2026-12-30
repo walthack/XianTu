@@ -176,18 +176,21 @@ export async function validateCoreFormatsWithTs(catalog){
 }
 
 /**
- * 合同哈希迁移表（BZ1，2026-11-12）：manifest.contractRevisions 是文件列表，每个文件是 [{eventId,from,to,note?}]，编译成 catalog.contractRevisions
+ * 合同哈希迁移表（BZ1，2026-11-12）：manifest.contractRevisions 是文件列表，每个文件是 [{eventId,from,to,note?,absenceMount?}]，编译成 catalog.contractRevisions
  * （顺序 = 包顺序 × 文件顺序 × 条目顺序；note 剥掉），供冻结的 runtime.ts BATCH6_TEXT_CONTRACT_REVISIONS 按 eventId 查。
- * 纯数据校验：只认四个字段；事件存在（events = 套过 overlay 与人物线投影的全部事件）；from／to 是 8 位小写十六进制且不相等；eventId 全部包里只出现一次。
+ * 纯数据校验：absenceMount 可另登记缺席版挂载后的精确哈希对；事件存在（events = 套过 overlay 与人物线投影的全部事件）；from／to 是 8 位小写十六进制且不相等；eventId 全部包里只出现一次。
  * 不校验 to 等于当前合同哈希：哈希函数 stableContractHash 在冻结的 runtime.ts 里且未导出；两条已失效条目原样保留（纯搬迁）；另抄一份算法会走样。由 tests/contractRevisionsPack.test.mjs 守失效集合。
  */
 export function compileContractRevisions(raw,{events}){
  const out=[],owner=new Map(),hash=v=>typeof v==='string'&&/^[0-9a-f]{8}$/.test(v);
  for(const {packId,value} of raw){if(!Array.isArray(value))fail(`${packId}.contractRevisions: expected array`);
   for(const x of value){const at=`contractRevision ${x?.eventId}`;
-   if(!onlyKeys(x,['eventId','from','to','note'])||!noteOk(x)||!text(x.eventId))fail(`${at}: invalid fields`);
+   if(!onlyKeys(x,['eventId','from','to','note','priorFrom','absenceMount'])||!noteOk(x)||!text(x.eventId))fail(`${at}: invalid fields`);
    if(!events.has(x.eventId))fail(`${at}: unknown event`);
    if(!hash(x.from)||!hash(x.to))fail(`${at}: from/to must be 8-digit lowercase hex`);
+   if(x.priorFrom!==undefined&&(!hash(x.priorFrom)||[x.from,x.to].includes(x.priorFrom)))fail(at+': invalid priorFrom');
+   const mounted=x.absenceMount;
+   if(mounted!==undefined&&(!onlyKeys(mounted,['from','to'])||!hash(mounted.from)||!hash(mounted.to)||mounted.from===mounted.to))fail(at+': invalid absenceMount');
    if(x.from===x.to)fail(`${at}: from equals to`);
    if(owner.has(x.eventId))fail(owner.get(x.eventId)===packId?`${at}: duplicate eventId`:`contractRevision ${x.eventId} defined by both ${owner.get(x.eventId)} and ${packId}`);
    owner.set(x.eventId,packId);out.push(strip(x));}}
@@ -218,7 +221,8 @@ export async function compileCharacterPhases(
     if (!text(id) || !text(textTable[id])) fail(at + ': missing text ' + id);
   };
   function condition(c, at, window) {
-    if (!onlyKeys(c, ['path', 'operator', 'value']) || !text(c.path)) fail(at + ': invalid condition');
+    const negated = !window && c?.negate === true && c.operator === 'exists' && text(c.path) && c.path.startsWith('line.');
+    if (!onlyKeys(c, ['path', 'operator', 'value', ...(negated ? ['negate'] : [])]) || !text(c.path)) fail(at + ': invalid condition');
     const { path, operator, value } = c;
     const [kind, ...parts] = path.split('.');
     const id = parts.join('.');
@@ -242,6 +246,8 @@ export async function compileCharacterPhases(
       actor(at, id);
       return c;
     }
+    if (!window && kind === 'windowOpen' && operator === 'eq' && bool() && files.some(({ value }) =>
+      value.windows?.some((w) => w.id === id))) return c;
     if (!window && kind === 'party' && bool()) {
       actor(at, id);
       return c;
@@ -273,7 +279,7 @@ export async function compileCharacterPhases(
           window = kind === 'windows';
         const fields = window
           ? ['closedWhen', 'closedTextId']
-          : ['when', 'floorTier', 'ceilingTier', 'onAlreadyAbove', 'consequenceEventId', 'leverage', 'hintTextId'];
+          : ['when', 'attitudeTiers', 'floorTier', 'ceilingTier', 'ceiling', 'onAlreadyAbove', 'consequenceEventId', 'leverage', 'hintTextId', 'descriptionTextId', 'stageId'];
         if (
           !onlyKeys(x, ['id', 'actorId', 'note', ...fields]) ||
           !noteOk(x) ||
@@ -293,6 +299,8 @@ export async function compileCharacterPhases(
         }
         if (!Array.isArray(x.when) || (x.leverage !== undefined && (!texts(x.leverage) || !distinct(x.leverage))))
           fail(at + ': invalid when/leverage');
+        if (x.descriptionTextId !== undefined) body(at, x.descriptionTextId);
+        if (x.stageId !== undefined && !stages.has(x.stageId)) fail(at + ': unknown stage');
         if (x.hintTextId !== undefined) body(at, x.hintTextId);
         // 筹码标签进裁判上下文和界面时用正文（phase.leverage.<标签>），不把内部 id 给出去。
         for (const tag of x.leverage ?? []) body(at, 'phase.leverage.' + tag);
@@ -300,7 +308,9 @@ export async function compileCharacterPhases(
         for (const tier of [x.floorTier, x.ceilingTier])
           if (tier !== undefined && (!text(tier) || !Object.hasOwn(affinity.tiers, tier)))
             fail(at + ': unknown tier ' + tier);
-        if (x.ceilingTier ? !['keep', 'paired_consequence'].includes(x.onAlreadyAbove) : x.onAlreadyAbove !== undefined)
+        const inRange = n => Number.isInteger(n) && n >= affinity.range.min && n <= affinity.range.max;
+        if (x.ceiling !== undefined && (x.ceilingTier || !inRange(x.ceiling))) fail(at + ': invalid ceiling');
+        if ((x.ceilingTier || x.ceiling !== undefined) ? !['keep', 'paired_consequence'].includes(x.onAlreadyAbove) : x.onAlreadyAbove !== undefined)
           fail(at + ': invalid onAlreadyAbove');
         if (x.onAlreadyAbove === 'paired_consequence') {
           const event = owners.get(x.consequenceEventId)?.event;
@@ -312,9 +322,9 @@ export async function compileCharacterPhases(
             fail(at + ': missing negative affinityGrant');
         } else if (x.consequenceEventId != null) fail(at + ': unexpected consequenceEventId');
         const floor = x.floorTier ? affinity.tiers[x.floorTier][0] : affinity.range.min;
-        const ceiling = x.ceilingTier ? affinity.tiers[x.ceilingTier][1] : affinity.range.max;
+        const ceiling = x.ceilingTier ? affinity.tiers[x.ceilingTier][1] : x.ceiling ?? affinity.range.max;
         if (floor > ceiling) fail(at + ': floor > ceiling');
-        const keys = new Set(when.map((c) => JSON.stringify([c.path, c.operator, c.value])));
+        const keys = new Set(when.map((c) => JSON.stringify([c.path, c.operator, c.value, c.negate])));
         const subset = (a, b) => [...a].every((k) => b.has(k));
         for (const prev of intervals)
           if (
@@ -324,10 +334,28 @@ export async function compileCharacterPhases(
           )
             fail(at + ' and ' + prev.at + ': floor > ceiling');
         intervals.push({ at, actorId: x.actorId, keys, floor, ceiling });
-        out.phases.push({ ...strip(x), when });
+        const phase = { ...strip(x), when };
+        if (x.attitudeTiers !== undefined) {
+          if (!Array.isArray(x.attitudeTiers) || !x.attitudeTiers.length || when.length || x.stageId ||
+              out.phases.some(p => p.actorId === x.actorId && p.attitudeTiers)) fail(at + ': invalid attitudeTiers');
+          let previous;
+          phase.attitudeTiers = x.attitudeTiers.map(row => {
+            if (!onlyKeys(row, ['min', 'minTier', 'textId']) || (row.min === undefined) === (row.minTier === undefined))
+              fail(at + ': expected min or minTier');
+            if (row.minTier !== undefined && (!text(row.minTier) || !Object.hasOwn(affinity.tiers, row.minTier)))
+              fail(at + ': unknown attitude tier');
+            const min = row.minTier === undefined ? row.min : affinity.tiers[row.minTier][0];
+            if (!inRange(min) || (previous === undefined ? min !== affinity.range.min : min <= previous))
+              fail(at + ': invalid attitude threshold');
+            previous = min;
+            body(at, row.textId);
+            return { min, textId: row.textId };
+          });
+        }
+        out.phases.push(phase);
       }
   }
-  const capped = new Set(out.phases.filter((p) => p.ceilingTier).map((p) => p.actorId));
+  const capped = new Set(out.phases.filter((p) => p.ceilingTier || p.ceiling !== undefined).map((p) => p.actorId));
   for (const id of builtins)
     for (const e of stages.get(id)?.scenario?.events || []) {
       if (e.sharedExperience === 'suppress' || e.consequences?.some((c) => c.kind === 'affinityGrant')) continue;

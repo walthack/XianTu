@@ -3543,6 +3543,48 @@
     },
     {
       "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:deploy_early",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:hold_troops",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:hook_private_talk",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:intel_movement",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:palace_contact",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:private_pact",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_01_beat:stance_neutral",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "lyl.event.han_palace_endgame_02_beat:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
@@ -3556,6 +3598,18 @@
     {
       "kind": "action",
       "id": "lyl.event.han_palace_endgame_04_beat:advance_declared_objective",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_04_beat:check_ambush",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_04_beat:save_guard",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
     },
@@ -3579,6 +3633,12 @@
     },
     {
       "kind": "action",
+      "id": "lyl.event.han_palace_endgame_07_beat:receive_pass",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
       "id": "lyl.event.han_palace_endgame_08_beat:advance_declared_objective",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
@@ -3586,6 +3646,30 @@
     {
       "kind": "action",
       "id": "lyl.event.han_palace_endgame_09_beat:advance_declared_objective",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_09_beat:call_guard",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_09_beat:show_pass",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_09_beat:show_signal",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "action",
+      "id": "lyl.event.han_palace_endgame_09_beat:use_standdown",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
       "aliases": []
     },
@@ -11851,6 +11935,54 @@
     },
     {
       "kind": "fact",
+      "id": "han_coup.call_guard",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.check_ambush",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.intel_movement",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.receive_pass",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.save_guard",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.show_pass",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.show_signal",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
+      "id": "han_coup.use_standdown",
+      "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.han_palace_endgame.json",
+      "aliases": []
+    },
+    {
+      "kind": "fact",
       "id": "knowledge.lin_an.no_xieyi_tomb",
       "authoritySource": "src/modules/scenarioMods/builtins/data/lyl.lin_an_bridge.json",
       "aliases": []
@@ -17797,6 +17929,12 @@
     },
     {
       "kind": "item",
+      "id": "lyl.item.changqiu_pass",
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "aliases": []
+    },
+    {
+      "kind": "item",
       "id": "lyl.item.fishing_rod",
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "aliases": []
@@ -21589,6 +21727,48 @@
     },
     {
       "kind": "text",
+      "id": "affinity.band.high",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.low",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.neutral",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.veryHigh",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.band.veryLow",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.bound.ceiling",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "affinity.bound.floor",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "brief.baihu.o1_price",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -22640,6 +22820,24 @@
     {
       "kind": "text",
       "id": "free.fact.transfer_qi.no_gain",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.judgement.difficulty.base",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.judgement.difficulty.dangerTier",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "free.judgement.difficulty.relation",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -24085,6 +24283,18 @@
     },
     {
       "kind": "text",
+      "id": "mapEntry.song_skip_jin.return.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "mapEntry.taiquan_skip_song.return.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "nanhuang.leopard.encounter",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
@@ -24380,6 +24590,60 @@
     {
       "kind": "text",
       "id": "outcome.echo.ningyu.y6.word.warm",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.han_coup.closed",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.leverage.court_intel",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.leverage.north_palace_standdown",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.after_coup",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.cold",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.coup",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.friendly",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.private",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "phase.lv_zhi.wary",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
@@ -26324,6 +26588,30 @@
     {
       "kind": "text",
       "id": "scopedPlayerLine.lcq.event.sudaji_south_pact::seal_three_month_south_pact",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lyl.event.han_palace_endgame_01_beat::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lyl.event.han_palace_endgame_04_beat::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lyl.event.han_palace_endgame_07_beat::advance_declared_objective",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "scopedPlayerLine.lyl.event.han_palace_endgame_09_beat::advance_declared_objective",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },

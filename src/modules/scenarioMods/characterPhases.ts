@@ -2,6 +2,8 @@ import { CONTENT_PACKS, packText } from '../contentPacks';
 import { debugLog } from '../diagnostics/debugLog';
 import { type AFFINITY_BAND_IDS, GAME_NUMBERS } from '../sceneModule/numbers';
 import { AFFINITY_MIN, AFFINITY_MAX, AFFINITY_TIERS, clampAffinity, tierOf } from './affinityLadder';
+import { characterSlug, recordedDead } from './partyAbsenceRules';
+import { authoritativeAbsentCharacterIds } from './presence';
 import { relationshipOf } from './ledger/affinityIdentity';
 import { completedEventSet, evaluateLedgerCondition, phaseWindowStatus } from './ledgerConditions';
 
@@ -19,6 +21,14 @@ export const bandCheckModifier = (value: number): number =>
   (GAME_NUMBERS.affinity.bands.checkModifier as Record<AffinityBandId, number>)[affinityBandOf(value)];
 /** 档名正文（内容包文本 affinity.band.<id>）。 */
 export const affinityBandLabel = (band: AffinityBandId): string => packText(`affinity.band.${band}`);
+/** 角色专属态度只按即时好感查下限，不读取筹码、准备、名分或滞回状态。 */
+export function attitudeLabelOf(actorId: string | undefined, favor: number): string | undefined {
+  const tiers = CONTENT_PACKS.characterPhases?.phases.find(p => p.actorId === actorId && p.attitudeTiers)?.attitudeTiers;
+  const value = clampAffinity(favor);
+  const tier = tiers?.findLast(row => value >= row.min);
+  return tier && packText(tier.textId);
+}
+
 interface Bounds {
   floor: number;
   ceiling: number;
@@ -48,7 +58,8 @@ const runtimeOf = (save: unknown) => (save as PhaseSave | undefined)?.世界?.�
 /** 登记的是数组位置，不用 sequence、回合数，也不把换关后的长度当首次登记。 */
 export function stampCharacterPhases(save: unknown): number {
   const rt = runtimeOf(save),
-    phases = CONTENT_PACKS.characterPhases?.phases;
+    // 只有 done 条件需要首次登记位置。纯窗口阶段不向无关关卡的存档写入元数据。
+    phases = CONTENT_PACKS.characterPhases?.phases.filter(p => p.when.some(c => c.path.startsWith('done.')));
   if (!rt || typeof rt !== 'object' || !phases?.length) return 0;
   if (
     !rt.characterPhases?.seen ||
@@ -71,19 +82,23 @@ export function resolveCharacterPhases(save: unknown, actorId: string, staticCap
   const rt = runtimeOf(save);
   const phaseIds: string[] = [],
     uncertain: string[] = [],
+    descriptions = new Set<string>(),
     leverage = new Set<string>(),
     hintTextIds = new Set<string>();
   let floor = AFFINITY_MIN,
     ceiling = Math.min(staticCap, AFFINITY_MAX);
   let completed: Set<string> | undefined;
-  const matched: Array<{ floorTier?: string; ceilingTier?: string; hintTextId?: string }> = [];
+  const matched: import('../contentPacks/coreFormats').PackCharacterPhase[] = [];
   for (const phase of CONTENT_PACKS.characterPhases?.phases ?? []) {
-    if (!rt || phase.actorId !== actorId) continue;
+    if (!rt || phase.actorId !== actorId || (phase.stageId && phase.stageId !== rt.modId)) continue;
     const seen = rt.characterPhases?.seen?.[phase.id] ?? rt.chronicle?.length ?? 0;
     let unknown = false;
     // 不可靠不能短路：另一个条件明确不成立时，整条阶段就是不成立。
     const matches = phase.when.every((c) => {
-      if (!c.path.startsWith('done.')) return evaluateLedgerCondition(c, rt, save) === true;
+      if (!c.path.startsWith('done.')) {
+        const result = evaluateLedgerCondition(c, rt, save);
+        return c.negate ? result === false : result === true;
+      }
       const id = c.path.slice('done.'.length);
       const done = (completed ??= completedEventSet(rt)).has(id);
       if (
@@ -104,9 +119,15 @@ export function resolveCharacterPhases(save: unknown, actorId: string, staticCap
     }
     phaseIds.push(phase.id);
     matched.push(phase);
+    // 人物死亡或权威缺席本身也会关窗，不能把它当成政治局势已经改变的证据。
+    if (phase.descriptionTextId && !recordedDead(rt, characterSlug(actorId))
+      && !authoritativeAbsentCharacterIds(rt).includes(actorId)) {
+      descriptions.add(packText(phase.descriptionTextId));
+    }
     for (const tag of phase.leverage ?? []) leverage.add(tag);
     if (phase.hintTextId) hintTextIds.add(phase.hintTextId);
     if (phase.floorTier) floor = Math.max(floor, AFFINITY_TIERS.find((t) => t.id === phase.floorTier)!.min);
+    if (phase.ceiling !== undefined) ceiling = Math.min(ceiling, phase.ceiling);
     if (phase.ceilingTier) ceiling = Math.min(ceiling, AFFINITY_TIERS.find((t) => t.id === phase.ceilingTier)!.max);
   }
   const conflict = floor > ceiling;
@@ -115,7 +136,8 @@ export function resolveCharacterPhases(save: unknown, actorId: string, staticCap
     ...new Set(
       matched.flatMap((phase) => {
         const tier = AFFINITY_TIERS.find((t) => t.id === phase[side]);
-        return !conflict && phase.hintTextId && tier && (side === 'floorTier' ? tier.min : tier.max) === edge
+        const limit = side === 'floorTier' ? tier?.min : phase.ceiling ?? tier?.max;
+        return !conflict && phase.hintTextId && limit === edge
           ? [phase.hintTextId]
           : [];
       }),
@@ -127,6 +149,7 @@ export function resolveCharacterPhases(save: unknown, actorId: string, staticCap
     ceiling: conflict ? AFFINITY_MAX : ceiling,
     phaseIds,
     uncertain,
+    descriptions: [...descriptions],
     leverage: [...leverage],
     hintTextIds: [...hintTextIds],
     conflict,

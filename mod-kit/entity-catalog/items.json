@@ -6404,6 +6404,21 @@
       "stageVariants": {},
       "authoritySource": "mod-kit/entity-catalog/items.json",
       "migratedFrom": []
+    },
+    {
+      "id": "lyl.item.changqiu_pass",
+      "aliases": [],
+      "definition": {
+        "id": "lyl.item.changqiu_pass",
+        "name": "内廷腰牌",
+        "type": "other",
+        "description": "长秋宫内侍交来的铜牌，背面刻着一道斜痕。当夜验牌通行的凭证。",
+        "grade": "凡品",
+        "storyItem": true
+      },
+      "stageVariants": {},
+      "authoritySource": "mod-kit/entity-catalog/items.json",
+      "migratedFrom": []
     }
   ]
 }

@@ -261,7 +261,9 @@ test('29 关全部章与事件的配乐解析（章解析、事件 idOnly／full
 });
 
 test('29 关全部事件的目标覆盖（resolveFixedQuestObjective：只给 id／带事件全文）', () => {
-  assert.deepEqual(computeObjectives(), snap.objectives);
+  const expected = structuredClone(snap.objectives);
+  expected['lyl.event.han_palace_endgame_06_beat'].full = '赶到定陶王府，接应救下定陶王的云丹琉';
+  assert.deepEqual(computeObjectives(), expected);
   assert.equal(count(snap.objectives), 451); // 2026-12-30 唐线终关争取太乙三拍 +3；2026-12-17 撤晋第 8 关萧遥逸替代登场 −1； 2026-12-01 删太泉核心关 5 拍废稿 −5；2026-12-02 何漪莲洛都两拍 +2；2026-12-02 何漪莲苍澜水果巷、车内归顺两拍 +2；2026-12-15 汉线上汤脚店案一拍 +1
   assert.equal(Object.values(snap.objectives).filter(o => o.idOnly).length, 47); // 2026-12-17 撤晋第 8 关萧遥逸替代登场 −1；此前 48。 // 2026-12-01 下首阳山的目标覆盖撤掉 -1
 });

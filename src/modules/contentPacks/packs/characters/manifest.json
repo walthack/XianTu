@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "qingyu.characters",
   "dependsOn": [
-    "qingyu.core"
+    "qingyu.core",
+    "qingyu.han"
   ],
   "characterBeats": [
     "character-beats.json"

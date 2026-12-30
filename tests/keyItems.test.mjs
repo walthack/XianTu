@@ -31,7 +31,7 @@ async function asKeyItem(id, fn) {
   try { return await fn(); } finally { delete entry.definition.keyItem; }
 }
 
-test('物品表：云纹素帕是重要道具（storyItem + keyItem + keepsakeOf 云如瑶）；现有 37 件剧情物品一件都没标 keyItem', () => {
+test('物品表：云纹素帕是重要道具（storyItem + keyItem + keepsakeOf 云如瑶）；其余 38 件剧情物品均未标 keyItem', () => {
   const def = cat.catalogItem(KEY);
   assert.equal(def.name, '云纹素帕');
   assert.equal(def.storyItem, true);
@@ -41,7 +41,7 @@ test('物品表：云纹素帕是重要道具（storyItem + keyItem + keepsakeOf
   for (const id of ['lcq.item.ajiman_bond', 'lcq.item.jin_nang', 'lyl.item.np025', 'lcq.item.np006', 'no.such.item', undefined, '']) assert.equal(K.isKeyItem(id), false, String(id));
   const keyed = cat.contentEntries('item').filter(e => e.definition.keyItem === true).map(e => e.id);
   assert.deepEqual(keyed, [KEY]);
-  assert.equal(cat.contentEntries('item').filter(e => e.definition.storyItem === true).length, 38);
+  assert.equal(cat.contentEntries('item').filter(e => e.definition.storyItem === true).length, 39);
 });
 
 test('配置校验：keyItem 须同时 storyItem；keepsakeOf 须是已知人物；story.trades 的 removeItemId 不得指向重要道具', () => {

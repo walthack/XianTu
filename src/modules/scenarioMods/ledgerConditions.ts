@@ -34,7 +34,7 @@ import type { SaveData } from '@/types/game';
 import { actorStatusRecords } from './actorStatusRead';
 import { scenarioPlayerId } from './playerIdentity';
 
-export type LedgerPathKind = 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'cardState' | 'status';
+export type LedgerPathKind = 'windowOpen' | 'identity' | 'done' | 'line' | 'acq' | 'knows' | 'item' | 'party' | 'partyRejoin' | 'deadline' | 'unlock' | 'compass' | 'attr' | 'favor' | 'absence' | 'cardState' | 'status';
 
 /**
  * attr.<key> 只许这五项（用户 2026-11-28 只批了这几项；灵性、气运等不开）：四项六司读 角色.身份.先天六司 + 角色.身份.后天六司 的同名项之和
@@ -85,6 +85,7 @@ export const LEDGER_OPERATORS: Record<LedgerPathKind, readonly ScenarioCondition
   compass: ['eq', 'neq'],
   attr: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'],
   favor: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'],
+  windowOpen: ['eq'],
   absence: ['eq', 'neq'],
   // 人物卡可见状态（R-091）：恒为 boolean
   cardState: ['eq', 'neq'],
@@ -109,6 +110,10 @@ const isSaveKeyPath = (parsed: ParsedLedgerPath): boolean => parsed.kind === 'at
 export function parseLedgerPath(path: string): ParsedLedgerPath | undefined {
   if (typeof path !== 'string') return undefined;
   const rest = (prefix: string): string => path.slice(prefix.length);
+  if (path.startsWith('windowOpen.')) {
+    const id = rest('windowOpen.');
+    return { kind: 'windowOpen', id, invalid: !CONTENT_PACKS.characterPhases?.windows.some(w => w.id === id) };
+  }
   if (path.startsWith('identity.')) {
     const tail = rest('identity.');
     for (const field of ['from', 'status'] as const) {
@@ -228,6 +233,8 @@ function compassConditionHolds(id: string, runtime: unknown, save?: unknown): bo
 function readPath(parsed: ParsedLedgerPath, runtime: unknown, save?: unknown): unknown {
   const rt = (asRecord<LedgerRuntime>(runtime) || {}) as LedgerRuntime;
   switch (parsed.kind) {
+    case 'windowOpen':
+      return runtime ? !phaseWindowStatus(runtime, parsed.id).closed : undefined;
     case 'identity': {
       // 无记录为 undefined：eq true＝持有中，exists＝曾持有（撤销后记录保留）
       const record = asRecord<PlayerIdentityLedger>(rt.playerIdentities)?.[parsed.id];
@@ -376,6 +383,7 @@ type WindowRuntime = {
   offscreenResolvedEventIds?: string[];
   eventTimeline?: Record<string, { outcome?: string }>;
   flags?: Record<string, unknown>;
+  playerKnowledge?: Record<string, unknown>;
   pathReceipts?: Record<string, import('./schema').ScenarioPathReceipt>;
 };
 
@@ -404,6 +412,10 @@ export function phaseReceiptStatus(runtime: unknown, id: string): 'available' | 
   const rt = runtime as WindowRuntime | undefined;
   const receipt = rt?.pathReceipts?.[id];
   if (!rt || !receipt?.windowId) return undefined;
-  if (receipt.consumeAtEventIds?.some(event => worldCompleted(rt, event))) return 'consumed';
+  // 可选兑现以实际落账为准。略过消费动作、仅走完该拍不会冒领。
+  if (receipt.redeemedFactId && rt.playerKnowledge?.[receipt.redeemedFactId]) return 'consumed';
+  if (receipt.consumeAtEventIds?.some(event => worldCompleted(rt, event))) {
+    return receipt.redeemedFactId ? 'expired' : 'consumed';
+  }
   return phaseWindowStatus(runtime, receipt.windowId).closed ? 'expired' : 'available';
 }
