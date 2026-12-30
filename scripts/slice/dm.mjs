@@ -1558,7 +1558,12 @@ function windowContext(S, sc) {
   const lines = [v.situation, ...aidLines, ...(st.stance || []),
     ...Object.values(S.window?.arrivals || {}).flatMap(r => [...r.facts, ...r.results])];
   if (v.closed) lines.push(st.windowClose.closedReplyGuide, `【宫变旧事】${v.status}。【当前态度】${attitude(S, sc).dm}`);
-  else lines.push("暗助只认已选记录，私下约定不等于已经选定或兑现暗助，更不等于宫变已完成。", sc.tracks.next[attitudeTier(S, sc).key].night);
+  else {
+    lines.push("长秋密约只认已选记录，另算复道预警与永安宫外围放行。探听所得只决定程宗扬知情多少。");
+    const locked = S.window?.benefits;
+    if (locked) lines.push(`离开夜谈时已经定下：复道预警${locked.warn ? "有" : "无"}，永安宫外围放行${locked.pass_neutral ? "有" : "无"}，不随后来的态度变化。`);
+    else lines.push(sc.tracks.next[attitudeTier(S, sc).key].night);
+  }
   return "【宫变事实与吕雉立场（每回合有效，不提前演出后事）】" + lines.join("；");
 }
 
@@ -1584,7 +1589,7 @@ function settleArrival(S, sc, st, departureAid) {
     loss = next;
   };
   if (a.kind === "ambush") {
-    w.benefits = Object.fromEntries(Object.entries(a.benefits).map(([k, track]) => [k, departureAid && !!tracksOf(S).got[track]]));
+    w.benefits = { warn: departureAid, pass_neutral: departureAid };
     if (w.benefits.warn) reduce("预警", cfg.hpLoss.warn);
     if (pick === "pre_fortify") {
       reduce(aidOption(S, sc).label, cfg.hpLoss.pre_fortify);

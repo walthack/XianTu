@@ -188,13 +188,21 @@ export function compileContractRevisions(raw,{events}){
    if(!onlyKeys(x,['eventId','from','to','note','priorFrom','absenceMount'])||!noteOk(x)||!text(x.eventId))fail(`${at}: invalid fields`);
    if(!events.has(x.eventId))fail(`${at}: unknown event`);
    if(!hash(x.from)||!hash(x.to))fail(`${at}: from/to must be 8-digit lowercase hex`);
-   if(x.priorFrom!==undefined&&(!hash(x.priorFrom)||[x.from,x.to].includes(x.priorFrom)))fail(at+': invalid priorFrom');
+   if(x.priorFrom!==undefined){
+    const prior=Array.isArray(x.priorFrom)?x.priorFrom:[x.priorFrom];
+    if(!prior.length||new Set(prior).size!==prior.length||prior.some(h=>!hash(h)||[x.from,x.to].includes(h)))fail(at+': invalid priorFrom');
+   }
    const mounted=x.absenceMount;
    if(mounted!==undefined&&(!onlyKeys(mounted,['from','to'])||!hash(mounted.from)||!hash(mounted.to)||mounted.from===mounted.to))fail(at+': invalid absenceMount');
    if(x.from===x.to)fail(`${at}: from equals to`);
    if(owner.has(x.eventId))fail(owner.get(x.eventId)===packId?`${at}: duplicate eventId`:`contractRevision ${x.eventId} defined by both ${owner.get(x.eventId)} and ${packId}`);
    owner.set(x.eventId,packId);out.push(strip(x));}}
  return out;
+}
+
+// 同步内置合同和编译人物档位共用下限解析。
+export function attitudeMinimum(row, affinity) {
+  return row.minTier === undefined ? row.min : affinity.tiers[row.minTier]?.[0];
 }
 
 /** 纯数据阶段。重建时磁盘可能没有 catalog，不能经 TS 运行时回读它。 */
@@ -344,7 +352,7 @@ export async function compileCharacterPhases(
               fail(at + ': expected min or minTier');
             if (row.minTier !== undefined && (!text(row.minTier) || !Object.hasOwn(affinity.tiers, row.minTier)))
               fail(at + ': unknown attitude tier');
-            const min = row.minTier === undefined ? row.min : affinity.tiers[row.minTier][0];
+            const min = attitudeMinimum(row, affinity);
             if (!inRange(min) || (previous === undefined ? min !== affinity.range.min : min <= previous))
               fail(at + ': invalid attitude threshold');
             previous = min;

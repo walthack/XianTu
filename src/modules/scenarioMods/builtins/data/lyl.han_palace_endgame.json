@@ -5580,7 +5580,7 @@
                 {
                   "path": "favor.liuchao.character.lv_zhi",
                   "operator": "gte",
-                  "value": 40
+                  "value": 20
                 }
               ],
               "grantsPreparation": "intel_movement",
@@ -5641,7 +5641,7 @@
                 {
                   "path": "favor.liuchao.character.lv_zhi",
                   "operator": "gte",
-                  "value": 40
+                  "value": 20
                 }
               ],
               "grantsPreparation": "stance_neutral",

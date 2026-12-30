@@ -1,5 +1,5 @@
 {
-  "version": "76c64ef8b7c40772",
+  "version": "e2cc6b4398cbd80c",
   "contracts": [
     {
       "meta": {
@@ -36557,8 +36557,11 @@
     {
       "eventId": "lyl.event.han_palace_endgame_01_beat",
       "from": "4ecf863f",
-      "priorFrom": "913227c4",
-      "to": "f716e55f"
+      "priorFrom": [
+        "913227c4",
+        "f716e55f"
+      ],
+      "to": "6d54e2e3"
     },
     {
       "eventId": "lyl.event.han_palace_endgame_04_beat",
