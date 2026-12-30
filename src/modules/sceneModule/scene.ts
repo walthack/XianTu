@@ -6,8 +6,9 @@ import { evalExpr } from './conditions';
 import { GAME_NUMBERS } from './numbers';
 import { peekActionDice, newSeed } from './dice';
 import { applyWorstCaseEnemyPhase, resolveEnemyPhase, type EnemyRoll } from './enemy';
+import { openTurnMenu, type MoveLoadout } from './turnMenu';
 import { lintContract } from './lint';
-import { applyLocks, evaluatePlan, type PlanEvaluation } from './plan';
+import { applyLocks, evaluatePlan, turnMoveOf, type PlanEvaluation } from './plan';
 import { allTrackInfos, isPresent, partyDisplay, partyOf, playerParty, playModeOf, resolveTagTargets, trackInfo, trackLabel, trackStep } from './queries';
 import { applyStatus, expireStatuses, isDowned, persistentStatuses, type StatusEvent } from './statuses';
 import { afterWinClears, woundRulesConfig } from './woundRules';
@@ -29,6 +30,7 @@ export class SceneContractError extends Error {
 // ---------- 开场 ----------
 
 export interface BeginOptions {
+  loadout?: MoveLoadout;
   seed?: number;
   forced?: SceneState['forced'];
   ctx?: Pick<SceneContext, 'catalog'>;
@@ -77,6 +79,7 @@ export function beginScene(contract: Contract, options: BeginOptions = {}): Begi
   for (const track of contract.tracks || []) {
     if (!track.owner || track.owner === 'scene') state.sceneTracks[track.id] = Math.max(0, Math.min(track.scale.length - 1, track.initial ?? 0));
   }
+  openTurnMenu(contract, state, options.loadout);
   const events = fireBeatEvents(contract, state, options.ctx);
   return { state, events, warnings: lint.warnings };
 }
@@ -324,6 +327,12 @@ export function confirmAction(contract: Contract, stateIn: SceneState, planIn: A
   state.counters.checks += 1;
   const face = pickFace(faces, ev.mode);
   const check = resolveCheck({ face, modifier: ev.modifier, difficulty: ev.difficulty, grounded: ev.grounded }, settings);
+  // 回合制点招：记这一招用过一次（每场可用次数按它数）、记下要扣的真气（按上限的比例，宿主写回存档）。
+  const turn = turnMoveOf(state, ev.plan.move);
+  if (turn && state.turn) {
+    state.turn.used.push(turn.move.id);
+    if (turn.profile.qiCostRatio) state.turn.qiDue.push(turn.profile.qiCostRatio);
+  }
   const tier = check.tier;
   const success = tier === 'great_success' || tier === 'success';
   const crit = tier === 'great_success';

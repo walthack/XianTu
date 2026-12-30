@@ -82,8 +82,8 @@ LLM 只能提出一个“待领取物品”草案，先经过结构校验并登�
 |---|---|
 | 老背包面板丢弃（`InventoryPanel.vue` `discardItemWithQuantity`／`removeItemFromInventory`） | 提示后返回／抛错，不删 |
 | 背包「使用」（`enhancedActionQueue.ts` `useItem`） | 提示，返回 false |
-| 自由行动赠物、喂药、治疗（`freeAction/gates.ts`） | 一律按 `equipped_or_story` 拒，不看 `denyStoryItem` 配置 |
-| 自由行动票的可用物品清单（`freeAction/ticket.ts` `freeActionItemIds`） | 排除，报了它的票按 `item_unavailable` 退回 |
+| 自由行动赠物、喂药／下毒、疗伤、包扎（`freeAction/gates.ts`） | 优先按 `key_item` 拒绝，不看 `denyStoryItem` 配置。已装备物品和普通剧情物品赠送受阻时仍用 `equipped_or_story` |
+| 自由行动票的可用物品清单（`freeAction/ticket.ts` `freeActionItemIds`） | 排除，票指定已持有的重要道具时按 `key_item` 退回，未持有仍用 `item_unavailable` |
 | 嘴上「服下 X」（`freeAction/selfConsumable.ts`） | 按没有对应物品交回 |
 | 诗薇莫施救（`shiweimoRescue.ts`） | 不处理、不扣、不动施救记录 |
 | 剧情固定交易（`storyTrades.ts` `removeItemId`） | 运行时跳过移除并记调试日志；配置层 `removeItemId` 指向重要道具直接报错 |

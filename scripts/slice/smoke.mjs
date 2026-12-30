@@ -145,6 +145,7 @@ async function palaceWindow(source) {
   const [ambush, assault] = sc.stages.slice(2).map(st => st.arrival);
   const [b04, b09, b10] = [...ambush.eventIds, ...assault.eventIds];
   const picks = sc.aidChoice.options.map(o => o.id);
+  const { cap, tiers } = source.tuning.attitude[sc.npc];
   for (const p of sc.presets) {
     const s = fresh(p.band);
     check(`入口 ${p.label} 只给情分`, source.affinityBands.bandOf(s.rel[sc.npc].affinity) === p.band &&
@@ -157,24 +158,39 @@ async function palaceWindow(source) {
   check("冷淡 · 09 无帮助仍走完，10 关窗", low.hero.hp === 69 && low.dice.cursor === 1 && view(low).window.arrival.roll.dc === 14 && low.window.closed.by === b10);
   const mid = fresh();
   const earn = () => { for (let j = 0; j < 3; j++) act(mid, { impact: true }); };
+  const bond = s => view(s).npc.bond, aff = s => s.rel[sc.npc].affinity;
   earn();
-  act(mid, { tracks: ["intel_movement", "stance_neutral"] });
+  check("平常 · 营帐一幕从零只到初识，到不了私谊", aff(mid) === 18 && bond(mid) === "初识（冷淡）", String(aff(mid)));
+  act(mid, { tracks: ["intel_movement", "stance_neutral", "bond_private"] });
+  check("裁判点名 bond_private 不进档、不加好感、不落事实", aff(mid) === 18 && bond(mid) === "初识（冷淡）" && !mid.tracks.got.bond_private &&
+    mid.tracks.got.stance_neutral && !mid.facts.some(f => f.src === "track:bond_private"));
   advance(mid); earn();
   act(mid, { text: "臣答应亲自禀明前因", type: "promise" });
   const before = mid.rel[sc.npc].affinity;
   act(mid, { text: "臣依约禀明前因", type: "fulfil" });
   check("履约只核销对应承诺，不在裁判票外另加情分", mid.commits.some(c => c.state === "fulfilled") && mid.rel[sc.npc].affinity === before);
-  act(mid, { tracks: [sc.tracks.ally.key] });
-  check("平常 · 从零经好感票和裁判指定的暗盟进高档", source.affinityBands.bandOf(mid.rel[sc.npc].affinity) === "high", String(mid.rel[sc.npc].affinity));
+  check("平常 · 两幕好感票进友善，只看好感就出密约卡", aff(mid) === 36 && bond(mid) === "友善" && !!view(mid).aidChoice && !mid.tracks.got.private_pact, String(aff(mid)));
   advance(mid);
-  check("高档 · 04 预警少损，09 放行资格锁定", mid.hero.hp === 94 && mid.window.benefits.pass_neutral && facts(mid).includes(b04));
-  mid.rel[sc.npc].affinity = 0;
-  advance(mid);
-  check("放行不受后来情分变化影响", mid.hero.hp === 84 && view(mid).window.arrival.roll.dc === 14 && mid.dice.cursor === 1);
+  check("友善 · 只兑现密约：04 没有预警，也不锁放行", mid.hero.hp === 85 && !mid.window.benefits.warn && !mid.window.benefits.pass_neutral && facts(mid).includes(b04));
+  const { min: cold } = tiers[1], { min: warm } = tiers[2], { min: ally } = tiers[3];
+  for (const [value, label, card] of [[-1, "提防", false], [cold, "初识（冷淡）", false], [warm - 1, "初识（冷淡）", false], [warm, "友善", true], [ally - 1, "友善", true], [ally, "私谊", true]]) {
+    const s = fresh(); advance(s); s.rel[sc.npc].affinity = value;
+    check(`态度档只看好感 · ${value} ＝ ${label}，密约卡${card ? "出" : "不出"}`, bond(s) === label && !!view(s).aidChoice === card);
+  }
+  const top = fresh("high"); top.rel[sc.npc].affinity = cap - 2;
+  const capped = act(top, { impact: true }).result;
+  check(`好感封顶 ${cap}，超出作废并提示`, aff(top) === cap && capped.tips.some(t => t.includes("已到上限")));
+  const close = fresh("veryHigh");
+  act(close, { tracks: ["intel_movement", "stance_neutral"] });
+  advance(close); advance(close);
+  check("私谊 · 04 预警少损，09 放行资格锁定", close.hero.hp === 94 && close.window.benefits.pass_neutral && facts(close).includes(b04));
+  close.rel[sc.npc].affinity = 0;
+  advance(close);
+  check("放行不受后来情分变化影响", close.hero.hp === 84 && view(close).window.arrival.roll.dc === 14 && close.dice.cursor === 1);
   const deep = fresh("veryHigh");
   act(deep, { tracks: ["hook_private_talk", "private_pact"] });
   advance(deep);
-  check("深交 · 仅有再谈话头，未定约不出卡", !view(deep).aidChoice && !deep.tracks.got.private_pact);
+  check("私谊 · 进长秋宫即出卡，不看暗线", !!view(deep).aidChoice && !deep.tracks.got.private_pact);
   const pact = act(deep, { route: "talk", tracks: ["private_pact"] });
   const card = view(deep).aidChoice;
   check("私下约定来自裁判票，不强改 talk 路线", pact.plan.route === "talk" && !!card && card.options.length === 3);
@@ -229,6 +245,8 @@ async function palaceWindow(source) {
   check("未兑现暗助过期", view(expired).window.status.includes("已过期") && !expired.aid.used);
   const old = fresh();
   delete old.window; delete old.aid;
+  old.tracks = { got: {}, ally: { turn: 1, stage: 0 }, sour: 1 };
+  check("旧档的 tracks.ally／sour 不报错，也不决定档位", bond(old) === "初识（冷淡）" && D.trackLine(old, sc).includes("只是初识"));
   old.hero.hp = source.tuning.pursuit.hpFloor;
   check("旧档按未选未关闭读", !view(old).window.closed && !view(old).aidChoice);
   advance(old); advance(old); advance(old);

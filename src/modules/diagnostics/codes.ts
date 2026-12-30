@@ -82,6 +82,7 @@ export const ERROR_CODES = {
   'LCQ-FA-024': spec('info', 'freeAction', '闸门拒绝（dropped）：同目标被挤掉的第二张票未能落实'),
   'LCQ-FA-025': spec('info', 'freeAction', '闸门拒绝（unrecognized）：本地没有识别出可结算的动作'),
   'LCQ-FA-026': spec('info', 'freeAction', '闸门拒绝（realm_capped）：已到练功上限，无关可冲、修炼无进益'),
+  'LCQ-FA-027': spec('info', 'freeAction', '闸门拒绝（key_item）：重要道具不能交出'),
 
   'LCQ-SAV-001': spec('error', 'indexedDB', '存档库打开失败'),
   'LCQ-SAV-002': spec('error', 'indexedDB', '存档读取失败，已回落空数据或空值'),
@@ -215,6 +216,7 @@ export const FA_GATE_CODES: Record<GateReason, string> = {
   drain_resisted: 'LCQ-FA-017', hp_too_low: 'LCQ-FA-018', drain_survivor: 'LCQ-FA-019', target_unavailable: 'LCQ-FA-020',
   item_unavailable: 'LCQ-FA-021', state_refused: 'LCQ-FA-022', not_ready: 'LCQ-FA-023', dropped: 'LCQ-FA-024', unrecognized: 'LCQ-FA-025',
   realm_capped: 'LCQ-FA-026',
+  key_item: 'LCQ-FA-027',
 };
 
 /** AiRequestTimeoutError 的 phase → 错误码。 */

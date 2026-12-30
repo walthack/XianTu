@@ -5,7 +5,7 @@
  * 与 registerNumbersValidator 分工：registry = 结构／类型／粗范围；validator = 跨字段业务。
  */
 import { PACK_NATION_LINE_IDS, CLOSURE_TALLY_LINE_IDS, JUDGED_LINE_IDS, COMPASS_CONDITIONS } from '../contentPacks';
-import { MAGNITUDES, PLAY_MODES } from './types';
+import { MAGNITUDES, MOVE_GOAL_TYPES, MOVE_TARGETS, PLAY_MODES } from './types';
 
 export type FieldKind = 'number' | 'int' | 'bool' | 'string' | 'object' | 'array' | 'tuple2';
 
@@ -291,6 +291,18 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'combat.turnMenu.proficiency.perStep', kind: 'number', required: true, sign: 'nonNegative', section: 'combat' },
   { path: 'combat.turnMenu.proficiency.cap', kind: 'number', required: true, sign: 'nonNegative', section: 'combat' },
   { path: 'combat.turnMenu.fallbackMoves', kind: 'array', required: true, section: 'combat' },
+  // 四招装配、敌方意图倾向、动态战模板（战斗 V1 PR2）：逐项形状与交叉引用同在下方「回合制点招」一段。
+  { path: 'combat.turnMenu.equipMove', kind: 'object', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.techniqueMove.slot', kind: 'int', required: true, sign: 'positive', section: 'combat' },
+  { path: 'combat.turnMenu.enemyIntent.acting', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.enemyIntent.idle', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.enemyIntent.tendencies', kind: 'object', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.template', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.playMode', kind: 'string', required: true, oneOf: PLAY_MODES, section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.trackId', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.finalStates.default', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.finalStates.protected', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.finalStates.nonLethal', kind: 'array', required: true, section: 'combat' },
   { path: 'combat.turnMenu.sceneSpecial.slot', kind: 'int', required: true, sign: 'positive', section: 'combat' },
   { path: 'combat.turnMenu.sceneSpecial.profile', kind: 'string', required: true, section: 'combat' },
   { path: 'combat.turnMenu.randomEncounter.playMode', kind: 'string', required: true, oneOf: PLAY_MODES, section: 'combat' },
@@ -315,8 +327,8 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'assist.byActor', kind: 'object', required: true, section: 'assist' },
 ];
 
-/** 回合制点招的招式对象（同 ActionPlan.scope 加 self）；结构枚举，不是调参数值。 */
-export const TURN_MENU_TARGETS: readonly string[] = ['single', 'group', 'self'];
+/** 回合制点招的招式对象（同 ActionPlan.scope 加 self）；结构枚举，不是调参数值。权威取值在 types.ts 的 MOVE_TARGETS。 */
+export const TURN_MENU_TARGETS: readonly string[] = MOVE_TARGETS;
 
 function atPath(tree: unknown, path: string): unknown {
   let node: unknown = tree;
@@ -424,6 +436,12 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
     const { fallbackMoves } = turnMenu, sceneSpecial = turnMenu.sceneSpecial as Row | undefined;
     const slots = kindOk(turnMenu.slots, 'int') ? turnMenu.slots as number : undefined, equipSlots = kindOk(turnMenu.equipSlots, 'int') ? turnMenu.equipSlots as number : undefined;
     if (slots !== undefined && equipSlots !== undefined && equipSlots > slots) errors.push(`字段范围无效：${at}.equipSlots 不得超过 slots`);
+    const checkMove = (move: Row, where: string) => {
+      if (typeof move.profile !== 'string' || !Object.hasOwn(profiles, move.profile)) errors.push(`字段范围无效：${where}.profile=${String(move.profile)} 不在 ${at}.profiles`);
+      if (!TURN_MENU_TARGETS.includes(move.target as string)) errors.push(`字段范围无效：${where}.target 须为 ${TURN_MENU_TARGETS.join(' / ')} 之一`);
+      if (!(MOVE_GOAL_TYPES as readonly unknown[]).includes(move.goalType)) errors.push(`字段范围无效：${where}.goalType 须为 ${MOVE_GOAL_TYPES.join(' / ')} 之一`);
+      if ((move.goalType === 'push') === (move.target === 'self')) errors.push(`字段范围无效：${where}.target 推轨道须指向对手，支援或疗伤须指向自身`);
+    };
     if (Array.isArray(fallbackMoves)) {
       (fallbackMoves as Row[]).forEach((move, i) => {
         const where = `${at}.fallbackMoves[${i}]`;
@@ -431,10 +449,34 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
         if (typeof move.id !== 'string' || !move.id) errors.push(`字段类型无效：${where}.id 须为非空字符串`);
         else if ((fallbackMoves as Row[]).findIndex(row => row?.id === move.id) !== i) errors.push(`补位招重复：${where}.id=${move.id}`);
         if (typeof move.label !== 'string' || !move.label) errors.push(`字段类型无效：${where}.label 须为非空字符串`);
-        if (typeof move.profile !== 'string' || !Object.hasOwn(profiles, move.profile)) errors.push(`字段范围无效：${where}.profile=${String(move.profile)} 不在 ${at}.profiles`);
-        if (!TURN_MENU_TARGETS.includes(move.target as string)) errors.push(`字段范围无效：${where}.target 须为 ${TURN_MENU_TARGETS.join(' / ')} 之一`);
+        checkMove(move, where);
       });
-      if (equipSlots !== undefined && fallbackMoves.length < equipSlots) errors.push(`字段范围无效：${at}.fallbackMoves 至少要有 equipSlots（${equipSlots}）招，装备栏全空时才补得满`);
+      if (slots !== undefined && fallbackMoves.length < slots) errors.push(`字段范围无效：${at}.fallbackMoves 至少要有 slots（${slots}）招，装备栏全空、没有功法招也没有场合招时才补得满`);
+    }
+    // 装备栏技能招、功法招：档位、对象、目标类别
+    for (const key of ['equipMove', 'techniqueMove']) {
+      const spec = turnMenu[key] as Row | undefined, where = `${at}.${key}`;
+      if (!spec || !kindOk(spec, 'object')) continue;
+      checkMove(spec, where);
+      if (slots !== undefined && kindOk(spec.slot, 'int') && (spec.slot as number) > slots) errors.push(`字段范围无效：${where}.slot 不得超过 slots`);
+    }
+    // 敌方意图倾向：每个倾向有显示字样；两个缺省倾向须在表里
+    const enemyIntent = turnMenu.enemyIntent as Row | undefined;
+    if (enemyIntent && kindOk(enemyIntent, 'object') && kindOk(enemyIntent.tendencies, 'object')) {
+      const tendencies = enemyIntent.tendencies as Row;
+      for (const [id, def] of Object.entries(tendencies)) {
+        if (!kindOk(def, 'object') || typeof (def as Row).label !== 'string' || !(def as Row).label) errors.push(`字段类型无效：${at}.enemyIntent.tendencies.${id}.label 须为非空字符串`);
+      }
+      for (const key of ['acting', 'idle']) {
+        if (typeof enemyIntent[key] === 'string' && !Object.hasOwn(tendencies, enemyIntent[key] as string)) errors.push(`字段范围无效：${at}.enemyIntent.${key}=${String(enemyIntent[key])} 不在 ${at}.enemyIntent.tendencies`);
+      }
+    }
+    // 动态战：非致死终态是不重复的非空字样；「不能死」名单对手的封顶终态须是其中之一
+    const finalStates = atPath(tree, 'combat.turnMenu.dynamicBattle.finalStates') as Row | undefined;
+    if (finalStates && kindOk(finalStates, 'object') && Array.isArray(finalStates.nonLethal)) {
+      const nonLethal = finalStates.nonLethal as unknown[];
+      if (nonLethal.some(label => typeof label !== 'string' || !label) || new Set(nonLethal).size !== nonLethal.length) errors.push(`${at}.dynamicBattle.finalStates.nonLethal 须为不重复的非空字样`);
+      if (typeof finalStates.protected === 'string' && !nonLethal.includes(finalStates.protected)) errors.push(`字段范围无效：${at}.dynamicBattle.finalStates.protected=${finalStates.protected} 不在 nonLethal 里`);
     }
     if (sceneSpecial && kindOk(sceneSpecial, 'object')) {
       if (slots !== undefined && kindOk(sceneSpecial.slot, 'int') && (sceneSpecial.slot as number) > slots) errors.push(`字段范围无效：${at}.sceneSpecial.slot 不得超过 slots`);

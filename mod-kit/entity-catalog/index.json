@@ -22297,6 +22297,12 @@
     },
     {
       "kind": "text",
+      "id": "free.fact.gate.key_item",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
       "id": "free.fact.gate.level_too_low",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []

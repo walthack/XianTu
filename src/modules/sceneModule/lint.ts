@@ -3,12 +3,13 @@
 
 import { assistSkillIds, partyRole } from './assist';
 import { isExpr, normalizeCond } from './conditions';
-import { GAME_NUMBERS } from './numbers';
-import { goalsOf } from './plan';
+import { GAME_NUMBERS, turnMenuConfig } from './numbers';
+import { goalOf, goalsOf, goalTypeOf } from './plan';
+import { assembleMoves } from './turnMenu';
 import { allTrackInfos, partyOf, partyTrackId, trackInfo } from './queries';
 import { resolveStatusDef } from './statuses';
 import { validateWoundRules, woundRuleStatuses } from './woundRules';
-import { PLAY_MODES, type Cond, type Contract, type EnemyActionDef, type Expr, type FixedEventEffect, type PlayerChoiceCond, type SceneContext, type StatusDef } from './types';
+import { MOVE_GOAL_TYPES, PLAY_MODES, type Cond, type Contract, type EnemyActionDef, type Expr, type FixedEventEffect, type PlayerChoiceCond, type SceneContext, type StatusDef } from './types';
 
 export interface LintReport {
   errors: string[];
@@ -289,7 +290,7 @@ export function lintContract(contract: Contract, ctx?: Pick<SceneContext, 'catal
       if ('party' in t) {
         if (knownParty(t.party, `${where}.target`)) {
           const target = partyOf(contract, t.party)!;
-          if (!target.protected && partyRole(target) === 'assist') err(`${where}.target：“${t.party}”是助战者，敌人不会点名它（这条出手永远不会发生）；要让同伴挨打写 role:"combatant"，护人戏改用威胁轨（onHit.trackShifts）`);
+          if (!target.protected && partyRole(target, playMode) === 'assist') err(`${where}.target：“${t.party}”是助战者，敌人不会点名它（这条出手永远不会发生）；要让同伴挨打写 role:"combatant"，护人戏改用威胁轨（onHit.trackShifts）`);
         }
       }
       else if ('rotate' in t) t.rotate.forEach(id => knownParty(id, `${where}.target`));
@@ -300,6 +301,24 @@ export function lintContract(contract: Contract, ctx?: Pick<SceneContext, 'catal
     if (action.woundRule) { try { woundRuleStatuses(action.woundRule).forEach(id => needStatus(id, `${where}.woundRule`)); } catch (error) { /* lcq-allow: 体检把问题记进 lint 错误列表，由合同编译/加载报出 */ err(`${where}.woundRule：${(error as Error).message}`); } }
     for (const ref of [...(action.onHit?.statuses || []), ...(action.onCrush?.statuses || [])]) needStatus(ref.status, where);
     if (action.when) checkConds(action.when, `${where}.when`);
+    if (action.intent !== undefined && !Object.hasOwn(turnMenuConfig().enemyIntent.tendencies, action.intent)) err(`${where}.intent：“${action.intent}”不在 combat.turnMenu.enemyIntent.tendencies 里`);
+  }
+
+  // ---- 回合制点招 ----
+  // turnMenu 的声明哪种打法的合同都可以先写（引用对得上就行）；空手补位只在本场真用回合制时查。
+  for (const [type, id] of Object.entries(contract.turnMenu?.goals || {})) {
+    if (!(MOVE_GOAL_TYPES as readonly string[]).includes(type)) err(`turnMenu.goals.${type}：招式类别只能是 ${MOVE_GOAL_TYPES.join(' / ')}`);
+    else {
+      const goal = goalOf(contract, id);
+      if (!goal || goalTypeOf(goal) !== type) err(`turnMenu.goals.${type}：本场没有该类别的目标“${id}”`);
+    }
+  }
+  const special = contract.turnMenu?.sceneSpecial;
+  if (special && !goalOf(contract, special.goal)) err(`turnMenu.sceneSpecial.goal：本场没有目标“${special.goal}”`);
+  if (playMode === 'turn_menu') {
+    // 装备栏全空、没有功法时也要补得满四格：本场得有补位招落得到的目标。
+    const moves = assembleMoves(contract), slots = turnMenuConfig().slots;
+    if (moves.length < slots) err(`回合制（turn_menu）的合同：空手只装得出 ${moves.length} 招，不满 ${slots} 格（本场缺某一类目标，或在 turnMenu.goals 里点名）`);
   }
   if (!(contract.enemyActions || []).length) infos.push('没有 enemyActions：敌方不会出手，玩家方不会因敌方行动挂状态');
   if (!(contract.fumble || []).length) infos.push('没有 fumble[]：大失败按模块默认处理（主角“失衡”，下一拍劣势）');

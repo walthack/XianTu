@@ -48,7 +48,7 @@
       "defenseBonus": 3
     },
     "turnMenu": {
-      "note": "回合制点招（合同 meta.playMode=turn_menu）的配置底座（战斗 V1 PR1，2026-12-30）。本段现在只登记结构：没有任何结算读这里，现有 21 份合同也都没切 turn_menu。数值全部是不改变现行结算的中性初值，正式数值待用户拍板后只改这里。lockMovesInCombat＝四招战前配好、开战后锁定（用户 2026-12-30 09:20 SGT 定，默认 true）；showEnemyIntent＝在敌方血条旁显示下回合意图倾向（同日定，默认 true）。slots＝每回合可选的招式格数；equipSlots＝其中取自主角装备栏的格数，不足时按 fallbackMoves 的顺序补位。profiles＝招式档位：magnitude 是这一手出几分力（1–3，同现行一手的 magnitude），difficultyShift 加在目标难度上，qiCostRatio 按真气上限的比例扣，usesPerBattle 每场可用次数（0＝不限）。proficiency＝熟练修正：熟练度每满 step 加 perStep，至多 cap。fallbackMoves[].profile、sceneSpecial.profile 须是 profiles 里的档位名；target 只能是 single / group / self。sceneSpecial＝合同声明了特殊剧情目标时占用的场合招：slot 是第几格（从 1 数）。randomEncounter.playMode＝随机遇敌开打用的打法；randomEncounter.difficulty＝随机遇敌三档难度倍率，键须与 difficulty.presets 一致（chanceMul 遇敌几率倍率、levelShift 敌人级数偏移）。现行随机遇敌仍只读 encounter.difficulty，二期接入时须定唯一来源，不得两处各读各的。",
+      "note": "回合制点招（合同 meta.playMode=turn_menu）的配置底座（战斗 V1 PR1，2026-12-30）。PR2 起仅回合制读取，现有 21 份合同均未切换。数值全部是不改变现行结算的中性初值，正式数值待用户拍板后只改这里。lockMovesInCombat＝四招战前配好、开战后锁定（用户 2026-12-30 09:20 SGT 定，默认 true）；showEnemyIntent＝在敌方血条旁显示下回合意图倾向（同日定，默认 true）。slots＝每回合可选的招式格数；equipSlots＝其中取自主角装备栏的格数，不足时按 fallbackMoves 的顺序补位。profiles＝招式档位：magnitude 是这一手出几分力（1–3，同现行一手的 magnitude），difficultyShift 加在目标难度上，qiCostRatio 按真气上限的比例扣，usesPerBattle 每场可用次数（0＝不限）。proficiency＝熟练修正：熟练度每满 step 加 perStep，至多 cap。fallbackMoves[].profile、sceneSpecial.profile 须是 profiles 里的档位名；target 只能是 single / group / self。sceneSpecial＝合同声明了特殊剧情目标时占用的场合招：slot 是第几格（从 1 数）。randomEncounter.playMode＝随机遇敌开打用的打法；randomEncounter.difficulty＝随机遇敌三档难度倍率，键须与 difficulty.presets 一致（chanceMul 遇敌几率倍率、levelShift 敌人级数偏移）。现行随机遇敌仍只读 encounter.difficulty，二期接入时须定唯一来源，不得两处各读各的。【PR2，2026-12-30】四招装配与结算开始读这里（sceneModule/turnMenu.ts）：fallbackMoves[].goalType＝这一招落到合同哪一类目标（push 推敌方轨道 / support 铺垫防守 / heal 战中疗伤），合同可在 turnMenu.goals 里按类别点名目标 id；fallbackMoves 须不少于 slots 招，无功法、无场合招时第四格才补得满。equipMove＝装备栏里的技能招用哪一档、打谁、落到哪类目标；techniqueMove＝当前功法的招式（slot 是第几格，从 1 数）。场合招的目标与名字由合同 turnMenu.sceneSpecial 声明，占 sceneSpecial.slot 那一格。enemyIntent＝敌方下回合意图倾向：tendencies 是倾向名与显示字样，acting＝本回合有动作要出时的缺省倾向，idle＝没有动作要出时的倾向；合同可在 enemyActions[].intent 里给某个动作点名倾向。showEnemyIntent=false 时引擎不产出意图。dynamicBattle＝玩家主动动手的动态战（PR3 才接入口，本段只是模板与配置，模板 foe.ref 留给总表 ID，由 snapshotLevels 取实时等级，战败继续为暂拟值）：template 是 sceneModule/contracts/provoked 下的模板名，playMode 是开打用的打法，trackId 是模板里对手的通用轨道，finalStates.default 暂拟为一般对手被击败后的终态，finalStates.nonLethal 是可用的非致死终态，finalStates.protected 是「不能死」名单对手的封顶终态（须在 nonLethal 里）。",
       "slots": 4,
       "equipSlots": 3,
       "lockMovesInCombat": true,
@@ -62,11 +62,29 @@
       },
       "proficiency": { "step": 100, "perStep": 0, "cap": 0 },
       "fallbackMoves": [
-        { "id": "basic_attack", "label": "普攻", "profile": "basic", "target": "single" },
-        { "id": "heavy_attack", "label": "重击", "profile": "heavy", "target": "single" },
-        { "id": "guard", "label": "防御", "profile": "guard", "target": "self" }
+        { "id": "basic_attack", "label": "普攻", "profile": "basic", "target": "single", "goalType": "push" },
+        { "id": "heavy_attack", "label": "重击", "profile": "heavy", "target": "single", "goalType": "push" },
+        { "id": "guard", "label": "防御", "profile": "guard", "target": "self", "goalType": "support" },
+        { "id": "recover", "label": "调息", "profile": "basic", "target": "self", "goalType": "heal" }
       ],
+      "equipMove": { "profile": "technique", "target": "single", "goalType": "push" },
+      "techniqueMove": { "slot": 4, "profile": "technique", "target": "single", "goalType": "push" },
       "sceneSpecial": { "slot": 4, "profile": "special" },
+      "enemyIntent": {
+        "acting": "attack",
+        "idle": "guard",
+        "tendencies": {
+          "attack": { "label": "进攻" },
+          "heavy": { "label": "蓄力重击" },
+          "guard": { "label": "戒备" }
+        }
+      },
+      "dynamicBattle": {
+        "template": "duel",
+        "playMode": "turn_menu",
+        "trackId": "vit",
+        "finalStates": { "default": "倒下", "nonLethal": ["击退", "制伏"], "protected": "击退" }
+      },
       "randomEncounter": {
         "playMode": "dialogue_dice",
         "difficulty": {
