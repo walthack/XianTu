@@ -115,6 +115,10 @@ export function applyGameNumbers(patch: unknown): void {
   }
 }
 
+/** 回合制点招（合同 meta.playMode=turn_menu）的配置：招式档位、补位招、场合招、装配锁定与敌方意图显示开关等。回合制各处一律经这里读，不直接摸 JSON。 */
+export type TurnMenuConfig = typeof GAME_NUMBERS.combat.turnMenu;
+export const turnMenuConfig = (): TurnMenuConfig => GAME_NUMBERS.combat.turnMenu;
+
 const numbersValidators: Array<() => string[]> = [];
 /** 模块在加载时登记自己的数值体检（读 GAME_NUMBERS，返回错误列表，空 = 通过）；applyGameNumbers 合并后逐个跑。 */
 export function registerNumbersValidator(check: () => string[]): void {

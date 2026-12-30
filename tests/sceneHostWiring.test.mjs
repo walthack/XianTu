@@ -199,12 +199,16 @@ test('W08 factual instructions reach narration; F14 W52 draft preserves evidence
  assert.equal(raw.clock?.beats,undefined);
 });
 
-test('version 2 checkpoint upgrades without reroll; old preview must be confirmed again',async()=>{
+test('version 2 checkpoint upgrades without reroll; the unconfirmed action is kept and must be confirmed again',async()=>{
  enable();const h=harness(await f10());await host.submitSceneInput(h.save,'我挡住袭击',h.deps);
- const a=ext.activeScene(h.save),seed=a.state.seed,cursor=a.state.cursors.action;a.state.contractVersion=2;
+ const a=ext.activeScene(h.save),seed=a.state.seed,cursor=a.state.cursors.action,beat=a.state.beat,staged=structuredClone(a.pending);a.state.contractVersion=2;
  await host.confirmSceneAction(h.save,h.deps);
- const upgraded=ext.activeScene(h.save);assert.equal(upgraded.state.contractVersion,registry.sceneContractById(a.contractId).meta.version);assert.equal(upgraded.state.seed,seed);assert.equal(upgraded.state.cursors.action,cursor);assert.equal(upgraded.pending,null);
- assert.match(upgraded.notice,/重新输入/);
+ const upgraded=ext.activeScene(h.save);assert.equal(upgraded.state.contractVersion,registry.sceneContractById(a.contractId).meta.version);assert.equal(upgraded.state.seed,seed);assert.equal(upgraded.state.cursors.action,cursor);assert.equal(upgraded.state.beat,beat);
+ // 2026-12-30 用户定旧档无损：对齐合同不再清空玩家没确认的一手，只请玩家再确认一次（原断言是 pending 清空、提示重新输入）。
+ assert.deepEqual(upgraded.pending,staged);
+ assert.match(upgraded.notice,/再确认一次/);
+ await host.confirmSceneAction(h.save,h.deps);
+ assert.equal(ext.activeScene(h.save).state.cursors.action,cursor+1,'再确认才掷这一手');
 });
 
 test('escape result follows terminal states and writeback never mutates authored flags',async()=>{

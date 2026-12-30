@@ -47,12 +47,20 @@ export interface HostDeps {
   /** 开战前存一份战外档（combat.preBattleSave）；失败只记日志，不挡开战。 */
   beforeCombat?: (save: SaveData) => Promise<void>;
 }
-function alignContract(a: ActiveScene, c: Contract): boolean {
+/**
+ * 合同升了兼容版本（旧档读进来接着打）：战斗状态原样留着——拍数、骰位、轨道、状态、开打时记下的打法 playMode 都不动；
+ * 玩家还没确认的一手（pending）和收场选项（choice）也留着，只把这一手的预览按新合同重出。
+ * 返回 true＝这次对齐过：调用方本次不结算，等玩家看过新预览再确认一次。
+ * 技术兜底：留下的一手在新合同里出不了预览、或那个收场选项新合同里已经没有，才清掉请玩家重输。
+ */
+function alignContract(save: SaveData, a: ActiveScene, c: Contract): boolean {
   if (a.state.contractVersion === c.meta.version) return false;
   if (!c.meta.compatibleStateVersions?.includes(a.state.contractVersion)) throw new Error('场面合同版本不兼容，请保留存档并报告');
-  // The new tracks only append terminal labels. Keep every roll/status, invalidate the old preview.
-  a.state.contractVersion = c.meta.version; a.pending = null; a.choice = null;
-  a.notice = '本场合同已更新，请重新输入打法并确认预览。';
+  a.state.contractVersion = c.meta.version;
+  const p = a.pending;
+  if (p) { try { p.preview = previewAction(c, a.state, p.plan, actionContext(save, c, p.text, p.plan.goal)); } catch { /* lcq-allow: 这一手在新合同里出不了预览，清掉并用下面的 notice 请玩家重输 */ a.pending = null; } }
+  if (a.choice && !playerChoicesOf(c).some(row => row.id === a.choice!.choiceId)) a.choice = null;
+  a.notice = a.pending || a.choice ? '本场合同已更新，请核对后再确认一次。' : '本场合同已更新，请重新输入打法并确认预览。';
   return true;
 }
 function checkAbort(deps: HostDeps): void { if (deps.aborted?.()) throw new Error('scene_host_aborted'); }
@@ -163,7 +171,7 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
     ext.active=a;writeExt(save,ext);await deps.persist(save);checkAbort(deps);
   }
   const c=sceneContractById(a.contractId);if(!c)throw new Error('场面合同缺失，未回退旧路径');
-  alignContract(a,c);
+  alignContract(save,a,c);
   if(c.levelContext)snapshotLevels(save,c,a.state);
   if(a.state.status==='decided'){await closeHost(save,ext,c,deps);return true;}
   const choice=matchPlayerChoice(c,text);
@@ -210,14 +218,14 @@ export type MoveReceipt = { ok: true } | { ok: false; code: MoveRejectCode; mess
  * 「直接交一手」：收一张填好的单子（出手，或收场选项），不经识别层。只在已经开打的场面里收。
  * 合规矩就出预览（和说完一句话之后一样，确认仍走 confirmSceneAction／confirmSceneChoice）；
  * 不合规矩整张拒收：不存档、不掷骰、不算拍，只回代号和给玩家看的话（内容包 texts 的 scene.move.reject.<代号>，没有就不显示），并记 LCQ-SAV-066。
- * 不接原著锁（锁只认原话，留在说话那条路）。mode_mismatch 现在没有地方回：唯一能开打的打法 dialogue_dice 收这种单子。
+ * 不接原著锁（锁只认原话，留在说话那条路）。mode_mismatch 现在没有地方回：dialogue_dice、turn_menu 两种打法都收这种单子。
  */
 export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceSlip, deps: HostDeps): Promise<MoveReceipt> {
   const save=cloneSave(source); expireRareEncounters(save); const ext=cloneSave(readExt(save)),a=ext.active;
   const reject=(code:MoveRejectCode):MoveReceipt=>{logEvent({code:'LCQ-SAV-066',echo:false,detail:{reason:code,contractId:a?.contractId??null,beat:a?.state.beat??null,goal:(slip as MoveSlip)?.goal??null,choiceId:(slip as ChoiceSlip)?.choiceId??null}});return {ok:false,code,message:receiptText(`scene.move.reject.${code}`)};};
   if(!a||a.phase!=='fighting'||a.state.status!=='engaged')return reject('no_active_battle');
   const c=sceneContractById(a.contractId);if(!c)throw new Error('场面合同缺失，未回退旧路径');
-  alignContract(a,c);
+  alignContract(save,a,c);
   if(c.levelContext)snapshotLevels(save,c,a.state);
   if(!slip||typeof slip!=='object'||slip.formatVersion!==1)return reject('bad_format');
   if('choiceId' in slip) {
@@ -239,7 +247,7 @@ export async function confirmSceneAction(source: SaveData,deps:HostDeps): Promis
   const save=cloneSave(source); expireRareEncounters(save);
   const ext=cloneSave(readExt(save)),a=ext.active; if(!a||!a.pending||a.phase!=='fighting')throw new Error('没有待确认的场面行动');
   const c=sceneContractById(a.contractId)!;
-  if(alignContract(a,c)){writeExt(save,ext);await deps.persist(save);return;}
+  if(alignContract(save,a,c)){writeExt(save,ext);await deps.persist(save);return;}
   const p=a.pending!;if(p.cursor!==a.state.cursors.action)throw new Error('stale_scene_preview');
   const context=actionContext(save,c,p.text,p.plan.goal),said=saidOf(p);
   const confirmed=confirmAction(c,a.state,p.plan,context);a.state=confirmed.state;a.pending=null;
@@ -316,12 +324,12 @@ async function closeHost(save:SaveData,ext:ReturnType<typeof readExt>,c:Contract
 }
 export async function confirmSceneChoice(source:SaveData,deps:HostDeps):Promise<void>{
  const save=cloneSave(source),ext=cloneSave(readExt(save)),a=ext.active;if(!a?.choice)throw new Error('没有待确认的终局选择');
- const c=sceneContractById(a.contractId)!;if(alignContract(a,c)){writeExt(save,ext);await deps.persist(save);return;}a.state=applyPlayerChoice(c,a.state,a.choice.choiceId);a.choice=null;writeExt(save,ext);await deps.persist(save);checkAbort(deps);await closeHost(save,ext,c,deps);
+ const c=sceneContractById(a.contractId)!;if(alignContract(save,a,c)){writeExt(save,ext);await deps.persist(save);return;}a.state=applyPlayerChoice(c,a.state,a.choice.choiceId);a.choice=null;writeExt(save,ext);await deps.persist(save);checkAbort(deps);await closeHost(save,ext,c,deps);
 }
 export async function editSceneAction(source:SaveData,deps:HostDeps):Promise<void>{const save=cloneSave(source),ext=cloneSave(readExt(save));if(ext.active){ext.active.pending=null;ext.active.choice=null;ext.active.notice='请重新输入打法。';writeExt(save,ext);await deps.persist(save);}}
 
 /** Reload after a persisted roll resumes closure without rolling again. */
-export async function finishScene(source:SaveData,deps:HostDeps):Promise<void>{const save=cloneSave(source),ext=cloneSave(readExt(save)),a=ext.active;if(!a||a.state.status!=='decided')return;const c=sceneContractById(a.contractId)!;alignContract(a,c);await closeHost(save,ext,c,deps);}
+export async function finishScene(source:SaveData,deps:HostDeps):Promise<void>{const save=cloneSave(source),ext=cloneSave(readExt(save)),a=ext.active;if(!a||a.state.status!=='decided')return;const c=sceneContractById(a.contractId)!;alignContract(save,a,c);await closeHost(save,ext,c,deps);}
 
 /** Explicit test-only dice control; no effect until the tester enables it on an active scene. */
 export async function setSceneTestDice(source:SaveData,deps:HostDeps,face:1|20|null,enabled:boolean):Promise<void>{

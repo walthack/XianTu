@@ -418,7 +418,7 @@ export interface SceneSettings {
   brief?: { maxChars?: number; digestKeep?: number };
 }
 
-/** 打法。dialogue_dice：说一句话再掷骰（现行）；turn_menu：回合制点命令，现在只占名字，合同写了它 lint 报错。 */
+/** 打法。dialogue_dice：说一句话再掷骰（现行）；turn_menu：回合制点命令，合同可以写（lint 放行），配置在 numbers 的 combat.turnMenu。 */
 export const PLAY_MODES = ['dialogue_dice', 'turn_menu'] as const;
 export type PlayMode = typeof PLAY_MODES[number];
 export const DEFAULT_PLAY_MODE: PlayMode = 'dialogue_dice';

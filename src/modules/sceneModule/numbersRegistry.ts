@@ -5,6 +5,7 @@
  * 与 registerNumbersValidator 分工：registry = 结构／类型／粗范围；validator = 跨字段业务。
  */
 import { PACK_NATION_LINE_IDS, CLOSURE_TALLY_LINE_IDS, JUDGED_LINE_IDS, COMPASS_CONDITIONS } from '../contentPacks';
+import { PLAY_MODES } from './types';
 
 export type FieldKind = 'number' | 'int' | 'bool' | 'string' | 'object' | 'array' | 'tuple2';
 
@@ -276,6 +277,20 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'combat.heal.baseDifficulty', kind: 'number', required: true, section: 'combat' },
   { path: 'combat.heal.byTier', kind: 'object', required: true, section: 'combat' },
   { path: 'combat.heal.itemHpGainByGrade', kind: 'object', required: true, section: 'combat' },
+  // 回合制点招的配置底座（战斗 V1 PR1）：档位表、补位招、三档难度的逐项形状与交叉引用在下方 validateAgainstRegistry 的「回合制点招」一段。
+  { path: 'combat.turnMenu.slots', kind: 'int', required: true, min: 1, section: 'combat' },
+  { path: 'combat.turnMenu.equipSlots', kind: 'int', required: true, min: 0, section: 'combat' },
+  { path: 'combat.turnMenu.lockMovesInCombat', kind: 'bool', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.showEnemyIntent', kind: 'bool', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.profiles', kind: 'object', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.proficiency.step', kind: 'number', required: true, min: 1, section: 'combat' },
+  { path: 'combat.turnMenu.proficiency.perStep', kind: 'number', required: true, min: 0, section: 'combat' },
+  { path: 'combat.turnMenu.proficiency.cap', kind: 'number', required: true, min: 0, section: 'combat' },
+  { path: 'combat.turnMenu.fallbackMoves', kind: 'array', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.sceneSpecial.slot', kind: 'int', required: true, min: 1, section: 'combat' },
+  { path: 'combat.turnMenu.sceneSpecial.profile', kind: 'string', required: true, section: 'combat' },
+  { path: 'combat.turnMenu.randomEncounter.playMode', kind: 'string', required: true, oneOf: PLAY_MODES, section: 'combat' },
+  { path: 'combat.turnMenu.randomEncounter.difficulty', kind: 'object', required: true, section: 'combat' },
   { path: 'combat.woundRules.hp.keepHp', kind: 'number', required: true, min: 0, section: 'combat' },
   { path: 'combat.woundRules.hp.combatDownedAt', kind: 'number', required: true, min: 0, section: 'combat' },
   { path: 'combat.woundRules.hp.afterLossContinueHp', kind: 'number', required: true, min: 1, section: 'combat' },
@@ -295,6 +310,10 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'assist.affinityLevels', kind: 'object', required: true, section: 'assist' },
   { path: 'assist.byActor', kind: 'object', required: true, section: 'assist' },
 ];
+
+/** 回合制点招档位的出力档（同 ActionPlan.magnitude）与招式对象（同 ActionPlan.scope 加 self）；结构枚举，不是调参数值。 */
+export const TURN_MENU_MAGNITUDES: readonly number[] = [1, 2, 3];
+export const TURN_MENU_TARGETS: readonly string[] = ['single', 'group', 'self'];
 
 function atPath(tree: unknown, path: string): unknown {
   let node: unknown = tree;
@@ -374,6 +393,53 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
 
   const fatalEvents = atPath(tree, 'combat.sceneClose.fatalEventIds');
   if (Array.isArray(fatalEvents) && (fatalEvents.some(id => typeof id !== 'string' || !id.trim()) || new Set(fatalEvents).size !== fatalEvents.length)) errors.push('combat.sceneClose.fatalEventIds 须为不重复的非空事件 id');
+  // 回合制点招（combat.turnMenu）：档位逐项形状；格数、补位招、场合招、三档难度之间的引用要对得上。
+  type Row = Record<string, unknown>;
+  const turnMenu = atPath(tree, 'combat.turnMenu') as Row | undefined;
+  if (turnMenu && kindOk(turnMenu, 'object')) {
+    const at = 'combat.turnMenu';
+    const profiles = kindOk(turnMenu.profiles, 'object') ? turnMenu.profiles as Row : {};
+    for (const [id, profile] of Object.entries(profiles)) {
+      if (!kindOk(profile, 'object')) { errors.push(`字段类型无效：${at}.profiles.${id} 须为 object`); continue; }
+      const { magnitude, difficultyShift, qiCostRatio, usesPerBattle, ...extra } = profile as Record<string, unknown>;
+      for (const key of Object.keys(extra)) errors.push(`未知字段：${at}.profiles.${id}.${key}（只有 magnitude / difficultyShift / qiCostRatio / usesPerBattle）`);
+      if (!TURN_MENU_MAGNITUDES.includes(magnitude as number)) errors.push(`字段范围无效：${at}.profiles.${id}.magnitude 须为 ${TURN_MENU_MAGNITUDES.join(' / ')}`);
+      if (!kindOk(difficultyShift, 'number')) errors.push(`字段类型无效：${at}.profiles.${id}.difficultyShift 须为 number`);
+      if (!kindOk(qiCostRatio, 'number') || (qiCostRatio as number) < 0 || (qiCostRatio as number) > 1) errors.push(`字段范围无效：${at}.profiles.${id}.qiCostRatio 须在 0–1`);
+      if (!kindOk(usesPerBattle, 'int') || (usesPerBattle as number) < 0) errors.push(`字段范围无效：${at}.profiles.${id}.usesPerBattle 须为不小于 0 的整数`);
+    }
+    if (!Object.keys(profiles).length) errors.push(`字段范围无效：${at}.profiles 不能为空`);
+    const { fallbackMoves } = turnMenu, sceneSpecial = turnMenu.sceneSpecial as Row | undefined;
+    const slots = kindOk(turnMenu.slots, 'int') ? turnMenu.slots as number : undefined, equipSlots = kindOk(turnMenu.equipSlots, 'int') ? turnMenu.equipSlots as number : undefined;
+    if (slots !== undefined && equipSlots !== undefined && equipSlots > slots) errors.push(`字段范围无效：${at}.equipSlots 不得超过 slots`);
+    if (Array.isArray(fallbackMoves)) {
+      (fallbackMoves as Row[]).forEach((move, i) => {
+        const where = `${at}.fallbackMoves[${i}]`;
+        if (!kindOk(move, 'object')) { errors.push(`字段类型无效：${where} 须为 object`); return; }
+        if (typeof move.id !== 'string' || !move.id) errors.push(`字段类型无效：${where}.id 须为非空字符串`);
+        else if ((fallbackMoves as Row[]).findIndex(row => row?.id === move.id) !== i) errors.push(`补位招重复：${where}.id=${move.id}`);
+        if (typeof move.label !== 'string' || !move.label) errors.push(`字段类型无效：${where}.label 须为非空字符串`);
+        if (!Object.hasOwn(profiles, String(move.profile))) errors.push(`字段范围无效：${where}.profile=${String(move.profile)} 不在 ${at}.profiles`);
+        if (!TURN_MENU_TARGETS.includes(move.target as string)) errors.push(`字段范围无效：${where}.target 须为 ${TURN_MENU_TARGETS.join(' / ')} 之一`);
+      });
+      if (equipSlots !== undefined && fallbackMoves.length < equipSlots) errors.push(`字段范围无效：${at}.fallbackMoves 至少要有 equipSlots（${equipSlots}）招，装备栏全空时才补得满`);
+    }
+    if (sceneSpecial && kindOk(sceneSpecial, 'object')) {
+      if (slots !== undefined && kindOk(sceneSpecial.slot, 'int') && (sceneSpecial.slot as number) > slots) errors.push(`字段范围无效：${at}.sceneSpecial.slot 不得超过 slots`);
+      if (typeof sceneSpecial.profile === 'string' && !Object.hasOwn(profiles, sceneSpecial.profile)) errors.push(`字段范围无效：${at}.sceneSpecial.profile=${sceneSpecial.profile} 不在 ${at}.profiles`);
+    }
+    const tiers = atPath(tree, 'combat.turnMenu.randomEncounter.difficulty') as Record<string, Row> | undefined, presets = atPath(tree, 'difficulty.presets');
+    if (tiers && kindOk(tiers, 'object') && kindOk(presets, 'object')) {
+      const want = Object.keys(presets as object), got = Object.keys(tiers);
+      if (got.length !== want.length || want.some(id => !Object.hasOwn(tiers, id))) errors.push(`${at}.randomEncounter.difficulty 的键须与 difficulty.presets 一致（${want.join(' / ')}）`);
+      for (const [id, tier] of Object.entries(tiers)) {
+        if (!kindOk(tier, 'object')) { errors.push(`字段类型无效：${at}.randomEncounter.difficulty.${id} 须为 object`); continue; }
+        if (!kindOk(tier.chanceMul, 'number') || (tier.chanceMul as number) < 0) errors.push(`字段范围无效：${at}.randomEncounter.difficulty.${id}.chanceMul 须为不小于 0 的数`);
+        if (!kindOk(tier.levelShift, 'int')) errors.push(`字段类型无效：${at}.randomEncounter.difficulty.${id}.levelShift 须为 int`);
+      }
+    }
+  }
+
   // 判档线与失败是否结束游戏（G4）已搬进各线包 nation-lines.json 的 judged／failEndsGame，形状与「failEndsGame 只写在判档线上」由编译器校验；下文 minClosedLines 上限读判档线条数
   const judged = JUDGED_LINE_IDS;
 
