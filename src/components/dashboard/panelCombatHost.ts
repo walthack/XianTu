@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import type { SaveData } from '@/types/game';
 import type { CombatInput } from '@/modules/sceneModule/freeTurn';
 import { activeScene, cloneSave } from '@/modules/sceneModule/host/ext';
@@ -9,6 +9,7 @@ import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
 
 interface PanelStore {
   active(): { 角色ID: string; 存档槽位: string } | null | undefined;
+  slotRecord(): object | null;
   read(): SaveData | null;
   reset(): number;
   busy(): boolean;
@@ -34,19 +35,23 @@ const turnFormat = [
 
 /** 每面板一个宿主。以 Vue 对读档字段的依赖失效作为版本，避免用每次取档都会变的更新时间。 */
 export function createPanelCombatHost(store: PanelStore) {
-  const version = computed(() => {
-    const active = store.active();
-    return { character: active?.角色ID, slot: active?.存档槽位, save: store.read() };
-  });
+  // 写盘结束会浅拷贝角色商店根对象。只观察激活指针、槽记录和键，
+  // 避免把本次备份的元数据刷新误当作读档。同步记录来回切换。
+  let slotVersion = Symbol();
+  watch([store.active, store.slotRecord, () => store.active()?.角色ID, () => store.active()?.存档槽位],
+    () => { slotVersion = Symbol(); }, { flush: 'sync' });
+  const version = computed(() => ({ save: store.read() }));
   let latest: symbol;
   return function begin(mode: CombatInput['mode'], ask: Ask, narrative?: HostDeps['askNarrative']) {
-    let revision = version.value;
-    if (!revision.character || !revision.slot || !revision.save) throw new Error('没有激活的存档');
+    let revision = version.value, slotStamp = slotVersion;
+    const character = store.active()?.角色ID;
+    let slot = store.active()?.存档槽位;
+    if (!character || !slot || !revision.save || !store.slotRecord()) throw new Error('没有激活的存档');
     const source = cloneSave(revision.save);
     let expected = source;
     const reset = store.reset(), token = latest = Symbol();
     const current = () => token === latest && store.reset() === reset && revision === version.value
-      && store.active()?.角色ID === revision.character && store.active()?.存档槽位 === revision.slot;
+      && slotVersion === slotStamp && store.active()?.角色ID === character && store.active()?.存档槽位 === slot;
     const aborted = () => !store.busy() || !current();
     const isCurrentSave = (save: SaveData) => save === expected && !aborted();
     function check() {
@@ -87,13 +92,14 @@ export function createPanelCombatHost(store: PanelStore) {
       async beforeCombat() {
         check();
         await writePreBattleSave({
-          activeSlot: () => revision.slot,
+          activeSlot: () => slot,
           saveToSlot: async name => { check(); await store.backup(name); check(); },
           setActiveSlot: name => {
             check();
             // 从战前档开打时，仅把后续写回改到工作槽，没有加载新档。
             store.active()!.存档槽位 = name;
-            revision = version.value;
+            slot = name;
+            slotStamp = slotVersion;
           },
         });
       },

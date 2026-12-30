@@ -69,7 +69,7 @@ export function combatView(c: Contract, a: ActiveScene, runtime: unknown): Comba
   if (beat?.prompt) others.push(renderRefs(beat.prompt, runtime));
   return {
     beat: s.beat,
-    objective: c.objective.phases?.find(phase => evalExpr(phase.when, c, s))?.text || c.objective.text,
+    objective: a.provoked?.winCondition || c.objective.phases?.find(phase => evalExpr(phase.when, c, s))?.text || c.objective.text,
     foes, ours, others,
     bars: sceneProgressBars(c, s),
   };

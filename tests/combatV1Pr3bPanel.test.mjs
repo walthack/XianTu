@@ -31,13 +31,15 @@ function panel() {
   const live = reactive({ 角色ID: '甲', 存档槽位: '一', reset: 0, busy: true });
   const writes = [], backups = [];
   const read = () => game.toSaveData();
+  const meta = reactive({ root: { active: live, slot: {} } });
+  const refresh = () => { meta.root = { ...meta.root }; };
   const ops = {
-    active: () => live, read, reset: () => live.reset, busy: () => live.busy,
-    publish: async next => { game.loadFromSaveData(next); writes.push(read()); },
-    backup: async name => { backups.push(name); },
+    active: () => meta.root.active, slotRecord: () => meta.root.slot, read, reset: () => live.reset, busy: () => live.busy,
+    publish: async next => { game.loadFromSaveData(next); writes.push(read()); await Promise.resolve(); refresh(); },
+    backup: async name => { backups.push(name); await Promise.resolve(); refresh(); },
   };
   const begin = createPanelCombatHost(ops);
-  return { game, ops, live, read, writes, backups, begin, active: () => activeScene(read()) };
+  return { game, ops, live, read, writes, backups, begin, meta, active: () => activeScene(read()) };
 }
 
 test('主面板真实 Pinia 存取，社交对话升级作废原票，原样续打不重掷，战中只交裁判', async () => {
@@ -97,7 +99,8 @@ test('角色、槽位、同内容重载、重置、原位写入或新请求均�
   for (const invalidate of [
     h => h.live.角色ID = '乙', h => h.live.存档槽位 = '二', h => h.live.reset++,
     h => h.game.loadFromSaveData(h.read()), h => h.game.attributes.气血.当前--,
-    h => h.begin('dialogue', escalate),
+    h => h.begin('dialogue', escalate), h => h.meta.root.slot = {},
+    h => { h.live.存档槽位 = '二'; h.live.存档槽位 = '一'; },
   ]) {
     const h = panel(), response = Promise.withResolvers();
     const pending = h.begin('action', () => response.promise).submit(text);
@@ -133,4 +136,91 @@ test('未升级回包与战中裁决均受验版约束，坏格式重试耗尽�
   reply.resolve(JSON.stringify(turn));
   assert.equal((await pending).code, 'scene_changed');
   assert.equal(h.writes.length, 1);
+});
+
+const { preparation, previewSelection, equipSelection, panelTurnMenu } = await load('../src/components/dashboard/panelCombatMoves.ts');
+
+test('战前选三项技能和当前功法招，战中锁定，意图随开关，点招读取确认单并走原骰流', async t => {
+  const h = panel(), save = h.read();
+  save.角色.功法 = { 当前功法ID: 'book', 功法进度: { book: { 已解锁技能: ['起式', '末式'] } } };
+  h.game.loadFromSaveData(save);
+  const setup = h.begin('action', escalate);
+  const options = preparation(setup.source);
+  assert.deepEqual(options.techniques, ['起式','末式']);
+  const picked = { bar: ['踏雪','回风','试剑'], technique: '起式' };
+  assert.deepEqual(previewSelection(setup.source, picked).map(m => m.label), [...picked.bar, '起式']);
+  await equipSelection(setup.source, picked, setup.deps);
+  const opened = await h.begin('action', escalate).submit(text);
+  assert.equal(opened.route, 'combat');
+  const menu = panelTurnMenu(h.read());
+  assert.equal(menu.locked, true);
+  assert.equal(menu.intents.length, 1);
+  assert.ok(menu.names[menu.intents[0].party]);
+  assert.deepEqual(menu.moves.map(m => m.label), [...picked.bar, '起式']);
+  const cfg = mods.numbers.turnMenuConfig(), initial = structuredClone(cfg);
+  t.after(() => mods.numbers.applyGameNumbers({ combat: { turnMenu: initial } }));
+  mods.numbers.applyGameNumbers({ combat: { turnMenu: { showEnemyIntent: false } } });
+  assert.deepEqual(panelTurnMenu(h.read()).intents, []);
+  const change = h.begin('action', escalate);
+  await equipSelection(change.source, options.selection, change.deps);
+  assert.deepEqual(h.read().角色.技能.装备栏, picked.bar);
+  h.game.skillState.装备栏 = [];
+  h.game.skillState.功法招 = '末式';
+  assert.deepEqual(panelTurnMenu(h.read()).moves.map(m => m.label), [...picked.bar, '起式']);
+  const noJudge = async () => assert.fail('点招不应提交裁判');
+  const pick = h.begin('action', noJudge);
+  const [move] = menu.moves;
+  assert.equal((await controller.submitSceneMove(pick.source, move.slip, pick.deps)).ok, true);
+  assert.equal(panelTurnMenu(h.read()), undefined);
+  const resume = h.read();
+  const pending = h.active().pending;
+  assert.equal(pending.label, move.label);
+  h.game.loadFromSaveData(resume);
+  assert.deepEqual(h.active().pending, pending);
+  const confirm = h.begin('action', noJudge);
+  const previous = runtimeOf(confirm.source).worldTurn;
+  await controller.confirmSceneAction(confirm.source, confirm.deps);
+  assert.equal(runtimeOf(h.read()).worldTurn, previous + 1);
+  assert.equal(h.active()?.state.cursors.action ?? h.writes.at(-2).系统.扩展.场面模块.active.state.cursors.action, 1);
+});
+
+test('发布即认领自己的断点，写盘在途重载不认领新档，不越档收束', async () => {
+  const h = panel();
+  await h.begin('action', escalate).submit(text);
+  const writing = Promise.withResolvers(), saved = Promise.withResolvers();
+  h.ops.publish = async next => {
+    h.game.loadFromSaveData(next);
+    h.writes.push(h.read());
+    saved.resolve(next);
+    await writing.promise;
+  };
+  const win = { ...turn, resolution: { ...effect, progress: { track: 'vit', step: 2 } } };
+  const session = h.begin('action', async () => JSON.stringify(win));
+  const response = session.submit(text);
+  const checkpoint = await saved.promise;
+  assert.equal(session.deps.isCurrentSave(checkpoint), true);
+  assert.equal(session.deps.isCurrentSave(session.source), false);
+  assert.equal(h.active().state.status, 'decided');
+  h.game.loadFromSaveData(h.read());
+  writing.resolve();
+  assert.equal((await response).code, 'scene_changed');
+  assert.equal(h.writes.length, 2);
+  assert.equal(session.deps.isCurrentSave(checkpoint), false);
+  await assert.rejects(() => session.deps.persist(checkpoint), /aborted/);
+  assert.equal(h.writes.length, 2);
+});
+
+test('从战前槽开战切到工作槽，外部切档中断备份不会改错槽或覆盖内容', async () => {
+  const { slotName, workingSlotName } = mods.numbers.GAME_NUMBERS.combat.preBattleSave;
+  const h = panel();
+  h.live.存档槽位 = slotName;
+  assert.equal((await h.begin('action', escalate).submit(text)).route, 'combat');
+  assert.deepEqual(h.backups, [workingSlotName, slotName]);
+  assert.equal(h.live.存档槽位, workingSlotName);
+  const other = panel();
+  other.live.存档槽位 = slotName;
+  other.ops.backup = async () => { other.live.存档槽位 = '玩家新档'; };
+  assert.equal((await other.begin('action', escalate).submit(text)).code, 'scene_changed');
+  assert.equal(other.live.存档槽位, '玩家新档');
+  assert.equal(other.writes.length, 0);
 });

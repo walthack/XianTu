@@ -8,7 +8,7 @@
     </div>
     <p v-if="scene.notice">{{ scene.notice }}</p>
     <div v-if="scene.pending">
-      <p>{{ scene.pending.text }}</p>
+      <p>{{ scene.pending.label || scene.pending.text }}</p>
       <p>目标：{{ scene.pending.preview.goal.label || '本拍行动' }}</p>
       <p v-for="line in [...new Set(scene.pending.preview.targets.map(target => target.previewText || target.clampText || '').filter(Boolean))]" :key="line">{{ line }}</p>
       <p>难度 {{ scene.pending.preview.difficulty }} · 加值 {{ scene.pending.preview.modifier }}</p>
@@ -24,7 +24,7 @@
     </div>
     <button v-if="scene.state.status === 'decided'" :disabled="busy" @click="$emit('finish')">继续收束（不再掷骰）</button>
     <div v-if="crystal"><button :disabled="busy" @click="$emit('crystal','wound')">碎水晶：下一次外伤降一档</button><button :disabled="busy" @click="$emit('crystal','defense')">碎水晶：下一次防御 +2</button></div>
-    <p v-if="!scene.pending && !scene.choice && scene.state.status === 'engaged'">在下方输入本拍目标和打法，预览后再确认。</p>
+    <p v-if="!scene.pending && !scene.choice && scene.state.status === 'engaged'">{{ scene.state.playMode === 'turn_menu' ? '点招后确认，或直接发送动作、对话交由裁判。' : '在下方输入本拍目标和打法，预览后再确认。' }}</p>
   </section>
 </template>
 <script setup lang="ts">
