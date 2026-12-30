@@ -1,0 +1,60 @@
+{
+  "note": "存档契约与主轴软绑定的已定变更登记，由 scripts/validate-axis-save-contract.mjs 读取。只收有定案、且旧档兼容已验证的条目：每条写明两边的确切取值，校验时逐项核对，任何一边再变、或登记不再对应一处实际差异，门禁重新报错。不是忽略名单；新增条目须有裁定或已合并修复为据，并在 verifiedBy 给出验证旧档兼容的测试。冻结清单 SAVE-CONTRACT.json 本身不改。",
+  "retiredEvents": [
+    {
+      "stageId": "lcq.stage_08_jiankang_coup",
+      "eventId": "lcq.event.s08_debut_xiaoyaoyi",
+      "flagPaths": ["flags.event.s08_debut_xiaoyaoyi.done"],
+      "basis": "裁定簿 #253（用户 2026-12-17 21:07：南荒必须走完，撤掉没走南荒的兜底分支，本拍点名撤除）",
+      "commit": "fa701a88",
+      "oldSaves": "旧档把事件烘焙在存档里：已在档里的这一拍照旧可激活、可按原完成标记结算；该 id 与完成标记没有改给别的拍用。",
+      "verifiedBy": ["tests/saveContractRecords.test.mjs", "tests/absenceVariants.test.mjs"]
+    }
+  ],
+  "movedCompletionFlags": [
+    {
+      "stageId": "lyl.taiquan_core_conflict",
+      "eventId": "lyl.event.find_exit",
+      "from": "flags.chapter.escape_ant_hill.done",
+      "to": "flags.event.find_exit.done",
+      "basis": "REPORT-8092-c6dce361 卡关修复（总策划 2026-12-01 12:30 补充）：本拍原先和上一拍、所在章共用完成标记，改用自己的标记；原标记仍归所在章使用",
+      "commit": "7d059692",
+      "oldSaves": "读档修补 repairTaiquanCoreSharedCompletion：旧档里未完成、仍共用旧完成条件的拍换成现行条件；已完成的拍不动。",
+      "verifiedBy": ["tests/taiquanFindExit.test.mjs", "tests/saveContractRecords.test.mjs"]
+    }
+  ],
+  "supersededTimelineBeats": [
+    {
+      "axisId": "qingyu.253.1",
+      "stageId": "lcq.stage_11_lieshan_battle",
+      "eventId": "lcq.event.s11_10_sanchuankou_defeat",
+      "timelineSha256": "cc4054fc2d842798e33ec8bb1f094b9279502cda1ec85904846028097ed61de7",
+      "bindingSha256": "18cc6785ac8c4e048f3004fc367311b2a14c720148bddbf402c2ff77fc2b4eed",
+      "basis": "PR #267 事实修正（总策划 2026-12-16 定）：该节点原摘要取自作者后记里的史实，不是正文；绑定表逐拍摘要已换成核定原文，与内置关该拍 axisBeat 逐字相同（同一摘要值）。时间线表该拍仍是旧摘要，待源表同步后删除本条",
+      "commit": "a7ea5879",
+      "verifiedBy": ["tests/saveContractRecords.test.mjs"]
+    }
+  ],
+  "eventAnchors": [
+    {
+      "stageId": "lcq.stage_04",
+      "eventId": "lcq.event.s04_03",
+      "axisId": "qingyu.50.1",
+      "eventAnchor": "六朝清羽记·#49·第47章·神女",
+      "axisAnchor": "六朝清羽记·#50·第48章·窥情",
+      "basis": "裁定簿 #217（用户 2026-10-15 01:11：揭示按原著记在第47章末，本拍 axisAnchor 点名改为 #49）。主轴表没有 #49 的节点（#48 之后直接是 #50），本拍仍挂内容对应的 qingyu.50.1 排序",
+      "commit": "f3c3ecb4",
+      "verifiedBy": ["tests/chapterIdentitySwitch.test.mjs", "tests/saveContractRecords.test.mjs"]
+    },
+    {
+      "stageId": "lcq.stage_11_lieshan_battle",
+      "eventId": "lcq.event.s11_10_sanchuankou_defeat",
+      "axisId": "qingyu.253.1",
+      "eventAnchor": "六朝清羽记·正文 lcq 37269、37322–37325、36759–36768",
+      "axisAnchor": "六朝清羽记·#253·【本集后记】",
+      "basis": "PR #267 事实修正（总策划 2026-12-16 定）：出处由作者后记改挂正文行号；axisId、axisSeq 按该 PR 说明保持不动，只用于排序",
+      "commit": "a7ea5879",
+      "verifiedBy": ["tests/songGrainYunzhou.test.mjs", "tests/saveContractRecords.test.mjs"]
+    }
+  ]
+}

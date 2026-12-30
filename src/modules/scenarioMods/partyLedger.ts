@@ -1,8 +1,8 @@
 /**
  * 在队账（身份账补充设计稿 2026-10-26 §3；总策划已审 Q4）：party.<characterId> 的唯一数据源。
  * - 显式在队账＝开局关在队名单（partyOpenings）→ 按编年史完成顺序逐个事件应用离队/入队（partyLeaves / partyJoins，
- *   whenReceiptId 用路径回执区分玩家选择，如凝羽离队/留队；同一事件先离后入）→ 去掉场景账里记为死亡的人（sceneLedger.actors 的 status＝dead）。
- *   不读 runtime.departedCast：那份名单切关时会把只是暂时不在场的人也记进去（小紫、凝羽都在里面），拿它剔人会把还在队的人剔掉。
+ *   whenReceiptId 用路径回执区分玩家选择，如离队/留队；同一事件先离后入）→ 去掉场景账里记为死亡的人（sceneLedger.actors 的 status＝dead）。
+ *   不读 runtime.departedCast：那份名单切关时会把只是暂时不在场的人也记进去（仍在队的两人也在里面），拿它剔人会把还在队的人剔掉。
  *   没记进场景账的死亡或永久离场，要在规则表里写离队规则。
  * - 入离队不加存档字段：每次读取从编年史推导（orderedDoneEventIds），任何先后顺序都得到确定结果；入离队规则与离队状态分别读 player-ledger-rules.json、party-absence-rules.json。
  * - 启发式同行名单（travelLedger 的 currentTravelCompanions、locationLoot 的 presentCompanionIds）只用于演出，这里不读。
@@ -18,10 +18,10 @@
  *   在当拍问换下谁（选择回执见 partyAbsenceRules 的 swapOutChoice），被换下的人记为待命；选「不带」照旧只是不在队。
  *   满员而没有选择回执的（老档）照旧排候补，读档修补再转待命。
  * - 剧情强制同行（用户 2026-11-30 01:20 提出）：入队规则带 plotForced: true 的人不占上限名额、不排候补，入队即在队，
- *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的武二郎、谢艺、云苍峰）。
+ *   离队或死亡照常去掉。给剧情安排同路、不由玩家挑的人用（如南荒的三名同行者）。
  * - 规则可带 whenDoneEventId（此前已完成某事件才生效）、unlessDoneEventIds（此前完成过任一事件就不生效）。在用的两处：
- *   萧遥逸在宋线收束拍转成剧情强制同行进太泉（只在救下过他时，用户 2026-12-01 09:38 定），凝羽已接回后解蛊确认不再移出她。
- *   剧情强制的入队规则可带 onlyInStageIds：只在这几关里算在队。萧遥逸限在太泉三关，收束后改去别的线时不跟着。
+ *   救下的同伴在宋线收束拍转成剧情强制同行进太泉（只在救下过他时，用户 2026-12-01 09:38 定），疗伤同伴已接回后解蛊确认不再移出她。
+ *   剧情强制的入队规则可带 onlyInStageIds：只在这几关里算在队。救下的同伴限在太泉三关，收束后改去别的线时不跟着。
  * - 推导失败按「不在队」处理（偏保守，倾向锁节点），记 LCQ-SAV-026；读取频繁，同一 reason 只记一次。
  */
 import { orderedDoneEventIds, playerLedgerRules, type PartyRule, type PlayerLedgerRules } from './playerLedgerRules';

@@ -38,7 +38,7 @@ export function leadImageUrl(file: string): string {
 
 /**
  * 先问图片挂位有没有全身立绘，没有再问半身／头像；都没有 → 空串，界面走剪影。
- * 图片挂位按人物总表的 id 登记；剧本里的人物 id 和总表不一定同名（段强：剧本 liuchao.character.duan_qiang，总表 lcq.character.duan_qiang），先按 id、再按名字对到总表。
+ * 图片挂位按人物总表的 id 登记；剧本里的人物 id 和总表不一定同名（例如剧本 liuchao.character.duan_qiang，总表 lcq.character.duan_qiang），先按 id、再按名字对到总表。
  */
 function imageFor(characterId: string, name: string): string {
   const registryId = resolveNamedEntityId('character', characterId) ?? resolveNamedEntityId('character', name) ?? characterId;

@@ -7,6 +7,8 @@ import factions from '../../../mod-kit/entity-catalog/factions.json';
 import enemies from '../../../mod-kit/entity-catalog/enemies.json';
 import endings from '../../../mod-kit/entity-catalog/endings.json';
 import identities from '../../../mod-kit/entity-catalog/identities.json';
+// 按角色编号共享引用。显示走总表，历史逐字匹配走固定识别标签。
+export const characterRefs = addresses.characterRefs;
 export type NamedEntityKind='character'|'location'|'faction'|'enemy'|'ending'|'identity';
 type Entry={id:string;aliases:string[];definition:Record<string,any>;stageVariants?:Record<string,Record<string,any>>};
 const tables:Record<NamedEntityKind,Entry[]>={character:[...characters.characters.filter(c=>(c as {entityType?:string}).entityType!=='enemy_kind').map(c=>({id:c.id,aliases:[...new Set([...c.aliases,...((c as any).idAliases||[]),...(addresses.entities.find(e=>e.id===c.id)?.aliases||[]),...(index.entries.find(e=>e.kind==='character'&&e.id===c.id)?.aliases||[])])],definition:{id:c.id,name:c.canonicalName,recognitionLabels:(addresses.recognitionLabels as Record<string,Record<string,string>>)[c.id]}})),...index.entries.filter(e=>e.kind==='character'&&!characters.characters.some(c=>c.id===e.id)&&e.aliases.length).map(e=>({id:e.id,aliases:e.aliases,definition:{id:e.id,name:e.aliases[0]}}))],location:locations.entries as unknown as Entry[],faction:factions.entries as unknown as Entry[],enemy:enemies.entries as unknown as Entry[],ending:endings.entries as unknown as Entry[],identity:identities.entries as unknown as Entry[]};
@@ -49,7 +51,7 @@ export function displayEntityLabel(value:unknown):string{
 }
 /**
  * 关系表里记的是不是玩家本人（模型常给主角自造一条关系，如 liuchao.character.chengzongyang）：档里名字或键换出的显示名等于玩家名。
- * 地图人物标记跳过这条——玩家标记按 角色.位置 另画，关系条目里的位置是旧的（REPORT-8091-1892cfb6 P2：人在舞都、洛都还画着程宗扬）。
+ * 地图人物标记跳过这条——玩家标记按 角色.位置 另画，关系条目里的位置是旧的（REPORT-8091-1892cfb6 P2：人在舞都、洛都还画着主角）。
  */
 export function isPlayerRelationEntry(key:string,data:unknown,playerName:unknown):boolean{
   const name=String(playerName??'').trim();

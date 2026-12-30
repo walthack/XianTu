@@ -362,7 +362,7 @@ function flagLeaves(path: string, value: unknown): Array<[string, unknown]> {
 /**
  * 模型指令不能改人物生死。引擎自己的结算不走这里。
  * - 死亡不复活（规则库 R-018）：已记为死亡的人，状态只能原样写字符串 dead，也不能打开他活着才有的分支。
- * - 生死已定（配置 fateStatuses，谢艺见 R-081、用户 2026-12-18）：那一拍完成后，状态和分支旗标只能原样重写。
+ * - 生死已定（配置 fateStatuses，见 R-081、用户 2026-12-18）：那一拍完成后，状态和分支旗标只能原样重写。
  * 状态键下的任何异常值（对象、数组、空值、更深一层的键）一律按「改了」算；状态只认小写标准值，分支旗标只认布尔值。
  */
 function fateViolation(runtime: ScenarioRuntimeState, flagPath: string, value: unknown): string | null {

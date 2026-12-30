@@ -556,7 +556,7 @@ function formatFocusedCharacter(
   const sealed = formatSealedCharacter(character, runtime, isProtagonist, presentNames);
   const intimacyProfile = findIntimacyProfile(character.name);
   // 存档里的关系：优先按人物 id 取，取不到再按显示名（改名、同名时 id 才对得上）。
-  // 记录写明属于另一个人物 id 的不算本人的（孙寿的记录名字写成「襄城君」，不得当成襄城君这个 id 的确认）。
+  // 记录写明属于另一个人物 id 的不算本人的（甲的记录名字写成「乙」，不得当成乙这个 id 的确认）。
   const ownRecord = (key: string) => {
     const found = favByName?.get(key);
     return found && (!found.id || found.id === character.id) ? found : undefined;
@@ -1079,13 +1079,13 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
   const presentNames = computeStoryPresentNames(saveData, runtime, activeEvents, relations);
   const focusedCharacterSection = buildFocusedCharacterPrompt(runtime, activeEvents, focusContext, favByName, intimacyGate, playerName, presentNames);
   // 两个 NPC 同时在场时，本关记录的关系进提示词；主角的关系另有「与玩家」一行，封口人物不写。
-  // 本块把「在场」写成了陈述，所以不认「近期正文里出现过名字」这一路（「吕雉远在宫中」也会命中）；其余用途的在场口径不变。
+  // 本块把「在场」写成了陈述，所以不认「近期正文里出现过名字」这一路（「某人远在宫中」也会命中）；其余用途的在场口径不变。
   const relationPresentNames = computeStoryPresentNames(saveData, runtime, activeEvents, relations, false);
   const presentNpcRelationSection = formatPresentNpcRelations(runtime.canon?.relationships, characters.filter(character =>
     relationPresentNames.has(character.name) && character.name !== playerName
     && !formatSealedCharacter(character, runtime, false)));
   const npcPrivateKnowledgeGuard = buildNpcPrivateKnowledgeGuard(runtime);
-  // 在队的人默认在场（用户 2026-12-01 09:38）。只把不在场的人标出来不够：2026-12-08 真机秦、晋进线连着两回合正文只写「随从」，没提在队的小紫。
+  // 在队的人默认在场（用户 2026-12-01 09:38）。只把不在场的人标出来不够：2026-12-08 真机秦、晋进线连着两回合正文只写「随从」，没提在队的同伴。
   const partyNames = partyPresentNames(runtime).filter(name => name !== playerName);
   const partyLine = partyNames.length
     ? `【同行的人】${partyNames.join('、')}此刻与你同行，就在你身边。写到你这一行人的行动时，同行的人用名字写出来，不用「随从」「同伴」这类泛称一笔带过。`

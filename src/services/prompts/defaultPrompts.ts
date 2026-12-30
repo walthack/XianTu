@@ -1,3 +1,4 @@
+import { characterRefs, entityName } from '@/modules/scenarioMods/namedEntities';
 import promptLayersConfig from '../../../mod-kit/prompt-layers.json';
 import { actionTimePrompt } from '@/modules/scenarioMods/actionTime';
 /**
@@ -101,6 +102,7 @@ export const PROMPT_CATEGORIES = {
   }
 };
 
+const speakerExampleName = entityName('character', characterRefs.ningYu);
 /** 回合模块指令。提示词面板可改；被停用或清空时模块回落到这里的默认值，避免空指令。 */
 export const MODULE_NARRATIVE_SYSTEM_PROMPT = actionTimePrompt() + '你只负责演出本轮行动，输出第二人称中文正文约300至600字，以JSON信封输出，text字段为正文，不输出思考或系统规则。'
   + '行动结果已由本地合同确定，不重新判定，不修改状态，不替玩家增加决定。人物只知道本轮公开信息；'
@@ -108,7 +110,7 @@ export const MODULE_NARRATIVE_SYSTEM_PROMPT = actionTimePrompt() + '你只负责
   + '正文只用中文，不夹英文单词、字段名或程序标识；场景材料里的英文键名只是格式，不写进正文。'
   + '判定回执里的结果档名和结果说明只供你理解成败，不照抄进正文，用情节、动作与对白演出；'
   + '不把写给自己的提示、备忘或自检（中英文都算）写进正文。'
-  + '每句对白的开引号前紧贴写说话人记号〈名字〉，例：凝羽收起银针。〈凝羽〉“毒清了。”主角写〈你〉，无名角色按正文叫法写（如〈掌柜〉），写名字不写编号；记号只写在text正文里。';
+  + `每句对白的开引号前紧贴写说话人记号〈名字〉，例：${speakerExampleName}收起银针。〈${speakerExampleName}〉“毒清了。”主角写〈你〉，无名角色按正文叫法写（如〈掌柜〉），写名字不写编号；记号只写在text正文里。`;
 export const MODULE_MEMORY_INSTRUCTION_PROMPT = '从编号原文句子中选出1至4句最重要的已发生事实作为记忆。'
   + '只返回JSON {"sentenceIds":[0,2]}，使用原有整数id，不重复、不重写句子、不增加事实，不写思考过程。';
 export const BACKGROUND_AUDIT_INSTRUCTION_PROMPT = '你是只读的连续性审计员。输入包含最近若干回合的编号正文与本地确认的状态摘要。'
@@ -300,7 +302,7 @@ export function getSystemPrompts(options: { backendWritesNpcMemory?: boolean } =
 - 环境描写: 【...】 (场景、天气、氛围)
 - 内心思考: \`...\` (NPC心理活动，非主角)
 - 角色对话: "..." (人物对话)
-- 说话人记号: 每句对白的开引号前紧贴写 〈说话人〉，例：凝羽收起银针。〈凝羽〉"毒清了。"；主角写〈你〉，无名角色按正文叫法写（〈掌柜〉）；写名字不写编号，每句对白都标
+- 说话人记号: 每句对白的开引号前紧贴写 〈说话人〉，例：${speakerExampleName}收起银针。〈${speakerExampleName}〉"毒清了。"；主角写〈你〉，无名角色按正文叫法写（〈掌柜〉）；写名字不写编号，每句对白都标
 - 系统提示: 〔...〕（仅用于非判定提示；行动判定由本地引擎独占）
 
 ## 🔒 标记铁律（CRITICAL）

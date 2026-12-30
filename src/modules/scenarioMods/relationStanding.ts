@@ -58,7 +58,7 @@ const CLAUSES = gatedClauses as {
 
 /**
  * 按内容判定（PR #286 第 4 步，裁定簿 #258）：静态分句只要肯定地写了下面的称呼或名分，就要等关系到那一档才发，
- * 不靠逐人登记——登记清单只补「字面上看不出、但同样要等关系确立」的句子（如「忠于程宗扬」）。
+ * 不靠逐人登记——登记清单只补「字面上看不出、但同样要等关系确立」的句子（如「忠于主角」）。
  * 名分词要名分确立（bonded）；「主人」一类的归属称呼要已归入（joined）。
  * 词前带否定的（「尚未成为…后宫」「不得写成侍妾」）是保护句，不算；指的不是主角的（旧主、NPC 的丈夫、店主）逐句登记在 exemptClauses。
  */
@@ -76,7 +76,7 @@ export function relationTermTier(text: string): 'joined' | 'bonded' | undefined 
   return asserts(text, BONDED_TERM_RE) ? 'bonded' : asserts(text, JOINED_TERM_RE) ? 'joined' : undefined;
 }
 
-/** 几个人物 id 里最弱的关系状态。按显示名取到别人档案时（襄城君→孙寿），本人和档案主人都得到那一档才算。 */
+/** 几个人物 id 里最弱的关系状态。按显示名取到别人档案时（封号指向另一档案），本人和档案主人都得到那一档才算。 */
 export function weakestStanding(ids: Array<string | undefined>, standingOf: (id: string) => RelationStanding): RelationStanding {
   const known = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   return known.map(standingOf).reduce((low, next) => (RANK[next] < RANK[low] ? next : low), known.length ? 'bonded' : 'unattached');

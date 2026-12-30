@@ -7,30 +7,21 @@
 //   node scripts/validate-axis-save-contract.mjs --freeze  # 首次铸快照
 //   node scripts/validate-axis-save-contract.mjs           # 日常门禁
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+
+import { books, canonStageInputs } from './canon-stage-inputs.mjs';
+import { axisInputs } from './canon-axis-inputs.mjs';
+import { applySaveContractRecords, checkSaveContractRecords } from './save-contract-records.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const generated = join(root, 'mod-kit', 'generated', 'deepseek-v4-flash');
 const canon = join(generated, 'character-canon');
 const snapshotPath = join(canon, 'SAVE-CONTRACT.json');
-const books = ['qingyu', 'yunlong', 'yange'];
 const errors = [];
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
-}
-
-function stageDocuments() {
-  const documents = [];
-  for (const book of books) {
-    const directory = join(generated, book, 'stages');
-    for (const file of readdirSync(directory).filter(name => name.endsWith('.json') && !name.endsWith('.uncertainties.json')).sort()) {
-      const path = join(directory, file);
-      documents.push({ book, path, document: readJson(path) });
-    }
-  }
-  return documents;
 }
 
 function flagPaths(conditions) {
@@ -100,8 +91,9 @@ function validateFrozenSnapshot(stages) {
 }
 
 function validateTimelineAndBinding(stages) {
-  const timeline = readJson(join(canon, 'story-timeline.json'));
-  const binding = readJson(join(canon, 'axis-binding.json'));
+  const axis = axisInputs(canon, fallback);
+  const timeline = axis('story-timeline');
+  const binding = axis('axis-binding');
   const nodes = timeline.nodes || [];
   const axisNodes = binding.nodes || [];
   if (timeline.totalNodes !== nodes.length) errors.push(`story-timeline.totalNodes=${timeline.totalNodes}, actual=${nodes.length}`);
@@ -178,14 +170,17 @@ function validateTimelineAndBinding(stages) {
     }
   }
   for (const book of books) {
-    validateAxisReferences(readJson(join(canon, `${book}.story-spines.json`)), `${book}.story-spines`);
-    validateAxisReferences(readJson(join(canon, `${book}.if-branches.json`)), `${book}.if-branches`);
+    validateAxisReferences(axis(`${book}.story-spines`), `${book}.story-spines`);
+    validateAxisReferences(axis(`${book}.if-branches`), `${book}.if-branches`);
   }
-  return { timelineNodes: nodes.length, axisNodes: axisNodes.length, stages: stages.length, events: eventIds.size };
+  return { timelineNodes: nodes.length, axisNodes: axisNodes.length, stages: stages.length, events: eventIds.size, nodes, axisNodeList: axisNodes };
 }
 
-const stages = stageDocuments();
-if (process.argv.includes('--freeze')) {
+const freeze = process.argv.includes('--freeze');
+const { fallback, stages: inputs } = canonStageInputs(root, { freeze });
+const stages = inputs.map(({ book, path }) => ({ book, document: readJson(path) }));
+if (freeze) {
+  if (fallback) throw new Error('无源树不能重铸存档契约');
   const snapshot = buildSnapshot(stages);
   writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
   console.log(`frozen save contract: ${Object.keys(snapshot.stages).length} stages -> ${snapshotPath}`);
@@ -194,9 +189,17 @@ if (process.argv.includes('--freeze')) {
 
 validateFrozenSnapshot(stages);
 const stats = validateTimelineAndBinding(stages);
-if (errors.length) {
-  console.error(`R2-3 contract validation failed (${errors.length}):`);
-  errors.forEach(error => console.error(`- ${error}`));
+// 有定案的冻结项退役、完成标记迁移与主轴锚点差异：逐条核对登记，核对无误的才不算差异（有源、无源同一套）。
+const records = readJson(join(root, 'mod-kit', 'save-contract-records.json'));
+const checked = checkSaveContractRecords(records, {
+  snapshot: existsSync(snapshotPath) ? readJson(snapshotPath) : {},
+  stages, timelineNodes: stats.nodes, axisNodes: stats.axisNodeList,
+});
+const remaining = applySaveContractRecords(errors, checked);
+if (remaining.length) {
+  console.error(`R2-3 contract validation failed (${remaining.length}):`);
+  remaining.forEach(error => console.error(`- ${error}`));
   process.exit(1);
 }
+for (const [message, name] of checked.explained) console.log(`已登记的变更（${name}）：${message}`);
 console.log(`R2-3 contract PASS: ${stats.timelineNodes} axis nodes | ${stats.stages} stages | ${stats.events} event IDs`);

@@ -160,7 +160,7 @@
               <p class="game-over-hint">{{
                 xingyuehuLandingFinished
                   ? '这是星月湖组织支持的阶段结局，不是整个星月湖故事完结。'
-                  : '谢艺的命运、你的介入方式和星月湖的回应都已写入这个隔离存档。'
+                  : fateSaveNotice
               }}</p>
               <div class="game-over-acts">
                 <button @click="router.push('/xingyuehu-quest-playtest')" class="go-primary">返回试玩入口</button>
@@ -883,7 +883,7 @@
             <p class="game-over-hint">{{
               xingyuehuLandingFinished
                 ? '这是星月湖组织支持的阶段结局，不是整个星月湖故事完结。'
-                : '谢艺的命运、你的介入方式和星月湖的回应都已写入这个隔离存档。'
+                : fateSaveNotice
             }}</p>
             <div class="game-over-acts">
               <button @click="router.push('/xingyuehu-quest-playtest')" class="go-primary">返回试玩入口</button>
@@ -1012,6 +1012,7 @@
 </template>
 
 <script setup lang="ts">
+import { characterRefs, entityName } from '@/modules/scenarioMods/namedEntities';
 import { mapPreparationNotice, domesticTypedTravel, settleDomesticTypedTravel, mapTravelArrivalNotice } from '@/modules/scenarioMods/travel/mapTravel';
 import { turnStateOf, beginTurn, completeTurn, raceTurnBudget, type TurnLedger } from '@/composables/turnSignal';
 import { shouldRestorePreTurnSave } from '@/utils/saveTurnRollback';
@@ -1525,6 +1526,7 @@ const scenarioEndingImage = computed(() => {
   if (!over?.endingId) return undefined;
   return resolveEndingImage(over.presentation?.image || endingPresentation(over).image);
 });
+const fateSaveNotice = `${entityName('character', characterRefs.xieYi)}的命运、你的介入方式和星月湖的回应都已写入这个隔离存档。`;
 const xingyuehuLandingFinished = computed(() => isXingyuehuLandingPlaytestFinished(gameStateStore.toSaveData()));
 const xingyuehuPlaytestFinished = computed(() => (
   isXingyuehuQuestPlaytestFinished(gameStateStore.toSaveData()) || xingyuehuLandingFinished.value
@@ -2655,7 +2657,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   }
   const cultivationSelections = actionQueue.pendingActions.flatMap(a => a.cultivation ? [{ ...a.cultivation }] : []);
   if (selectedCultivationTime.value?.text === inputText.value) cultivationSelections.push({ ...selectedCultivationTime.value.selection });
-  // 输入就是本拍动作原文／任务日志目标（本地精确或短语命中，如「护送小紫到渭水水下闭关」）时是在走剧情，不当成自己修炼、不弹天数窗。
+  // 输入就是本拍动作原文／任务日志目标（本地精确或短语命中）时是在走剧情，不当成自己修炼、不弹天数窗。
   const typedBeat = resolveBeatText(gameStateStore.toSaveData(), inputText.value);
   const typedStoryBeat = Boolean(typedBeat && typedBeat.via !== 'arrive');
   if (!cultivationSelections.length && ((!typedStoryBeat && /(?:修炼|闭关|练功|打坐)/.test(inputText.value)) || actionQueue.pendingActions.some(a => a.type === 'cultivate' && !a.cultivation)) && !/(?:不|别|停止|取消)(?:修炼|闭关|练功|打坐)/.test(inputText.value)) {
