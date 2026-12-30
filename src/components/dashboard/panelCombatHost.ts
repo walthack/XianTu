@@ -3,9 +3,16 @@ import type { SaveData } from '@/types/game';
 import type { CombatInput } from '@/modules/sceneModule/freeTurn';
 import { activeScene, cloneSave } from '@/modules/sceneModule/host/ext';
 import { openProvokedScene, submitJudgedTurn, type HostDeps, type JudgeDeps } from '@/modules/sceneModule/host/controller';
-import { writePreBattleSave } from '@/modules/sceneModule/host/preBattleSlot';
+import { WorkingSlotError, writePreBattleSave } from '@/modules/sceneModule/host/preBattleSlot';
 import { panelIntentPrompt } from '@/modules/scenarioMods/naturalIntentRouter';
+import { PROVOKED_OBJECTIVE } from '@/modules/sceneModule/contracts/provokedContract';
 import { GAME_NUMBERS } from '@/modules/sceneModule/numbers';
+
+export class PanelCheckpointError extends Error {
+  constructor(cause: unknown) {
+    super('进度已在内存中更新，存档写入失败。请先手动保存，勿重复提交已结算的行动。', { cause });
+  }
+}
 
 interface PanelStore {
   active(): { 角色ID: string; 存档槽位: string } | null | undefined;
@@ -20,9 +27,10 @@ interface PanelStore {
 type Ask = NonNullable<HostDeps['askIntent']>;
 
 const escalationFormat = [
-  '判断 input 中的原话是否使当前情境升级为战斗。action 是动作，dialogue 是对话。由你决定双方、胜负条件、逃跑权限和后果。',
+  '判断 input 中的原话是否使当前情境升级为战斗。action 是动作，dialogue 是对话。由你决定双方、逃跑权限和后果。',
+  `引擎只支持这一${PROVOKED_OBJECTIVE}。winCondition 仅作叙事情境说明，请与该条件保持一致。`,
   '只输出 JSON。战斗裁决字段为 escalate 布尔、opponents 数组、allies 数组、winCondition 字符串、loseOutcome 原样照填、allowEscape 布尔、stakes 字符串、evidence 非空连续原话。可选 context 和 lossText 为非空字符串。',
-  '开战须有对手和胜利条件。双方用 roster 的 id，不重复。临场无名对手用 {"id":"unnamed 目录中的值","unnamed":true}。未升级时双方可为空数组。',
+  '开战须有对手和非空的情境说明。双方用 roster 的 id，不重复。临场无名对手用 {"id":"unnamed 目录中的值","unnamed":true}。未升级时双方可为空数组。',
 ].join('');
 
 const turnFormat = [
@@ -53,10 +61,19 @@ export function createPanelCombatHost(store: PanelStore) {
     latest = token;
     const current = () => token === latest && store.reset() === reset && revision === version.value
       && slotVersion === slotStamp && store.active()?.角色ID === character && store.active()?.存档槽位 === slot;
-    const aborted = () => !store.busy() || !current();
+    let writeFailed = false;
+    const aborted = () => writeFailed || !store.busy() || !current();
     const isCurrentSave = (save: SaveData) => save === expected && !aborted();
     function check() {
       if (aborted()) throw new Error('scene_host_aborted');
+    }
+
+    // 仅包住面板自己的同步旧档迁移，异步返回不得重新认领版本。
+    function migrate(update: () => void) {
+      check();
+      update();
+      revision = version.value;
+      check();
     }
 
     let intent: string | undefined;
@@ -86,11 +103,21 @@ export function createPanelCombatHost(store: PanelStore) {
       askIntent: ask, askNarrative: narrative,
       async persist(next) {
         check();
+        // 普通备份失败可继续，但迁移未完成时绝不向战前槽发布战中断点。
+        if (slot === GAME_NUMBERS.combat.preBattleSave.slotName && activeScene(next)) {
+          throw new WorkingSlotError();
+        }
         // publish 同步替换内存态并启动写盘，先登记本次断点，绝不在 await 后领走别人的版本。
         const writing = store.publish(next);
         expected = next;
         revision = version.value;
-        await writing;
+        try { await writing; }
+        catch (error) {
+          // lcq-allow: 已同步发布的断点不可重放，区分过期请求和当前档写盘失败。
+          check();
+          writeFailed = true;
+          throw new PanelCheckpointError(error);
+        }
         check();
       },
       async beforeCombat() {
@@ -115,6 +142,7 @@ export function createPanelCombatHost(store: PanelStore) {
         : openProvokedScene(source, input, deps);
       const result = await response.catch(error => {
         // lcq-allow: 过期请求统一归还原话，其余错误由面板提示。
+        if (error instanceof PanelCheckpointError) throw error;
         if (aborted()) return { ok: false, code: 'scene_changed', input } as const;
         throw error;
       });
@@ -123,6 +151,6 @@ export function createPanelCombatHost(store: PanelStore) {
       if ('opened' in result && !result.opened) return { ok: true, route: 'ordinary', intent } as const;
       return { ok: true, route: 'combat', receipt: 'receipt' in result ? result.receipt : undefined } as const;
     }
-    return { source, deps, submit, current };
+    return { source, deps, submit, current, check, migrate };
   };
 }

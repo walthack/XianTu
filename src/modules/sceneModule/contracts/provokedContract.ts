@@ -7,6 +7,7 @@ import { registerSceneContracts } from './registry';
 import type { Contract, PartyDef } from '../types';
 import duel from './provoked/duel.template.json';
 
+export const PROVOKED_OBJECTIVE = '胜利条件：所有对手退出战斗';
 export const PROVOKED_PREFIX = 'combat.provoked~';
 export const protectedInDuel = (id: string): boolean => getRegistryMustSurvive(id);
 export const unnamedOpponents = (): string[] => namedEntityEntries('enemy')
@@ -58,6 +59,7 @@ export function instantiateProvokedContract(id: string): Contract | undefined {
   const assists = allies.map((ref, index): PartyDef => ({ id: `ally_${index}`, side: 'player_side', ref, role: 'assist' }));
   raw.parties = [pc, ...assists, ...foes];
   raw.enemyActions = foes.map(foe => ({ ...structuredClone(attack), id: `${foe.id}_attack`, party: foe.id }));
+  raw.objective.text = PROVOKED_OBJECTIVE;
   raw.objective.win = { all: foes.map(p => ({ kind: 'trackReaches' as const, party: p.id, track: cfg.trackId, reach: 'final' as const })) };
   return raw;
 }

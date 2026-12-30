@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPinia, setActivePinia } from 'pinia';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { load, makeSave, mods, runtimeOf, ticket, WANG_ZHE, profileOf } from './freeActionFixture.mjs';
 
 const { useGameStateStore } = await load('../src/stores/gameStateStore.ts');
-const { createPanelCombatHost } = await load('../src/components/dashboard/panelCombatHost.ts');
+const { createPanelCombatHost, PanelCheckpointError } = await load('../src/components/dashboard/panelCombatHost.ts');
 const scene = name => load(`../src/modules/sceneModule/host/${name}.ts`);
 const { activeScene } = await scene('ext');
 const { reseedActiveSceneAfterLoad } = await scene('rngSalt');
@@ -237,7 +237,7 @@ test('执行 MainGamePanel 的 sendMessage 入口，错误保留整句，开战�
   const requests = [], warnings = [], errors = [];
   let raw = '{}';
   const context = {
-    beginPanelCombat: h.begin, gameStateStore: h.game, activeScene, runtimeOf, hostNeeded: controller.hostNeeded,
+    PanelCheckpointError, beginPanelCombat: h.begin, gameStateStore: h.game, activeScene, runtimeOf, hostNeeded: controller.hostNeeded,
     sceneModuleEnabled: () => true, sceneGenerationId: () => 'offline',
     transport: { runGameModelModule: async (id, request) => {
       requests.push({ id, ...JSON.parse(request.input) });
@@ -277,4 +277,124 @@ test('执行 MainGamePanel 的 sendMessage 入口，错误保留整句，开战�
   assert.equal(context.inputText.value, '');
   assert.deepEqual(errors, []);
   assert.equal(requests.length, mods.numbers.turnMenuConfig().judge.attempts + 2);
+  assert.equal(context.uiStore.lastSentUserIntentText, text);
+  h.ops.publish = async next => { h.game.loadFromSaveData(next); throw Error('quota'); };
+  context.inputText.value = text;
+  raw = JSON.stringify(turn);
+  await send();
+  assert.equal(context.inputText.value, '');
+  assert.match(errors.at(-1), /内存.*写入失败/);
+  assert.equal(h.live.busy, false);
+  assert.equal(h.active().state.freeTurns.length, 2);
+});
+
+test('未升级后沿用同一宿主认领连续写入，过期时不能出票或再取档结算', async () => {
+  for (const invalidate of [null, h => h.live.存档槽位 = '二', h => h.game.loadFromSaveData(h.read()), h => h.live.reset++, h => h.game.attributes.气血.当前--]) {
+    const h = panel();
+    const session = h.begin('action', async () => JSON.stringify({ combat: { ...combat, escalate: false }, intent }));
+    assert.equal((await session.submit(text)).route, 'ordinary');
+    session.migrate(() => { h.game.attributes.气血.当前--; });
+    const save = h.read();
+    const writing = session.deps.persist(save);
+    assert.ok(session.deps.isCurrentSave(save));
+    if (invalidate) {
+      invalidate(h);
+      await assert.rejects(writing, /aborted/);
+      assert.throws(session.check, /aborted/);
+      await assert.rejects(session.deps.persist(save), /aborted/);
+      assert.equal(h.writes.length, 1);
+    } else {
+      await writing;
+      session.check();
+      await session.deps.persist(h.read());
+      assert.equal(h.writes.length, 2);
+    }
+  }
+});
+
+test('工作槽迁移失败禁止开战，普通备份失败仍可在原槽开战', async () => {
+  const { slotName, workingSlotName } = mods.numbers.GAME_NUMBERS.combat.preBattleSave;
+  for (const failed of [workingSlotName, slotName]) {
+    const h = panel();
+    if (failed === workingSlotName) h.live.存档槽位 = slotName;
+    h.ops.backup = async name => { if (name === failed) throw Error('quota'); };
+    const opening = h.begin('action', escalate).submit(text);
+    if (failed === workingSlotName) {
+      await assert.rejects(opening, /工作槽/);
+      assert.equal(h.live.存档槽位, slotName);
+      assert.equal(h.writes.length, 0);
+      assert.equal(h.active(), null);
+    } else {
+      assert.equal((await opening).route, 'combat');
+      assert.equal(h.live.存档槽位, '一');
+    }
+  }
+});
+
+test('确认点招写盘失败停在已掷骰的内存断点，不进叙事、不重放', async () => {
+  const h = panel();
+  await h.begin('action', escalate).submit(text);
+  const pick = h.begin('action', escalate);
+  await controller.submitSceneMove(pick.source, panelTurnMenu(h.read()).moves[0].slip, pick.deps);
+  let calls = 0;
+  const confirm = h.begin('action', escalate, async () => { calls++; return ''; });
+  h.ops.publish = async next => { h.game.loadFromSaveData(next); throw Error('quota'); };
+  await assert.rejects(controller.confirmSceneAction(confirm.source, confirm.deps), PanelCheckpointError);
+  await assert.rejects(confirm.deps.persist(confirm.source), /aborted/);
+  assert.equal(h.active().pending, null);
+  assert.equal(h.active().state.cursors.action, 1);
+  const retry = h.begin('action', escalate);
+  await assert.rejects(controller.confirmSceneAction(retry.source, retry.deps), /没有待确认/);
+  assert.equal(h.active().state.cursors.action, 1);
+  assert.equal(calls, 0);
+});
+
+test('裁判的坚持三拍只作情境，两套面板和裁判提示共用实际胜利条件', async () => {
+  const h = panel();
+  const { sceneContractById } = await load('../src/modules/sceneModule/contracts/registry.ts');
+  const { combatView } = await load('../src/components/uiNew/combatView.ts');
+  const winCondition = '坚持三拍即可脱身';
+  const objective = '胜利条件：所有对手退出战斗';
+  let prompt;
+  await h.begin('action', async req => {
+    prompt = req.system;
+    return JSON.stringify({ combat: { ...combat, winCondition } });
+  }).submit(text);
+  assert.ok(prompt.includes(objective));
+  const a = h.active();
+  assert.equal(a.provoked.winCondition, winCondition);
+  assert.equal(controller.sceneBrief(h.read()).split('\n')[0], objective);
+  assert.equal(combatView(sceneContractById(a.contractId), a, runtimeOf(h.read())).objective, objective);
+});
+
+test('候选接管时隐藏模式，初始化失败释放 busy，会话存储拒绝时仍可操作', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ts = (await import('typescript')).default;
+  const file = readFileSync(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
+  const cut = (start, end) => ts.transpile(file.slice(file.indexOf(start), file.indexOf(end)), { target: ts.ScriptTarget.ESNext });
+  const h = panel(), flag = { value: false }, selected = reactive({ value: null });
+  const show = Function('computed','turnMenu','currentScene','combatSaveData','runtimeOf','hostNeeded','selectedScenarioEngineAction','sceneModuleEnabled','scenarioGameOver','playtestFinished','branchDecisionInputLocked',
+    cut('const showCombatInput =','const currentCrystalAvailable =') + 'return showCombatInput;')(
+    computed, flag, flag, { value: h.read() }, runtimeOf, (_, choice) => Boolean(choice), selected, () => true, flag, flag, flag);
+  assert.equal(show.value, true);
+  selected.value = { eventId: '必经' };
+  assert.equal(show.value, false);
+  const { useUIStore, persistProcessingFlag } = await load('../src/stores/uiStore.ts');
+  const ui = useUIStore();
+  const prior = globalThis.sessionStorage;
+  globalThis.sessionStorage = new Proxy({}, { get() { throw Error('blocked'); } });
+  try {
+    const errors = [];
+    const run = Function('isAIProcessing','hasActiveCharacter','aiResetToken','uiStore','currentDiagnosticTurnId','persistAIProcessingState','toast','sealDiagnosticTurn','PanelCheckpointError',
+      cut('async function runSceneOperationInner','async function judgePanelInput') + 'return runSceneOperationInner;')(
+      computed(() => ui.isAIProcessing), { value: true }, 0, ui, () => { throw Error('init'); }, () => persistProcessingFlag(ui.isAIProcessing),
+      { error: e => errors.push(e) }, () => {}, PanelCheckpointError);
+    await run(() => assert.fail());
+    assert.match(errors[0], /init/);
+    assert.equal(ui.isAIProcessing, false);
+    ui.setAIProcessing(true);
+    assert.equal(ui.isAIProcessing, true);
+    ui.resetStreamingState();
+    assert.equal(ui.isAIProcessing, false);
+  } finally { globalThis.sessionStorage = prior; }
 });

@@ -311,7 +311,9 @@ export async function saveData(key: string, data: any, options: StorageWriteOpti
       data: JSON.parse(JSON.stringify(data)), // 清理数据
       timestamp: new Date().toISOString(),
     });
-    request.onsuccess = () => resolve(remoteSaved);
+    // put 成功后事务仍可能中止，只有提交完成才是可恢复的断点。
+    transaction.oncomplete = () => resolve(remoteSaved);
+    transaction.onabort = () => reject(transaction.error ?? new Error('存档事务中止'));
     request.onerror = () => reject(request.error);
   });
 }

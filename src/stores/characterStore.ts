@@ -1472,16 +1472,20 @@ export const useCharacterStore = defineStore('characterV3', () => {
    * [核心改造] 保存当前游戏进度到激活的存档槽
    * 使用分片加载替代完整SaveData
    */
-  const saveCurrentGame = async (options?: { notifyIfNoActive?: boolean }) => {
+  const saveCurrentGame = async (options?: { notifyIfNoActive?: boolean; throwOnFailure?: boolean }) => {
+    // 宿主须在同一同步段内锁定目标槽与数据，不能等初始化后再取另一个激活档。
+    if (options?.throwOnFailure && !initialized.value) throw new Error('存档尚未初始化');
     if (!initialized.value) {
       await initializeStore();
     }
-    const active = rootState.value.当前激活存档;
+    const pointer = rootState.value.当前激活存档;
+    const active = pointer && { ...pointer };
     const profile = activeCharacterProfile.value;
     const slot = activeSaveSlot.value;
     const gameStateStore = useGameStateStore();
 
     if (!active || !profile || !slot) {
+      if (options?.throwOnFailure) throw new Error('没有激活的存档');
       if (options?.notifyIfNoActive && gameStateStore.isGameLoaded) {
         toast.error('没有激活的存档，无法保存！', { id: 'save-no-active' });
       }
@@ -1644,7 +1648,9 @@ export const useCharacterStore = defineStore('characterV3', () => {
       debug.log('角色商店', `存档【${slot.存档名}】元数据已更新`);
 
     } catch (error) {
+      // lcq-allow: 严格写入交宿主报告内存断点，其他调用沿用保存失败提示。
       debug.error('角色商店', '存档保存过程出错', error);
+      if (options?.throwOnFailure) throw error;
       const errorMessage = error instanceof Error ? error.message : '未知错误';
       toast.error(`存档保存失败：${errorMessage}`, { id: saveId });
     }
@@ -1957,13 +1963,12 @@ export const useCharacterStore = defineStore('characterV3', () => {
       }
 
       // 🔥 关键：保存到角色的存档列表中（不受当前激活存档影响）
-      targetSlotList[slotName] = newSlotData;
-
-      // 🔥 新架构：将大的存档数据独立保存
+      // 数据写成前保留原槽记录，避免工作槽写失败仍出现虚假的新断点。
       await storage.saveSaveData(active.角色ID, slotName, currentSaveData, {
         localOnly: profile.隔离试玩信息?.localOnly === true,
       });
 
+      targetSlotList[slotName] = newSlotData;
       // 5. 保存到本地存储
       await commitMetadataToStorage();
 
