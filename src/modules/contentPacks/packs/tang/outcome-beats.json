@@ -20,6 +20,7 @@
         "relatedCharacterIds": [
           "liuchao.character.cheng_zongyang",
           "liuchao.character.zhao_gui_zhen",
+          "lyg.character.tan_changyuan",
           "liuchao.character.jia_wenhe"
         ],
         "relatedFactionIds": [
@@ -295,7 +296,8 @@
           "liuchao.character.cheng_zongyang",
           "lyg.character.shi_temeipu",
           "liuchao.character.xin_yong",
-          "liuchao.character.zhao_gui_zhen"
+          "liuchao.character.zhao_gui_zhen",
+          "lyg.character.tan_changyuan"
         ],
         "relatedFactionIds": [
           "lyg.faction.daciensi",
@@ -489,7 +491,8 @@
           "liuchao.character.li_yan",
           "liuchao.character.yang_yuhuan",
           "liuchao.character.jia_wenhe",
-          "liuchao.character.zhao_gui_zhen"
+          "liuchao.character.zhao_gui_zhen",
+          "lyg.character.tan_changyuan"
         ],
         "relatedFactionIds": [
           "liuchao.faction.tang_guo_chao_ting",

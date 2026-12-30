@@ -7872,6 +7872,14 @@
     },
     {
       "kind": "character",
+      "id": "lyg.character.tan_changyuan",
+      "authoritySource": "src/modules/scenarioMods/builtins/character-registry.json",
+      "aliases": [
+        "谭长元"
+      ]
+    },
+    {
+      "kind": "character",
       "id": "lyg.character.tie_zhongbao",
       "authoritySource": "src/modules/scenarioMods/builtins/character-registry.json",
       "aliases": [
@@ -26618,6 +26626,18 @@
     {
       "kind": "text",
       "id": "settings.difficulty.trainingCap.label",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "tang.outcome.resolved",
+      "authoritySource": "src/modules/contentPacks/generated/catalog.json",
+      "aliases": []
+    },
+    {
+      "kind": "text",
+      "id": "tang.outcome.unresolved",
       "authoritySource": "src/modules/contentPacks/generated/catalog.json",
       "aliases": []
     },
