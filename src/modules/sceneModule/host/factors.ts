@@ -84,7 +84,7 @@ export function sceneContext(save: SaveData, contract: Contract, actionText=''):
 export const LEVEL_RESOLVER_VERSION = 2;
 /** 随机遇敌按预设定级时叠加的难度 levelShift（encounter.difficulty[档位]）；配置坏时按 0（回合 tick 另记 LCQ-SAV-032）。 */
 function randomLevelShift(save:SaveData):number{try{return Number(encounterConfig().difficulty[encounterPresetOf(save)]?.levelShift)||0;}catch(error){logEventOnce('LCQ-SAV-050',{code:'LCQ-SAV-050',echo:false,detail:{stage:'randomLevelShift',error:summarizeError(error)}});return 0;/* lcq-allow: 配置坏时回合 tick 记 LCQ-SAV-032，这里只按不加级；本处另记一次 LCQ-SAV-050 */}}
-export function snapshotLevels(save:SaveData,c:Contract,state:import('../types').SceneState):void {
+export function snapshotLevels(save:SaveData,c:Contract,state:import('../types').SceneState, options: { preservePresence?: boolean } = {}):void {
  const r=runtimeOf(save),chapter=contractChapter(c,state.beat)||namingChapter(r||{});
  const variants=Object.fromEntries(c.parties.map(p=>{const id=p.enemyId||p.ref;return [id,contractVariant(c,id,state)];}));
  const presets=enemyPresetConfig(),presetKey=c.parties.map(p=>p.enemyId||p.ref).filter(id=>isEnemyKind(id)).map(id=>[id,presets.types[enemyKindOf(id)]??presets.default]);
@@ -114,6 +114,7 @@ export function snapshotLevels(save:SaveData,c:Contract,state:import('../types')
   if(fact)state.levelFacts[p.id]={entityId:fact.entityId,sourceRow:fact.sourceRow,level:fact.level,effectiveLevel:effectiveLevel(fact),confidence:fact.confidence,available:fact.available,source:got.source};
   else if(got.preset)state.levelFacts[p.id]={entityId:got.preset.kindId,sourceRow:0,level:got.level??null,effectiveLevel:got.level,confidence:'preset',available:true,source:'preset'};
   state.stages[p.id]=p.player?stageBonus(save.角色.属性.境界):0;
-  if(!got.present){state.present[p.id]=false;if(!state.departed.includes(p.id))state.departed.push(p.id);}
+  // 主动战的在场名单已经按存档校验并由裁判分边；等级表的退场事实随 levelFacts 保留，不在这里二次移除对手。
+  if(!got.present && !options.preservePresence){state.present[p.id]=false;if(!state.departed.includes(p.id))state.departed.push(p.id);}
  }
 }

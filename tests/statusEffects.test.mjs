@@ -340,7 +340,7 @@ test('NPC 气血字段本轮不依赖：中毒不读不写 社交.关系[id].属
   }
 });
 
-test('mustSurvive 只在总表读取函数与 freeAction/protect.ts 里出现；写状态的入口只被 freeAction/ 自己和测试引用（路径隔离）', () => {
+test('mustSurvive 只在总表读取函数、freeAction/protect.ts 与主动战合同 里出现；写状态的入口只被 freeAction/ 自己和测试引用（路径隔离）', () => {
   const walk = dir => readdirSync(dir).flatMap(name => {
     const p = `${dir}/${name}`;
     return statSync(p).isDirectory() ? walk(p) : [p];
@@ -348,7 +348,7 @@ test('mustSurvive 只在总表读取函数与 freeAction/protect.ts 里出现；
   const src = fileURLToPath(new URL('src', rootUrl));
   const files = walk(src).filter(f => /\.(ts|vue)$/.test(f));
   const mentions = files.filter(f => /mustSurvive|MustSurvive/.test(readFileSync(f, 'utf8'))).map(f => f.slice(src.length + 1)).sort();
-  assert.deepEqual(mentions, ['modules/scenarioMods/characterResolver.ts', 'modules/scenarioMods/freeAction/protect.ts']);
+  assert.deepEqual(mentions, ['modules/scenarioMods/characterResolver.ts', 'modules/scenarioMods/freeAction/protect.ts', 'modules/sceneModule/contracts/provokedContract.ts']);
   const importers = files.filter(f => /from\s+['"][^'"]*freeAction\/(actorStatus|protect|itemUse)['"]/.test(readFileSync(f, 'utf8'))).map(f => f.slice(src.length + 1)).sort();
   assert.deepEqual(importers, [], 'B 步没有把写入口接进任何运行时代码（接线属于自由行动结算步骤）');
 });

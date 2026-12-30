@@ -1,3 +1,5 @@
+import type { CombatInput } from '../freeTurn';
+import type { EscalationVerdict } from './combatJudge';
 // 场面模块接入游戏的存档扩展与开关。场面状态是纯 JSON，随存档走：读档、回滚、刷新都能原样接着打。
 import type { SaveData } from '@/types/game';
 import type { ActionPlan, ActionPreview, BeatResult, SceneState } from '../index';
@@ -36,6 +38,8 @@ export interface PendingAction {
 }
 
 export interface ActiveScene {
+  origin?: 'player_initiated';
+  provoked?: EscalationVerdict & { input: CombatInput };
   recognitionCache?: Array<{ key: string; recognized: { plan: ActionPlan | null; dropped: string[]; by: 'model' | 'rules' }; modelClass?: 'chat' | 'action' | 'unclear' }>;
   contractId: string;
   eventId: string;
