@@ -115,7 +115,7 @@
       "detail": "不同地点共用锚点 (6838,3577)"
     },
     {
-      "key": "shared_anchor:liuchao.location.changan+lyg.location.bolu_wangfu+lyg.location.changan+lyg.location.chanqiao+lyg.location.daciensi+lyg.location.daming_palace+lyg.location.qinglongsi+lyg.location.qujiang+lyg.location.shuixiang_lou+lyg.location.weishui+lyg.location.wuyang_houfu+lyg.location.wuyang_mansion+lyg.location.xingqing_palace+lyg.location.xuanping_fang+lyg.location.yanglu_menyuan+lyg.location.yongning_fang+lyg.location.ziyun_lou",
+      "key": "shared_anchor:liuchao.location.changan+lyg.location.bolu_wangfu+lyg.location.changan+lyg.location.chanqiao+lyg.location.daciensi+lyg.location.daming_palace+lyg.location.qinglongsi+lyg.location.qujiang+lyg.location.shangshenguan+lyg.location.shuixiang_lou+lyg.location.weishui+lyg.location.wuyang_houfu+lyg.location.wuyang_mansion+lyg.location.xingqing_palace+lyg.location.xuanping_fang+lyg.location.yanglu_menyuan+lyg.location.yongning_fang+lyg.location.ziyun_lou",
       "kind": "shared_anchor",
       "locationIds": [
         "liuchao.location.changan",
@@ -126,6 +126,7 @@
         "lyg.location.daming_palace",
         "lyg.location.qinglongsi",
         "lyg.location.qujiang",
+        "lyg.location.shangshenguan",
         "lyg.location.shuixiang_lou",
         "lyg.location.weishui",
         "lyg.location.wuyang_houfu",

@@ -449,7 +449,10 @@
   "lyg.event.shituolin_endgame_13_beat",
   "lyg.event.shituolin_endgame_14_beat",
   "lyg.event.shituolin_endgame_15_beat",
-  "lyg.event.shituolin_endgame_title_daduhu"
+  "lyg.event.shituolin_endgame_title_daduhu",
+  "lyg.event.tang_daming_state_religion",
+  "lyg.event.tang_fanmi_daciensi_confront",
+  "lyg.event.tang_taiyi_shangqing_visit"
  ],
  "lyg.shixiang_ambush": [
   "lyg.event.ambush_at_shuixiang",

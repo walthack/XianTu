@@ -55,6 +55,23 @@ if(retired){
  merged.migratedFrom.push(...retired.migratedFrom);
  old.entries=old.entries.filter(e=>e!==retired);
 }
+// 唐线终关只接受与关内正典一致的两条变体。合入后 HEAD 已有变体，继续逐值保护。
+const stage='lyg.shituolin_endgame';
+const file='src/modules/scenarioMods/builtins/data/'+stage+'.json';
+const locations=JSON.parse(readFileSync(new URL('../'+file,import.meta.url),'utf8')).canon.locations;
+for(const id of ['lyg.location.shangshenguan','lyg.location.daming_palace']){
+ const entry=old.entries.find(e=>e.id===id);
+ if(entry.stageVariants[stage])continue;
+ const variant=locations.find(l=>l.id===id);
+ assert.equal(variant.country,'唐');
+ if(id==='lyg.location.shangshenguan'){
+  assert.equal(variant.name,'长安上清观');
+  entry.definition={...variant,name:entry.definition.name};
+ }
+ entry.stageVariants[stage]=variant;
+ entry.migratedFrom.push(file+'#canon.locations[id='+id+']');
+ entry.migratedFrom.sort();
+}
 for(const entry of old.entries) {
  if(entry.id==='liuchao.location.changan')entry.authoritativeFields=['description'];
  if(entry.id==='liuchao.location.changan')for(const d of [entry.definition,...Object.values(entry.stageVariants||{})])if(d.description)d.description=d.description.replaceAll('热闘','热闹');
