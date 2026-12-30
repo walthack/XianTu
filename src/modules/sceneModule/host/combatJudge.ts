@@ -19,7 +19,7 @@ export interface EscalationVerdict {
   opponents: Array<string | { id: string; unnamed: true }>;
   allies?: string[];
   winCondition: string;
-  loseOutcome: 'continue';
+  loseOutcome: EscalationRequest['loseOutcome'];
   allowEscape: boolean;
   stakes: string;
   evidence: string;
@@ -68,7 +68,7 @@ export function validateEscalation(value: unknown, request: EscalationRequest) {
   if (!shape(value, ['escalate','opponents','allies','winCondition','loseOutcome','allowEscape','stakes','evidence','context','lossText'])) return;
   const { escalate, opponents, allies = [], winCondition, loseOutcome, allowEscape, stakes, evidence, context, lossText } = value;
   if (typeof escalate !== 'boolean' || !Array.isArray(opponents) || !Array.isArray(allies) ||
-      typeof allowEscape !== 'boolean' || loseOutcome !== request.loseOutcome || loseOutcome !== 'continue' ||
+      typeof allowEscape !== 'boolean' || loseOutcome !== request.loseOutcome ||
       typeof stakes !== 'string' || typeof winCondition !== 'string' || (escalate && !nonempty(winCondition)) ||
       (context !== undefined && !nonempty(context)) || (lossText !== undefined && !nonempty(lossText)) ||
       !nonempty(evidence) || !request.input.text.includes(evidence)) return;

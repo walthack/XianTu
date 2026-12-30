@@ -13,6 +13,9 @@ export type NumberSign = 'positive' | 'nonNegative';
 
 export type NumbersSection = 'combat' | 'progress' | 'runtime' | 'assist';
 
+// 【暂拟】主动战只配置重伤继续。裁判合同和配置校验共用这一枚举。
+export const DYNAMIC_LOSE_OUTCOMES = ['continue'] as const;
+
 export interface FieldSpec {
   path: string;
   kind: FieldKind;
@@ -299,7 +302,7 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'combat.turnMenu.enemyIntent.tendencies', kind: 'object', required: true, section: 'combat' },
   { path: 'combat.turnMenu.judge.attempts', kind: 'int', required: true, sign: 'positive', section: 'combat' },
   { path: 'combat.turnMenu.judge.maxInputChars', kind: 'int', required: true, sign: 'positive', section: 'combat' },
-  { path: 'combat.turnMenu.dynamicBattle.loseOutcome', kind: 'string', required: true, oneOf: ['continue'], section: 'combat' },
+  { path: 'combat.turnMenu.dynamicBattle.loseOutcome', kind: 'string', required: true, oneOf: DYNAMIC_LOSE_OUTCOMES, section: 'combat' },
   { path: 'combat.turnMenu.dynamicBattle.recoveryStatus', kind: 'string', required: true, section: 'combat' },
   { path: 'combat.turnMenu.dynamicBattle.template', kind: 'string', required: true, section: 'combat' },
   { path: 'combat.turnMenu.dynamicBattle.playMode', kind: 'string', required: true, oneOf: PLAY_MODES, section: 'combat' },

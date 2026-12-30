@@ -28,7 +28,7 @@ export function instantiateProvokedContract(id: string): Contract | undefined {
   const [template, enemies, friends, escape, extra] = id.slice(PROVOKED_PREFIX.length).split('~');
   const cfg = turnMenuConfig().dynamicBattle;
   if (template !== 'duel' || template !== cfg.template || !enemies || friends === undefined || extra !== undefined ||
-      (escape !== 'escape' && escape !== 'locked') || cfg.playMode !== 'turn_menu' || cfg.loseOutcome !== 'continue') return;
+      (escape !== 'escape' && escape !== 'locked') || cfg.playMode !== 'turn_menu') return;
   const opponents = enemies.split(','), allies = friends ? friends.split(',') : [];
   const [raw] = registerSceneContracts([duel]);
   const pc = raw.parties.find(p => p.player)!;

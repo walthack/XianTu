@@ -322,3 +322,143 @@ test('通用入口在回合制战中同样绕开旧识别，不允许缺失适�
   assert.deepEqual(h.active.state.freeTurns.at(-1).input,input);
   assert.equal(oldCalls,0);
 });
+
+test('主动战结局只读配置，配置校验仍拒绝游戏结束', async () => {
+  const h = harness();
+  const cfg = turnMenuConfig().dynamicBattle;
+  assert.throws(() => mods.numbers.applyGameNumbers({ combat: { turnMenu: { dynamicBattle: { loseOutcome: 'ending' } } } }),
+    /dynamicBattle\.loseOutcome/);
+  assert.equal(cfg.loseOutcome, 'continue');
+  await open(h);
+  assert.equal(sceneContractById(h.active.contractId).defeat.outcome.type, cfg.loseOutcome);
+  for (const path of ['host/combatJudge', 'contracts/provokedContract']) {
+    const source = readFileSync(new URL(`../src/modules/sceneModule/${path}.ts`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /['"`]continue['"`]/);
+  }
+});
+
+const costTurn = (h, status, consumeBeat = true) =>
+  turn(h, direct({ consumeBeat, resolution: effect({ cost: { status, text: '裁判代价' } }) }));
+const playerRows = save => Object.values(runtimeOf(save).sceneLedger.statusRecords.actors).flat().filter(row => row.player);
+const playerId = sceneContractById(provokedContractId(escalation)).parties.find(p => p.player).ref;
+
+test('本场倒地只恢复为一条重伤，判负断点读档收束一致，下场能继续出手', async () => {
+  for (const id of ['dying', 'unconscious', 'incapacitated']) {
+    const h = harness();
+    await open(h);
+    const result = await costTurn(h, id);
+    assert.equal(result.receipt.outcome.kind, 'lose');
+    const checkpoint = json(h.writes.at(-2));
+    const down = playerRows(checkpoint).find(row => row.statusId === id);
+    assert.ok(down);
+    const resumed = harness(checkpoint);
+    await host.finishScene(resumed.save, resumed.deps());
+    assert.deepEqual(resumed.save, h.save);
+    assert.equal(playerRows(h.save).some(row => row.effects.some(e => e.kind === 'downed')), false);
+    assert.equal(playerRows(h.save).filter(row => row.statusId === turnMenuConfig().dynamicBattle.recoveryStatus).length, 1);
+    assert.equal(h.save.角色.效果.some(e => e.状态名称 === down.label), false);
+    await open(h);
+    assert.equal((await turn(h, direct())).ok, true);
+    assert.equal(h.active.state.status, 'engaged');
+  }
+});
+
+test('战前带入的状态保留来源和期限，同名刷新不冒充本场新增', async () => {
+  for (const priorId of ['unconscious', 'dying', 'poison.ice_gu']) {
+    const h = harness();
+    const { record } = mods.actorStatus.applyActorStatus(h.save, playerId, priorId, { sourceId: 'prior', minutes: 720 });
+    await open(h);
+    await costTurn(h, priorId);
+    if (h.active) await costTurn(h, 'dying');
+    assert.equal(h.active, null);
+    const rows = playerRows(h.save).filter(row => row.statusId === priorId);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].sourceScene, record.sourceScene);
+    assert.equal(rows[0].expiresAt, record.expiresAt);
+  }
+});
+
+const leopard = await load('../src/modules/scenarioMods/whiteTailLeopard.ts');
+const buff = leopard.leopardConfig().buff;
+function checkBuff(save, expected) {
+  const state = activeScene(save)?.state ?? readExt(save).history.at(-1).state;
+  assert.equal(state.statuses.pc.some(s => s.id === buff.statusId), expected);
+  assert.equal(playerRows(save).some(row => row.statusId === buff.statusId), expected);
+  assert.equal(save.角色.效果.some(e => e.状态名称 === buff.name), expected);
+  assert.equal(runtimeOf(save).whiteTailLeopard.buffUntilTurn !== undefined, expected);
+}
+
+test('裁判给限时增益只挂状态及配置时钟，同名刷新不续期，不补遇见、回血', async () => {
+  const h = harness();
+  await open(h);
+  const start = runtimeOf(h.save).worldTurn;
+  h.save.角色.属性.气血.当前 = 10;
+  await costTurn(h, buff.statusId, false);
+  checkBuff(h.save, true);
+  assert.equal(h.save.角色.属性.气血.当前, 10);
+  assert.deepEqual(runtimeOf(h.save).whiteTailLeopard.sightings, []);
+  assert.equal(runtimeOf(h.save).worldTurn, start);
+  assert.equal(runtimeOf(h.save).whiteTailLeopard.buffUntilTurn, start + buff.durationTurns);
+  await turn(h, direct());
+  await costTurn(h, buff.statusId);
+  assert.equal(runtimeOf(h.save).whiteTailLeopard.buffUntilTurn, start + buff.durationTurns);
+  for (let i = 2; i < buff.durationTurns; i++) await turn(h, direct());
+  checkBuff(h.save, false);
+});
+
+test('已有增益在连续自由输入、交替点招、到期当拍收束时同步摘除，免拍不走钟', async () => {
+  for (const path of ['free', 'move', 'close']) {
+    const h = harness();
+    h.save.角色.位置.locationId = 'lcq.location.giant_vine';
+    const r = runtimeOf(h.save);
+    r.worldTurn = 7;
+    leopard.tickWhiteTailLeopard(h.save, { ...leopard.leopardConfig(), chance: 1 });
+    assert.equal(r.whiteTailLeopard.sightings.length, 1);
+    r.worldTurn = r.whiteTailLeopard.buffUntilTurn - 2;
+    await open(h);
+    checkBuff(h.save, true);
+    if (path === 'move') {
+      const guard = host.sceneTurnMenu(h.save).moves.find(move => move.label === '防御');
+      assert.equal((await host.submitSceneMove(h.save, guard.slip, h.deps())).ok, true);
+      await host.confirmSceneAction(h.save, h.deps());
+    } else await turn(h, direct());
+    await turn(h, direct({ consumeBeat: false }));
+    assert.equal(runtimeOf(h.save).worldTurn, r.worldTurn + 1);
+    checkBuff(h.save, true);
+    if (path === 'close') {
+      await closeWin(h);
+      assert.equal(h.active, null);
+      checkBuff(h.writes.at(-2), false);
+    } else await turn(h, direct());
+    assert.equal(runtimeOf(h.save).worldTurn, r.worldTurn + 2);
+    checkBuff(h.save, false);
+  }
+});
+
+test('升级和不升级均先核对回合与在场名单，过期零副作用', async () => {
+  for (const escalate of [true, false]) {
+    for (const change of [r => r.worldTurn++, r => { r.events.find(e => e.id === 'lcq.event.s01_02').relatedCharacterIds = []; }]) {
+      const h = harness();
+      let backups = 0;
+      const result = await host.openProvokedScene(h.save, input, {
+        ...h.deps(async () => { change(runtimeOf(h.save)); return { ...escalation, escalate }; }),
+        beforeCombat: async () => { backups++; },
+      });
+      assert.deepEqual(result, { ok: false, code: 'scene_changed', input });
+      assert.equal(backups, 0);
+      assert.equal(h.writes.length, 0);
+    }
+  }
+});
+
+test('战前存档回调等待期间场景变化，回调返回后不再开战或持久化', async () => {
+  const h = harness();
+  let backups = 0;
+  const result = await host.openProvokedScene(h.save, input, {
+    ...h.deps(async () => escalation),
+    beforeCombat: async save => { backups++; await Promise.resolve(); runtimeOf(save).worldTurn++; },
+  });
+  assert.equal(backups, 1);
+  assert.deepEqual(result, { ok: false, code: 'scene_changed', input });
+  assert.equal(h.writes.length, 0);
+});

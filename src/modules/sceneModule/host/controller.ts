@@ -2,7 +2,8 @@ import { PROVOKED_PREFIX } from '../contracts/provokedContract';
 import { settleFreeTurn, type CombatInput, type TurnReceipt } from '../freeTurn';
 import { askJudge, escalationRequest, turnRequest, validateEscalation, validateTurn, type CombatJudge, type EscalationVerdict, type JudgeFailure } from './combatJudge';
 import { closeProvoked } from './provokedClose';
-import { expireRareEncounters } from '@/modules/scenarioMods/rareEncounters';
+import { bindRareBuffSource, expireRareEncounters } from '@/modules/scenarioMods/rareEncounters';
+import { playerParty } from '../queries';
 import { recordShiweimoEnding, F02_CONTRACT_ID } from '@/modules/scenarioMods/shiweimoRescue';
 import { GAME_NUMBERS } from '../numbers';
 import { logError } from '@/modules/diagnostics/log';
@@ -104,20 +105,23 @@ export async function openProvokedScene(source: SaveData, input: CombatInput, de
   const initial = cloneSave(source);
   if (activeScene(initial)) return { ok: false, code: 'scene_changed', input };
   const request = escalationRequest(initial, input);
+  const isCurrent = (save: SaveData) => !activeScene(save) && runtimeOf(save).worldTurn === runtimeOf(initial).worldTurn &&
+    JSON.stringify(escalationRequest(save, input)) === JSON.stringify(request);
   const answer = await askJudge(request, deps.judge, validateEscalation);
   checkAbort(deps);
   if (!answer.ok) return answer;
+  let save = cloneSave(source);
+  if (!isCurrent(save)) return { ok: false, code: 'scene_changed', input };
   const { verdict, contract: c } = answer.value;
   if (!c) return { ok: true, opened: false, verdict };
   if (deps.beforeCombat && GAME_NUMBERS.combat.preBattleSave.enabled) {
     try { await deps.beforeCombat(source); }
     catch (error) { logError('LCQ-SAV-021', error, { detail: { contractId: c.meta.id } }); }
+    checkAbort(deps);
+    save = cloneSave(source);
+    if (!isCurrent(save)) return { ok: false, code: 'scene_changed', input };
   }
-  checkAbort(deps);
-  const save = cloneSave(source), ext = readExt(save);
-  if (ext.active || runtimeOf(save).worldTurn !== runtimeOf(initial).worldTurn ||
-      JSON.stringify(escalationRequest(save, input)) !== JSON.stringify(request))
-    return { ok: false, code: 'scene_changed', input };
+  const ext = readExt(save);
   const { state } = beginScene(c, { loadout: moveLoadoutOf(save) });
   snapshotLevels(save, c, state, { preservePresence: true });
   restoreSceneInjuries(save, c, state);
@@ -131,35 +135,55 @@ export async function openProvokedScene(source: SaveData, input: CombatInput, de
   return { ok: true, opened: true, verdict };
 }
 
+// 【已定案】代价由模型选。刷新同名状态沿用原账来源，稀有增益沿用对应的回合时钟。
+function bindCostSource(save: SaveData, c: Contract, prior: ActiveScene, current: ActiveScene, statusId?: string): void {
+  if (!statusId) return;
+  const pc = playerParty(c)!.id;
+  const row = current.state.statuses[pc].find(item => item.id === statusId);
+  if (!row) return;
+  const source = bindRareBuffSource(save, statusId) ?? prior.state.statuses[pc].find(item => item.id === statusId)?.originScene;
+  if (source !== undefined) row.originScene = source;
+}
+
+// 先挂回本拍的场面，确保到期处理摘掉的正是将要持久化、收束的那份状态。
+function checkpointTurn(save: SaveData, ext: ReturnType<typeof readExt>, consumeBeat: boolean): void {
+  writeExt(save, ext);
+  if (!consumeBeat) return;
+  runtimeOf(save).worldTurn++;
+  expireRareEncounters(save);
+}
+
 /** 回合制自由输入直接交裁判。当前已有待确认单时由调用方先确认或撤回，避免覆盖读档续打的单子。 */
 export async function submitJudgedTurn(source: SaveData, input: CombatInput, deps: JudgeDeps):
   Promise<JudgeFailure | { ok: true; receipt: TurnReceipt }> {
   input = { ...input };
-  const initial = cloneSave(source), prior = activeScene(initial);
+  const initial = cloneSave(source);
+  expireRareEncounters(initial);
+  const prior = activeScene(initial);
   const c = prior && sceneContractById(prior.contractId);
   if (!prior || !c || prior.phase !== 'fighting' || prior.state.status !== 'engaged' || prior.state.playMode !== 'turn_menu' || prior.pending || prior.choice)
     return { ok: false, code: 'scene_changed', input };
   const answer = await askJudge(turnRequest(c, prior, input), deps.judge, validateTurn);
   checkAbort(deps);
   if (!answer.ok) return answer;
-  const save = cloneSave(source), ext = readExt(save), a = ext.active;
+  const save = cloneSave(source);
+  expireRareEncounters(save);
+  const ext = readExt(save), a = ext.active;
   if (!a || runtimeOf(save).worldTurn !== runtimeOf(initial).worldTurn || JSON.stringify(a) !== JSON.stringify(prior))
     return { ok: false, code: 'scene_changed', input };
   alignContract(save, a, c);
   // 因子只从存档与合同取，原话不传给旧识别、因子选取、固定回复或日志分类器。
   const receipt = settleFreeTurn(c, a.state, sceneContext(save, c), input, answer.value);
+  bindCostSource(save, c, prior, a, receipt.effect.cost.status);
   syncSceneStatuses(save, c, a.state);
   if (settleDownedAfterHostSync(c, a.state)) receipt.outcome = a.state.outcome;
-  if (receipt.verdict.consumeBeat) {
-    runtimeOf(save).worldTurn++;
-    checkBeatLimit(c, a.state);
-  }
+  if (receipt.verdict.consumeBeat) checkBeatLimit(c, a.state);
   a.last = null;
   a.notice = '';
   const text = [receipt.effect.text, receipt.effect.cost.text].filter(Boolean).join('\n');
   // actionGate 也以叙事条数计回合。免拍回应保存在 freeTurns，直接由回执展示。
   if (receipt.verdict.consumeBeat) a.narrativeIndex = appendHistory(save, text, input.text);
-  writeExt(save, ext);
+  checkpointTurn(save, ext, receipt.verdict.consumeBeat);
   await deps.persist(save);
   checkAbort(deps);
   if (a.state.outcome) await closeHost(save, ext, c, deps);
@@ -421,7 +445,7 @@ async function settleSceneAction(source: SaveData, deps: HostDeps): Promise<void
   // 6ccb 真机 P0：气血本拍落账打到保底即当拍判负（结果行补一句，叙事与收场同拍）。
   if(settleDownedAfterHostSync(c,a.state)){confirmed.result.outcome=a.state.outcome;a.last.lines.push(combatLoseHeadline());}
   // 场面每拍也推进 worldTurn：限时增益（白尾豹「山神庇佑」）按同一回合数到期，不等战后下一个故事回合（05e63d31 真机：战中 14–19 拍仍生效）。
-  runtimeOf(save).worldTurn+=1;writeExt(save,ext);expireRareEncounters(save);
+  checkpointTurn(save, ext, true);
   await deps.persist(save);checkAbort(deps); // Dice checkpoint BEFORE any model request.
   const narration=await narrateBeat(c,a.state,confirmed.result,p.text,runtimeOf(save),deps.askNarrative,p.by==='menu'?p.label:undefined);checkAbort(deps);
   a.last.text=narration.text;history(save)[a.narrativeIndex].content=[narration.text,...lines].join('\n\n');
