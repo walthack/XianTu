@@ -35,7 +35,7 @@ export interface AbsenceVariantEntry {
 }
 export interface AbsenceActionTexts { label?: string; actionText?: string; outcomeText?: Record<string, string> }
 export interface AbsenceVariantTexts { description?: string; axisBeat?: string; objective?: string; actions?: Record<string, AbsenceActionTexts> }
-/** 原文替换类（解法 2，#33 碧姬、#38 卓云君）：不设触发条件、不挂动作，任何状态下都把原正文换成死活通用的措辞。 */
+/** 原文替换类（解法 2，#33、#38）：不设触发条件、不挂动作，任何状态下都把原正文换成死活通用的措辞。 */
 export interface SourceReplacement { no: number; id: string; eventId: string; character: string; textKey: string; texts: AbsenceVariantTexts; canonAnchor?: string; note?: string }
 /** 撤掉的条目：只给读档清理旧档里的挂载痕迹用。originalConditions＝该拍原来的开放条件（原先被换成 absenceOpen.<id> 的才有）。 */
 export interface RetiredAbsenceEntry { id: string; originalConditions?: ScenarioCondition[] }

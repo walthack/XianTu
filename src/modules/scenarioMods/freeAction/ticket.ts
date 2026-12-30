@@ -138,7 +138,7 @@ export function evidencePositions(playerText: string, evidence: string): Set<num
 
 /**
  * 两段原话片段在玩家原话里有没有重叠（任何一处出现位置相交、且相交的那一截里有实字就算）。只比位置，不看字面意思。
- * 只共用一个边界标点的不算（「金钗送给凝羽，」与「，再把玉佩送给凝羽」是相邻的两件事，不是同一件事）。
+ * 只共用一个边界标点的不算（「金钗送给甲，」与「，再把玉佩送给甲」是相邻的两件事，不是同一件事）。
  */
 export function evidenceOverlaps(playerText: string, a: string, b: string): boolean {
   const right = evidencePositions(playerText, b);
@@ -146,10 +146,10 @@ export function evidenceOverlaps(playerText: string, a: string, b: string): bool
 }
 
 /**
- * 两张票是不是同一个动作被识别了两遍：做的什么（类、变体）、对谁、用什么都一样，而且一张的原话证据整个落在另一张里面（「金钗送给凝羽」与「把金钗送给凝羽」）。
- * 证据只是部分相交的（「金钗送给凝羽，再」与「，再把玉佩送给凝羽」共用一个「再」）不能确认是同一个动作，按两件事算。
+ * 两张票是不是同一个动作被识别了两遍：做的什么（类、变体）、对谁、用什么都一样，而且一张的原话证据整个落在另一张里面（「金钗送给甲」与「把金钗送给甲」）。
+ * 证据只是部分相交的（「金钗送给甲，再」与「，再把玉佩送给甲」共用一个「再」）不能确认是同一个动作，按两件事算。
  * 要用物品的动作两张票都没报出物品号（缺物）时，只知道没有可用的物品，认不出说的是不是同一件：不合并
- * （「金钗送给凝羽，再」与「把金钗送给凝羽，再把玉佩送给凝羽」——后一张里还有一件没送出的玉佩）。
+ * （「金钗送给甲，再」与「把金钗送给甲，再把玉佩送给甲」——后一张里还有一件没送出的玉佩）。
  */
 export function sameTicketAction(playerText: string, a: TicketFact, b: TicketFact): boolean {
   if (a.actionClass !== b.actionClass || a.variant !== b.variant || a.targetId !== b.targetId || a.itemId !== b.itemId) return false;

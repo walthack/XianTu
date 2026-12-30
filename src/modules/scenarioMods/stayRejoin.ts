@@ -8,7 +8,7 @@ import { reunionImpossible } from './partyAbsenceRules';
 /**
  * Y5 选「留下」的两名同伴暂留峒外与驿馆会合（交接 2026-11-09 需求三）。
  * Y5 选「留下」写 branch.ningyu.enter_dong=stay；05b 会合拍成功提交写 branch.ningyu.y5_rejoined=true。
- * 两者之间不能当面拆信（凝羽死亡时不扣，见 prerequisiteReleased）：暂扣规则是内容包数据（heldActions），列表和执行入口同一处判定；各国线照同形加规则即可复用。
+ * 两者之间不能当面拆信（离队者死亡时不扣，见 prerequisiteReleased）：暂扣规则是内容包数据（heldActions），列表和执行入口同一处判定；各国线照同形加规则即可复用。
  */
 export const STAY_FLAG = 'branch.ningyu.enter_dong';
 export const REJOINED_FLAG = 'branch.ningyu.y5_rejoined';

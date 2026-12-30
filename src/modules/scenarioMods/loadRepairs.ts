@@ -1,3 +1,4 @@
+import { characterRefs, entityRecognitionLabel } from './namedEntities';
 import { backfillAbsenceActionMounts } from './absenceVariants';
 import promptLayers from '../../../mod-kit/prompt-layers.json';
 import sacredFruit from './builtins/data/lyl.taiquan_sacred_fruit.json';
@@ -96,7 +97,7 @@ export function migrateTrainingCapNone(save: any): 'canon' | 'canon+1' | null {
   }
 }
 
-/** 读档补 intentMatch 的关卡（只放确有作者后补短语、旧档会卡住的关）：秦线 lyg.qin_xianyang（非试玩档的自由输入只认作者短语，原先一条都没有）；stage01 s01_01（真机 69ab B16「见段强」卡住，见 scripts/dev/apply-s01-01-intent-match.mjs）、s01_02／03／05／06（Demo 合并压回 8 条）。 */
+/** 读档补 intentMatch 的关卡（只放确有作者后补短语、旧档会卡住的关）：秦线 lyg.qin_xianyang（非试玩档的自由输入只认作者短语，原先一条都没有）；stage01 s01_01（真机 69ab B16 输入见同伴的原话时卡住，见 scripts/dev/apply-s01-01-intent-match.mjs）、s01_02／03／05／06（Demo 合并压回 8 条）。 */
 const INTENT_MATCH_BACKFILL_STAGES: Record<string, { scenario: { events: any[] } }> = {
   'lyl.lin_an_black_sea': blackSea as unknown as { scenario: { events: any[] } },
   'lyl.jiangzhou_retreat': retreat as unknown as { scenario: { events: any[] } },
@@ -107,9 +108,13 @@ const INTENT_MATCH_BACKFILL_STAGES: Record<string, { scenario: { events: any[] }
 };
 const withoutIntentMatch = (contract: unknown): string => JSON.stringify(contract, (key, value) => key === 'intentMatch' ? undefined : value);
 
-const S01_01_V1_ANY = ['稳住自己', '弄清身在何处', '观察四周', '找掩体', '确认段强', '护住段强', '秦军阵线', '盾阵'];
-const S01_01_DEMO_ANY = ['稳住自己', '弄清身在何处', '确认段强', '查看段强', '弄清这片草原', '观察四周', '找掩体', '处理落地'];
-const S01_01_REJECT = ['不管段强', '丢下段强'];
+// 这些旧档逐字快照只能匹配当时的写法，不能随现行显示名变化或扩大到别名。
+const duanQiang = entityRecognitionLabel('character', characterRefs.duanQiang, 'legacySave');
+const yueShuang = entityRecognitionLabel('character', characterRefs.yueShuang, 'legacySave');
+const wangZhe = entityRecognitionLabel('character', characterRefs.wangZhe, 'legacySave');
+const S01_01_V1_ANY = ['稳住自己', '弄清身在何处', '观察四周', '找掩体', `确认${duanQiang}`, `护住${duanQiang}`, '秦军阵线', '盾阵'];
+const S01_01_DEMO_ANY = ['稳住自己', '弄清身在何处', `确认${duanQiang}`, `查看${duanQiang}`, '弄清这片草原', '观察四周', '找掩体', '处理落地'];
+const S01_01_REJECT = [`不管${duanQiang}`, `丢下${duanQiang}`];
 /**
  * 已烘焙进档、后来被内置关取代的旧短语（逐字快照，键＝事件:动作），读档时按缺失同样换成内置值：
  * fbef6792 首版 8 条；fbef6792 首版与 Demo 覆写合并的 11 条（超上限 8）；更早 Demo 单独的 8 条（缺「秦军阵线」等真机原话命中词）。
@@ -119,17 +124,17 @@ const S01_01_REJECT = ['不管段强', '丢下段强'];
  * 内置关改前的值（正式开局档），与清羽 Demo 把短语追加上去后的值（Demo 档，9／10／10 条超上限 8）。
  */
 const S01_DEMO_SUPERSEDED: Record<string, { any: string[]; demo: string[]; reject: string[] }> = {
-  'lcq.event.s01_02': { any: ['拉着段强躲', '带段强找掩护', '护住段强撤'], demo: ['带段强躲开', '拉段强避箭', '掩护段强', '寻找掩护', '躲开半兽人', '避开箭袭'], reject: ['不管段强', '丢下段强', '袖手旁观'] },
-  'lcq.event.s01_03': { any: ['查看伤兵伤势', '扶起受伤军士', '救下受伤军士', '带伤兵离开'], demo: ['见月霜', '上前查看伤者', '看看那个伤兵', '查看伤者', '扶住伤者', '救那个伤兵'], reject: ['不管伤兵', '不救伤者', '丢下伤者', '转身离开'] },
-  'lcq.event.s01_05': { any: ['请王哲诊治', '让王哲诊治', '让王哲查看伤势', '向王哲说明来历请他诊治'], demo: ['去帅帐', '前往帅帐', '走进帅帐', '见王哲', '请他看伤', '说明自己的来历'], reject: ['拒绝诊治', '隐瞒来历离开', '不让王哲查看'] },
+  'lcq.event.s01_02': { any: [`拉着${duanQiang}躲`, `带${duanQiang}找掩护`, `护住${duanQiang}撤`], demo: [`带${duanQiang}躲开`, `拉${duanQiang}避箭`, `掩护${duanQiang}`, '寻找掩护', '躲开半兽人', '避开箭袭'], reject: [`不管${duanQiang}`, `丢下${duanQiang}`, '袖手旁观'] },
+  'lcq.event.s01_03': { any: ['查看伤兵伤势', '扶起受伤军士', '救下受伤军士', '带伤兵离开'], demo: [`见${yueShuang}`, '上前查看伤者', '看看那个伤兵', '查看伤者', '扶住伤者', '救那个伤兵'], reject: ['不管伤兵', '不救伤者', '丢下伤者', '转身离开'] },
+  'lcq.event.s01_05': { any: [`请${wangZhe}诊治`, `让${wangZhe}诊治`, `让${wangZhe}查看伤势`, `向${wangZhe}说明来历请他诊治`], demo: ['去帅帐', '前往帅帐', '走进帅帐', `见${wangZhe}`, '请他看伤', '说明自己的来历'], reject: ['拒绝诊治', '隐瞒来历离开', `不让${wangZhe}查看`] },
   // REPORT-8091-1892cfb6 P1：s01_06 补真机说法（引出寒毒／化解寒毒…）后与 Demo 并成 8 条进内置关。
-  'lcq.event.s01_06': { any: ['帮月霜压住寒毒', '救治月霜的寒毒', '设法缓解月霜寒毒'], demo: ['见月霜', '应对眼前危局', '压住寒毒', '替月霜疗伤', '救月霜'], reject: ['不管月霜', '丢下月霜', '任由寒毒发作', '转身离开'] },
+  'lcq.event.s01_06': { any: [`帮${yueShuang}压住寒毒`, `救治${yueShuang}的寒毒`, `设法缓解${yueShuang}寒毒`], demo: [`见${yueShuang}`, '应对眼前危局', '压住寒毒', `替${yueShuang}疗伤`, `救${yueShuang}`], reject: [`不管${yueShuang}`, `丢下${yueShuang}`, '任由寒毒发作', '转身离开'] },
 };
 const SUPERSEDED_INTENT_MATCH: Record<string, string[]> = {
   'liuchao.event.qin_enter_xianyang:settle_in_xianyang': (CONTENT_PACKS.stages.find(s => s.manifest.id === 'lyg.qin_xianyang')?.scenario?.events?.find(e => e.id === 'liuchao.event.qin_enter_xianyang')?.playerCompletionContract?.actions || []).map(a => JSON.stringify({ matchAny: [a.label, a.actionText] })),
   'lcq.event.s01_01:advance_declared_objective': [
     { matchAny: S01_01_V1_ANY, rejectIf: S01_01_REJECT },
-    { matchAny: [...S01_01_V1_ANY, '查看段强', '弄清这片草原', '处理落地'], rejectIf: S01_01_REJECT },
+    { matchAny: [...S01_01_V1_ANY, `查看${duanQiang}`, '弄清这片草原', '处理落地'], rejectIf: S01_01_REJECT },
     { matchAny: S01_01_DEMO_ANY, rejectIf: S01_01_REJECT },
   ].map(intent => JSON.stringify(intent)),
   ...Object.fromEntries(Object.entries(S01_DEMO_SUPERSEDED).map(([eventId, { any, demo, reject }]) => [`${eventId}:advance_declared_objective`, [
@@ -216,7 +221,7 @@ export function repairReport8091Route(rt: any): void {
   }
 }
 
-/** 读档补场外到点合同的拍（只放作者后补、旧档会永远卡住的拍）：s01_06 月霜寒毒（REPORT-8091-1892cfb6 P1，新档 35 回合不结算）。 */
+/** 读档补场外到点合同的拍（只放作者后补、旧档会永远卡住的拍）：s01_06 寒毒（REPORT-8091-1892cfb6 P1，新档 35 回合不结算）。 */
 const OFFSCREEN_BACKFILL_EVENTS: Record<string, string[]> = { 'lcq.stage_01': ['lcq.event.s01_06'] };
 /**
  * 旧档把事件烘焙进 runtime，内置关后补的 offscreenResolution（停滞到点自行收束）不会进档。只给存档里还没有场外合同、
@@ -354,7 +359,7 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   repairProtagonistBirthShift(save);
   enableLifespanCache(save);
   updateLifespanFromGameTime(save);
-  // 生死状态写成了不存在的值（谢艺「失踪」等）的旧档先改正，后面的修补都按改正后的状态走。
+  // 生死状态写成了不存在的值（养伤者「失踪」等）的旧档先改正，后面的修补都按改正后的状态走。
   const fates = repairFateStatuses(rt);
   if (fates) debugLog('save', `读档改正生死状态：${fates} 人`, { modId: rt.modId, fixed: fates });
   // 旧档缺作者后补的自由输入短语（s01_01）：只补缺失或已被取代的旧快照，见 backfillMissingIntentMatch。
@@ -426,7 +431,7 @@ export function repairMaguDescription(save: any): boolean {
 
 /**
  * 「在队的人默认在场」（用户 2026-12-01 09:38）之前存下的档：离场名单里还记着在队的人，上一张路途卡的同行里也没有他们
- * （REPORT-8092-7092e0cc P1：晋、宋、秦进线档读入后小紫仍在 departedCast、同行仍是凝羽、祁远、朱老头）。
+ * （REPORT-8092-7092e0cc P1：晋、宋、秦进线档读入后已入队者仍在 departedCast、同行仍是旧名单）。
  * 读档时各对一次：离场名单同每回合推进时的 stampDepartedCast；同行名单去掉离队规则已生效的人、补上在队且在场的人，其余人照旧。
  * 路途卡文字里的「同行：…」一段跟着名单改（总策划 2026-12-01 12:30），文字别的部分不动。没有离场名单或路途卡没有同行名单的档，对应那一项不动。
  */
@@ -436,14 +441,14 @@ export function repairPartyPresence(save: any): boolean {
   const before = JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]);
   if (Array.isArray(rt.departedCast)) stampDepartedCast(rt);
   reconcileLastCardCompanions(rt);
-  // 在队且在场的人位置跟主角（用户 2026-12-01 13:18）：旧档里小紫还停在碧鲮族。
+  // 在队且在场的人位置跟主角（用户 2026-12-01 13:18）：旧档里这名队员还停在碧鲮族。
   const moved = syncPartyLocations(save);
   return moved || JSON.stringify([rt.departedCast, rt.travelLedger?.lastCard?.companions, rt.travelLedger?.lastCard?.text]) !== before;
 }
 
 /**
  * 汉线舞都→洛都（REPORT-8091-f76e07a7 P1-2）：afterfall_07 原著是平亭侯在舞都下诏狱（yunlong #150），旧目标「前往洛都查明风波」
- * 让人以为选了就到洛都，实际只过一拍、人还在舞都；北上洛都在原著 #156，挂到 08（冯子都，洛都酒肆 #176）的地点上，由罗盘移动真实走路程。
+ * 让人以为选了就到洛都，实际只过一拍、人还在舞都；北上洛都在原著 #156，挂到 08（洛都酒肆 #176）的地点上，由罗盘移动真实走路程。
  * 读档只升级未完成、仍是旧快照的两拍：07 还没有任何尝试时换目标与合同；08 没有地点时补地点。不补记完成、不动其它字段。
  */
 export function repairHanLuoduRoute(rt: any): void {
@@ -557,7 +562,7 @@ export function backfillArrivalLocation(rt: any): number {
 }
 
 /**
- * 清远至建康关「清远斩吴」「小紫现身」后补了事件地点（总策划 2026-12-09 21:06 代定第 3 条）：已在这一关的旧档把事件烘焙进了存档，没有地点，
+ * 清远至建康关「清远斩吴」和随后的现身拍后补了事件地点（总策划 2026-12-09 21:06 代定第 3 条）：已在这一关的旧档把事件烘焙进了存档，没有地点，
  * 人在建康就能点清远的事。读档时给本关还没完成、存档里没写地点的拍补上内置关现值；不挪人。返回补了几拍。
  * 2026-12-09 22:05 第 2 条又给发生在建康的 9 拍补了地点，同样走这里。
  */
@@ -615,7 +620,7 @@ export function repairStage07StatusConditions(save: any): number {
 }
 
 /**
- * 长安插曲关「审讯飞鸟萤子」一拍的地点原先写的是「长安」，本关其余拍都在「长安城」（地点表里是两个条目）。
+ * 长安插曲关审讯一拍的地点原先写的是「长安」，本关其余拍都在「长安城」（地点表里是两个条目）。
  * 真实模型下点「去长安」后，模型同一回合把位置写回「长安城」，这一拍永远进不去（REPORT-并步试点真机验证-20261201 第三节）。
  * 内置关已改成「长安城」；旧档把事件烘焙进了存档，读档时把本关还没完成、地点和内置关现值不同的拍对齐到现值（现在只有这一拍不同）。返回换了几拍。
  */
@@ -700,7 +705,7 @@ export function repairTaiquanCoreSharedCompletion(rt: any): number {
 }
 
 /**
- * 宋线战秦翰输了以后，江州围城段和退军关的拍按判档旗标换一版说法（narrativeVariants，2026-12-02）。
+ * 宋线战斗输了以后，江州围城段和退军关的拍按判档旗标换一版说法（narrativeVariants，2026-12-02）。
  * 已经在这两关里的旧档把事件烘焙进了存档，没有这些变体，输了仍会读到赢档的原句。
  * 读档时给还没完成、存档里没写 narrativeVariants 的拍补上内置关现值；已有变体的拍不动。返回补了几拍。
  */

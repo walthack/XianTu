@@ -111,7 +111,7 @@ export const ERROR_CODES = {
   'LCQ-SAV-026': spec('warn', 'partyLedger', '在队账推导失败，本次按“不在队”处理（偏保守，倾向锁节点）'),
   'LCQ-SAV-027': spec('warn', 'progressDeadlines', '进度期限同步或锁存失败、锁存值非法、或现算与锁存冲突（以锁存为准）'),
   'LCQ-SAV-028': spec('warn', 'ledgerPrompt', '账本结论块生成失败，本轮不注入；或持有未登记身份，已跳过'),
-  'LCQ-SAV-029': spec('warn', 'lineUnlock', '整线解锁判定读数异常（境界读不出、缺配置或判定出错时按锁住处理；期限 id 不在规则表时按通过；说法判定出错退回王哲版）'),
+  'LCQ-SAV-029': spec('warn', 'lineUnlock', '整线解锁判定读数异常（境界读不出、缺配置或判定出错时按锁住处理；期限 id 不在规则表时按通过；说法判定出错退回 wangzhe 版）'),
   'LCQ-SAV-030': spec('warn', 'loadRepairs', '读档迁移旧档练功上限（canon / canon+1 → none）失败，本次照常加载，下次读档重试'),
   'LCQ-SAV-031': spec('warn', 'characterStore', '「上次对话」回合备份不属于当前存档：拒绝回滚，或读档/新开局时清理旧备份失败'),
   'LCQ-SAV-032': spec('warn', 'randomEncounter', '随机遇敌回合检查失败，本回合不检，不影响剧情'),

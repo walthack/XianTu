@@ -55,7 +55,7 @@ export interface RelationStanceContext {
   stance?: AffinityStance;
   /**
    * 关系门禁（R-087）：本人姿态形态里要等关系确立才成立的分句（亲密称呼等），没到那一档不发。两个出提示词的入口都要传。
-   * 姿态档案按显示名取，可能是别人的（襄城君→孙寿）：本人和档案主人都按 standingOf 判，取最弱的一档。
+   * 姿态档案按显示名取，可能是别人的（封号指向另一档案）：本人和档案主人都按 standingOf 判，取最弱的一档。
    */
   gate?: { standingOf: (characterId: string) => RelationStanding; characterId: string };
 }

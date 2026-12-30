@@ -7,8 +7,9 @@
  * - 已走进本线（调用方传入的本线节点事件任一已完成）一律视为已解锁（总策划 2026-10-27 定 §14-4）：兼容旧档、冗余门与入口门判法一致。
  * 三项都单调（境界只升、收束档 writeOnce、期限 cleared 锁存），故解锁结果不锁存、不加存档字段；配置每次调用现读，热改即时生效。
  * 不设 enforce 开关（总策划 2026-10-27 定 §14-3）。不反向依赖 secondaryLines（避免成环），本线节点事件 id 由调用方传入。
- * 出错记 LCQ-SAV-029（同一 reason＋id 本会话只记一次）：判定抛错锁住（已走进仍放行）；说法判定抛错退回王哲版。
+ * 出错记 LCQ-SAV-029（同一 reason＋id 本会话只记一次）：判定抛错锁住（已走进仍放行）；说法判定抛错退回 wangzhe 版。
  */
+import { characterRefs, entityName } from './namedEntities';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
 import { closedLineIds } from './lineOutcomes';
 import { deadlineState, type DeadlineState } from './progressDeadlines';
@@ -54,9 +55,9 @@ export interface LineUnlockOptions {
   runtime?: unknown;
 }
 
-/** 进太泉的说法：原著版（萧遥逸受伤那一拍已完成）／王哲托付＋徐君房带路版。 */
+/** 进太泉的说法：原著版（当事人受伤那一拍已完成）／受托带路版。 */
 export type TaiquanEntryVariant = 'song' | 'wangzhe';
-/** 萧遥逸受伤那一拍（设计稿 §7：秦翰生擒萧遥逸，萧遥逸重伤线开启；原著诊断伤情在第274章，无单独事件，取最近承载拍）。 */
+/** 当事人受伤那一拍（设计稿 §7：被俘后开启重伤线；原著诊断伤情在第274章，无单独事件，取最近承载拍）。 */
 export const TAIQUAN_SONG_VARIANT_EVENT_ID = 'lcq.event.s12_10_rescue_xiao';
 
 const runtimeOf = (save: unknown): any => (save as any)?.世界?.状态?.剧本模组;
@@ -182,14 +183,14 @@ export function lineUnlockLedgerValue(save: unknown, lineId: string, opts: LineU
   return isLineUnlocked(save, lineId, opts);
 }
 
-/** 进太泉的说法：萧遥逸受伤那一拍已完成 → 'song'，否则 → 'wangzhe'。读编年史（orderedDoneEventIds），跨关有效；抛错退回王哲版并记 variant_failed。 */
+/** 进太泉的说法：当事人受伤那一拍已完成 → 'song'，否则 → 'wangzhe'。读编年史（orderedDoneEventIds），跨关有效；抛错退回 wangzhe 版并记 variant_failed。 */
 export function taiquanEntryVariant(runtime: unknown): TaiquanEntryVariant {
   try {
     const variant: TaiquanEntryVariant = orderedDoneEventIds(runtime).includes(TAIQUAN_SONG_VARIANT_EVENT_ID) ? 'song' : 'wangzhe';
     debugOnChange('taiquan:variant', `[整线解锁] taiquan 说法=${variant}（${TAIQUAN_SONG_VARIANT_EVENT_ID} ${variant === 'song' ? '已完成' : '未完成'}）`, () => ({ variant }));
     return variant;
   } catch (error) {
-    logEventOnce('LCQ-SAV-029:variant_failed:taiquan', { code: 'LCQ-SAV-029', msg: '太泉进入说法判定出错，退回王哲版', cause: error, detail: { reason: 'variant_failed', lineId: 'taiquan' } });
+    logEventOnce('LCQ-SAV-029:variant_failed:taiquan', { code: 'LCQ-SAV-029', msg: `太泉进入说法判定出错，退回${entityName('character', characterRefs.wangZhe)}版`, cause: error, detail: { reason: 'variant_failed', lineId: 'taiquan' } });
     return 'wangzhe';
   }
 }

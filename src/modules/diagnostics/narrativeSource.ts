@@ -50,7 +50,7 @@ const narrativeSourceConfig = (): NarrativeSourceConfig => diagnosticsConfig().n
 const HAN = /[㐀-䶿一-鿿豈-﫿]/;
 const LATIN_WORD = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
 
-/** 正文里夹在中文之间的拉丁单词；白名单（人名专名 + 程宗扬现代口语）不分大小写整词豁免。 */
+/** 正文里夹在中文之间的拉丁单词；白名单（人名专名 + 主角现代口语）不分大小写整词豁免。 */
 export function findMixedLatin(text: string, cfg: NarrativeSourceConfig = narrativeSourceConfig()): MixedLatinHit[] {
   const allowed = new Set([...cfg.nameWhitelist, ...cfg.colloquialWhitelist].map(word => word.trim().toLowerCase()));
   const hits: MixedLatinHit[] = [], body = String(text ?? ''), span = cfg.contextChars;

@@ -518,7 +518,7 @@ export function transitionFromMapEntryStage(saveData: SaveData, modsOverride?: S
   }
   const departed = [...new Set([...(base.departedCast || []), ...(cur.departedCast || [])])];
   if (departed.length) base.departedCast = departed;
-  // 出发关快照里的路途卡是入关前存的：同行名单按现在的在队账对一次，已离队的人（如凝羽）不跟着快照回来。
+  // 出发关快照里的路途卡是入关前存的：同行名单按现在的在队账对一次，已离队的人不跟着快照回来。
   reconcileLastCardCompanions(base);
   // 出发关快照里可能残留入关前的开场卡，不能再展示。
   delete base.stageEntryPresentation;

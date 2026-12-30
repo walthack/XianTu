@@ -1268,7 +1268,24 @@
     "二爷",
     "老四"
   ],
+  "characterRefs": {
+    "duanQiang": "lcq.character.duan_qiang",
+    "yueShuang": "lcq.character.yue_shuang",
+    "wangZhe": "lcq.character.wang_zhe",
+    "chengZongyang": "liuchao.character.cheng_zongyang",
+    "ningYu": "liuchao.character.ning_yu",
+    "xieYi": "liuchao.character.xie_yi"
+  },
   "recognitionLabels": {
+    "lcq.character.duan_qiang": {
+      "legacySave": "段强"
+    },
+    "lcq.character.yue_shuang": {
+      "legacySave": "月霜"
+    },
+    "lcq.character.wang_zhe": {
+      "legacySave": "王哲"
+    },
     "liuchao.character.a_jiman_bana": {
       "short": "阿姬曼"
     }
