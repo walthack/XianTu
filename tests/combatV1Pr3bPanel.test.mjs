@@ -5,7 +5,7 @@ import { computed, reactive } from 'vue';
 import { load, makeSave, mods, runtimeOf, ticket, WANG_ZHE, profileOf } from './freeActionFixture.mjs';
 
 const { useGameStateStore } = await load('../src/stores/gameStateStore.ts');
-const { createPanelCombatHost, PanelCheckpointError } = await load('../src/components/dashboard/panelCombatHost.ts');
+const { createPanelCombatHost, PanelCheckpointError, panelNarrativeStore } = await load('../src/components/dashboard/panelCombatHost.ts');
 const scene = name => load(`../src/modules/sceneModule/host/${name}.ts`);
 const { activeScene } = await scene('ext');
 const { reseedActiveSceneAfterLoad } = await scene('rngSalt');
@@ -397,4 +397,152 @@ test('候选接管时隐藏模式，初始化失败释放 busy，会话存储拒
     ui.resetStreamingState();
     assert.equal(ui.isAIProcessing, false);
   } finally { globalThis.sessionStorage = prior; }
+});
+
+// 执行实际面板的发送、出票、确认、续执行和 finally。模型、存储和与本例无关的展示模块离线替代。
+async function ordinaryPanel() {
+  const { readFileSync } = await import('node:fs');
+  const ts = (await import('typescript')).default;
+  const file = readFileSync(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
+  const block = file.slice(file.indexOf('async function backupPanelTurn'), file.indexOf('const changePendingJudgement ='))
+    .replaceAll("await import('@/services/gameModelModules')", 'transport');
+  const compiled = ts.transpile(block, { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext });
+  const h = panel(), cell = value => ({ value }), noop = () => {}, empty = () => [];
+  h.live.busy = false;
+  const messages = [], calls = [], saves = [], pendingJudgement = cell(null);
+  const refreshPendingJudgement = () => { pendingJudgement.value = mods.judgement.getJudgementState(h.read()).pending; };
+  const flags = {};
+  Object.assign(h.ops, panelNarrativeStore(h.game));
+  const publish = h.ops.publish;
+  h.ops.publish = async next => {
+    await publish(next);
+    refreshPendingJudgement();
+    if (flags.failLock && pendingJudgement.value?.lockedRoll) throw Error('quota');
+  };
+  const context = {
+    ...mods.turn, ...mods.judgement, ...mods.router, ...mods.config,
+    ...await load('../src/modules/scenarioMods/affinityJudge.ts'),
+    ...await load('../src/utils/judgementPreflight.ts'), ...await load('../src/utils/saveTurnRollback.ts'),
+    ...await load('../src/utils/actionGate.ts'),
+    PanelCheckpointError, beginPanelCombat: h.begin, gameStateStore: h.game, activeScene, runtimeOf, hostNeeded: controller.hostNeeded,
+    sceneModuleEnabled: () => true, sceneGenerationId: () => 'offline',
+    transport: { runGameModelModule: async () => {
+      calls.push('judge');
+      return { raw: JSON.stringify({ combat: { ...combat, escalate: false }, intent }) };
+    } },
+    hasActiveCharacter: cell(true), isAIProcessing: { get value() { return h.live.busy; } },
+    uiStore: { get isAIProcessing() { return h.live.busy; }, setAIProcessing(value) { h.live.busy = value; },
+      setStreamingContent: noop, setCurrentGenerationId: noop, resetStreamingState: noop },
+    turnLedger: {}, beginTurn: noop, signalTurnComplete: noop, currentDiagnosticTurnId: noop,
+    persistAIProcessingState: noop, sealDiagnosticTurn: noop, beginBeatStallProbe: noop, finishBeatStallProbe: noop,
+    aiResetToken: 0, inputText: cell(text), combatMode: cell('dialogue'), selectedScenarioEngineAction: cell(null),
+    lastSelectedActionOption: cell(''), keyBeatConfirmedByCard: false, scenarioGameOver: cell(null),
+    playtestFinished: cell(false), intentHoldMessage: cell(''), freeActionReceipts: cell([]),
+    branchDecision: cell(null), pendingJudgement, selectedCultivationTime: cell(null), refreshPendingJudgement,
+    toast: Object.fromEntries(['info','success','warning','error'].map(k => [k, m => messages.push([k,m])])),
+    actionQueue: { getActionPrompt: () => '', pendingActions: [], clearActions: noop },
+    resolveBeatText: noop, stageDepartureOffer: cell(null), reconcileNaturalIntentMetadata: noop,
+    BUILTIN_SCENARIO_MODS: [], applyBeatDeadlines: noop, calculateAgeFromBirthdate: () => 20,
+    resolveStoryEventActionFromText: noop, resolveWuyuanOpenWorldSelectionFromText: noop,
+    domesticTypedTravel: noop, combatSaveData: computed(h.read), intentSaveFingerprint: () => 'same',
+    isKeyBeatCardAction: noop, BAIHU_GAMBLE_REFUSAL_SOURCE: 'gamble', resolveBaihuGambleRefusalFromText: noop,
+    explorationContractJudgement: noop, takeBeatOpenWorldJudgement: noop, isBeatJudgedOpenWorldAction: noop,
+    beatOpenWorldOutcomeSettles: noop, freeActionOwnsText: noop, prepareBeatDeadlineTurn: noop,
+    renderSelfConsumableReceipt: noop, inventoryCounts: noop, settleSelfConsumable: noop, renderInventoryBlock: () => '', renderReceipts: empty,
+    affinityBoundSeq: noop, questGuideOn: cell(false), judgementPromptLabels: () => ({}),
+    cultivationProgressNote: noop, JUDGEMENT_RECEIPT_NO_COPY: '', mapPreparation: noop,
+    nextTick: async fn => fn?.(), adjustTextareaHeight: noop, inputRef: cell(null), yieldBackgroundAudit: noop,
+    ownedQingyuTurnId: null, beginQingyuTurnLongRequests: noop, releaseQingyuTurnLongRequests: noop,
+    streamingContent: cell(''), rawStreamingContent: cell(''), streamingMessageIndex: cell(null), useStreaming: cell(false),
+    isTavernEnvFlag: true, selectedImages: cell([]), GAME_NUMBERS: mods.numbers.GAME_NUMBERS,
+    captureAIResponseError: async fn => ({ response: await fn() }), raceTurnBudget: async promise => ({ value: await promise }),
+    isCanceledError: () => false, validateProcessedAIResponse: () => ({ isValid: true }),
+    finishCombatNarrative: (_save, body) => body, latestMessageText: cell(null), currentNarrative: cell(null),
+    recordTurnNarrative: noop, getLastTurnTelemetry: noop, pilotOptionsDiagnostic: noop, narrativeTriggers: noop,
+    GAME_MODEL_MODULES: [], undisclosedSelfFactTerms: noop, affinityBoundLines: empty, tickEncounterAfterTurn: noop,
+    clearImages: noop, noteLinePrompts: empty, deadlineResolvedThisTurn: empty, noteStageDepartureIdleTurn: noop,
+    noteBeatActionIdleTurn: noop, questGuideEnabled: noop, startModuleBackground: noop, scheduleBackgroundAudit: noop,
+    startConsistencyAfterCommit: noop, consistencyHostFrom: noop,
+    characterStore: { rootState: { 当前激活存档: h.live }, activeCharacterProfile: {}, activeSaveSlot: { 存档名: '一' },
+      saveToSlot: noop, saveCurrentGame: async options => {
+        saves.push(options);
+        if (flags.failSave) throw Error('disk');
+      } },
+    bidirectionalSystem: { async processPlayerAction(message, _character, options) {
+      calls.push(options.playerIntentText);
+      if (flags.background) {
+        const newer = h.read();
+        runtimeOf(newer).background = '新进度';
+        h.game.loadFromSaveData(newer);
+        flags.aborted = options.shouldAbort();
+      }
+      if (flags.failStory) throw Error('offline');
+      const next = h.read();
+      next.系统.历史.叙事.push({ userIntent: options.playerIntentText, content: '正文' });
+      if (options.shouldAbort()) throw Error('stale');
+      h.game.loadFromSaveData(next);
+      if (options.shouldAbort()) throw Error('self-abort');
+      options.onStateChange(next);
+      return { text: '正文', transactionCommitted: true };
+    } },
+  };
+  const api = Function(...Object.keys(context), compiled + '\nreturn {sendMessage, executePendingJudgement};')(...Object.values(context));
+  await api.sendMessage();
+  assert.equal(pendingJudgement.value?.panelInput, text, JSON.stringify(messages));
+  function reload() {
+    h.game.loadFromSaveData(JSON.parse(JSON.stringify(h.read())));
+    context.inputText.value = '';
+    refreshPendingJudgement();
+  }
+  reload();
+  return { ...h, ...api, reload, calls, messages, flags, saves, context, pendingJudgement };
+}
+
+test('普通行动整链：读档空框确认，锁骰写盘失败后手动保存重载，原骰点只结算一次', async () => {
+  const h = await ordinaryPanel();
+  h.flags.failLock = true;
+  await h.executePendingJudgement('success');
+  assert.equal(h.context.inputText.value, text);
+  const locked = h.pendingJudgement.value.lockedRoll;
+  assert.ok(locked);
+  assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 100);
+  h.flags.failLock = false;
+  h.reload();
+  await Promise.all([h.executePendingJudgement('failure'), h.executePendingJudgement()]);
+  const result = mods.judgement.getJudgementState(h.read());
+  assert.equal(result.recent.at(-1).roll, locked.roll);
+  assert.equal(result.recent.at(-1).outcome, 'success');
+  assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 90);
+  assert.deepEqual(h.calls, ['judge', text.trim()], JSON.stringify(h.messages));
+  assert.deepEqual(h.saves, [{ throwOnFailure: true }], JSON.stringify(h.messages));
+  assert.match(h.messages.at(-1)[1], /已保存/);
+});
+
+test('普通行动整链：后台同槽写入后叙事失败不回滚，不声称成功', async () => {
+  const h = await ordinaryPanel();
+  Object.assign(h.flags, { background: true, failStory: true });
+  await h.executePendingJudgement('success');
+  assert.equal(h.flags.aborted, true, JSON.stringify(h.messages));
+  assert.equal(runtimeOf(h.read()).background, '新进度');
+  assert.deepEqual(h.saves, []);
+  assert.doesNotMatch(JSON.stringify(h.messages), /已撤回|已保存/);
+});
+
+test('普通行动整链：最终保存和撤回写盘失败均明确报错，回滚后继续复用原骰点', async () => {
+  for (const failStory of [true, false]) {
+    const h = await ordinaryPanel();
+    Object.assign(h.flags, { failStory, failSave: true });
+    await h.executePendingJudgement('success');
+    assert.deepEqual(h.saves, [{ throwOnFailure: true }], JSON.stringify(h.messages));
+    assert.doesNotMatch(JSON.stringify(h.messages), /已撤回|已保存|天机重现/);
+    assert.match(h.messages.at(-1)[1], failStory ? /撤回.*失败/ : /存档失败/);
+    if (failStory) {
+      const { roll } = h.pendingJudgement.value.lockedRoll;
+      assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 100);
+      Object.assign(h.flags, { failStory: false, failSave: false });
+      await h.executePendingJudgement();
+      assert.equal(mods.judgement.getJudgementState(h.read()).recent.at(-1).roll, roll);
+      assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 90);
+    }
+  }
 });

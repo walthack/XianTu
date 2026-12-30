@@ -1,4 +1,6 @@
-import { computed, watch } from 'vue';
+import { computed, watch, toRaw } from 'vue';
+import { shouldRestorePreTurnSave } from '@/utils/saveTurnRollback';
+import type { useGameStateStore } from '@/stores/gameStateStore';
 import type { SaveData } from '@/types/game';
 import type { CombatInput } from '@/modules/sceneModule/freeTurn';
 import { activeScene, cloneSave } from '@/modules/sceneModule/host/ext';
@@ -21,7 +23,22 @@ interface PanelStore {
   reset(): number;
   busy(): boolean;
   publish(next: SaveData): Promise<void>;
+  eventSystem?(): unknown;
+  ownsExtensions?(next: SaveData): boolean;
+  observeLoad?(start: (next: SaveData) => (() => void) | undefined): () => void;
   backup(slot: string): Promise<void>;
+}
+
+export function panelNarrativeStore(game: ReturnType<typeof useGameStateStore>): Pick<PanelStore, 'observeLoad' | 'ownsExtensions' | 'eventSystem'> {
+  return {
+    eventSystem: () => game.eventSystem,
+    ownsExtensions: next => toRaw(game.systemExtensions) === next.系统.扩展,
+    observeLoad: start => game.$onAction(({ name, args, after }) => {
+      if (name !== 'loadFromSaveData') return;
+      const loaded = start(args[0]);
+      if (loaded) after(loaded);
+    }),
+  };
 }
 
 type Ask = NonNullable<HostDeps['askIntent']>;
@@ -50,7 +67,7 @@ export function createPanelCombatHost(store: PanelStore) {
     () => { slotVersion = Symbol(); }, { flush: 'sync' });
   const version = computed(() => ({ save: store.read() }));
   let latest: symbol;
-  return function begin(mode: CombatInput['mode'], ask: Ask, narrative?: HostDeps['askNarrative']) {
+  return function begin(mode: CombatInput['mode'], ask: Ask, askNarrative?: HostDeps['askNarrative']) {
     let revision = version.value, slotStamp = slotVersion;
     const character = store.active()?.角色ID;
     let slot = store.active()?.存档槽位;
@@ -59,8 +76,9 @@ export function createPanelCombatHost(store: PanelStore) {
     let expected = source;
     const reset = store.reset(), token = Symbol();
     latest = token;
-    const current = () => token === latest && store.reset() === reset && revision === version.value
+    const ownsSlot = () => token === latest && store.reset() === reset
       && slotVersion === slotStamp && store.active()?.角色ID === character && store.active()?.存档槽位 === slot;
+    const current = () => ownsSlot() && revision === version.value;
     let writeFailed = false;
     const aborted = () => writeFailed || !store.busy() || !current();
     const isCurrentSave = (save: SaveData) => save === expected && !aborted();
@@ -74,6 +92,59 @@ export function createPanelCombatHost(store: PanelStore) {
       update();
       revision = version.value;
       check();
+    }
+
+    // 冻结的叙事引擎在 loadFromSaveData 前后都询问 shouldAbort，稍后以同一对象回调
+    // onStateChange。只对本次耗时回执（免耗时则为本拍新增的叙事）放行写后检查。
+    // 未收到同一对象的提交回调之前，候选版本绝不能用于保存或回滚。
+    function narrative(generation: string, text: string) {
+      check();
+      // 引擎首次排期会原位填入下次事件时间。整档重载、其他字段变化一律不认领。
+      const events = store.eventSystem?.();
+      let candidate: { next: SaveData; loaded: typeof revision } | undefined;
+      const stop = store.observeLoad?.(next => {
+        if (!current()) {
+          candidate = undefined;
+          return;
+        }
+        const history = next.系统?.历史?.叙事;
+        const added = history && history.length > (revision.save?.系统?.历史?.叙事 ?? []).length
+          && history.findLast(() => true)?.userIntent === text;
+        if (!added && !(next.系统?.扩展 as any)?.actionTime?.receipts?.[generation]) return;
+        return () => { candidate = { next, loaded: version.value }; };
+      });
+      return {
+        shouldAbort() {
+          if (!ownsSlot()) return true;
+          if (revision === version.value || candidate?.loaded === version.value) return false;
+          const previous = revision.save;
+          const now = version.value.save;
+          if (events && events === store.eventSystem?.() && previous?.社交?.事件 && now?.社交?.事件
+            && !previous.社交.事件.下次事件时间 && now.社交.事件.下次事件时间) {
+            const copy = structuredClone(previous);
+            copy.社交.事件!.下次事件时间 = now.社交.事件.下次事件时间;
+            if (!shouldRestorePreTurnSave(copy, now)) revision = version.value;
+          }
+          return !current();
+        },
+        onStateChange(next: SaveData) {
+          if (!ownsSlot() || candidate?.next !== next) return;
+          // 模块回执在 load 后同步补到系统扩展。中间另一次读档使候选失效。
+          if (candidate.loaded === version.value || store.ownsExtensions?.(next)) revision = version.value;
+          candidate = undefined;
+          stop?.();
+        },
+        stop,
+      };
+    }
+
+    // saveCurrentGame 同步更新派生字段，写盘期间不再认领任何版本。
+    async function finish(write: () => Promise<void>) {
+      if (!current() || writeFailed) throw new Error('scene_host_aborted');
+      const writing = write();
+      revision = version.value;
+      await writing;
+      if (!current()) throw new Error('scene_host_aborted');
     }
 
     let intent: string | undefined;
@@ -100,7 +171,7 @@ export function createPanelCombatHost(store: PanelStore) {
     };
     const deps: JudgeDeps = {
       judge, isCurrentSave, turnJudge: { mode, judge, isCurrentSave }, aborted,
-      askIntent: ask, askNarrative: narrative,
+      askIntent: ask, askNarrative,
       async persist(next) {
         check();
         // 普通备份失败可继续，但迁移未完成时绝不向战前槽发布战中断点。
@@ -151,6 +222,6 @@ export function createPanelCombatHost(store: PanelStore) {
       if ('opened' in result && !result.opened) return { ok: true, route: 'ordinary', intent } as const;
       return { ok: true, route: 'combat', receipt: 'receipt' in result ? result.receipt : undefined } as const;
     }
-    return { source, deps, submit, current, check, migrate };
+    return { source, deps, submit, current, check, migrate, narrative, finish };
   };
 }

@@ -115,7 +115,7 @@ test('③ 失败回合撤回本回合预结算：判定写入的修炼进度在 
   assert.ok(judge.indexOf('const beforeResolution = gameStateStore.toSaveData()') < judge.indexOf('resolvePendingJudgement('), '快照必须先于判定结算');
   assert.match(judge, /if \(session\?\.current\(\)\) await sendMessage\(\{ skipPreflight: true, resolution, restoreOnFailure: beforeResolution, session \}\)/);
   const send = vue.slice(vue.indexOf('const sendMessage = async'), vue.indexOf('const executePendingJudgement'));
-  assert.ok(send.indexOf('const preTurnSave =') < send.indexOf("saveToSlot('上次对话')"), '回合快照先于上次对话备份与自由行动结算');
+  assert.ok(send.indexOf('const preTurnSave =') < send.indexOf('await backupPanelTurn()'), '回合快照先于上次对话备份与自由行动结算');
   assert.match(send, /aiResponse\?\.transactionCommitted\) \{ turnCommitted = true;/);
   assert.match(send, /!aiResponse && !turnCommitted && preTurnSave/);
   assert.ok(send.indexOf('shouldRestorePreTurnSave(preTurnSave') < send.indexOf('// 最终统一存档（仅成功时）'));

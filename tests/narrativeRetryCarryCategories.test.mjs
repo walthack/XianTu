@@ -358,3 +358,21 @@ test('机会动作（lyl）：对照——重试不带机会动作（修前写�
     assert.match(oppState(clone(t2.store.toSaveData())).lastCompletionActionKey, new RegExp(`:structured:${a2.actionId.replace(/[.]/g, '\\.')}$`));
   } finally { t2.restore(); }
 });
+
+test('普通面板会话可认领真实 AIBS 的叙事提交，随后同内容重载使会话过期', async () => {
+  const { createPanelCombatHost, panelNarrativeStore } = await load('../src/components/dashboard/panelCombatHost.ts');
+  const { t, first } = await judgementTurn(() => JUDGE_GOOD);
+  const pointer = { 角色ID: '甲', 存档槽位: '一' }, slot = {};
+  const session = createPanelCombatHost({
+    ...panelNarrativeStore(t.store), active: () => pointer, slotRecord: () => slot,
+    reset: () => 0, busy: () => true, read: () => t.store.toSaveData(),
+  })('action', async () => '');
+  const guard = session.narrative(first.generation_id, JUDGE_TEXT);
+  try {
+    const r = await t.run(JUDGE_TEXT, { ...first, shouldAbort: guard.shouldAbort, onStateChange: guard.onStateChange });
+    assert.equal(r.transactionCommitted, true);
+    assert.equal(session.current(), true);
+    t.store.loadFromSaveData(t.store.toSaveData());
+    assert.equal(session.current(), false);
+  } finally { guard.stop(); t.restore(); }
+});

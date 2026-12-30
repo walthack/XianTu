@@ -62,6 +62,9 @@ export interface JudgementProposal {
   status: 'pending';
   actionText: string;
   actionHash: string;
+  /** 面板续执行数据。原话独立于判定用的模板，确认后锁骰，直到结算与消费一起发布。 */
+  panelInput?: string;
+  lockedRoll?: { roll: number; testOutcome?: JudgementOutcome };
   kind: JudgementKind;
   target?: string;
   whyNow: string;
@@ -219,6 +222,10 @@ function normalizeAuthorityReceipt(raw: unknown): JudgementAuthorityReceipt | un
   return undefined;
 }
 
+function validRoll(roll: unknown): roll is number {
+  return typeof roll === 'number' && Number.isInteger(roll) && roll >= 1 && roll <= judgementNumbers().dice.sides;
+}
+
 function normalizeProposal(raw: unknown): JudgementProposal | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const value = raw as Partial<JudgementProposal>;
@@ -250,6 +257,10 @@ function normalizeProposal(raw: unknown): JudgementProposal | null {
     id: normalizeText(value.id),
     status: 'pending',
     actionText,
+    ...(typeof value.panelInput === 'string' ? { panelInput: value.panelInput } : {}),
+    ...(value.lockedRoll && validRoll(value.lockedRoll.roll) ? { lockedRoll: {
+        roll: value.lockedRoll.roll, ...(isOutcome(value.lockedRoll.testOutcome) ? { testOutcome: value.lockedRoll.testOutcome } : {}),
+      } } : {}),
     actionHash: normalizeText(value.actionHash) || hashJudgementAction(actionText),
     kind: value.kind,
     ...(normalizeText(value.target) ? { target: normalizeText(value.target) } : {}),
@@ -288,7 +299,7 @@ function normalizeResolution(raw: unknown): JudgementResolution | null {
   const testOverride = isOutcome(value.testOverride) ? value.testOverride : undefined;
   if (
     status === 'resolved' &&
-    (typeof roll !== 'number' || !Number.isInteger(roll) || roll < 1 || roll > judgementNumbers().dice.sides ||
+    (!validRoll(roll) ||
       typeof total !== 'number' || !Number.isFinite(total) || !isOutcome(outcome))
   ) return null;
   const effectsOf = (list: unknown) => Array.isArray(list)
@@ -511,6 +522,20 @@ export function outcomeForTotal(total: number, difficulty: number): JudgementOut
   return 'critical_failure';
 }
 
+export function bindPanelInput(save: unknown, id: string, text: string) {
+  const state = getJudgementState(save);
+  if (state.pending?.id !== id) throw new Error('判定卡已变化');
+  state.pending.panelInput = text;
+  writeJudgementState(save, state);
+}
+
+export function lockPanelRoll(save: unknown, id: string, testOutcome?: JudgementOutcome) {
+  const state = getJudgementState(save);
+  if (state.pending?.id !== id) throw new Error('判定卡已变化');
+  state.pending.lockedRoll ??= { roll: rollD20(), ...(isOutcome(testOutcome) ? { testOutcome } : {}) };
+  writeJudgementState(save, state);
+}
+
 function archiveResolution(state: JudgementState, resolution: JudgementResolution): JudgementState {
   return {
     version: 1,
@@ -663,9 +688,9 @@ export function resolvePendingJudgement(
   if (existing) return clone(existing);
   if (!state.pending || state.pending.id !== judgementId) throw new Error('找不到待确认判定');
 
-  const roll = Math.max(1, Math.min(judgementNumbers().dice.sides, Math.floor((options.roll || rollD20)())));
+  const roll = state.pending.lockedRoll?.roll ?? Math.max(1, Math.min(judgementNumbers().dice.sides, Math.floor((options.roll || rollD20)())));
   const total = roll + state.pending.factors.reduce((sum, factor) => sum + factor.value, 0);
-  const testOutcome = options.testOutcome && isOutcome(options.testOutcome) ? options.testOutcome : undefined;
+  const testOutcome = state.pending.lockedRoll ? state.pending.lockedRoll.testOutcome : options.testOutcome && isOutcome(options.testOutcome) ? options.testOutcome : undefined;
   const outcome = testOutcome || outcomeForTotal(total, state.pending.difficulty.value);
   const appliedEffects = options.appliedEffects ? clone(options.appliedEffects) : deterministicOutcomeEffects(saveData, state.pending, outcome, normalizeTurn(options.currentTurn));
   const resolution: JudgementResolution = {
