@@ -171,11 +171,24 @@ async function palaceWindow(source) {
   check("履约只核销对应承诺，不在裁判票外另加情分", mid.commits.some(c => c.state === "fulfilled") && mid.rel[sc.npc].affinity === before);
   check("平常 · 两幕好感票进友善，只看好感就出密约卡", aff(mid) === 36 && bond(mid) === "友善" && !!view(mid).aidChoice && !mid.tracks.got.private_pact, String(aff(mid)));
   advance(mid);
-  check("友善 · 只兑现密约：04 没有预警，也不锁放行", mid.hero.hp === 85 && !mid.window.benefits.warn && !mid.window.benefits.pass_neutral && facts(mid).includes(b04));
+  check("友善 · 有情报，04 预警并锁放行", mid.hero.hp === 94 && mid.window.benefits.warn && mid.window.benefits.pass_neutral && facts(mid).includes(b04));
   const { min: cold } = tiers[1], { min: warm } = tiers[2], { min: ally } = tiers[3];
   for (const [value, label, card] of [[-1, "提防", false], [cold, "初识（冷淡）", false], [warm - 1, "初识（冷淡）", false], [warm, "友善", true], [ally - 1, "友善", true], [ally, "私谊", true]]) {
     const s = fresh(); advance(s); s.rel[sc.npc].affinity = value;
     check(`态度档只看好感 · ${value} ＝ ${label}，密约卡${card ? "出" : "不出"}`, bond(s) === label && !!view(s).aidChoice === card);
+  }
+  for (const value of [warm - 1, warm, ally]) {
+    const s = fresh(); advance(s); s.rel[sc.npc].affinity = value;
+    advance(s);
+    const getsAid = value >= warm, locked = load(s);
+    check(`夜谈离场 ${value} · 无情报、无密约`, !s.aid && !s.tracks?.got?.intel_movement && !s.tracks?.got?.stance_neutral &&
+      s.window.benefits.warn === getsAid && s.window.benefits.pass_neutral === getsAid &&
+      s.hero.hp === (getsAid ? 94 : 85) && (!getsAid || s.window.arrivals[2].story.join("").includes("吕雉遣来")));
+    locked.rel[sc.npc].affinity = getsAid ? cold : ally;
+    const prompt = D.judgePrompt(locked, sc, "待会儿怎么走？").messages.at(-1).content;
+    advance(locked);
+    check(`离场 ${value} 后好感反转 · 不补发不回收`, prompt.includes("永安宫外围放行" + (getsAid ? "有" : "无")) &&
+      locked.hero.hp === (getsAid ? 84 : 69));
   }
   const top = fresh("high"); top.rel[sc.npc].affinity = cap - 2;
   const capped = act(top, { impact: true }).result;
@@ -204,21 +217,21 @@ async function palaceWindow(source) {
       !D.chooseAid(s, sc, card.actionId, picks.find(k => k !== pick)) && !D.chooseAid(s, sc, "other", pick) && !view(s).aidChoice && JSON.stringify(s) === snap);
     advance(s);
     const guard = pick === "pre_fortify", token = pick === "palace_pass", stand = pick === "north_standdown";
-    check(`${pick} · 04 气血、护卫、腰牌`, s.hero.hp === (guard ? 100 : 85) && !s.dice.cursor && facts(s).includes(b04) &&
+    check(`${pick} · 04 气血、护卫、腰牌`, s.hero.hp === (guard ? 100 : 94) && !s.dice.cursor && facts(s).includes(b04) &&
       s.facts.some(f => f.id === "guards_intact") === guard && s.facts.some(f => f.id === "palace_pass_token" && f.storyItem) === token);
     const saved = load(s);
     saved.dice = { seed: "145", cursor: 2 }; // 此处下一个自然点为 1
     advance(saved);
     const r = view(saved).window.arrival;
-    check(`${pick} · CH-02 比未选档有实际收益，09 检定与明细`, saved.hero.hp > plain.hero.hp && saved.hero.hp === (guard ? 96 : token ? 85 : 77) &&
+    check(`${pick} · CH-02 比未选档有实际收益，09 检定与明细`, saved.hero.hp > plain.hero.hp && saved.hero.hp === (guard ? 96 : token ? 94 : 89) &&
       saved.aid.used.at === (guard ? b04 : b09) && (token ? !r.roll && r.autoSuccess && saved.dice.cursor === 2 && !saved.facts.find(f => f.id === "palace_pass_token").exists
-      : r.roll.dc === (stand ? 10 : 14) && saved.dice.cursor === 3 && (!stand || r.roll.parts[1].label === assault.standdownCheckLabel && r.loss === 8)));
+      : r.roll.dc === (stand ? 10 : 14) && saved.dice.cursor === 3 && (!stand || r.roll.parts[1].label === assault.standdownCheckLabel && r.loss === 5)));
     const again = load(saved);
     check(`${pick} · 重进不重结，主干事实与兑现保留`, !advance(again) && view(again).window.status.includes("已兑现") &&
       [b04, b09, b10].every(id => facts(again).filter(x => x === id).length === 1) && JSON.stringify(again) === JSON.stringify(saved));
     if (stand) {
       s.dice.seed = "145"; advance(s);
-      check("按兵成功 · 降难放行", s.hero.hp === 85 && !D.isFail(view(s).window.arrival.roll.tier));
+      check("按兵成功 · 降难放行", s.hero.hp === 94 && !D.isFail(view(s).window.arrival.roll.tier));
     }
   }
   const edge = load(deep);

@@ -515,6 +515,11 @@ async function checkBands(page, go, check, mockJudge) {
     (await shown.count()) === 1 && (await shown.innerText()) === tip && !(await shown.evaluate((el) => el.classList.contains('down'))),
     (await shown.count()) ? await shown.innerText() : '没有渲染',
   )
+  await page.locator('[data-menu=hero]').click()
+  await page.locator('[data-hero=yun_cang_feng]').click()
+  const detail = await page.getByTestId('hero-detail').innerText()
+  check('云苍峰人物栏仍显示交情', detail.includes('交情') && !detail.includes('当前态度'), detail)
+  await page.locator('#modal-close').click()
 }
 
 // 危机态的画面：同一幕里不刷新页面，只改回包里的对方战术／状态与当幕按态选图的配置（测试替身图键），
@@ -864,16 +869,16 @@ async function checkWindow(page, base, check, judge) {
     check('按钮请求实际重放不重记', data.replay && data.view.ver === picked.view.ver)
     await advance(false)
     await tid('arrival').waitFor()
-    check('复道遇伏 · 气血实损', (await tid('arrival').innerText()).includes('实损 15'))
+    check('复道遇伏 · 气血实损', (await tid('arrival').innerText()).includes('实损 6'))
     await shot('06-ambush')
     await advance(true)
     const lines = await tid('arrival').innerText()
-    check('永安宫 · 按兵降难，失败减半', lines.includes('吕雉已令北宫巡卫按兵') && lines.includes('少损 8') && lines.includes('实损 8'), lines)
+    check('永安宫 · 按兵降难，失败减半', lines.includes('吕雉已令北宫巡卫按兵') && lines.includes('少损 5') && lines.includes('实损 5'), lines)
     await shot('07-assault')
     await click('[data-menu=hero]')
     await click('[data-hero=lv_zhi]')
     const detail = await tid('hero-detail').innerText()
-    check('关窗 · 人物栏与常驻标记', ['当前处境','已得承诺','私下约定','暗助状态','窗口状态','宫变已了 · 暗助「暗中按兵」已兑现','当前态度','私谊'].every(t => detail.includes(t)) && await tid('trial').isVisible(), detail)
+    check('关窗 · 人物栏与常驻标记', ['当前处境','已得承诺','私下约定','暗助状态','窗口状态','宫变已了 · 暗助「暗中按兵」已兑现','当前态度','私谊'].every(t => detail.includes(t)) && !detail.includes('交情') && await tid('trial').isVisible(), detail)
     await shot('08-closed')
     check('宫变窗口无页面异常', !errors.length, errors.join('；'))
   } catch (error) {

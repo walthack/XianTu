@@ -75,6 +75,12 @@ test('合成包：不声明时 contractRevisions 是空数组',async()=>{
 });
 test('反例：事件不存在',()=>rejects({a:pack('test.a',[{eventId:'lcq.event.__bz1_missing__',from:'00000001',to:'00000002'}])},/contractRevision lcq\.event\.__bz1_missing__: unknown event/));
 test('反例：_ins_ 事件来自核心包人物线投影，没有核心包时不存在',()=>rejects({a:pack('test.a',[{eventId:'lcq.event.ningyu_regicide_offer_ins_ningyu_reply',from:'00000001',to:'00000002'}])},/unknown event/));
+test('旧合同来源可列多版，拒绝空表、重复、非法或与主哈希重叠',async()=>{
+ const row={eventId:EV,from:'00000001',to:'00000002'};
+ for(const priorFrom of [[],['00000003','00000003'],['bad'],[row.from],[row.to]]){
+  await rejects({a:pack('test.a',[{...row,priorFrom}])},/invalid priorFrom/);
+ }
+});
 test('反例：缺席版哈希缺失',()=>rejects({a:pack('test.a',[{eventId:EV,from:'00000001',to:'00000002',absenceMount:{from:'00000003'}}])},/invalid absenceMount/));
 for(const [label,row] of [
  ['不是 8 位',{from:'0000001',to:'00000002'}],

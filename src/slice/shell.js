@@ -2034,7 +2034,7 @@ export function createShell(window, boot) {
     if (presentNow(pid) && now) rows.push(kv('眼下', now))
     if (p.state) rows.push(kv('近况', p.state))
     if (mv) {
-      rows.push(kv('交情', mv.npc.relation))
+      if (!mv.npc.bond) rows.push(kv('交情', mv.npc.relation))
       if (mv.window && !brief) {
         const w = mv.window
         rows.push(kv('当前处境', w.situation), kv('已得承诺', w.promises.join('、') || '暂无'),
@@ -2084,7 +2084,7 @@ export function createShell(window, boot) {
             )
           : '') +
         (abil.length ? sec('本事', abil.map((i) => kv(i.label, you(i.text))).join('')) : '')
-    } else detail = sec('近况与交情', statusRows(pid))
+    } else detail = sec(mainView(pid)?.npc.bond ? '近况与态度' : '近况与交情', statusRows(pid))
     return (
       tabs +
       `<div class="sl-pdetail" data-testid="hero-detail" data-person="${esc(pid)}"><div class="sl-phead">${avatar(pid, 'l')}<div><h3>${esc(p.name)}</h3><small>${esc(p.role)}${p.faction ? ` · ${esc(FACTIONS[p.faction])}` : ''}</small><p>${esc(p.brief)}</p></div></div>${detail}</div>`
@@ -2142,7 +2142,7 @@ export function createShell(window, boot) {
             [x, y] = pos[id]
           return (
             `<line class="e${st.relSel === id ? ' on' : ''}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>` +
-            lbl(cx + (x - cx) * 0.53, cy + (y - cy) * 0.53, `${PEOPLE[id].edge}${mv ? ` · ${mv.npc.relation}` : ''}`)
+            lbl(cx + (x - cx) * 0.53, cy + (y - cy) * 0.53, `${PEOPLE[id].edge}${mv ? ` · ${mv.npc.bond || mv.npc.relation}` : ''}`)
           )
         })
         .join('') +

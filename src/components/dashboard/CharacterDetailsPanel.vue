@@ -363,9 +363,9 @@
                       <div class="rel-main">
                         <div class="rel-name">{{ npc.名字 }}</div>
                         <div class="rel-meta">
-                          <span class="rel-tag">{{ npc.与玩家关系 || t('陌生人') }}</span>
+                          <span v-if="!attitude" class="rel-tag">{{ npc.与玩家关系 || t('陌生人') }}</span>
                           <span v-if="isSpecialNpc(npc)" class="rel-tag special">{{ t('特殊') }}</span>
-                          <span class="rel-dot">·</span>
+                          <span v-if="!attitude || isSpecialNpc(npc)" class="rel-dot">·</span>
                           <span class="rel-realm">{{ formatRealmDisplay(npc.境界) }}</span>
                         </div>
                       </div>

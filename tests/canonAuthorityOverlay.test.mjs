@@ -413,14 +413,21 @@ test('PR-H 无源树时以汉宫旧档回放本批 overlay，数字门槛与数�
   assert.ok(applyCanonAuthorityOverlay(copy, { ...overlay, ops }) > 0);
   const conditions = copy.scenario.events.flatMap(e => e.playerCompletionContract?.actions || [])
     .flatMap(a => a.visibleWhen || []).filter(c => c.path === 'favor.liuchao.character.lv_zhi');
-  assert.deepEqual(conditions.map(c => c.value), [
-    ...Array(2).fill('affinity.tiers.trusted.0'), ...Array(3).fill('affinity.tiers.acquainted.0'),
-  ]);
+  const phases = JSON.parse(await readFile(new URL('../src/modules/contentPacks/packs/characters/character-phases.json', import.meta.url))).phases;
+  const friendly = phases.find(p => p.id === 'lv_zhi.attitude').attitudeTiers.find(t => t.textId === 'phase.lv_zhi.friendly');
+  assert.deepEqual(conditions.map(c => c.value), Array(5).fill(friendly.textId));
   resolveAffinityTierRefs(copy);
-  assert.deepEqual(conditions.map(c => c.value), [
-    ...Array(2).fill(numbers.affinity.tiers.trusted[0]), ...Array(3).fill(numbers.affinity.tiers.acquainted[0]),
-  ]);
+  const min = friendly.min ?? numbers.affinity.tiers[friendly.minTier][0];
+  assert.deepEqual(conditions.map(c => c.value), Array(5).fill(min));
   assert.deepEqual(copy, builtin);
+  // 仅改吕雉本人的边界，全局阶梯保持原样。
+  delete friendly.minTier;
+  friendly.min = min + 3;
+  for (const c of conditions) c.value = friendly.textId;
+  resolveAffinityTierRefs(copy, phases);
+  assert.deepEqual(conditions.map(c => c.value), Array(5).fill(min + 3));
+  conditions[0].value = 'phase.lv_zhi.unknown';
+  assert.throws(() => resolveAffinityTierRefs(copy), /invalid attitude/);
   for (const ref of ['affinity.tiers.sworn.2','affinity.tiers.unknown.0']) {
     conditions[0].value = ref;
     assert.throws(() => resolveAffinityTierRefs(copy), /invalid affinity tier/);

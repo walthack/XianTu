@@ -123,3 +123,21 @@ test('引擎与界面接线：落账不再自带 ±100 的字面量；判定卡�
   assert.match(css, /judgement-preflight-factors span\.rel/);
   assert.match(css, /\.sl-tip\.bound/);
 });
+
+test('只改吕雉 warm 的下限，夜谈密约和离场两项助力一起移动', () => {
+  const tuning = structuredClone(source.tuning);
+  const warm = tuning.attitude[NPC].tiers.find(t => t.key === 'warm');
+  warm.min += 3;
+  DM.bindSource({ ...source, tuning });
+  try {
+    for (const value of [warm.min - 1, warm.min]) {
+      const S = session(value), eligible = value >= warm.min;
+      DM.nextStage(S, sc);
+      assert.equal(!!DM.viewFor(S, sc).aidChoice, eligible);
+      DM.nextStage(S, sc);
+      assert.deepEqual(S.window.benefits, { warn: eligible, pass_neutral: eligible });
+    }
+  } finally {
+    DM.bindSource(source);
+  }
+});
