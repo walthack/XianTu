@@ -96,3 +96,19 @@ for(const [label,data,validate] of [
 });
 test('P0 检查点复测工作槽失败也不得写入',async()=>{const h=loadHarness({}, {checkpointWorkingCopy:()=>({})});assert.equal(await h.run('c','a'),false);assert.deepEqual(h.calls,[]);});
 test('P0 迁移后验证失败不写备份或原槽',async()=>{const h=loadHarness({}, {detectLegacySaveData:()=>({needsMigration:true}),SaveMigrationModal:{},migrateSaveDataToLatest:()=>({migrated:{},report:{}}),validateSaveDataV3:()=>({isValid:false,errors:['broken'],warnings:[]})});assert.equal(await h.run('c','a'),false);assert.deepEqual(h.calls,[]);});
+
+test('公开结果冲突明确提示并中止读档，不清场、不写档、不切槽', async () => {
+  const { PublicResultError } = await loadTs('../src/modules/scenarioMods/publicResults.ts');
+  const notices = [];
+  const h = loadHarness({}, {
+    PublicResultError,
+    applyLoadRepairs() { throw new PublicResultError('lyg.event.tang_taiyi_shangqing_visit', '动作回执冲突'); },
+    toast: { error: message => notices.push(message) },
+    clearAllCharacterData: () => h.calls.push('clear'),
+  });
+  assert.equal(await h.run('c', 'a'), false);
+  assert.deepEqual(h.calls, []);
+  assert.equal(h.deps.rootState.value.当前激活存档.角色ID, 'previous');
+  assert.equal(notices.length, 1);
+  assert.match(notices[0], /读档失败：存档未加载：公开结果技术错误.*动作回执冲突/);
+});

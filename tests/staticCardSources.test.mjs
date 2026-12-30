@@ -51,7 +51,9 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
   // 23985 → 23986：旧提示词「与玩家」一行在存档没有关系名时只写好感（PR #293 复审 P1-6），多一条固定文字「与玩家：好感」。
   // PR-C 移除九条 reason（其中两条 FP）和剑玉姬禁令，蛇夫人新增投奔前姿态。
   // 23977 → 23978：04b 关启程按钮文字按关覆盖（stageMeta departureLabel「随弥骨去峒里的住处安顿」，总策划 2026-12-29 代定），按抽取基线登记，无剧透裁定。
-  assert.equal(actual.length, 23978);
+  // 23978 → 24008：唐线终关争取太乙三拍（2026-12-30）——主轨合同 25 条、长安上清观卡面与总表变体 4 条、李炎终关身份「唐国新君」1 条，按抽取基线登记，无剧透裁定；
+  // 赵归真、李炎、信永、释特昧普四人既有卡面挂进终关，只在原登记上加关号（其中李炎两条已审行沿用原判，待人工复验）。
+  assert.equal(actual.length, 24008);
   assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 549]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
   assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);
@@ -333,7 +335,7 @@ test('37 关加 CONTENT_PACKS.stages，秦包主角 14 条跨线记忆逐条登�
         r.text.includes('在舞都安顿'),
     ),
   );
-  assert.deepEqual(count(actual, 'kind', ['railExtraBeats', 'stageMeta', 'storyAxis']), [492, 137, 44]);
+  assert.deepEqual(count(actual, 'kind', ['railExtraBeats', 'stageMeta', 'storyAxis']), [517, 137, 44]);
 });
 
 test('后台、场景宿主、意图和拍子判定的发送出口与冻结叙事回读', () => {

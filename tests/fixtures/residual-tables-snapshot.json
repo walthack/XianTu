@@ -1,7 +1,7 @@
 {
  "baseline": "048ca74a",
  "stageCount": 38,
- "eventCount": 589,
+ "eventCount": 592,
  "stanceProfiles": {
   "STANCE_PROFILES": [
    {
@@ -4210,7 +4210,7 @@
    "lcq.event.__b0_not_in_catalog__|liuchao.character.xie_yi|\"\"|done": ""
   },
   "noDeltaAdded": 0,
-  "bookEventBranchProbeCount": 589,
+  "bookEventBranchProbeCount": 592,
   "bookEventBranches": {},
   "offscreen": {
    "ledger": [
@@ -4243,7 +4243,7 @@
   }
  },
  "playerActionPresentation": {
-  "probeCount": 1291,
+  "probeCount": 1316,
   "scoped": {
    "lcq.stage_01|lcq.event.s01_01::advance_declared_objective": "我稳住自己并弄清身在何处。",
    "lcq.stage_01|lcq.event.s01_02::advance_declared_objective": "我先保住自己和身边的人。",
@@ -4393,7 +4393,7 @@
    "lcq.event.xieyi_entrustment",
    "lyl.event.char_he_yilian_canglan_alley"
   ],
-  "probeCount": 2346,
+  "probeCount": 2358,
   "detect": {
    "lcq.stage_02|lcq.event.sudaji_south_pact|all": {
     "options": [
@@ -10675,7 +10675,7 @@
     "lcq.event.ningyu_regicide_offer_ins_ningyu_reply": "f27676f0",
     "lcq.event.guiwangdong_coop_pact_ins_ningyu_enter": "aff4748f"
    },
-   "probeCount": 1168,
+   "probeCount": 1174,
    "hits": {
     "lcq.event.wuerlang_joins": {
      "withFromHash": {

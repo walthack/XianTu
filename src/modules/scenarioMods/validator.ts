@@ -470,6 +470,7 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
           }
         }
       }
+      const registration = (options.publicResults ?? CONTENT_PACKS.publicResults)?.find(d => d.eventId === entity.id);
       if (entity.playerCompletionContract !== undefined) {
         const contractPath = `${entity.__path}.playerCompletionContract`;
         if (!isRecord(entity.playerCompletionContract)) {
@@ -489,8 +490,10 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
           if (contract.settleBy !== undefined && (contract.settleBy !== 'outcome' || !Array.isArray(contract.actions) || contract.actions.length !== 1)) {
             add(`${contractPath}.settleBy`, 'invalid_value', 'settleBy must be "outcome" and requires exactly one action.');
           }
-          if (!Array.isArray(contract.actions) || contract.actions.length < 1 || contract.actions.length > 8) {
-            add(`${contractPath}.actions`, 'invalid_range', 'playerCompletionContract.actions must contain 1 to 8 actions.');
+          const limits = GAME_NUMBERS.story.completionActionLimits;
+          const maxActions = registration ? limits.publicResult : limits.standard;
+          if (!Array.isArray(contract.actions) || contract.actions.length < 1 || contract.actions.length > maxActions) {
+            add(`${contractPath}.actions`, 'invalid_range', `playerCompletionContract.actions must contain 1 to ${maxActions} actions.`);
           } else {
             const actionIds = new Set<string>();
             const grantedPreparationIds = new Set<string>();
@@ -868,7 +871,6 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
       }
       const resultEvent = entity as unknown as ScenarioModEvent;
       const resultRows = resultBindings(resultEvent);
-      const registration = (options.publicResults ?? CONTENT_PACKS.publicResults)?.find(d => d.eventId === entity.id);
       if (resultRows.length || registration) {
         if (!registration || !isRecord(input.manifest) || registration.stageId !== input.manifest.id
           || registration.bindings.length !== resultRows.length

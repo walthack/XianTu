@@ -5,7 +5,7 @@ import type { ScenarioCondition, ScenarioModEvent } from './schema';
 import type { ScenarioDivergence } from './divergenceLedger';
 import { locationWithin } from './travel/locationIds';
 import { resolveFixedQuestObjective } from './fixedQuestObjectives';
-import { evaluateLedgerCondition } from './ledgerConditions';
+import { ATTR_KEYS, type AttrKey, evaluateLedgerCondition, resolveLedgerPath } from './ledgerConditions';
 import { computePresentNames } from './presence';
 import { CONTENT_PACKS, packText } from '../contentPacks';
 import { stageMetaChapterTitle, stageMetaEvent, stageMetaRouteChapterTitle, stageMetaUiChapterEventIds, stageMetaUiChapterGroups, type StageMeta, type StageMetaCompatNarrativeVariant } from '../contentPacks/stageMeta';
@@ -382,6 +382,15 @@ function variantActionPresentation<T extends { eventId: string; actionId: string
   const runtime = save?.世界?.状态?.剧本模组;
   const event: ScenarioModEvent | undefined = runtime?.events?.find?.((item: ScenarioModEvent) => item.id === action.eventId);
   const actions = event?.playerCompletionContract?.actions || [];
+  // 公开结果快路在按钮上同时显示当前值与作者写明的门槛。只读合同用的同一条账本路径，不改动作或结算。
+  if (event?.consequences?.some(row => row.kind === 'publicResult')) {
+    const path = actions.find(a => a.id === action.actionId)?.successWhen?.find(c => c.path.startsWith('attr.'))?.path;
+    if (path) {
+      const name = ATTR_KEYS[path.slice('attr.'.length) as AttrKey];
+      const { value } = resolveLedgerPath(path, runtime, save);
+      if (name && typeof value === 'number') return { ...action, label: `${action.label} · 当前${name} ${value}` };
+    }
+  }
   if (!event || actions.length !== 1 || actions[0].id !== action.actionId) return action;
   const view = resolveScenarioEventNarrativeRaw(event, runtime.flags || {}, runtime.divergences, runtime, save) as ScenarioModEvent & { actionLabel?: string; actionText?: string };
   if (!view.actionLabel && !view.actionText) return action;

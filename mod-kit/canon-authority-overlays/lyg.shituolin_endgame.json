@@ -2092,6 +2092,161 @@
       "entries": {
         "sharedExperience": "suppress"
       }
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.locations",
+      "afterId": "liuchao.location.yongzhou_jin",
+      "value": {
+        "id": "lyg.location.shangshenguan",
+        "name": "长安上清观",
+        "description": "长安坊内的道观，清幽肃穆，是道门诸宗在唐都往来议事、太乙真宗留守门人栖身之所。位于长安城内，与洛都北邙山上清观为不同地点。",
+        "type": "城池",
+        "continentId": "liuchao.continent.zhongzhou",
+        "coordinates": {
+          "x": 3159,
+          "y": 2767
+        },
+        "features": [],
+        "country": "唐"
+      }
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.locations",
+      "afterId": "lyg.location.shangshenguan",
+      "value": {
+        "id": "lyg.location.daming_palace",
+        "name": "大明宫",
+        "description": "唐国皇宫，清思殿为皇帝日常议事所在",
+        "type": "城池",
+        "continentId": "liuchao.continent.zhongzhou",
+        "coordinates": {
+          "x": 3159,
+          "y": 2767
+        },
+        "features": [],
+        "country": "唐"
+      }
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.characters",
+      "afterId": "liuchao.character.xiao_yao_yi",
+      "value": {
+        "id": "liuchao.character.zhao_gui_zhen",
+        "name": "赵归真",
+        "gender": "男",
+        "role": "炼师",
+        "description": "头戴玉冠、身披青袍的炼师，年约四旬却如神仙中人，三绺长髯飘然，双目神采湛然；他能从中年瞬间退化为一头秀发的老迈模样，形貌诡秘。",
+        "profile": {
+          "appearance": "年约四旬，留着三绺长髯，头戴玉冠，身穿青色道袍，双目神采湛然，望之如神仙中人。",
+          "origin": "长青宗大炼师",
+          "personality": [
+            "精明世故",
+            "懂得借势",
+            "隐忍",
+            "能屈能伸",
+            "有城府"
+          ],
+          "notes": [
+            "【身体】牵动伤势时会吐血"
+          ]
+        },
+        "affiliations": [
+          {
+            "factionId": "liuchao.faction.x6c70e576ef",
+            "category": "sect",
+            "role": "炼师"
+          }
+        ],
+        "level": null,
+        "levelSource": "待剧情策划按原著逐时点核定；不从旧修仙名推导"
+      }
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.characters",
+      "afterId": "liuchao.character.zhao_gui_zhen",
+      "value": {
+        "id": "liuchao.character.li_yan",
+        "name": "李炎",
+        "role": "唐国新君",
+        "description": "他生就一副年轻英锐的面孔，却有帝王威仪，性子豪爽仗义、果决敢为，即将登基称帝，不拘小节中暗藏峻急，一怒之下往往脸色涨红。江山于他不仅是宝座，更是肩头沉甸甸的责任。",
+        "profile": {
+          "attributes": {
+            "rootBone": 10,
+            "spirituality": 7,
+            "comprehension": 9,
+            "fortune": 7,
+            "charm": 8,
+            "temperament": 8
+          },
+          "spiritRoot": {
+            "name": "火灵根",
+            "tier": "地品",
+            "description": "赤焰翻涌如龙，焚尽八荒，修炼者若烈阳骄阳，主狂暴与毁灭之道。"
+          },
+          "talents": [
+            {
+              "name": "天生神力",
+              "description": "骨骼是精铁浇筑，肌肉藏龙象之力，他捏碎空间如捏鸡蛋，真仙看了都缩脖子。"
+            }
+          ],
+          "appearance": "相貌与唐皇李昂相似，只是多了几分文雅和清秀。乌亮的长发盘成鬟髻，髻上插着一支金步摇，雪白的额上贴着一朵鲜红的梅花钿，肌肤白里透红，粉腻如脂，一双杏眼明眸善睐，顾盼间艳光照人。（注：此段外貌描写原文未明确指向李炎，而是指向一张令人惊艳的面孔，但根据上下文可能为李炎形象。因原文未明确，谨慎保留。下以原文明确提及的“相貌与李昂相似，只是多了几分文雅和清秀”为主。）",
+          "personality": [
+            "豪爽仗义",
+            "放诞豪爽",
+            "不拘小节",
+            "为人果决有豪气",
+            "对身为叔父的光王李怡看不过眼，言语中颇见奚落"
+          ],
+          "origin": "江王"
+        },
+        "realm": "未知",
+        "gender": "男",
+        "affiliations": [
+          {
+            "factionId": "liuchao.faction.tang_guo_chao_ting",
+            "category": "state",
+            "role": "江王（亲王）"
+          }
+        ],
+        "level": null,
+        "levelSource": "待剧情策划按原著逐时点核定；不从旧修仙名推导"
+      }
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.characters",
+      "afterId": "liuchao.character.li_yan",
+      "value": {
+        "id": "liuchao.character.xin_yong",
+        "name": "信永",
+        "description": "熟悉十方丛林内情、愿向程宗扬示警的娑梵寺僧人。",
+        "role": "情报提供者",
+        "gender": "男",
+        "affiliations": [],
+        "profile": {
+          "origin": "娑梵寺僧人。"
+        }
+      }
+    },
+    {
+      "op": "insertAfter",
+      "path": "canon.characters",
+      "afterId": "liuchao.character.xin_yong",
+      "value": {
+        "id": "lyg.character.shi_temeipu",
+        "name": "释特昧普",
+        "description": "以强制灌顶扩张势力的蕃密领袖。",
+        "role": "青龙寺蕃密首领",
+        "gender": "男",
+        "affiliations": [],
+        "profile": {
+          "origin": "大孚灵鹫寺首座。"
+        }
+      }
     }
   ]
 }

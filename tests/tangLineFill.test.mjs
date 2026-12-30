@@ -10,7 +10,9 @@ import { loadTs } from './loadTs.mjs';
 const rtm = await loadTs('../src/modules/scenarioMods/runtime.ts');
 const { CANON_RAIL_PROFILES } = await loadTs('../src/modules/scenarioMods/canonRail.ts');
 const view = await loadTs('../src/modules/scenarioMods/eventNarrativeView.ts');
-const stageOf = id => JSON.parse(fs.readFileSync(`src/modules/scenarioMods/builtins/data/${id}.json`, 'utf8'));
+const { applyContentPackOverlays } = await loadTs('../src/modules/contentPacks/index.ts');
+// 包内 overlay 加的拍（尸陀林终关争取太乙三拍）也在 rail 上，按运行时同样的口径并入。
+const stageOf = id => applyContentPackOverlays(JSON.parse(fs.readFileSync(`src/modules/scenarioMods/builtins/data/${id}.json`, 'utf8')));
 const railOf = id => CANON_RAIL_PROFILES.find(p => p.modId === id);
 const lyg = id => `lyg.event.${id}`;
 const [CB, CI, ST] = ['lyg.changgan_begins', 'lyg.changgan_interlude', 'lyg.shituolin_endgame'];
@@ -38,7 +40,13 @@ function playthrough(stageId) {
     const pick = active.find(id => rail.includes(id)) || active[0];
     activeBefore.set(pick, active);
     const event = mod.scenario.events.find(e => e.id === pick);
-    for (const c of event.completion) runtime.flags[c.path.slice('flags.'.length)] = c.value;
+    if ((event.consequences || []).some(c => c.kind === 'publicResult')) {
+      // 留公开结果的拍不能手填完成旗标（没有结拍凭据会被核账拦下），走引擎正式动作：取本拍无门槛的放弃出口。
+      const giveUp = event.playerCompletionContract.actions.find(a => /^(decline|yield)_/.test(a.id)).id;
+      const action = rtm.getCurrentStoryEventActions(save).find(a => a.eventId === pick && a.actionId === giveUp);
+      assert.ok(action, `${pick} 的放弃出口可选`);
+      assert.ok(rtm.recordStoryEventStructuredAction(save, action).attempted);
+    } else for (const c of event.completion) runtime.flags[c.path.slice('flags.'.length)] = c.value;
     order.push(pick);
     runtime.worldTurn += 1;
     save = rtm.advanceScenarioRuntime(save).saveData;

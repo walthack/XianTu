@@ -1,4 +1,4 @@
-// PR 1 不向正式包添加剧情。只在测试副本为既有唐线主轨拍登记出口，实际走动作、推进与读档接口。
+// PR 1 不向正式包添加剧情（PR 2 的三拍另见 tangOutcomeBeats.test.mjs）。只在测试副本为既有唐线主轨拍登记出口，实际走动作、推进与读档接口。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -35,6 +35,9 @@ async function compile(edit, validateContracts = false) {
     manifest.publicResults = ['public-results.json'];
     manifest.overlays = ['test-overlay.json'];
     manifest.texts.push('test-texts.json');
+    // 测试副本只留这一条测试登记：正式包 PR 2 的三拍（及其主轨插入块）从副本里拿掉。
+    const formal = new Set((await read(path('outcome-beats'))).flatMap(o => o.events.map(e => e.id)));
+    await writeFile(path('rail-extra-beats'), JSON.stringify((await read(path('rail-extra-beats'))).filter(b => !b.eventIds.some(id => formal.has(id)))));
     const event = structuredClone(beat(stage.scenario));
     event.consequences = [structuredClone(row)];
     const registrations = [{ ...reg }];
@@ -45,8 +48,12 @@ async function compile(edit, validateContracts = false) {
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
-test('注册表由本轮内容包编译，正式唐线未启用公开结果或判档', async () => {
-  assert.deepEqual(CONTENT_PACKS.publicResults ?? [], []);
+test('注册表由本轮内容包编译，正式唐线只登记 PR 2 三拍的公开结果、未启用判档', async () => {
+  assert.deepEqual((CONTENT_PACKS.publicResults ?? []).map(x => [x.eventId, x.flag]), [
+    ['lyg.event.tang_taiyi_shangqing_visit', 'branch.tangPublic.pledge'],
+    ['lyg.event.tang_fanmi_daciensi_confront', 'branch.tangPublic.rebuff'],
+    ['lyg.event.tang_daming_state_religion', 'branch.tangPublic.petition'],
+  ]);
   assert.equal(CONTENT_PACKS.nationLines.find(x => x.lineId === 'tang').outcomeJudgement, undefined);
   assert.deepEqual((await compile(undefined, true)).publicResults, [definition]);
   const copy = structuredClone(stage);
