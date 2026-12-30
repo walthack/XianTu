@@ -423,6 +423,12 @@ async function ordinaryPanel({ line = text, response = intent, cultivation, queu
     await publish(next);
     refreshPendingJudgement();
     if (flags.failLock && pendingJudgement.value?.lockedRoll) throw Error('quota');
+    if (flags.afterPublish && mods.judgement.getJudgementState(next).recent.at(-1)?.status === 'resolved') {
+      if (flags.afterPublish === 'disk') throw Error('quota');
+      const newer = h.read();
+      runtimeOf(newer).background = '写盘中更新';
+      h.game.loadFromSaveData(newer);
+    }
   };
   const context = {
     ...mods.turn, ...mods.judgement, ...await load('../src/modules/scenarioMods/actionTime.ts'),
@@ -623,9 +629,13 @@ test('自修卡读档和撤回后保留 60 天与队列选择，计时使用原 
 test('行动上下文缺失或不完整时保留判定和好感候选，不读输入框替代', async () => {
   const h = await ordinaryPanel();
   const card = h.pendingJudgement.value;
-  for (const patch of [{ text: '' }, { queue: null }, { cultivation: { kind: 'cultivation', days: 60 } }]) {
+  for (const patch of [null, { text: '' }, { queue: null }, { cultivation: { kind: 'cultivation', days: 60 } }]) {
     const save = h.read();
-    mods.judgement.bindPanelAction(save, card.id, { ...card.panelAction, ...patch });
+    if (patch) mods.judgement.bindPanelAction(save, card.id, { ...card.panelAction, ...patch });
+    else {
+      delete save.系统.扩展.判定.pending.panelAction;
+      save.系统.扩展.判定.pending.panelInput = text;
+    }
     h.game.loadFromSaveData(save);
     h.context.inputText.value = '不应使用的草稿';
     await h.executePendingJudgement('success');
@@ -635,5 +645,25 @@ test('行动上下文缺失或不完整时保留判定和好感候选，不读�
     assert.equal(state.recent.length, 0);
     assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 100);
     assert.match(h.messages.at(-1)[1], /资料不完整/);
+  }
+});
+
+test('已发布判定后写盘失败或同槽更新，不再发送原话和原队列', async () => {
+  for (const afterPublish of ['disk', 'background']) {
+    const h = await ordinaryPanel({ reloadFirst: false, queueText: '整理背包',
+      queue: [{ id: 'submitted', timestamp: 11, type: 'custom' }] });
+    h.flags.afterPublish = afterPublish;
+    await h.executePendingJudgement('success');
+    assert.equal(h.context.inputText.value, '');
+    assert.deepEqual(h.context.actionQueue.pendingActions, []);
+    assert.equal(h.live.busy, false);
+    assert.match(JSON.stringify(h.messages), /行动已结算，叙事未开始/);
+    if (afterPublish === 'disk') assert.match(JSON.stringify(h.messages), /手动保存/);
+    else assert.equal(runtimeOf(h.read()).background, '写盘中更新');
+    await h.sendMessage();
+    await h.executePendingJudgement();
+    assert.deepEqual(h.calls, ['judge']);
+    assert.equal(mods.judgement.getJudgementState(h.read()).recent.length, 1);
+    assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 90);
   }
 });
