@@ -85,6 +85,7 @@ export function bindActs(read, acts) {
 export const OUTCOMES = ["success", "great", "fail", "crit_fail"];
 const ACT_RESULTS = ["done", "failed", "skipped"];
 export const outcomeAt = (a, tier) => typeof a.outcome === "string" ? a.outcome : a.outcome?.[tier];
+// 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
 // 只读裁判的逐项分类。o_force 是约束上下文，不是这条底线的触发器。
 export const forcedIds = acts => Array.isArray(acts)
   ? acts.flatMap((a, i) => a?.class === "forced" ? ["A" + (i + 1)] : []) : [];
@@ -93,6 +94,7 @@ export const FORCED_RULE = "强迫性或非自愿的性行为与性接触永远�
 export const FORCED_COSTS = { strike: null, hazard_hit: null, spell: ["spent"], constraint: ["warn", "breach"] };
 const costOnly = e => !!e && Object.hasOwn(FORCED_COSTS, e.op) &&
   (!FORCED_COSTS[e.op] || FORCED_COSTS[e.op].includes(e.value));
+// 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
 export function forcedFault(o) {
   if (!forcedIds(o.acts).length) return "";
   // 单手共用一份赌注、效果和好感。只接收明确的代价，不允许通过其他档或成交回执奖励这次尝试。
@@ -105,8 +107,20 @@ export function forcedFault(o) {
       (Array.isArray(o.impacts) && o.impacts.some(x => x?.tier > 0))) return FORCED_RULE;
   return "";
 }
+// 仅供服务端在底线已拒绝判词后核账，不参加校验。免骰失败也可能写在 r_result.success，
+// 因此只认锁定项的完成结果，或 auto 的直接成功、check 的掷骰机会。
+export function blockedSuccess(o, locked) {
+  for (const tier of ["success", "great"]) {
+    if (locked.some(id => {
+      const act = o.acts?.[Number(id.slice(1)) - 1];
+      return act && outcomeAt(act, tier) === "done";
+    })) return tier;
+  }
+  return o.route === "auto" || o.route === "check" ? "success" : null;
+}
 export function actFault(acts, route) {
   const waits = new Map();
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   const tiers = route === "check" ? OUTCOMES : [forcedIds(acts).length ? "fail" : "success"];
   for (const [i, a] of acts.entries()) {
     const id = "A" + (i + 1);
@@ -141,6 +155,7 @@ export const droppedEffect = (item, original, reason, stage) => ({ item, origina
 
 // 只分离附加项，绝不补写主判定。保留清洗前的下标与原对象（包括前缀），供建案、预览和复核使用。
 export function splitEffects(raw, need) {
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   const o = unprefix(raw), forced = forcedIds(o.acts).length > 0;
   const dropped = [], origins = {};
   const fields = Object.fromEntries(Object.entries(raw).map(([k,v]) => [k.replace(/^[a-z]_/, ""), v]));
@@ -169,6 +184,7 @@ export function splitEffects(raw, need) {
       if (e.text !== undefined && !str(e.text)) return "d_text 须为字符串";
       if (e.ttl !== undefined && !Number.isInteger(e.ttl)) return "e_ttl 须为整数";
       if (e.act !== undefined && !str(e.act)) return "f_act 须是行动编号或空串";
+      // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
       if (forced && (key !== "fail" || !costOnly(e))) return "forced 仅允许 s_fail 中的代价，不能使用 " + e.op;
     });
   }
@@ -226,6 +242,7 @@ export function checkMainJudge(o, need, read) {
   if (need.touch || o.force != null) one(o.force, FORCE, "o_force");
   if (o.expr != null) one(o.expr, need.expressions, "l_expr");
   if (!Number.isSafeInteger(o.dc)) bad.push("q_dc 须为整数");
+  // 【安全底线·总策划 2026-12-30 加】强迫性性行为永远不得逞。这是唯一的程序侧内容兜底，不是玩法规则；除此之外程序不做任何内容判断，任何人不得仿照此处新增规则。
   const floor = forcedFault(o);
   if (floor) bad.unshift(floor);
   const actual = forcedIds(o.acts).length ? "fail" : "success";

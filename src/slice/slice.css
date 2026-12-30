@@ -361,6 +361,7 @@ html, body { margin: 0; height: 100%; background: #15110e; overflow: hidden; }
 .ui-new .sl-rd-st { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(2 * var(--u)) calc(16 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.5; color: var(--un-sub); }
 .ui-new .sl-rd-st span { min-width: 0; overflow-wrap: anywhere; }
 .ui-new .sl-rd-st.none { opacity: .7; }
+.ui-new small.sl-safety-floor { display: block; color: #aaa; font-size: 12px; line-height: 1.5; }
 .ui-new .sl-rd-st .nt { opacity: .8; }
 .ui-new .sl-rd-st .sl-rd-dice { flex: none; margin-left: calc(-8 * var(--u)); color: var(--un-ink, inherit); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ui-new .sl-rd-st b { flex: none; font-weight: 400; padding: 0 .5em; letter-spacing: .08em; }
