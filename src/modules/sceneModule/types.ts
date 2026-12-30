@@ -462,6 +462,7 @@ export interface TurnMenuState {
 }
 
 export interface Contract {
+  allowEscape?: boolean;
   levelContext?: { chapter:number; variants?:Record<string,string>; nonLevelPartyIds?:string[]; variantWhen?:Array<{entityId:string;variant:string;when:Cond|Expr}>; chaptersByBeat?:Array<{fromBeat:number;chapter:number}> };
   meta: {
     id: string;
@@ -543,6 +544,7 @@ export interface AuditEntry {
 }
 
 export interface SceneState {
+  freeTurns?: import('./freeTurn').TurnReceipt[];
   version: 1;
   contractId: string;
   contractVersion: number;

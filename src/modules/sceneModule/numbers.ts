@@ -8,7 +8,7 @@ import combatPack from '../../../mod-kit/numbers-combat.json';
 import progressPack from '../../../mod-kit/numbers-progress.json';
 import runtimePack from '../../../mod-kit/numbers-runtime.json';
 import assistPack from '../../../mod-kit/numbers-assist.json';
-import { mergeNumberPacks, validateAgainstRegistry } from './numbersRegistry';
+import { mergeNumberPacks, validateAgainstRegistry, type DYNAMIC_LOSE_OUTCOMES } from './numbersRegistry';
 
 const numError = (code: string, message: string): Error => Object.assign(Error(`[${code}] ${message}`), { code });
 
@@ -116,8 +116,11 @@ export function applyGameNumbers(patch: unknown): void {
 }
 
 /** 回合制点招（合同 meta.playMode=turn_menu）的配置：招式档位、补位招、场合招、装配锁定与敌方意图显示开关等。回合制各处一律经这里读，不直接摸 JSON。 */
-export type TurnMenuConfig = typeof GAME_NUMBERS.combat.turnMenu;
-export const turnMenuConfig = (): TurnMenuConfig => GAME_NUMBERS.combat.turnMenu;
+// JSON 的字符串类型按冷启动和热改均已校验的枚举收窄。
+export type TurnMenuConfig = typeof GAME_NUMBERS.combat.turnMenu & {
+  dynamicBattle: { loseOutcome: typeof DYNAMIC_LOSE_OUTCOMES[number] };
+};
+export const turnMenuConfig = (): TurnMenuConfig => GAME_NUMBERS.combat.turnMenu as TurnMenuConfig;
 
 const numbersValidators: Array<() => string[]> = [];
 /** 模块在加载时登记自己的数值体检（读 GAME_NUMBERS，返回错误列表，空 = 通过）；applyGameNumbers 合并后逐个跑。 */

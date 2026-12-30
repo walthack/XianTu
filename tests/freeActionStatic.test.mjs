@@ -35,9 +35,11 @@ test('冻结文件不被 freeAction 引用写入：freeAction/** 只读导入 ru
   }
 });
 
-test('T31 剧情死亡不被拦截：必须活着的读取只在 protect.ts，且只被 freeAction 自己的结算/闸门引用（共用写入与守卫零引用）', () => {
+test('T31 剧情死亡不被拦截：自由行动与主动战各自读取保护名单（共用写入与守卫零引用）', () => {
   const consumers = files.filter(f => /protectedForbids|protectedCapFor|lifeFloorFor|isMustSurvive/.test(source(f))).sort();
   assert.deepEqual(consumers, ['actorStatus.ts', 'gates.ts', 'protect.ts', 'settle.ts']);
+  const readers = ['scenarioMods/freeAction/protect.ts', 'sceneModule/contracts/provokedContract.ts'];
+  for (const f of readers) assert.match(readFileSync(new URL(`../src/modules/${f}`, import.meta.url), 'utf8'), /getRegistryMustSurvive\(/, f);
   const shared = ['modules/sceneModule/host/injuries.ts', 'modules/scenarioMods/runtime.ts', 'modules/sceneModule/host/writeback.ts', 'modules/scenarioMods/canonGuard.ts', 'modules/scenarioMods/fixedEndingNarratives.ts'];
   for (const f of shared) assert.doesNotMatch(readFileSync(fileURLToPath(new URL(`../src/${f}`, import.meta.url)), 'utf8'), /from\s+['"][^'"]*protect['"]|mustSurvive|MustSurvive/, f);
 });
