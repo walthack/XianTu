@@ -288,6 +288,37 @@ test('构建的素材锁可以独立使用，过期的部署锁不能遮掉首�
     assert.deepEqual(floorRows(p), blocked)
   })
 
+  for (const [tier, first] of [
+    ['success', success],
+    ['great', completed('fail', greatOnly)],
+    [null, null],
+  ]) test('壳 · 撤回后原样重发命中缓存，新卡、结果和核账一致：' + (tier || '模型自主失败'), async () => {
+    const answer = failedContact(failure, [{ op: 'strike', target: '程宗扬', value: 'counter' }])
+    const p = await page(first ? [first, answer] : [{ ...answer, blockedTier: 'success' }])
+    await p.T.act(T3.input)
+    const previous = p.T.st.card.actionId
+    await p.T.resolve('abandon')
+    assert.equal(p.T.st.draft, T3.input)
+    const [entry] = Object.values(p.saved().judgeCache)
+    if (!tier) assert.equal(Object.hasOwn(entry, 'blockedTier'), false, '自主失败保留旧缓存格式')
+    await p.T.act(p.T.st.draft)
+    const current = p.T.st.card.actionId
+    assert.notEqual(current, previous)
+    assert.equal(p.saved().pending.judge.cached, true)
+    assert.equal(p.state.calls, first ? 2 : 1)
+    assert.equal(p.html().includes(marker), !!tier)
+    await p.T.resolve('roll')
+    await p.settle()
+    const result = p.T.st.view.feed.find(x => x.t === 'result' && x.actionId === current)
+    assert.equal(result.safetyFloorIntervened, tier ? true : undefined)
+    assert.equal(p.html('sc-box').includes(marker), !!tier)
+    const rows = (p.saved().actions[current].reconcile || []).filter(x => x.item === 'safetyFloor')
+    assert.deepEqual(rows.map(x => [x.original, x.reason]), tier ? [[tier, '安全底线介入']] : [])
+    const audits = p.audits().map(a => [a.actionId, a.reconcile.filter(x => x.item === 'safetyFloor')])
+    const expected = tier ? blocked : []
+    assert.deepEqual(audits, [[previous, expected], [current, expected]], '撤回和重发各自核账')
+  })
+
   test('壳 · 重判失败仍有附加项错误，回退时同时保留丢弃项和一次介入', async () => {
     const rejected = { ...failure, p_impacts: [{ a_id: 'su_daji', b_tier: 2, c_ev: T3.input }] }
     const p = await page([success, rejected])

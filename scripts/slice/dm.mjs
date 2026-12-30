@@ -2020,12 +2020,14 @@ export function createDm(deps) {
       return { J, all, issues: [...new Set(drops.map(x => x.item + " " + x.reason))] };
     };
     const hit = !revision && !deps.disableJudgeCache && S.judgeCache[key];
-    // 缓存只保存原票。复用前重过同一套校验，分离出的坏效果不会随读档恢复。
+    // 复用原票前重过同一套校验，分离出的坏效果不会随读档恢复。
     const cached = hit && typeof hit.raw === "string" ? parseModelJson(hit.raw) : null;
     const kept = cached ? vet(cached) : null;
     if (kept && !kept.bad && JSON.stringify(cached) === JSON.stringify(hit.parsed) &&
         kept.J.understanding === "readable" && kept.all.list.length === 1 && !kept.all.list[0].plan.unstable) {
       info.cached = true; info.used = hit.used; info.raw = hit.raw;
+      // 只恢复服务端另存的介入档位，不采信模型原票中的同名字段。旧缓存缺此字段时不补标。
+      if (hit.blockedTier === "success" || hit.blockedTier === "great") info.blockedTier = hit.blockedTier;
       return { J: kept.J, all: kept.all, parsed: cached, info, cache: null };
     }
     const t0 = Date.now();
@@ -2077,7 +2079,10 @@ export function createDm(deps) {
     info.ms = Date.now() - t0;
     if (parsed) judgeFails.delete(S.id);
     else { const f = judgeFails.get(S.id); info.failStreak = f && f.key === key ? f.n + 1 : 1; judgeFails.set(S.id, { key, n: info.failStreak }); info.fault = fault; }
-    return { J: got ? got.J : null, all: got ? got.all : null, parsed, info, cache: parsed && !deps.disableJudgeCache ? { key, entry: { parsed, raw: info.raw, used: info.used } } : null }; // 缓存条目交给调用方写进副本，随这一步一起落盘
+    // 缓存条目交给调用方写进副本，随这一步一起落盘。
+    const cache = parsed && !deps.disableJudgeCache ? { key, entry: { parsed, raw: info.raw, used: info.used } } : null;
+    if (cache && info.blockedTier) cache.entry.blockedTier = info.blockedTier;
+    return { J: got ? got.J : null, all: got ? got.all : null, parsed, info, cache };
   }
 
   // 作家：只收演出单。流式；失败退回结算条目直出。作家正文不进账本，只留一小段给下回合解指代。
