@@ -593,3 +593,18 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 - `leverage` 是标签列表，`hintTextId` 指向包内正文。窗口 `windows[]` 含 `id`、`actorId`、`closedTextId` 和 `closedWhen`。任一完成事实、线收束、死亡或权威缺席即可关闭，文案只说明事情已过去。路径回执或人物线 `setReceipt` 可用 `windowId` 关联。已完成消费事件的算已兑现，其他回执在关窗后过期，原始记录留存。
 - 关系筹码动作的 `visibleWhen` 只读数字 `favor.<id>`、身份、持有物、在队和路径回执。内置源数据门槛写数值引用，如 `"value": "affinity.tiers.trusted.0"`。PR-H 首次加入真实门槛时须同步扩展 `sync-builtin-mods.mjs`，生成数字并测试与配置一致。当前动作校验只接受解析后的数值，不能用档名做大小比较。
 - 关系筹码只能提供准备、路径回执、记忆、玩家情报或物品转移。必经拍去掉这些动作和依赖它们的准备后，必须还能从空准备走到完成。跨拍承诺用回执，同组互斥选项放在同一事件。
+
+## 2026-12-30 拍后果 publicResult
+
+`manifest.publicResults` 是可选的 JSON 文件列表。每份文件存登记行数组，每行只有 `eventId` 和 `key`。事件须属于该国家线。短名、所属包、状态文案和命名空间在 `src/modules/contentPacks/publicResultNamespaces.json` 统一授权。唐包只可用 `pledge`、`rebuff`、`petition`。PR 1 只保留权限，不登记实际事件，空表不改变 catalog。
+
+在该事件的 `consequences` 中，给每个能结拍的动作和结果组合各写一项。各项共用本事件登记的短名。下面仅示意字段。
+
+```json
+{"kind":"publicResult","key":"pledge","actionId":"submit","outcome":"success","value":true,"textKey":"example.filed"}
+```
+
+- `outcome` 按引擎的 `success`、`partial`、`failure` 填写。主动辞让是独立的动作，可以执行成功并写 `false`。准备动作和不结拍的尝试不登记。不得附加 `when` 或任意写入路径。
+- `value` 必须是布尔值。`textKey` 指向包内正文表的非空原因。编译器核对事件、动作、出口覆盖、文案和授权，生成 `catalog.publicResults`。同一短名不能授权给多个事件。
+- 玩家记录调用 `publicResultViews(runtime, 'tang')` 取已结拍的动作、结果、已办／未办和原因。未发生时不显示。条件只读 `flags.branch.tangPublic.<短名>`，实际存储为扁平布尔键，不能从自由输入、任务线或普通效果写入。
+- 判档和开祭前按事件与业务键核账。缺键只从跨关回执或同事件已结拍的最后一次动作恢复。缺少证据或回执矛盾时报 `PublicResultError`，不推断玩家拒绝。发布后不要改用已有短名表达另一件事。

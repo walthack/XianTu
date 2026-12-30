@@ -11,6 +11,7 @@
  *   接入一种新效果 = 在 questLines 效果白名单登记字段 + 在这里加 {validate, apply} 处理器（数值走配置）。
  * - 数值全部读配置：单次好感上限 freeAction.affinity.perBeatCap；重大回应门槛与显著度下限 lineBonds.majorResponse。
  */
+import { assertOrdinaryFlag } from '../contentPacks/publicResults';
 import type { SaveData } from '@/types/game';
 import type { ScenarioModEvent, ScenarioPlayerCompletionEffects } from './schema';
 import type { ScenarioInventorySettlement } from './inventoryTransactions';
@@ -77,7 +78,10 @@ export const LINE_EFFECT_HANDLERS: Record<string, Handler> = {
     },
   },
   setReceipt: { apply: (e, c) => { (c.effects.pathReceipts ||= []).push({ receiptId: e.receiptId, ...(e.windowId && { windowId: e.windowId }), sourceEventId: c.event.id, choiceId: c.actionId, mutexGroupId: e.mutexGroupId || e.receiptId, dimension: 'method', label: c.beatObjective, consumeAtEventIds: e.consumeAtEventIds }); } },
-  setState: { apply: (e, c) => { c.r.flags[e.stateId] = e.value; } },
+  setState: {
+    validate: e => assertOrdinaryFlag(e.stateId),
+    apply: (e, c) => { assertOrdinaryFlag(e.stateId); c.r.flags[e.stateId] = e.value; },
+  },
   // 身份账（身份账设计稿 §3.4）：eventId 取本拍 event.id，与规则表同一组函数，同一 (eventId, op) 幂等。
   identityGrant: {
     validate: e => { for (const id of [e.identityId, e.redirectIdentityId]) if (id !== undefined && !playerIdentityDef(id)) throw Error(`unknown identity ${id}`); },

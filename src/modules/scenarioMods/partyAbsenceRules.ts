@@ -4,6 +4,7 @@
  * 状态来源（任一处明确写出即算）：flags['character.<slug>.status']、sceneLedger.actors 里同 characterId 的记录、分歧账 characterStates。
  * 缺值不算：没写状态就按存活/在场处理。
  */
+import { assertOrdinaryFlag } from '../contentPacks/publicResults';
 import rulesJson from '../../../mod-kit/party-absence-rules.json';
 import { orderedDoneEventIds, playerLedgerRules } from './playerLedgerRules';
 
@@ -190,6 +191,8 @@ export function repairFateStatuses(runtime: unknown): number {
   for (const rule of partyAbsenceRules().fateStatuses ?? []) {
     if (!done.has(rule.eventId)) continue;
     // 只有旧标记、没有状态的旧档（原来靠标记出按钮）：清标记前记下，按分支补状态。两样都没有的档不动。
+    assertOrdinaryFlag(rule.branchFlag);
+    rule.clearFlags?.forEach(assertOrdinaryFlag);
     const marked = (rule.clearFlags ?? []).some(key => flags[key] === true);
     for (const key of rule.clearFlags ?? []) delete flags[key];
     const key = characterStatusFlag(rule.characterId);

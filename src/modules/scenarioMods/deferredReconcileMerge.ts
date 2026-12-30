@@ -1,3 +1,4 @@
+import { isReservedResultFlag } from '../contentPacks/publicResults';
 import { cloneDeep, get, set } from 'lodash';
 import type { SaveData } from '@/types/game';
 
@@ -28,7 +29,7 @@ export function mergeDeferredReconcileResult(
 
   let changed = false;
   for (const path of changedLeafPaths(baselineRuntime.flags || {}, isolatedRuntime.flags || {})) {
-    if (!path.length) continue;
+    if (!path.length || isReservedResultFlag(path.join('.'))) continue;
     set(currentRuntime.flags, path, cloneDeep(get(isolatedRuntime.flags, path)));
     changed = true;
   }

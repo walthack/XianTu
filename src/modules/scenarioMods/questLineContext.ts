@@ -1,3 +1,4 @@
+import { assertOrdinaryFlag } from '../contentPacks/publicResults';
 import {QUEST_LINES,lineConditionMet,type LineContext,type LineState} from './questLines';
 import {affinityOf,runtimeEntityId} from './ledger/affinityIdentity';
 import {namingChapter} from './ledger/naming';
@@ -58,7 +59,7 @@ export function clearStaleQuestLineExpiry(save:any){
 export function expireQuestLineWindows(save:any){
  clearStaleQuestLineExpiry(save);
  const r=save.世界.状态.剧本模组,ctx=questLineContext(save),state=r.questLineState||={version:1,receipts:{}};
- for(const line of QUEST_LINES)for(const b of line.beats){if(state.receipts[b.id]||state.closedLines?.[line.id]!==undefined)continue;const close=(line.closeWhen&&lineConditionMet(line.closeWhen,ctx))||(b.closeWhen&&lineConditionMet(b.closeWhen,ctx));if(close){const first=state.expired?.[b.id]===undefined;(state.expired||={})[b.id]=r.worldTurn;r.activeEventIds=r.activeEventIds.filter((id:string)=>id!==b.eventId);if(first)for(const e of b.onExpire||[])if(e.kind==='setState')r.flags[e.stateId]=e.value;}}
+ for(const line of QUEST_LINES)for(const b of line.beats){if(state.receipts[b.id]||state.closedLines?.[line.id]!==undefined)continue;const close=(line.closeWhen&&lineConditionMet(line.closeWhen,ctx))||(b.closeWhen&&lineConditionMet(b.closeWhen,ctx));if(close){const first=state.expired?.[b.id]===undefined;(state.expired||={})[b.id]=r.worldTurn;r.activeEventIds=r.activeEventIds.filter((id:string)=>id!==b.eventId);if(first)for(const e of b.onExpire||[])if(e.kind==='setState'){assertOrdinaryFlag(e.stateId);r.flags[e.stateId]=e.value;}}}
 }
 /** Preserve an authored optional stop until completion or an explicit departure; never require doing it. The stop is declared by the line entry or by the beat's own requirement naming the finished event. */
 export function deferOptionalDeparture(save:any,eventId:string):boolean {

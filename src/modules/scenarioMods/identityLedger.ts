@@ -5,6 +5,7 @@
  * 写入只由代码执行：按规则表「事件 → 身份」扫描已完成事件，幂等同步；模型不能写。
  * 类型不进 RuntimeState（冻结的 runtime.ts），读写处局部收窄，同 updateAcquaintanceLedger。
  */
+import { PublicResultError } from './publicResults';
 import { orderedDoneEventIds, playerLedgerRules, type IdentityGrantRule, type PlayerLedgerRules } from './playerLedgerRules';
 import { syncLineOutcomes } from './lineOutcomes';
 import { syncProgressDeadlines } from './progressDeadlines';
@@ -141,7 +142,7 @@ export function syncPlayerIdentities(runtime: unknown, opts: SyncPlayerLedgerOpt
 }
 
 /**
- * 身份＋收束档一起同步，失败记 LCQ-SAV-023 不抛，不阻断回合；
+ * 身份＋收束档一起同步。公开结果缺证据时须报错，其他失败记 LCQ-SAV-023 不阻断回合；
  * 进度期限锁存在这个 try/catch 之外另调一次（补充设计稿 2026-10-26 §4.4），自带 try/catch 记 LCQ-SAV-027，两边互不连坐。返回改动条数之和。
  */
 export function syncPlayerLedgers(runtime: unknown, opts: SyncPlayerLedgerOptions = {}): number {
@@ -149,6 +150,7 @@ export function syncPlayerLedgers(runtime: unknown, opts: SyncPlayerLedgerOption
   try {
     changed = syncPlayerIdentities(runtime, opts) + syncLineOutcomes(runtime, opts);
   } catch (error) {
+    if (error instanceof PublicResultError) throw error;
     // 账本同步失败不阻断回合，带码写持久日志；同步幂等，下回合或读档补记
     logError('LCQ-SAV-023', error, { detail: { stageId: (runtime as { modId?: unknown } | null)?.modId, backfilled: Boolean(opts.backfilled) } });
   }
