@@ -6811,6 +6811,19 @@
           "features": [],
           "country": "唐"
         },
+        "lyg.shituolin_endgame": {
+          "id": "lyg.location.daming_palace",
+          "name": "大明宫",
+          "description": "唐国皇宫，清思殿为皇帝日常议事所在",
+          "type": "城池",
+          "continentId": "liuchao.continent.zhongzhou",
+          "coordinates": {
+            "x": 3159,
+            "y": 2767
+          },
+          "features": [],
+          "country": "唐"
+        },
         "lyg.shixiang_ambush": {
           "id": "lyg.location.daming_palace",
           "name": "大明宫",
@@ -6828,6 +6841,7 @@
       "authoritySource": "mod-kit/entity-catalog/locations.json",
       "migratedFrom": [
         "src/modules/scenarioMods/builtins/data/lyg.ganlu_bian.json#canon.locations[id=lyg.location.daming_palace]",
+        "src/modules/scenarioMods/builtins/data/lyg.shituolin_endgame.json#canon.locations[id=lyg.location.daming_palace]",
         "src/modules/scenarioMods/builtins/data/lyg.shixiang_ambush.json#canon.locations[id=lyg.location.daming_palace]"
       ]
     },
@@ -30459,13 +30473,35 @@
       "definition": {
         "id": "lyg.location.shangshenguan",
         "name": "上清观",
-        "description": "长安坊内的上清观，与洛都北邙山上清观为不同地点。",
+        "description": "长安坊内的道观，清幽肃穆，是道门诸宗在唐都往来议事、太乙真宗留守门人栖身之所。位于长安城内，与洛都北邙山上清观为不同地点。",
         "type": "城池",
+        "continentId": "liuchao.continent.zhongzhou",
+        "coordinates": {
+          "x": 3159,
+          "y": 2767
+        },
+        "features": [],
         "country": "唐"
       },
-      "stageVariants": {},
+      "stageVariants": {
+        "lyg.shituolin_endgame": {
+          "id": "lyg.location.shangshenguan",
+          "name": "长安上清观",
+          "description": "长安坊内的道观，清幽肃穆，是道门诸宗在唐都往来议事、太乙真宗留守门人栖身之所。位于长安城内，与洛都北邙山上清观为不同地点。",
+          "type": "城池",
+          "continentId": "liuchao.continent.zhongzhou",
+          "coordinates": {
+            "x": 3159,
+            "y": 2767
+          },
+          "features": [],
+          "country": "唐"
+        }
+      },
       "authoritySource": "mod-kit/entity-catalog/locations.json",
-      "migratedFrom": []
+      "migratedFrom": [
+        "src/modules/scenarioMods/builtins/data/lyg.shituolin_endgame.json#canon.locations[id=lyg.location.shangshenguan]"
+      ]
     },
     {
       "id": "liuchao.location.linzhi",

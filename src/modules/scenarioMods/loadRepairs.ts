@@ -1,4 +1,4 @@
-import { backfillAbsenceActionMounts } from './absenceVariants';
+import { backfillAbsenceActionMounts, mountAbsenceActionsOnMod } from './absenceVariants';
 import promptLayers from '../../../mod-kit/prompt-layers.json';
 import sacredFruit from './builtins/data/lyl.taiquan_sacred_fruit.json';
 import { normalizeLocationCountry } from './locationCountry';
@@ -16,7 +16,7 @@ import jiangzhouRetreat from './builtins/data/lyl.jiangzhou_retreat.json';
  */
 import { injuryStore } from '@/modules/sceneModule/host/injuries';
 import { syncStoryStatuses } from './freeAction/bingGu';
-import { syncPartyRejoinActions } from './partyRejoinActions';
+import { contractHash, syncPartyRejoinActions } from './partyRejoinActions';
 import { syncPlayerLedgers } from './identityLedger';
 import { repairFateStatuses } from './partyAbsenceRules';
 import { repairPartyStandby } from './partySwapRules';
@@ -33,7 +33,8 @@ import { stampCharacterPhases } from './characterPhases';
 import { backfillSharedExperienceSuppress } from './sharedExperienceBackfill';
 import stage01 from './builtins/data/lcq.stage_01.json';
 import { CONTENT_PACKS } from '../contentPacks';
-import { advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
+import type { ScenarioModEvent } from './schema';
+import { migrateBatch6TextContracts, advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
 import stage03 from './builtins/data/lcq.stage_03.json';
 import stage04b from './builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json';
 import stage05b from './builtins/data/lcq.stage_05b.json';
@@ -57,6 +58,8 @@ import taiquanExpedition from './builtins/data/lyl.taiquan_expedition.json';
 import luoyangCoup from './builtins/data/lyl.luoyang_coup.json';
 import shixiangAmbush from './builtins/data/lyg.shixiang_ambush.json';
 import ganluBian from './builtins/data/lyg.ganlu_bian.json';
+import shituolinEndgame from './builtins/data/lyg.shituolin_endgame.json';
+import { CANON_RAIL_PROFILES } from './canonRail';
 import { refreshAlgaeContract, syncPersistentLineEntries } from './persistentLineEntries';
 import { clearStaleQuestLineExpiry } from './questLineContext';
 import { canonicalizeKeyItemEntries, keyItemGrantSources } from './keyItems';
@@ -339,6 +342,42 @@ export function backfillRelationshipFirstSeenYears(save: any): void {
   }
 }
 
+// 先由冻结的双哈希迁移核对旧合同，再补齐它未复制的在场与物品定义。绝不追发物品。
+function repairPalaceContracts(rt: any) {
+  if (rt?.modId !== hanPalaceEndgame.manifest.id || !Array.isArray(rt.events)) return;
+  for (const event of rt.events) {
+    const source = hanPalaceEndgame.scenario.events.find(e => e.id === event?.id) as ScenarioModEvent | undefined;
+    if (!source?.playerCompletionContract || !event.playerCompletionContract) continue;
+    if (!migrateBatch6TextContracts({ events: [event], eventActionStates: rt.eventActionStates }, [source])) {
+      // 正式内置关另有一份已挂缺席动作的合同。未挂载和已挂载的进度不能混用。
+      const revision = CONTENT_PACKS.contractRevisions?.find(r => r.eventId === event.id);
+      const savedHash = contractHash(event.playerCompletionContract);
+      const prior = revision?.priorFrom === savedHash;
+      const pair = prior ? { from: savedHash, to: revision.to } : revision?.absenceMount;
+      if (!pair || ![pair.from, pair.to].includes(savedHash)) continue;
+      const latest = structuredClone(source.playerCompletionContract);
+      if (!prior) mountAbsenceActionsOnMod({ scenario: { events: [{ id: source.id, playerCompletionContract: latest }] } });
+      if (contractHash(latest) !== pair.to) continue;
+      event.playerCompletionContract = latest;
+      const state = rt.eventActionStates?.[event.id];
+      if (state?.contractHash === pair.from) state.contractHash = pair.to;
+    }
+    // 旧合同迁移会复制未定义的 presentation，JSON 往返后该键应保持缺省。
+    if (event.presentation === undefined) delete event.presentation;
+    for (const action of source.playerCompletionContract.actions) {
+      if (!action.requiresPresentCharacterIds?.length) continue;
+      const cast = new Set<string>(event.relatedCharacterIds || []);
+      for (const id of action.requiresPresentCharacterIds ?? []) if (source.relatedCharacterIds?.includes(id)) cast.add(id);
+      event.relatedCharacterIds = [...cast];
+      for (const transfer of action.outcomeEffects?.success?.inventoryTransfers ?? []) {
+        if (!rt.canon || rt.canon.items?.some((item: any) => item.id === transfer.itemId)) continue;
+        const item = catalogItem(transfer.itemId, rt.modId);
+        if (item) (rt.canon.items ??= []).push(item);
+      }
+    }
+  }
+}
+
 export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyStatuses: string[]; identitiesBackfilled: number; itemReceiptsBackfilled: number } {
   removeDerivedRelationshipMemories(save);
   migrateTrainingCapNone(save);
@@ -362,6 +401,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   const fates = repairFateStatuses(rt);
   if (fates) debugLog('save', `读档改正生死状态：${fates} 人`, { modId: rt.modId, fixed: fates });
   // 旧档缺作者后补的自由输入短语（s01_01）：只补缺失或已被取代的旧快照，见 backfillMissingIntentMatch。
+  repairPalaceContracts(rt);
+  repairPalaceContracts(save?.系统?.扩展?.mapEntryResume?.runtime);
   repairReport8091Route(rt);
   repairHanLuoduRoute(rt);
   repairTaiquanCrater(rt);
@@ -374,6 +415,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   stampCharacterPhases(save);
   if (suppressed) debugLog('save', `读档补「共历加分已停发」标记：${suppressed} 拍`, { modId: rt.modId, fixed: suppressed });
   backfillBeatConsequences(save);
+  // 唐线终关三拍：要在下面的账本同步（syncPlayerLedgers）之前补进旧档的事件表。
+  syncPackRailBeats(save);
   backfillEventSkipWhen(rt);
   backfillArrivalLocation(rt);
   backfillStage07EventLocation(rt);
@@ -526,6 +569,64 @@ export function backfillBeatConsequences(save: any): number {
   }
   if (applied) debugLog('save', `读档补「拍后果」：${applied} 条`, { modId: rt.modId, applied });
   return applied;
+}
+
+/**
+ * 内容包后来挂进内置关主轨的拍（现在只有唐线终关 _15 之前的三拍：上清观定议、宣平坊阻僧、大明宫廷议呈请，唐线结局判定 PR 2）。
+ * 旧档把终关事件表烘焙进了存档，主轨只认存档里有的拍（canonRail.ts getCanonRailProfile），不补就看不到新拍。读档时对还在这一关的档：
+ * 1. 新拍排在某个未结算的主轨拍之前、存档里没有的：补事件、挂章、补它引用的关内地点与人物；后面那一拍已激活的先撤下，换成最靠前的新拍。
+ *    后面的主轨拍都已结算（或已点下、等入账）的不补——那一段旧版没有这三拍，怎么处理归判档迁移（PR 3）。
+ * 2. 存档里已有、还没结算的：合同或拍后果和内容包现值不同就换成现值（准备进度由引擎按合同变更重置），免得改过公开结果绑定后旧档这一拍一直报「与注册表不符」。
+ * 从本关进了地图支线的档，出发关整份暂存在 系统.扩展.mapEntryResume.runtime，一并处理。不补记完成，不写公开结果。返回补入与换新的拍数。
+ */
+const PACK_RAIL_BEAT_STAGES: any[] = [shituolinEndgame];
+export function syncPackRailBeats(save: any): number {
+  let changed = 0;
+  for (const rt of [save?.世界?.状态?.剧本模组, save?.系统?.扩展?.mapEntryResume?.runtime]) {
+    const stage = PACK_RAIL_BEAT_STAGES.find(item => item.manifest.id === rt?.modId);
+    const order = CANON_RAIL_PROFILES.find(profile => profile.modId === rt?.modId)?.orderedEventIds;
+    if (!stage || !order || !Array.isArray(rt.events)) continue;
+    const settled = (id: string) => rt.completedEventIds?.includes(id) || rt.offscreenResolvedEventIds?.includes(id)
+      || rt.eventActionStates?.[id]?.readyAtTurn !== undefined;
+    const added: string[] = [];
+    for (const overlay of CONTENT_PACKS.overlays.filter(item => item.stageId === rt.modId)) {
+      for (const source of overlay.events as any[]) {
+        const at = order.indexOf(source.id);
+        if (at < 0) continue;
+        const saved = rt.events.find((event: any) => event?.id === source.id);
+        if (saved) {
+          if (settled(source.id) || ['playerCompletionContract', 'consequences'].every(key => JSON.stringify(saved[key]) === JSON.stringify(source[key]))) continue;
+          saved.playerCompletionContract = structuredClone(source.playerCompletionContract);
+          saved.consequences = structuredClone(source.consequences);
+          changed++;
+          continue;
+        }
+        const later = order.slice(at + 1).filter(id => rt.events.some((event: any) => event?.id === id));
+        if (!later.some(id => !settled(id))) continue;
+        rt.events.push(structuredClone(source));
+        added.push(source.id);
+        for (const [key, ids] of [['locations', [source.locationId]], ['characters', source.relatedCharacterIds || []]] as const) {
+          for (const id of ids) {
+            const entry = id && stage.canon[key].find((item: any) => item.id === id);
+            if (entry && Array.isArray(rt.canon?.[key]) && !rt.canon[key].some((item: any) => item?.id === id)) rt.canon[key].push(structuredClone(entry));
+          }
+        }
+      }
+      for (const [chapterId, ids] of Object.entries(overlay.chapterBindings || {})) {
+        const chapter = (rt.chapters || []).find((item: any) => item?.id === chapterId);
+        if (chapter) chapter.eventIds = [...new Set([...(chapter.eventIds || []), ...ids.filter(id => added.includes(id))])];
+      }
+    }
+    if (!added.length) continue;
+    changed += added.length;
+    // 主轨一次只激活最靠前的未结算拍：旧档里已激活的后一拍撤下，等新拍走完由引擎照常激活。
+    const next = order.find(id => rt.events.some((event: any) => event?.id === id) && !settled(id));
+    if (next && added.includes(next) && Array.isArray(rt.activeEventIds) && rt.activeEventIds.some((id: string) => order.indexOf(id) > order.indexOf(next))) {
+      rt.activeEventIds = [...rt.activeEventIds.filter((id: string) => order.indexOf(id) < order.indexOf(next)), next];
+    }
+    debugLog('save', `读档补内容包主轨拍：${added.length} 拍`, { modId: rt.modId, added });
+  }
+  return changed;
 }
 
 /**

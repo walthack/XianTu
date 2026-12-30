@@ -470,6 +470,7 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
           }
         }
       }
+      const registration = (options.publicResults ?? CONTENT_PACKS.publicResults)?.find(d => d.eventId === entity.id);
       if (entity.playerCompletionContract !== undefined) {
         const contractPath = `${entity.__path}.playerCompletionContract`;
         if (!isRecord(entity.playerCompletionContract)) {
@@ -489,8 +490,10 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
           if (contract.settleBy !== undefined && (contract.settleBy !== 'outcome' || !Array.isArray(contract.actions) || contract.actions.length !== 1)) {
             add(`${contractPath}.settleBy`, 'invalid_value', 'settleBy must be "outcome" and requires exactly one action.');
           }
-          if (!Array.isArray(contract.actions) || contract.actions.length < 1 || contract.actions.length > 8) {
-            add(`${contractPath}.actions`, 'invalid_range', 'playerCompletionContract.actions must contain 1 to 8 actions.');
+          const limits = GAME_NUMBERS.story.completionActionLimits;
+          const maxActions = registration ? limits.publicResult : limits.standard;
+          if (!Array.isArray(contract.actions) || contract.actions.length < 1 || contract.actions.length > maxActions) {
+            add(`${contractPath}.actions`, 'invalid_range', `playerCompletionContract.actions must contain 1 to ${maxActions} actions.`);
           } else {
             const actionIds = new Set<string>();
             const grantedPreparationIds = new Set<string>();
@@ -868,7 +871,6 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
       }
       const resultEvent = entity as unknown as ScenarioModEvent;
       const resultRows = resultBindings(resultEvent);
-      const registration = (options.publicResults ?? CONTENT_PACKS.publicResults)?.find(d => d.eventId === entity.id);
       if (resultRows.length || registration) {
         if (!registration || !isRecord(input.manifest) || registration.stageId !== input.manifest.id
           || registration.bindings.length !== resultRows.length
@@ -1365,7 +1367,20 @@ function validateRelationSlots(events: unknown, add: AddIssue): void {
   const relation = new Set<Record<string, unknown>>();
   const receipts = new Set<string>();
   const ordinary = new Set<string>();
-  for (const { event, written } of groups) {
+  for (const { event, written, actions, path } of groups) {
+    for (const r of written) {
+      if (r.redeemedFactId === undefined) continue;
+      const gatedBy = (a: Record<string, unknown>, key: string) =>
+        conditions(a).some(c => c.path === key && c.operator === 'eq' && c.value === true);
+      const issuer = actions.find(a => a.id === r.choiceId);
+      const consumer = groups.some(g => Array.isArray(r.consumeAtEventIds) && r.consumeAtEventIds.includes(g.event.id)
+        && g.actions.some(a => gatedBy(a, 'pathReceipts.' + r.receiptId)
+          && gatedBy(a, 'windowOpen.' + r.windowId)
+          && effects(a).some(e => records(e.playerKnowledge).some(f => f.factId === r.redeemedFactId))));
+      if (!r.windowId || !issuer || !gatedBy(issuer, 'windowOpen.' + r.windowId) || !consumer) {
+        add(path, 'relation_redemption', 'Optional receipt needs a window-gated issuer and a matching redemption fact.');
+      }
+    }
     const gatedEvent = records(event.conditions).some(c => String(c.path).startsWith('favor.'));
     for (const r of written) {
       if (typeof r.receiptId === 'string') (r.windowId || gatedEvent || event.questLineBeatId ? receipts : ordinary).add(r.receiptId);
@@ -1374,7 +1389,7 @@ function validateRelationSlots(events: unknown, add: AddIssue): void {
   // 跨关或人物线回执没有本关的普通来源证明，不能用作必经拍唯一的保底路径。
   const gated = (c: Record<string, unknown>) => {
     const path = String(c.path);
-    if (path.startsWith('favor.')) return true;
+    if (path.startsWith('favor.') || path.startsWith('windowOpen.')) return true;
     if (!path.startsWith('pathReceipts.')) return false;
     const id = path.slice('pathReceipts.'.length);
     return receipts.has(id) || !ordinary.has(id);
@@ -1406,6 +1421,7 @@ function validateRelationSlots(events: unknown, add: AddIssue): void {
       if (!relation.has(a)) return;
       for (const c of conditions(a)) {
         const parsed = parseLedgerPath(String(c.path));
+        if (parsed?.kind === 'windowOpen' && !parsed.invalid && c.operator === 'eq' && c.value === true) continue;
         if (parsed?.kind === 'identity' || parsed?.kind === 'party' || (parsed?.kind === 'item' && parsed.field === 'held')
           || (parsed?.kind === 'favor' && parsed.field !== 'tier' && typeof c.value === 'number')
           || (String(c.path).startsWith('pathReceipts.') && typeof c.value === 'boolean' && ['eq', 'neq'].includes(String(c.operator)))) continue;

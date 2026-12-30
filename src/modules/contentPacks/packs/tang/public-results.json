@@ -1,0 +1,14 @@
+[
+  {
+    "key": "pledge",
+    "eventId": "lyg.event.tang_taiyi_shangqing_visit"
+  },
+  {
+    "key": "rebuff",
+    "eventId": "lyg.event.tang_fanmi_daciensi_confront"
+  },
+  {
+    "key": "petition",
+    "eventId": "lyg.event.tang_daming_state_religion"
+  }
+]

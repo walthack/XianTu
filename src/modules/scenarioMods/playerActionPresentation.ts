@@ -21,7 +21,11 @@ export function resolveScopedPlayerLine(
   action: { id: string; label?: string; actionText?: string },
   storyMode?: string,
 ): string | undefined {
-  if (!isScopedPlayerPresentationEvent(event.id, storyMode)) return undefined;
+  // 增加窗口按钮后原单动作变成多动作。只取内容包明确登记的玩家句，不改变试玩范围或原动作身份。
+  if (!isScopedPlayerPresentationEvent(event.id, storyMode)) {
+    const hasWindow = event.playerCompletionContract?.actions.some(a => a.visibleWhen?.some(c => c.path.startsWith('windowOpen.')));
+    return hasWindow ? lookupScopedPlayerLine(event.id, action.id) : undefined;
+  }
   if ((event.playerCompletionContract?.actions.length || 0) > 1) return lookupScopedPlayerLine(event.id, action.id) || action.actionText;
   const explicitLine = event.presentation?.playerLine?.trim();
   if (explicitLine) return explicitLine;

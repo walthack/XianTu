@@ -359,7 +359,7 @@
                 <section class="info-card glass-panel">
                   <div class="card-header"><Handshake :size="20" class="header-icon"/> <h3>{{ t('结缘录') }}</h3></div>
                   <div class="relationship-list custom-scrollbar">
-                    <div v-for="npc in topRelationships" :key="npc.名字" class="relationship-row">
+                    <div v-for="{ npc, actorId, attitude, tier } in topRelationships" :key="actorId" class="relationship-row">
                       <div class="rel-main">
                         <div class="rel-name">{{ npc.名字 }}</div>
                         <div class="rel-meta">
@@ -369,8 +369,8 @@
                           <span class="rel-realm">{{ formatRealmDisplay(npc.境界) }}</span>
                         </div>
                       </div>
-                      <div class="rel-fav" :class="getFavorabilityClass(npc.好感度)" :title="getFavorabilityTierDesc(npc.好感度)">
-                        <span class="rel-fav-tier">{{ getFavorabilityTierName(npc.好感度) }}</span>
+                      <div class="rel-fav" :class="getFavorabilityClass(tier)" :title="attitude ?? tier.desc">
+                        <span class="rel-fav-tier">{{ attitude ?? tier.name }}</span>
                         <span class="rel-fav-value">{{ npc.好感度 }}</span>
                       </div>
                     </div>
@@ -515,7 +515,8 @@ import { formatCultivationSpeedBonus } from '@/utils/cultivationSpeedCalculator'
 import { calculateAgeFromBirthdate, type GameTime as LifespanGameTime } from '@/utils/lifespanCalculator';
 import { formatRealmWithStage } from '@/utils/realmUtils';
 import { isTavernEnv } from '@/utils/tavern';
-import { tierOf } from '@/modules/scenarioMods/affinityLadder';
+import { tierOf, type AffinityTier } from '@/modules/scenarioMods/affinityLadder';
+import { attitudeLabelOf } from '@/modules/scenarioMods/characterPhases';
 import type { DaoData, InnateAttributes, Inventory, Item, ItemQuality, MasteredSkill, NpcProfile, SaveData, TechniqueItem } from '@/types/game';
 import type { Origin, TalentTier, SpiritRoot } from '@/types';
 import {
@@ -743,38 +744,34 @@ const inventoryPreviewItems = computed<Item[]>(() => {
     .slice(0, 12);
 });
 
-const relationshipList = computed<NpcProfile[]>(() => {
-  const rel = relationships.value || {};
-  return Object.values(rel) as NpcProfile[];
-});
+// 读档时关系表已按角色 ID 重建，保留键供缺少角色ID字段的记录使用。
+const relationshipList = computed(() => Object.entries(relationships.value ?? {}));
 
 const relationshipCount = computed(() => relationshipList.value.length);
 
 const averageFavorability = computed(() => {
   if (relationshipList.value.length === 0) return 0;
-  const sum = relationshipList.value.reduce((acc, npc) => acc + npc.好感度, 0);
+  const sum = relationshipList.value.reduce((acc, [, npc]) => acc + npc.好感度, 0);
   return Math.round(sum / relationshipList.value.length);
 });
 
 const topRelationships = computed(() => {
-  return [...relationshipList.value].sort((a, b) => b.好感度 - a.好感度).slice(0, 10);
+  return [...relationshipList.value]
+    .sort(([, a], [, b]) => b.好感度 - a.好感度)
+    .slice(0, 10)
+    .map(([key, npc]) => {
+      const actorId = npc.角色ID || key;
+      return { npc, actorId, attitude: attitudeLabelOf(actorId, npc.好感度), tier: tierOf(npc.好感度) };
+    });
 });
 
-// 好感上色与档位名统一走 affinityLadder（曾写死 60/20/-20 三个魔数，与其它三处门禁互不相同）。
-// 八档压到既有四个色阶：负向三档共用 fav-low，陌路 neutral，相识 mid，正向三档共用 fav-high。
-const getFavorabilityClass = (favorability: number) => {
-  const { stance, id } = tierOf(favorability);
+// 专属态度只覆盖档名和提示，配色仍按全局好感阶梯。
+const getFavorabilityClass = ({ stance, id }: AffinityTier) => {
   if (stance === 'low') return 'fav-low';
   if (id === 'acquainted') return 'fav-mid';
   if (stance === 'high') return 'fav-high';
   return 'fav-neutral';
 };
-
-/** UI 是玩家唯一能看到阶梯的地方——显示档位名而非裸数字，否则 5 与 10 的区别对玩家不存在。 */
-const getFavorabilityTierName = (favorability: number) => tierOf(favorability).name;
-
-/** 档位描述取自配置 game-numbers.affinity.tierDesc；缺省则不显示。 */
-const getFavorabilityTierDesc = (favorability: number) => tierOf(favorability).desc;
 
 const isSpecialNpc = (npc: NpcProfile): boolean => {
   const ext = (npc as any)?.扩展 as any;

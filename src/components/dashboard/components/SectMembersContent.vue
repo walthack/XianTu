@@ -154,7 +154,7 @@
               </span>
               <span class="detail-item relation" :class="getRelationClass(member.relation)">
                 <Heart :size="12" />
-                {{ member.relation }}
+                {{ member.attitude ?? member.relation }}
               </span>
             </div>
           </div>
@@ -186,6 +186,7 @@
 
 <script setup lang="ts">
 import {entityName} from "@/modules/scenarioMods/namedEntities";
+import { attitudeLabelOf } from '@/modules/scenarioMods/characterPhases';
 import { ref, computed } from 'vue';
 import { useGameStateStore } from '@/stores/gameStateStore';
 import { useCharacterStore } from '@/stores/characterStore';
@@ -295,12 +296,13 @@ const sectMembers = computed(() => {
       const npcSect = entityName('faction',npc.势力归属 || npc.宗门 || '');
       return npcSect === playerSectName.value;
     })
-    .map(([name, npc]: [string, any]) => ({
-      id: name,
-      name: npc.名字 || name,
+    .map(([key, npc]: [string, any]) => ({
+      id: key,
+      name: npc.名字 || key,
       gender: npc.性别 || '男',
       position: npc.职位 || '弟子',
       realm: formatRealm(npc.境界),
+      attitude: attitudeLabelOf(npc.角色ID || key, npc.好感度),
       relation: getRelationText(npc.好感度),
       favorability: npc.好感度 || 50,
       isSelf: false,

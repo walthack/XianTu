@@ -3030,6 +3030,9 @@
     "lyg.event.shituolin_endgame_13_beat",
     "lyg.event.shituolin_endgame_title_daduhu",
     "lyg.event.shituolin_endgame_14_beat",
+    "lyg.event.tang_taiyi_shangqing_visit",
+    "lyg.event.tang_fanmi_daciensi_confront",
+    "lyg.event.tang_daming_state_religion",
     "lyg.event.shituolin_endgame_15_beat"
    ],
    "contracts": [
@@ -3183,6 +3186,49 @@
       "提前演出后续剧情"
      ],
      "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
+    },
+    {
+     "eventId": "lyg.event.tang_taiyi_shangqing_visit",
+     "mustReach": "程宗扬赴长安上清观会见太乙真宗留守代表谭长元与长青宗赵归真，就太乙真宗是否愿意随其出面扛旗一事形成明确结果。",
+     "completionEvidence": [],
+     "forbiddenInCanon": [
+      "提前下诏册立或裁定唐国国教",
+      "写死或重创鱼朝恩、观海、释特昧普",
+      "将上清观写成敌对封锁区或与上清观彻底决裂",
+      "把此处写成洛都北邙山的上清观",
+      "让元妙仙师露面",
+      "提前收走太皇太后体内的李辅国残魂",
+      "发生战斗或进入战斗结算",
+      "提前演出后续宣平坊、大明宫或庵堂审讯剧情"
+     ],
+     "allowedElaboration": "可补足上清观雪后清冷景象、赵归真居中圆场、贾文和点明佛道消长利害，以及谭长元守礼顾虑的对话；不得违背玩家所选动作对应的立约或未定结果。"
+    },
+    {
+     "eventId": "lyg.event.tang_fanmi_daciensi_confront",
+     "mustReach": "释特昧普率红袍僧众在宣平坊至大明宫通衢游行造势并截阻道门车驾，程宗扬现场作出应对，形成蕃密逼宫受挫或挟众成势的明确结果。",
+     "completionEvidence": [],
+     "forbiddenInCanon": [
+      "触发战斗或写死释特昧普、观海、信永、鱼朝恩",
+      "宣称蕃密或十方丛林在长安就此覆灭",
+      "声称程宗扬此前必得仙居殿血藤或宫中卷宗",
+      "提前下诏裁定唐国国教",
+      "提前演出大明宫廷议或庵堂审讯剧情"
+     ],
+     "allowedElaboration": "可补足红袍僧众列队诵经、长安坊市百姓议论、信永圆滑又恨极蕃密的口吻，以及释特昧普以法理威压逼人的气势；释特昧普受挫时只率众退回大慈恩寺，不得触发战斗。"
+    },
+    {
+     "eventId": "lyg.event.tang_daming_state_religion",
+     "mustReach": "程宗扬在大明宫偏殿廷议中就长安宗教归属作出明确表态（正式呈请并争取朝议支持，或主动辞让），李炎收议留中，不在本拍下诏定局。",
+     "completionEvidence": [],
+     "forbiddenInCanon": [
+      "在本拍提前下诏颁布国教归属或提前宣布唐线胜负结局",
+      "在本拍提前收走或揭穿太皇太后体内的李辅国残魂",
+      "写死鱼朝恩、观海、释特昧普",
+      "让元妙仙师露面",
+      "发生战斗或进入战斗结算",
+      "提前演出后续庵堂审讯齐羽仙的剧情"
+     ],
+     "allowedElaboration": "可补足李炎果决务实的帝王问对、杨玉环居中护道、贾文和提醒外臣分寸的眼神，以及谭长元当庭接受担保的场面（仅限玩家所选动作写明时）；严禁提前下诏。"
     },
     {
      "eventId": "lyg.event.shituolin_endgame_15_beat",
@@ -4548,6 +4594,9 @@
    "lyg.event.shituolin_endgame_15_beat": "<<FALLBACK>>",
    "lyg.event.shituolin_endgame_title_daduhu": "<<FALLBACK>>",
    "lyg.event.claim_slew_demon": "<<FALLBACK>>",
+   "lyg.event.tang_taiyi_shangqing_visit": "<<FALLBACK>>",
+   "lyg.event.tang_fanmi_daciensi_confront": "<<FALLBACK>>",
+   "lyg.event.tang_daming_state_religion": "<<FALLBACK>>",
    "lyg.event.__lines_s0_not_in_catalog__": "<<FALLBACK>>",
    "liuchao.event.qin_hook_fangshi_rumor": "咸阳传闻"
   }
@@ -7304,6 +7353,24 @@
    "idOnly": "climax",
    "full": "climax",
    "anchorOnly": "theme"
+  },
+  "lyg.event.tang_taiyi_shangqing_visit": {
+   "chapterId": "lyg.chapter.shituolin_endgame_old_grudge",
+   "idOnly": "climax",
+   "full": "climax",
+   "anchorOnly": "theme"
+  },
+  "lyg.event.tang_fanmi_daciensi_confront": {
+   "chapterId": "lyg.chapter.shituolin_endgame_old_grudge",
+   "idOnly": "climax",
+   "full": "climax",
+   "anchorOnly": "theme"
+  },
+  "lyg.event.tang_daming_state_religion": {
+   "chapterId": "lyg.chapter.shituolin_endgame_old_grudge",
+   "idOnly": "climax",
+   "full": "climax",
+   "anchorOnly": "theme"
   }
  },
  "objectives": {
@@ -9098,6 +9165,18 @@
   "lyg.event.claim_slew_demon": {
    "idOnly": "",
    "full": "用血藤谎称斩妖，避开弑杀太皇太后的罪责"
+  },
+  "lyg.event.tang_taiyi_shangqing_visit": {
+   "idOnly": "",
+   "full": "赴长安上清观会见太乙真宗代表谭长元，设法促成太乙真宗出面扛旗"
+  },
+  "lyg.event.tang_fanmi_daciensi_confront": {
+   "idOnly": "",
+   "full": "在宣平坊通衢应对释特昧普率众逼宫造势，设法挫其锋芒"
+  },
+  "lyg.event.tang_daming_state_religion": {
+   "idOnly": "",
+   "full": "入大明宫面见新君李炎，就长安宗教归属决定是否正式呈请太乙真宗复崇"
   }
  },
  "narrativeTables": {
@@ -9159,7 +9238,7 @@
     ]
    ]
   },
-  "storyRouteLocationProbeCount": 1160,
+  "storyRouteLocationProbeCount": 1166,
   "storyRouteLocation": {
    "lcq.event.ningyu_regicide_offer": "南荒途中·商队宿处",
    "lcq.event.iron_bridge_ambush": "南荒途中·铁索桥",
@@ -10057,7 +10136,7 @@
    }
   ],
   "beatsAtUndefined": [],
-  "beatsAtProbeCount": 596,
+  "beatsAtProbeCount": 599,
   "beatsAt": {
    "lcq.event.s01_03": [
     {

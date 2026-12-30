@@ -15,5 +15,18 @@
   "questBoard.stageTitle.lyg.liangzhou_league": "凉州盟比武",
   "questBoard.stageTitle.lyg.buddhist_conspiracy": "佛门围杀与甘露之变",
   "questBoard.stageTitle.lyg.ganlu_aftershock": "甘露余波",
-  "questBoard.stageTitle.lyg.shituolin_endgame": "尸陀林主"
+  "questBoard.stageTitle.lyg.shituolin_endgame": "尸陀林主",
+  "tang.public.pledge.true": "太乙真宗长安留守代表谭长元已签押太乙青箓符契，应允随你出面复崇唐国道脉。",
+  "tang.public.pledge.failed": "当场游说未能打消谭长元顾虑，太乙真宗以须请示龙池为由暂未立约。",
+  "tang.public.pledge.declined": "你选择袖手观望，未替太乙真宗出面扛旗，上清观议事搁置。",
+  "tang.public.rebuff.true": "你在宣平坊通衢当众挫败释特昧普的逼宫造势，红袍僧众退回大慈恩寺。",
+  "tang.public.rebuff.failed": "宣平坊压制失利，释特昧普借先帝旧愿挟众逼近宫门，蕃密气焰大盛。",
+  "tang.public.rebuff.declined": "你选择暂避锋芒、绕道入宫，未在街头阻拦释特昧普游行造势。",
+  "tang.public.petition.both": "你奉太乙青箓符契借挫密之势顺势呈请，新君李炎已收下呈请留中拟议。",
+  "tang.public.petition.pledge_only": "虽城外蕃密势头未折，你仍凭太乙符契力陈大义，新君李炎已收下呈请留中拟议。",
+  "tang.public.petition.rebuff_only": "你借宣平坊挫密之势请杨玉环与赵归真联名担保，太乙代表谭长元当庭接受担保，新君李炎已收下呈请留中拟议。",
+  "tang.public.petition.failed_pledge_only": "城外蕃密造势未歇，当殿力陈未能说动新君，复崇呈请被暂行压下。",
+  "tang.public.petition.failed_rebuff_only": "上清观此前未能立约，谭长元不敢当殿擅领担保，复崇呈请未能成行。",
+  "tang.public.petition.no_footing": "既无太乙符契，又未压住城外蕃密之势，口头进言未能打动新君。",
+  "tang.public.petition.declined": "你在大明宫廷议上主动辞让，未就唐国国教归属正式呈请。"
 }

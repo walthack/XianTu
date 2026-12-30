@@ -34,11 +34,17 @@ test('数据源投影：五档与修正就是主库的函数和数值，档名�
   for (const band of GAME_NUMBERS.affinity.bands.order) assert.equal(source.affinityBands.label(band), P.affinityBandLabel(band));
 });
 
-test('五档边界进裁判上下文，所有赌注沿用裁判最终难度', () => {
-  for (const affinity of [-100, -61, -60, -59, -30, -11, -10, -9, 0, 39, 40, 79, 80, 100]) {
-    const band = source.affinityBands.bandOf(affinity)
+// 吕雉有按人物的态度档（调参表 attitude.lv_zhi）：裁判上下文里的档名取这四档；没有配置的人物仍取五档。
+const ATT = source.tuning.attitude[NPC];
+const tierLabel = (affinity) => ATT.tiers.findLast((t, i) => !i || affinity >= t.min).label;
+
+test('态度档边界进裁判上下文，所有赌注沿用裁判最终难度', () => {
+  assert.deepEqual([-1, 0, 19, 20, 49, 50].map(tierLabel), ['提防', '初识（冷淡）', '初识（冷淡）', '友善', '友善', '私谊']);
+  const other = DM.scenesNow()['v7:yuncangfeng'], O = DM.newSession('v7:yuncangfeng');
+  assert.ok(DM.judgePrompt(O, other, TEXT).messages.at(-1).content.includes(`"情分档位":"${source.affinityBands.label(source.affinityBands.bandOf(O.rel[other.npc].affinity))}"`), '没有态度档配置的人物仍取五档档名');
+  for (const affinity of [-100, -61, -60, -59, -30, -11, -10, -9, -1, 0, 19, 20, 39, 40, 49, 50, 79, 80, 100]) {
     const prompt = DM.judgePrompt(session(affinity), sc, TEXT)
-    assert.ok(prompt.messages.at(-1).content.includes(source.affinityBands.label(band)))
+    assert.ok(prompt.messages.at(-1).content.includes(`"情分档位":"${tierLabel(affinity)}"`), `好感 ${affinity}`)
     for (const kind of ['combat', 'maneuver', 'belief', 'action', 'pact']) {
       const d = dcAt(affinity, kind)
       assert.equal(d.dc, 17)
@@ -59,6 +65,8 @@ const rude = (tier) => judged(RUDE, { p_impacts: [{ a_id: NPC, b_tier: tier, c_e
 const { max, min } = GAME_NUMBERS.affinity.range;
 
 test('触顶：只差 1 点到上限时 +3 档实得 +1，结果条写明已到上限与实得；已在上限再加，实得 +0 也报一条', () => {
+  const max = ATT.cap; // 吕雉在 8095（汉线窗口）里的好感上限，低于全局上限；超出作废
+  assert.ok(max < GAME_NUMBERS.affinity.range.max);
   const S = session(max - 1), result = act(S, WARM, warm(3));
   assert.equal(S.rel[NPC].affinity, max);
   assert.deepEqual(result.aff, { delta: 1, now: max });

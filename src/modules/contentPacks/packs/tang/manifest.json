@@ -23,5 +23,11 @@
   ],
   "secondaryLines": [
     "secondary-lines.json"
+  ],
+  "overlays": [
+    "outcome-beats.json"
+  ],
+  "publicResults": [
+    "public-results.json"
   ]
 }
