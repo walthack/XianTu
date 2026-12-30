@@ -24,14 +24,17 @@ const active=h=>ext.activeScene(h.save);
 const rejects=()=>store.logStore.recent(5000).filter(e=>e.code==='LCQ-SAV-066');
 const slip=(state,extra={})=>({formatVersion:1,beat:state.beat,goal:'attack',targets:['foe_a'],...extra});
 
-test('打法标记：不写就是 dialogue_dice，开打时记进战斗状态；写了表里没有的值或还没做出来的 turn_menu，lint 报错', ()=>{
+test('打法标记：不写就是 dialogue_dice，开打时记进战斗状态；turn_menu 过 lint、开打记成 turn_menu；写了表里没有的值 lint 报错', ()=>{
  const c=makeContract();
  assert.equal(mod.playModeOf(c),'dialogue_dice');
  assert.equal(begin(c).state.playMode,'dialogue_dice');
  assert.equal(begin(makeContract({meta:{...c.meta,playMode:'dialogue_dice'}})).state.playMode,'dialogue_dice');
- assert.match(mod.lintContract(makeContract({meta:{...c.meta,playMode:'turn_menu'}})).errors.join('\n'),/meta\.playMode = "turn_menu" 现在只占名字/);
+ const menu=makeContract({meta:{...c.meta,playMode:'turn_menu'}});
+ assert.deepEqual(mod.lintContract(menu).errors,mod.lintContract(c).errors,'写 turn_menu 不多出任何 lint 错误');
+ assert.equal(mod.playModeOf(menu),'turn_menu');
+ assert.equal(begin(menu).state.playMode,'turn_menu');
  assert.match(mod.lintContract(makeContract({meta:{...c.meta,playMode:'auto'}})).errors.join('\n'),/meta\.playMode = "auto" 不在可选值里/);
- assert.throws(()=>begin(makeContract({meta:{...c.meta,playMode:'turn_menu'}})));
+ assert.throws(()=>begin(makeContract({meta:{...c.meta,playMode:'auto'}})));
 });
 
 test('打法标记：21 份战斗文件一个字没加，随机遇敌没有文件，取出来都是 dialogue_dice', ()=>{

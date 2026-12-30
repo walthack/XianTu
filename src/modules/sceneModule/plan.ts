@@ -7,6 +7,7 @@ import {goalModifierRule,levelModifier} from './levels';
 import { isPresent, partyOf, playerParty, trackInfo, trackStep } from './queries';
 import { isDowned, lockedBy, statusMode, statusRollModifier } from './statuses';
 import { oddsFor, resolveSettings, rollMode, type ResolvedSettings, type RollMode } from './tiers';
+import { MAGNITUDES } from './types';
 import type { ActionPlan, Contract, ElementDef, GoalDef, PlanLever, SceneContext, SceneState, TierId, VerbDef } from './types';
 
 const BANNED_KEYS = /^(difficulty|dc|result|outcome|tier|roll|modifier|damage|success|total)$/i;
@@ -147,7 +148,7 @@ const isStringList = (value: unknown): value is string[] => Array.isArray(value)
 export function validateMove(contract: Contract, state: SceneState, slip: MoveSlip, ctx: SceneContext): { plan: ActionPlan } | { code: MoveRejectCode } {
   const s = slip as Partial<MoveSlip> | null;
   if (!s || typeof s !== 'object' || s.formatVersion !== 1 || !Number.isInteger(s.beat) || typeof s.goal !== 'string' || !s.goal
-    || (s.magnitude !== undefined && ![1, 2, 3].includes(s.magnitude))
+    || (s.magnitude !== undefined && !(MAGNITUDES as readonly number[]).includes(s.magnitude))
     || (s.scope !== undefined && !['single', 'group', 'all'].includes(s.scope))
     || (s.targets !== undefined && !isStringList(s.targets))
     || (s.cash !== undefined && !isStringList(s.cash))

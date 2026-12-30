@@ -1,6 +1,7 @@
 // 场面模块接入游戏的存档扩展与开关。场面状态是纯 JSON，随存档走：读档、回滚、刷新都能原样接着打。
 import type { SaveData } from '@/types/game';
 import type { ActionPlan, ActionPreview, BeatResult, SceneState } from '../index';
+import { DEFAULT_PLAY_MODE } from '../types';
 import { newInputLog, type InputLog } from '../inputPolicy';
 import { migrateSceneStateStatuses } from './statusMigration';
 
@@ -81,7 +82,11 @@ export function readExt(save: SaveData | null | undefined): SceneHostExt {
   const raw = (save as any)?.系统?.扩展?.[SCENE_HOST_KEY] as SceneHostExt | undefined;
   if (!raw || raw.version !== 1) return emptyExt();
   // 旧档里打到一半的场面可能还挂着已删除 / 已合并的状态 id：读出时按迁移表改挂或移除（幂等）。
-  if (raw.active?.state) migrateSceneStateStatuses(raw.active.state);
+  if (raw.active?.state) {
+    migrateSceneStateStatuses(raw.active.state);
+    // 有「打法」标记之前存下的战中档没有 playMode：那时只有一种打法，按它补上。之后这场一直按状态里记的打法打完，不跟合同后来的 playMode 走。
+    raw.active.state.playMode ??= DEFAULT_PLAY_MODE;
+  }
   return raw;
 }
 
