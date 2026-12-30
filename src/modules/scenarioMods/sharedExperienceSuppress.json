@@ -413,8 +413,12 @@
   "lyg.event.yangwuhou_rumor"
  ],
  "lyg.qin_xianyang": [
+  "liuchao.event.qin_act3_baiqi",
+  "liuchao.event.qin_act3_choose",
+  "liuchao.event.qin_act3_trade_route",
   "liuchao.event.qin_bo_family",
   "liuchao.event.qin_close_default",
+  "liuchao.event.qin_close_overthrow",
   "liuchao.event.qin_enter_xianyang",
   "liuchao.event.qin_entry_camp",
   "liuchao.event.qin_entry_envoy",
@@ -426,6 +430,7 @@
   "liuchao.event.qin_ningyu_coldtrace",
   "liuchao.event.qin_palace_sealed",
   "liuchao.event.qin_purge_hunted",
+  "liuchao.event.qin_raid_branch",
   "liuchao.event.qin_succession_fight",
   "liuchao.event.qin_xiaoling_villa",
   "liuchao.event.qin_xu_auspice",
