@@ -16,6 +16,7 @@ const { isInParty } = await mod('partyLedger');
 const { storyActionPresentation } = await mod('eventNarrativeView');
 const { publicResultViews } = await mod('publicResults');
 const { applyLoadRepairs, syncPackRailBeats } = await mod('loadRepairs');
+const { validateSaveDataV3 } = await loadTs('../src/utils/saveValidationV3.ts');
 const { CONTENT_PACKS } = await loadTs('../src/modules/contentPacks/index.ts');
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const fixture = async path => (await read(`./fixtures/${path}.json`)).saves[0].存档数据;
@@ -308,6 +309,17 @@ test('旧档：刚进终关——读档补入三拍，当前拍不变，沿主�
   assert.deepEqual(results(save), { pledge: true, rebuff: true, petition: true });
 }));
 
+function finishQinAndReturn(save) {
+  for (let n = 0; n < 60 && !MR.getMapEntryReturnOffer(save); n++) {
+    const action = R.getCurrentStoryEventActions(save)[0];
+    if (action) assert.ok(R.recordStoryEventStructuredAction(save, action).attempted);
+    save = R.advanceScenarioRuntime(save).saveData;
+  }
+  const back = I.transitionFromMapEntryStage(save, mods);
+  assert.ok(back.ok, back.reason);
+  return back.saveData;
+}
+
 test('旧档：从终关走地图入秦时存下的出发关快照同样补入；秦关走完回到终关接拍 1', () => withFixedHost(async () => {
   let save = await fixture('tang-outcome/old-endgame-before15');
   const entry = CONTENT_PACKS.mapEntries.find(e => e.id === 'qin');
@@ -321,19 +333,82 @@ test('旧档：从终关走地图入秦时存下的出发关快照同样补入�
   assert.equal(rt(save).modId, 'lyg.qin_xianyang');
   assert.equal(snapshot.events.length, 21);
   assert.ok(snapshot.activeEventIds.includes(B1) && !snapshot.activeEventIds.includes(E15));
-  for (let n = 0; n < 60 && !MR.getMapEntryReturnOffer(save); n++) {
-    const action = R.getCurrentStoryEventActions(save)[0];
-    if (action) assert.ok(R.recordStoryEventStructuredAction(save, action).attempted);
-    save = R.advanceScenarioRuntime(save).saveData;
-  }
-  const back = I.transitionFromMapEntryStage(save, mods);
-  assert.ok(back.ok, back.reason);
-  save = back.saveData;
+  save = finishQinAndReturn(save);
   assert.equal(rt(save).modId, STAGE);
   assert.equal(focusId(save), B1);
   save = walkUntil(save, s => rt(s).completedEventIds.includes(E15));
   assert.deepEqual(rt(save).completedEventIds.slice(-4), [...BEATS, E15]);
   assert.deepEqual(results(save), { pledge: true, rebuff: true, petition: true });
+}));
+
+const tangKey = 'line.tang.outcome';
+// 只改迁移后档位的存储格式，保留实际三拍、回执、完成记录和编年史。
+function nestTangOutcome(flags) {
+  assert.ok(flags[tangKey]);
+  ((flags.line ??= {}).tang ??= {}).outcome = flags[tangKey];
+  delete flags[tangKey];
+}
+
+for (const [sample, hasBeats] of [['lines-replay/tang-end', false], ['tang-outcome/pr2-done', true]]) {
+  test(`旧档：${sample} 迁移失败档改用嵌套格式，连读、入秦、返回、再读均保持失败`, () => withFixedHost(async () => {
+    const old = await fixture(sample);
+    assert.equal(tier(old), undefined);
+    assert.ok(rt(old).completedEventIds.includes(E15));
+    assert.deepEqual(publicResultViews(rt(old), 'tang').map(v => v.value), hasBeats ? [true, true, true] : []);
+    let save = reload(old);
+    assert.equal(tier(save), 'unresolved');
+    nestTangOutcome(rt(save).flags);
+    assert.ok(validateSaveDataV3(save).isValid);
+    function checkTwice(s) {
+      const first = reload(s);
+      assert.equal(rt(first).flags[tangKey], 'unresolved');
+      const second = reload(first);
+      assert.deepEqual(rt(second).flags, rt(first).flags);
+      return second;
+    }
+    save = checkTwice(save);
+    const entry = CONTENT_PACKS.mapEntries.find(e => e.id === 'qin');
+    assert.ok(ME.mapEntryReady(save, entry));
+    const entered = I.transitionToMapEntryStage(save, entry, mods);
+    assert.ok(entered.ok, entered.reason);
+    save = entered.saveData;
+    assert.equal(rt(save).modId, 'lyg.qin_xianyang');
+    assert.equal(rt(save).flags[tangKey], 'unresolved');
+    const snapshot = save.系统.扩展.mapEntryResume.runtime;
+    assert.equal(snapshot.flags[tangKey], 'unresolved');
+    nestTangOutcome(snapshot.flags);
+    save = checkTwice(save);
+    assert.equal(save.系统.扩展.mapEntryResume.runtime.flags[tangKey], 'unresolved');
+    save = finishQinAndReturn(save);
+    assert.equal(rt(save).modId, STAGE);
+    assert.equal(tier(save), 'unresolved');
+    save = checkTwice(save);
+    assert.deepEqual(results(save), results(old));
+  }));
+}
+
+test('唐档格式兼容：合法扁平优先，秦关缺档时从嵌套返回快照恢复解决档', () => withFixedHost(async () => {
+  const end = finish15(atBeat1());
+  assert.equal(tier(end), 'resolved');
+  const migrated = reload(await fixture('tang-outcome/pr2-done'));
+  const flags = rt(end).flags;
+  const resolved = flags[tangKey];
+  nestTangOutcome(flags);
+  flags[tangKey] = tier(migrated);
+  assert.equal(tier(reload(end)), 'unresolved', '冲突时保留合法扁平值');
+  flags[tangKey] = 'invalid';
+  const repaired = reload(end);
+  assert.equal(rt(repaired).flags[tangKey], resolved, '非法扁平值不遮挡合法嵌套值');
+
+  const entry = CONTENT_PACKS.mapEntries.find(e => e.id === 'qin');
+  const entered = I.transitionToMapEntryStage(repaired, entry, mods);
+  assert.ok(entered.ok, entered.reason);
+  const qin = entered.saveData;
+  nestTangOutcome(qin.系统.扩展.mapEntryResume.runtime.flags);
+  delete rt(qin).flags[tangKey];
+  const loaded = reload(qin);
+  assert.equal(rt(loaded).flags[tangKey], resolved);
+  assert.equal(loaded.系统.扩展.mapEntryResume.runtime.flags[tangKey], resolved);
 }));
 
 test('旧档：_15 已完成的（tang-end）直接记失败，不补拍、不补公开结果；不在终关的（tang-mid）不动', async () => {

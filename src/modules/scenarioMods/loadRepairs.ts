@@ -595,7 +595,10 @@ function repairTangOutcome(current: TangSaveRuntime, ext?: TangSaveExtensions): 
     const key = lineOutcomeKey('tang');
     if (Object.hasOwn(flags, key) && !valid(flags[key])) delete flags[key];
     const nested = (flags.line as { tang?: { outcome?: unknown } } | undefined)?.tang;
-    if (nested && Object.hasOwn(nested, 'outcome') && !valid(nested.outcome)) delete nested.outcome;
+    if (!nested || !Object.hasOwn(nested, 'outcome')) continue;
+    // 切关只继承 line.* 扁平键。这里只搬存储格式，writeLineOutcome 遇到嵌套同值会直接返回。
+    if (!Object.hasOwn(flags, key) && valid(nested.outcome)) flags[key] = nested.outcome;
+    delete nested.outcome;
   }
   const prior = runtimes.map(rt => readLineOutcome(rt.flags, 'tang')).find(value => value !== undefined);
   if (prior || ended) {
