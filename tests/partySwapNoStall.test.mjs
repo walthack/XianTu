@@ -19,11 +19,25 @@ const DEFAULT_LOCKS = (ids => [...ids.slice(0, 10), 'taiquan_first_visit', ...id
   S.partySwapRules().storyLocks.map(lock => lock.id).filter(id => !id.startsWith('qin_') && id !== 'han_yique_dingtao'));
 const joins = new Set(L.playerLedgerRules().partyJoins.map(rule => rule.eventId));
 
+// 四遍使用同一份正式关卡输入。每遍独立克隆，避免在长同步推演之间再次并发读取整套文件。
+const mainlineMods = await loadMainlineMods();
+
 async function walk(enabled, t, dismissAll = false) {
   S.setPartySwapRulesForTest({ ...S.partySwapRules(), enabled });
   assert.equal(S.partySwapEnabled(), enabled);
-  const mods = await loadMainlineMods();
+  const mods = structuredClone(mainlineMods);
   const expected = expectedMainline(mods, START).visited;
+  // 每遍有数千行 NPC 调试输出，测试子进程只汇报每遍进度，保留警告和断言。
+  const debug = console.debug;
+  console.debug = (...args) => { if (args[0] !== '[NPC Decision Core]') debug(...args); };
+  try {
+    return await walkRoute(enabled, t, dismissAll, mods, expected);
+  } finally {
+    console.debug = debug;
+  }
+}
+
+function walkRoute(enabled, t, dismissAll, mods, expected) {
   return withFixedHost(async () => {
     let save = formalNewSave(mods.find(m => m.manifest.id === START));
     const stages = [], rail = new Set(), checked = new Set(), reasons = new Set();
@@ -110,6 +124,7 @@ async function walk(enabled, t, dismissAll = false) {
         else assert.equal(mapBlocked.size, 0);
         if (dismissAll) assert.ok(dismissed.size > 0 && standbySeen > 0, '应解散过人，且待命记录在后续步里读得到');
         if (dismissAll) assert.ok(recalled.size > 0, '默认路线应经过待命地点、接回过人');
+        console.info(`[partySwapNoStall] enabled=${enabled} dismissAll=${dismissAll} 已走完 ${stages.length} 关`);
         t.diagnostic(`enabled=${enabled}，解散 ${dismissed.size} 人（同时待命最多 ${standbySeen} 人），接回 ${[...recalled].join('、') || '无'}，${stages.length} 关，完成 rail ${rail.size} 拍，检查入队 ${checked.size} 拍`);
         return rail;
       }
