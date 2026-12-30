@@ -756,10 +756,10 @@ export function repairKeyItemGrants(save: any, stages: readonly any[] = KEY_ITEM
       const action = saved?.playerCompletionContract?.actions?.find((item: any) => item?.id === source.actionId);
       if (!action) continue;
       const transfers = action.outcomeEffects?.success?.inventoryTransfers;
+      if (transfers !== undefined && !Array.isArray(transfers)) continue;
       if (!transfers?.some((t: any) => t?.itemId === source.itemId)) {
         const state = runtime.eventActionStates?.[source.eventId];
         if (state && ((state.attemptCount || 0) > 0 || state.preparations?.length || state.attempts?.length)) continue;
-        if (transfers !== undefined && !Array.isArray(transfers)) continue;
         action.outcomeEffects ||= {};
         action.outcomeEffects.success ||= {};
         (action.outcomeEffects.success.inventoryTransfers ||= []).push({ transferId: source.transferId, itemId: source.itemId, quantity: source.quantity });
