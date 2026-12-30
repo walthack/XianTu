@@ -49,7 +49,7 @@ export interface HostDeps {
 }
 /**
  * 合同升了兼容版本（旧档读进来接着打）：战斗状态原样留着——拍数、骰位、轨道、状态、开打时记下的打法 playMode 都不动；
- * 玩家还没确认的一手（pending）和收场选项（choice）也留着，只把这一手的预览按新合同重出。
+ * 玩家还没确认的一手（pending）和收场选项（choice）也留着，只把这一手的预览按新合同重出、把收场选项确认卡上的字样和去向按新合同同一个选项重填。
  * 返回 true＝这次对齐过：调用方本次不结算，等玩家看过新预览再确认一次。
  * 技术兜底：留下的一手在新合同里出不了预览、或那个收场选项新合同里已经没有，才清掉请玩家重输。
  */
@@ -59,7 +59,7 @@ function alignContract(save: SaveData, a: ActiveScene, c: Contract): boolean {
   a.state.contractVersion = c.meta.version;
   const p = a.pending;
   if (p) { try { p.preview = previewAction(c, a.state, p.plan, actionContext(save, c, p.text, p.plan.goal)); } catch { /* lcq-allow: 这一手在新合同里出不了预览，清掉并用下面的 notice 请玩家重输 */ a.pending = null; } }
-  if (a.choice && !playerChoicesOf(c).some(row => row.id === a.choice!.choiceId)) a.choice = null;
+  if (a.choice) { const row = playerChoicesOf(c).find(row => row.id === a.choice!.choiceId); a.choice = row ? { choiceId: row.id, label: row.label, confirmText: row.confirmText, endingId: row.endingId } : null; }
   a.notice = a.pending || a.choice ? '本场合同已更新，请核对后再确认一次。' : '本场合同已更新，请重新输入打法并确认预览。';
   return true;
 }

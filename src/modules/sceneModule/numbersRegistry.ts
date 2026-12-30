@@ -9,6 +9,8 @@ import { PLAY_MODES } from './types';
 
 export type FieldKind = 'number' | 'int' | 'bool' | 'string' | 'object' | 'array' | 'tuple2';
 
+export type NumberSign = 'positive' | 'nonNegative';
+
 export type NumbersSection = 'combat' | 'progress' | 'runtime' | 'assist';
 
 export interface FieldSpec {
@@ -19,6 +21,8 @@ export interface FieldSpec {
   max?: number;
   /** 字符串枚举：取值只能是其中之一 */
   oneOf?: readonly string[];
+  /** 数值的符号：positive＝须为正数，nonNegative＝不得为负（见 SIGN_RULES） */
+  sign?: NumberSign;
   section: NumbersSection;
 }
 
@@ -278,16 +282,16 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'combat.heal.byTier', kind: 'object', required: true, section: 'combat' },
   { path: 'combat.heal.itemHpGainByGrade', kind: 'object', required: true, section: 'combat' },
   // 回合制点招的配置底座（战斗 V1 PR1）：档位表、补位招、三档难度的逐项形状与交叉引用在下方 validateAgainstRegistry 的「回合制点招」一段。
-  { path: 'combat.turnMenu.slots', kind: 'int', required: true, min: 1, section: 'combat' },
-  { path: 'combat.turnMenu.equipSlots', kind: 'int', required: true, min: 0, section: 'combat' },
+  { path: 'combat.turnMenu.slots', kind: 'int', required: true, sign: 'positive', section: 'combat' },
+  { path: 'combat.turnMenu.equipSlots', kind: 'int', required: true, sign: 'nonNegative', section: 'combat' },
   { path: 'combat.turnMenu.lockMovesInCombat', kind: 'bool', required: true, section: 'combat' },
   { path: 'combat.turnMenu.showEnemyIntent', kind: 'bool', required: true, section: 'combat' },
   { path: 'combat.turnMenu.profiles', kind: 'object', required: true, section: 'combat' },
-  { path: 'combat.turnMenu.proficiency.step', kind: 'number', required: true, min: 1, section: 'combat' },
-  { path: 'combat.turnMenu.proficiency.perStep', kind: 'number', required: true, min: 0, section: 'combat' },
-  { path: 'combat.turnMenu.proficiency.cap', kind: 'number', required: true, min: 0, section: 'combat' },
+  { path: 'combat.turnMenu.proficiency.step', kind: 'int', required: true, sign: 'positive', section: 'combat' },
+  { path: 'combat.turnMenu.proficiency.perStep', kind: 'number', required: true, sign: 'nonNegative', section: 'combat' },
+  { path: 'combat.turnMenu.proficiency.cap', kind: 'number', required: true, sign: 'nonNegative', section: 'combat' },
   { path: 'combat.turnMenu.fallbackMoves', kind: 'array', required: true, section: 'combat' },
-  { path: 'combat.turnMenu.sceneSpecial.slot', kind: 'int', required: true, min: 1, section: 'combat' },
+  { path: 'combat.turnMenu.sceneSpecial.slot', kind: 'int', required: true, sign: 'positive', section: 'combat' },
   { path: 'combat.turnMenu.sceneSpecial.profile', kind: 'string', required: true, section: 'combat' },
   { path: 'combat.turnMenu.randomEncounter.playMode', kind: 'string', required: true, oneOf: PLAY_MODES, section: 'combat' },
   { path: 'combat.turnMenu.randomEncounter.difficulty', kind: 'object', required: true, section: 'combat' },
@@ -311,8 +315,7 @@ export const FIELD_SPECS: readonly FieldSpec[] = [
   { path: 'assist.byActor', kind: 'object', required: true, section: 'assist' },
 ];
 
-/** 回合制点招档位的出力档（同 ActionPlan.magnitude）与招式对象（同 ActionPlan.scope 加 self）；结构枚举，不是调参数值。 */
-export const TURN_MENU_MAGNITUDES: readonly number[] = [1, 2, 3];
+/** 回合制点招的招式对象（同 ActionPlan.scope 加 self）；结构枚举，不是调参数值。 */
 export const TURN_MENU_TARGETS: readonly string[] = ['single', 'group', 'self'];
 
 function atPath(tree: unknown, path: string): unknown {
@@ -336,6 +339,13 @@ function kindOk(value: unknown, kind: FieldKind): boolean {
     default: return false;
   }
 }
+
+/** 符号与比例的通用规则，不写数值：正数大于自己的相反数，非负数不小于自己的相反数；比例（零到一）自乘不超过自己。 */
+const SIGN_RULES: Record<NumberSign, { ok: (value: number) => boolean; text: string }> = {
+  positive: { ok: value => value > -value, text: '须为正数' },
+  nonNegative: { ok: value => value >= -value, text: '不得为负' },
+};
+const isUnitRatio = (value: number): boolean => value * value <= value;
 
 export type RegistryMode = 'cold' | 'patch';
 
@@ -371,6 +381,7 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
     if (typeof value === 'number') {
       if (spec.min !== undefined && value < spec.min) errors.push(`字段范围无效：${spec.path} < ${spec.min}`);
       if (spec.max !== undefined && value > spec.max) errors.push(`字段范围无效：${spec.path} > ${spec.max}`);
+      if (spec.sign && !SIGN_RULES[spec.sign].ok(value)) errors.push(`字段范围无效：${spec.path} ${SIGN_RULES[spec.sign].text}`);
     }
     if (spec.oneOf && typeof value === 'string' && !spec.oneOf.includes(value)) errors.push(`字段范围无效：${spec.path} 须为 ${spec.oneOf.join('/')} 之一：${value}`);
     if (spec.kind === 'array' && Array.isArray(value) && value.length === 0) errors.push(`字段范围无效：${spec.path} 不能为空数组`);
@@ -399,14 +410,16 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
   if (turnMenu && kindOk(turnMenu, 'object')) {
     const at = 'combat.turnMenu';
     const profiles = kindOk(turnMenu.profiles, 'object') ? turnMenu.profiles as Row : {};
+    // 出力档以现行一手的加价表为准：表里有价的档才是合法的 magnitude
+    const pricedPath = 'sceneDefaults.pricing.premium', priced = atPath(tree, pricedPath), magnitudes = kindOk(priced, 'object') ? Object.keys(priced as object) : [];
     for (const [id, profile] of Object.entries(profiles)) {
       if (!kindOk(profile, 'object')) { errors.push(`字段类型无效：${at}.profiles.${id} 须为 object`); continue; }
       const { magnitude, difficultyShift, qiCostRatio, usesPerBattle, ...extra } = profile as Record<string, unknown>;
       for (const key of Object.keys(extra)) errors.push(`未知字段：${at}.profiles.${id}.${key}（只有 magnitude / difficultyShift / qiCostRatio / usesPerBattle）`);
-      if (!TURN_MENU_MAGNITUDES.includes(magnitude as number)) errors.push(`字段范围无效：${at}.profiles.${id}.magnitude 须为 ${TURN_MENU_MAGNITUDES.join(' / ')}`);
+      if (!kindOk(magnitude, 'int') || !magnitudes.includes(String(magnitude))) errors.push(`字段范围无效：${at}.profiles.${id}.magnitude 须为 ${pricedPath} 里有的出力档（${magnitudes.join(' / ')}）`);
       if (!kindOk(difficultyShift, 'number')) errors.push(`字段类型无效：${at}.profiles.${id}.difficultyShift 须为 number`);
-      if (!kindOk(qiCostRatio, 'number') || (qiCostRatio as number) < 0 || (qiCostRatio as number) > 1) errors.push(`字段范围无效：${at}.profiles.${id}.qiCostRatio 须在 0–1`);
-      if (!kindOk(usesPerBattle, 'int') || (usesPerBattle as number) < 0) errors.push(`字段范围无效：${at}.profiles.${id}.usesPerBattle 须为不小于 0 的整数`);
+      if (!kindOk(qiCostRatio, 'number') || !isUnitRatio(qiCostRatio as number)) errors.push(`字段范围无效：${at}.profiles.${id}.qiCostRatio 须为零到一之间的比例`);
+      if (!kindOk(usesPerBattle, 'int') || !SIGN_RULES.nonNegative.ok(usesPerBattle as number)) errors.push(`字段范围无效：${at}.profiles.${id}.usesPerBattle 须为整数且${SIGN_RULES.nonNegative.text}`);
     }
     if (!Object.keys(profiles).length) errors.push(`字段范围无效：${at}.profiles 不能为空`);
     const { fallbackMoves } = turnMenu, sceneSpecial = turnMenu.sceneSpecial as Row | undefined;
@@ -419,7 +432,7 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
         if (typeof move.id !== 'string' || !move.id) errors.push(`字段类型无效：${where}.id 须为非空字符串`);
         else if ((fallbackMoves as Row[]).findIndex(row => row?.id === move.id) !== i) errors.push(`补位招重复：${where}.id=${move.id}`);
         if (typeof move.label !== 'string' || !move.label) errors.push(`字段类型无效：${where}.label 须为非空字符串`);
-        if (!Object.hasOwn(profiles, String(move.profile))) errors.push(`字段范围无效：${where}.profile=${String(move.profile)} 不在 ${at}.profiles`);
+        if (typeof move.profile !== 'string' || !Object.hasOwn(profiles, move.profile)) errors.push(`字段范围无效：${where}.profile=${String(move.profile)} 不在 ${at}.profiles`);
         if (!TURN_MENU_TARGETS.includes(move.target as string)) errors.push(`字段范围无效：${where}.target 须为 ${TURN_MENU_TARGETS.join(' / ')} 之一`);
       });
       if (equipSlots !== undefined && fallbackMoves.length < equipSlots) errors.push(`字段范围无效：${at}.fallbackMoves 至少要有 equipSlots（${equipSlots}）招，装备栏全空时才补得满`);
@@ -434,7 +447,7 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
       if (got.length !== want.length || want.some(id => !Object.hasOwn(tiers, id))) errors.push(`${at}.randomEncounter.difficulty 的键须与 difficulty.presets 一致（${want.join(' / ')}）`);
       for (const [id, tier] of Object.entries(tiers)) {
         if (!kindOk(tier, 'object')) { errors.push(`字段类型无效：${at}.randomEncounter.difficulty.${id} 须为 object`); continue; }
-        if (!kindOk(tier.chanceMul, 'number') || (tier.chanceMul as number) < 0) errors.push(`字段范围无效：${at}.randomEncounter.difficulty.${id}.chanceMul 须为不小于 0 的数`);
+        if (!kindOk(tier.chanceMul, 'number') || !SIGN_RULES.nonNegative.ok(tier.chanceMul as number)) errors.push(`字段范围无效：${at}.randomEncounter.difficulty.${id}.chanceMul ${SIGN_RULES.nonNegative.text}`);
         if (!kindOk(tier.levelShift, 'int')) errors.push(`字段类型无效：${at}.randomEncounter.difficulty.${id}.levelShift 须为 int`);
       }
     }

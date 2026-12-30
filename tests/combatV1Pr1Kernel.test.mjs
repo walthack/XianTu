@@ -64,7 +64,18 @@ test('配置底座：registry 挡住缺字段、类型错、引用对不上的 t
  assert.match(errs(t=>{t.fallbackMoves[1].id=t.fallbackMoves[0].id;}),/补位招重复/);
  assert.match(errs(t=>{t.fallbackMoves[0].target='everyone';}),/fallbackMoves\[0\]\.target 须为/);
  assert.match(errs(t=>{t.profiles.basic.magnitude=4;}),/profiles\.basic\.magnitude 须为/);
- assert.match(errs(t=>{t.profiles.basic.qiCostRatio=2;}),/profiles\.basic\.qiCostRatio 须在 0–1/);
+ assert.match(errs(t=>{t.fallbackMoves[0].profile=['basic'];}),/fallbackMoves\[0\]\.profile=basic 不在 combat\.turnMenu\.profiles/,'档位名须是字符串：数组转成字符串后碰巧同名也不收');
+ assert.match(errs(t=>{t.profiles.basic.magnitude='2';}),/profiles\.basic\.magnitude 须为/);
+ assert.match(errs(t=>{t.profiles.basic.qiCostRatio=2;}),/profiles\.basic\.qiCostRatio 须为零到一之间的比例/);
+ assert.match(errs(t=>{t.profiles.basic.qiCostRatio=-0.5;}),/profiles\.basic\.qiCostRatio 须为零到一之间的比例/);
+ assert.equal(errs(t=>{t.profiles.basic.qiCostRatio=1;}),'');assert.equal(errs(t=>{t.profiles.basic.qiCostRatio=0.5;}),'');
+ assert.match(errs(t=>{t.slots=0;}),/combat\.turnMenu\.slots 须为正数/);
+ assert.match(errs(t=>{t.equipSlots=-1;}),/combat\.turnMenu\.equipSlots 不得为负/);
+ assert.match(errs(t=>{t.proficiency.step=0;}),/proficiency\.step 须为正数/);
+ assert.match(errs(t=>{t.proficiency.perStep=-1;}),/proficiency\.perStep 不得为负/);
+ assert.match(errs(t=>{t.proficiency.cap=-1;}),/proficiency\.cap 不得为负/);
+ assert.match(errs(t=>{t.sceneSpecial.slot=0;}),/sceneSpecial\.slot 须为正数/);
+ assert.deepEqual(Object.keys(GAME_NUMBERS.sceneDefaults.pricing.premium).map(Number),[...new Set(Object.values(GAME_NUMBERS.combat.turnMenu.profiles).map(p=>p.magnitude)),3].sort(),'出力档的合法取值来自现行一手的加价表');
  assert.match(errs(t=>{t.profiles.basic.usesPerBattle=-1;}),/profiles\.basic\.usesPerBattle/);
  assert.match(errs(t=>{t.profiles.basic.damage=9;}),/未知字段：combat\.turnMenu\.profiles\.basic\.damage/);
  assert.match(errs(t=>{t.sceneSpecial.slot=t.slots+1;}),/sceneSpecial\.slot 不得超过 slots/);
@@ -185,6 +196,32 @@ test('收场选项等确认时合同升了兼容版本（F06 真机档做底，�
   await host.confirmSceneChoice(gone.save,gone.deps);
   assert.equal(active(gone).choice,null);assert.match(active(gone).notice,/请重新输入/);
  });
+});
+
+test('收场选项等确认时合同升了兼容版本，同一个选项换了确认文案和去向的结局：确认卡按新合同重填（选项 id 不变、提示再确认一次），再确认按新合同执行', async()=>{
+ const withChoice=CONTENT_PACKS.contracts.map(row=>registry.sceneContractById(row.meta.id)).find(c=>c&&core.playerChoicesOf(c).length);
+ const row=core.playerChoicesOf(withChoice)[0],before={...row};
+ const h=harness(await readSaveFixture(F06)),a=h.save.系统.扩展[ext.SCENE_HOST_KEY].active;
+ a.contractId=withChoice.meta.id;a.state=core.beginScene(withChoice).state;a.pending=null;
+ assert.deepEqual(await host.submitSceneMove(h.save,{formatVersion:1,choiceId:row.id},h.deps),{ok:true});
+ const stored=structuredClone(active(h).choice);
+ assert.deepEqual(stored,{choiceId:before.id,label:before.label,confirmText:before.confirmText,endingId:before.endingId});
+ try{
+  await withBumped(withChoice.meta.id,{},async c=>{
+   Object.assign(row,{label:'新的选项名',confirmText:'新的确认文案',endingId:'lcq.ending.test.renamed'});
+   assert.deepEqual(core.lintContract(c).errors,[],'换了文案和结局的合同过 lint');
+   await host.confirmSceneChoice(h.save,h.deps);
+   const a1=active(h);
+   assert.deepEqual(a1.choice,{choiceId:before.id,label:'新的选项名',confirmText:'新的确认文案',endingId:'lcq.ending.test.renamed'},'确认卡上是新合同的文案和结局，选项 id 不变');
+   assert.match(a1.notice,/再确认一次/);assert.equal(a1.state.contractVersion,c.meta.version);assert.equal(a1.state.status,'engaged','这一次只对齐，不结算');
+   const shown=a1.choice.endingId;
+   await host.confirmSceneChoice(h.save,h.deps);
+   const closed=h.save.系统.扩展[ext.SCENE_HOST_KEY];
+   assert.equal(closed.active,null,'第二次确认才收场');
+   assert.equal(closed.history.at(-1).endingId,shown,'执行的结局就是确认卡上显示的那个');
+   assert.equal(closed.history.at(-1).state.outcome.choiceId,before.id);
+  });
+ }finally{Object.assign(row,before);}
 });
 
 test('旧档三 · 真机 F09 第 25 拍战斗状态（只有状态和气血，不是整份存档）：补上打法后接着结算一手——骰位 24 → 25，主角已倒下所以当拍判负、敌方不再出手，气血不再扣', ()=>{
