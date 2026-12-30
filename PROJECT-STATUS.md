@@ -1,5 +1,9 @@
 # 六朝仙途 · 当前项目状态
 
+## 2026-12-30 长秋密约卡提示溢出修复
+
+Codex 在 `codex/lvzhi-aid-card-fix` 基于 #331 合并提交 `7265c61a` 精简[密约提示](mod-kit/slice8095/scenes.json#L933)，保留友善或私谊离场的两项额外助力说明。带素材冒烟从 203 过 1 败恢复到 204 全过，未改断言和玩法，未部署。
+
 ## 2026-12-30 13:28 吕雉友善助力
 
 Codex 在 `codex/lvzhi-friendly-aid` 从 `a6922e28` 完成切片夜谈锁定、汉宫友善门槛与人物显示，见[汉宫回放](tests/hanCoup.test.mjs)与[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)。新定案取代下文探听、稳住仍为 40 的记录。永安宫固定正文、提防档表现不改，不部署。
