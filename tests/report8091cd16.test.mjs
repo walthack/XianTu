@@ -113,7 +113,8 @@ test('③ 失败回合撤回本回合预结算：判定写入的修炼进度在 
   const vue = read('src/components/dashboard/MainGamePanel.vue');
   const judge = vue.slice(vue.indexOf('const executePendingJudgement'), vue.indexOf('const changePendingJudgement'));
   assert.match(judge, /lockPanelRoll\(save,[\s\S]*await deps.persist\(save\)[\s\S]*const draft = gameStateStore.toSaveData[\s\S]*resolvePendingJudgement\(draft,/, '锁骰快照先于判定结算');
-  assert.match(judge, /if \(confirmed\?\.session\.current\(\)\)[\s\S]*await sendMessage\(\{ skipPreflight: true, resolution, restoreOnFailure: save, session, settlement \}\)/);
+  assert.match(judge, /settleButtonUses\(draft, buttonUses\)[\s\S]*deps.persist\(draft\)[\s\S]*consumePanelDraft\(action\)[\s\S]*return \{ session, resolution, settlement, buttonUsed \}/);
+  assert.match(judge, /if \(confirmed\?\.session\.current\(\)\)[\s\S]*await sendMessage\(\{ skipPreflight: true, restoreOnFailure: save, \.\.\.confirmed \}\)/);
   const send = vue.slice(vue.indexOf('const sendMessage = async'), vue.indexOf('const executePendingJudgement'));
   assert.ok(send.indexOf('const preTurnSave =') < send.indexOf('await backupPanelTurn()'), '回合快照先于上次对话备份与自由行动结算');
   assert.match(send, /aiResponse\?\.transactionCommitted\) \{ turnCommitted = true;/);

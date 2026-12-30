@@ -400,11 +400,12 @@ test('候选接管时隐藏模式，初始化失败释放 busy，会话存储拒
 });
 
 // 执行实际面板的发送、出票、确认、续执行和 finally。模型、存储和与本例无关的展示模块离线替代。
-async function ordinaryPanel({ line = text, response = intent, cultivation, queue = [], queueText = '', reloadFirst = true } = {}) {
+async function ordinaryPanel({ line = text, response = intent, cultivation, queue = [], queueText = '', reloadFirst = true, pill = false } = {}) {
   const { readFileSync } = await import('node:fs');
   const ts = (await import('typescript')).default;
   const file = readFileSync(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
-  const block = file.slice(file.indexOf('async function backupPanelTurn'), file.indexOf('const changePendingJudgement ='))
+  const queueBlock = file.slice(file.indexOf('// 检查动作是否可撤回'), file.indexOf('// 选择行动选项（默认替换输入框内容）'));
+  const block = queueBlock + file.slice(file.indexOf('async function backupPanelTurn'), file.indexOf('// （移除逐条总结逻辑）'))
     .replaceAll("await import('@/services/gameModelModules')", 'transport');
   const compiled = ts.transpile(block, { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext });
   const h = panel(), cell = value => ({ value }), noop = () => {}, empty = () => [];
@@ -431,7 +432,7 @@ async function ordinaryPanel({ line = text, response = intent, cultivation, queu
     }
   };
   const context = {
-    ...mods.turn, ...mods.judgement, ...await load('../src/modules/scenarioMods/actionTime.ts'),
+    computed, ...mods.turn, ...mods.judgement, ...await load('../src/modules/scenarioMods/actionTime.ts'),
     persistJudgementSave: next => h.ops.publish(next), notePlayerText: noop, ...mods.router, ...mods.config,
     ...await load('../src/modules/scenarioMods/affinityJudge.ts'),
     ...await load('../src/utils/judgementPreflight.ts'), ...await load('../src/utils/saveTurnRollback.ts'),
@@ -504,7 +505,27 @@ async function ordinaryPanel({ line = text, response = intent, cultivation, queu
       return { text: '正文', transactionCommitted: true };
     } },
   };
-  const api = Function(...Object.keys(context), compiled + '\nreturn {sendMessage, executePendingJudgement};')(...Object.values(context));
+  // 面板将引擎的同名撤回函数导入为 cancelStoredJudgement。
+  context.cancelStoredJudgement = context.cancelPendingJudgement;
+  delete context.cancelPendingJudgement;
+  if (pill) {
+    const { EnhancedActionQueueManager } = await load('../src/utils/enhancedActionQueue.ts');
+    const { useActionQueueStore } = await load('../src/stores/actionQueueStore.ts');
+    const { scenarioPlayerId } = await load('../src/modules/scenarioMods/playerIdentity.ts');
+    localStorage.removeItem('dao_undo_actions');
+    localStorage.removeItem('dao_action_queue');
+    Object.assign(context, mods.facts, await load('../src/modules/scenarioMods/freeAction/selfConsumable.ts'),
+      { enhancedActionQueue: new EnhancedActionQueueManager(), actionQueue: useActionQueueStore() });
+    const save = h.read();
+    const item = { 物品ID: 'lcq.item.np013', 名称: '朱箓蛇丹', 类型: '丹药', 数量: 2 };
+    save.角色.背包.物品[item.物品ID] = item;
+    assert.ok(mods.actorStatus.applyActorStatus(save, scenarioPlayerId(save), 'poisoned', { sourceId: 'test' }).ok);
+    h.game.loadFromSaveData(save);
+    h.game.saveGame = async () => {};
+    assert.ok(await context.enhancedActionQueue.useItem(item));
+    flags.useId = context.actionQueue.pendingActions[0].id;
+  }
+  const api = Function(...Object.keys(context), compiled + '\nreturn {sendMessage, executePendingJudgement, cancelPendingJudgement, removeActionFromQueue, clearActionQueue};')(...Object.values(context));
   await api.sendMessage();
   assert.equal(pendingJudgement.value?.panelAction?.text, line, JSON.stringify(messages));
   function reload() {
@@ -666,4 +687,79 @@ test('已发布判定后写盘失败或同槽更新，不再发送原话和原�
     assert.equal(mods.judgement.getJudgementState(h.read()).recent.length, 1);
     assert.equal(profileOf(h.read(), WANG_ZHE).好感度, 90);
   }
+});
+
+function checkPill(h, count, cured, save = h.read()) {
+  const runtime = runtimeOf(save);
+  assert.equal(save.角色.背包.物品['lcq.item.np013'].数量, count);
+  assert.equal(Object.values(runtime.sceneLedger.statusRecords.actors).flat().some(row => row.statusId === 'poisoned'), !cured);
+  assert.deepEqual(runtime.buttonUseReceipt?.ids, cured ? [h.flags.useId] : undefined);
+}
+
+test('待确认卡锁住关联蛇丹，撤回判定后才可退药，重发不再解毒', async () => {
+  const h = await ordinaryPanel({ pill: true, reloadFirst: false });
+  await h.removeActionFromQueue(0);
+  checkPill(h, 1, false);
+  await h.clearActionQueue();
+  assert.equal(h.context.actionQueue.pendingActions[0].id, h.flags.useId);
+  await h.cancelPendingJudgement();
+  await h.removeActionFromQueue(0);
+  checkPill(h, 2, false);
+  assert.equal(h.context.actionQueue.pendingActions.length, 0);
+  await h.sendMessage();
+  await h.executePendingJudgement('success');
+  assert.equal(h.calls.at(-1), text.trim(), JSON.stringify(h.messages));
+  checkPill(h, 2, false);
+});
+
+test('发卡后再用同名蛇丹，只允许退回新增的一份，原判定照常解毒', async () => {
+  const h = await ordinaryPanel({ pill: true, reloadFirst: false });
+  const { actionQueue, enhancedActionQueue } = h.context;
+  assert.ok(await enhancedActionQueue.useItem(h.read().角色.背包.物品['lcq.item.np013']));
+  assert.equal(actionQueue.pendingActions.length, 2);
+  await h.removeActionFromQueue(0);
+  assert.equal(actionQueue.pendingActions.length, 2);
+  await h.removeActionFromQueue(1);
+  assert.deepEqual(actionQueue.pendingActions.map(item => item.id), [h.flags.useId]);
+  checkPill(h, 1, false);
+  await h.executePendingJudgement('success');
+  checkPill(h, 1, true);
+});
+
+test('蛇丹在判定发布时解毒并登记一次，写盘失败、同槽更新都保留药效', async () => {
+  for (const afterPublish of [undefined, 'disk', 'background']) {
+    const h = await ordinaryPanel({ pill: true, reloadFirst: false });
+    h.flags.afterPublish = afterPublish;
+    await h.executePendingJudgement('success');
+    const published = h.writes.find(save => mods.judgement.getJudgementState(save).recent.at(-1)?.status === 'resolved');
+    assert.ok(published, JSON.stringify(h.messages));
+    checkPill(h, 1, true, published);
+    assert.deepEqual(JSON.parse(localStorage.getItem('dao_action_queue')), []);
+    if (afterPublish) {
+      assert.deepEqual(h.calls, ['judge']);
+      assert.match(JSON.stringify(h.messages), /行动已结算，叙事未开始/);
+      if (afterPublish === 'background') assert.equal(runtimeOf(h.read()).background, '写盘中更新');
+    } else {
+      assert.match(h.flags.message, /服下了朱箓蛇丹.*解除了中毒/);
+      assert.match(h.flags.message, /失去朱箓蛇丹×1/);
+      assert.equal(h.context.freeActionReceipts.value.filter(line => line.includes('朱箓蛇丹')).length, 1);
+    }
+    h.reload();
+    await h.executePendingJudgement();
+    checkPill(h, 1, true);
+  }
+});
+
+test('读档空队列从判定快照服药，叙事回滚后原骰点重试只留一次药效', async () => {
+  const h = await ordinaryPanel({ pill: true });
+  h.flags.failStory = true;
+  await h.executePendingJudgement('success');
+  checkPill(h, 1, false);
+  const roll = h.pendingJudgement.value.lockedRoll.roll;
+  h.reload();
+  h.flags.failStory = false;
+  await h.executePendingJudgement();
+  assert.equal(mods.judgement.getJudgementState(h.read()).recent.at(-1).roll, roll);
+  assert.match(h.flags.message, /解除了中毒/);
+  checkPill(h, 1, true);
 });

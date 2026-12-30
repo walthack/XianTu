@@ -292,13 +292,13 @@
           <div v-if="actionQueue.pendingActions.length > 0" class="action-queue-display">
             <div class="queue-header">
               <span class="queue-title">{{ t('最近操作') }}</span>
-              <button @click="clearActionQueue" class="clear-queue-btn" :title="t('清空记录')">×</button>
+              <button @click="clearActionQueue" class="clear-queue-btn" :disabled="hasQueuedUse" :title="hasQueuedUse ? t('请先结算或撤回用药') : t('清空记录')">×</button>
             </div>
             <div class="queue-actions">
               <div v-for="(action, index) in actionQueue.pendingActions" :key="action.id" class="queue-action-item">
                 <span class="action-text">{{ action.description }}</span>
                 <div class="action-controls">
-                  <button @click="removeActionFromQueue(index)" class="remove-action-btn" :title="isUndoableAction(action) ? t('撤回并恢复') : t('删除此动作')">×</button>
+                  <button @click="removeActionFromQueue(index)" class="remove-action-btn" :disabled="isUseLocked(action)" :title="queueActionTitle(action)">×</button>
                 </div>
               </div>
             </div>
@@ -734,7 +734,7 @@
       <div v-if="actionQueue.pendingActions.length > 0" class="action-queue-display">
         <div class="queue-header">
           <span class="queue-title">{{ t('最近操作') }}</span>
-          <button @click="clearActionQueue" class="clear-queue-btn" :title="t('清空记录')">
+          <button @click="clearActionQueue" class="clear-queue-btn" :disabled="hasQueuedUse" :title="hasQueuedUse ? t('请先结算或撤回用药') : t('清空记录')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 6L6 18M6 6l12 12"/>
             </svg>
@@ -751,7 +751,8 @@
               <button
                 @click="removeActionFromQueue(index)"
                 class="remove-action-btn"
-                :title="isUndoableAction(action) ? t('撤回并恢复') : t('删除此动作')"
+                :disabled="isUseLocked(action)"
+                :title="queueActionTitle(action)"
               >
                 ×
               </button>
@@ -1060,7 +1061,7 @@ import {
 import { useRouter } from 'vue-router';
 import { useI18n } from '@/i18n';
 import { useCharacterStore } from '@/stores/characterStore';
-import { useActionQueueStore } from '@/stores/actionQueueStore';
+import { useActionQueueStore, type GameAction } from '@/stores/actionQueueStore';
 import { useUIStore, persistProcessingFlag } from '@/stores/uiStore';
 import { panelBus } from '@/utils/panelBus';
 import { noteLinePrompts } from '@/modules/scenarioMods/linePrompts';
@@ -2491,8 +2492,22 @@ const isUndoableAction = (action: { type?: string }): boolean => {
   return ['equip', 'unequip', 'use', 'cultivate'].includes(action.type);
 };
 
-// 动作队列管理方法
+// 使用时已扣份数。发卡到确认期间，快照内的用药只能随判定一起处理。
+function isUseLocked(action: GameAction) {
+  const queue = pendingJudgement.value?.panelAction?.queue;
+  return action.type === 'use' && (isAIProcessing.value ||
+    (Array.isArray(queue) && queue.some(item => item?.type === 'use' && item.id === action.id)));
+}
+
+function queueActionTitle(action: GameAction) {
+  if (isUseLocked(action)) return isAIProcessing.value ? t('行动处理中') : t('请先处理当前行动判定');
+  return isUndoableAction(action) ? t('撤回并恢复') : t('删除此动作');
+}
+
+// 清空只删记录，不退还物品，不能用它丢掉未结算的用药。
+const hasQueuedUse = computed(() => actionQueue.pendingActions.some(item => item.type === 'use'));
 const clearActionQueue = async () => {
+  if (hasQueuedUse.value) return;
   actionQueue.clearActions();
   toast.success('操作记录已清空');
 };
@@ -2500,6 +2515,7 @@ const clearActionQueue = async () => {
 const removeActionFromQueue = async (index: number) => {
   if (index >= 0 && index < actionQueue.pendingActions.length) {
     const action = actionQueue.pendingActions[index];
+    if (isUseLocked(action)) return;
 
     // NPC交互类操作不支持撤回，只能删除
     const npcInteractionTypes = ['npc_trade', 'npc_request', 'npc_steal'];
@@ -2518,7 +2534,8 @@ const removeActionFromQueue = async (index: number) => {
       }
     }
 
-    // 普通删除操作
+    // 未能退药时仍须保留待结算记录。
+    if (action.type === 'use') return;
     actionQueue.removeAction(action.id);
     toast.success('已移除动作');
   }
@@ -2698,6 +2715,11 @@ function canResumePanelAction(action?: PanelActionContext): action is PanelActio
   return selections.every(validCultivation) && new Set(selections.map(a => a.actionId)).size === selections.length;
 }
 
+function panelButtonUses(action: PanelActionContext) {
+  return action.queue.flatMap(a => a.type === 'use' && typeof a.itemId === 'string'
+    ? [{ id: a.id, itemId: a.itemId, quantity: Number(a.quantity) || 1 }] : []);
+}
+
 // 只移除这一拍占用的草稿和队列项，保留读档后新填的内容。
 function consumePanelDraft(action: PanelActionContext) {
   if (inputText.value === action.text) {
@@ -2709,7 +2731,14 @@ function consumePanelDraft(action: PanelActionContext) {
   for (const item of action.queue) if (!item.identityPending) actionQueue.removeAction(item.id);
 }
 
-const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: JudgementResolution; restoreOnFailure?: SaveData | null; session?: ReturnType<typeof beginPanelCombat>; settlement?: ReturnType<typeof settleFreeActionTurn> }) => {
+const sendMessage = async (execution?: {
+  skipPreflight?: boolean;
+  resolution?: JudgementResolution;
+  restoreOnFailure?: SaveData | null;
+  session?: ReturnType<typeof beginPanelCombat>;
+  settlement?: ReturnType<typeof settleFreeActionTurn>;
+  buttonUsed?: ReturnType<typeof settleButtonUses>;
+}) => {
   const sendReset = aiResetToken;
   let ordinarySession = execution?.session;
   const resumed = execution?.resolution?.panelAction;
@@ -3248,14 +3277,16 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
 	    ordinarySession?.check();
 	    freeActionBlock += renderSelfConsumableBlock(selfUse);
 	  }
-	  // 背包「使用」按钮：点下时只扣了份数，药效在这里按自服同一口径补结算（8092 90def980 真机 1A）。
-	  const buttonUses = action.queue.flatMap(a => a.type === 'use' && typeof a.itemId === 'string' ? [{ id: a.id, itemId: a.itemId, quantity: Number(a.quantity) || 1 }] : []);
+	  // 确认判定时已发布药效，续执行只复用事实和回执。无判定时仍在这里结算。
+	  const buttonUses = execution?.buttonUsed ? [] : panelButtonUses(action);
 	  const buttonUseSave = buttonUses.length ? gameStateStore.toSaveData() : null;
-	  const buttonUsed = buttonUseSave ? settleButtonUses(buttonUseSave, buttonUses) : [];
+	  const buttonUsed = execution?.buttonUsed ?? (buttonUseSave ? settleButtonUses(buttonUseSave, buttonUses) : []);
 	  if (buttonUsed.length) {
-	    settledAction = action;
-	    await persistBeforeNarrative(buttonUseSave!);
-	    ordinarySession?.check();
+	    if (buttonUseSave) {
+	      settledAction = action;
+	      await persistBeforeNarrative(buttonUseSave);
+	      ordinarySession?.check();
+	    }
 	    freeActionBlock += buttonUsed.map(renderSelfConsumableBlock).join('');
 	    restoreButtonUses(inventoryBefore, buttonUsed);
 	  }
@@ -3964,15 +3995,17 @@ const executePendingJudgement = async (testOutcome?: JudgementOutcome) => {
     armJudgeBeat(draft);
     const settlement = resolution.authorityReceipt?.kind === 'free_action_judgement'
       ? settleFreeActionTurn(draft, [], resolution) : undefined;
+    // 在清理队列之前，药效和按队列 ID 防重的回执随判定一起发布。
+    const buttonUses = panelButtonUses(action);
+    const buttonUsed = buttonUses.length ? settleButtonUses(draft, buttonUses) : [];
     const writing = deps.persist(draft);
     published = true;
     consumePanelDraft(action);
     await writing;
-    return { session, resolution, settlement };
+    return { session, resolution, settlement, buttonUsed };
   });
   if (confirmed?.session.current()) {
-    const { session, resolution, settlement } = confirmed;
-    await sendMessage({ skipPreflight: true, resolution, restoreOnFailure: save, session, settlement });
+    await sendMessage({ skipPreflight: true, restoreOnFailure: save, ...confirmed });
   } else if (published && aiResetToken === reset) {
     toast.warning('该行动已结算，叙事未开始，请勿重复发送。');
   }
@@ -6089,7 +6122,12 @@ watch(unLogOpen, async open => {
   transition: all 0.2s ease;
 }
 
-.clear-queue-btn:hover {
+.clear-queue-btn:disabled, .remove-action-btn:disabled {
+  cursor: not-allowed;
+  color: GrayText;
+}
+
+.clear-queue-btn:hover:enabled {
   background: rgba(195, 75, 60, 0.1);
   color: #c34b3c;
 }
@@ -6151,7 +6189,7 @@ watch(unLogOpen, async open => {
   flex-shrink: 0;
 }
 
-.remove-action-btn:hover {
+.remove-action-btn:hover:enabled {
   background: rgba(195, 75, 60, 0.1);
   color: #c34b3c;
 }
@@ -6928,7 +6966,7 @@ watch(unLogOpen, async open => {
   color: #a29c90;
 }
 
-[data-theme="dark"] .clear-queue-btn:hover {
+[data-theme="dark"] .clear-queue-btn:hover:enabled {
   background: rgba(195, 75, 60, 0.2);
   color: #cd6f5f;
 }
@@ -6946,7 +6984,7 @@ watch(unLogOpen, async open => {
   color: #a29c90;
 }
 
-[data-theme="dark"] .remove-action-btn:hover {
+[data-theme="dark"] .remove-action-btn:hover:enabled {
   background: rgba(195, 75, 60, 0.2);
   color: #cd6f5f;
 }
