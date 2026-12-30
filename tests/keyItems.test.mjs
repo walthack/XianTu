@@ -72,18 +72,23 @@ test('自由行动赠物：重要道具一律拒绝（不看 denyStoryItem），
   const save = makeSave({ items: { [KEY]: keyEntry() } });
   const r = mods.settle.settleFreeAction(save, ticket('give', 'gift', DUAN_QIANG, { itemId: KEY }), undefined);
   assert.equal(r.ok, false);
-  assert.equal(r.reason, 'equipped_or_story');
+  assert.equal(r.reason, 'key_item');
+  assert.deepEqual(r.facts, ['这件东西不能给出去']);
   assert.equal(qty(save), 1);
   const npcPack = Object.values(save.社交.关系).find(p => p.角色ID === DUAN_QIANG)?.背包?.物品 || {};
   assert.equal(npcPack[KEY], undefined, '没到对方背包');
 });
 
-test('自由行动票：可用物品清单（freeActionItemIds）不含重要道具，提示名单也不列', () => {
+test('自由行动票：重要道具不进可用清单和提示名单，未持有时仍按缺物退回', () => {
   const save = makeSave({ items: { [KEY]: keyEntry(), 'lcq.item.np006': itemEntry('lcq.item.np006') } });
   const ids = mods.ticket.freeActionItemIds(save);
   assert.equal(ids.has(KEY), false);
   assert.equal(ids.has('lcq.item.np006'), true);
   assert.equal(mods.ticket.freeActionItemListOf(save).some(row => row.id === KEY), false);
+  const absent = makeSave();
+  const gift = ticket('give', 'gift', DUAN_QIANG, { itemId: KEY, evidence: '送给他' });
+  const checked = mods.ticket.validateFreeActionTickets([gift], gift.evidence, absent);
+  assert.deepEqual(checked.refusals, [mods.facts.gateText('item_unavailable', { player: absent.角色.身份.名字 || '你', target: '' })]);
 });
 
 test('嘴上服下（settleSelfConsumable）：本来能服的疗伤药临时标成重要道具 → 不服，返回 undefined，数量不变；复原后照常能服', async () => {
