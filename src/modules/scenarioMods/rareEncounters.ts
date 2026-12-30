@@ -99,11 +99,24 @@ function removeBuff(save: SaveData, entry: RareEncounterEntry): void {
   store.actors[playerId] = (store.actors[playerId] || []).filter((row: any) => row.sourceScene !== source);
   renderInjuryViews(save);
 }
-function mountBuff(save: SaveData, entry: RareEncounterEntry): void {
+/** 增益的来源和到期回合由同一条配置管理。战中挂状态只登记时钟，不触发遇见、回血或重置已有期限。 */
+function ensureRareBuffTimer(save: SaveData, entry: RareEncounterEntry, turn: number): void {
+  const runtime = runtimeOf(save), state = rareEncounterState(runtime, entry, true)!;
+  if (state.buffUntilTurn !== undefined) return;
+  for (const flag of expiryFlags(entry)) if (runtime.flags) delete runtime.flags[flag];
+  state.buffUntilTurn = turn + entry.durationTurns;
+}
+export function bindRareBuffSource(save: SaveData, statusId: string): string | undefined {
+  const entry = rareEncountersConfig().entries.find(item => item.effect.buff.statusId === statusId);
+  if (!entry) return;
+  ensureRareBuffTimer(save, entry, Number(runtimeOf(save).worldTurn));
+  return rareBuffSource(entry);
+}
+function mountBuff(save: SaveData, entry: RareEncounterEntry, turn: number): void {
   const def = STATUS_CATALOG.find(d => d.id === entry.effect.buff.statusId);
   if (!def) throw new Error(`稀有遇见增益状态未登记：${entry.effect.buff.statusId}`);
-  const runtime = runtimeOf(save), source = rareBuffSource(entry);
-  for (const flag of expiryFlags(entry)) if (runtime.flags) delete runtime.flags[flag];
+  const source = rareBuffSource(entry);
+  ensureRareBuffTimer(save, entry, turn);
   const now = (save as any).元数据?.时间 || {};
   const playerId = scenarioPlayerId(save);
   const effect = toPlayerStatusEffect({ party: 'player', ref: playerId || 'player', status: def.id, label: def.label, minutes: null, cause: def.cause, source }, now, def);
@@ -163,8 +176,7 @@ export function tickRareEncounter(save: SaveData, entry: RareEncounterEntry, ove
   const roll = seededRoller(seedHash(`${saveSeed(save, entry.stateKey || entry.id)}:${locKey}:${turn}`))();
   if (!(roll < rareEncounterChance(entry, override, cfg))) return { changed: true, text: '' };
   const restored = restoreStamina(save, entry.effect.staminaRestoreRatio);
-  mountBuff(save, entry);
-  state.buffUntilTurn = turn + entry.durationTurns;
+  mountBuff(save, entry, turn);
   const line = rareCompanionLine(save, entry);
   state.sightings.push({ turn, locKey: locKey!, restored, ...(line ? { speaker: line.characterId } : {}) });
   const text = [CONTENT_PACKS.texts[entry.textKey], line?.text].filter(Boolean).join('\n\n');

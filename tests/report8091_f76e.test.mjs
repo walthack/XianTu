@@ -361,7 +361,11 @@ test('稀有遇见几率：URL xiantu.test.rare.<id> 定值、xiantu.test.rareCh
 test('稀有遇见接线：回合收尾走 tickRareEncounters，场面每拍／收场走 expireRareEncounters；白尾豹旧接口仍在', () => {
   assert.match(read('src/components/dashboard/MainGamePanel.vue'), /const rare = tickRareEncounters\(s\);/);
   const controller = read('src/modules/sceneModule/host/controller.ts');
-  assert.equal((controller.match(/expireRareEncounters\(/g) || []).length, 5); // 第 5 处：点选入口 submitSceneMove，和说话入口一样先过期再出预览
+  assert.equal((controller.match(/expireRareEncounters\(/g) || []).length, 7); // 原有说话、点选、结算、耗拍、收场五处，加自由输入裁判前后两处
+  const judgedTurn = controller.match(/export async function submitJudgedTurn\(.*?^\}/ms)?.[0];
+  assert.ok(judgedTurn, '找到自由输入入口 submitJudgedTurn');
+  assert.match(judgedTurn, /expireRareEncounters\(initial\).*await askJudge\(.*expireRareEncounters\(save\)/s, '送裁判前清理 initial，返回后清理 save');
+  assert.match(judgedTurn, /checkpointTurn\(save, ext, receipt\.verdict\.consumeBeat\)/, '自由输入按裁判耗拍结果共用 checkpointTurn');
   assert.doesNotMatch(controller, /expireWhiteTailLeopard/);
   for (const fn of ['tickWhiteTailLeopard', 'expireWhiteTailLeopard', 'leopardConfig', 'leopardCompanionLine']) assert.equal(typeof WL[fn], 'function', fn);
 });
