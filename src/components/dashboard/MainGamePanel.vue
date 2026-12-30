@@ -51,7 +51,7 @@
               <button v-if="uiNewPhone" type="button" class="un-cb-fold" data-testid="ui-new-combat-fold" :aria-expanded="unCbInfoOpen" @click="unCbInfoOpen = !unCbInfoOpen">{{ unCbInfoOpen ? '收起局势' : '局势 · 我方 · 可用' }}</button>
               <div class="un-cb-info" :class="uiNewPhone && !unCbInfoOpen ? 'un-folded' : undefined">
                 <p v-if="currentScene.notice" class="un-cb-notice">{{ currentScene.notice }}</p>
-                <p v-if="!currentScene.pending && !currentScene.choice && currentScene.state.status === 'engaged'" class="un-cb-notice">{{ currentScene.state.playMode === 'turn_menu' ? '点招后确认，或直接发送动作、对话交由裁判。' : '在下方输入本拍目标和打法，预览后再确认。' }}</p>
+                <p v-if="!currentScene.pending && !currentScene.choice && currentScene.state.status === 'engaged'" class="un-cb-notice">在下方输入本拍目标和打法，预览后再确认。</p>
                 <p v-if="unCombat.ours.length" data-testid="ui-new-combat-ours">我方　{{ unCombat.ours.join('　') }}</p>
                 <p v-if="unCombat.others.length"><span v-for="(line, i) in unCombat.others" :key="i" class="un-cb-o">{{ line }}</span></p>
                 <div v-for="bar in unCombat.bars" :key="bar.key" class="scene-progress" :data-testid="`scene-progress-${bar.key}`">
@@ -250,7 +250,7 @@
         <div class="un-cbd" data-testid="ui-new-combat-decide">
           <div class="un-cbd-l">
             <template v-if="currentScene.pending">
-              <p class="un-cbd-text">{{ currentScene.pending.label || currentScene.pending.text }}</p>
+              <p class="un-cbd-text">{{ currentScene.pending.text }}</p>
               <p v-for="line in [...new Set(currentScene.pending.preview.targets.map(target => target.previewText || target.clampText || '').filter(Boolean))]" :key="line">{{ line }}</p>
               <p v-if="currentScene.pending.preview.warnText" class="un-cbd-warn">{{ currentScene.pending.preview.warnText }}</p>
             </template>
@@ -286,7 +286,7 @@
       <template v-else>
         <div v-if="unEndSpeaker" class="un-who" data-testid="ui-new-speaker">{{ unEndSpeaker }}</div>
         <!-- 这一手出完：最后一段正文留在字框里占满；右列动词键点开、或有分支抉择时，右半才弹出一列选项。不分「主线／其他行动」。窄屏不分栏，选项开着时顶替正文 -->
-        <div class="un-plan" :class="[unPlanSplit ? { split: true, solo: !turnMenu && !unMenuItems.length, many: unMenuItems.length > 3 } : undefined, { 'un-menu-on': unMenuItems.length > 0 }]" data-testid="ui-new-plan">
+        <div class="un-plan" :class="[unPlanSplit ? { split: true, solo: !unMenuItems.length, many: unMenuItems.length > 3 } : undefined, { 'un-menu-on': unMenuItems.length > 0 }]" data-testid="ui-new-plan">
           <div class="un-plan-a">
 
           <div v-if="actionQueue.pendingActions.length > 0" class="action-queue-display">
@@ -320,9 +320,8 @@
           </div>
 
           <div class="un-plan-b" data-testid="ui-new-plan-right">
-            <CombatTurnMenu v-if="turnMenu" :menu="turnMenu" :busy="isAIProcessing" @move="chooseCombatMove" />
-            <div v-else-if="unMenuItems.length" class="un-label">{{ unMenuTitle }}<button v-if="unMenuClosable" type="button" class="un-menu-close" data-testid="ui-new-menu-close" @click="uiNewVerbOpen = null">{{ t('收起') }}</button></div>
-            <div v-if="!turnMenu && unMenuItems.length" class="un-acts" data-testid="ui-new-action-options">
+            <div v-if="unMenuItems.length" class="un-label">{{ unMenuTitle }}<button v-if="unMenuClosable" type="button" class="un-menu-close" data-testid="ui-new-menu-close" @click="uiNewVerbOpen = null">{{ t('收起') }}</button></div>
+            <div v-if="unMenuItems.length" class="un-acts" data-testid="ui-new-action-options">
               <button v-for="(item, index) in unMenuItems" :key="item.label" class="un-act" :disabled="isAIProcessing || item.disabled" @click="item.run()">
                 <em>{{ UN_NUMERALS[index] || index + 1 }}</em><span>{{ item.label }}<small v-if="item.note"> · {{ item.note }}</small></span>
               </button>
@@ -333,8 +332,6 @@
           <div class="un-plan-c">
           <!-- 自由输入 + 去做 -->
           <div class="un-inp">
-            <CombatInputTools v-if="showCombatInput" v-model:mode="combatMode" :save="combatSaveData"
-              :busy="isAIProcessing" :can-equip="!currentScene || !!turnMenu && !turnMenu.locked" @equip="saveCombatMoves" />
             <textarea
               v-model="inputText"
               @focus="isInputFocused = true"
@@ -794,9 +791,6 @@
         <p v-for="line in freeActionReceipts" :key="line">{{ line }}</p>
         <button type="button" class="free-action-receipt-dismiss" data-testid="free-action-receipt-dismiss" @click="freeActionReceipts = []">{{ packText('free.receipt.dismiss') }}</button>
       </div>
-      <CombatTurnMenu v-if="turnMenu" :menu="turnMenu" :busy="isAIProcessing" @move="chooseCombatMove" />
-      <CombatInputTools v-if="showCombatInput" v-model:mode="combatMode" :save="combatSaveData"
-        :busy="isAIProcessing" :can-equip="!currentScene || !!turnMenu && !turnMenu.locked" @equip="saveCombatMoves" />
       <div class="input-wrapper">
         <!-- 隐藏的文件选择器 -->
         <input
@@ -1034,16 +1028,11 @@ import type { FreeTextStatusResolution } from '@/modules/sceneModule/host/freeTe
 import {canBreakthrough} from '@/modules/scenarioMods/levelProgression';
 import { canUseNicheCrystal, useNicheCrystal } from '@/modules/sceneModule/host/loot';
 import SceneEncounterCard from './SceneEncounterCard.vue';
-import CombatInputTools from './CombatInputTools.vue';
-import CombatTurnMenu from './CombatTurnMenu.vue';
-import { equipSelection, panelTurnMenu, type MoveSelection } from './panelCombatMoves';
-import type { MoveSlip } from '@/modules/sceneModule/plan';
-import { createPanelCombatHost, PanelCheckpointError } from './panelCombatHost';
-import type { CombatInput } from '@/modules/sceneModule/freeTurn';
-import { activeScene, sceneModuleEnabled } from '@/modules/sceneModule/host/ext';
+import { activeScene } from '@/modules/sceneModule/host/ext';
+import { writePreBattleSave } from '@/modules/sceneModule/host/preBattleSlot';
 import { sceneGenerationId, type ModelRequest } from '@/modules/sceneModule/host/recognize';
 import { phaseContinueBlocked } from '@/modules/scenarioMods/phaseContinue';
-import { hostNeeded, sceneBrief, submitSceneInput, submitSceneMove, confirmSceneAction, confirmSceneChoice, editSceneAction, finishScene, setSceneTestDice, type HostDeps } from '@/modules/sceneModule/host/controller';
+import { hostNeeded, sceneBrief, submitSceneInput, confirmSceneAction, confirmSceneChoice, editSceneAction, finishScene, setSceneTestDice, type HostDeps } from '@/modules/sceneModule/host/controller';
 import { fixedEndingNarrative, flushTimeSkipInterlude } from '@/modules/scenarioMods/fixedEndingNarratives';
 import { endingKey, endingPresentation } from '@/modules/scenarioMods/endingPresentation';
 import { resolveEndingImage } from '@/assets/endings';
@@ -1272,13 +1261,7 @@ const tickEncounterAfterTurn = async (resp: any) => {
 // 🔥 使用全局状态替代组件状态
 const isAIProcessing = computed(() => uiStore.isAIProcessing);
 const sceneTestControls = typeof window!=='undefined' && window.location.port==='8097' && new URLSearchParams(window.location.search).get('sceneTest')==='1';
-const combatSaveData = computed(() => gameStateStore.toSaveData());
-const currentScene = computed(() => activeScene(combatSaveData.value));
-const turnMenu = computed(() => currentScene.value?.state.playMode === 'turn_menu' && combatSaveData.value
-  ? panelTurnMenu(combatSaveData.value) : undefined);
-const showCombatInput = computed(() => Boolean(turnMenu.value || (combatSaveData.value && !currentScene.value && runtimeOf(combatSaveData.value)
-  && !hostNeeded(combatSaveData.value, selectedScenarioEngineAction.value as any)
-  && sceneModuleEnabled() && !scenarioGameOver.value && !playtestFinished.value && !branchDecisionInputLocked.value)));
+const currentScene = computed(() => activeScene(gameStateStore.toSaveData()));
 const currentCrystalAvailable = computed(() => canUseNicheCrystal(gameStateStore.toSaveData()));
 const currentSceneBrief = computed(() => sceneBrief(gameStateStore.toSaveData()!));
 const streamingContent = computed(() => uiStore.streamingContent);
@@ -2592,93 +2575,45 @@ const selectScenarioEngineAction = (option: ScenarioEngineActionSelection) => {
   });
 };
 
-const combatMode = ref<CombatInput['mode']>('action');
-const beginPanelCombat = createPanelCombatHost({
-  active: () => characterStore.rootState.当前激活存档,
-  slotRecord: () => characterStore.activeSaveSlot,
-  reset: () => aiResetToken,
-  busy: () => uiStore.isAIProcessing,
-  read: () => gameStateStore.toSaveData(),
-  publish(next) {
-    gameStateStore.loadFromSaveData(next);
-    refreshPendingJudgement();
-    return characterStore.saveCurrentGame({ throwOnFailure: true });
-  },
-  backup: name => characterStore.saveToSlot(name, { waitForCommit: true }),
-});
-
-function saveCombatMoves(selected: MoveSelection) {
-  void runSceneOperationInner((save, deps) => equipSelection(save, selected, deps));
-}
-function chooseCombatMove(slip: MoveSlip) {
-  void runSceneOperation(async (save, deps) => {
-    const result = await submitSceneMove(save, slip, deps);
-    if (!result.ok) toast.warning(result.message || '这一招现在无法使用。');
-  });
-}
-
 async function runSceneOperation(operation: (save: any, deps: HostDeps) => Promise<unknown>) {
   // 场面卡按钮（确认/选项/结束等）直接进这里，也是一拍，同样记账发完成信号；经 sendMessage 进来时只由外层发一次。
   beginTurn(turnLedger);
   try { await runSceneOperationInner(operation); } finally { signalTurnComplete(); }
 }
-
-async function runSceneOperationInner<T>(operation: (save: SaveData, deps: HostDeps, session: ReturnType<typeof beginPanelCombat>) => Promise<T>) {
+async function runSceneOperationInner(operation: (save: any, deps: HostDeps) => Promise<unknown>) {
   if (isAIProcessing.value || !hasActiveCharacter.value) return;
+  const save = gameStateStore.toSaveData();
+  if (!save) return;
   const reset = aiResetToken;
-  let diagnosticTurnId: string | null = null;
+  const character = characterStore.rootState.当前激活存档?.角色ID;
+  uiStore.setAIProcessing(true);
+  const diagnosticTurnId = currentDiagnosticTurnId();
+  persistAIProcessingState();
+  const aborted = () => aiResetToken !== reset || !uiStore.isAIProcessing || characterStore.rootState.当前激活存档?.角色ID !== character;
   try {
-    // 战斗请求随面板结束，浏览器禁用会话存储时也要能配招、出招和释放忙碌状态。
-    uiStore.setAIProcessing(true, { memoryOnly: true });
-    diagnosticTurnId = currentDiagnosticTurnId();
+    const { runGameModelModule } = await import('@/services/gameModelModules');
     const ask = (moduleId: string) => async (request: ModelRequest, signal?: AbortSignal) => {
-      const { runGameModelModule } = await import('@/services/gameModelModules');
-      if (session.deps.aborted?.()) throw new Error('scene_host_aborted');
+      if (aborted()) throw new Error('scene_host_aborted');
       const result = await runGameModelModule(moduleId, { system: request.system, input: request.user, generationId: sceneGenerationId(moduleId, request), signal });
-      if (session.deps.aborted?.()) throw new Error('scene_host_aborted');
+      if (aborted()) throw new Error('scene_host_aborted');
       return result.raw;
     };
-    const session = beginPanelCombat(combatMode.value, ask('intent'), ask('narrative'));
-    return await operation(session.source, session.deps, session);
+    await operation(save, {
+      persist: async next => { if (aborted()) throw new Error('scene_host_aborted'); await persistJudgementSave(next); },
+      askIntent: ask('intent'), askNarrative: ask('narrative'), aborted,
+      beforeCombat: async () => { await writePreBattleSave({
+        activeSlot: () => characterStore.rootState.当前激活存档?.存档槽位,
+        saveToSlot: name => characterStore.saveToSlot(name),
+        setActiveSlot: name => { const cur = characterStore.rootState.当前激活存档; if (cur) characterStore.rootState.当前激活存档 = { ...cur, 存档槽位: name }; },
+      }); },
+    });
   } catch (error) {
-    // lcq-allow: 面板向当前请求显示错误，已重置或切走的请求不干扰新档。
-    if (aiResetToken === reset && error instanceof PanelCheckpointError) toast.error(error.message);
-    else if (aiResetToken === reset) toast.error(`场面处理未完成：${String((error as Error).message)}。已结算的骰点保留。`);
+    if (!aborted()) toast.error(`场面处理未完成：${String((error as Error).message)}。已结算的骰点保留。`);
   } finally {
-    if (aiResetToken === reset) uiStore.setAIProcessing(false, { memoryOnly: true });
+    if (aiResetToken === reset) { uiStore.setAIProcessing(false); persistAIProcessingState(); }
     sealDiagnosticTurn(diagnosticTurnId);
   }
 }
-
-// 接收整句。只有明确未升级才交还原路由，出票、扣费和判定确认都留给那里。
-async function judgePanelInput(text: string) {
-  const decision = await runSceneOperationInner(async (_save, _deps, session) => {
-    uiStore.lastSentUserIntentText = text;
-    uiStore.lastSentUserIntentSource = 'manual';
-    try {
-      const result = await session.submit(text);
-      return { result, current: session.current };
-    } catch (error) {
-      // lcq-allow: 只有已发布的战斗输入才从编辑框移除，错误交外层提示。
-      if (error instanceof PanelCheckpointError && session.current() && inputText.value === text) inputText.value = '';
-      throw error;
-    }
-  });
-  if (!decision) return;
-  const { result } = decision;
-  if (result.ok && result.route === 'ordinary') return { intent: result.intent, current: decision.current };
-  if (!decision.current()) return;
-  if (!result.ok) {
-    toast.warning(result.code === 'invalid_input' ? '请检查输入长度。' : '裁判未能完成本拍，请重试。');
-    return;
-  }
-  if (inputText.value === text) inputText.value = '';
-  selectedScenarioEngineAction.value = null;
-  lastSelectedActionOption.value = '';
-  const effect = result.receipt && !result.receipt.verdict.consumeBeat && result.receipt.effect;
-  freeActionReceipts.value = effect ? [effect.text, effect.cost.text].filter(Boolean) : [];
-}
-
 const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: JudgementResolution; restoreOnFailure?: SaveData | null }) => {
   let diagnosticTurnId: string | null = null; let beatStall: BeatStallProbe | undefined;
   beginTurn(turnLedger);
@@ -2686,27 +2621,14 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   // 主线拍没推进日志（LCQ-SAV-065，只观察）：判定确认后的二次执行、AI 处理中的重复发送不记；内层 try 只为在各条返回路径上收尾记一条。
   try {
   if (!isAIProcessing.value && !(execution && typeof execution === 'object' && ('resolution' in execution || 'skipPreflight' in execution))) beatStall = beginBeatStallProbe(gameStateStore.toSaveData(), inputText.value);
-  if (isAIProcessing.value) return;
   const sceneSave = gameStateStore.toSaveData();
   if (sceneSave && hostNeeded(sceneSave, selectedScenarioEngineAction.value as any)) {
     if (beatStall) beatStall.exit = 'scene';
-    const active = activeScene(sceneSave);
-    if (active?.state.playMode === 'turn_menu') {
-      if (active.pending || active.choice || active.state.status !== 'engaged') {
-        toast.info('请先处理当前确认或收束。');
-        return;
-      }
-      await judgePanelInput(inputText.value);
-      return;
-    }
     const text = composeJudgementAction(inputText.value, actionQueue.getActionPrompt());
     if (!text) return;
     const selected = selectedScenarioEngineAction.value as any;
-    await runSceneOperation(async (save, deps) => {
-      if (await submitSceneInput(save, text, deps, selected) && !deps.aborted?.()) {
-        inputText.value = ''; selectedScenarioEngineAction.value = null;
-      }
-    });
+    await runSceneOperation((save, deps) => submitSceneInput(save, text, deps, selected));
+    inputText.value = ''; selectedScenarioEngineAction.value = null;
     return;
   }
 
@@ -2730,22 +2652,6 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   if (!isFollowUpExecution && branchDecision.value && !branchDecisionReady.value) {
     toast.info(`${BRANCH_DECISION_TITLE}：${BRANCH_DECISION_BLOCKED_NOTICE}`);
     return;
-  }
-  const buttonSelected = Boolean(
-    selectedScenarioEngineAction.value
-    && (
-      ('playerLine' in selectedScenarioEngineAction.value && selectedScenarioEngineAction.value.playerLine === inputText.value.trim())
-      || selectedScenarioEngineAction.value.actionText === inputText.value.trim()
-    ),
-  );
-  let ordinaryIntent: string | undefined;
-  if (sceneSave && runtimeOf(sceneSave) && sceneModuleEnabled() && !isFollowUpExecution && !buttonSelected
-    && !pendingJudgement.value && !selectedCultivationTime.value && inputText.value.trim()) {
-    const text = inputText.value;
-    const ordinary = await judgePanelInput(text);
-    // 仅在交接时丢弃切档或已被替换的输入。此后沿用原发送流程。
-    if (!ordinary?.current() || inputText.value !== text) return;
-    ordinaryIntent = ordinary.intent;
   }
   const cultivationSelections = actionQueue.pendingActions.flatMap(a => a.cultivation ? [{ ...a.cultivation }] : []);
   if (selectedCultivationTime.value?.text === inputText.value) cultivationSelections.push({ ...selectedCultivationTime.value.selection });
@@ -2848,6 +2754,13 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   const preflightOpenWorldAction = selectedScenarioEngineAction.value?.source === 'open_world_engine'
     ? selectedScenarioEngineAction.value
     : (saveData ? resolveWuyuanOpenWorldSelectionFromText(saveData, inputText.value.trim()) : undefined);
+  const buttonSelected = Boolean(
+    selectedScenarioEngineAction.value
+    && (
+      ('playerLine' in selectedScenarioEngineAction.value && selectedScenarioEngineAction.value.playerLine === inputText.value.trim())
+      || selectedScenarioEngineAction.value.actionText === inputText.value.trim()
+    ),
+  );
   let routedIntentAction: ScenarioEngineActionSelection | undefined;
   let routedFreeActionTickets: FreeActionTicket[] = [];
   let routedFreeActionRefusals: string[] = [];
@@ -2891,7 +2804,6 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
         signal: undefined,
         // 行动解释模块：预算/超时/推理档位由模块卡决定，模型按「回合模块模型」分配，未单独配置继承主流程。
         generate: async ({ systemPrompt, userPrompt, signal, requestId }) => {
-          if (ordinaryIntent !== undefined) return ordinaryIntent;
           const { runGameModelModule } = await import('@/services/gameModelModules');
           const { raw } = await runGameModelModule('intent', {
             system: systemPrompt, input: userPrompt, generationId: requestId, signal,
@@ -4005,8 +3917,6 @@ const initializePanelForSave = async () => {
 const resetPanelState = () => {
   console.log('[主面板] 检测到存档切换，正在重置面板状态...');
   abandonOwnedGameTurn();
-  combatMode.value = 'action';
-  freeActionReceipts.value = [];
   // 切档：双模型后端在途与排队结果作废，清掉已存的连续性提示。
   cancelConsistencyBackground(consistencyHostFrom(characterStore));
   actionQueue.clearActions();

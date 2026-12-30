@@ -158,10 +158,9 @@ export const useUIStore = defineStore('ui', () => {
     loadingText.value = '';
   }
 
-  function setAIProcessing(value: boolean, options?: { memoryOnly?: boolean }) {
+  function setAIProcessing(value: boolean) {
     diagnosticBusyChanged(value, peekActiveQingyuTurnId());
     isAIProcessing.value = value;
-    if (options?.memoryOnly) return;
     // 同步持久化到sessionStorage
     if (value) {
       sessionStorage.setItem('ai-processing-state', 'true');

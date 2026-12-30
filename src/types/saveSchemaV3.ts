@@ -107,7 +107,6 @@ export interface DaoSystemV3 {
 export interface SkillStateV3 {
   掌握技能: MasteredSkill[];
   装备栏: string[];
-  功法招?: string;
   冷却: Record<string, unknown>;
 }
 
