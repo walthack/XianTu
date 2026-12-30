@@ -366,7 +366,7 @@ test('专属态度按全局好感范围钳制、取整，未配置的角色仍�
   }
   assert.equal(P.attitudeLabelOf('npc.local.other', 50), undefined)
 })
-test('真主轨四档实时升降，19/20 无准备开关密约，探听与稳住仍为 40', () =>
+test('真主轨四档实时升降，19/20 无准备同步开关密约、探听与稳住', () =>
   withFixedHost(() => {
     let s = enter()
     for (const [value, label] of [
@@ -380,7 +380,7 @@ test('真主轨四档实时升降，19/20 无准备开关密约，探听与稳�
       assert.ok(formatRelationStance('吕雉', context).includes('当前对玩家：' + label + '（好感'))
       assert.equal(npc(s).与玩家关系, '陌生人')
       assert.deepEqual(options(s).filter(k => choices.includes(k)), value >= 20 ? choices : [])
-      for (const k of ['intel_movement', 'stance_neutral']) assert.equal(options(s).includes(k), value >= 40)
+      for (const k of ['intel_movement', 'stance_neutral']) assert.equal(options(s).includes(k), value >= 20)
     }
     // 从零走正式裁判结算到 19，再以递减后的 +1 恰好跨入友善。
     s = enter()
@@ -392,6 +392,12 @@ test('真主轨四档实时升降，19/20 无准备开关密约，探听与稳�
     assert.ok(choices.every(k => !options(prepared).includes(k)))
     s = judge(s, 1)
     assert.equal(npc(s).好感度, 20)
+    let warned = take(take(structuredClone(s), 'intel_movement'), 'stance_neutral')
+    assert.ok(knowledge(warned, 'intel_movement'))
+    npc(warned).好感度 = 19
+    warned = take(to(reload(warned), 4), 'check_ambush')
+    warned = take(to(warned, 9), 'show_signal')
+    assert.ok(knowledge(warned, 'check_ambush') && knowledge(warned, 'show_signal'))
     const stale = actions(s).find(a => a.actionId === choices[0])
     const dropped = judge(structuredClone(s), -1)
     assert.equal(R.recordStoryEventStructuredAction(dropped, stale).attempted, false)
@@ -440,25 +446,39 @@ test('关窗不解除上限，汉线成败均解限，超出不积存', () =>
     }
   }))
 
-test('#325 的 01 旧合同和地图返回档迁移到纯好感门槛，保留准备记录', () =>
+test('汉宫 01 两版旧门槛与地图返回档都保留已得情报、回执与行动进度', () =>
   withFixedHost(() => {
-    const s = take(enter(), 'hook_private_talk')
-    npc(s).好感度 = 20
-    const contract = eventOf(s, 1).playerCompletionContract
-    for (const a of contract.actions.filter(a => choices.includes(a.id))) {
-      a.visibleWhen.find(c => c.path === 'favor.' + id).value = 80
-      a.requiresPreparation = ['hook_private_talk', 'private_pact']
+    const start = enter()
+    npc(start).好感度 = 50
+    const prepared = take(take(start, 'intel_movement'), 'stance_neutral')
+    assert.ok(knowledge(prepared, 'intel_movement'))
+    const revision = revisions.find(r => r.eventId === beat(1))
+    for (const early of [true, false]) {
+      const s = structuredClone(prepared)
+      npc(s).好感度 = 20
+      const contract = eventOf(s, 1).playerCompletionContract
+      for (const a of contract.actions) {
+        if (['intel_movement', 'stance_neutral'].includes(a.id))
+          a.visibleWhen.find(c => c.path === 'favor.' + id).value = 40
+        if (early && choices.includes(a.id)) {
+          a.visibleWhen.find(c => c.path === 'favor.' + id).value = 80
+          a.requiresPreparation = ['hook_private_talk', 'private_pact']
+        }
+      }
+      const before = rt(s).eventActionStates[beat(1)]
+      before.contractHash = contractHash(contract)
+      assert.equal(before.contractHash, revision.priorFrom[early ? 0 : 1])
+      s.系统.扩展.mapEntryResume = { entryId: 'old', runtime: structuredClone(rt(s)) }
+      const loaded = reload(reload(s))
+      for (const state of [rt(loaded), loaded.系统.扩展.mapEntryResume.runtime]) {
+        assert.deepEqual(state.eventActionStates[beat(1)], { ...before, contractHash: revision.to })
+        assert.equal(contractHash(state.events.find(e => e.id === beat(1)).playerCompletionContract), revision.to)
+        assert.deepEqual(state.playerKnowledge, rt(prepared).playerKnowledge)
+        assert.deepEqual(state.pathReceipts, rt(prepared).pathReceipts)
+      }
+      assert.ok(choices.every(k => options(loaded).includes(k)))
+      assert.ok(['intel_movement', 'stance_neutral'].every(k => !options(loaded).includes(k)))
     }
-    const before = rt(s).eventActionStates[beat(1)]
-    before.contractHash = contractHash(contract)
-    assert.equal(before.contractHash, '913227c4')
-    s.系统.扩展.mapEntryResume = { entryId: 'old', runtime: structuredClone(rt(s)) }
-    const loaded = reload(reload(s))
-    for (const state of [rt(loaded), loaded.系统.扩展.mapEntryResume.runtime]) {
-      assert.deepEqual(state.eventActionStates[beat(1)], { ...before, contractHash: 'f716e55f' })
-      assert.equal(contractHash(state.events.find(e => e.id === beat(1)).playerCompletionContract), 'f716e55f')
-    }
-    assert.ok(choices.every(k => options(loaded).includes(k)))
   }))
 
 test('校验拒绝缺失的兑现事实与未知窗口', async () => {

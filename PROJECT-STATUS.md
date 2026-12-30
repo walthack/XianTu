@@ -14,6 +14,10 @@ Codex 在 `feat/combat-v1-pr3a-engine`（`b8c94989`）实现可注入的战中�
 
 新增 12 项，含相关回归共 662 项通过。类型、Vue 类型、内容包检查通过，lint 0 错误、3384 个警告。当前工作树缺少正典源树，canon:validate 通过 41 个文件，跳过 7 个源文件或目录，额外 canon:build 在枚举 qingyu/stages 时因目录缺失退出。按任务范围由负责人另跑全量测试与应用构建。未推送、合并或部署。
 
+## 2026-12-30 13:28 吕雉友善助力
+
+Codex 在 `codex/lvzhi-friendly-aid` 从 `a6922e28` 完成切片夜谈锁定、汉宫友善门槛与人物显示，见[汉宫回放](tests/hanCoup.test.mjs)与[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)。新定案取代下文探听、稳住仍为 40 的记录。永安宫固定正文、提防档表现不改，不部署。
+
 ## 2026-12-30 唐线结局判定 PR 2
 
 `feat/tang-outcome-pr2-three-beats` 基于 `7a439296`。终关受封、驱魂线索后增加[上清观定议、宣平坊阻僧、大明宫廷议呈请](docs/narrative/2026-12-30-唐线结局三拍.md)。[真实主轨与旧档回归](tests/tangOutcomeBeats.test.mjs)覆盖终关补拍、地图入秦返回、准备后存读、检定未过与放弃。保留甘露 11 计数和末拍原审讯合同，判档、历史末拍迁移及尾声留 PR 3。谭长元出生年待用户裁定，暂只在正文出现。

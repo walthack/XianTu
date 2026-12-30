@@ -49,7 +49,7 @@ export interface PackIfConsequence {
 export interface PackIfBranches { branches: PackIfBranch[]; consequences: PackIfConsequence[]; prompts: Record<string, string> }
 
 /** 合同哈希迁移（BZ1）：存档里 eventId 的合同哈希为 from、当前合同为 to 时承接（runtime.ts BATCH6_TEXT_CONTRACT_REVISIONS 由本段构造）。 */
-export interface PackContractRevision { eventId: string; from: string; to: string; priorFrom?: string; absenceMount?: { from: string; to: string } }
+export interface PackContractRevision { eventId: string; from: string; to: string; priorFrom?: string | string[]; absenceMount?: { from: string; to: string } }
 
 /** stageId 只由编译器在 done.* 旁写入，供旧档核对首次登记位置。 */
 export type PhaseCondition = import('../scenarioMods/schema').ScenarioCondition & { stageId?: string; negate?: true };

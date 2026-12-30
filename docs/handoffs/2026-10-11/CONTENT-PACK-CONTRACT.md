@@ -631,7 +631,7 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 
 | 拍 | 可选接触与兑现 |
 | --- | --- |
-| 01 吕雉在场 | 探听异动与稳住北宫仍各需好感 ≥40。撬动再谈和夜谈交易只留情报与剧情事实。长秋密约只需好感 ≥20，不要求这两项准备。三项同拍、同一互斥组，选定后不能改选。夜谈用现有场面字段 `dayPart` 表达，不增时钟门槛。 |
+| 01 吕雉在场 | 按 2026-12-30 13:28 定案，探听异动、稳住北宫和长秋密约都在友善及以上开放，互不要求事先取得情报。撬动再谈和夜谈交易只留情报与剧情事实。三项同拍、同一互斥组，选定后不能改选。夜谈用现有场面字段 `dayPart` 表达，不增时钟门槛。 |
 | 04 | 核对预警可取得伏兵情报。选择提前布防后在此留下护卫，产生独立回执 `guard_ready`。 |
 | 07 吕雉在场 | 选择内廷接应后在此领取内廷腰牌和 `pass_issued`。 |
 | 09 | 可凭北宫信号放行、趁按兵探侧门、持牌验牌或召回护卫。验牌需要有效回执和实物。护卫只认 04 的兑现结果。各路分别写入玩家情报。 |
@@ -643,8 +643,8 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 - C　04、09 普通路径不加伤害、检定或代价，不引入免骰、自动成功或保底。是否加代价待用户决定。
 - D　只接政治交易。私谊只表示态度，不确立名分。不接入 `bond_private`、自动暗盟或额外好感，低好感赠物疗伤维持原状。
 - E　人物线前两段缺稿延期。国家线独立走完，按 #310 在继统末拍综合判定。
-- F　06 接应云丹琉、10 见证秦桧斩杀刘建只校正显示。01、04、06、07、09、10 在青玉包 `contract-revisions.json` 登记原合同和目标哈希，01 的 `priorFrom` 另兼容 #325 的旧门槛合同，07 另以 `absenceMount` 登记挂载缺席动作后的哈希对。读档和地图返回快照命中才补在场与物品定义，保留进度，不追发。
+- F　06 接应云丹琉、10 见证秦桧斩杀刘建只校正显示。01、04、06、07、09、10 在青玉包 `contract-revisions.json` 登记原合同和目标哈希，01 的 `priorFrom` 兼容单个哈希或数组，保留 #325 两版旧门槛合同，07 另以 `absenceMount` 登记挂载缺席动作后的哈希对。读档和地图返回快照命中才补在场与物品定义，保留进度，不追发。
 
-汉宫补丁表写 `affinity.tiers.trusted.0` 和 `affinity.tiers.acquainted.0`（与友善下限共源），同步脚本按 `mod-kit/numbers-progress.json` 解析后生成数字。腰牌由实体总表和关卡访问表投影。有源树时在独立检出运行 `node scripts/sync-builtin-mods.mjs`，逐字比对汉宫内置关并执行 `node --test tests/canonAuthorityOverlay.test.mjs`。无源树时用同一测试从汉宫旧档还原六拍再套补丁，另对基线内置关执行 `applyTrackedCanonAuthorityOverlay` 和 `resolveAffinityTierRefs` 后逐字比对。此验证不覆盖原始源树重建。
+汉宫五处好感条件均写 `phase.lv_zhi.friendly`。同步脚本按条件中的角色 ID 从 `characters/character-phases.json` 取专属态度下限，支持直接配置 `min` 或以 `minTier` 引用全局下限。腰牌由实体总表和关卡访问表投影。有源树时在独立检出运行 `node scripts/sync-builtin-mods.mjs`，逐字比对汉宫内置关并执行 `node --test tests/canonAuthorityOverlay.test.mjs`。无源树时用同一测试从汉宫旧档还原六拍再套补丁，另对基线内置关执行 `applyTrackedCanonAuthorityOverlay` 和 `resolveAffinityTierRefs` 后逐字比对。此验证不覆盖原始源树重建。
 
 `tests/hanCoup.test.mjs` 从正式汉线检查点离线走主轨，另读汉宫中途与汉线末档。单夜短行动对照只得 18，跨日最高正档模拟第 5 次达 28，第 17 次由 72 到 80。此对照未验证真人单夜能否达到 20。

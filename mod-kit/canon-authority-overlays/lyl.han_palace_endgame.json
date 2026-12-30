@@ -1329,7 +1329,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.trusted.0"
+            "value": "phase.lv_zhi.friendly"
           }
         ],
         "grantsPreparation": "intel_movement",
@@ -1395,7 +1395,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.trusted.0"
+            "value": "phase.lv_zhi.friendly"
           }
         ],
         "grantsPreparation": "stance_neutral",
@@ -1508,7 +1508,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.acquainted.0"
+            "value": "phase.lv_zhi.friendly"
           },
           {
             "path": "pathReceipts.deploy_early",
@@ -1576,7 +1576,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.acquainted.0"
+            "value": "phase.lv_zhi.friendly"
           },
           {
             "path": "pathReceipts.deploy_early",
@@ -1644,7 +1644,7 @@
           {
             "path": "favor.liuchao.character.lv_zhi",
             "operator": "gte",
-            "value": "affinity.tiers.acquainted.0"
+            "value": "phase.lv_zhi.friendly"
           },
           {
             "path": "pathReceipts.deploy_early",
