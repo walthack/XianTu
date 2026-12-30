@@ -339,3 +339,30 @@ test('异常旧合同（Codex 二轮 P2-B）：存档动作的 inventoryTransfer
   assert.equal(repairs.repairKeyItemGrants(save).contracts, 0);
   assert.deepEqual(action.outcomeEffects.success.inventoryTransfers, {});
 });
+
+test('规范键占位的边角（Codex 三轮）：异物 物品ID 不是字符串也先挪到备用键，不吞真信物；装备槽引用跟着条目换键', () => {
+  const save = trapSave({ vow: true, wudu: false });
+  save.角色.背包.物品 = { [KEY]: { 物品ID: 123, 数量: 3 }, alias: { 物品ID: KEY, 名称: '云纹素帕', 数量: 9 } };
+  repairs.repairKeyItemGrants(save);
+  assert.deepEqual(save.角色.背包.物品, { [`legacy_${KEY}`]: { 物品ID: 123, 数量: 3 }, [KEY]: { 物品ID: KEY, 名称: '云纹素帕', 数量: 9 } });
+  assert.deepEqual(keyItems.heldKeyItems(save).map(row => [row.itemId, row.quantity]), [[KEY, 9]]);
+  const never = trapSave({ vow: false, wudu: false });
+  never.角色.背包.物品 = { [KEY]: { 物品ID: 123, 数量: 0 } };
+  repairs.repairKeyItemGrants(never);
+  assert.equal(never.角色.背包.物品[KEY], undefined);
+  assert.equal(itemProvenance.itemHeldNow(never, KEY), false);
+  // 装备槽：异物（已装备的佩剑）占着规范键，装备1 指着它
+  const sword = () => ({ 物品ID: 'lcq.item.np006', 名称: '佩剑', 数量: 1, 已装备: true });
+  const unvowed = trapSave({ vow: false, wudu: false });
+  unvowed.角色.背包.物品 = { [KEY]: sword() };
+  unvowed.角色.装备 = { 装备1: KEY, 装备2: null };
+  repairs.repairKeyItemGrants(unvowed);
+  assert.deepEqual(unvowed.角色.装备, { 装备1: 'lcq.item.np006', 装备2: null });
+  const vowed = trapSave({ vow: true, wudu: false });
+  vowed.角色.背包.物品 = { [KEY]: sword(), 'lcq.item.np006': { 物品ID: 'lcq.item.np006', 数量: 1 } };
+  vowed.角色.装备 = { 装备1: KEY };
+  repairs.repairKeyItemGrants(vowed);
+  assert.equal(vowed.角色.装备.装备1, 'legacy_lcq.item.np006', '撞键用备用键时也跟着改');
+  assert.equal(vowed.角色.背包.物品['legacy_lcq.item.np006'].名称, '佩剑');
+  assert.equal(vowed.角色.背包.物品[KEY].物品ID, KEY, '补发的素帕在规范键上');
+});

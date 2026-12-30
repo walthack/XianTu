@@ -32,7 +32,7 @@ export async function executeValidatedRepairCommands(
     const command = rawCommand as RepairCommand;
     const key = typeof command?.key === 'string' ? command.key.trim() : '';
     // 重要道具（R-091）：与模型指令同一判定；本链按 . 切路径，判定函数两种切法都认。
-    const keyItemViolation = keyItemCommandViolation(saveData, command);
+    const keyItemViolation = keyItemCommandViolation(saveData, command, { dotSplitExecutor: true });
     if (keyItemViolation) {
       errors.push(`修复指令已拒绝: ${keyItemViolation}`);
       continue;
