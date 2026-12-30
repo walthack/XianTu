@@ -21,6 +21,7 @@ const { CONTENT_PACKS } = await loadTs('../src/modules/contentPacks/index.ts');
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const fixture = async path => (await read(`./fixtures/${path}.json`)).saves[0].存档数据;
 
+const TAN = 'lyg.character.tan_changyuan';
 const STAGE = 'lyg.shituolin_endgame', E = id => `lyg.event.${id}`;
 const B1 = E('tang_taiyi_shangqing_visit'), B2 = E('tang_fanmi_daciensi_confront'), B3 = E('tang_daming_state_religion');
 const BEATS = [B1, B2, B3], E14 = E('shituolin_endgame_14_beat'), E15 = E('shituolin_endgame_15_beat');
@@ -156,19 +157,49 @@ test('每拍都有属性快路、不看属性的准备慢路和主动放弃；�
   assert.deepEqual(beat1.find(a => a.id === 'invoke_zhuo_yunjun_intro').requiresPresentCharacterIds, ['liuchao.character.zhuo_yunjun']);
 });
 
-test('终关补了长安上清观（与汉线北邙山上清观是两处）、大明宫和四名角色引用；三拍引用都在关内', () => {
+test('终关补了长安上清观（与汉线北邙山上清观是两处）、大明宫和五名角色引用；三拍引用都在关内', () => {
   const locations = new Map(builtin.canon.locations.map(l => [l.id, l])), characters = new Set(builtin.canon.characters.map(c => c.id));
   assert.equal(locations.get('lyg.location.shangshenguan').name, '长安上清观');
   assert.equal(locations.get('lyg.location.shangshenguan').country, '唐');
   assert.ok(!locations.has('lyl.location.shangshenguan'));
   assert.ok(locations.has('lyg.location.daming_palace'));
-  for (const id of ['liuchao.character.zhao_gui_zhen', 'liuchao.character.li_yan', 'liuchao.character.xin_yong', 'lyg.character.shi_temeipu']) assert.ok(characters.has(id), id);
+  for (const id of [TAN, 'liuchao.character.zhao_gui_zhen', 'liuchao.character.li_yan', 'liuchao.character.xin_yong', 'lyg.character.shi_temeipu']) assert.ok(characters.has(id), id);
   for (const event of beatsOf()) {
     assert.ok(locations.has(event.locationId), event.locationId);
+    assert.equal(event.relatedCharacterIds.filter(id => id === TAN).length, 1);
     assert.ok(event.relatedCharacterIds.every(id => characters.has(id)));
   }
   assert.deepEqual(beatsOf().map(e => e.locationId), ['lyg.location.shangshenguan', 'liuchao.location.changan', 'lyg.location.daming_palace']);
 });
+
+test('谭长元补卡、出生年、总表、终关和尾声同名，手工补卡不重复写源卡出生年表', async () => {
+  const supplements = await read('../mod-kit/character-registry-supplements.json');
+  const registry = await read('../src/modules/scenarioMods/builtins/character-registry.json');
+  const years = await read('../mod-kit/character-birth-years.json');
+  const [card] = supplements.characters.filter(c => c.id === TAN);
+  assert.deepEqual(registry.characters.filter(c => c.id === TAN), [card]);
+  assert.equal(card.canonicalName, '谭长元');
+  assert.equal(card.staticProfile.birthYear, 202);
+  assert.equal(card.birthYearBasis, '用户定');
+  assert.ok(!years.entries.some(c => c.id === TAN));
+  assert.equal(builtin.canon.characters.find(c => c.id === TAN).name, card.canonicalName);
+  assert.ok(CONTENT_PACKS.texts['tang.outcome.resolved'].includes(card.canonicalName));
+});
+
+test('旧档：三拍已在、上清观已准备，补齐谭长元及三拍引用，连读不重复、不重置准备', () => withFixedHost(async () => {
+  const old = act(arrive(atBeat1(), B1), 'present_wangzhe_pouch').save;
+  rt(old).canon.characters = rt(old).canon.characters.filter(c => c.id !== TAN);
+  for (const e of rt(old).events.filter(e => BEATS.includes(e.id))) {
+    e.relatedCharacterIds = e.relatedCharacterIds.filter(id => id !== TAN);
+  }
+  const save = reload(old);
+  assert.ok(validateSaveDataV3(save).isValid);
+  assert.equal(rt(save).canon.characters.filter(c => c.id === TAN).length, 1);
+  for (const id of BEATS) assert.equal(rt(save).events.find(e => e.id === id).relatedCharacterIds.filter(c => c === TAN).length, 1);
+  assert.deepEqual(rt(save).eventActionStates, rt(old).eventActionStates);
+  assert.deepEqual(rt(reload(save)), rt(save));
+  assert.equal(results(act(save, 'seal_taiyi_pledge_by_pouch').save).pledge, true);
+}));
 
 test('真实主轨：受封、_14 之后依次是三拍再到 _15；全走准备慢路三项都办成，末拍判解决', () => withFixedHost(async () => {
   assert.deepEqual(walked.stages.at(-1), STAGE);
@@ -285,7 +316,7 @@ test('旧档：已在终关、_14 已过、_15 未做——读档补入三拍并
   assert.ok(!rt(save).activeEventIds.includes(E15) && rt(save).activeEventIds.includes(B1));
   assert.deepEqual(rt(save).chapters.at(-1).eventIds.slice(-3), BEATS);
   for (const id of ['lyg.location.shangshenguan', 'lyg.location.daming_palace']) assert.ok(rt(save).canon.locations.some(l => l.id === id), id);
-  for (const id of ['liuchao.character.zhao_gui_zhen', 'liuchao.character.li_yan', 'liuchao.character.xin_yong', 'lyg.character.shi_temeipu']) assert.ok(rt(save).canon.characters.some(c => c.id === id), id);
+  for (const id of [TAN, 'liuchao.character.zhao_gui_zhen', 'liuchao.character.li_yan', 'liuchao.character.xin_yong', 'lyg.character.shi_temeipu']) assert.ok(rt(save).canon.characters.some(c => c.id === id), id);
   assert.deepEqual(rt(save).completedEventIds, rt(old).completedEventIds, '不补记完成');
   assert.deepEqual(results(save), { pledge: undefined, rebuff: undefined, petition: undefined });
   assert.deepEqual(rt(reload(save)), rt(save));

@@ -634,7 +634,17 @@ export function syncPackRailBeats(save: any): number {
         const at = order.indexOf(source.id);
         if (at < 0) continue;
         const saved = rt.events.find((event: any) => event?.id === source.id);
+        // 旧档可能已有三拍，但缺后来登记的人物。只补缺项，保留档内人物状态与准备进度。
         if (saved) {
+          if (Array.isArray(rt.canon?.characters)) {
+            for (const id of source.relatedCharacterIds || []) {
+              const entry = stage.canon.characters.find((item: any) => item.id === id);
+              if (!entry) continue;
+              if (!rt.canon.characters.some((item: any) => item?.id === id)) rt.canon.characters.push(structuredClone(entry));
+              if (!Array.isArray(saved.relatedCharacterIds)) saved.relatedCharacterIds = [];
+              if (!saved.relatedCharacterIds.includes(id)) saved.relatedCharacterIds.push(id);
+            }
+          }
           if (settled(source.id) || ['playerCompletionContract', 'consequences'].every(key => JSON.stringify(saved[key]) === JSON.stringify(source[key]))) continue;
           saved.playerCompletionContract = structuredClone(source.playerCompletionContract);
           saved.consequences = structuredClone(source.consequences);

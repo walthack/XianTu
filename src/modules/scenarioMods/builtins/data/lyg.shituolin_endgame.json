@@ -4245,6 +4245,30 @@
         "levelSource": "待剧情策划按原著逐时点核定；不从旧修仙名推导"
       },
       {
+        "id": "lyg.character.tan_changyuan",
+        "name": "谭长元",
+        "gender": "男",
+        "role": "太乙真宗长安留守代表",
+        "description": "长须道人，太乙真宗林之澜教御门下，留守长安上清观。",
+        "profile": {
+          "appearance": "长须",
+          "origin": "太乙真宗林之澜教御门下",
+          "personality": [
+            "守礼",
+            "行事谨慎"
+          ]
+        },
+        "affiliations": [
+          {
+            "factionId": "liuchao.faction.tai_yi_zhen_zong",
+            "category": "sect",
+            "role": "门人"
+          }
+        ],
+        "level": null,
+        "levelSource": "待剧情策划按原著逐时点核定；不从旧修仙名推导"
+      },
+      {
         "id": "liuchao.character.li_yan",
         "name": "李炎",
         "role": "唐国新君",

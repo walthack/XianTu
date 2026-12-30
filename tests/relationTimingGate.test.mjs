@@ -980,9 +980,10 @@ test('全员、全别名：总表每个人物的本名和别名，加姿态／�
     }
   }
   assert.deepEqual([...found].sort(), [], `未确认名分时泄漏：\n${[...found].sort().slice(0, 40).join('\n')}`);
-  assert.equal(REGISTRY.length, 336, '总表人物数');
+  assert.equal(REGISTRY.length, 337, '总表人物数');
   // #288 清掉 6 个错挂别名，总表、姿态和亲密档案合并去重后从 467 名减至 461 名。
-  assert.equal(names.size, 461, '本名＋别名＋档案名');
+  // 唐线补谭长元本名，无新增别名。
+  assert.equal(names.size, 462, '本名＋别名＋档案名');
   for (const alias of ['山长', '兰姑', '贱婢', '秦某', '贾某', '洒家']) {
     assert.ok(!names.has(alias), `错挂别名不应回到名单：${alias}`);
   }
