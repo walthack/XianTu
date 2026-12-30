@@ -289,3 +289,53 @@ test('发给模型的角色卡：有状态或信物时多一行，没有就不�
   const after = npcCard.readNpcCard(save, YUN).card;
   assert.deepEqual(after.filter(line => !before.includes(line)), ['状态：舞都重逢；所持信物（在主角身上）：云纹素帕']);
 });
+
+test('规范键被别的物品占着（Codex 二轮 P1-A）：异物无损挪回自己的键，信物数量不混进去；没私定的档不会因此被读成持有，分支仍是③', () => {
+  const foreign = () => ({ 物品ID: 'lcq.item.np006', 名称: '别的东西', 数量: 3 });
+  const hanky = n => ({ 物品ID: KEY, 名称: '云纹素帕', 数量: n });
+  // 已私定：别名键上有真信物（数量 9），规范键被异物占着
+  const vowed = trapSave({ vow: true, wudu: false });
+  vowed.角色.背包.物品 = { [KEY]: foreign(), alias: hanky(9) };
+  repairs.repairKeyItemGrants(vowed);
+  assert.deepEqual(vowed.角色.背包.物品, { 'lcq.item.np006': foreign(), [KEY]: hanky(9) });
+  assert.equal(itemProvenance.itemHeldNow(vowed, KEY), true);
+  assert.deepEqual(keyItems.heldKeyItems(vowed).map(row => row.itemId), [KEY]);
+  assert.equal(runtimeOf(vowed).inventoryTransferReceipts?.length || 0, 0, '真信物在，不补发');
+  // 已私定、无回执、没有真信物：异物挪走后照常补发一件
+  const lost = trapSave({ vow: true, wudu: false });
+  lost.角色.背包.物品 = { [KEY]: foreign() };
+  assert.equal(repairs.repairKeyItemGrants(lost).granted, 1);
+  assert.equal(lost.角色.背包.物品['lcq.item.np006'].数量, 3);
+  assert.equal(lost.角色.背包.物品[KEY].物品ID, KEY);
+  assert.equal(lost.角色.背包.物品[KEY].数量, 1);
+  // 已私定、有回执：放回实例，不新写回执
+  const receipted = trapSave({ vow: true, wudu: false });
+  receipted.角色.背包.物品 = { [KEY]: foreign() };
+  runtimeOf(receipted).inventoryTransferReceipts = [{ transferId: 'x', itemId: KEY, quantity: 1 }];
+  assert.equal(repairs.repairKeyItemGrants(receipted).restored, 1);
+  assert.equal(receipted.角色.背包.物品[KEY].物品ID, KEY);
+  assert.equal(runtimeOf(receipted).inventoryTransferReceipts.length, 1);
+  // 异物自己的键也被占：用备用键，两件都留着
+  const crowded = trapSave({ vow: true, wudu: false });
+  crowded.角色.背包.物品 = { [KEY]: foreign(), 'lcq.item.np006': { 物品ID: 'lcq.item.np006', 数量: 1 }, alias: hanky(1) };
+  repairs.repairKeyItemGrants(crowded);
+  assert.deepEqual(Object.keys(crowded.角色.背包.物品).sort(), [KEY, 'lcq.item.np006', 'legacy_lcq.item.np006'].sort());
+  assert.equal(crowded.角色.背包.物品['legacy_lcq.item.np006'].数量, 3);
+  // 没私定：异物占着规范键 → 挪走，不算持有，嫁祸拍与空背包的档同一分支（③）
+  const never = trapSave({ vow: false, wudu: false });
+  never.角色.背包.物品 = { [KEY]: foreign() };
+  repairs.repairKeyItemGrants(never);
+  assert.equal(itemProvenance.itemHeldNow(never, KEY), false);
+  assert.equal(never.角色.背包.物品[KEY], undefined);
+  const frame = trap.scenario.events.find(event => event.id === 'lyl.event.song_ruyao_frame');
+  assert.deepEqual(resolved(frame, never), resolved(frame, trapSave({ vow: false, wudu: false })));
+  assert.notDeepEqual(resolved(frame, never), resolved(frame, vowed));
+});
+
+test('异常旧合同（Codex 二轮 P2-B）：存档动作的 inventoryTransfers 不是数组 → 不抛错，原数据留着，不补', () => {
+  const save = { 角色: { 背包: { 物品: {} } }, 世界: { 状态: { 剧本模组: { modId: VOW_STAGE, events: structuredClone(stage09.scenario.events), chronicle: [], completedEventIds: [], flags: {}, worldTurn: 1 } } } };
+  const action = runtimeOf(save).events.find(event => event.id === VOW).playerCompletionContract.actions[0];
+  action.outcomeEffects = { success: { inventoryTransfers: {} } };
+  assert.equal(repairs.repairKeyItemGrants(save).contracts, 0);
+  assert.deepEqual(action.outcomeEffects.success.inventoryTransfers, {});
+});

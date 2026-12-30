@@ -275,3 +275,24 @@ test('场面碎水晶（loot.useNicheCrystal）扣减处也查重要道具', () 
 test('调试面板（GameVariableSaveDataSection.handleDeleteItem）不拦：调试工具', () => {
   assert.doesNotMatch(read('src/components/dashboard/components/GameVariableSaveDataSection.vue'), /isKeyItem/);
 });
+
+test('Codex 二轮：数组背包不许模型改 length 截掉重要道具（没有重要道具时不管）；自带点号的普通物品键不误拒', async () => {
+  const other = { 物品ID: 'lcq.item.np006', 名称: '别的东西', 类型: '其他', 数量: 1, 描述: '' };
+  for (const items of [[other, keyEntry()], [keyEntry(), other]]) {
+    for (const cmd of [{ action: 'add', key: '角色.背包.物品.length', value: -1 }, { action: 'set', key: '角色.背包.物品.length', value: 0 }, { action: 'set', key: '角色.背包.物品["length"]', value: 1 }])
+      assert.match(K.keyItemCommandViolation({ 角色: { 背包: { 物品: items } } }, cmd) || '', /重要道具/, JSON.stringify(cmd));
+  }
+  assert.equal(K.keyItemCommandViolation({ 角色: { 背包: { 物品: [other] } } }, { action: 'set', key: '角色.背包.物品.length', value: 0 }), null);
+  const save = makeSave();
+  save.角色.背包.物品 = [structuredClone(other), keyEntry()];
+  runtimeOf(save).modId = 'lyl.xiaoyingzhou_blacksea_trap';
+  const r = await pipeline.validateModelCommandPipeline([{ action: 'add', key: '角色.背包.物品.length', value: -1 }], save);
+  assert.equal(r.validCommands.length, 0);
+  // 普通物品存在一个以信物 id 开头、自带点号的独立键上：删它、改它都不该被当成碰信物
+  const oddKey = `${KEY}.x`;
+  const bag = { 角色: { 背包: { 物品: { [oddKey]: structuredClone(other) } } } };
+  assert.equal(K.keyItemCommandViolation(bag, { action: 'delete', key: `角色.背包.物品["${oddKey}"]` }), null);
+  assert.equal(K.keyItemCommandViolation(bag, { action: 'set', key: `角色.背包.物品["${oddKey}"].数量`, value: 0 }), null);
+  assert.match(K.keyItemCommandViolation(bag, { action: 'set', key: `角色.背包.物品["${oddKey}"].物品ID`, value: KEY }) || '', /重要道具/, '往普通条目里写信物 id 仍拒');
+  assert.match(K.keyItemCommandViolation(bag, { action: 'set', key: `角色.背包.物品["${KEY}"].数量`, value: 1 }) || '', /重要道具/, '真正的信物键仍拒');
+});

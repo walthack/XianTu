@@ -95,6 +95,23 @@ export function keyItemCommandViolation(save: unknown, command: unknown): string
     if (!path.startsWith(`${root}.`)) continue;
     const rest = path.slice(root.length + 1);
     const parts = rest.split('.');
+    // 数组形背包：改 length 会把后面的条目截掉
+    if (parts[0] === 'length' && Array.isArray(inventory)) {
+      const held = keyItemTotals(inventory);
+      if (held.size) return reason([...held.keys()][0]);
+      continue;
+    }
+    // 执行器分词后的第一段就是背包里现成的键（含自带点号、加引号写的键）：目标就是这一条，不再按前缀猜
+    const entryKey = path === key ? undefined : toPath(key)[INVENTORY_ROOT.length];
+    if (entryKey !== undefined && inventory && typeof inventory === 'object' && Object.hasOwn(inventory, entryKey)) {
+      const entry = (inventory as Record<string, { 物品ID?: unknown } | undefined>)[entryKey];
+      const itemId = (entry && typeof entry === 'object' && entry.物品ID) || entryKey;
+      if (isKeyItem(itemId)) return reason(String(itemId));
+      const carriedHere = carriedKeyItem(value);
+      if (carriedHere) return reason(carriedHere);
+      if (parts.at(-1) === '物品ID' && isKeyItem(value)) return reason(String(value));
+      continue;
+    }
     // 键本身是重要道具 id（物品 id 自带点号，逐个前缀试）
     for (let i = 1; i <= parts.length; i++) {
       const candidate = parts.slice(0, i).join('.');
@@ -118,10 +135,20 @@ export function keyItemCommandViolation(save: unknown, command: unknown): string
  */
 export function canonicalizeKeyItemEntries(save: unknown, toObject: (save: SaveData) => Record<string, Record<string, unknown>>): number {
   const items = (save as { 角色?: { 背包?: { 物品?: unknown } } } | null | undefined)?.角色?.背包?.物品;
-  const strays = inventoryItemEntries(items).filter(([key, item]) => isKeyItem(item.物品ID) && key !== item.物品ID);
+  const strays = inventoryItemEntries(items).filter(([key, item]) => (isKeyItem(item.物品ID) && key !== item.物品ID) || (isKeyItem(key) && !!item.物品ID && item.物品ID !== key));
   if (!strays.length) return 0;
   const inventory = toObject(save as SaveData);
   let moved = 0;
+  // 规范键被别的物品占着（实例 物品ID 不是这个重要道具）：先把它无损挪回自己的键，撞键就用备用键
+  for (const [key, item] of Object.entries(inventory)) {
+    const itemId = item?.物品ID;
+    if (!isKeyItem(key) || typeof itemId !== 'string' || !itemId || itemId === key) continue;
+    let spare = Object.hasOwn(inventory, itemId) ? `legacy_${itemId}` : itemId;
+    for (let n = 1; Object.hasOwn(inventory, spare); n++) spare = `legacy_${itemId}_${n}`;
+    inventory[spare] = item;
+    delete inventory[key];
+    moved++;
+  }
   for (const [key, item] of Object.entries(inventory)) {
     const itemId = item?.物品ID;
     if (typeof itemId !== 'string' || key === itemId || !isKeyItem(itemId)) continue;
