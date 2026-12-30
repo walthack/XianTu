@@ -8,6 +8,7 @@
  * 每个故事回合收尾调一次，按 worldTurn 幂等；一回合至多遇见一条。状态写 剧本模组[stateKey]（白尾豹沿用旧字段 whiteTailLeopard），
  * 其余条目写 剧本模组.rareEncounters[id]；另写增益解除旗标、气血、角色.效果 与 sceneLedger.statusRecords。
  */
+import { assertOrdinaryFlag } from '../contentPacks/publicResults';
 import type { SaveData } from '@/types/game';
 import { GAME_NUMBERS, registerNumbersValidator } from '../sceneModule/numbers';
 import { STATUS_CATALOG } from '../sceneModule/statuses';
@@ -81,8 +82,11 @@ export function rareCompanionLine(save: SaveData, entry: RareEncounterEntry): { 
 }
 
 /** 增益状态在目录里登记的解除旗标（story 规则）：到期时写上，挂上时清掉。 */
-const expiryFlags = (entry: RareEncounterEntry): string[] =>
-  (STATUS_CATALOG.find(d => d.id === entry.effect.buff.statusId)?.remove || []).flatMap(rule => rule.kind === 'story' ? [rule.flag] : []);
+function expiryFlags(entry: RareEncounterEntry): string[] {
+  const keys = (STATUS_CATALOG.find(d => d.id === entry.effect.buff.statusId)?.remove || []).flatMap(rule => rule.kind === 'story' ? [rule.flag] : []);
+  keys.forEach(assertOrdinaryFlag);
+  return keys;
+}
 function removeBuff(save: SaveData, entry: RareEncounterEntry): void {
   const runtime = runtimeOf(save), source = rareBuffSource(entry);
   for (const flag of expiryFlags(entry)) (runtime.flags ||= {})[flag] = true;

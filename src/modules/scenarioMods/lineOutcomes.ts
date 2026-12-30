@@ -3,6 +3,8 @@
  * 档位集合（resolved/unresolved；「没去」＝无收束记录，不是档位）与是否只写一次只读数值配置 story.lineOutcome.{tiers,writeOnce}；判档线集合与失败是否结束游戏读各线包 nation-lines.json 的 judged／failEndsGame（G4）；写入只由规则表驱动，按完成顺序幂等同步。
  * 「这条线收束了没有」只有一个读取点 lineClosed（总策划定，真机 1f9f24127b4e 报告③）：当前线卡、compass.anyLineClosed、太泉解锁都读它。
  */
+import { isReservedResultFlag } from '../contentPacks/publicResults';
+import { PublicResultError, syncPublicResults } from './publicResults';
 import { evaluateLedgerCondition } from './ledgerConditions';
 import type { ScenarioCondition } from './schema';
 import { GAME_NUMBERS } from '../sceneModule/numbers';
@@ -140,6 +142,11 @@ function outcomeConditionHolds(condition: ScenarioCondition, runtime: unknown, s
   if (!condition.path.startsWith('flags.')) return false;
   const flags = (runtime as { flags?: Record<string, unknown> }).flags ?? {};
   const key = condition.path.slice('flags.'.length);
+  if (isReservedResultFlag(key)) {
+    const value = flags[key];
+    if (typeof value !== 'boolean') throw new PublicResultError(key, '缺少公开结果');
+    return condition.operator === 'eq' ? value === condition.value : condition.operator === 'neq' && value !== condition.value;
+  }
   let actual: unknown = flags;
   for (const part of key.split('.')) {
     actual = actual && typeof actual === 'object' && !Array.isArray(actual)
@@ -172,6 +179,7 @@ export function judgeLineOutcome(judgement: LineOutcomeJudgement, runtime: unkno
  */
 export function settleOpenLines(runtime: unknown, tier: string, eventId?: string, judgements: Readonly<Record<string, LineOutcomeJudgement>> = LINE_OUTCOME_JUDGEMENTS): number {
   const rt = runtime as { flags?: Record<string, unknown> };
+  syncPublicResults(runtime);
   let changed = 0;
   for (const lineId of judgedLineIds()) {
     const settled = Object.prototype.hasOwnProperty.call(judgements, lineId) ? readLineOutcome(rt.flags, lineId) !== undefined : lineClosed(lineId, runtime);
@@ -184,6 +192,7 @@ export function settleOpenLines(runtime: unknown, tier: string, eventId?: string
 
 /** 按完成顺序扫规则表写 runtime.flags['line.<lineId>.outcome']；返回改动条数。 */
 export function syncLineOutcomes(runtime: unknown, opts: SyncLineOutcomesOptions = {}): number {
+  syncPublicResults(runtime);
   const rules = opts.rules ?? playerLedgerRules();
   // 世界事件声明 settlesOpenLinesAs（R-019，大祭）：开始当下由 worldEvents.ts 的 startWorldEvent 结算；这里按编年史补写本改动之前就已开祭的旧档。
   const settles = new Map<string, string>();

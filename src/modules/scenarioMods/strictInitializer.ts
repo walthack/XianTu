@@ -1,3 +1,4 @@
+import { reservedStageWrites, assertOrdinaryFlag } from '../contentPacks/publicResults';
 import { stampCharacterPhases } from './characterPhases';
 import { enableLifespanCache } from '@/utils/lifespanCalculator';
 import { canonicalLocationCountry } from './locationCountry';
@@ -87,6 +88,7 @@ export function buildStrictScenarioInitialization(
   // Pinia exposes the selected Mod as a reactive Proxy. Normalize the JSON
   // contract before cloning nested values into the save runtime.
   mod = resolveScenarioContent(mod);
+  reservedStageWrites(mod.scenario).forEach(assertOrdinaryFlag);
 
   if (mod.rules.mode !== 'strict') {
     throw new Error(`Scenario Mod "${mod.manifest.id}" is not configured for strict initialization.`);

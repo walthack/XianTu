@@ -1,3 +1,4 @@
+import { assertOrdinaryFlag } from '../contentPacks/publicResults';
 import { CONTENT_PACKS } from '../contentPacks';
 import type { PackIfBranches } from '../contentPacks/coreFormats';
 import { isIgnoredStatus, lockedFate } from './partyAbsenceRules';
@@ -103,6 +104,7 @@ function divergenceConsequence(item: ScenarioDivergence): string {
 }
 
 function setFlag(flags: Record<string, unknown>, key: string, value: unknown): void {
+  assertOrdinaryFlag(key);
   flags[key] = value;
 }
 

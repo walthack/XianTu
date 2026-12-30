@@ -1,3 +1,4 @@
+import {compilePublicResults} from './content-pack-public-results.mjs';
 import {readFile,readdir,mkdir,writeFile,realpath,rename,copyFile,rm} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -18,7 +19,7 @@ const lineFormatKinds=['stageMeta','railExtraBeats','secondaryLines'];
 // 核心轨与人物轨（F0a）：lineCriticalEvents、characterBeats、storyAxis、locationAliases、characterProfiles、ifBranches，见 content-pack-core-formats.mjs
 const fields=['schemaVersion','id','dependsOn',...kinds,'texts','questLineResources','playtests','entries','lineCompass','timeline',...lineFormatKinds,...coreFormatKinds,...presentationFormatKinds];
 // 国家线注册与地区映射（秦线 PR C）：manifest.nationLines 是文件列表，每个文件是 [{lineId,order,regions}]；编译后按 order 排成 catalog.nationLines
-fields.push('nationLines');
+fields.push('nationLines','publicResults');
 // 参数化派生条件（阶段 2a）：manifest.compassConditions 是文件列表，每个文件是 [{id,kind,min,unlessLineClosedByWorldEvent?}]；编译后进 catalog.compassConditions，路径 compass.<id>
 fields.push('compassConditions');
 // 合同哈希迁移表（BZ1）：manifest.contractRevisions 是文件列表，每个文件是 [{eventId,from,to,note?}]；编译后进 catalog.contractRevisions（末尾），见 compileContractRevisions
@@ -74,6 +75,7 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
  const timelineInserts=[],lineFormats=Object.fromEntries(lineFormatKinds.map(k=>[k,[]])),coreRaw=Object.fromEntries(coreFormatKinds.map(k=>[k,[]])),presentationRaw=Object.fromEntries(presentationFormatKinds.map(k=>[k,[]]));
  const numbers=await loadNumbers(sourceRoot);
  const packIds=new Set(),packs=[];
+ const registrations=[],overlayOwners=new Map();
  const nationLines=[],compassConditions=[],worldEvents=[];
  const contractRevisions=[],assets=[];
  for(const dir of (await readdir(packsDir,{withFileTypes:true})).filter(x=>x.isDirectory()).map(x=>x.name).sort()){
@@ -99,6 +101,11 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
   if(m.questLineResources){const value=await load(m.questLineResources);raw.push({kind:'questLineResources',value});const res=resolveNumbers(value,numbers,`${m.id}.questLineResources`);if(!object(res)||Object.keys(res).some(k=>!resourceKinds.includes(k)))fail(`${m.id}: invalid quest line resources`);for(const[kind,table]of Object.entries(res)){if(!object(table))fail(`${m.id}: invalid ${kind}`);const into=catalog.questLineResources[kind]||={};for(const[id,v]of Object.entries(table)){define(kind,id,m.id);if(id in into)fail(`${m.id}: duplicate ${kind} ${id}`);into[id]=v;}}}
   // 线的下一步表（右栏线入口复用分析 2026-10-27 §5.2）：各包的 lines 合并，lineId 不得重复；内容校验在 validateWithTs 的 validateLineCompassTable
   if(m.lineCompass){const t=await load(m.lineCompass);if(!object(t)||t.version!==1||!Array.isArray(t.lines))fail(`${m.id}.lineCompass: expected {version:1,lines:[]}`);if(t.note!==undefined&&typeof t.note!=='string')fail(`${m.id}.lineCompass: invalid note`);own('lineCompass',t.lines);catalog.lineCompass.lines.push(...t.lines);}
+  if(m.publicResults!==undefined&&!Array.isArray(m.publicResults))fail(`${m.id}.publicResults: expected file list`);
+  for(const path of m.publicResults||[]){
+   const rows=await load(path);if(!Array.isArray(rows))fail(`${m.id}.publicResults: expected array`);
+   for(const row of rows){raw.push({kind:'publicResults',value:row});registrations.push({packId:m.id,row});}
+  }
   if(!Array.isArray(m.nationLines||[]))fail(`${m.id}.nationLines: expected file list`);for(const path of m.nationLines||[]){const v=await load(path);if(!Array.isArray(v))fail(`${m.id}.nationLines: expected array`);own('nationLines',v);nationLines.push(...v.map(value=>({packId:m.id,value})));}
   if(!Array.isArray(m.compassConditions||[]))fail(`${m.id}.compassConditions: expected file list`);for(const path of m.compassConditions||[]){const v=await load(path);if(!Array.isArray(v))fail(`${m.id}.compassConditions: expected array`);own('compassConditions',v);compassConditions.push(...v);}
   if(!Array.isArray(m.contractRevisions||[]))fail(`${m.id}.contractRevisions: expected file list`);for(const path of m.contractRevisions||[]){const value=await load(path);own('contractRevisions',Array.isArray(value)?value:[value]);contractRevisions.push({packId:m.id,value});}
@@ -111,7 +118,10 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
  const baseEvents=new Map(builtins.flatMap(s=>(s.scenario?.events||[]).map(e=>[e.id,structuredClone(e)])));
  // overlay 新增的事件（既不是内置事件、也不是某包关内事件）归该包；改写已有事件算引用
  const stageEvents=new Set([...defs.keys()].filter(k=>k.startsWith('event\u0000')));
- for(const [packId,raw] of rawByPack)for(const {kind,value} of raw)if(kind==='overlays'&&object(value))for(const e of value.events||[])if(typeof e?.id==='string'&&!baseEvents.has(e.id)&&!stageEvents.has(`event\u0000${e.id}`))define('event',e.id,packId);
+ for(const [packId,raw] of rawByPack)for(const {kind,value} of raw)if(kind==='overlays'&&object(value))for(const e of value.events||[])if(typeof e?.id==='string'){
+  overlayOwners.set(e.id,packId);
+  if(!baseEvents.has(e.id)&&!stageEvents.has(`event\u0000${e.id}`))define('event',e.id,packId);
+ }
  // B1：二级线的 after 只是全局排序提示（mergeSecondaryLines 在全部包线上解析），不算跨包引用，不要求 dependsOn；找不到、成环、同 after、重复 id 照旧报错
  // B3：主轴 stages[].pillars 是编译期按枚举（bloodline｜taiquan）校验的闭集，不是 id 引用（"taiquan" 与太泉包的线 id 同名），不进归属扫描；storyAxis 其余字段照扫
  const unscanned=(kind,value)=>{if(kind==='assets')return scannedAssetRefs(value);if(!object(value))return value;if(kind==='storyAxis'&&Array.isArray(value.stages))return {...value,stages:value.stages.map(s=>{if(!object(s))return s;const {pillars:_pillars,...rest}=s;return rest;})};if(kind!=='secondaryLines')return value;const {after:_after,...rest}=value;return rest;};
@@ -390,6 +400,9 @@ async function buildCatalog({packsDir=join(root,'src/modules/contentPacks/packs'
   // closes[].stageId 的归属（2026-11-12）：关 → 地区（overrides stageRegions ∪ 包 stageMeta.region，同运行时 STAGE_REGION）→ 国家线（nationLines.regions）；或是某条地图入口的关
   const stageRegions={...JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-ledger/overrides.json'),'utf8')).stageRegions,...Object.fromEntries(catalog.stageMeta.filter(m=>m.region!==undefined).map(m=>[m.stageId,m.region]))};
   const lineOfStage=id=>catalog.nationLines.find(l=>l.regions.includes(stageRegions[id]))?.lineId;
+  const policy=await tsLoader().import(join(root,'src/modules/contentPacks/publicResults.ts'));
+  compilePublicResults({catalog,stages,registrations,lineOfStage,policy,
+   eventOwner:id=>overlayOwners.get(id)??defs.get(`event\u0000${id}`)});
   const textKeyNames=['label','warning','transition','blocked'],closedLines=new Map();
   const lineOutcomeTiers=numbers.story.lineOutcome.tiers;
   unique(worldEvents,x=>x?.id,'world event');
@@ -440,8 +453,8 @@ async function validateWithTs(catalog,{stages,events,baseEvents,sourceRoot},{val
   for(const e of catalog.mapEntries.filter(e=>e.start))if(!rails.find(r=>r.modId===e.stageId)?.orderedEventIds.includes(e.start.eventId))fail(`map entry ${e.id}: start event is not on target canon rail`);
  }
  for(const x of catalog.compassConditions)if(x.kind==='noOtherLineEventsSince'&&!knownEventIds.has(x.sinceEventId))fail(`compass condition ${x.id}: sinceEventId: unknown event ${x.sinceEventId}`);
- if(validateContracts){const jiti=tsLoader();const {lintContract}=await jiti.import(join(root,'src/modules/sceneModule/lint.ts'));const {validateScenarioMod}=await jiti.import(join(root,'src/modules/scenarioMods/validator.ts'));for(const stage of [...catalog.stages,...catalog.overlays.map(o=>stages.get(o.stageId))]){const v=validateScenarioMod(stage,{knownEventIds});if(!v.valid)fail(`invalid stage/overlay ${stage.manifest?.id}: ${JSON.stringify(v.issues)}`);}
- for(const c of catalog.contracts)for(const patch of Object.values(c.meta.hook.completionSceneByOutcome||{}))for(const actionId of [c.meta.hook.actionId,...(c.meta.hook.compatibleActionIds||[])]){const stage=structuredClone([...stages.values()].find(s=>s.scenario.events.some(e=>e.id===c.meta.hook.eventId)));let event=stage.scenario.events.find(e=>e.id===c.meta.hook.eventId);if(actionId!==c.meta.hook.actionId){const base=structuredClone(baseEvents.get(event.id));stage.scenario.events[stage.scenario.events.findIndex(e=>e.id===event.id)]=base;event=base;}const action=event.playerCompletionContract.actions.find(a=>a.id===actionId);Object.assign(action,patch);const v=validateScenarioMod(stage,{knownEventIds});if(!v.valid)fail(`invalid completion override ${c.meta.id}/${actionId}: ${JSON.stringify(v.issues)}`);}
+ if(validateContracts){const jiti=tsLoader();const {lintContract}=await jiti.import(join(root,'src/modules/sceneModule/lint.ts'));const {validateScenarioMod}=await jiti.import(join(root,'src/modules/scenarioMods/validator.ts'));for(const stage of [...catalog.stages,...catalog.overlays.map(o=>stages.get(o.stageId))]){const v=validateScenarioMod(stage,{knownEventIds,publicResults:catalog.publicResults??[]});if(!v.valid)fail(`invalid stage/overlay ${stage.manifest?.id}: ${JSON.stringify(v.issues)}`);}
+ for(const c of catalog.contracts)for(const patch of Object.values(c.meta.hook.completionSceneByOutcome||{}))for(const actionId of [c.meta.hook.actionId,...(c.meta.hook.compatibleActionIds||[])]){const stage=structuredClone([...stages.values()].find(s=>s.scenario.events.some(e=>e.id===c.meta.hook.eventId)));let event=stage.scenario.events.find(e=>e.id===c.meta.hook.eventId);if(actionId!==c.meta.hook.actionId){const base=structuredClone(baseEvents.get(event.id));stage.scenario.events[stage.scenario.events.findIndex(e=>e.id===event.id)]=base;event=base;}const action=event.playerCompletionContract.actions.find(a=>a.id===actionId);Object.assign(action,patch);const v=validateScenarioMod(stage,{knownEventIds,publicResults:catalog.publicResults??[]});if(!v.valid)fail(`invalid completion override ${c.meta.id}/${actionId}: ${JSON.stringify(v.issues)}`);}
  const book=JSON.parse(await readFile(join(sourceRoot,'src/modules/sceneModule/contracts/statuses.json'),'utf8'));unique([...book,...catalog.statuses],x=>x.id,'catalog status');for(const c of [...catalog.contracts,...catalog.drafts]){const report=lintContract({...c,statuses:[...(c.statuses||[]),...book,...catalog.statuses]});if(report.errors.length)fail(`${c.meta.id}: ${report.errors.join('; ')}`);}}
  if(catalog.questLines.length){const jiti=tsLoader();const {parseQuestLines,validateQuestLineReferences}=await jiti.import(join(root,'src/modules/scenarioMods/questLines.ts'));const resources=JSON.parse(await readFile(join(sourceRoot,'mod-kit/quest-lines/resources.json'),'utf8'));const texts={...resources.texts,...catalog.texts};const table=parseQuestLines({version:1,lines:catalog.questLines},id=>{if(!(id in texts))fail(`missing quest text ${id}`);return texts[id];},{...resources.intentMatches,...catalog.questLineResources.intentMatches});const index=JSON.parse(await readFile(join(sourceRoot,'mod-kit/entity-catalog/index.json'),'utf8'));const refs=new Set(index.entries.map(e=>`${e.kind}:${e.id}`));for(const [id,event]of events){refs.add(`event:${id}`);for(const a of event.playerCompletionContract?.actions||[])refs.add(`action:${id}:${a.id}`);}for(const x of catalog.entities)refs.add(`${x.kind}:${x.entry.id}`);for(const id of Object.keys(texts))refs.add(`text:${id}`);for(const[plural,kind]of [['memories','memoryTemplate'],['facts','fact'],['affinityWeights','affinityWeight'],['salience','salience']])for(const id of Object.keys(catalog.questLineResources[plural]||{}))refs.add(`${kind}:${id}`);for(const l of table.lines)for(const b of l.beats)for(const e of [...b.onComplete,...Object.values(b.byAction||{}).flat(),...(b.onExpire||[])]){if(e.kind==='setState'){refs.add(`state:${e.stateId}`);refs.add(`flag:${e.stateId}`);}if(e.kind==='setReceipt')refs.add(`receipt:${e.receiptId}`);}for(const l of table.lines)for(const b of l.beats)for(const a of b.steps||[])for(const c of a.visibleWhen||[])if(!refs.has(`state:${c.path.replace(/^flags\./,'')}`))fail(`${b.id}/${a.actionId}: visibleWhen reads undefined state ${c.path}`);const errors=validateQuestLineReferences(table,(kind,id,eventId)=>refs.has(`${kind}:${kind==='action'?`${eventId}:${id}`:id}`));if(errors.length)fail(errors.join('; '));}
  {const jiti=tsLoader();const {validateLineCompassTable}=await jiti.import(join(root,'src/modules/scenarioMods/validator.ts'));const issues=validateLineCompassTable(catalog.lineCompass,catalog.texts,catalog.lineCompassPlaces,catalog.nationLines.map(x=>x.lineId),knownEventIds);if(issues.length)fail(`invalid lineCompass: ${JSON.stringify(issues)}`);}

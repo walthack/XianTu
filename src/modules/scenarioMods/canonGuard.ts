@@ -1,3 +1,5 @@
+import { isReservedResultFlag } from '../contentPacks/publicResults';
+import { toPath } from 'lodash';
 import { logEvent } from '../diagnostics/log';
 import { countryOf } from './travel/mapTravel';
 import { currentLocation, locationFromPosition } from './travel/travelLedger';
@@ -629,6 +631,15 @@ export function guardScenarioModCommands(saveData: SaveData, commands: unknown[]
     }
     if (key === '系统.扩展.判定' || key.startsWith('系统.扩展.判定.')) {
       rejected.push({ command, reason: '行动判定状态仅可由本地引擎写入' });
+      continue;
+    }
+    // 跟执行器一样解析括号键，包括扁平点号键。保护父对象，防嵌套值在读旗标时遮蔽正式回执。
+    const canonical = toPath(key).filter(Boolean).join('.');
+    const flagsRoot = '世界.状态.剧本模组.flags.';
+    if ((canonical.startsWith(flagsRoot) && isReservedResultFlag(canonical.slice(flagsRoot.length)))
+      || pathsIntersect(canonical, '系统.扩展.mapEntryResume.runtime')
+      || (canonical !== key && !key.startsWith(flagsRoot) && pathsIntersect(canonical, '世界.状态.剧本模组'))) {
+      rejected.push({ command, reason: '剧本账本和公开结果只能由本地引擎写入' });
       continue;
     }
     const isAllowedFlagUpdate = action === 'set' && key.startsWith('世界.状态.剧本模组.flags.');

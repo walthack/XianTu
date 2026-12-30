@@ -1,0 +1,9 @@
+[
+  {
+    "packId": "qingyu.tang",
+    "lineId": "tang",
+    "prefix": "branch.tangPublic",
+    "labels": { "done": "已办", "undone": "未办" },
+    "keys": ["pledge", "rebuff", "petition"]
+  }
+]

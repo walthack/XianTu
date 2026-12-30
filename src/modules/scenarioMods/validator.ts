@@ -1,3 +1,5 @@
+import { checkResultBindings, reservedStageWrites, resultBindings, sameBinding, type PublicResultDefinition } from '../contentPacks/publicResults';
+import type { ScenarioModEvent } from './schema';
 import { CONTENT_PACKS } from '../contentPacks';
 import { resolveScenarioContent } from './entityCatalog';
 import {
@@ -63,7 +65,7 @@ function validateScenarioPath(path: unknown): boolean {
 }
 
 /** knownEventIds：done.* 引用别关事件时的已知事件表，缺省为运行时 knownEventIds()；编译器传本次编译出的事件表（G1，M2）。 */
-export function validateScenarioMod(input: unknown, options: { knownEventIds?: ReadonlySet<string> } = {}): ScenarioModValidationResult {
+export function validateScenarioMod(input: unknown, options: { knownEventIds?: ReadonlySet<string>; publicResults?: PublicResultDefinition[] } = {}): ScenarioModValidationResult {
   const issues: ScenarioModValidationIssue[] = [];
   const add = (path: string, code: string, message: string) => issues.push({ path, code, message });
 
@@ -265,6 +267,7 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
   if (!isRecord(scenario)) {
     add('scenario', 'required_object', 'scenario is required.');
   } else {
+    for (const flag of reservedStageWrites(scenario)) add('scenario', 'invalid_path', `publicResult: reserved flag ${flag}`);
     const opening = scenario.opening;
     if (!isRecord(opening)) {
       add('scenario.opening', 'required_object', 'scenario.opening is required.');
@@ -861,6 +864,17 @@ export function validateScenarioMod(input: unknown, options: { knownEventIds?: R
               }
             }
           }
+        }
+      }
+      const resultEvent = entity as unknown as ScenarioModEvent;
+      const resultRows = resultBindings(resultEvent);
+      const registration = (options.publicResults ?? CONTENT_PACKS.publicResults)?.find(d => d.eventId === entity.id);
+      if (resultRows.length || registration) {
+        if (!registration || !isRecord(input.manifest) || registration.stageId !== input.manifest.id
+          || registration.bindings.length !== resultRows.length
+          || checkResultBindings(resultEvent, registration.bindings[0]?.key)
+          || !registration.bindings.every(b => resultRows.some(row => sameBinding(row, b)))) {
+          add(`${entity.__path}.consequences`, 'invalid_consequence', 'publicResult does not match the registered event and bindings.');
         }
       }
       forEachRecord(entity.consequences, `${entity.__path}.consequences`, (consequence, consequencePath) => {

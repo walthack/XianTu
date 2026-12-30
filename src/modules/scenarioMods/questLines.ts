@@ -1,3 +1,4 @@
+import { assertOrdinaryFlag } from '../contentPacks/publicResults';
 import {CONTENT_PACKS} from '../contentPacks';
 import {GAME_NUMBERS} from '../sceneModule/numbers';
 import {LINE_FLAG_PREFIX} from './lineOutcomes';
@@ -82,6 +83,7 @@ function effect(x:unknown,where:string):asserts x is LineEffect {
  if(x.kind==='setReceipt'&&x.windowId!==undefined&&!CONTENT_PACKS.characterPhases?.windows.some(w=>w.id===x.windowId))throw Error('unknown receipt windowId');
  if(x.kind==='npcKnowledge'&&(!Array.isArray(x.actorIds)||!x.actorIds.every(id)))throw Error('invalid knowledge actors');
  if(x.kind==='setReceipt'&&(!Array.isArray(x.consumeAtEventIds)||!x.consumeAtEventIds.every(id)))throw Error('invalid receipt consumption');
+ if(x.kind==='setState')assertOrdinaryFlag(x.stateId);
  if(x.kind==='setState'&&!['number','string','boolean'].includes(typeof x.value))throw Error('invalid state');
  // 国家线收束档只有规则表这一个写入口（身份账设计稿 §3.4）
  if(x.kind==='setState'&&`${x.stateId}.`.startsWith(LINE_FLAG_PREFIX))throw Error(`${where}: setState may not write ${LINE_FLAG_PREFIX}* (line outcomes come from player-ledger-rules only)`);
