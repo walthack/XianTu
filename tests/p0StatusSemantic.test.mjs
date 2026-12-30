@@ -32,9 +32,18 @@ test('fixed N2 and semantic boundaries never mount; uncertainty preserves snapsh
  assert.equal(free.mountFreeTextStatuses(s,before,'你酩酊大醉。',input,unknown),false);assert.deepEqual(s,before);
 });
 test('catalog, evidence, source and duration authority cannot be overridden by model',()=>{
- for(const extra of [{statusId:'invented'},{evidence:'not in source'},{confidence:0.4},{minutes:999},{statusId:'dizzy'},{statusId:'unconscious'}])assert.equal(validate([proposal(input,extra)]).state,'clarify');
+ for(const extra of [{statusId:'invented'},{evidence:'not in source'},{confidence:0.4},{minutes:999},{statusId:'dizzy'}])assert.equal(validate([proposal(input,extra)]).state,'clarify');
  assert.equal(validate([proposal(input),proposal(input,{assertion:'denied'})]).state,'clarify');
  assert.equal(semantic.validateFreeTextStatusProposals('garbage',input,'').state,'clarify');
+});
+test('正文语义提案可正常挂载昏迷、被点穴和麻痹',()=>{
+ for(const [statusId,narrative] of [['unconscious','你昏迷了。'],['acupoint.sealed','你被点穴。'],['paralyzed','你身体麻痹。']]){
+  const result=validate([proposal(narrative,{statusId,source:'narrative'})],'',narrative);
+  assert.deepEqual(result,{state:'resolved',statusIds:[statusId]});
+  const s=createMinimalSaveDataV3();
+  free.mountFreeTextStatuses(s,structuredClone(s),narrative,'',result);
+  assert.deepEqual(s.角色.效果.map(e=>e.状态名称),[catalogStatus(statusId).label]);
+ }
 });
 test('configured caller owns model; request includes catalog meanings without failure-phrase keyword extension',async()=>{
  let request;
@@ -77,6 +86,6 @@ test('other-actor proposals are ignored before catalog validation, player out-of
  assert.equal(other.state,'resolved');assert.ok(!other.statusIds.includes('unconscious'));
  const mixed=validate([proposal('昏迷的他',{statusId:'unconscious',actor:'other'}),proposal(input)]);
  assert.equal(mixed.state,'resolved');assert.deepEqual(mixed.statusIds,['drunk']);
- assert.equal(validate([proposal('昏迷的他',{statusId:'unconscious',actor:'player'})],drained).state,'clarify');
+ assert.equal(validate([proposal('昏迷的他',{statusId:'invented',actor:'player'})],drained).state,'clarify');
  assert.equal(validate([proposal(input,{actor:'other',minutes:999})]).state,'clarify');
 });

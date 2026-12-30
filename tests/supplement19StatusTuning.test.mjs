@@ -12,7 +12,6 @@ const full=id=>new RegExp(`^(?:${st.statusNamePattern(id)})$`);
 const GENERIC=['wound.severe','weak.body','wound.soul','unconscious','poisoned','dying'];
 const WUXIA=['wound.external','bleeding','fracture','dizzy','drunk','acupoint.sealed','paralyzed','qi.disordered'];
 const TASK4=['wound.exhaustion','wound.blood_loss','wound.fright'];
-const COMPLY='不得用于把强迫情节做成可玩内容';
 
 test('catalog carries the 6 generic + 2 cold-poison + 8 wuxia statuses; optional ones are not added',()=>{
  for(const id of [...GENERIC,...WUXIA])assert.equal(def(id)?.tier,'general',id);
@@ -72,8 +71,10 @@ test('aliases: 砍伤 joins the external-wound chain, 迷药 joins 昏迷',()=>{
  assert.doesNotMatch('醉意',full('drunk'));
 });
 
-test('compliance mark on 被点穴 / 昏迷(迷药) / 麻痹 only marks, adds no mechanism',()=>{
- for(const id of ['acupoint.sealed','unconscious','paralyzed'])assert.ok(def(id).source.includes(COMPLY),id);
+test('普通状态保留原有来源说明',()=>{
+ assert.equal(def('unconscious').source,'重伤、中毒、头部受击、药物（迷药昏倒并入此条）或神魂受创加重。');
+ assert.equal(def('acupoint.sealed').source,'被人以指力或重手封住穴道，身体或功力受制。');
+ assert.equal(def('paralyzed').source,'麻药、带麻性的毒（蛇毒、毒虫）或击中麻筋，肢体失去知觉。');
 });
 
 test('recognition order: wound.soul before weak.body, dying before wound.severe',()=>{

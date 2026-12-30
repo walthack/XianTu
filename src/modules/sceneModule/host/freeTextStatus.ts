@@ -1,5 +1,5 @@
 // 场外自由文本 → 主角状态：由代码按目录 label/别名裁决，模型只提供文字，不决定挂不挂、挂多久。
-// 只处理目录里标了 freeText 的状态；被点穴、麻痹、昏迷不标（合规标记：不得用于把强迫情节做成可玩内容），本入口一律不挂。
+// 只处理目录里标了 freeText 的状态。
 import type { SaveData, StatusEffect } from '@/types/game';
 import { STATUS_CATALOG, statusNamePattern } from '../statuses';
 import { toPlayerStatusEffect } from '../statusAdapters';

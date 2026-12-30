@@ -489,3 +489,7 @@
 - 两拍文字：`src/modules/scenarioMods/builtins/data/lyl.taiquan_sacred_fruit.json`、`src/modules/scenarioMods/builtins/data/lyl.taiquan_afterfall.json`（补丁表 `mod-kit/canon-authority-overlays/` 同名两份），按事件 id 搜。
 - 两行原文与出现次数：`tests/heyilianTwoBeats.test.mjs`「合规两行原文在、只出现一次……」——斗笠那一行在基础说明、武二郎不在队说明里各 1 次，全拍含「斗笠」的文字共 2 处；侍奉那一行在基础说明、没救下那一支说明里各 1 次，全拍共 2 处，救下那一支 0 次，全拍不出现「侍奉」二字。同文件「拍 2 两支都是「车内归顺」……」逐字钉救下那一支，并断言其中没有侍奉那一行、没有「同侍一主」。
 - 没有做的：这两拍在真实模型下的正文没有真机看过。
+
+## 用户裁定（2026-12-30 16:17–16:18 SGT，普通战斗状态）
+
+用户确认，这些战斗不涉及性行为，给普通战斗状态统一加合规标记，判定范围过宽。已按用户要求删除昏迷（`unconscious`）、被点穴（`acupoint.sealed`）、麻痹（`paralyzed`）的相关标记和据此设置的自由输入排除。三项与晕眩一样，恢复从自由输入回合的正文挂载，沿用原有时长和解除方式。战斗和自由输入的内容分寸由模型判断。
