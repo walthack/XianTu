@@ -2654,7 +2654,7 @@ async function judgePanelInput(text: string) {
     toast.warning(result.code === 'invalid_input' ? '请检查输入长度。' : '裁判未能完成本拍，请重试。');
     return;
   }
-  if (result.route === 'ordinary') return inputText.value === text ? result : undefined;
+  if (result.route === 'ordinary') return { intent: result.intent, current: decision.current, text };
   if (inputText.value === text) inputText.value = '';
   selectedScenarioEngineAction.value = null;
   lastSelectedActionOption.value = '';
@@ -2725,7 +2725,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   if (sceneSave && runtimeOf(sceneSave) && sceneModuleEnabled() && !isFollowUpExecution && !buttonSelected
     && !pendingJudgement.value && !selectedCultivationTime.value && inputText.value.trim()) {
     const ordinary = await judgePanelInput(inputText.value);
-    if (!ordinary) return;
+    if (!ordinary?.current() || ordinary.text !== inputText.value) return;
     ordinaryIntent = ordinary.intent;
   }
   const cultivationSelections = actionQueue.pendingActions.flatMap(a => a.cultivation ? [{ ...a.cultivation }] : []);
@@ -2854,6 +2854,8 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
   let intentHeldProcessing = false;
   if (saveData && !buttonSelected && !followUpFreeAction && !beatOpenWorldFollowUp) {
     const intentReset = aiResetToken;
+    // 未升级后原路由仍可能等待关键拍小请求，同内容重载也要丢弃旧回包。
+    const intentRevision = combatSaveData.value;
     const inputSnapshot = inputText.value.trim();
     const activeSnapshot = characterStore.rootState.当前激活存档
       ? { 角色ID: characterStore.rootState.当前激活存档.角色ID, 存档槽位: characterStore.rootState.当前激活存档.存档槽位 }
@@ -2911,7 +2913,7 @@ const sendMessage = async (execution?: { skipPreflight?: boolean; resolution?: J
         return;
       }
       const latestSave = gameStateStore.toSaveData();
-      if (!latestSave || intentSaveFingerprint(latestSave) !== saveFingerprint) {
+      if (intentRevision !== combatSaveData.value || !latestSave || intentSaveFingerprint(latestSave) !== saveFingerprint) {
         noteTicketDiscard('intent', 'save_changed', (intent.selection && 'actionId' in intent.selection ? intent.selection.actionId : undefined));
         toast.info(naturalIntentClarify(saveData));
         return;
@@ -3986,6 +3988,8 @@ const initializePanelForSave = async () => {
 const resetPanelState = () => {
   console.log('[主面板] 检测到存档切换，正在重置面板状态...');
   abandonOwnedGameTurn();
+  combatMode.value = 'action';
+  freeActionReceipts.value = [];
   // 切档：双模型后端在途与排队结果作废，清掉已存的连续性提示。
   cancelConsistencyBackground(consistencyHostFrom(characterStore));
   actionQueue.clearActions();

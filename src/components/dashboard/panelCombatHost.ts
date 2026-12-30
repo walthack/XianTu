@@ -49,7 +49,8 @@ export function createPanelCombatHost(store: PanelStore) {
     if (!character || !slot || !revision.save || !store.slotRecord()) throw new Error('没有激活的存档');
     const source = cloneSave(revision.save);
     let expected = source;
-    const reset = store.reset(), token = latest = Symbol();
+    const reset = store.reset(), token = Symbol();
+    latest = token;
     const current = () => token === latest && store.reset() === reset && revision === version.value
       && slotVersion === slotStamp && store.active()?.角色ID === character && store.active()?.存档槽位 === slot;
     const aborted = () => !store.busy() || !current();
@@ -61,7 +62,10 @@ export function createPanelCombatHost(store: PanelStore) {
     let intent: string | undefined;
     const judge: JudgeDeps['judge'] = async request => {
       check();
-      const context = { location: source.角色?.位置?.描述, narrative: source.系统?.历史?.叙事?.findLast?.((row: {content?: string}) => row.content)?.content };
+      const context = {
+        location: source.角色?.位置?.描述,
+        narrative: source.系统?.历史?.叙事?.findLast?.((row: { content?: string }) => row.content)?.content,
+      };
       const original = request.kind === 'escalation' ? panelIntentPrompt(source, request.input.text) : undefined;
       const system = request.kind === 'turn' ? turnFormat : !original ? escalationFormat : [
         '以下规则只适用于未开战时的 intent 子对象。', original.systemPrompt,
@@ -93,9 +97,9 @@ export function createPanelCombatHost(store: PanelStore) {
         check();
         await writePreBattleSave({
           activeSlot: () => slot,
-          saveToSlot: async name => { check(); await store.backup(name); check(); },
+          saveToSlot: async name => { if (!aborted()) await store.backup(name); },
           setActiveSlot: name => {
-            check();
+            if (aborted()) return;
             // 从战前档开打时，仅把后续写回改到工作槽，没有加载新档。
             store.active()!.存档槽位 = name;
             slot = name;

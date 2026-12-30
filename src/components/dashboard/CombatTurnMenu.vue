@@ -39,6 +39,7 @@ function choose(move: TurnMenuMove) {
 </script>
 <style scoped>
 .turn-menu { color:var(--un-ink,var(--color-text)); display:grid; gap:.45em; padding:.3em; }
+.un-plan-b .turn-menu { padding-block-start:1.4em; }
 .move-grid { display:grid; grid-template-columns:1fr 1fr; gap:.4em; }
 button,select { font:inherit; color:inherit; background:var(--un-input-bg,var(--color-background)); border:thin solid var(--un-line2,var(--color-border)); padding:.45em; cursor:pointer; }
 button:hover:enabled,button:focus-visible { border-color:currentColor; color:var(--un-acc,var(--color-primary)); }

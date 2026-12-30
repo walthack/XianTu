@@ -224,3 +224,57 @@ test('从战前槽开战切到工作槽，外部切档中断备份不会改错�
   assert.equal(other.live.存档槽位, '玩家新档');
   assert.equal(other.writes.length, 0);
 });
+
+test('执行 MainGamePanel 的 sendMessage 入口，错误保留整句，开战与战中不落旧出票或剧情路径', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ts = (await import('typescript')).default;
+  const file = readFileSync(new URL('../src/components/dashboard/MainGamePanel.vue', import.meta.url), 'utf8');
+  const block = file.slice(file.indexOf('async function runSceneOperationInner'), file.indexOf('const executePendingJudgement ='))
+    .replace("await import('@/services/gameModelModules')", 'transport');
+  const compiled = ts.transpile(block, { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext });
+  const h = panel(), cell = value => ({ value }), noop = () => {};
+  h.live.busy = false;
+  const requests = [], warnings = [], errors = [];
+  let raw = '{}';
+  const context = {
+    beginPanelCombat: h.begin, gameStateStore: h.game, activeScene, runtimeOf, hostNeeded: controller.hostNeeded,
+    sceneModuleEnabled: () => true, sceneGenerationId: () => 'offline',
+    transport: { runGameModelModule: async (id, request) => {
+      requests.push({ id, ...JSON.parse(request.input) });
+      return { raw };
+    } },
+    hasActiveCharacter: cell(true), isAIProcessing: { get value() { return h.live.busy; } },
+    uiStore: { setAIProcessing(value) { h.live.busy = value; } },
+    turnLedger: {}, beginTurn: noop, signalTurnComplete: noop, currentDiagnosticTurnId: noop,
+    persistAIProcessingState: noop, sealDiagnosticTurn: noop, beginBeatStallProbe: noop, finishBeatStallProbe: noop,
+    aiResetToken: 0, inputText: cell(text), combatMode: cell('dialogue'), selectedScenarioEngineAction: cell(null),
+    lastSelectedActionOption: cell(''), keyBeatConfirmedByCard: false, scenarioGameOver: cell(null),
+    playtestFinished: cell(false), intentHoldMessage: cell(''), freeActionReceipts: cell([]),
+    branchDecision: cell(null), pendingJudgement: cell(null), selectedCultivationTime: cell(null),
+    toast: { warning: message => warnings.push(message), error: message => errors.push(message) },
+  };
+  const send = Function(...Object.keys(context), compiled + '\nreturn sendMessage;')(...Object.values(context));
+  await send();
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 1);
+  assert.equal(context.inputText.value, text);
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.live.busy, false);
+  raw = await escalate();
+  await Promise.all([send(), send()]);
+  assert.equal(context.inputText.value, '');
+  assert.equal(h.writes.length, 1);
+  assert.equal(requests.at(-1).id, 'intent');
+  assert.deepEqual(requests.at(-1).input, { mode: 'dialogue', text });
+  context.inputText.value = text;
+  context.combatMode.value = 'action';
+  raw = JSON.stringify({ ...turn, consumeBeat: false });
+  await send();
+  assert.deepEqual(requests.at(-1).input, { mode: 'action', text });
+  assert.equal(requests.at(-1).kind, 'turn');
+  assert.deepEqual(context.freeActionReceipts.value, [effect.text]);
+  assert.equal(h.writes.length, 2);
+  assert.equal(context.inputText.value, '');
+  assert.deepEqual(errors, []);
+  assert.equal(requests.length, mods.numbers.turnMenuConfig().judge.attempts + 2);
+});
