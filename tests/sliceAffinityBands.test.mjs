@@ -141,3 +141,43 @@ test('只改吕雉 warm 的下限，夜谈密约和离场两项助力一起移�
     DM.bindSource(source);
   }
 });
+
+test('密约确认只限三选一，两项额外照应仍按离场态度锁定', () => {
+  for (const pick of ['pre_fortify', 'palace_pass']) {
+    const S = session(20);
+    DM.nextStage(S, sc);
+    const card = DM.viewFor(S, sc).aidChoice;
+    assert.match(card.lockNote, /友善或私谊，另得复道预警和永安宫外围放行/);
+    DM.chooseAid(S, sc, card.actionId, pick);
+    assert.match(S.feed.at(-1).text, /密约三择其一/);
+    assert.doesNotMatch(S.feed.at(-1).text, /只办这一桩|便只这一桩/);
+    DM.nextStage(S, sc);
+    assert.deepEqual(S.window.benefits, { warn: true, pass_neutral: true });
+  }
+});
+
+test('裁判与执笔按当前私谊写暗助意愿，升降档不改夜谈离场事实，关窗不续旧约', () => {
+  const prompts = S => [
+    DM.judgePrompt(S, sc, TEXT),
+    DM.writerPrompt(S, sc, {}, { shown: TEXT, lines: [], must: [] }),
+  ].map(p => p.messages.at(-1).content);
+  for (const [from, to] of [[20, 50], [50, 20], [19, 50], [50, 19]]) {
+    const S = session(from);
+    DM.nextStage(S, sc);
+    for (const text of prompts(S)) {
+      if (from >= 20) assert.match(text, /友善或私谊.*预警复道伏兵.*永安宫外围放行/);
+      assert.equal(text.includes('按住北宫的人'), from >= 50);
+    }
+    DM.nextStage(S, sc);
+    S.rel[NPC].affinity = to;
+    const locked = from >= 20 ? '有' : '无';
+    for (const text of prompts(S)) {
+      assert.ok(text.includes(`复道预警${locked}，永安宫外围放行${locked}`));
+      assert.ok(text.includes(sc.tracks.next[DM.attitudeTier(S, sc).key].dm));
+      assert.equal(text.includes('按住北宫的人'), to >= 50);
+      assert.doesNotMatch(text, /离开长秋宫夜谈时若/);
+    }
+    DM.nextStage(S, sc);
+    for (const text of prompts(S)) assert.doesNotMatch(text, /按住北宫的人/);
+  }
+});
