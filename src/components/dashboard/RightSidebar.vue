@@ -472,10 +472,10 @@ import {
   advanceScenarioRuntime,
   getScenarioFocusEvent,
   getCurrentStoryEventActions,
-  getStageDepartureOffer,
   trackStoryOpportunity,
   TRACKED_OPPORTUNITY_MAX_TURNS,
 } from '@/modules/scenarioMods/runtime';
+import { getStageDepartureOffer } from '@/modules/scenarioMods/stageDeparture';
 import { showSecondaryLines, sidebarAvailableLines } from '@/modules/scenarioMods/sidebarLineEntries';
 import { worldEventViews, startWorldEvent } from '@/modules/scenarioMods/worldEvents';
 import { BUILTIN_SCENARIO_MODS } from '@/modules/scenarioMods/builtins';

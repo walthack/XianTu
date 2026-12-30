@@ -1282,9 +1282,9 @@
    "id": "pr02_43",
    "originalConditions": [
     {
-     "path": "done.lcq.event.shanghou_cures_ice_gu",
+     "path": "status.poison.ice_gu",
      "operator": "eq",
-     "value": true
+     "value": false
     },
     {
      "path": "flags.event.s07_00a_shanghou_trading_house.done",

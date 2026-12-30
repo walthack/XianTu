@@ -41,6 +41,8 @@ export interface StageMeta {
   presentation?: {
     defaultUiChapterId?: string;
     uiChapterByRouteLocation?: StageMetaRouteChapterTitles;
+    /** 本关走完后跨关启程按钮的文字（缺省用 runtime.ts 的通用文案）；只换显示，读取点 scenarioMods/stageDeparture.ts。 */
+    departureLabel?: string;
     chapters?: Record<string, { mood?: string }>;
     events?: Record<string, StageMetaEventPresentation>;
   };

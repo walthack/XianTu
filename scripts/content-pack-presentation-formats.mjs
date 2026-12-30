@@ -35,7 +35,7 @@ const contractActionIds=e=>new Set((e?.playerCompletionContract?.actions||[]).ma
 
 // ── stageMeta 事件新字段与关级字段 ─────────────────────────────────────────────
 export const stageMetaEventExtraKeys=['uiChapterTitle','routeLocation','compassObjectiveOnly','lockedDecision','actionPresentation','compatNarrativeVariants'];
-export const stageMetaPresentationExtraKeys=['uiChapterByRouteLocation'];
+export const stageMetaPresentationExtraKeys=['uiChapterByRouteLocation','departureLabel'];
 const VARIANT_FIELDS=['name','description','axisBeat','objective','relatedFactionIds'];
 const conditionOk=c=>onlyKeys(c,['path','operator','value'])&&text(c.path)&&['eq','neq','lt'].includes(c.operator)&&['string','number','boolean'].includes(typeof c.value);
 
@@ -45,6 +45,7 @@ const conditionOk=c=>onlyKeys(c,['path','operator','value'])&&text(c.path)&&['eq
  */
 export function checkStageMetaPresentationExtras({at,stageId,presentation:p,stageEvents,locationIds}){
  const templated=[];
+ if(p.departureLabel!==undefined&&!text(p.departureLabel))fail(`${at}: departureLabel must be a non-empty string`);
  const r=p.uiChapterByRouteLocation;
  if(r!==undefined){
   if(!onlyKeys(r,['keepFallbackEventIds','rules','defaultTitle'])||!Array.isArray(r.rules)||(r.defaultTitle!==undefined&&!text(r.defaultTitle))||(r.keepFallbackEventIds!==undefined&&(!texts(r.keepFallbackEventIds)||!distinct(r.keepFallbackEventIds)))||r.rules.some(x=>!onlyKeys(x,['routeLocationIncludes','title'])||!text(x.routeLocationIncludes)||!text(x.title))||(!r.rules.length&&r.defaultTitle===undefined))fail(`${at}: invalid uiChapterByRouteLocation`);

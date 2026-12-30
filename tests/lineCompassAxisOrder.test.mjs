@@ -95,7 +95,8 @@ function routeTo(stageId) {
 }
 const saveOf = (modId, done, acq = {}) => {
   const runtime = {
-    modId, events: [], completedEventIds: [], flags: {}, acquaintances: acq,
+    // 晋「去建康」一步读主角状态栏（总策划 2026-12-29 代定 V5）：手搭的存档要认得出主角，否则状态读不到
+    modId, events: [], completedEventIds: [], flags: {}, acquaintances: acq, opening: { playerCharacterId: 'liuchao.character.cheng_zongyang' },
     chronicle: done.map((id, i) => ({ id: `chronicle.${eventOf.get(id).stageId}.${id}`, type: 'event', stageId: eventOf.get(id).stageId, title: '', sequence: i + 1 })),
   };
   // 身份账和游戏里一样按已完成事件同步（受封写舞阳侯、出使诏写汉使）；入唐分档读的是身份账，不读事件完成

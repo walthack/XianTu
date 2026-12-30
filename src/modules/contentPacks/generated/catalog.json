@@ -1,5 +1,5 @@
 {
-  "version": "0339d9d2b01f4764",
+  "version": "cddaee9024bbb533",
   "contracts": [
     {
       "meta": {
@@ -17359,6 +17359,7 @@
     {
       "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
       "presentation": {
+        "departureLabel": "随弥骨去峒里的住处安顿",
         "events": {
           "lcq.event.s04b_lingfei_baiyi_crisis_05": {
             "mood": "explore"
@@ -33769,22 +33770,18 @@
             "eventId": "lcq.event.s07_00c_arrive_jiankang",
             "when": [
               {
-                "anyOf": [
-                  {
-                    "path": "done.lcq.event.shanghou_cures_ice_gu",
-                    "operator": "eq",
-                    "value": true
-                  },
-                  {
-                    "path": "done.lcq.event.s06_06",
-                    "operator": "eq",
-                    "value": true
-                  }
-                ]
+                "path": "acq.liuchao.character.shang_zhen_yu",
+                "operator": "gte",
+                "value": "encountered"
+              },
+              {
+                "path": "status.poison.ice_gu",
+                "operator": "eq",
+                "value": false
               }
             ],
             "hintKey": "lineCompass.jin.step.jin_arrive_from_nanhuang",
-            "note": "殇侯托付赴建康（lcq:18075）；分路线 anyOf：解蛊 06 那套 s06_06 也算"
+            "note": "殇侯托付赴建康（lcq:18075）。2026-12-29 总策划代定 V5：与秦桧两拍同一判据，读状态栏里冰蛊已解（原来读两条解蛊事件的完成记录）；见过殇侯这一条防止序幕中蛊前就算成立"
           },
           {
             "id": "jin_xiaoyaoyi_meet",

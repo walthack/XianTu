@@ -9,7 +9,7 @@ import { freeTextStatusSemanticRequest, validateFreeTextStatusProposals, type Fr
 import type { ScenarioMod } from './schema';
 import type { SaveData } from '@/types/game';
 import {
-  getCurrentStoryEventActions, getCurrentStoryExplorationActions, previewWangZheStayEnding, getStageDepartureOffer,
+  getCurrentStoryEventActions, getCurrentStoryExplorationActions, previewWangZheStayEnding,
   type ScenarioStageDepartureOffer,
   getTrackedStoryOpportunityActions,
   reconcileNaturalIntentMetadata,
@@ -27,6 +27,7 @@ import {
 } from './wuyuanOpenWorldSlice';
 import { isScopedNaturalIntentSave } from './playtestNarrativeScope';
 import { beatActionRejectIf, beatKeyTurn, intentSettleConfig, resolveBeatText, type BeatKeyPlan } from './beatProgress';
+import { getStageDepartureOffer } from './stageDeparture';
 import { locationName, nextStageModOf, fallbackDepartureObjective, questActionGate, questGuideEnabled } from './questLog';
 import { logEvent } from '../diagnostics/log';
 import { freeActionConfig } from './freeAction/config';

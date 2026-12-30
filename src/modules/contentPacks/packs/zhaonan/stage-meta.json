@@ -58,6 +58,7 @@
     "note": "B6 搬入：逐事件章名串 uiChapterTitle 12 条，原在 eventNarrativeView.ts storyChapterTitleIn 的 stage_04b 特判；目标 2 条，原在 fixedQuestObjectives.ts（huamiao 的特判、武二郎的覆盖表 entityText 模板）",
     "stageId": "lcq.stage_04b_lingfei_baiyi_crisis",
     "presentation": {
+      "departureLabel": "随弥骨去峒里的住处安顿",
       "events": {
         "lcq.event.s04b_lingfei_baiyi_crisis_05": {
           "mood": "explore"
