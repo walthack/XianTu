@@ -81,7 +81,7 @@ export interface ShiweimoSettle { handled: boolean; facts: string[] }
 export function settleShiweimoAction(save: SaveData, t: { targetId: string | null; itemId: string | null }, skill?: { skillLevel: number; roll: number }, leaveRoll = 1): ShiweimoSettle {
   const rec = shiweimoRecord(save);
   if (t.targetId !== SHIWEIMO_ID || !rec || rec.status !== 'pending' || (!t.itemId && !skill)) return { handled: false, facts: [] };
-  // 重要道具（R-009）不拿去施救：不动施救记录，交回普通结算（那边的闸门同样拒绝）
+  // 重要道具（R-091）不拿去施救：不动施救记录，交回普通结算（那边的闸门同样拒绝）
   if (t.itemId && isKeyItem(t.itemId)) return { handled: false, facts: [] };
   const hours = (sceneTime(save) - rec.endedAt) / 60;
   if (!rescueWindowOpen(rec.ending, hours)) { rec.status = 'dead'; return { handled: true, facts: [`天已亮，${shiweimoName()}体内的咒毒发作，没能撑过去。`] }; }

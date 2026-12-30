@@ -68,7 +68,7 @@ LLM 只能提出一个“待领取物品”草案，先经过结构校验并登�
 
 未在本轮擅自改 canon 数据：清羽开局第一关没有合适的“新获得 catalog 物品”；最自然的首个真机验收点是后续王哲交付锦囊。应在逐拍核准该节点后，把锦囊 transfer 挂到对应成功动作，不为测试凭空发奖励。
 
-## 剧情物品与重要道具（2026-12-30，规则库 R-009／R-091）
+## 剧情物品与重要道具（2026-12-30，规则库 R-091 重要道具通用规则；宋线读取载体另涉 R-009 跨国硬因果须对玩家可见）
 
 物品表 `mod-kit/entity-catalog/items.json` 的 `definition` 有三个相关的可选字段：
 
@@ -89,12 +89,16 @@ LLM 只能提出一个“待领取物品”草案，先经过结构校验并登�
 | 剧情固定交易（`storyTrades.ts` `removeItemId`） | 运行时跳过移除并记调试日志；配置层 `removeItemId` 指向重要道具直接报错 |
 | 战斗疗伤（`sceneModule/host/combatHeal.ts`） | 不当药 |
 | 炼制（`CraftingPanel.vue`） | 不进材料候选，两处扣材料前的校验报错 |
-| 模型指令（`utils/modelCommandPipeline.ts`） | 不分剧本前缀：删除该条目（含子路径）、数量 set/add 变小、改物品ID、整条或祖先容器 set 覆盖后缺它或变少，一律拒；放在剧本护栏之后，`lcq.*` 原有的整体拒绝原因不变 |
+| 模型指令（`utils/modelCommandPipeline.ts`） | 不分剧本前缀，**模型不得写任何重要道具条目**（返修 2026-12-30）：条目键是重要道具 id、该条目现有实例的 `物品ID` 是重要道具、或写入的值带重要道具 `物品ID`，set／add／delete／pull／push 一律拒，不论背包里现在有没有（既防拿走，也防凭空造出持有条件；发放只走本地合同）。路径按执行器同一口径（lodash `_.toPath`）分词后连成点串认条目，引号括号、点号、数组下标、别名键都认。祖先容器（`角色`、`角色.背包`、`角色.背包.物品`）被 set 时覆盖后每件重要道具数量须与现在完全相同；持有时 delete／pull 祖先容器拒。放在剧本护栏之后，`lcq.*` 原有的整体拒绝原因不变 |
+| AI 修档（`utils/repairCommandPipeline.ts`） | 接同一个判定函数；该链按 `.` 切路径，判定函数对两种切法都认 |
+| 场面碎水晶（`sceneModule/host/loot.ts`） | 扣减处查 `isKeyItem`（现在扣的是写死的碎水晶，不会触发，通用规则不留口子） |
 
 不拦：变量调试面板 `GameVariableSaveDataSection.vue` 的删除（调试工具）。
 
 现状：现有 37 件 storyItem 一件都没标 `keyItem`（「阿姬曼身契」会被既有剧情撕毁，必须保持可移除）；哪些该标，待总策划定。目前只有「云纹素帕」（`lcq.item.yunwen_handkerchief`，寒夜私定时云如瑶所给）是重要道具。8095 切片（`src/slice/**`）本次没做。
 
-旧档：发放重要道具的拍（内置关现值里 objective_action 单动作、只在 success 结算、`outcomeEffects.success.inventoryTransfers` 含 keyItem）已完成，却既没有该物品回执也不在背包的，读档补发并写回执；存档里烘焙的旧合同缺这条发放、该拍还没做也没尝试过的，读档把内置关的 `outcomeEffects` 补进去（`loadRepairs.ts` `repairKeyItemGrants`）。查找范围是 `loadRepairs.ts` 已 import 的内置关加内容包关，新的发放拍若在别的关，要把那一关加进 `KEY_ITEM_GRANT_STAGES`。
+规范位置：重要道具在背包里的规范位置是 `角色.背包.物品[<物品 id>]`（`item.<id>.held` 读的就是这里）。读档时实例 `物品ID` 是重要道具、键却不是这个 id 的条目（别名键、数组转换后的键）挪到规范键，规范键上已有同一物品时数量取较大值、不相加；别的条目不动。背包容器是数组的旧档无损转成对象（`inventoryTransactions.ts` `ensureInventory`：对象条目按 `物品ID` 搬，没有就用 `legacy_<下标>`，数量等字段原样；非对象元素丢弃），不再整个换成空对象。
+
+旧档：发放重要道具的拍（内置关现值里 objective_action 单动作、只在 success 结算、`outcomeEffects.success.inventoryTransfers` 含 keyItem，且不带 `skipWhen`、不带场外结算 `offscreenResolution`）已完成（口径同 `done.*`，场外结算／missed 不算）而背包里没有的：没有回执 → 读档补发并写回执；**有回执 → 只把实例放回背包，不新写回执**（重要道具按规则不可能合法失去）。存档里烘焙的旧合同缺这条发放、该拍还没做也没尝试过的，读档只追加缺的那条 `inventoryTransfers`（旧动作别的效果保留），并把物品定义补进存档的 `canon.items`（没有才加），做完当场就发；地图支线暂存的出发关（`系统.扩展.mapEntryResume.runtime`）同样补合同和物品定义（`loadRepairs.ts` `repairKeyItemGrants`）。剧情变体条件换了读取载体的旧档，按 `legacyEventConditions.json` 的 `variantReplaced` 对照表逐字精确迁移（`repairLegacyVariantConditions`）。查找范围是 `loadRepairs.ts` 已 import 的内置关加内容包关，新的发放拍若在别的关，要把那一关加进 `KEY_ITEM_GRANT_STAGES`。
 
 人物卡可见状态：规则表 `mod-kit/player-ledger-rules.json` 的 `characterCardStates`（`{id, characterId, label, eventId}`，该事件完成后在这个人物卡上显示 label），由编年史现算、不加存档字段；账本条件 `cardState.<id>`（布尔，只收 eq／neq）读它。
