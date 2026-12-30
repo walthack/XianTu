@@ -36,13 +36,13 @@ const ORIGINAL=[
 const STALE=['lcq.event.s02_04','lcq.event.ningyu_regicide_offer','lcq.event.silent_sheyi_village'];
 
 test('正例：catalog.contractRevisions 与原表 12 条逐项、按顺序相同，note 已剥掉',()=>{
- assert.deepStrictEqual(P.CONTENT_PACKS.contractRevisions,ORIGINAL);
- for(const r of P.CONTENT_PACKS.contractRevisions)assert.deepStrictEqual(Object.keys(r),['eventId','from','to']);
+ assert.deepStrictEqual(P.CONTENT_PACKS.contractRevisions.slice(0, ORIGINAL.length),ORIGINAL);
+ for(const r of P.CONTENT_PACKS.contractRevisions)assert.deepStrictEqual(Object.keys(r),['eventId','from',...(r.priorFrom?['priorFrom']:[]),'to',...(r.absenceMount?['absenceMount']:[])]);
 });
 
 test('包文件：核心包 contract-revisions.json 与原表同序，两条已失效条目的 note 写明原样保留',async()=>{
  const file=await read(join(root,'src/modules/contentPacks/packs/qingyu/contract-revisions.json'));
- assert.deepStrictEqual(file.map(({note:_n,...r})=>r),ORIGINAL);
+ assert.deepStrictEqual(file.map(({note:_n,...r})=>r),P.CONTENT_PACKS.contractRevisions);
  for(const id of STALE)assert.match(file.find(r=>r.eventId===id).note,/已非当前合同哈希.*原样保留/);
 });
 
@@ -75,6 +75,7 @@ test('合成包：不声明时 contractRevisions 是空数组',async()=>{
 });
 test('反例：事件不存在',()=>rejects({a:pack('test.a',[{eventId:'lcq.event.__bz1_missing__',from:'00000001',to:'00000002'}])},/contractRevision lcq\.event\.__bz1_missing__: unknown event/));
 test('反例：_ins_ 事件来自核心包人物线投影，没有核心包时不存在',()=>rejects({a:pack('test.a',[{eventId:'lcq.event.ningyu_regicide_offer_ins_ningyu_reply',from:'00000001',to:'00000002'}])},/unknown event/));
+test('反例：缺席版哈希缺失',()=>rejects({a:pack('test.a',[{eventId:EV,from:'00000001',to:'00000002',absenceMount:{from:'00000003'}}])},/invalid absenceMount/));
 for(const [label,row] of [
  ['不是 8 位',{from:'0000001',to:'00000002'}],
  ['大写十六进制',{from:'E0119BE2',to:'00000002'}],

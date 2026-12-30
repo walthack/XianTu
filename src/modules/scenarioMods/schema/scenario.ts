@@ -377,6 +377,7 @@ export interface ScenarioPathReceipt {
   selectedAtTurn: number;
   /** 窗口约定只在未兑现且窗口开放时可用，历史回执始终保留。 */
   windowId?: string;
+  redeemedFactId?: string;
   consumeAtEventIds: string[];
   expiresAfterEventId?: string;
 }

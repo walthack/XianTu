@@ -1365,7 +1365,20 @@ function validateRelationSlots(events: unknown, add: AddIssue): void {
   const relation = new Set<Record<string, unknown>>();
   const receipts = new Set<string>();
   const ordinary = new Set<string>();
-  for (const { event, written } of groups) {
+  for (const { event, written, actions, path } of groups) {
+    for (const r of written) {
+      if (r.redeemedFactId === undefined) continue;
+      const gatedBy = (a: Record<string, unknown>, key: string) =>
+        conditions(a).some(c => c.path === key && c.operator === 'eq' && c.value === true);
+      const issuer = actions.find(a => a.id === r.choiceId);
+      const consumer = groups.some(g => Array.isArray(r.consumeAtEventIds) && r.consumeAtEventIds.includes(g.event.id)
+        && g.actions.some(a => gatedBy(a, 'pathReceipts.' + r.receiptId)
+          && gatedBy(a, 'windowOpen.' + r.windowId)
+          && effects(a).some(e => records(e.playerKnowledge).some(f => f.factId === r.redeemedFactId))));
+      if (!r.windowId || !issuer || !gatedBy(issuer, 'windowOpen.' + r.windowId) || !consumer) {
+        add(path, 'relation_redemption', 'Optional receipt needs a window-gated issuer and a matching redemption fact.');
+      }
+    }
     const gatedEvent = records(event.conditions).some(c => String(c.path).startsWith('favor.'));
     for (const r of written) {
       if (typeof r.receiptId === 'string') (r.windowId || gatedEvent || event.questLineBeatId ? receipts : ordinary).add(r.receiptId);
@@ -1374,7 +1387,7 @@ function validateRelationSlots(events: unknown, add: AddIssue): void {
   // 跨关或人物线回执没有本关的普通来源证明，不能用作必经拍唯一的保底路径。
   const gated = (c: Record<string, unknown>) => {
     const path = String(c.path);
-    if (path.startsWith('favor.')) return true;
+    if (path.startsWith('favor.') || path.startsWith('windowOpen.')) return true;
     if (!path.startsWith('pathReceipts.')) return false;
     const id = path.slice('pathReceipts.'.length);
     return receipts.has(id) || !ordinary.has(id);
@@ -1406,6 +1419,7 @@ function validateRelationSlots(events: unknown, add: AddIssue): void {
       if (!relation.has(a)) return;
       for (const c of conditions(a)) {
         const parsed = parseLedgerPath(String(c.path));
+        if (parsed?.kind === 'windowOpen' && !parsed.invalid && c.operator === 'eq' && c.value === true) continue;
         if (parsed?.kind === 'identity' || parsed?.kind === 'party' || (parsed?.kind === 'item' && parsed.field === 'held')
           || (parsed?.kind === 'favor' && parsed.field !== 'tier' && typeof c.value === 'number')
           || (String(c.path).startsWith('pathReceipts.') && typeof c.value === 'boolean' && ['eq', 'neq'].includes(String(c.operator)))) continue;

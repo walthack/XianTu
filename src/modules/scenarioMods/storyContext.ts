@@ -1,3 +1,5 @@
+import { phaseReceiptStatus } from './ledgerConditions';
+import { resolveCharacterPhases } from './characterPhases';
 import {namingFor} from './ledger/naming';
 import { namingInstructions, namingAliases } from './ledger/naming';
 import type { SaveData } from '@/types/game';
@@ -235,7 +237,8 @@ function formatPlayerEpistemicContext(runtime: StoryRuntime, anchor: ScenarioMod
     : '';
   const pathLine = anchor
     ? Object.values(runtime.pathReceipts || {})
-      .filter(receipt => receipt.consumeAtEventIds?.includes(anchor.id))
+      .filter(receipt => receipt.consumeAtEventIds?.includes(anchor.id)
+        && (phaseReceiptStatus(runtime, receipt.receiptId) ?? 'available') === 'available')
       .map(receipt => `【路径回执·本节点消费】玩家此前选择“${receipt.label}”（维度=${receipt.dimension}）。只改变本节点的站位、回应与叙述入口，不改变“${anchor.name}”发生与否。`)
       .join('\n')
     : '';
@@ -1289,7 +1292,9 @@ export function buildScenarioStoryPrompt(saveData: SaveData, contextText = ''): 
       })()
     : '';
   const worldPush = (runtime as any).worldPush;
-  const epistemicLine = formatPlayerEpistemicContext(runtime, anchor);
+  const phaseLines = [...new Set(activeEvents.flatMap(event => event.relatedCharacterIds || []))]
+    .flatMap(id => resolveCharacterPhases(saveData, id).descriptions);
+  const epistemicLine = [formatPlayerEpistemicContext(runtime, anchor), ...phaseLines].filter(Boolean).join('\n');
   const worldActorLine = formatWorldActorContract(runtime, nearestCritical || anchor, Boolean(worldPush?.due));
   const worldPushLine = worldPush?.due && !worldActorLine
     ? `【世界回合·本轮世界必须行动】原因=${worldPush.reason}，强度=${worldPush.intensity}。本轮至少让一个已登场 NPC、当前活跃事件或正典势力主动采取具体行动，改变玩家眼前的选择或局势；失败意味着世界取得行动权。不得只给静态环境描写、泛泛情报或等玩家追问。`

@@ -1,4 +1,4 @@
-import { backfillAbsenceActionMounts } from './absenceVariants';
+import { backfillAbsenceActionMounts, mountAbsenceActionsOnMod } from './absenceVariants';
 import promptLayers from '../../../mod-kit/prompt-layers.json';
 import sacredFruit from './builtins/data/lyl.taiquan_sacred_fruit.json';
 import { normalizeLocationCountry } from './locationCountry';
@@ -16,7 +16,7 @@ import jiangzhouRetreat from './builtins/data/lyl.jiangzhou_retreat.json';
  */
 import { injuryStore } from '@/modules/sceneModule/host/injuries';
 import { syncStoryStatuses } from './freeAction/bingGu';
-import { syncPartyRejoinActions } from './partyRejoinActions';
+import { contractHash, syncPartyRejoinActions } from './partyRejoinActions';
 import { syncPlayerLedgers } from './identityLedger';
 import { repairFateStatuses } from './partyAbsenceRules';
 import { repairPartyStandby } from './partySwapRules';
@@ -33,7 +33,8 @@ import { stampCharacterPhases } from './characterPhases';
 import { backfillSharedExperienceSuppress } from './sharedExperienceBackfill';
 import stage01 from './builtins/data/lcq.stage_01.json';
 import { CONTENT_PACKS } from '../contentPacks';
-import { advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
+import type { ScenarioModEvent } from './schema';
+import { migrateBatch6TextContracts, advanceScenarioRuntime, evaluateScenarioCondition, getCurrentStoryEventActions, recordStoryEventStructuredAction } from './runtime';
 import stage03 from './builtins/data/lcq.stage_03.json';
 import stage04b from './builtins/data/lcq.stage_04b_lingfei_baiyi_crisis.json';
 import stage05b from './builtins/data/lcq.stage_05b.json';
@@ -339,6 +340,42 @@ export function backfillRelationshipFirstSeenYears(save: any): void {
   }
 }
 
+// 先由冻结的双哈希迁移核对旧合同，再补齐它未复制的在场与物品定义。绝不追发物品。
+function repairPalaceContracts(rt: any) {
+  if (rt?.modId !== hanPalaceEndgame.manifest.id || !Array.isArray(rt.events)) return;
+  for (const event of rt.events) {
+    const source = hanPalaceEndgame.scenario.events.find(e => e.id === event?.id) as ScenarioModEvent | undefined;
+    if (!source?.playerCompletionContract || !event.playerCompletionContract) continue;
+    if (!migrateBatch6TextContracts({ events: [event], eventActionStates: rt.eventActionStates }, [source])) {
+      // 正式内置关另有一份已挂缺席动作的合同。未挂载和已挂载的进度不能混用。
+      const revision = CONTENT_PACKS.contractRevisions?.find(r => r.eventId === event.id);
+      const savedHash = contractHash(event.playerCompletionContract);
+      const prior = revision?.priorFrom === savedHash;
+      const pair = prior ? { from: savedHash, to: revision.to } : revision?.absenceMount;
+      if (!pair || ![pair.from, pair.to].includes(savedHash)) continue;
+      const latest = structuredClone(source.playerCompletionContract);
+      if (!prior) mountAbsenceActionsOnMod({ scenario: { events: [{ id: source.id, playerCompletionContract: latest }] } });
+      if (contractHash(latest) !== pair.to) continue;
+      event.playerCompletionContract = latest;
+      const state = rt.eventActionStates?.[event.id];
+      if (state?.contractHash === pair.from) state.contractHash = pair.to;
+    }
+    // 旧合同迁移会复制未定义的 presentation，JSON 往返后该键应保持缺省。
+    if (event.presentation === undefined) delete event.presentation;
+    for (const action of source.playerCompletionContract.actions) {
+      if (!action.requiresPresentCharacterIds?.length) continue;
+      const cast = new Set<string>(event.relatedCharacterIds || []);
+      for (const id of action.requiresPresentCharacterIds ?? []) if (source.relatedCharacterIds?.includes(id)) cast.add(id);
+      event.relatedCharacterIds = [...cast];
+      for (const transfer of action.outcomeEffects?.success?.inventoryTransfers ?? []) {
+        if (!rt.canon || rt.canon.items?.some((item: any) => item.id === transfer.itemId)) continue;
+        const item = catalogItem(transfer.itemId, rt.modId);
+        if (item) (rt.canon.items ??= []).push(item);
+      }
+    }
+  }
+}
+
 export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyStatuses: string[]; identitiesBackfilled: number; itemReceiptsBackfilled: number } {
   removeDerivedRelationshipMemories(save);
   migrateTrainingCapNone(save);
@@ -362,6 +399,8 @@ export function applyLoadRepairs(save: any): { injuriesMigrated: boolean; storyS
   const fates = repairFateStatuses(rt);
   if (fates) debugLog('save', `读档改正生死状态：${fates} 人`, { modId: rt.modId, fixed: fates });
   // 旧档缺作者后补的自由输入短语（s01_01）：只补缺失或已被取代的旧快照，见 backfillMissingIntentMatch。
+  repairPalaceContracts(rt);
+  repairPalaceContracts(save?.系统?.扩展?.mapEntryResume?.runtime);
   repairReport8091Route(rt);
   repairHanLuoduRoute(rt);
   repairTaiquanCrater(rt);

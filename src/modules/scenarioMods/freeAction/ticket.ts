@@ -17,7 +17,7 @@ import { scenarioPlayerId } from '../playerIdentity';
 import { selfConsumableTarget } from '../selfConsumableIntent';
 import { getRegistryCanonicalId, isRegistryPerson } from '../characterResolver';
 import { tierOf } from '../affinityLadder';
-import { affinityBandLabel, affinityBandOf, resolveCharacterPhases } from '../characterPhases';
+import { attitudeLabelOf, affinityBandLabel, affinityBandOf, resolveCharacterPhases } from '../characterPhases';
 import { packText } from '@/modules/contentPacks';
 import { GAME_NUMBERS } from '../../sceneModule/numbers';
 
@@ -323,6 +323,7 @@ export interface AffinityPerson {
   band: string;
   /** 此人眼下握有、可以谈的筹码（当前命中的人物阶段的筹码标签正文）；判不准的阶段不带。 */
   leverage?: string[];
+  phase?: string;
   /** 此人眼下在图谋的事（本拍世界行动合同里登记在他名下的目标）；没有登记就不带，不拿身份顶替。 */
   motive?: string;
   /** 本关身份。只说明他是谁，不是动机。 */
@@ -366,21 +367,23 @@ function majorEpisodeSummariesOf(save: SaveData, id: string): string[] {
 
 /**
  * 裁判请求用的精简人物上下文：立场（好感档与当前关系名）、动机（眼下的图谋）、身份、关键记忆与近期记忆。只读存档。
- * 不带内部备注、底线、现实约束的原因与解除条件；人物阶段只带档名和筹码标签，不带好感上下限数字、未来事件、窗口关闭条件。
+ * 不带内部备注、底线、现实约束的原因与解除条件；人物阶段只带档名、当前说明和筹码标签，不带好感上下限数字、未来事件、窗口关闭条件。
  */
 export function affinityPeopleOf(save: SaveData): AffinityPerson[] {
   const cfg = affinityJudgeConfig().context;
   return freeActionRosterOf(save).map(entry => {
     const profile = relationshipOf(save as any, entry.id)?.profile as { 好感度?: unknown; 与玩家关系?: unknown; 记忆?: unknown } | undefined;
     const favor = Number(profile?.好感度) || 0, tier = tierOf(favor);
-    const leverage = resolveCharacterPhases(save, entry.id).leverage.map(tag => packText(`phase.leverage.${tag}`));
+    const phase = resolveCharacterPhases(save, entry.id);
+    const leverage = phase.leverage.map(tag => packText(`phase.leverage.${tag}`));
     const canon = canonCharacterOf(save, entry.id) as { role?: unknown } | undefined;
     const motive = agendaGoalOf(save, entry.id);
     const keyMemories = majorEpisodeSummariesOf(save, entry.id).slice(-cfg.keyMemories).map(item => clip(item, cfg.memoryChars));
     const memories = (Array.isArray(profile?.记忆) ? profile.记忆 : []).filter((item): item is string => typeof item === 'string' && item.trim() !== '')
       .map(item => clip(item, cfg.memoryChars)).filter(item => !keyMemories.includes(item)).slice(-cfg.memories);
     return {
-      id: entry.id, name: entry.name, stance: `${tier.name}：${tier.gist}`, band: affinityBandLabel(affinityBandOf(favor)),
+      id: entry.id, name: entry.name, stance: attitudeLabelOf(entry.id, favor) ?? `${tier.name}：${tier.gist}`, band: affinityBandLabel(affinityBandOf(favor)),
+      ...(phase.descriptions.length ? { phase: phase.descriptions.join('') } : {}),
       ...(leverage.length ? { leverage } : {}),
       ...(typeof profile?.与玩家关系 === 'string' && profile.与玩家关系 ? { relation: profile.与玩家关系 } : {}),
       ...(motive ? { motive: clip(motive, cfg.motiveChars) } : {}),

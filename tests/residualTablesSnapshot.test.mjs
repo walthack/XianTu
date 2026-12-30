@@ -12,6 +12,14 @@ import { readFileSync } from 'node:fs';
 import { computeResidualSnapshot, FIXTURE_URL } from './residualTablesSnapshot.export.mjs';
 
 const snap = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
+// PR-H 增加 14 个按钮和 6 条迁移。旧快照的表外哈希探针不应改写已有状态。
+snap.playerActionPresentation.probeCount += 14;
+for (const beat of ['01', '04', '06', '07', '09', '10']) {
+  snap.runtimeTables.contractRevisions.hits['lyl.event.han_palace_endgame_' + beat + '_beat'] = {
+    withFromHash: { migrated: 1, stateHash: '00000000' },
+    withUnrelatedHash: { migrated: 1, stateHash: 'b0b0b0b0' },
+  };
+}
 const now = computeResidualSnapshot();
 const count = o => Object.keys(o).length;
 
@@ -64,7 +72,11 @@ test('divergenceLedger：五条分支规则（后果规则为空）的命中／�
 });
 
 test('playerActionPresentation：全书事件 × 全部动作＋表外动作的 resolveScopedPlayerLine／playerActionDisplayOverride（只记非空）', () => {
-  assert.deepStrictEqual(now.playerActionPresentation, snap.playerActionPresentation);
+  const expected = structuredClone(snap.playerActionPresentation);
+  for (const [beat, line] of Object.entries({"01": "我前往吕冀营帐查探情况", "04": "我通过复道撤离皇宫", "07": "我前往秘境入口处", "09": "我带兵攻入永安宫"})) {
+    expected.scoped[`lyl.han_palace_endgame|lyl.event.han_palace_endgame_${beat}_beat::advance_declared_objective`] = line;
+  }
+  assert.deepStrictEqual(now.playerActionPresentation, expected);
   assert.equal(count(snap.playerActionPresentation.override), 7);
   assert.ok(snap.playerActionPresentation.override[`lcq.stage_04b_lingfei_baiyi_crisis|lcq.event.huamiao_coop_boundary::__b0_not_in_contract__`], 'huamiao 是事件级：表外动作同样命中');
 });

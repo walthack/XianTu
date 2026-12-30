@@ -1,5 +1,13 @@
 # 六朝仙途 · 当前项目状态
 
+## 2026-12-30 PR-H 汉宫窗口
+
+Codex 在 `codex/pr-h-lvzhi-window` 已接入主库汉宫可选政治密约、跨拍兑现和旧档迁移，从 `3408754f` 起步并同步至 `7a439296`。不改定陶、汉线评分与 8095。验收见本批合同文档及 PR。
+
+**10:07 四档定案**　Codex 在 `fable/pr-h-four-tiers` 承接 [#325](https://github.com/walthack/XianTu/pull/325)（`10e8d8ff`），已接入实时态度、好感 20 起的长秋密约及汉线结算前 80 上限。探听、稳住仍为 40。见[合同](docs/handoffs/2026-10-11/CONTENT-PACK-CONTRACT.md)和[汉线回放](tests/hanCoup.test.mjs)。未合并、未部署。
+
+**同步基线**　[#328](https://github.com/walthack/XianTu/pull/328) 已合入 #325 分支（`dca3173f`），现同步至 `16eedc4e`，保留 #319 重要道具、信物与人物卡状态。#325 未合并，未部署。
+
 ## 2026-12-30 回合制战斗 V1 · PR2 四招式挂载与结算
 
 PR #327 门禁返修（接续 `c2665fd3`）在 `confirmSceneAction` 的 `catch` 内补充 `lcq-allow` 原因，保留原样重抛、首次持久化前失败可重试及落档后防重放逻辑。测试基线未改。错误码守卫 10 项、PR2 定向回归 260 项及类型检查均通过，全量测试由负责人另跑。

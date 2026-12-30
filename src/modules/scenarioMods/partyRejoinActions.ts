@@ -159,7 +159,7 @@ function expand(contract: ScenarioPlayerCompletionContract, eventId: string, ids
 }
 
 // 与 runtime.stableContractHash 同口径。只迁移与原合同精确匹配的进度，防止老档准备步骤重做。
-function contractHash(contract: ScenarioPlayerCompletionContract): string {
+export function contractHash(contract: ScenarioPlayerCompletionContract): string {
   const presentation = new Set(['cast', 'sceneLocation', 'sceneObjective', 'dayPart', 'fixedFacts', 'factChecks', 'forbidden', 'fallbackText', 'previousBeat', 'ledgerEffects', 'forceFixed']);
   function stable(x: unknown): string {
     if (Array.isArray(x)) return '[' + x.map(stable).join(',') + ']';

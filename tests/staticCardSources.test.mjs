@@ -52,7 +52,8 @@ test('§1 全量按关比对，清单变更必须显式复核', () => {
   // PR-C 移除九条 reason（其中两条 FP）和剑玉姬禁令，蛇夫人新增投奔前姿态。
   // 23977 → 23978：04b 关启程按钮文字按关覆盖（stageMeta departureLabel「随弥骨去峒里的住处安顿」，总策划 2026-12-29 代定），按抽取基线登记，无剧透裁定。
   // 23978 → 23982：V4「云纹素帕」名、描述、两处别名 +4（2026-12-30）
-  assert.equal(actual.length, 23982);
+  // 23982 → 23984：PR-H 内廷腰牌的名称和说明。
+  assert.equal(actual.length, 23984);
   assert.deepEqual(count(known, 'class', ['M', 'R', 'S', 'FP']), [1368, 301, 1655, 549]);
   const main = known.filter((r) => ['M', 'R'].includes(r.class));
   assert.deepEqual(count(main, 'severity', ['P0', 'P1', 'P2']), [218, 933, 518]);
@@ -215,9 +216,9 @@ test('37 关按真实关系参与者重算记忆挂载，9＋2 均能建档，�
     assert.equal(baseline.get(key(row)).severity, 'P0');
   }
   const items = json('mod-kit/entity-catalog/items.json').entries;
-  assert.equal(items.length, 301); // 2026-12-30 V4 新增「云纹素帕」
-  // 2026-12-30 V4 新增重要道具「云纹素帕」（storyItem + keyItem），37 → 38
-  assert.equal(items.filter((x) => x.definition.storyItem === true).length, 38);
+  assert.equal(items.length, 302);
+  // V4 云纹素帕与 PR-H 内廷腰牌均为剧情道具，只有云纹素帕标为重要道具。
+  assert.equal(items.filter((x) => x.definition.storyItem === true).length, 39);
 });
 
 test('分开定位天赋、种族、禁令源与拼装、边、关键事件与嵌入', () => {

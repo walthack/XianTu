@@ -1,5 +1,5 @@
 {
-  "version": "23b30e0b9cf9013a",
+  "version": "be9a9b6a27c693ec",
   "contracts": [
     {
       "meta": {
@@ -22115,8 +22115,113 @@
   },
   "characterPhases": {
     "version": 1,
-    "phases": [],
-    "windows": []
+    "phases": [
+      {
+        "id": "lv_zhi.attitude",
+        "actorId": "liuchao.character.lv_zhi",
+        "when": [],
+        "attitudeTiers": [
+          {
+            "min": -100,
+            "textId": "phase.lv_zhi.wary"
+          },
+          {
+            "min": 0,
+            "textId": "phase.lv_zhi.cold"
+          },
+          {
+            "min": 20,
+            "textId": "phase.lv_zhi.friendly"
+          },
+          {
+            "min": 50,
+            "textId": "phase.lv_zhi.private"
+          }
+        ]
+      },
+      {
+        "id": "lv_zhi.han_unsettled",
+        "actorId": "liuchao.character.lv_zhi",
+        "when": [
+          {
+            "path": "line.han.outcome",
+            "operator": "exists",
+            "negate": true
+          }
+        ],
+        "ceiling": 80,
+        "onAlreadyAbove": "keep"
+      },
+      {
+        "id": "lv_zhi.coup",
+        "actorId": "liuchao.character.lv_zhi",
+        "stageId": "lyl.han_palace_endgame",
+        "when": [
+          {
+            "path": "windowOpen.han_coup",
+            "operator": "eq",
+            "value": true
+          }
+        ],
+        "leverage": [
+          "court_intel",
+          "north_palace_standdown"
+        ],
+        "descriptionTextId": "phase.lv_zhi.coup"
+      },
+      {
+        "id": "lv_zhi.after_coup",
+        "actorId": "liuchao.character.lv_zhi",
+        "when": [
+          {
+            "path": "windowOpen.han_coup",
+            "operator": "eq",
+            "value": false
+          }
+        ],
+        "descriptionTextId": "phase.lv_zhi.after_coup"
+      }
+    ],
+    "windows": [
+      {
+        "id": "han_coup",
+        "actorId": "liuchao.character.lv_zhi",
+        "closedTextId": "phase.han_coup.closed",
+        "closedWhen": [
+          {
+            "path": "done.lyl.event.han_palace_endgame_10_beat",
+            "operator": "eq",
+            "value": true,
+            "stageId": "lyl.han_palace_endgame"
+          },
+          {
+            "path": "done.lyg.event.s01_01",
+            "operator": "eq",
+            "value": true,
+            "stageId": "lyg.dingtao_beijing"
+          },
+          {
+            "path": "dead.lyl.character.liu_jian",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "line.han.outcome",
+            "operator": "exists"
+          },
+          {
+            "path": "dead.liuchao.character.lv_zhi",
+            "operator": "eq",
+            "value": true
+          },
+          {
+            "path": "absent.liuchao.character.lv_zhi",
+            "operator": "eq",
+            "value": true
+          }
+        ]
+      }
+    ]
   },
   "characterProfiles": {
     "stance": [
@@ -32968,6 +33073,19 @@
     "questBoard.stageTitle.lyg.dingtao_beijing": "定陶王被劫之后",
     "questBoard.stageTitle.lyg.han_succession": "汉嗣更替与通幽突破",
     "questBoard.stageTitle.lyg.mijing_rumen": "秘境开启前夕",
+    "phase.leverage.court_intel": "宫中异动与内廷接应",
+    "phase.leverage.north_palace_standdown": "北宫守军的动向",
+    "phase.han_coup.closed": "宫变已经过去，当夜的约定已失效。",
+    "phase.lv_zhi.wary": "提防",
+    "phase.lv_zhi.cold": "初识（冷淡）",
+    "phase.lv_zhi.friendly": "友善",
+    "phase.lv_zhi.private": "私谊",
+    "phase.lv_zhi.coup": "吕雉掌着北宫。私下可以谈利害，她不会因情分或私约退位、交出兵权或公开结盟。",
+    "phase.lv_zhi.after_coup": "宫变已了，当夜的旧约已失效。太后吕雉仍掌实权，是程宗扬的政治对手。是否结盟取决于朝局和两人的私谊。",
+    "scopedPlayerLine.lyl.event.han_palace_endgame_01_beat::advance_declared_objective": "我前往吕冀营帐查探情况",
+    "scopedPlayerLine.lyl.event.han_palace_endgame_04_beat::advance_declared_objective": "我通过复道撤离皇宫",
+    "scopedPlayerLine.lyl.event.han_palace_endgame_07_beat::advance_declared_objective": "我前往秘境入口处",
+    "scopedPlayerLine.lyl.event.han_palace_endgame_09_beat::advance_declared_objective": "我带兵攻入永安宫",
     "lineCompass.taiquan.name": "太泉古阵",
     "lineCompass.taiquan.step.tq_entry_fruit": "去苍澜的太泉古阵",
     "lineCompass.taiquan.step.tq_entry_key": "去苍澜，按钥匙去找熊谷",
@@ -35445,6 +35563,41 @@
       "eventId": "lcq.event.guiwangdong_coop_pact_ins_ningyu_enter",
       "from": "aff4748f",
       "to": "569a4d8b"
+    },
+    {
+      "eventId": "lyl.event.han_palace_endgame_01_beat",
+      "from": "4ecf863f",
+      "priorFrom": "913227c4",
+      "to": "f716e55f"
+    },
+    {
+      "eventId": "lyl.event.han_palace_endgame_04_beat",
+      "from": "131714c7",
+      "to": "1d540880"
+    },
+    {
+      "eventId": "lyl.event.han_palace_endgame_06_beat",
+      "from": "f81dc445",
+      "to": "e24ee47c"
+    },
+    {
+      "eventId": "lyl.event.han_palace_endgame_07_beat",
+      "from": "a290dfbf",
+      "to": "6ef351bd",
+      "absenceMount": {
+        "from": "02362033",
+        "to": "23f31ed9"
+      }
+    },
+    {
+      "eventId": "lyl.event.han_palace_endgame_09_beat",
+      "from": "26f86ff8",
+      "to": "3b209ed6"
+    },
+    {
+      "eventId": "lyl.event.han_palace_endgame_10_beat",
+      "from": "8a8c9781",
+      "to": "24d5f7d2"
     }
   ],
   "assets": {

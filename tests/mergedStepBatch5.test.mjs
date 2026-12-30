@@ -4,6 +4,7 @@
 // highlight_banchao_lamb_leg（R2-11K 定的「半预制高光」三步链，r2_11j 测试按三步断言，有疑问不并）。
 // lyg.dingtao_beijing 因此没有并步拍。旧档读档换新合同，已点过第一步的直接算过。
 import test from 'node:test';
+import { beforeCoupWindow } from './hanCoupSnapshot.mjs';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -125,7 +126,7 @@ test('第五批保留的拍（该留①②、合规项、半预制高光）：�
   for (const s of STAGES) {
     const others = st => st.scenario.events.filter(e => !MERGED[e.id] && !LATER_EDITED.has(e.id));
     // 2026-12-22 国家线人物关系解耦：解耦过的拍只放开文字字段、四位角色的关系名预填两边都去掉（nationDecoupleExempt.mjs）
-    assert.deepEqual(others(NOW[s]).map(sansDecoupledText), others(BEFORE[s]).map(sansDecoupledText), s);
+    assert.deepEqual(others(NOW[s]).map(beforeCoupWindow).map(sansDecoupledText), others(BEFORE[s]).map(sansDecoupledText), s);
   }
   const phrases = s => s.scenario.events.flatMap(e => (e.playerCompletionContract?.actions || []).filter(a => a.intentMatch).map(a => `${e.id}:${a.id}:${JSON.stringify(a.intentMatch)}`));
   for (const s of STAGES) assert.deepEqual(phrases(NOW[s]), phrases(BEFORE[s]), s);

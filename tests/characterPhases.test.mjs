@@ -32,14 +32,32 @@ const saveAt = (state) => ({ 世界: { 状态: { 剧本模组: state } } });
 test.beforeEach(() => {
   CONTENT_PACKS.characterPhases = structuredClone(phases);
 });
-test('生产表空，夹具的 done 条件编译为真实关 id', () => {
-  const empty = { version: 1, phases: [], windows: [] };
+test('生产表将态度、汉线数值上限与宫变窗口分开；done 条件编译为真实关 id', () => {
   for (const file of ['packs/characters/character-phases.json', 'generated/catalog.json']) {
     const data = JSON.parse(readFileSync(new URL('../src/modules/contentPacks/' + file, import.meta.url)));
-    assert.deepEqual(data.characterPhases ?? data, empty);
+    const production = data.characterPhases ?? data;
+    assert.deepEqual(production.phases.filter(p => p.actorId === id).map(p => p.id), ['lv_zhi.attitude', 'lv_zhi.han_unsettled', 'lv_zhi.coup', 'lv_zhi.after_coup']);
+    assert.ok(production.phases.filter(p => p.actorId === id).every(p => !p.ceilingTier && !p.floorTier));
+    assert.equal(production.phases.find(p => p.id === 'lv_zhi.han_unsettled').ceiling, 80);
+    assert.deepEqual(production.windows.find(w => w.id === 'han_coup'),
+      (data.characterPhases ? phases : raw).windows[0]);
   }
   assert.equal(phases.phases[0].when[0].stageId, han);
   assert.equal(phases.windows[0].closedWhen[1].stageId, ding);
+});
+test('专属态度只允许无条件、下限连续覆盖且递增的单表，反向存在条件只认国家线结算', async () => {
+  const first = { minTier: 'nemesis', textId: 'phase.lv_zhi.hint' };
+  const next = { min: 0, textId: first.textId };
+  const phase = { id: 'attitude', actorId: id, when: [], attitudeTiers: [first, next] };
+  const check = (...rows) => compile({ ...raw, phases: rows });
+  assert.deepEqual((await check(phase)).phases[0].attitudeTiers.map(t => t.min), [range.min, 0]);
+  for (const attitudeTiers of [[], [next], [first, next, next], [first, { ...next, min: 0.5 }],
+    [first, { ...next, minTier: 'trusted' }], [{ ...first, minTier: 'unknown' }]]) {
+    await assert.rejects(check({ ...phase, attitudeTiers }), /attitude|minTier/);
+  }
+  await assert.rejects(check(phase, { ...phase, id: 'duplicate' }), /attitudeTiers/);
+  await assert.rejects(check({ ...phase, when: raw.phases[0].when }), /attitudeTiers/);
+  await assert.rejects(check({ ...phase, when: [{ ...raw.phases[0].when[0], negate: true }] }), /invalid condition/);
 });
 test('方向性区间只拦向外的增量，保留真实值与极低档', () => {
   const s = start(-75);
@@ -134,6 +152,11 @@ test('编译拒绝非法条件、档位、区间、人物、正文、作者意�
     [{ when: [{ path: 'favor.' + id, operator: 'gte', value: tiers.trusted[0] }] }, /favor/],
     [{ when: [{ path: 'done.unknown', operator: 'eq', value: true }] }, /stage/],
     [{ ceilingTier: 'unknown' }, /tier/],
+    [{ ceiling: 80 }, /ceiling/],
+    [{ ceilingTier: undefined, ceiling: 80.5 }, /ceiling/],
+    [{ ceilingTier: undefined, ceiling: range.max + 1 }, /ceiling/],
+    [{ ceilingTier: undefined, ceiling: range.min - 1 }, /ceiling/],
+    [{ ceilingTier: undefined, ceiling: 0, onAlreadyAbove: undefined }, /onAlreadyAbove/],
     [{ floorTier: 'sworn' }, /floor/],
     [{ onAlreadyAbove: undefined }, /onAlreadyAbove/],
     [{ actorId: 'unknown' }, /character/],
@@ -158,6 +181,15 @@ test('编译拒绝非法条件、档位、区间、人物、正文、作者意�
   event.relatedCharacterIds = [id];
   delete event.sharedExperience;
   await assert.rejects(compile(raw, source), /suppress/);
+  const numeric = structuredClone(raw);
+  delete numeric.phases[1].ceilingTier;
+  numeric.phases[1].ceiling = 80;
+  await assert.rejects(compile(numeric, source), /suppress/);
+  CONTENT_PACKS.characterPhases = await compile(numeric);
+  const s = start(79);
+  rt(s).completedEventIds = [end];
+  assert.deepEqual(P.settleAffinityDelta(s, id, 79, 5), { to: 80, bound: 'ceiling', hintTextIds: ['phase.lv_zhi.hint'] });
+  assert.equal(P.settleAffinityDelta(s, id, 82, 5).to, 82);
   event.consequences = [{ kind: 'affinityGrant', characterId: id, grade: 'normal' }];
   await compile(raw, source);
 });
