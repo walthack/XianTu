@@ -19,6 +19,7 @@ import { logError, logEvent } from '@/modules/diagnostics/log';
 import { summarizeError } from '@/modules/diagnostics/errorSummary';
 import { LAST_CONVERSATION_SLOT, clearedLastConversationSlot, detachedLastConversationSlot, lastConversationMatchesActive, shouldKeepLastConversationOnLoad } from '@/utils/lastConversationGuard';
 import { applyLoadRepairs } from '@/modules/scenarioMods/loadRepairs';
+import { PublicResultError } from '@/modules/scenarioMods/publicResults';
 import { loadSaveWithFallback, rejectFutureSaveVersion, validateLoadedSave } from '@/utils/saveLoadFallback';
 import { getTavernHelper, clearAllCharacterData, isTavernEnv } from '@/utils/tavern';
 import { ensureSaveDataHasTavernNsfw } from '@/utils/nsfw';
@@ -1095,10 +1096,17 @@ export const useCharacterStore = defineStore('characterV3', () => {
         const outcome = await validateLoadedSave(charId, slotKey, targetSlot.存档数据);
         if (outcome.status === 'rejected') return false;
         targetSlot.存档数据 = outcome.data;
-        // 读档修复：旧伤势按迁移表改挂（幂等）
-        applyLoadRepairs(targetSlot.存档数据);
-        // 详细描写不入档（设计稿 2026-11-03 第七节方案 B）：旧档正文迁进本地副本、存档只留概要（幂等，不调用模型）
-        await migrateNarrativeDetailOnLoad(targetSlot.存档数据, charId);
+        try {
+          // 读档修复：旧伤势按迁移表改挂（幂等）
+          applyLoadRepairs(targetSlot.存档数据);
+          // 详细描写不入档（设计稿 2026-11-03 第七节方案 B）：旧档正文迁进本地副本、存档只留概要（幂等，不调用模型）
+          await migrateNarrativeDetailOnLoad(targetSlot.存档数据, charId);
+        } catch (error) { // lcq-allow: 公开结果对不上账时已向玩家明确提示并中止读档，存档不写不删；其余错误原样抛出
+          // 回执、旗标与注册表不一致：不当成「没办」继续读。
+          if (!(error instanceof PublicResultError)) throw error;
+          debug.error('角色商店', '读档中止：公开结果对不上账', error);
+          return failLoad(`存档未加载：${error.message}`);
+        }
       }
 
       try {

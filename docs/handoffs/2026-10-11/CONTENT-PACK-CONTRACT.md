@@ -609,6 +609,15 @@ manifest `mapEntries` 是 JSON 文件路径数组，每个文件是对象或对�
 - 玩家记录调用 `publicResultViews(runtime, 'tang')` 取已结拍的动作、结果、已办／未办和原因。未发生时不显示。条件只读 `flags.branch.tangPublic.<短名>`，实际存储为扁平布尔键，不能从自由输入、任务线或普通效果写入。
 - 判档和开祭前按事件与业务键核账。缺键只从跨关回执或同事件已结拍的最后一次动作恢复。缺少证据或回执矛盾时报 `PublicResultError`，不推断玩家拒绝。发布后不要改用已有短名表达另一件事。
 
+### 2026-12-30 PR 2：唐包登记三拍、进行中旧档补拍
+
+- 唐包 `public-results.json` 已登记三项：`pledge`＝`lyg.event.tang_taiyi_shangqing_visit`、`rebuff`＝`lyg.event.tang_fanmi_daciensi_confront`、`petition`＝`lyg.event.tang_daming_state_religion`。三拍事件正文在 `outcome-beats.json`（overlay，挂 `lyg.chapter.shituolin_endgame_old_grudge`），主轨位置在 `rail-extra-beats.json`（`beforeEventId` 指向 `_15_beat`）。属性门槛写 `{"$num":"story.tangOutcome.<键>"}`，数值在 `mod-kit/numbers-progress.json`。剧情说明见 [唐线结局三拍](../../narrative/2026-12-30-唐线结局三拍.md)。
+- `local_condition` 合同的恒真出口（主动放弃、凭准备收束）写 `flags.event.<拍>.done neq true`，`unmetOutcome` 写不在 `settleOn` 里的 `partial`，这样该动作只有 success 一个结拍出口，只需登记一条后果。
+- 已登记公开结果的事件最多允许 9 个动作，普通事件仍为 8 个（`story.completionActionLimits`）。大明宫一拍需要 9 个动作（两条快路、两条准备及其收束、两旗俱全、无凭据、放弃）。
+- 包内 overlay 给已发布的关加主轨拍或改绑定行时，旧档由读档修复 `syncPackRailBeats`（`loadRepairs.ts`，排在公开结果核账之前）接上：存档里该拍未结算而合同或后果与现值不同，换成现值；存档里没有该拍而其后还有未结算的主轨拍，补事件、地点、角色并挂章，活跃拍退回到最靠前的未结算拍；其后的主轨拍都已结算则不补。当前关与地图返回快照（`系统.扩展.mapEntryResume.runtime`）同样处理。新关要用这条修复，把关加进 `PACK_RAIL_BEAT_STAGES`。
+- 读档时 `PublicResultError` 由 `characterStore` 读档入口接住：提示「存档未加载」并中止，不写不删存档；其他错误原样抛出。`publicResultViews` 仍无界面调用方。
+
+
 ## 2026-12-30 PR-H · 吕雉与汉宫宫变窗口
 
 本节更新 PR-E 的空表约定。01、04、07、09 从单动作变为多动作，使用包内 `scopedPlayerLine` 明示原推进句，窗口动作不拓展试玩范围。生产表在 `packs/characters/character-phases.json`，说明正文在 `packs/han/texts.json`。阶段可用 `stageId` 限定关卡，用 `descriptionTextId` 引用人物说明。两段只描述宫变局势，不加阻力，不写名分。只有读取 `done.*` 的阶段需要在存档登记首次位置。

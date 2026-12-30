@@ -1,5 +1,5 @@
 {
-  "version": "b945025c0bb97ebc",
+  "version": "cf55f05eb5d53f48",
   "contracts": [
     {
       "meta": {
@@ -16912,6 +16912,9 @@
         "lyg.event.shituolin_endgame_13_beat",
         "lyg.event.shituolin_endgame_title_daduhu",
         "lyg.event.shituolin_endgame_14_beat",
+        "lyg.event.tang_taiyi_shangqing_visit",
+        "lyg.event.tang_fanmi_daciensi_confront",
+        "lyg.event.tang_daming_state_religion",
         "lyg.event.shituolin_endgame_15_beat"
       ],
       "contracts": [
@@ -17065,6 +17068,49 @@
             "提前演出后续剧情"
           ],
           "allowedElaboration": "可补足场景、对话、即时行动与相邻拍点之间的过渡。"
+        },
+        {
+          "eventId": "lyg.event.tang_taiyi_shangqing_visit",
+          "mustReach": "程宗扬赴长安上清观会见太乙真宗留守代表谭长元与长青宗赵归真，就太乙真宗是否愿意随其出面扛旗一事形成明确结果。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "提前下诏册立或裁定唐国国教",
+            "写死或重创鱼朝恩、观海、释特昧普",
+            "将上清观写成敌对封锁区或与上清观彻底决裂",
+            "把此处写成洛都北邙山的上清观",
+            "让元妙仙师露面",
+            "提前收走太皇太后体内的李辅国残魂",
+            "发生战斗或进入战斗结算",
+            "提前演出后续宣平坊、大明宫或庵堂审讯剧情"
+          ],
+          "allowedElaboration": "可补足上清观雪后清冷景象、赵归真居中圆场、贾文和点明佛道消长利害，以及谭长元守礼顾虑的对话；不得违背玩家所选动作对应的立约或未定结果。"
+        },
+        {
+          "eventId": "lyg.event.tang_fanmi_daciensi_confront",
+          "mustReach": "释特昧普率红袍僧众在宣平坊至大明宫通衢游行造势并截阻道门车驾，程宗扬现场作出应对，形成蕃密逼宫受挫或挟众成势的明确结果。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "触发战斗或写死释特昧普、观海、信永、鱼朝恩",
+            "宣称蕃密或十方丛林在长安就此覆灭",
+            "声称程宗扬此前必得仙居殿血藤或宫中卷宗",
+            "提前下诏裁定唐国国教",
+            "提前演出大明宫廷议或庵堂审讯剧情"
+          ],
+          "allowedElaboration": "可补足红袍僧众列队诵经、长安坊市百姓议论、信永圆滑又恨极蕃密的口吻，以及释特昧普以法理威压逼人的气势；释特昧普受挫时只率众退回大慈恩寺，不得触发战斗。"
+        },
+        {
+          "eventId": "lyg.event.tang_daming_state_religion",
+          "mustReach": "程宗扬在大明宫偏殿廷议中就长安宗教归属作出明确表态（正式呈请并争取朝议支持，或主动辞让），李炎收议留中，不在本拍下诏定局。",
+          "completionEvidence": [],
+          "forbiddenInCanon": [
+            "在本拍提前下诏颁布国教归属或提前宣布唐线胜负结局",
+            "在本拍提前收走或揭穿太皇太后体内的李辅国残魂",
+            "写死鱼朝恩、观海、释特昧普",
+            "让元妙仙师露面",
+            "发生战斗或进入战斗结算",
+            "提前演出后续庵堂审讯齐羽仙的剧情"
+          ],
+          "allowedElaboration": "可补足李炎果决务实的帝王问对、杨玉环居中护道、贾文和提醒外臣分寸的眼神，以及谭长元当庭接受担保的场面（仅限玩家所选动作写明时）；严禁提前下诏。"
         },
         {
           "eventId": "lyg.event.shituolin_endgame_15_beat",
@@ -25703,6 +25749,880 @@
       ]
     },
     {
+      "stageId": "lyg.shituolin_endgame",
+      "events": [
+        {
+          "id": "lyg.event.tang_taiyi_shangqing_visit",
+          "name": "上清观定议",
+          "description": "仙居殿查出蕃密曼荼罗与五肉五甘露遗迹后，新君李炎对佛门大起疑忌，杨玉环趁势以道门「护道人」身份留道众在宫中清查。然而释特昧普仍握着左街功德使与大慈恩寺主持实权，长安道门六宗又各自观望，唯独缺一个足以服众的道门大宗出面领头。贾文和代传杨玉环口谕，请你即刻赴长安上清观见长青宗赵归真与太乙真宗留守代表谭长元。太乙掌教与诸教御远在龙池，谭长元既顾忌太乙与你往日的隔阂，又惮于释特昧普势大，迟疑不敢在长安擅自扛旗——太乙真宗愿不愿随你出面，端看你今日如何定议。此处是长安城内的上清观，并非洛都北邙山上清观；无论立约成否，双方都以礼作别。",
+          "axisAnchor": "六朝燕歌行·#231·恩同亲王之后（游戏扩写·唐线结局三拍）",
+          "axisSeq": 1398,
+          "axisBeat": "程宗扬奉杨玉环口谕，与贾文和同赴长安上清观，在赵归真引见下会晤太乙真宗留守代表谭长元。面对释特昧普势大与太乙高层远在龙池的僵局，程宗扬设法打消谭长元的顾虑，决定是否促成太乙真宗出面随其入宫复崇唐国道脉。",
+          "critical": true,
+          "completion": [
+            {
+              "path": "flags.event.tang_taiyi_shangqing_visit.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.cheng_zongyang",
+            "liuchao.character.zhao_gui_zhen",
+            "liuchao.character.jia_wenhe"
+          ],
+          "relatedFactionIds": [
+            "liuchao.faction.tai_yi_zhen_zong",
+            "liuchao.faction.x6c70e576ef",
+            "liuchao.faction.tang_guo_chao_ting"
+          ],
+          "objective": "赴长安上清观会见太乙真宗代表谭长元，设法促成太乙真宗出面扛旗",
+          "locationId": "lyg.location.shangshenguan",
+          "playerCompletionContract": {
+            "kind": "local_condition",
+            "settleOn": [
+              "success",
+              "failure"
+            ],
+            "actions": [
+              {
+                "id": "collect_daoist_signatures",
+                "label": "安抚受扰道观，收拢长安道门联名文契（不看属性的准备）",
+                "actionText": "我暂不逼迫谭长元当场表态，先携赵归真走一趟长安几处受蕃密排挤的道观，以大都护府名义许诺护持香火，收拢各观观主的联名请愿文契。",
+                "timeCost": 1,
+                "kind": "prepare",
+                "grantsPreparation": "daoist_signatures_ready",
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_taiyi_shangqing_visit.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "你随赵归真奔走半日，以新授大都护之名安抚了长安数座受扰道观，收回一卷钤满各观朱印的联名文契。有了长安道众实打实的托付，再回上清观与谭长元定议便有了十足底气。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "present_wangzhe_pouch",
+                "label": "出示王哲火漆锦囊，以紫阳旧义取信（需持有锦囊，免走道观）",
+                "actionText": "我从怀中取出王哲临终所托的火漆锦囊置在案上，请谭长元验看紫阳真人旧印，言明自己并非外道窥伺，而是受前任掌教遗义而来。",
+                "timeCost": 1,
+                "kind": "prepare",
+                "grantsPreparation": "wangzhe_pouch_shown",
+                "visibleWhen": [
+                  {
+                    "path": "item.lcq.item.jin_nang.held",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "item.lcq.item.jin_nang.held",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "谭长元辨认出锦囊上紫阳真人独有的云篆火漆，神色骤震，当即离席整衣行礼；赵归真也在旁叹道，夙未央当年曾言「掌教殒落时唯有程侯在侧」。旧日隔阂一扫而空，谭长元不再推托门户之嫌，请你落座细议立约出面之策。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "invoke_zhuo_yunjun_intro",
+                "label": "请卓云君以教御身份引见定调（需卓云君在队且在场，免走道观）",
+                "actionText": "我请同行的卓云君上前一步，以本宗教御身份向谭长元说明利害，代为引见定调，省去繁文缛节。",
+                "timeCost": 1,
+                "kind": "prepare",
+                "grantsPreparation": "zhuo_yunjun_introduced",
+                "requiresPresentCharacterIds": [
+                  "liuchao.character.zhuo_yunjun"
+                ],
+                "visibleWhen": [
+                  {
+                    "path": "party.liuchao.character.zhuo_yunjun",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "party.liuchao.character.zhuo_yunjun",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "谭长元一见本宗教御卓云君亲临，急忙趋前大礼参拜。卓云君只淡淡交代了两句长安大势与宗门体面，谭长元立时打消了人微言轻的顾虑，恭声请程大都护当面议定立约章程。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "seal_taiyi_pledge_by_signatures",
+                "label": "凭长安道门联名文契，与谭长元定议立约",
+                "actionText": "趁谭长元心疑已去，我当面具名立诺：入宫呈请之责由大都护府一肩扛下，请太乙真宗正式签押青箓符契，随我出面重振唐国道脉。",
+                "timeCost": 1,
+                "requiresPreparation": [
+                  "daoist_signatures_ready"
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_taiyi_shangqing_visit.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "谭长元沉吟片刻，终是取来青竹符契，恭恭敬敬钤下太乙留守印信，由赵归真联署作保，双手奉于你案前。至此，太乙真宗正式应允随你出面入宫；你收妥太乙青箓符契，道门此行终于有了正统旗号。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "seal_taiyi_pledge_by_pouch",
+                "label": "凭紫阳旧义，与谭长元定议立约",
+                "actionText": "趁谭长元心疑已去，我当面具名立诺：入宫呈请之责由大都护府一肩扛下，请太乙真宗正式签押青箓符契，随我出面重振唐国道脉。",
+                "timeCost": 1,
+                "requiresPreparation": [
+                  "wangzhe_pouch_shown"
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_taiyi_shangqing_visit.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "谭长元沉吟片刻，终是取来青竹符契，恭恭敬敬钤下太乙留守印信，由赵归真联署作保，双手奉于你案前。至此，太乙真宗正式应允随你出面入宫；你收妥太乙青箓符契，道门此行终于有了正统旗号。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "seal_taiyi_pledge_by_zhuo",
+                "label": "凭教御引见，与谭长元定议立约",
+                "actionText": "趁谭长元心疑已去，我当面具名立诺：入宫呈请之责由大都护府一肩扛下，请太乙真宗正式签押青箓符契，随我出面重振唐国道脉。",
+                "timeCost": 1,
+                "requiresPreparation": [
+                  "zhuo_yunjun_introduced"
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_taiyi_shangqing_visit.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "谭长元沉吟片刻，终是取来青竹符契，恭恭敬敬钤下太乙留守印信，由赵归真联署作保，双手奉于你案前。至此，太乙真宗正式应允随你出面入宫；你收妥太乙青箓符契，道门此行终于有了正统旗号。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "convince_tan_by_cultivation",
+                "label": "以纯正玄功气象与大都护之势，当场说动谭长元（心性 6 以上可成，未达则本拍记为未立约）",
+                "actionText": "我不绕弯子，径直凝定气机显露纯正九阳气象，再以新授大都护的担当直陈长安佛道大势，当场请谭长元决断是否签押符契、随我入宫。",
+                "timeCost": 1,
+                "successWhen": [
+                  {
+                    "path": "attr.temperament",
+                    "operator": "gte",
+                    "value": 6
+                  }
+                ],
+                "unmetOutcome": "failure",
+                "outcomeText": {
+                  "success": "你气机一展，九阳正气如春阳融雪，丝毫不带邪妄暴烈之气，加上大都护亲口担责的气度，令殿中诸道齐齐动容。谭长元不再犹豫，当场取来青竹符契钤印画押，交由你执掌太乙青箓符契，应允随行入宫。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "你虽把利害说尽，谭长元却仍觉底气不足，反复拱手称「事关本宗百年大计，贫道实在不敢擅断，须先飞符禀明龙池掌教」。赵归真见状只得轻叹打圆场；双方以礼相送，上清观一时未能拍板立约，你只得先离开道观应付城中风波。"
+                }
+              },
+              {
+                "id": "decline_taiyi_pledge",
+                "label": "袖手观望，不替太乙真宗扛旗（本拍记为未立约）",
+                "actionText": "我收起客套，直言自己既非道门中人，也无意替太乙真宗出头扛这份干系，让道门诸宗各自商议去吧。",
+                "timeCost": 1,
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_taiyi_shangqing_visit.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "你既明言不愿替太乙真宗扛旗，贾文和只微一颔首便不再多劝，赵归真与谭长元面面相觑，也只得起身以礼相送。上清观诸道各怀心思，一时无人敢领头出面，这桩定议便就此搁下。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              }
+            ]
+          },
+          "consequences": [
+            {
+              "kind": "publicResult",
+              "key": "pledge",
+              "actionId": "seal_taiyi_pledge_by_signatures",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.pledge.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "pledge",
+              "actionId": "seal_taiyi_pledge_by_pouch",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.pledge.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "pledge",
+              "actionId": "seal_taiyi_pledge_by_zhuo",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.pledge.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "pledge",
+              "actionId": "convince_tan_by_cultivation",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.pledge.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "pledge",
+              "actionId": "convince_tan_by_cultivation",
+              "outcome": "failure",
+              "value": false,
+              "textKey": "tang.public.pledge.failed"
+            },
+            {
+              "kind": "publicResult",
+              "key": "pledge",
+              "actionId": "decline_taiyi_pledge",
+              "outcome": "success",
+              "value": false,
+              "textKey": "tang.public.pledge.declined"
+            }
+          ],
+          "sharedExperience": "suppress"
+        },
+        {
+          "id": "lyg.event.tang_fanmi_daciensi_confront",
+          "name": "宣平坊阻僧",
+          "description": "宫中道门清查的风声刚透出朱雀门，大慈恩寺主持、左街功德使释特昧普便抢先发难。他借先帝生前「奉沙门为国教」的旧愿，聚拢大批红袍僧众与狂热信徒，抬着幡幢铜钵沿宣平坊通往大明宫的大道游行请愿，借声势逼宫，并故意截住道门赴宫车驾。满街梵唱震耳，市井百姓观望窃语，若任其挟众压到大明宫丹凤门前，朝廷势必投鼠忌器。此刻娑梵寺主持信永也在人群外围冷眼旁观，赵归真与谭长元正等你拿主意。本拍不动刀兵，胜负只在当众拆穿其法理与造势；释特昧普即便受挫，也只是率众退回大慈恩寺。",
+          "axisAnchor": "六朝燕歌行·#231·恩同亲王之后（游戏扩写·唐线结局三拍）",
+          "axisSeq": 1398,
+          "axisBeat": "释特昧普率大慈恩寺红袍僧众借先帝旧愿在宣平坊至大明宫通衢游行逼宫、截阻道门车驾。程宗扬在街头正面周旋，借助显宗信永作证、道门核验记录或大都护威势应对释特昧普的造势，决定蕃密此番逼宫是当众受挫，还是挟众成势。",
+          "critical": true,
+          "completion": [
+            {
+              "path": "flags.event.tang_fanmi_daciensi_confront.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.cheng_zongyang",
+            "lyg.character.shi_temeipu",
+            "liuchao.character.xin_yong",
+            "liuchao.character.zhao_gui_zhen"
+          ],
+          "relatedFactionIds": [
+            "lyg.faction.daciensi",
+            "liuchao.faction.shi_fang_cong_lin",
+            "liuchao.faction.tai_yi_zhen_zong"
+          ],
+          "objective": "在宣平坊通衢应对释特昧普率众逼宫造势，设法挫其锋芒",
+          "locationId": "liuchao.location.changan",
+          "playerCompletionContract": {
+            "kind": "local_condition",
+            "settleOn": [
+              "success",
+              "failure"
+            ],
+            "actions": [
+              {
+                "id": "verify_palace_altar_and_xinyong",
+                "label": "先请道门核验宫中邪坛，并暗中联络信永作证（不看属性的准备）",
+                "actionText": "我先稳住车驾不急着硬撞，一面托赵归真派道童飞步入宫抄录仙居殿邪坛与五肉五甘露的实勘画押，一面绕到廊下与信永说透利害，约定等实录送到便由他出面拆台。",
+                "timeCost": 1,
+                "kind": "prepare",
+                "grantsPreparation": "fanmi_evidence_ready",
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_fanmi_daciensi_confront.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "不多时，道门亲手核验并由宫中留守画押的邪坛实勘文书已快马送到；信永一听蕃密连先帝旧宫都敢布邪坛，肥脸顿时拉长，一拍肚皮答应替你站出来指证。证人、实录俱全，正是拆台之时。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "expose_fanmi_with_evidence",
+                "label": "当众宣示邪坛核验录，联手信永揭穿蕃密",
+                "actionText": "我将道门画押的宫中邪坛实勘当众展开宣读，再请娑梵寺主持信永站到街心，当着满街长安百姓与显宗僧众的面，一五一十揭穿蕃密邪径与祸宫行径。",
+                "timeCost": 1,
+                "requiresPreparation": [
+                  "fanmi_evidence_ready"
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_fanmi_daciensi_confront.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "邪坛实勘甫一宣读，街旁百姓便一片哗然；信永更扯开嗓门，以唐国佛门理事会总理事之名痛斥蕃密杀度、邪坛绝非中土正法，莫把李辅国祸宫的脏水泼到显宗头上。人群里原本跟风的显宗僧俗顿时倒戈散去大半，释特昧普脸色阴沉如铁，自知大势已去，只得冷哼一声，挥袖率红袍僧众退回大慈恩寺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "persuade_xinyong_publicly",
+                "label": "当街点名信永，激他以显宗总理事之名拆穿蕃密（魅力 6 以上可成，未达则本拍记为压制失利）",
+                "actionText": "我当街高声向廊下的信永行礼，点破「释特昧普今日若借沙门名头成了国师，明日显宗十方大寺便要尽归蕃密」，激他当众站出来把蕃密邪径说破。",
+                "timeCost": 1,
+                "successWhen": [
+                  {
+                    "path": "attr.charm",
+                    "operator": "gte",
+                    "value": 6
+                  }
+                ],
+                "unmetOutcome": "failure",
+                "outcomeText": {
+                  "success": "你这几句正戳中信永心病，那胖和尚额头冷汗一抹，索性豁出去跳上石阶，大喝一声「菩萨哥说得在理！这帮蕃密净搞些杀度邪法，可代表不了我们中土显宗！」一番连珠炮把释特昧普的佛门大义拆得七零八落。围观僧俗纷纷起哄退避，释特昧普眼见众意难聚，只得铁青着脸收队退回大慈恩寺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "信永听罢只缩着脖子连念「阿弥陀佛」，小声推说「菩萨哥饶了贫僧吧，满街都是红袍疯和尚，这会儿出去怕要挨闷棍」，终究没敢站出来作证。释特昧普趁机高声诵偈，红袍僧众声浪更盛，浩浩荡荡压向宫门方向；你护着道门车驾暂且让开，蕃密此番造势已成气候。"
+                }
+              },
+              {
+                "id": "hold_avenue_by_authority",
+                "label": "凭大都护威势调坊丁封街，正面顶住金身梵唱（心性 7 以上可成，未达则本拍记为压制失利）",
+                "actionText": "我亮出新授大都护腰牌，喝令宣平坊巡街坊丁与护卫就地列阵清道，自己迈步上前，以定力与真气正面迎住释特昧普慑人心神的金身梵唱，寸步不退。",
+                "timeCost": 1,
+                "successWhen": [
+                  {
+                    "path": "attr.temperament",
+                    "operator": "gte",
+                    "value": 7
+                  }
+                ],
+                "unmetOutcome": "failure",
+                "outcomeText": {
+                  "success": "大都护腰牌一出，巡街坊丁与京兆兵士齐齐列阵隔开街口；你立在阵前如山岳不动，任凭释特昧普梵唱如雷，却丝毫撼不动你心神半寸。前排红袍僧众见官军动了真格、领头的法王又压不住场子，顿时气势一泄。释特昧普忌惮在宫门御街生出兵祸，深深看了你一眼，挥手鸣锣收众，退回大慈恩寺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "释特昧普见你强硬清道，反手敲响铜钵，滚滚梵音直冲识海，引得四周狂热信徒齐声伏地呼号，巡街坊丁一时竟不敢上前驱散。街市人群被梵音震慑得群情汹涌，红袍僧众顺势逼近大明宫外街；为免在御街酿成流血大祸，你只得收势退让，眼看蕃密气焰愈盛。"
+                }
+              },
+              {
+                "id": "yield_avenue_to_fanmi",
+                "label": "暂避锋芒，任由红袍僧众逼近宫门（本拍记为蕃密造势未受挫）",
+                "actionText": "我抬手止住众人，不愿在宣平坊御街与狂热僧众正面冲突，命道门车驾绕小巷入宫，任由释特昧普在街头造势。",
+                "timeCost": 1,
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_fanmi_daciensi_confront.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "你让车驾避入侧巷，御街顿时成了释特昧普的独角戏。红袍僧众一路高呼先帝旧愿、请崇沙门，声势直抵丹凤门外，长安坊间一时尽传佛门当兴。众人虽平安脱身，可蕃密挟众逼宫的威势已压到了大明宫阶前。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              }
+            ]
+          },
+          "consequences": [
+            {
+              "kind": "publicResult",
+              "key": "rebuff",
+              "actionId": "expose_fanmi_with_evidence",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.rebuff.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "rebuff",
+              "actionId": "persuade_xinyong_publicly",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.rebuff.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "rebuff",
+              "actionId": "persuade_xinyong_publicly",
+              "outcome": "failure",
+              "value": false,
+              "textKey": "tang.public.rebuff.failed"
+            },
+            {
+              "kind": "publicResult",
+              "key": "rebuff",
+              "actionId": "hold_avenue_by_authority",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.rebuff.true"
+            },
+            {
+              "kind": "publicResult",
+              "key": "rebuff",
+              "actionId": "hold_avenue_by_authority",
+              "outcome": "failure",
+              "value": false,
+              "textKey": "tang.public.rebuff.failed"
+            },
+            {
+              "kind": "publicResult",
+              "key": "rebuff",
+              "actionId": "yield_avenue_to_fanmi",
+              "outcome": "success",
+              "value": false,
+              "textKey": "tang.public.rebuff.declined"
+            }
+          ],
+          "sharedExperience": "suppress"
+        },
+        {
+          "id": "lyg.event.tang_daming_state_religion",
+          "name": "大明宫廷议呈请",
+          "description": "新君李炎于大明宫偏殿召对，杨玉环、贾文和、赵归真与谭长元俱在座中。李炎初登大宝，最重实势：宫中刚查出蕃密邪坛，他本就信不过那帮光头和尚，可若道门自己推不出能压阵的正统大宗，或是城外蕃密声势未折、贸然动摇京畿人心，他也不能草率决断。此刻天子目光落到你这位新授大都护身上——你是要借前事顺势呈请、或是迎难力陈担保，还是明哲保身、辞让这场唐国教争？无论如何，今日殿上只定廷议呈请，正式敕谕尚待中书拟议、诸事略定后方才颁下。",
+          "axisAnchor": "六朝燕歌行·#231·恩同亲王之后（游戏扩写·唐线结局三拍）",
+          "axisSeq": 1398,
+          "axisBeat": "新君李炎在大明宫偏殿召杨玉环、程宗扬、贾文和与道门代表议长安宗教归属。程宗扬依先前上清观定议与宣平坊交锋的局势，决定是否当廷正式呈请复崇太乙真宗（或主动辞让）；李炎收下廷议条陈留中拟议，不于本拍提前下诏。",
+          "critical": true,
+          "completion": [
+            {
+              "path": "flags.event.tang_daming_state_religion.done",
+              "operator": "eq",
+              "value": true
+            }
+          ],
+          "relatedCharacterIds": [
+            "liuchao.character.cheng_zongyang",
+            "liuchao.character.li_yan",
+            "liuchao.character.yang_yuhuan",
+            "liuchao.character.jia_wenhe",
+            "liuchao.character.zhao_gui_zhen"
+          ],
+          "relatedFactionIds": [
+            "liuchao.faction.tang_guo_chao_ting",
+            "liuchao.faction.tai_yi_zhen_zong",
+            "liuchao.faction.x6c70e576ef"
+          ],
+          "objective": "入大明宫面见新君李炎，就长安宗教归属决定是否正式呈请太乙真宗复崇",
+          "locationId": "lyg.location.daming_palace",
+          "playerCompletionContract": {
+            "kind": "local_condition",
+            "settleOn": [
+              "success",
+              "failure"
+            ],
+            "actions": [
+              {
+                "id": "petition_with_both",
+                "label": "顺势呈请：奉上太乙青箓符契，请朝廷复崇太乙真宗",
+                "actionText": "我出班躬身，双手奉上太乙青箓符契，当殿陈明：太乙真宗已愿出面扛旗，宣平坊蕃密逼宫之势亦已当众瓦解，正宜顺势复崇太乙、肃清长安邪坛。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "李炎接过青箓符契细看，见上头太乙印信与长青宗联署俱全，又听杨玉环与赵归真齐声附议、城外蕃密刚在宣平坊灰头土脸退回寺中，不禁击案大笑：「好！既有正宗愿扛大旗，又压住了那帮光头的气焰，这折子朕收下了。」天子当即命内侍将呈请与符契抄录留中，交中书门下按例拟议，待宫中余务稍清再作定夺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "petition_with_pledge_only_fast",
+                "label": "奉契力陈：亮出太乙青箓符契，力排城外蕃密之势（心性 8 以上可成，未达则朝议暂搁）",
+                "actionText": "我不避讳城外僧众犹在造势，径直高举太乙青箓符契朗声直陈：正因蕃密借先帝旧愿逼宫逾制，新朝更当以李唐祖制崇道压邪，若此时退让一步，日后长安将无君威可言！",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "attr.temperament",
+                    "operator": "gte",
+                    "value": 8
+                  }
+                ],
+                "unmetOutcome": "failure",
+                "outcomeText": {
+                  "success": "一番直指君威与祖制的利害剖析，听得李炎眼神骤亮。他冷哼一声道：「程大都护说得痛快！朕才登基，岂能叫一群番僧在丹凤门外拿捏了去？既然太乙真宗已有符契在案，这事朕记下了！」杨玉环与谭长元齐声称善，李炎将呈请与符契一并收下留中，吩咐中书密拟，待城中诸事落定再作定夺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "你虽亮出太乙符契力陈大义，李炎却望向殿外隐约传来的梵唱方向，眉头紧锁：「城外红袍僧众尚未散去，大慈恩寺又扯着先帝旧愿，朕初登基，眼下实在不宜硬碰硬。」任凭赵归真在旁帮腔，天子也只淡淡一句「此事容后再议」，将呈请原样压下，朝议未能成行。"
+                }
+              },
+              {
+                "id": "prepare_pledge_court_brief",
+                "label": "会同贾文和与谭长元拟妥安抚章程，备齐廷议条陈（不看属性的准备）",
+                "actionText": "我趁宣召间隙，请贾文和执笔、谭长元核对道观名册，将「只查蕃密邪坛、不扰中土显宗，由太乙真宗协同京兆府稳住坊市」的方略写成条陈，先解天子后顾之忧。",
+                "timeCost": 1,
+                "kind": "prepare",
+                "grantsPreparation": "daming_pledge_brief_ready",
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_daming_state_religion.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "贾文和三言两语便点中李炎最顾忌的要害——「拆显密、保坊市、借太乙安民心」。条陈字字落地有声，谭长元亦逐条签押无误，你怀揣符契与条陈步入正殿，已是成竹在胸。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "petition_with_pledge_only_prepared",
+                "label": "奉契并呈安抚条陈，稳妥请立太乙复崇",
+                "actionText": "我将太乙青箓符契与拟好的分治显密条陈一并呈上御案，请陛下先稳显宗、孤立蕃密，顺理成章以朝议推举太乙真宗复崇。",
+                "timeCost": 1,
+                "requiresPreparation": [
+                  "daming_pledge_brief_ready"
+                ],
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_daming_state_religion.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "李炎展开条陈逐行细阅，眉头渐渐舒展：「只清邪坛、不殃显宗，倒不怕那帮番僧再煽动全城了。」他颔首赞了贾文和与你几句，又见谭长元在殿下肃然应承，便将符契与条陈一并收入御案，谕令交中书照此拟议，待余患清毕后再作定夺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "petition_with_rebuff_only_fast",
+                "label": "请杨玉环与赵归真联保，当庭促太乙承命（魅力 8 以上可成，未达则朝议暂搁）",
+                "actionText": "我虽未带太乙符契，却趁宣平坊刚挫败释特昧普的东风，当殿恳请「道门护道人」杨玉环与长青宗赵归真联名担保，大都护府一并作保，请太乙代表谭长元当庭承命复崇。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "neq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "attr.charm",
+                    "operator": "gte",
+                    "value": 8
+                  }
+                ],
+                "unmetOutcome": "failure",
+                "outcomeText": {
+                  "success": "杨玉环闻言凤眸一挑，当即在御座侧旁拍板：「本宫既受先皇钦命为道门护道人，今日便替太乙真宗担这个保！」赵归真亦撩袍出列，愿以长青宗声望联署作保。殿下谭长元眼见蕃密方才在街头受挫、护道人与长青宗又当着天子的面把路铺到脚下，再无迟疑，当庭出班俯首稽首：「既蒙大长公主、赵炼师与程大都护联名担保，贫道愿代太乙真宗长安门人当庭接下这份担保，听候朝议！」李炎见太乙代表当场承命，大悦之下收下呈请留中拟议，待诸事略定再作定夺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "杨玉环与赵归真虽愿开口斡旋，殿下的谭长元却仍面露难色，深深稽首道：「大长公主与赵炼师厚爱，贫道铭感五内；只是此事事先未及与龙池通气，又无本宗符契为凭，贫道实在不敢当殿擅领担保。」李炎见道门自己尚未拧成一股绳，便摆了摆手，只道此事暂搁中书、容后再议。"
+                }
+              },
+              {
+                "id": "prepare_guarantor_endorsement",
+                "label": "殿外先与杨玉环、赵归真议定担保细则，安抚谭长元（不看属性的准备）",
+                "actionText": "我趁召对前先在偏廊求见杨玉环与赵归真，把「由护道人出具手谕担责、长青宗分担长安庶务、只请太乙出面领正统名分」的细则逐一说清，再当面交予谭长元安心。",
+                "timeCost": 1,
+                "kind": "prepare",
+                "grantsPreparation": "daming_guarantor_ready",
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "neq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_daming_state_religion.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "杨玉环爽快提笔写下一纸护道人担保手谕，赵归真亦应承先由长青宗代劳杂务；谭长元看过手谕，又念及释特昧普方才在宣平坊灰头土脸，心头大石终于落地，拱手应下入殿后便按此承命。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "petition_with_rebuff_only_prepared",
+                "label": "携护道人手谕与赵归真联保入殿，请太乙当庭承命",
+                "actionText": "我当殿呈上杨玉环亲笔护道人担保手谕，引赵归真出列联保，顺着宣平坊挫败蕃密之势，正式呈请复崇太乙真宗。",
+                "timeCost": 1,
+                "requiresPreparation": [
+                  "daming_guarantor_ready"
+                ],
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "neq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "eq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_daming_state_religion.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "杨玉环亲口作保，赵归真伏地联署；殿下谭长元当即整衣出班，郑重稽首：「蒙太真公主手谕垂保、赵炼师与程大都护倾力相扶，贫道愿代表太乙真宗当庭接受此番担保，先领长安复崇之责，随即飞符禀报龙池！」李炎见势已成、人已就位，颔首收下呈请与担保手谕留中拟议，着待宫中与坊间余务稍清，再作定夺。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "petition_without_footing",
+                "label": "无契无势之下仍开口进言，试请朝廷抑密崇道（无凭无势，难以说动朝堂）",
+                "actionText": "明知上清观尚未立约、宣平坊又未挡住蕃密造势，我仍硬着头皮出班进言，请陛下提防大慈恩寺坐大，斟酌重崇太乙真宗。",
+                "timeCost": 1,
+                "visibleWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "neq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "successWhen": [
+                  {
+                    "path": "flags.branch.tangPublic.pledge",
+                    "operator": "neq",
+                    "value": true
+                  },
+                  {
+                    "path": "flags.branch.tangPublic.rebuff",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "你虽直言蕃密可虑，可殿下谭长元低眉敛目不敢擅应，殿外红袍僧众请愿的余声又犹在长安坊间回荡。李炎听罢沉默片刻，只淡淡道：「道门自己尚无定议，佛门势头又压在城外，朕不能凭几句空话便动国本。」朝议无果而散，一切留待日后由朝廷自行权衡。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              },
+              {
+                "id": "decline_state_religion_petition",
+                "label": "辞让国教之议，不涉唐国教争（即便前事已成，本拍仍记为未呈请）",
+                "actionText": "我念及外臣分寸，出班拱手辞谢：唐国崇佛抑道乃圣心独断与本朝国本，程宗扬一介外臣大都护不敢越俎代庖，请陛下圣裁。",
+                "timeCost": 1,
+                "successWhen": [
+                  {
+                    "path": "flags.event.tang_daming_state_religion.done",
+                    "operator": "neq",
+                    "value": true
+                  }
+                ],
+                "unmetOutcome": "partial",
+                "outcomeText": {
+                  "success": "你把外臣分寸拿捏得滴水不漏。李炎眸光一闪，听出你不愿插手唐国教争的意思，便也不再勉强，只笑言「程大都护倒是知进退」。一旁贾文和微不可察地松了口气，杨玉环轻叹一声收回目光，谭长元亦垂首退回班列。偏殿廷议就此作罢，唐国国教归属全交由新君日后自行权衡。",
+                  "partial": "本动作不产生 partial。",
+                  "failure": "本动作不产生 failure。"
+                }
+              }
+            ]
+          },
+          "consequences": [
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_both",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.petition.both"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_pledge_only_fast",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.petition.pledge_only"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_pledge_only_fast",
+              "outcome": "failure",
+              "value": false,
+              "textKey": "tang.public.petition.failed_pledge_only"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_pledge_only_prepared",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.petition.pledge_only"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_rebuff_only_fast",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.petition.rebuff_only"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_rebuff_only_fast",
+              "outcome": "failure",
+              "value": false,
+              "textKey": "tang.public.petition.failed_rebuff_only"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_with_rebuff_only_prepared",
+              "outcome": "success",
+              "value": true,
+              "textKey": "tang.public.petition.rebuff_only"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "petition_without_footing",
+              "outcome": "success",
+              "value": false,
+              "textKey": "tang.public.petition.no_footing"
+            },
+            {
+              "kind": "publicResult",
+              "key": "petition",
+              "actionId": "decline_state_religion_petition",
+              "outcome": "success",
+              "value": false,
+              "textKey": "tang.public.petition.declined"
+            }
+          ],
+          "sharedExperience": "suppress"
+        }
+      ],
+      "chapterBindings": {
+        "lyg.chapter.shituolin_endgame_old_grudge": [
+          "lyg.event.tang_taiyi_shangqing_visit",
+          "lyg.event.tang_fanmi_daciensi_confront",
+          "lyg.event.tang_daming_state_religion"
+        ]
+      }
+    },
+    {
       "stageId": "lcq.stage_02",
       "events": [
         {
@@ -33116,7 +34036,20 @@
     "questBoard.stageTitle.lyg.liangzhou_league": "凉州盟比武",
     "questBoard.stageTitle.lyg.buddhist_conspiracy": "佛门围杀与甘露之变",
     "questBoard.stageTitle.lyg.ganlu_aftershock": "甘露余波",
-    "questBoard.stageTitle.lyg.shituolin_endgame": "尸陀林主"
+    "questBoard.stageTitle.lyg.shituolin_endgame": "尸陀林主",
+    "tang.public.pledge.true": "太乙真宗长安留守代表谭长元已签押太乙青箓符契，应允随你出面复崇唐国道脉。",
+    "tang.public.pledge.failed": "当场游说未能打消谭长元顾虑，太乙真宗以须请示龙池为由暂未立约。",
+    "tang.public.pledge.declined": "你选择袖手观望，未替太乙真宗出面扛旗，上清观议事搁置。",
+    "tang.public.rebuff.true": "你在宣平坊通衢当众挫败释特昧普的逼宫造势，红袍僧众退回大慈恩寺。",
+    "tang.public.rebuff.failed": "宣平坊压制失利，释特昧普借先帝旧愿挟众逼近宫门，蕃密气焰大盛。",
+    "tang.public.rebuff.declined": "你选择暂避锋芒、绕道入宫，未在街头阻拦释特昧普游行造势。",
+    "tang.public.petition.both": "你奉太乙青箓符契借挫密之势顺势呈请，新君李炎已收下呈请留中拟议。",
+    "tang.public.petition.pledge_only": "虽城外蕃密势头未折，你仍凭太乙符契力陈大义，新君李炎已收下呈请留中拟议。",
+    "tang.public.petition.rebuff_only": "你借宣平坊挫密之势请杨玉环与赵归真联名担保，太乙代表谭长元当庭接受担保，新君李炎已收下呈请留中拟议。",
+    "tang.public.petition.failed_pledge_only": "城外蕃密造势未歇，当殿力陈未能说动新君，复崇呈请被暂行压下。",
+    "tang.public.petition.failed_rebuff_only": "上清观此前未能立约，谭长元不敢当殿擅领担保，复崇呈请未能成行。",
+    "tang.public.petition.no_footing": "既无太乙符契，又未压住城外蕃密之势，口头进言未能打动新君。",
+    "tang.public.petition.declined": "你在大明宫廷议上主动辞让，未就唐国国教归属正式呈请。"
   },
   "playtests": [
     {
@@ -36932,6 +37865,212 @@
       }
     ]
   },
+  "publicResults": [
+    {
+      "lineId": "tang",
+      "flag": "branch.tangPublic.pledge",
+      "eventId": "lyg.event.tang_taiyi_shangqing_visit",
+      "labels": {
+        "done": "已办",
+        "undone": "未办"
+      },
+      "stageId": "lyg.shituolin_endgame",
+      "bindings": [
+        {
+          "kind": "publicResult",
+          "key": "pledge",
+          "actionId": "seal_taiyi_pledge_by_signatures",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.pledge.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "pledge",
+          "actionId": "seal_taiyi_pledge_by_pouch",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.pledge.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "pledge",
+          "actionId": "seal_taiyi_pledge_by_zhuo",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.pledge.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "pledge",
+          "actionId": "convince_tan_by_cultivation",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.pledge.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "pledge",
+          "actionId": "convince_tan_by_cultivation",
+          "outcome": "failure",
+          "value": false,
+          "textKey": "tang.public.pledge.failed"
+        },
+        {
+          "kind": "publicResult",
+          "key": "pledge",
+          "actionId": "decline_taiyi_pledge",
+          "outcome": "success",
+          "value": false,
+          "textKey": "tang.public.pledge.declined"
+        }
+      ]
+    },
+    {
+      "lineId": "tang",
+      "flag": "branch.tangPublic.rebuff",
+      "eventId": "lyg.event.tang_fanmi_daciensi_confront",
+      "labels": {
+        "done": "已办",
+        "undone": "未办"
+      },
+      "stageId": "lyg.shituolin_endgame",
+      "bindings": [
+        {
+          "kind": "publicResult",
+          "key": "rebuff",
+          "actionId": "expose_fanmi_with_evidence",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.rebuff.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "rebuff",
+          "actionId": "persuade_xinyong_publicly",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.rebuff.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "rebuff",
+          "actionId": "persuade_xinyong_publicly",
+          "outcome": "failure",
+          "value": false,
+          "textKey": "tang.public.rebuff.failed"
+        },
+        {
+          "kind": "publicResult",
+          "key": "rebuff",
+          "actionId": "hold_avenue_by_authority",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.rebuff.true"
+        },
+        {
+          "kind": "publicResult",
+          "key": "rebuff",
+          "actionId": "hold_avenue_by_authority",
+          "outcome": "failure",
+          "value": false,
+          "textKey": "tang.public.rebuff.failed"
+        },
+        {
+          "kind": "publicResult",
+          "key": "rebuff",
+          "actionId": "yield_avenue_to_fanmi",
+          "outcome": "success",
+          "value": false,
+          "textKey": "tang.public.rebuff.declined"
+        }
+      ]
+    },
+    {
+      "lineId": "tang",
+      "flag": "branch.tangPublic.petition",
+      "eventId": "lyg.event.tang_daming_state_religion",
+      "labels": {
+        "done": "已办",
+        "undone": "未办"
+      },
+      "stageId": "lyg.shituolin_endgame",
+      "bindings": [
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_both",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.petition.both"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_pledge_only_fast",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.petition.pledge_only"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_pledge_only_fast",
+          "outcome": "failure",
+          "value": false,
+          "textKey": "tang.public.petition.failed_pledge_only"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_pledge_only_prepared",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.petition.pledge_only"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_rebuff_only_fast",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.petition.rebuff_only"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_rebuff_only_fast",
+          "outcome": "failure",
+          "value": false,
+          "textKey": "tang.public.petition.failed_rebuff_only"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_with_rebuff_only_prepared",
+          "outcome": "success",
+          "value": true,
+          "textKey": "tang.public.petition.rebuff_only"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "petition_without_footing",
+          "outcome": "success",
+          "value": false,
+          "textKey": "tang.public.petition.no_footing"
+        },
+        {
+          "kind": "publicResult",
+          "key": "petition",
+          "actionId": "decline_state_religion_petition",
+          "outcome": "success",
+          "value": false,
+          "textKey": "tang.public.petition.declined"
+        }
+      ]
+    }
+  ],
   "worldEvents": [
     {
       "id": "heimohaiFestival",
