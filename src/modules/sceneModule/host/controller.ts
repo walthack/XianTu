@@ -16,13 +16,13 @@ import { fixedEndingNarrative, endingBridge, BATTLE_LOSS_ENDINGS, applyStepScene
 import { endingPresentation } from '@/modules/scenarioMods/endingPresentation';
 import { settleTime, actionTimeConfig } from '@/modules/scenarioMods/actionTime';
 import { applyPlayerChoice, beginScene, buildSceneBrief, closeScene, confirmAction, matchPlayerChoice, playerChoicesOf, previewAction, renderResultLines, classifyByRules, resolveInputPolicy, route, appendInput, trackInfo, type Contract } from '../index';
-import { settleDownedAfterHostSync } from '../scene';
+import { loseEndingId, settleDownedAfterHostSync } from '../scene';
 import { originalPartyActionId } from '../../scenarioMods/partyRejoinId';
 import { sceneContractById, sceneContractForEvent, sceneContractSupportsAction } from '../contracts/registry';
 import { instantiateRandomContract, isRandomContract, randomContractId } from '../contracts/randomContract';
 import { pendingRandomBattle, settleRandomEncounterClose } from '@/modules/scenarioMods/randomEncounter';
 import { grantLootSpoils } from '@/modules/scenarioMods/locationLoot';
-import { activeScene, cloneSave, newActive, readExt, sceneModuleEnabled, writeExt, type ActiveScene, type PendingAction } from './ext';
+import { activeScene, cloneSave, newActive, readExt, sceneModuleEnabled, writeExt, type ActiveScene, type PendingAction, type PendingChoice } from './ext';
 import { sceneContext, snapshotLevels } from './factors';
 import { partyName, renderRefs, runtimeOf } from './refs';
 import { checkBeatLimit } from '../beatLimit';
@@ -59,9 +59,15 @@ function alignContract(save: SaveData, a: ActiveScene, c: Contract): boolean {
   a.state.contractVersion = c.meta.version;
   const p = a.pending;
   if (p) { try { p.preview = previewAction(c, a.state, p.plan, actionContext(save, c, p.text, p.plan.goal)); } catch { /* lcq-allow: 这一手在新合同里出不了预览，清掉并用下面的 notice 请玩家重输 */ a.pending = null; } }
-  if (a.choice) { const row = playerChoicesOf(c).find(row => row.id === a.choice!.choiceId); a.choice = row ? { choiceId: row.id, label: row.label, confirmText: row.confirmText, endingId: row.endingId } : null; }
+  if (a.choice) { const row = playerChoicesOf(c).find(row => row.id === a.choice!.choiceId); a.choice = row ? choiceCard(c, a, row) : null; }
   a.notice = a.pending || a.choice ? '本场合同已更新，请核对后再确认一次。' : '本场合同已更新，请重新输入打法并确认预览。';
   return true;
+}
+/** 收场选项确认卡。卡上的去向按收场时实际会落的结局算（合同统一战败结局、战败策略都算进去），和确认后写进历史的是同一个。 */
+function choiceCard(c: Contract, a: ActiveScene, row: { id: string; label: string; confirmText: string; endingId: string }): PendingChoice {
+  const outcome = { kind: 'lose', endingId: loseEndingId(c, row.endingId) };
+  applyCombatDefeatPolicy(c, outcome, a.eventId, a.actionId);
+  return { choiceId: row.id, label: row.label, confirmText: row.confirmText, endingId: outcome.endingId };
 }
 function checkAbort(deps: HostDeps): void { if (deps.aborted?.()) throw new Error('scene_host_aborted'); }
 function history(save: SaveData): any[] { return ((save as any).系统.历史 ||= {}).叙事 ||= []; }
@@ -175,7 +181,7 @@ export async function submitSceneInput(source: SaveData, text: string, deps: Hos
   if(c.levelContext)snapshotLevels(save,c,a.state);
   if(a.state.status==='decided'){await closeHost(save,ext,c,deps);return true;}
   const choice=matchPlayerChoice(c,text);
-  if(choice){logInput(a,c,text,{used:false},'intercept');a.choice={choiceId:choice.id,label:choice.label,confirmText:choice.confirmText,endingId:choice.endingId};a.pending=null;writeExt(save,ext);await deps.persist(save);return true;}
+  if(choice){logInput(a,c,text,{used:false},'intercept');a.choice=choiceCard(c,a,choice);a.pending=null;writeExt(save,ext);await deps.persist(save);return true;}
   if(negotiationUnsupported(c,text)&&!wantsInterrogation(c,text)){a.pending=null;a.notice=NO_NEGOTIATION_NOTICE;logInput(a,c,text,{used:false},'clarify');writeExt(save,ext);await deps.persist(save);return true;}
   let modelClass: 'chat'|'action'|'unclear'|undefined;
   const ask=deps.askIntent ? async(req:ModelRequest)=>{const raw=await deps.askIntent!({...req,system:req.system+'\n另加 inputClass 字段：chat/action/unclear。闲聊必须没有任何行动。'});const obj=parseRecognition(raw);modelClass=['chat','action','unclear'].includes(String(obj?.inputClass))?obj!.inputClass as any:undefined;return raw;} : undefined;
@@ -232,7 +238,7 @@ export async function submitSceneMove(source: SaveData, slip: MoveSlip | ChoiceS
     const choice=playerChoicesOf(c).find(row=>row.id===slip.choiceId);
     if(!choice)return reject('bad_choice');
     logInput(a,c,`玩家选择：${choice.label}`,{used:false},'intercept');
-    a.choice={choiceId:choice.id,label:choice.label,confirmText:choice.confirmText,endingId:choice.endingId};a.pending=null;writeExt(save,ext);await deps.persist(save);return {ok:true};
+    a.choice=choiceCard(c,a,choice);a.pending=null;writeExt(save,ext);await deps.persist(save);return {ok:true};
   }
   const context=actionContext(save,c,'',String(slip.goal));
   const checked=validateMove(c,a.state,slip,context);

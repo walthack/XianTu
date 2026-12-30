@@ -422,6 +422,8 @@ export interface SceneSettings {
 export const PLAY_MODES = ['dialogue_dice', 'turn_menu'] as const;
 export type PlayMode = typeof PLAY_MODES[number];
 export const DEFAULT_PLAY_MODE: PlayMode = 'dialogue_dice';
+/** 出力档的权威取值：点选单子（validateMove）和数值表体检（numbersRegistry）都认这一份。 */
+export const MAGNITUDES = [1, 2, 3] as const;
 
 export interface Contract {
   levelContext?: { chapter:number; variants?:Record<string,string>; nonLevelPartyIds?:string[]; variantWhen?:Array<{entityId:string;variant:string;when:Cond|Expr}>; chaptersByBeat?:Array<{fromBeat:number;chapter:number}> };

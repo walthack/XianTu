@@ -75,7 +75,10 @@ test('配置底座：registry 挡住缺字段、类型错、引用对不上的 t
  assert.match(errs(t=>{t.proficiency.perStep=-1;}),/proficiency\.perStep 不得为负/);
  assert.match(errs(t=>{t.proficiency.cap=-1;}),/proficiency\.cap 不得为负/);
  assert.match(errs(t=>{t.sceneSpecial.slot=0;}),/sceneSpecial\.slot 须为正数/);
- assert.deepEqual(Object.keys(GAME_NUMBERS.sceneDefaults.pricing.premium).map(Number),[...new Set(Object.values(GAME_NUMBERS.combat.turnMenu.profiles).map(p=>p.magnitude)),3].sort(),'出力档的合法取值来自现行一手的加价表');
+ // 出力档认代码里的权威取值，不认加价表的键：冷启动把加价表和招式档位一起改掉也不放行
+ for(const bad of [4,0,-1])assert.match(errs((t,tree)=>{tree.sceneDefaults.pricing.premium[String(bad)]=0;t.profiles.basic.magnitude=bad;}),/profiles\.basic\.magnitude 须为出力档/,`加价表里添了 ${bad} 档也不收`);
+ for(const ok of core.MAGNITUDES)assert.equal(errs(t=>{t.profiles.basic.magnitude=ok;}),'');
+ assert.equal(core.validateMove(registry.sceneContractById('combat.f06.merfolk'),core.beginScene(registry.sceneContractById('combat.f06.merfolk')).state,{formatVersion:1,beat:1,goal:'repel',magnitude:4},{factors:0,playerDefense:0}).code,'bad_format','点选单子认的是同一份');
  assert.match(errs(t=>{t.profiles.basic.usesPerBattle=-1;}),/profiles\.basic\.usesPerBattle/);
  assert.match(errs(t=>{t.profiles.basic.damage=9;}),/未知字段：combat\.turnMenu\.profiles\.basic\.damage/);
  assert.match(errs(t=>{t.sceneSpecial.slot=t.slots+1;}),/sceneSpecial\.slot 不得超过 slots/);
@@ -219,6 +222,29 @@ test('收场选项等确认时合同升了兼容版本，同一个选项换了�
    const closed=h.save.系统.扩展[ext.SCENE_HOST_KEY];
    assert.equal(closed.active,null,'第二次确认才收场');
    assert.equal(closed.history.at(-1).endingId,shown,'执行的结局就是确认卡上显示的那个');
+   assert.equal(closed.history.at(-1).state.outcome.choiceId,before.id);
+  });
+ }finally{Object.assign(row,before);}
+});
+
+test('F13 这类写了统一战败结局的合同升了兼容版本、收场选项自己的去向又改成别的：确认卡上显示的就是收场实际落的结局，再确认写进历史的是同一个', async()=>{
+ const c0=registry.sceneContractById('combat.f13.ghost_king_final'),row=core.playerChoicesOf(c0)[0],before={...row},unified=c0.defeat.outcome.endingId;
+ assert.equal(c0.defeat.outcome.type,'ending');assert.ok(unified);
+ const h=harness(await readSaveFixture(F06)),a=h.save.系统.扩展[ext.SCENE_HOST_KEY].active;
+ a.contractId=c0.meta.id;a.state=core.beginScene(c0).state;a.pending=null;
+ assert.deepEqual(await host.submitSceneMove(h.save,{formatVersion:1,choiceId:row.id},h.deps),{ok:true});
+ try{
+  await withBumped(c0.meta.id,{},async c=>{
+   row.endingId='lcq.ending.fail.combat';assert.notEqual(row.endingId,unified);
+   assert.deepEqual(core.lintContract(c).errors,[],'换了选项去向的合同过 lint');
+   await host.confirmSceneChoice(h.save,h.deps);
+   const a1=active(h);
+   assert.equal(a1.state.status,'engaged','这一次只对齐，不结算');assert.match(a1.notice,/再确认一次/);
+   assert.equal(a1.choice.endingId,unified,'确认卡上是合同统一战败结局，不是选项自己写的那个');
+   await host.confirmSceneChoice(h.save,h.deps);
+   const closed=h.save.系统.扩展[ext.SCENE_HOST_KEY];
+   assert.equal(closed.active,null,'第二次确认才收场');
+   assert.equal(closed.history.at(-1).endingId,unified,'写进历史的结局和确认卡上的一致');
    assert.equal(closed.history.at(-1).state.outcome.choiceId,before.id);
   });
  }finally{Object.assign(row,before);}

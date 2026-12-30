@@ -5,7 +5,7 @@
  * 与 registerNumbersValidator 分工：registry = 结构／类型／粗范围；validator = 跨字段业务。
  */
 import { PACK_NATION_LINE_IDS, CLOSURE_TALLY_LINE_IDS, JUDGED_LINE_IDS, COMPASS_CONDITIONS } from '../contentPacks';
-import { PLAY_MODES } from './types';
+import { MAGNITUDES, PLAY_MODES } from './types';
 
 export type FieldKind = 'number' | 'int' | 'bool' | 'string' | 'object' | 'array' | 'tuple2';
 
@@ -410,13 +410,12 @@ export function validateAgainstRegistry(tree: unknown, mode: RegistryMode = 'col
   if (turnMenu && kindOk(turnMenu, 'object')) {
     const at = 'combat.turnMenu';
     const profiles = kindOk(turnMenu.profiles, 'object') ? turnMenu.profiles as Row : {};
-    // 出力档以现行一手的加价表为准：表里有价的档才是合法的 magnitude
-    const pricedPath = 'sceneDefaults.pricing.premium', priced = atPath(tree, pricedPath), magnitudes = kindOk(priced, 'object') ? Object.keys(priced as object) : [];
     for (const [id, profile] of Object.entries(profiles)) {
       if (!kindOk(profile, 'object')) { errors.push(`字段类型无效：${at}.profiles.${id} 须为 object`); continue; }
       const { magnitude, difficultyShift, qiCostRatio, usesPerBattle, ...extra } = profile as Record<string, unknown>;
       for (const key of Object.keys(extra)) errors.push(`未知字段：${at}.profiles.${id}.${key}（只有 magnitude / difficultyShift / qiCostRatio / usesPerBattle）`);
-      if (!kindOk(magnitude, 'int') || !magnitudes.includes(String(magnitude))) errors.push(`字段范围无效：${at}.profiles.${id}.magnitude 须为 ${pricedPath} 里有的出力档（${magnitudes.join(' / ')}）`);
+      // 出力档认代码里的权威取值（MAGNITUDES，与点选单子同一份），不认数值表自己的键：表是可以被一并改掉的
+      if (!(MAGNITUDES as readonly unknown[]).includes(magnitude)) errors.push(`字段范围无效：${at}.profiles.${id}.magnitude 须为出力档（${MAGNITUDES.join(' / ')}）`);
       if (!kindOk(difficultyShift, 'number')) errors.push(`字段类型无效：${at}.profiles.${id}.difficultyShift 须为 number`);
       if (!kindOk(qiCostRatio, 'number') || !isUnitRatio(qiCostRatio as number)) errors.push(`字段范围无效：${at}.profiles.${id}.qiCostRatio 须为零到一之间的比例`);
       if (!kindOk(usesPerBattle, 'int') || !SIGN_RULES.nonNegative.ok(usesPerBattle as number)) errors.push(`字段范围无效：${at}.profiles.${id}.usesPerBattle 须为整数且${SIGN_RULES.nonNegative.text}`);
